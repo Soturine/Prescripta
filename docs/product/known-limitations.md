@@ -1,38 +1,50 @@
 # Limitações conhecidas
 
-Estas limitações descrevem o `main` da v1.0.0. Elas não transformam funcionalidades demonstrativas
-em validação clínica, regulatória ou institucional.
+Válidas para o código 1.2.0. Uma função demonstrativa aprovada em testes não está validada para uso
+clínico.
 
-## Produto e dados
+## Uso e enquadramento
 
-- dados, pacientes, fontes e rulesets distribuídos são sintéticos, demonstrativos ou pendentes de
-  revisão; não há validação clínica, legal, regulatória ou epidemiológica externa;
-- não há consulta real a CRM/RQE nem conteúdo terminológico licenciado distribuído pelo projeto;
-- documentos não possuem storage binário/OCR produtivo e a pseudonimização não equivale a
-  anonimização;
-- métricas de performance são benchmarks limitados, não SLA.
+- Pacientes, fontes, regras e doses são sintéticos, demonstrativos ou pendentes de revisão.
+- Análise automática de interações, bloqueio por dose e execução de protocolo podem ser enquadrados
+  como software como dispositivo médico. É o que descreve a segunda edição das
+  [perguntas e respostas da Anvisa](https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/produtos-para-a-saude/manuais/p-r-software.pdf)
+  (outubro de 2026), que também esclarece que distribuição gratuita ou piloto não dispensa a
+  regularização. O Prescripta não é regularizado e não deve ser usado com pacientes.
+- Não emite receita válida nem se comunica com o SNCR, a RNDS ou conselhos profissionais.
+- Uma instituição que queira adaptar o projeto precisa de sistema de qualidade, gestão de risco,
+  avaliação clínica, base legal para dados pessoais e teste de invasão independente.
 
-## Interoperabilidade e operação
+## Segurança de medicamentos
 
-- o importador cobre um subset delimitado de FHIR R4 JSON; não há FHIR completo, SMART App Launch,
-  CDS Hooks completo ou integração hospitalar certificada;
-- OMOP CDM 5.4 é parcial: DQD, Achilles/ATLAS, estudos em rede e compatibilidade externa não foram
-  executados;
-- PostgreSQL é o alvo da stack e das migrations Alembic; SQLite e auto-seed existem somente para
-  desenvolvimento/demo local;
-- faltam pentest independente, QMS, DLP/WORM e validação LGPD institucional para uso produtivo.
+- O catálogo tem poucas dezenas de substâncias. Substância fora dele gera dados insuficientes.
+- `hypertension` e `diabetes` são campos de sim ou não: "não informado" aparece como "não".
+- O efeito da idade no risco agregado (ADR 010) espera revisão de especialista.
 
-## Research, Evidence e IA
+## Documentos
 
-- Research & RWE opera sobre fixtures sintéticas e resultados agregados; PSM/IPTW e sensitivity
-  diagnostics são experimentais e não sustentam inferência causal;
-- NL→SQL é default-off, restrito a AST e views agregadas escopadas; execução depende de ação humana;
-- IA externa é opcional e proposal-only, sem garantia de disponibilidade, custo ou qualidade;
-- agentes são limitados por ferramentas, orçamento e checkpoint humano, mas não substituem revisão
-  independente das fontes.
+- Sem OCR, sem antivírus e sem reconstrução de tabelas complexas.
+- A extração por regras reconhece frases comuns em português e pode deixar itens de fora.
 
-## Evidência de qualidade
+## Agenda
 
-Testes automatizados, regressão visual, acessibilidade, scans e Qualification demonstram conformidade
-com os contratos do repositório. Eles não equivalem a validação clínica, pentest independente,
-conformance oficial de interoperabilidade ou homologação hospitalar.
+- Lembretes usam um canal simulado. Não há recorrência nem calendário externo.
+- O pedido público de horário limita tentativas pelo endereço de origem. Atrás de um proxy, o limite
+  passa a ser coletivo. Está desligado por padrão.
+
+## Interoperabilidade e pesquisa
+
+- FHIR R4 cobre um recorte de importação em JSON. Não há servidor FHIR, SMART App Launch nem CDS
+  Hooks.
+- O adaptador OMOP é parcial e segue o CDM 5.4. A versão corrente da comunidade OHDSI é a 5.5. DQD,
+  Achilles e ATLAS não foram executados.
+- PSM e IPTW são experimentais e não sustentam inferência causal. O ajuste usa o solver `liblinear`,
+  que o scikit-learn retira na versão 1.12; a dependência está fixada em uma versão anterior.
+
+## Operação
+
+- O isolamento entre instituições é feito pela aplicação, sem Row-Level Security (ADR 019).
+- A lista de relatórios não é paginada.
+- Os números de desempenho valem para uma máquina e um conjunto sintético. Não são SLA.
+- A imagem do backend tem cerca de 640 MB, quase tudo das bibliotecas numéricas da pesquisa.
+- Dependências sem correção disponível ficam em [riscos aceitos](../security/accepted-risks.md).

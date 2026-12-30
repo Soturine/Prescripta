@@ -1,0 +1,79 @@
+# Matriz de capacidades
+
+Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
+Estado do código na versão 1.2.0.
+
+**Como ler o estado**
+
+- **Disponível:** funciona de ponta a ponta, com teste automatizado.
+- **Experimental:** funciona, mas o método ou a cobertura ainda limita o uso do resultado.
+- **Parcial:** cobre só um recorte, descrito na coluna de limite.
+- **Desligada:** existe e só liga por configuração.
+- **Fora do escopo:** decisão de não fazer.
+- **Planejada** ou **Externa:** não existe aqui. "Externa" depende de terceiros.
+
+Nenhuma linha tem validação clínica, epidemiológica ou regulatória. Os testes mostram que o software
+faz o que foi especificado, não que a especificação é adequada para cuidar de pessoas.
+
+## Segurança de medicamentos
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Checagem com cobertura e abstenção | Disponível | Regras e catálogo demonstrativos | `test_risk_engine.py`, `test_clinical_decision_orchestrator.py` |
+| Reconhecimento de marca, sal, combinação e classe | Disponível | Lista de nomes curada à mão | `test_clinical_terms.py` |
+| Dose com unidade, concentração, taxa e intervalo | Disponível | Tetos não aprovados clinicamente | `test_dose_dimensions_v087.py`, com testes de propriedade |
+| Psicotrópicos e fatores reprodutivos | Disponível | Regras pendentes de revisão por especialista | `test_clinical_decision_orchestrator.py` |
+| Alternativas como candidatas à revisão | Disponível | Sem dose; nunca "liberado" | ADR 011 |
+| Override com segundo revisor | Disponível | Não vale para bloqueio crítico | E2E `clinical-dose.spec.ts` |
+| Farmácia clínica e reconciliação por item | Disponível | Sem integração de dispensação | `test_professional_workflows_v088.py` |
+| Protocolos rápidos | Disponível | Educacionais | `test_emergency_protocols_v082.py` |
+| Catálogo oficial DCB/Anvisa em lote | Planejada | A lista oficial não foi importada | [referências externas](../benchmark/external-references-2026-12.md) |
+
+## Prontuário sintético
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Laudo em PDF ou texto, revisão por item | Disponível | Sem OCR; tabelas simples | `test_clinical_document_ingestion.py`, E2E `documents.spec.ts` |
+| Perfil funcional e linha do tempo | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
+| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos; sem servidor FHIR | `test_fhir_interoperability_v010.py` |
+
+## Agenda e atendimento
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Marcação, remarcação, chegada, falta, espera e bloqueio | Disponível | Sem recorrência | `test_clinic_operations.py` nos dois bancos |
+| Atendimento com acesso temporário ao prontuário | Disponível | Até 12 horas | E2E `schedule.spec.ts` |
+| Lembretes | Parcial | Canal simulado | `test_clinic_operations.py` |
+| Pedido de horário pelo paciente | Desligada | Limite por endereço de origem | [agenda](clinic-operations.md) |
+| Cobrança, convênio, telemedicina | Fora do escopo | Sem previsão | ADR 013 |
+
+## Evidência e IA
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Fontes versionadas, trechos e vínculos | Disponível | Conteúdo demonstrativo | `test_professional_workflows_v088.py` |
+| Busca educacional | Disponível | Busca por palavras, sem vetores | `test_knowledge_index_v086.py` |
+| Metadados PubMed, Crossref e OpenAlex | Disponível | Chamada externa opcional | `test_evidence_agent_v093.py` |
+| Explicação e narrativa por IA | Desligada | Contexto de paciente só com provedor local | ADR 017 |
+| Agentes de evidência | Experimental | Só propõem; orçamento e ferramentas fixos | `test_evidence_agent_v093.py` |
+
+## Pesquisa e RWE
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Estudo, coorte, atrito, qualidade e pacote | Disponível | Somente dados sintéticos | E2E `research-rwe.spec.ts` |
+| PSM e IPTW | Experimental | Sem conclusão causal | `test_causal_reference_v093.py` |
+| OMOP CDM 5.4 | Parcial | DQD, Achilles e ATLAS não executados | [OMOP](../architecture/terminology-and-omop-v091.md) |
+| Pergunta em linguagem natural para SQL | Desligada | Visões agregadas; execução humana | [desenho de segurança](../ai/natural-language-analytics-security-design.md) |
+
+## Plataforma
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Capacidades, vínculo e isolamento por instituição | Disponível | Sem Row-Level Security | `test_api_surface.py` |
+| Segundo fator, recuperação e encerramento de sessões | Disponível | Sem SSO nem passkeys | `test_account_security.py` |
+| Auditoria, relatórios PDF, JSON e CSV | Disponível | Sem assinatura externa nem WORM | `test_report_emission.py` |
+| Português e inglês, tema claro e escuro | Disponível | Documentação canônica em português | `i18n.test.tsx` |
+| CDS por REST | Parcial | Não é CDS Hooks | `test_cds_contract_hardening.py` |
+| Operação com vários clientes | Planejada | Convite, cota, exportação e RLS pendentes | ADR 019 |
+| Integração hospitalar, RNDS e receita eletrônica | Externa | Exige contrato, credencial e validação | [limitações](known-limitations.md) |

@@ -67,11 +67,42 @@ demonstrativa enquanto não existir validação independente.
 - entregue: demos sintéticas, galeria evergreen, PT-BR/EN-US e fluxos acessíveis por perfil;
 - permanece externo: validações clínica, regulatória, epidemiológica, institucional e de conformance.
 
-## Depois da v1.0.0
+## v1.1.0 — Correções da auditoria
 
-Não há versão futura prometida neste documento. Próximos passos dependem de feedback, decisão de
-produto e validações independentes. Manutenção de dependências, correções documentais e mitigação de
-riscos aceitos seguem processos separados, sem ampliar claims do produto.
+- entregue: composição única do risco por idade, alternativas como candidatas, sessão revogável e
+  autorização correta no PostgreSQL.
 
-Validação clínica/regulatória, QMS, LGPD institucional, pentest, interoperabilidade oficial e
-implantação produtiva permanecem programas externos ao roadmap de código.
+## v1.2.0 — Do agendamento à decisão
+
+- entregue: agenda e atendimento com garantia de reserva no banco e perfil de recepção;
+- entregue: laudos em PDF com proposta por trecho e revisão por item;
+- entregue: nomes de substâncias resolvidos no paciente e no produto;
+- entregue: segundo fator, encerramento de sessões e isolamento por instituição testado em toda a API;
+- entregue: interface nova, tema escuro e inglês completo.
+
+## Próximos passos possíveis
+
+Em ordem de valor. Nenhum tem data.
+
+1. **Catálogo brasileiro.** Importar a lista DCB em lote, com versão, hash e fila de curadoria.
+   Identidade oficial não cria regra clínica.
+2. **Revisão por especialistas** das regras de idade, dose e psicotrópicos.
+3. **OCR local e tabelas** em processo isolado, medido com laudos sintéticos.
+4. **Estado "não informado"** para hipertensão e diabetes.
+5. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
+6. **CDS Hooks 2.0.1** com cliente simulado.
+
+## Caminho para operar com vários clientes
+
+O isolamento por instituição já existe, mas não basta. Antes de hospedar clientes seria preciso:
+
+| Tema | Falta |
+| --- | --- |
+| Isolamento | Segunda barreira no banco: Row-Level Security com papel próprio, ou um banco por cliente |
+| Identidade | OIDC, convite de usuários e recuperação de acesso |
+| Ciclo de vida | Criação, exportação e exclusão dos dados de um cliente; retenção |
+| Operação | Cotas, alertas, metas de recuperação medidas e resposta a incidentes |
+| Comercial | Direitos por plano separados da permissão clínica |
+
+Validação clínica, enquadramento regulatório, sistema de qualidade, LGPD institucional, teste de
+invasão e conformidade oficial de interoperabilidade são programas externos ao código.

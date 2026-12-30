@@ -1,7 +1,7 @@
 # Visão do produto
 
-O Prescripta v1.0.0 combina três pilares: **Medication Safety**, **Evidence Intelligence** e
-**Research & RWE**. A regra comum é: **LLMs propose. Deterministic systems calculate. Humans approve.
+O Prescripta combina três pilares: **Medication Safety**, **Evidence Intelligence** e
+**Research & RWE**, com uma [agenda](clinic-operations.md) opcional como porta de entrada. A regra comum é: **LLMs propose. Deterministic systems calculate. Humans approve.
 Sources substantiate.**
 
 Medication Safety organiza uma checagem demonstrativa em cinco perguntas: quem é o paciente, qual é o

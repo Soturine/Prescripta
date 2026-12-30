@@ -1,0 +1,95 @@
+# Agenda e atendimento
+
+A agenda é a porta de entrada opcional do Prescripta: organiza horários e liga a consulta ao
+prontuário sintético e à checagem de segurança. Não é um ERP. Cobrança, convênio, nota fiscal,
+telemedicina e estoque estão fora do escopo.
+
+Os dados são fictícios. Nenhuma mensagem real sai do sistema.
+
+## O que dá para fazer
+
+| Quem | O que vê e faz | Capacidade |
+| --- | --- | --- |
+| Recepção | Agenda da instituição, marcação, remarcação, cancelamento, chegada, falta, lista de espera, lembretes e convites | `schedule.read_unit`, `schedule.manage` |
+| Médico, enfermagem, psicologia | A própria agenda; inicia e encerra o próprio atendimento | `schedule.read_own`, `encounter.conduct` |
+| Administração | Unidades, serviços, salas, disponibilidade e bloqueios | `schedule.configure` |
+
+A recepção encontra o paciente por nome em um diretório administrativo. Ela não abre prontuário,
+laudos, alergias, prescrição ou pesquisa, nem digitando o endereço da tela.
+
+## Reserva e atendimento são coisas diferentes
+
+Um agendamento (`Appointment`) diz que há um horário reservado. Um atendimento (`Encounter`) diz que
+a consulta aconteceu. Só o atendimento leva o agendamento a **Em atendimento** e **Atendido**.
+
+```text
+Solicitado → Marcado → Confirmado → Chegou → Em atendimento → Atendido
+     └──────────┴──────────┴─────────┴→ Cancelado ou Faltou
+```
+
+- A chegada só pode ser registrada no mesmo dia, no fuso da unidade.
+- A falta só pode ser registrada depois do horário marcado.
+- Cancelar exige um motivo de uma lista fechada. O registro continua no histórico.
+- Iniciar o atendimento dá ao profissional acesso ao prontuário daquele paciente por até 12 horas. O
+  acesso termina quando o atendimento é encerrado.
+- Encerrar pode registrar um retorno sugerido em dias. O sistema não marca nada sozinho.
+
+Marcar, atender ou encerrar não cria prescrição, não escreve na linha do tempo clínica e não alimenta
+a pesquisa.
+
+## Dupla reserva
+
+Profissional, paciente e sala não podem ter horários sobrepostos. No PostgreSQL, a garantia é uma
+restrição de exclusão no banco. No SQLite, usado só no desenvolvimento, as requisições que escrevem
+entram em fila. Quem perde a disputa recebe um conflito explicado, e a reserva antiga não se perde
+quando a remarcação falha.
+
+A chave de idempotência evita duas reservas quando a rede repete o envio: a segunda resposta devolve
+o mesmo agendamento.
+
+O **encaixe** ignora a disponibilidade semanal, mas nunca permite sobreposição.
+
+Um **bloqueio** (férias, feriado, reunião) impede novas marcações. Ele não cancela as que já existem:
+a resposta informa quantas foram afetadas, para que uma pessoa decida.
+
+## Horário e fuso
+
+Os instantes são gravados em UTC e cada unidade tem um fuso IANA, por padrão `America/Sao_Paulo`. A
+disponibilidade semanal é definida no horário local da unidade, então uma mudança de fuso ou de
+horário de verão não desloca a agenda. As datas aceitas vão de 2000 a 2100.
+
+## Lembretes
+
+O lembrete é preparado 24 horas antes, com texto neutro: data, hora e unidade, sem serviço,
+profissional ou motivo. O envio usa um canal simulado que só grava o resultado. Não há integração com
+WhatsApp, e-mail ou SMS.
+
+## Pedido de horário pelo paciente
+
+Fica desligado por padrão (`PRESCRIPTA_PUBLIC_BOOKING_ENABLED=false`). Quando ligado, a recepção gera
+um convite de uso único com validade. O link leva o código no fragmento da URL, que não chega ao
+servidor nem aos registros de acesso. O paciente escolhe um horário livre e faz um **pedido**; a
+recepção aprova ou recusa.
+
+A página pública não mostra nomes nem o motivo da consulta, responde da mesma forma para convite
+inexistente, usado ou vencido, e avisa que não serve para urgência.
+
+O limite de tentativas usa o endereço de origem visto pela API. Atrás de um proxy, todos os visitantes
+podem compartilhar o mesmo endereço, e o limite passa a ser coletivo. Resolva isso no proxy antes de
+expor o recurso.
+
+## Indicadores
+
+Ocupação, faltas e espera aparecem como contagens com o denominador à vista. Uma proporção sem
+denominador aparece como não calculada, não como zero.
+
+## O que não está incluído
+
+- recorrência de consultas e importação de calendário externo;
+- sincronização FHIR `Appointment`/`Slot`: o modelo é compatível em conceito, mas não há adaptador;
+- envio real de mensagens;
+- classificação de urgência. A IA não marca, cancela nem prioriza pessoas.
+
+Veja as decisões [ADR 013](../architecture/decisions.md#adr-013--agenda-como-porta-de-entrada-não-como-erp)
+e [ADR 014](../architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva), e o
+[guia de uso](../user-guide/schedule.md).

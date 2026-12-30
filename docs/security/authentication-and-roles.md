@@ -2,23 +2,39 @@
 
 ## Sessão
 
-`POST /api/auth/login` valida Argon2, contenção persistente de tentativas e MFA TOTP quando habilitado.
-A verificação TOTP (RFC 6238, SHA-1, 6 dígitos, janela de ±1 passo de 30 s) é testada contra os vetores
-do RFC; **não existe fluxo de cadastro de MFA** (endpoint, tela ou script): `mfa_enabled` e o segredo só
-podem ser definidos diretamente no banco. Também não há proteção contra reuso do mesmo código dentro
-da janela. Até haver cadastro, MFA não deve ser apresentado como recurso disponível.
-O browser recebe `prescripta_session` HttpOnly, SameSite Lax e com `Secure` fora do modo local.
-`GET /api/auth/me` restaura a sessão. Senha, token, segredo MFA e API key nunca entram em auditoria
-ou payload de leitura.
+`POST /api/auth/login` valida a senha (Argon2) e, quando ativo, o segundo fator. O navegador recebe o
+cookie `prescripta_session`: HttpOnly, SameSite Lax e `Secure` fora do modo local. O `access_token` no
+corpo da resposta serve a clientes de API; a interface usa só o cookie.
 
-Cada access token carrega `jti`. `POST /api/auth/logout` remove o cookie **e** revoga no servidor os
-tokens apresentados (cookie e/ou `Authorization: Bearer`) até o próprio `exp`, em
-`revoked_access_tokens`; linhas vencidas são podadas a cada logout. A revogação é por sessão: outros
-dispositivos do mesmo usuário continuam válidos. Tokens sem `jti` (emitidos antes da v1.1) são
-rejeitados, exigindo novo login. O `access_token` no JSON do login existe para clientes de API
-(ex.: CDS); o frontend usa apenas o cookie. Desativar o usuário bloqueia a próxima requisição
-(`is_active` é verificado a cada chamada). Ainda não há revogação global ("sair de todos os
-dispositivos") nem rotação automática após troca de senha.
+Cinco falhas em 15 minutos bloqueiam a conta por 15 minutos. A contagem é feita no banco, em uma única
+instrução, então tentativas em paralelo contam todas. O mesmo limite vale para o segundo fator.
+
+| Ação | Efeito |
+| --- | --- |
+| Sair | Revoga no servidor o token apresentado, até ele vencer |
+| Encerrar as outras sessões | Invalida todos os tokens da conta, menos o atual |
+| Ativar ou desativar o segundo fator | Encerra as outras sessões |
+| Conta desativada pela administração | A próxima requisição é recusada |
+
+Tokens sem `jti`, emitidos antes da 1.1.0, são recusados. Tokens da 1.1.0 continuam válidos até
+vencer.
+
+## Segundo fator
+
+Cada pessoa ativa o segundo fator em **Segurança da conta**:
+
+1. O sistema mostra a chave para digitar no aplicativo autenticador.
+2. Um código correto confirma a ativação. Antes disso nada muda no login.
+3. Dez códigos de recuperação aparecem uma única vez. Cada um funciona uma vez.
+
+O TOTP segue o RFC 6238: SHA-1, seis dígitos, janela de um passo de 30 segundos para cada lado. Um
+código já usado não serve de novo. O segredo fica cifrado e os códigos de recuperação, em hash.
+
+A administração pode remover o segundo fator de outra conta da mesma instituição, para quem perdeu o
+aparelho. Não pode fazer isso com a própria conta.
+
+Senha, token, segredo e chave de API não aparecem em auditoria nem em respostas de leitura. Não há
+SSO/OIDC, recuperação de senha por e-mail nem chaves de acesso (*passkeys*).
 
 ## Profissão, papel e capacidades
 
@@ -35,6 +51,8 @@ O backend rejeita capacidades fora do template.
 | `psicologo` | paciente relacionado e segmento psicológico separado |
 | `auditor` | auditoria/relatórios autorizados, sem alteração clínica |
 | `clinical_safety_officer` | auditoria e governança de segurança, sem acesso a paciente por papel |
+| `recepcao` | agenda da instituição e diretório administrativo de pacientes; nenhuma tela clínica |
+| `pesquisador` | estudos sintéticos e resultados agregados |
 
 O frontend oculta rotas e ações pela mesma lista de capacidades, mas cada rota FastAPI repete a
 checagem e continua sendo a autoridade.
@@ -50,7 +68,8 @@ cubra objeto, capability e purpose. Relações possíveis:
 - break-glass temporário e explícito.
 
 Estar no mesmo tenant não concede lista nem leitura. Listagens são filtradas no banco; tentativa
-direta sem relação retorna negação sem revelar a existência do objeto. A negação e a operação clínica
+direta sem relação retorna negação sem revelar a existência do objeto. Auditoria, painel, execuções de
+protocolo, importações e relatórios seguem o mesmo limite de instituição. A negação e a operação clínica
 compartilham os limites transacionais definidos para evitar auditoria órfã.
 
 Break-glass exige capability, purpose, motivo detalhado, duração curta e chave de idempotência. Pode

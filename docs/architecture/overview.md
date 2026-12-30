@@ -12,7 +12,7 @@ O Prescripta é um monorepo com API FastAPI, aplicação React/TypeScript e pers
 - `backend/migrations`: schema versionado por Alembic;
 - `frontend/src`: shell responsivo, páginas, contratos, sessão e cliente HTTP;
 - `frontend/src/i18n`: resolução de locale e catálogos PT-BR/EN-US;
-- `docker-compose.yml`: PostgreSQL, migração one-shot, backend e frontend sem root.
+- `compose.yaml`: PostgreSQL, migração one-shot, backend e frontend sem root.
 
 ## Fluxo de decisão
 
@@ -28,6 +28,17 @@ request tipado
 
 `ClinicalDecisionOrchestrator` é a agregação autorizada de status. CRITICAL ou hard block vence indicação favorável; cobertura insuficiente nunca vira verde. Override cria outro evento e não reescreve a decisão. Locale traduz apresentação, nunca valor canônico, unidade, código ou autorização.
 
+## Agenda e documentos
+
+```text
+agendamento ──chegada──> atendimento ──vínculo de até 12 h──> prontuário ──> checagem
+laudo PDF ──processo isolado──> itens com trecho ──revisão humana──> contexto aceito ──┘
+```
+
+A agenda grava em tabelas próprias e não escreve decisão clínica. O contexto usado pela checagem lê
+apenas itens de laudo aceitos. Detalhes em [agenda](../product/clinic-operations.md) e
+[documentos](../product/patient-history-and-documents.md).
+
 ## Runtime em containers
 
 ```text
@@ -36,11 +47,11 @@ navegador → nginx sem root :8080 → FastAPI sem root :8000 → PostgreSQL int
                                 migrate one-shot
 ```
 
-As imagens têm bases fixadas por digest e builds multi-stage. O runtime usa filesystem somente leitura, `tmpfs`, `cap_drop: ALL`, `no-new-privileges`, healthchecks e limites. A readiness não depende de provider de IA. O socket Docker não é montado nos serviços.
+As imagens têm bases fixadas por digest e builds multi-stage. O runtime usa filesystem somente leitura, `tmpfs`, `cap_drop: ALL`, `no-new-privileges`, healthchecks e limites. `/api/health` indica processo vivo; `/api/ready` confere banco e versão do esquema e libera o tráfego. Nenhum dos dois depende de provedor de IA. O socket Docker não é montado nos serviços.
 
 ## Segurança e consistência
 
-O backend é a fonte real de autorização. Sessão usa cookie HttpOnly; login tem lockout persistente e MFA TOTP opcional. Produção falha no startup com segredo demo, SQLite, auto-seed, CORS local ou criptografia ausente para IA externa. Relatórios verificam o hash do snapshot imutável. Estado do circuit breaker de IA fica no banco para compartilhamento entre workers.
+O backend é a fonte real de autorização. Sessão usa cookie HttpOnly; login tem bloqueio persistente e segundo fator TOTP opcional. Produção falha no startup com segredo demo, SQLite, auto-seed, CORS local ou criptografia ausente para IA externa. Relatórios verificam o hash do snapshot imutável. Estado do circuit breaker de IA fica no banco para compartilhamento entre workers.
 
 ## Três pilares
 

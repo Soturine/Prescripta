@@ -91,3 +91,107 @@ para não divergir em silêncio.
 
 Consequências: código novo não deve ler `RiskEngine.evaluate(...).status`; remover esses campos fica
 para uma mudança de contrato com nota de atualização. Revisitar se surgir um segundo consumidor.
+
+## ADR 013 — Agenda como porta de entrada, não como ERP
+
+Contexto: clínicas trabalham a partir da agenda, e o Prescripta começava direto no prontuário. Os
+produtos de mercado juntam agenda, cobrança, convênio e telemedicina.
+
+Decisão: um módulo de agenda completo e pequeno, no mesmo monólito, que reutiliza instituição,
+usuários e pacientes. Agendamento e atendimento são entidades separadas. A recepção é um perfil novo,
+sem capacidade clínica. O atendimento cria um vínculo assistencial de até 12 horas pelo mesmo
+mecanismo de episódio que já existia, em vez de uma segunda regra de acesso.
+
+Consequências: financeiro, TISS, nota fiscal, estoque e telemedicina continuam fora. O módulo não
+escreve prescrição, linha do tempo clínica nem dados de pesquisa. Usuários criados antes da 1.2.0 não
+recebem as novas capacidades sozinhos; a administração precisa concedê-las.
+
+## ADR 014 — O banco impede a dupla reserva
+
+Contexto: conferir se o horário está livre e depois gravar deixa uma janela em que duas pessoas
+reservam a mesma vaga.
+
+Decisão: no PostgreSQL, restrições de exclusão por profissional, paciente e sala. No SQLite, que não
+tem esse recurso, toda requisição que escreve abre a transação com `BEGIN IMMEDIATE` e entra em fila.
+Remarcar altera a mesma linha em uma transação; o horário anterior vai para o histórico de eventos.
+
+Consequências: o SQLite aceita um escritor por vez, o que basta para uma demonstração local. Os
+testes de concorrência rodam nos dois bancos com conexões separadas.
+
+## ADR 015 — pypdf em processo separado
+
+Contexto: era preciso ler PDF de origem não confiável. PyMuPDF é mais rápido e preserva melhor o
+layout, mas a licença AGPL-3.0 conflita com a distribuição Apache-2.0 do projeto. Docling e Tesseract
+trazem modelos e binários que multiplicariam a imagem.
+
+Decisão: pypdf (BSD), em um processo filho com tempo, memória e CPU limitados. Página sem texto é
+declarada como pendente de OCR, nunca ignorada.
+
+Consequências: sem OCR e sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`.
+
+## ADR 016 — O arquivo original fica no banco
+
+Contexto: guardar o PDF em disco ou em um bucket exigiria outro controle de acesso, outro backup e
+uma forma de manter arquivo e registro consistentes.
+
+Decisão: os bytes ficam no banco, na mesma transação do registro, com SHA-256 e limite de 10 MB.
+
+Consequências: autorização, exclusão e backup têm um só caminho. O banco cresce com os anexos. Se o
+volume justificar, um armazenamento de objetos entra pelo serviço de ingestão, sem mudar a API.
+
+## ADR 017 — Contexto de paciente não sai para IA externa
+
+Contexto: a auditoria encontrou quatro caminhos que enviavam contexto clínico a provedor externo
+depois de uma pseudonimização por expressão regular. Pseudonimizar não é anonimizar.
+
+Decisão: toda chamada externa passa por um único gateway e declara a classe do dado. Conteúdo sensível
+é negado antes de abrir conexão. O caminho permitido é um provedor local autorizado ou o texto
+determinístico.
+
+Consequências: explicação, relatório, protocolo e extração ficam sem redação por IA externa. Fontes
+públicas e resultados agregados de pesquisa continuam podendo usar provedor externo.
+
+## ADR 018 — Nomes de substâncias resolvidos nos dois lados
+
+Contexto: a alergia "amoxicilina" não encontrava o produto "Amoxicilina tri-hidratada + clavulanato",
+porque a comparação era feita por texto. O lado do paciente já resolvia marcas e classes; o do
+medicamento prescrito, não.
+
+Decisão: um único resolvedor transforma marca, sal, combinação, nome em inglês e classe em substâncias
+do catálogo, para o paciente e para o produto. Um termo que não é reconhecido vira
+`TERMINOLOGY_UNRESOLVED` e impede o resultado "sem achados". Uma marca usada por dois produtos
+diferentes não é resolvida por palpite.
+
+Consequências: mais checagens terminam em dados insuficientes. É o lado certo para errar.
+
+## ADR 019 — Isolamento por instituição na linha, sem RLS por enquanto
+
+Contexto: registros antigos, como execuções de protocolo e eventos de auditoria, não têm coluna de
+instituição. A revisão encontrou leituras entre instituições por esse motivo.
+
+Decisão: manter um banco com escopo por linha. Registro sem instituição pertence à instituição de quem
+o criou. Um teste percorre todas as operações `GET` da API como médico, administração e auditoria de
+outra instituição e falha se o nome de um paciente aparecer.
+
+Alternativas: *Row-Level Security* daria uma segunda barreira, mas exige um papel de banco sem posse
+das tabelas e contexto por conexão; sem isso seria decorativa. Um banco por cliente isola melhor e
+custa mais para operar. As duas opções devem ser revistas antes de hospedar clientes reais.
+
+## ADR 020 — Segundo fator e sessões na conta da própria pessoa
+
+Decisão: o segredo TOTP é mostrado como texto para digitar no aplicativo autenticador, sem biblioteca
+de QR code. Ele só passa a valer depois de um código correto. Dez códigos de recuperação aparecem uma
+vez e são guardados como hash. Cada usuário tem uma versão de sessão: aumentá-la encerra as outras
+sessões. A administração não redefine o próprio segundo fator.
+
+`/api/health` responde se o processo está vivo. `/api/ready` responde se o banco está acessível e no
+esquema esperado, e é o que o Compose usa para liberar tráfego.
+
+## ADR 021 — Ler um relatório não emite um relatório
+
+Contexto: abrir um PDF por `GET` chamava IA e gravava um novo registro de relatório a cada leitura.
+
+Decisão: `GET` devolve o conteúdo sem IA e sem gravação. `POST` emite: compõe a narrativa quando
+permitido, grava hash e autoria, e repetir o pedido sobre o mesmo conteúdo devolve a emissão já feita.
+
+Consequências: clientes que dependiam do `GET` para registrar emissão precisam usar `POST`.

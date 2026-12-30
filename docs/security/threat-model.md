@@ -30,17 +30,17 @@ API ── policy + autorização por objeto ── PostgreSQL
 
 | Ameaça | Controle atual | Risco residual/ação |
 | --- | --- | --- |
-| roubo ou replay de sessão | cookie HttpOnly, SameSite Lax, expiração JWT, logout com revogação server-side por `jti` | falta revogação global por usuário e CSRF token explícito para topologias cross-site |
-| brute force/credential stuffing | lockout persistente por identificador hasheado, MFA TOTP opcional, auditoria | rate limit distribuído de borda ainda recomendado |
-| BOLA/BFLA e tenant escape | capacidade global + instituição + relação/purpose por paciente; lista filtrada; grants/care team/episode/break-glass; testes same-tenant e cross-tenant | revisão endpoint a endpoint e política ABAC institucional continuam necessárias |
+| roubo ou replay de sessão | cookie HttpOnly, SameSite Lax, expiração, revogação no servidor por `jti` e encerramento das outras sessões por versão | falta CSRF token explícito para topologias cross-site e vínculo da sessão ao dispositivo |
+| brute force/credential stuffing | bloqueio por conta contado no banco em instrução única, também para o segundo fator; TOTP opcional sem reuso de código; auditoria | rate limit distribuído de borda ainda recomendado |
+| BOLA/BFLA e tenant escape | capacidade global + instituição + relação/purpose por paciente; lista filtrada; grants/care team/episode/break-glass; teste que percorre todos os `GET` como outra instituição | o isolamento depende da aplicação: não há Row-Level Security (ADR 019) |
 | mass assignment/adulteração de decisão | schemas `extra=forbid`, regras resolvidas no servidor, explicação por `audit_id` | novos endpoints precisam repetir o padrão |
 | alteração histórica | snapshot imutável, JSON canônico, hash versionado, relatórios snapshot-only | assinatura externa/WORM e timestamp confiável não existem |
 | SSRF/DNS rebinding/redirect | endpoints oficiais fixos; allowlist/porta exatas; resolução fixada no IP efetivamente conectado com Host/SNI original; redirects bloqueados; limites de timeout e tamanho | firewall/proxy de egress permanece defesa adicional do deployment |
-| vazamento a IA | classificação por tarefa, provider local para sensitive/restricted, contexto minimizado, credencial criptografada, sem chave/prompt bruto no frontend ou registro | DLP independente e contrato com provider não foram validados |
+| vazamento a IA | gateway único que nega contexto de paciente antes da conexão (ADR 017), credencial criptografada, sem chave ou prompt bruto no frontend ou registro | DLP independente e contrato com provider não foram validados |
 | prompt injection/source poisoning | índice bloqueado por hash, chunks, marcadores rejeitados, IA não decide risco | detecção é heurística; curadoria e avaliação formal de groundedness pendem |
 | SQL injection ou consulta ampla em Research | cohort DSL sem SQL livre, critérios/operadores allowlisted, limite de predicados/janelas/custo e SQLAlchemy | novos fenótipos precisam passar pela mesma revisão; testes de carga em base real pendem |
 | tenant escape em estudo/fonte/run | instituição em todos os objetos, capabilities separadas e resposta sem objeto fora de escopo | ABAC e hierarquias multi-instituição reais ainda não foram modeladas |
-| reidentificação por resultado pequeno | resposta aggregate-first e snapshot sem IDs de paciente | política formal de small-cell suppression ainda não existe; somente dados sintéticos são permitidos |
+| reidentificação por resultado pequeno | resposta aggregate-first e snapshot sem IDs de paciente | há supressão de células pequenas nos resultados, sem prova formal contra diferenciação entre consultas; somente dados sintéticos são permitidos |
 | adulteração de estudo revisado | versões revisadas e runs imutáveis, JSON canônico, hashes e nova versão para correção | falta assinatura externa, WORM e preservação do dataset original |
 | log/CSV/XSS injection | redaction de eventos, JSON tipado, React escaping, export controlado | testes DAST e fórmula CSV em todos os campos devem continuar no roadmap |
 | dependência/Action comprometida | lockfiles, Actions por SHA, Dependabot, CodeQL, SCA, gitleaks e SBOM | majors deferidos exigem nova revisão; não há exceção high/critical ativa |
@@ -53,6 +53,12 @@ API ── policy + autorização por objeto ── PostgreSQL
 | porta ou banco exposto indevidamente | PostgreSQL somente em rede interna; portas da API/UI configuráveis; CORS e startup seguro | Compose local publica API/UI no host; deployment real precisa TLS, firewall e proxy |
 | confusão por localização clínica | catálogos curados, equivalência testada, códigos/unidades/enum canônico não traduzidos | revisão linguística por profissionais e locales adicionais ainda pendem |
 | rastreamento por imagem externa/XSS visual | assets locais, sem hotlink e CSP restrita sem `img-src *` | novos assets exigem licença, manifesto, compressão e revisão da CSP |
+| arquivo malicioso em laudo | tipo conferido pelo conteúdo, recusa de PDF com senha ou anexo, leitura em processo filho com limites, nenhum script executado | sem antivírus; no Windows o processo filho só tem limite de tempo |
+| texto de laudo que tenta dar ordens | documento é dado: extração por regras, proposta conferida contra o texto e revisão humana por item | provedor local autorizado ainda pode propor item enganoso, que depende da revisão |
+| dupla reserva ou corrida na agenda | restrição de exclusão no PostgreSQL, escritor único no SQLite, chave de idempotência | SQLite aceita um escritor por vez |
+| recepção alcança dado clínico | perfil sem capacidade clínica, diretório com campos mínimos, testes por endereço direto | exportar a agenda por captura de tela não é evitável |
+| abuso do pedido público de horário | desligado por padrão, convite de uso único com validade, resposta única para convite inválido, código fora da URL enviada ao servidor | limite por endereço de origem vira coletivo atrás de proxy |
+| dado de uma sessão aparece na seguinte | cache do navegador descartado na troca de sessão e entre abas | extensões do navegador estão fora do controle |
 | indisponibilidade/DoS | paginação, limites de payload, timeout/retry/circuit breaker compartilhado | quotas por tenant, fila e testes de carga distribuída pendem |
 | segredo/default em produção | startup falha com segredo demo, SQLite, auto-seed, CORS local ou criptografia ausente | deployment precisa fornecer secret manager, TLS e observabilidade |
 

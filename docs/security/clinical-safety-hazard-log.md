@@ -25,6 +25,13 @@ Nenhum item foi avaliado por comitê clínico externo.
 | H-18 | tradução altera a interpretação de risco, status, unidade ou código clínico | catastrófica | catálogos estáticos revisáveis, valores canônicos preservados, units/codes não traduzidos, testes de equivalência PT-BR/EN-US e fallback PT-BR | revisão linguística clínica formal e validação com usuários bilíngues pendem |
 | H-19 | mapping terminológico incorreto transforma um código em conceito clínico diferente | catastrófica | sugestão não aprova; mapping versionado exige revisor independente, alvo Standard ativo, domínio compatível e falha fechada em ambiguidade | conteúdo e revisão clínica/epidemiológica externos pendem |
 | H-20 | export parcial é interpretado como OMOP válido ou RWE real | maior | synthetic-only, claim `omop_v5_4_partial_adapter`, source values, concept 0 e matriz DQD/Achilles/ATLAS explícita | barreiras organizacionais e validação externa não são garantidas pelo código |
+| H-21 | alergia registrada não bloqueia porque o produto usa marca, sal, combinação ou classe | catastrófica | resolvedor único para paciente e produto (ADR 018); termo não reconhecido gera abstention; `test_clinical_terms.py` | catálogo de nomes é demonstrativo e incompleto |
+| H-22 | item de laudo entra no contexto sem revisão ou depois de rejeitado | catastrófica | seleção vazia por padrão, aceite por item, contexto lê só o aceito; `test_document_review_integrity.py` | revisor pode aceitar item errado |
+| H-23 | negação, familiar ou uso passado lido como fato atual | catastrófica | leitura por item com trecho e página; negação precisa governar o termo; `test_clinical_text_extraction.py` | redação incomum pode escapar; o original fica disponível |
+| H-24 | página não lida passa despercebida | maior | cobertura por página, aviso na revisão, sem truncamento silencioso | sem OCR |
+| H-25 | formulário de prescrição já vem com paciente ou dose de exemplo e é enviado sem perceber | maior | formulário abre vazio e exige escolha explícita | nenhum conhecido |
+| H-26 | agendamento é tratado como atendimento ocorrido | moderada | entidades separadas; agenda não escreve prontuário nem pesquisa (ADR 013) | nenhum conhecido |
+| H-27 | reserva perdida ou dobrada atrasa o cuidado | moderada | garantia no banco e testes de concorrência (ADR 014) | não substitui triagem nem canal de urgência |
 
 ## Critério de liberação
 
