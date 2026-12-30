@@ -364,13 +364,13 @@ class EmergencyProtocolService:
                 [
                     "",
                     "Dados do paciente considerados:",
-                    f"- Referencia: {patient_context_summary.get('patient_reference', '-')}",
+                    f"- Referência: {patient_context_summary.get('patient_reference', '-')}",
                     f"- Idade: {patient_context_summary.get('age_years', '-')}",
                     f"- Peso: {patient_context_summary.get('weight_kg', '-')}",
                     f"- Altura/IMC: {patient_context_summary.get('height_cm', '-')} / {patient_context_summary.get('bmi', '-')}",
                     f"- Alergias: {', '.join(patient_context_summary.get('allergies', []) or ['-'])}",
                     f"- Medicamentos em uso: {', '.join(patient_context_summary.get('current_medications', []) or ['-'])}",
-                    f"- Fatores neuropsiquiatricos: {', '.join(patient_context_summary.get('mental_health_factors', []) or ['-'])}",
+                    f"- Fatores neuropsiquiátricos: {', '.join(patient_context_summary.get('mental_health_factors', []) or ['-'])}",
                     f"- Dados faltantes: {', '.join(patient_context_summary.get('missing_data', []) or ['-'])}",
                 ]
             )
@@ -672,7 +672,7 @@ class EmergencyProtocolService:
         flags: list[str] = []
         if summary.get("allergies"):
             flags.append(
-                "Paciente tem alergias registradas; revisar exposicoes e medicamentos do protocolo."
+                "Paciente tem alergias registradas; revisar exposições e medicamentos do protocolo."
             )
         if summary.get("current_medications"):
             flags.append(
@@ -684,14 +684,14 @@ class EmergencyProtocolService:
             )
         clinical = summary.get("clinical_flags") or {}
         for key, label in {
-            "renal": "funcao renal",
-            "hepatic": "funcao hepatica",
-            "cardiac": "contexto cardiaco",
-            "gastrointestinal": "historico gastrointestinal",
+            "renal": "Função renal",
+            "hepatic": "Função hepática",
+            "cardiac": "Contexto cardíaco",
+            "gastrointestinal": "Histórico gastrointestinal",
         }.items():
             value = clinical.get(key)
             if value and value != "unknown":
-                flags.append(f"{label.title()} registrada: revisar cautelas do protocolo.")
+                flags.append(f"{label} com registro: revisar cautelas do protocolo.")
         if summary.get("missing_data"):
             flags.append("Há dados faltantes do paciente; interpretar o protocolo com cautela.")
         return flags[:6]

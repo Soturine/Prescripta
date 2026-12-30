@@ -35,7 +35,7 @@ def render_report_html(
         _audit_section(bundle),
         _table_section("Evidências da decisão", evidence),
         _timeline_section(timeline),
-        _paragraph_section("Limitacoes", narrative.narrative.limitations_note),
+        _paragraph_section("Limitações", narrative.narrative.limitations_note),
         _paragraph_section("Aviso legal", LEGAL_NOTICE),
     ]
     body = "\n".join(section for section in sections if section)
@@ -94,12 +94,12 @@ def render_report_lines(
         lines.extend(
             [
                 "",
-                "Prescricao",
+                "Prescrição",
                 f"Medicamento: {prescription.medication_name}",
                 f"Princípio ativo: {prescription.active_ingredient or '-'}",
                 f"Dose: {prescription.dose_per_administration}",
                 f"Frequência: {prescription.frequency}",
-                f"Dose diaria: {prescription.daily_dose}",
+                f"Dose diária: {prescription.daily_dose}",
                 f"Dose acumulada: {prescription.accumulated_dose or '-'}",
                 f"Status: {prescription.status}",
                 f"Risco: {prescription.risk_level}",
@@ -121,11 +121,11 @@ def render_report_lines(
         )
     if bundle.reconciliation_result is not None:
         lines.extend(
-            ["", "Reconciliacao", _short_json(bundle.reconciliation_result.get("summary"))]
+            ["", "Reconciliação", _short_json(bundle.reconciliation_result.get("summary"))]
         )
     if bundle.audit_result is not None:
         lines.extend(["", "Auditoria", f"Eventos: {bundle.audit_result.get('total_events', 0)}"])
-    lines.extend(["", "Evidencias"])
+    lines.extend(["", "Evidências"])
     for item in evidence:
         lines.append(
             f"- {item.get('code') or item.get('source_id')}: "
@@ -134,7 +134,7 @@ def render_report_lines(
     lines.extend(["", "Linha do tempo"])
     for item in timeline:
         lines.append(f"- {item.get('title')}: {item.get('status')}")
-    lines.extend(["", "Limitacoes", narrative.narrative.limitations_note or "-", "", LEGAL_NOTICE])
+    lines.extend(["", "Limitações", narrative.narrative.limitations_note or "-", "", LEGAL_NOTICE])
     return lines
 
 
@@ -161,14 +161,14 @@ def _prescription_section(bundle: ReportEvidenceBundle) -> str:
         ("Medicamento", prescription.medication_name),
         ("Princípio ativo", prescription.active_ingredient or "-"),
         ("Dose", prescription.dose_per_administration),
-        ("Frequencia", prescription.frequency),
-        ("Dose diaria", prescription.daily_dose),
+        ("Frequência", prescription.frequency),
+        ("Dose diária", prescription.daily_dose),
         ("Dose acumulada", prescription.accumulated_dose or "-"),
-        ("Duracao", prescription.duration or "-"),
+        ("Duração", prescription.duration or "-"),
         ("Status", prescription.status),
         ("Risco", prescription.risk_level),
     ]
-    return _section("Prescricao", rows)
+    return _section("Prescrição", rows)
 
 
 def _protocol_section(bundle: ReportEvidenceBundle) -> str:
@@ -177,12 +177,12 @@ def _protocol_section(bundle: ReportEvidenceBundle) -> str:
         return ""
     rows = [
         ("Protocolo", str(result.get("protocol_title") or "-")),
-        ("Versao", str(result.get("protocol_version") or "-")),
+        ("Versão", str(result.get("protocol_version") or "-")),
         ("Categoria", str(result.get("protocol_category") or "-")),
         ("Severidade", str(result.get("protocol_severity") or "-")),
         ("Paciente", str(result.get("patient_reference") or "-")),
         ("Flags", "; ".join(result.get("triage_flags") or []) or "-"),
-        ("Calculculos", _short_json(result.get("calculated_values") or [])),
+        ("Cálculos", _short_json(result.get("calculated_values") or [])),
     ]
     return _section("Protocolo rápido", rows)
 

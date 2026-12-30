@@ -66,7 +66,7 @@ def check_weight_based_dose(
             code="WEIGHT_BASED_DOSE_EXCEEDED",
             title="Dose por peso acima do limite cadastrado",
             description=(
-                f"Dose diaria calculada: {format_clinical_decimal(daily_decimal)} mg. "
+                f"Dose diária calculada: {format_clinical_decimal(daily_decimal)} mg. "
                 f"Limite por peso demonstrativo: {format_clinical_decimal(weight_limit)} mg/dia "
                 f"({medication.dose_mg_per_kg:g} mg/kg x {patient.weight_kg:g} kg)."
             ),
