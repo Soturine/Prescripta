@@ -30,6 +30,8 @@ from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 from app.services.normalizer import normalize_text
 
+# Só um release importado tem conceitos para citar; "configured" ainda está vazio.
+USABLE_RELEASE_STATUSES = frozenset({"installed"})
 MAX_IMPORT_BYTES = 5_000_000
 MAX_UNCOMPRESSED_BYTES = 20_000_000
 MAX_ROWS = 50_000

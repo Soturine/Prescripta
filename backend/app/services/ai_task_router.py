@@ -29,6 +29,7 @@ from app.services.canonical_json import canonical_sha256, json_compatible
 from app.services.cohort_dsl import CohortDSLValidationError, CohortDSLValidator
 from app.services.research_analysis_service import ResearchAnalysisService
 from app.services.research_service import ResearchService
+from app.services.terminology_registry_service import USABLE_RELEASE_STATUSES
 
 TASK_TEMPLATE_VERSIONS = {
     "clinical_decision_explanation": "clinical-explanation-v1",
@@ -462,7 +463,7 @@ class AITaskRouter:
                     or concept.institution_id != actor.institution_id
                     or release.institution_id != actor.institution_id
                     or concept.invalid_reason is not None
-                    or release.status not in {"active", "imported"}
+                    or release.status not in USABLE_RELEASE_STATUSES
                 ):
                     raise AITaskError("unsupported_concept")
         if request.task_type == "comparative_analysis_interpretation":

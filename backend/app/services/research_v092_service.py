@@ -33,6 +33,7 @@ from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256, json_compatible
 from app.services.comparative_analytics_service import ComparativeAnalyticsEngine
 from app.services.research_service import ResearchConflict, ResearchNotFound
+from app.services.terminology_registry_service import USABLE_RELEASE_STATUSES
 
 
 class ResearchV092Service:
@@ -102,8 +103,8 @@ class ResearchV092Service:
             release = self.db.get(TerminologyReleaseModel, release_id)
             if release is None or release.institution_id != actor.institution_id:
                 raise ResearchNotFound("Terminology release fora do escopo autorizado.")
-            if release.status not in {"active", "imported"}:
-                raise ResearchConflict("Terminology release não está ativa/importada.")
+            if release.status not in USABLE_RELEASE_STATUSES:
+                raise ResearchConflict("Terminology release ainda não foi importada.")
             terminology_refs.append(
                 {"id": release.id, "version": release.version, "hash": release.content_hash}
             )

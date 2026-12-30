@@ -32,6 +32,7 @@ from app.schemas.terminology_schema import (
 from app.services.canonical_json import canonical_sha256
 from app.services.omop_adapter_service import OmopAdapterError, OmopAdapterService
 from app.services.terminology_registry_service import (
+    USABLE_RELEASE_STATUSES,
     TerminologyError,
     TerminologyRegistryService,
 )
@@ -120,6 +121,8 @@ def test_governed_terminology_import_mapping_review_and_drift(
         b"D1,Synthetic drug alpha,Drug,source,,deprecated\n"
     )
     release_v2, _ = _import_csv(service, source, raw_v2, "fixture-v2", author)
+    # Pesquisa e tarefas de IA só citam conceitos de release neste estado.
+    assert {release_v1.status, release_v2.status} <= USABLE_RELEASE_STATUSES
     codes = list(
         db_session.scalars(
             select(TerminologyConceptModel).where(
