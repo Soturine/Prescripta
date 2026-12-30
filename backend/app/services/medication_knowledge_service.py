@@ -152,7 +152,7 @@ class MedicationKnowledgeService:
     ) -> MedicationKnowledgeCurationModel:
         item = self.db.get(MedicationKnowledgeCurationModel, item_id)
         if item is None:
-            raise ValueError("Item de curadoria nao encontrado.")
+            raise ValueError("Item de curadoria não encontrado.")
         final_payload = payload.edited_payload or item.extracted_payload or {}
         if payload.decision == "approve":
             item.review_status = "approved"
@@ -226,8 +226,8 @@ class MedicationKnowledgeService:
             source_url=payload.source_url,
             validation_status="pending_review",
             limitations=[
-                "Fallback local nao interpreta bula completa; revisar fonte oficial.",
-                "Dados extraidos por IA/fallback ficam pendentes e nao substituem Anvisa/DCB.",
+                "Fallback local não interpreta bula completa; revisar fonte oficial.",
+                "Dados extraídos por IA/fallback ficam pendentes e não substituem Anvisa/DCB.",
             ],
         )
 
@@ -261,7 +261,7 @@ class MedicationKnowledgeService:
             hepatic_caution=bool(raw.get("hepatic_caution")),
             psychiatric_cautions=_as_list(raw.get("psychiatric_cautions")),
             reproductive_cautions=_as_list(raw.get("reproductive_cautions")),
-            limitations=["Importado como pendente de revisao humana."],
+            limitations=["Importado como pendente de revisão humana."],
         )
 
     def _upsert_active_ingredient(self, payload: dict[str, Any]) -> None:

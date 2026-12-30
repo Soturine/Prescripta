@@ -601,7 +601,7 @@ class ClinicalReconciliationService:
         for item in self._draft_items(batch):
             if item.item_id == item_id:
                 return item
-        raise ValueError("Item de reconciliacao nao encontrado.")
+        raise ValueError("Item de reconciliação não encontrado.")
 
     def _decision_for_item_by_id(self, item_id: str) -> ClinicalReconciliationDecisionModel | None:
         return self.db.scalar(

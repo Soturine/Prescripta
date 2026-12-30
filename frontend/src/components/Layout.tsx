@@ -5,7 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { APP_ROUTES, findRoute, routeAllowed } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
-import { formatRole } from "../utils/formatters";
+import { formatRole, translateCode } from "../utils/formatters";
 import LanguageSelector from "./LanguageSelector";
 import Sidebar from "./Sidebar";
 import ThemeSelector from "./ThemeSelector";
@@ -101,7 +101,7 @@ export default function Layout() {
                 <div className="border-b border-slate-100 px-2 pb-3">
                   <p className="font-bold text-ink">{user?.name}</p>
                   <p className="mt-0.5 break-all text-xs text-slate-500">{user?.email}</p>
-                  <p className="mt-2 text-xs font-semibold text-slate-600">{formatRole(user?.role)}{user?.specialty_codes?.length ? ` (${user.specialty_codes.join(", ")})` : ""}</p>
+                  <p className="mt-2 text-xs font-semibold text-slate-600">{formatRole(user?.role)}{user?.specialty_codes?.length ? ` (${user.specialty_codes.map((code) => translateCode("specialties", code)).join(", ")})` : ""}</p>
                 </div>
                 <div className="my-3 flex items-center gap-2 px-2 text-xs font-semibold text-emerald-800"><ShieldCheck aria-hidden="true" className="h-4 w-4" />{t("shell.protectedSession")}</div>
                 <div className="mb-3"><ThemeSelector /></div>

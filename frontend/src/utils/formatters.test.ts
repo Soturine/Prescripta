@@ -20,7 +20,7 @@ describe("formatadores de domínio", () => {
     expect(formatStatus("bloqueado")).toBe("Bloqueado");
     expect(formatRole("farmaceutico")).toBe("Farmacêutico");
     expect(formatAuditAction("patient.create")).toBe("Criou paciente");
-    expect(formatAuditAction("decision_override.reviewed")).toBe("Revisou override clínico");
+    expect(formatAuditAction("decision_override.reviewed")).toBe("Revisou exceção clínica");
     expect(formatAuditAction("custom.event")).toBe("Custom event");
   });
 

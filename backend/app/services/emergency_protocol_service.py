@@ -119,7 +119,7 @@ class EmergencyProtocolService:
             patient is None
             or not ObjectAuthorizationService(self.db).require_patient(user, patient.id)
         ):
-            raise ProtocolValidationError("Paciente selecionado nao encontrado.")
+            raise ProtocolValidationError("Paciente selecionado não encontrado.")
         context = self._context_with_patient(payload.context, patient)
         self._validate_context(protocol, context)
         protocol_version = self._ensure_protocol_version(protocol)
@@ -171,7 +171,7 @@ class EmergencyProtocolService:
                     institution_id=patient.institution_id,
                     event_type="protocol_run",
                     title=f"Protocolo executado: {protocol.title}",
-                    summary="Execucao auditavel de protocolo rapido com contexto do paciente.",
+                    summary="Execução auditável de protocolo rápido com contexto do paciente.",
                     source_type="protocol",
                     source_system="prescripta",
                     payload={
@@ -251,7 +251,7 @@ class EmergencyProtocolService:
             calculated_values=calculations,
             timeline=timeline,
             evidence=evidence,
-            audit_notice=f"Execucao #{run.id} registrada na auditoria #{event.id}.",
+            audit_notice=f"Execução #{run.id} registrada na auditoria #{event.id}.",
             educational_notice=PROTOCOL_EDUCATIONAL_NOTICE,
         )
 
@@ -340,7 +340,7 @@ class EmergencyProtocolService:
         lines = [
             "Prescripta - Relatório de Protocolo Rápido",
             f"Protocolo: {protocol.title}",
-            f"Versao do protocolo: {protocol_version}",
+            f"Versão do protocolo: {protocol_version}",
             f"Categoria: {protocol.category}",
             f"Severidade: {protocol.severity_level}",
             f"Fonte: {protocol.source_name}",
@@ -680,7 +680,7 @@ class EmergencyProtocolService:
             )
         if summary.get("mental_health_factors"):
             flags.append(
-                "Fatores neuropsiquiatricos registrados exigem revisao contextual profissional."
+                "Fatores neuropsiquiátricos registrados exigem revisão contextual profissional."
             )
         clinical = summary.get("clinical_flags") or {}
         for key, label in {
@@ -693,7 +693,7 @@ class EmergencyProtocolService:
             if value and value != "unknown":
                 flags.append(f"{label.title()} registrada: revisar cautelas do protocolo.")
         if summary.get("missing_data"):
-            flags.append("Ha dados faltantes do paciente; interpretar o protocolo com cautela.")
+            flags.append("Há dados faltantes do paciente; interpretar o protocolo com cautela.")
         return flags[:6]
 
     def _latest_generated_report_id(self, run_id: int) -> int | None:
@@ -729,16 +729,16 @@ class EmergencyProtocolService:
 
     def _run_model(self, run_id: int | None, protocol_id: str) -> EmergencyProtocolRunModel:
         if run_id is None:
-            raise ProtocolValidationError("Informe a execucao do protocolo.")
+            raise ProtocolValidationError("Informe a execução do protocolo.")
         run = self.db.get(EmergencyProtocolRunModel, run_id)
         user = self.db.info.get("current_user")
         if run is None or (
             user is not None
             and not ObjectAuthorizationService(self.db).can_read_protocol_run(user, run)
         ):
-            raise ProtocolNotFoundError("Execucao de protocolo nao encontrada.")
+            raise ProtocolNotFoundError("Execução de protocolo não encontrada.")
         if run.protocol_id != protocol_id:
-            raise ProtocolValidationError("Execucao nao pertence ao protocolo informado.")
+            raise ProtocolValidationError("Execução não pertence ao protocolo informado.")
         return run
 
 

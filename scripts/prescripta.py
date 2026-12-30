@@ -89,7 +89,7 @@ def port_is_free(port: int) -> bool:
 
 def http_status(url: str) -> int | None:
     try:
-        with urllib.request.urlopen(url, timeout=3) as response:  # noqa: S310 - só 127.0.0.1
+        with urllib.request.urlopen(url, timeout=3) as response:
             return response.status
     except urllib.error.HTTPError as error:
         return error.code

@@ -60,7 +60,7 @@ def decode_access_token(token: str) -> dict[str, Any]:
             options={"require": ["exp", "sub", "jti"]},
         )
     except InvalidTokenError as exc:
-        raise ValueError("Token invalido.") from exc
+        raise ValueError("Token inválido.") from exc
 
 
 def _sensitive_fernet() -> Fernet:

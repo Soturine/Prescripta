@@ -186,5 +186,5 @@ class PatientFunctionalProfileRead(PatientFunctionalProfileBase):
     updated_at: datetime | None = None
     unknown_fields: list[str] = Field(default_factory=list)
     educational_notice: str = (
-        "Perfil funcional demonstrativo; dados desconhecidos geram alerta geral, nao bloqueio."
+        "Perfil funcional demonstrativo; dados desconhecidos geram alerta geral, não bloqueio."
     )

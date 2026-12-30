@@ -36,7 +36,7 @@ def get_current_user(
     except (TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token invalido.",
+            detail="Token inválido.",
             headers={"WWW-Authenticate": "Bearer"},
         ) from None
     if SessionRevocationService(db).is_revoked(str(payload["jti"])):
@@ -50,7 +50,7 @@ def get_current_user(
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token invalido.",
+            detail="Token inválido.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     if payload.get("sv", 1) != user.session_version:

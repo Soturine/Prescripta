@@ -56,7 +56,7 @@ class PatientIdentifierService:
     ) -> PatientIdentifierModel:
         normalized_type = normalize_identifier_type(identifier_type)
         if normalized_type not in ALLOWED_IDENTIFIER_TYPES:
-            raise ValueError("Tipo de identificador nao permitido.")
+            raise ValueError("Tipo de identificador não permitido.")
         identifier_hash = hash_identifier(normalized_type, identifier_value)
         existing = self.db.scalar(
             select(PatientIdentifierModel).where(

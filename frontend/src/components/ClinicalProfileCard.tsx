@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Patient } from "../types/patient";
 import { formatClinicalValue } from "../utils/clinicalVocabulary";
-import { formatDateTime, joinList } from "../utils/formatters";
+import { formatDateTime, joinList, translateCode } from "../utils/formatters";
 
 type ClinicalProfileCardProps = {
   patient: Patient;
@@ -63,7 +63,7 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
                 className="rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-slate-700"
                 key={identifier.id}
               >
-                {identifier.display_masked}
+                {`${translateCode("identifierTypes", identifier.identifier_type)}: ${identifier.display_masked.replace(/^.*: /, "")}`}
               </span>
             ))
           ) : (

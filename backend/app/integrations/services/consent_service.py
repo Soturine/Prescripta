@@ -19,7 +19,7 @@ class ConsentService:
         source_system: str,
     ) -> ConsentRecordModel:
         if not consent_confirmed:
-            raise ValueError("Importacao clinica exige consentimento ou base legal aplicavel.")
+            raise ValueError("Importação clínica exige consentimento ou base legal aplicável.")
         record = ConsentRecordModel(
             patient_id=patient_id,
             authorized_by=authorized_by,

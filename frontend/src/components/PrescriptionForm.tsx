@@ -234,8 +234,8 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
 const optionalNumber = { setValueAs: (value: string) => value === "" ? undefined : Number(value) } as const;
 
 const amountUnits = (t: TFunction) => [
-  ["mg", `mg · ${t("prescription.form.dimensions.mass")}`], ["mcg", `mcg · ${t("prescription.form.dimensions.mass")}`], ["g", `g · ${t("prescription.form.dimensions.mass")}`], ["mL", `mL · ${t("prescription.form.dimensions.volume")}`],
-  ["mg/kg", `mg/kg · ${t("prescription.form.dimensions.byWeight")}`], ["mcg/kg", `mcg/kg · ${t("prescription.form.dimensions.byWeight")}`], ["mg/m2", `mg/m² · ${t("prescription.form.dimensions.bySurface")}`], ["mcg/kg/min", `mcg/kg/min · ${t("prescription.form.dimensions.rateByWeight")}`],
+  ["mg", `mg (${t("prescription.form.dimensions.mass")})`], ["mcg", `mcg (${t("prescription.form.dimensions.mass")})`], ["g", `g (${t("prescription.form.dimensions.mass")})`], ["mL", `mL (${t("prescription.form.dimensions.volume")})`],
+  ["mg/kg", `mg/kg (${t("prescription.form.dimensions.byWeight")})`], ["mcg/kg", `mcg/kg (${t("prescription.form.dimensions.byWeight")})`], ["mg/m2", `mg/m² (${t("prescription.form.dimensions.bySurface")})`], ["mcg/kg/min", `mcg/kg/min (${t("prescription.form.dimensions.rateByWeight")})`],
 ] as const;
 
 function dimensionLabel(unit: string, t: TFunction) {

@@ -104,10 +104,12 @@ export default function DayGrid({
               <ol>
                 {own.map(({ item, ...span }) => {
                   const position = box({ from: span.from, to: Math.max(span.to, span.from + MIN_BLOCK_MINUTES) });
+                  // Duas linhas não cabem em um retorno curto: o detalhe segue na mesma linha.
+                  const oneLine = span.to - span.from < 30;
                   return (
                     <li key={item.id}>
                       <button
-                        className="appointment-block"
+                        className={`appointment-block ${oneLine ? "flex items-baseline gap-2" : ""}`}
                         data-status={item.status}
                         onClick={() => onSelect(item)}
                         style={position}
@@ -117,7 +119,7 @@ export default function DayGrid({
                           <span className="tabular-number">{formatClock(item.starts_at, zone, locale)}</span>{" "}
                           <strong>{item.patient.name}</strong>
                         </span>
-                        <span className="block truncate text-xs">
+                        <span className="block min-w-0 truncate text-xs">
                           {t(`schedule.statuses.${item.status}`)}, {item.service.name}
                         </span>
                       </button>

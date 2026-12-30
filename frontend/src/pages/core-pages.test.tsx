@@ -168,7 +168,7 @@ describe("dashboard e estados de acesso", () => {
   it("explica a negação profissional sem prometer acesso por tenant", () => {
     renderPage(<AccessDenied />);
     expect(screen.getByRole("heading", { name: "Acesso negado" })).toBeVisible();
-    expect(screen.getByText(/vínculo e finalidade/)).toBeVisible();
+    expect(screen.getByText(/exige um vínculo|ter vínculo com ele/)).toBeVisible();
   });
 });
 
@@ -220,8 +220,8 @@ describe("perfis profissionais", () => {
 
   it("edita o subconjunto de capacidades", async () => {
     renderPage(<Users />);
-    fireEvent.click(await screen.findByRole("button", { name: "Capacidades" }));
-    const dialog = screen.getByRole("dialog", { name: /Capacidades de Administradora/ });
+    fireEvent.click(await screen.findByRole("button", { name: "Permissões" }));
+    const dialog = screen.getByRole("dialog", { name: /Permissões de Administradora/ });
     expect(dialog).toBeVisible();
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /Ver dashboard/ }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Salvar menor privilégio" }));

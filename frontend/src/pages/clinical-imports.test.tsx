@@ -68,7 +68,7 @@ describe("importações clínicas", () => {
     await waitFor(() => expect(apiMocks.importClinicalFhir).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ resourceType: "Bundle" })));
 
     fireEvent.click(screen.getByRole("button", { name: "CSV" }));
-    fireEvent.click(screen.getByRole("button", { name: "Editar payload" }));
+    fireEvent.click(screen.getByRole("button", { name: "Editar dados" }));
     const csvEditor = screen.getByRole("textbox", { name: "CSV" });
     fireEvent.change(csvEditor, { target: { value: "record_type,value\nallergy,demo" } });
     fireEvent.click(screen.getByRole("button", { name: "Importar" }));

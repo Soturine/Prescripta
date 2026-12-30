@@ -139,5 +139,5 @@ class PatientKnowledgeBundleRead(BaseModel):
     missing_data: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     educational_notice: str = (
-        "Bundle minimizado para apoio explicativo; nao substitui revisao humana."
+        "Bundle minimizado para apoio explicativo; não substitui revisão humana."
     )

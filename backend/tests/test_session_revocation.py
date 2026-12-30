@@ -66,7 +66,7 @@ def test_token_without_jti_is_rejected(client: TestClient, create_test_user) -> 
     client.cookies.clear()
     rejected = client.get("/api/auth/me", headers=_bearer(legacy))
     assert rejected.status_code == 401
-    assert rejected.json()["detail"] == "Token invalido."
+    assert rejected.json()["detail"] == "Token inválido."
 
 
 def test_logout_without_or_with_invalid_token_is_idempotent(client: TestClient) -> None:

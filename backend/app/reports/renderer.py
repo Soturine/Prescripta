@@ -28,12 +28,12 @@ def render_report_html(
             ],
         ),
         _paragraph_section("Resumo executivo", narrative.narrative.executive_summary),
-        _paragraph_section("Explicacao profissional", narrative.narrative.professional_explanation),
+        _paragraph_section("Explicação profissional", narrative.narrative.professional_explanation),
         _prescription_section(bundle),
         _protocol_section(bundle),
         _reconciliation_section(bundle),
         _audit_section(bundle),
-        _table_section("Evidencias da decisao", evidence),
+        _table_section("Evidências da decisão", evidence),
         _timeline_section(timeline),
         _paragraph_section("Limitacoes", narrative.narrative.limitations_note),
         _paragraph_section("Aviso legal", LEGAL_NOTICE),
@@ -86,7 +86,7 @@ def render_report_lines(
         "Resumo executivo",
         narrative.narrative.executive_summary or "-",
         "",
-        "Explicacao profissional",
+        "Explicação profissional",
         narrative.narrative.professional_explanation or "-",
     ]
     if bundle.prescription_result is not None:
@@ -96,9 +96,9 @@ def render_report_lines(
                 "",
                 "Prescricao",
                 f"Medicamento: {prescription.medication_name}",
-                f"Principio ativo: {prescription.active_ingredient or '-'}",
+                f"Princípio ativo: {prescription.active_ingredient or '-'}",
                 f"Dose: {prescription.dose_per_administration}",
-                f"Frequencia: {prescription.frequency}",
+                f"Frequência: {prescription.frequency}",
                 f"Dose diaria: {prescription.daily_dose}",
                 f"Dose acumulada: {prescription.accumulated_dose or '-'}",
                 f"Status: {prescription.status}",
@@ -112,7 +112,7 @@ def render_report_lines(
                 "",
                 "Protocolo",
                 f"Nome: {protocol.get('protocol_title') or '-'}",
-                f"Versao: {protocol.get('protocol_version') or '-'}",
+                f"Versão: {protocol.get('protocol_version') or '-'}",
                 f"Categoria: {protocol.get('protocol_category') or '-'}",
                 f"Severidade: {protocol.get('protocol_severity') or '-'}",
                 f"Paciente: {protocol.get('patient_reference') or '-'}",
@@ -159,7 +159,7 @@ def _prescription_section(bundle: ReportEvidenceBundle) -> str:
     rows = [
         ("Paciente", bundle.patient_context.patient_reference if bundle.patient_context else "-"),
         ("Medicamento", prescription.medication_name),
-        ("Principio ativo", prescription.active_ingredient or "-"),
+        ("Princípio ativo", prescription.active_ingredient or "-"),
         ("Dose", prescription.dose_per_administration),
         ("Frequencia", prescription.frequency),
         ("Dose diaria", prescription.daily_dose),
@@ -184,7 +184,7 @@ def _protocol_section(bundle: ReportEvidenceBundle) -> str:
         ("Flags", "; ".join(result.get("triage_flags") or []) or "-"),
         ("Calculculos", _short_json(result.get("calculated_values") or [])),
     ]
-    return _section("Protocolo rapido", rows)
+    return _section("Protocolo rápido", rows)
 
 
 def _reconciliation_section(bundle: ReportEvidenceBundle) -> str:
@@ -192,7 +192,7 @@ def _reconciliation_section(bundle: ReportEvidenceBundle) -> str:
         return ""
     summary = bundle.reconciliation_result.get("summary", {})
     rows = [(str(key), str(value)) for key, value in summary.items()]
-    return _section("Reconciliacao clinica", rows)
+    return _section("Reconciliação clínica", rows)
 
 
 def _audit_section(bundle: ReportEvidenceBundle) -> str:

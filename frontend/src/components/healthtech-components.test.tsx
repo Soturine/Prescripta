@@ -28,7 +28,7 @@ describe("healthtech domain components", () => {
     await selectLocale("en-US");
     render(<MemoryRouter><Help /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Help and getting started" })).toBeVisible();
-    expect(screen.getByText(/deterministic rules/)).toBeVisible();
+    expect(screen.getByText(/authorized human review/)).toBeVisible();
     const researchCard = screen.getByRole("heading", { name: "Research and RWE" }).closest("div");
     expect(researchCard).not.toBeNull();
     expect(within(researchCard!).getByRole("link", { name: "About this page" })).toHaveAttribute("href", "/research");

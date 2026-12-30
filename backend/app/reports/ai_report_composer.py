@@ -80,7 +80,7 @@ class AIReportComposer:
                 fallback = self._fallback_narrative(
                     bundle,
                     warning=(
-                        "Narrativa externa indisponivel ou invalida; "
+                        "Narrativa externa indisponível ou inválida; "
                         "fallback deterministico acionado."
                     ),
                 )
@@ -99,7 +99,7 @@ class AIReportComposer:
         fallback = self._fallback_narrative(
             bundle,
             warning=(
-                "Pre-visualizacao sem IA; a narrativa externa so e composta ao emitir o relatorio."
+                "Pré-visualização sem IA; a narrativa externa só é composta ao emitir o relatório."
                 if bundle.ai_context.allow_external_ai
                 else "Chamadas externas de IA desabilitadas ou provider fallback ativo."
             ),
@@ -127,18 +127,18 @@ class AIReportComposer:
             missing = bundle.patient_context.missing_data if bundle.patient_context else []
             guidance_parts = [
                 (
-                    "Siga a orientacao do profissional responsavel e nao altere dose "
-                    "por conta propria."
+                    "Siga a orientação do profissional responsável e não altere dose "
+                    "por conta própria."
                 ),
             ]
             if prescription.alerts:
                 guidance_parts.append(
-                    "Ha cuidados registrados para esta prescricao; confirme sinais "
+                    "Há cuidados registrados para esta prescrição; confirme sinais "
                     "de alerta e monitoramento."
                 )
             if any("activity" in alert.code.lower() for alert in prescription.alerts):
                 guidance_parts.append(
-                    "Evite dirigir, operar maquinas ou trabalhar em altura ate saber "
+                    "Evite dirigir, operar máquinas ou trabalhar em altura até saber "
                     "como seu corpo reage."
                 )
             if bundle.metadata.get("patient_counseling"):
@@ -152,30 +152,30 @@ class AIReportComposer:
                     f"{alert_count} alerta(s)."
                 ),
                 professional_explanation=(
-                    "A conclusao foi produzida por regras deterministicas do Prescripta. "
+                    "A conclusão foi produzida por regras determinísticas do Prescripta. "
                     "A narrativa apenas organiza os achados ja registrados no bundle."
                 ),
                 patient_guidance=" ".join(guidance_parts),
                 evidence_summary=(
-                    "Evidencias usadas: " + ", ".join(source.source_id for source in bundle.sources)
+                    "Evidências usadas: " + ", ".join(source.source_id for source in bundle.sources)
                     if bundle.sources
-                    else "Nao ha fonte adicional cadastrada no bundle."
+                    else "Não há fonte adicional cadastrada no bundle."
                 ),
                 missing_data_note=(
                     "Dados faltantes: " + ", ".join(missing)
                     if missing
-                    else "Nao foram identificados dados faltantes principais."
+                    else "Não foram identificados dados faltantes principais."
                 ),
                 functional_context_note=self._functional_note(bundle),
                 safety_counseling_summary=self._safety_summary(bundle),
                 limitations_note=(
-                    "Analise demonstrativa: nao substitui bula validada, protocolo local "
-                    "ou avaliacao profissional."
+                    "Análise demonstrativa: não substitui bula validada, protocolo local "
+                    "ou avaliação profissional."
                 ),
                 human_review_note=(
-                    "Revisao humana necessaria."
+                    "Revisão humana necessária."
                     if prescription.status != "liberado" or prescription.risk_level != "baixo"
-                    else "Sem bloqueio pelas regras cadastradas; manter decisao profissional."
+                    else "Sem bloqueio pelas regras cadastradas; manter decisão profissional."
                 ),
                 source_note=self._source_note(bundle),
                 confidence=0.62,
@@ -189,15 +189,15 @@ class AIReportComposer:
             summary = bundle.reconciliation_result.get("summary", {})
             return ReportNarrativeSchema(
                 executive_summary=(
-                    f"Reconciliação clinica do lote #{bundle.metadata.get('batch_id')}: "
+                    f"Reconciliação clínica do lote #{bundle.metadata.get('batch_id')}: "
                     f"{summary.get('total', 0)} item(ns) avaliados."
                 ),
                 reconciliation_summary=(
-                    "Itens novos, duplicados, conflitos e decisoes foram mantidos conforme "
-                    "a reconciliacao registrada. A IA nao altera aceitacao ou rejeicao."
+                    "Itens novos, duplicados, conflitos e decisões foram mantidos conforme "
+                    "a reconciliação registrada. A IA não altera aceitação ou rejeição."
                 ),
-                limitations_note="Importacao assistida depende de revisao humana e consentimento.",
-                human_review_note="Conflitos e pendencias exigem revisor responsavel.",
+                limitations_note="Importação assistida depende de revisão humana e consentimento.",
+                human_review_note="Conflitos e pendências exigem revisor responsável.",
                 source_note=self._source_note(bundle),
                 confidence=0.6,
                 requires_human_review=True,
@@ -207,25 +207,25 @@ class AIReportComposer:
         if bundle.audit_result is not None:
             return ReportNarrativeSchema(
                 executive_summary=(
-                    "Relatorio de auditoria com "
+                    "Relatório de auditoria com "
                     f"{bundle.audit_result.get('total_events', 0)} evento(s)."
                 ),
                 professional_explanation=(
                     "Eventos foram listados conforme filtros aplicados, preservando metadados "
-                    "necessarios e omitindo segredos."
+                    "necessários e omitindo segredos."
                 ),
                 limitations_note=(
-                    "Auditoria reflete os eventos registrados ate a geracao do relatorio."
+                    "Auditoria reflete os eventos registrados até a geração do relatório."
                 ),
-                human_review_note="Eventos criticos devem ser revisados por perfil autorizado.",
+                human_review_note="Eventos críticos devem ser revisados por perfil autorizado.",
                 source_note="Fonte: trilha de auditoria interna do Prescripta.",
                 confidence=0.7,
                 requires_human_review=False,
                 warnings=[warning],
             )
         return ReportNarrativeSchema(
-            executive_summary="Relatorio gerado a partir de bundle controlado.",
-            limitations_note="Sem dados clinicos suficientes para narrativa detalhada.",
+            executive_summary="Relatório gerado a partir de bundle controlado.",
+            limitations_note="Sem dados clínicos suficientes para narrativa detalhada.",
             warnings=[warning],
         )
 
@@ -238,13 +238,13 @@ class AIReportComposer:
     def _safety_summary(self, bundle: ReportEvidenceBundle) -> str:
         counseling = bundle.metadata.get("patient_counseling") if bundle.metadata else None
         if not counseling:
-            return "Resumo pratico de seguranca nao disponivel para este bundle."
+            return "Resumo prático de segurança não disponível para este bundle."
         points = counseling.get("orientation_points", [])
         red_flags = counseling.get("red_flags", [])
-        text = "Orientacoes principais: " + ", ".join(points[:4]) if points else ""
+        text = "Orientações principais: " + ", ".join(points[:4]) if points else ""
         if red_flags:
             text = f"{text} Sinais de alerta: {', '.join(red_flags[:4])}."
-        return text or "Resumo pratico de seguranca sem itens principais."
+        return text or "Resumo prático de segurança sem itens principais."
 
     def _source_note(self, bundle: ReportEvidenceBundle) -> str:
         if not bundle.sources:

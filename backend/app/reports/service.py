@@ -513,7 +513,7 @@ class ReportService:
     def export_report_json(self, report_id: int, *, user: UserModel) -> bytes:
         report = self.get_report(report_id)
         if report is None:
-            raise ReportNotFoundError("Relatorio nao encontrado.")
+            raise ReportNotFoundError("Relatório não encontrado.")
         report_payload = GeneratedReportRead.model_validate(report).model_dump(mode="json")
         content = export_json_bytes("generated_report", report_payload)
         self._record_export(
@@ -745,7 +745,7 @@ class ReportService:
     def _prescription_audit_or_error(self, audit_id: int) -> PrescriptionAuditModel:
         audit = self.db.get(PrescriptionAuditModel, audit_id)
         if audit is None:
-            raise ReportNotFoundError("Checagem de prescricao nao encontrada.")
+            raise ReportNotFoundError("Checagem de prescrição não encontrada.")
         current_user = self.db.info.get("current_user")
         if (
             current_user is not None
@@ -754,7 +754,7 @@ class ReportService:
                 current_user, audit.patient_id
             )
         ):
-            raise ReportNotFoundError("Checagem de prescricao nao encontrada.")
+            raise ReportNotFoundError("Checagem de prescrição não encontrada.")
         return audit
 
     def _can_access_generated_report(
@@ -804,7 +804,7 @@ class ReportService:
             user is not None
             and not ObjectAuthorizationService(self.db).can_read_import(user, batch)
         ):
-            raise ReportNotFoundError("Importacao clinica nao encontrada.")
+            raise ReportNotFoundError("Importação clínica não encontrada.")
         return batch
 
     def _protocol_run_or_error(self, run_id: int) -> EmergencyProtocolRunModel:
@@ -814,5 +814,5 @@ class ReportService:
             user is not None
             and not ObjectAuthorizationService(self.db).can_read_protocol_run(user, run)
         ):
-            raise ReportNotFoundError("Execucao de protocolo nao encontrada.")
+            raise ReportNotFoundError("Execução de protocolo não encontrada.")
         return run

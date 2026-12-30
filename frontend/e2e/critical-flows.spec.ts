@@ -44,7 +44,7 @@ test.describe("sessão, perfis e autorização", () => {
     await expect(page.getByRole("heading", { name: "Pacientes", exact: true })).toBeVisible();
     await page.getByRole("link", { name: /Abrir workspace de/ }).first().click();
     await expect(page.getByRole("navigation", { name: "Seções do paciente" })).toBeVisible();
-    await expect(page.getByText(/vínculo, finalidade e capacidade explícitos/i)).toBeVisible();
+    await expect(page.getByText(/Você vê o que seu vínculo permite/i)).toBeVisible();
 
     await page.getByRole("link", { name: "Protocolos", exact: true }).click();
     await expect(page.getByRole("heading", { name: /Apoio emergencial estruturado/ })).toBeVisible();

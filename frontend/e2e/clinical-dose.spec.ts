@@ -93,7 +93,7 @@ test.describe("dose dimensional e decisão clínica", () => {
       await page.getByLabel("Medicamento").selectOption(String(medication.id));
       await page.getByRole("button", { name: "Executar checagem" }).click();
       await expect(page.getByRole("heading", { name: /Revisão necessária|Dados insuficientes|Cobertura insuficiente|Avaliado: nenhum achado acionável/ })).toBeVisible();
-      await page.getByRole("button", { name: "Solicitar override" }).click();
+      await page.getByRole("button", { name: "Solicitar exceção" }).click();
       await page.getByRole("textbox", { name: /Justificativa clínica/ }).fill("Contexto fictício submetido para revisão humana independente.");
       const overrideResponsePromise = page.waitForResponse((response) => response.url().includes("/prescriptions/") && response.url().endsWith("/overrides") && response.request().method() === "POST");
       await page.getByRole("button", { name: "Registrar solicitação" }).click();
@@ -117,7 +117,7 @@ test.describe("dose dimensional e decisão clínica", () => {
 
       await loginWith(page, credentials.auditor[0], credentials.auditor[1]);
       await page.getByRole("link", { name: "Auditoria", exact: true }).click();
-      await expect(page.getByRole("table")).toContainText("Revisou override clínico");
+      await expect(page.getByRole("table")).toContainText("Revisou exceção clínica");
     } finally {
       const restore = await request.put(`${apiBaseUrl}/medications/${medication.id}`, {
         data: {

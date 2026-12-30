@@ -1,0 +1,212 @@
+{
+  "version": "1.2.0",
+  "generator": "scripts/capture-current-assets.mjs",
+  "assets": [
+    {
+      "file": "account-security-v1.2.0.png",
+      "bytes": 105713,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "d4c9570755b008b22b63a964288aafb43458173cf1ce868364e88cb6a983462d"
+    },
+    {
+      "file": "ai-settings-v1.2.0.png",
+      "bytes": 178989,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ea9a7f95500cbae7ace08aee0edebe566b342f4c1024caa6b34eeb5c0c6a7adc"
+    },
+    {
+      "file": "audit-v1.2.0.png",
+      "bytes": 157794,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "60981b74810c5fbb06ab595573b5d5746318e4c89a5faab18806a29236c01281"
+    },
+    {
+      "file": "clinical-abstention-v1.2.0.png",
+      "bytes": 139896,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "d3da39d622c412d509d592ffe0fdc3323c45ae2365ceea994b42b9cf8e1ebd0d"
+    },
+    {
+      "file": "clinical-check-v1.2.0.png",
+      "bytes": 156253,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a24e43f6a3e8f8ae0f658c3f8af57da5527ebaf1b331e7a91030df08277bc1ff"
+    },
+    {
+      "file": "clinical-result-v1.2.0.png",
+      "bytes": 147512,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c2d5ab2fb4eac435ea04ac167b7506a423d2a460b6b12356e58e443e02404dbe"
+    },
+    {
+      "file": "dashboard-dark-v1.2.0.png",
+      "bytes": 164880,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "7b7c56a546dba9a79defee4feed0b22d513e84edac235bfb5711069c8a956feb"
+    },
+    {
+      "file": "dashboard-en-US-v1.2.0.png",
+      "bytes": 155830,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c7b9127953bb112183aedd5b66366b91e0f8524a227bf3b66e5e5fbb7961fd4f"
+    },
+    {
+      "file": "dashboard-v1.2.0.png",
+      "bytes": 163273,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "027d00d1954093e5ce28c49a3dff21c01211c8d8783886c1ee1cf33839a74c9c"
+    },
+    {
+      "file": "document-review-v1.2.0.png",
+      "bytes": 180125,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b2191330ed37ab8cba2bc0708649b352e3c9546b9d2a2160d97fea283e61f6f5"
+    },
+    {
+      "file": "evidence-v1.2.0.png",
+      "bytes": 109216,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b5b01811b375435ac620b0a8efec54e89d93c319b476fa94eea5814849741ee9"
+    },
+    {
+      "file": "login-v1.2.0.png",
+      "bytes": 110734,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "400f1524d80b94d33f97dc1ad0b2daa7ddd0d572c34389d64598666e1a8dd60f"
+    },
+    {
+      "file": "medications-v1.2.0.png",
+      "bytes": 175164,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "3daaa701b4d742f81b39e8aa2cc752ff1b80367a69d9d4d32935139fd9b9a4e5"
+    },
+    {
+      "file": "mobile-navigation-v1.2.0.png",
+      "bytes": 55688,
+      "width": 390,
+      "height": 844,
+      "sha256": "038e99f02659a3fe7b56dea1c31b6bc25c9f27a2a2831b2d71d5c3aaeab43d66"
+    },
+    {
+      "file": "mobile-schedule-v1.2.0.png",
+      "bytes": 57835,
+      "width": 390,
+      "height": 844,
+      "sha256": "61b6f88af9cf2236442ef3f3dc16001bb96056ab35a3be97acd0d8437b8690b1"
+    },
+    {
+      "file": "overview-poster-v1.2.0.png",
+      "bytes": 277954,
+      "width": 1280,
+      "height": 800,
+      "sha256": "9d789fa8339ba292fa1921e28caff61315430ee913277792bb71cdcdd73aa3b0"
+    },
+    {
+      "file": "overview-v1.2.0.gif",
+      "bytes": 2341643,
+      "width": 960,
+      "height": 600,
+      "sha256": "5d19365726cb18ec73056670ac6b06bb14cdb3d8b22915c198bab09768d33a20"
+    },
+    {
+      "file": "overview-v1.2.0.mp4",
+      "bytes": 2137154,
+      "width": 1280,
+      "height": 800,
+      "sha256": "ccda55569dac86b66baa3a466baad737b7398b503d215448ced19033cc346a4a"
+    },
+    {
+      "file": "overview.en-US-v1.2.0.vtt",
+      "bytes": 605,
+      "sha256": "df1ad93fff59b1d3ceb67611e027e66abac0c5a6c983dab9935b4ae3eb8f82e1"
+    },
+    {
+      "file": "overview.pt-BR-v1.2.0.vtt",
+      "bytes": 604,
+      "sha256": "c50a05a8a8b29f0d7d2bf90e3d132ce50eca795fdf9fb8bc62a775d57c968432"
+    },
+    {
+      "file": "patient-workspace-dark-v1.2.0.png",
+      "bytes": 126470,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "8829af265359bdf195b41f3b102f82f6007bd256d8d46397968b222f785e9f1f"
+    },
+    {
+      "file": "patient-workspace-v1.2.0.png",
+      "bytes": 125808,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "99d31a36b173bffc4d4a568408e662e8ed4cc320399c0b6275281ba74ca19601"
+    },
+    {
+      "file": "pharmacy-v1.2.0.png",
+      "bytes": 149277,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "132b6bcca014653b6f061de373d36129e09160f2ab67f074e61307436f8562f3"
+    },
+    {
+      "file": "protocols-v1.2.0.png",
+      "bytes": 235130,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b8fb7b42fef0c3dd7bab7ddbcddb0c94d5090601a2aed34e9485ff9e8aa1e372"
+    },
+    {
+      "file": "reconciliation-v1.2.0.png",
+      "bytes": 144858,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "3c4b94d1ce5bb02bcc9131a389192c5f06a54c8044aabdeced9c00e11b6e7b05"
+    },
+    {
+      "file": "reports-v1.2.0.png",
+      "bytes": 171439,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "218667770b15f6624456afc3ec4f75ae9da45bf5acbdf82e89e8c2081bbf6b59"
+    },
+    {
+      "file": "research-analysis-v1.2.0.png",
+      "bytes": 185191,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ff8619fdf9c1fc6fdfa2f904a8d9ef31049264a055f5fca751a5af30c50a194c"
+    },
+    {
+      "file": "research-workspace-v1.2.0.png",
+      "bytes": 205656,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "1425d777d173bb2db0c6637dd3a8da8edd0f8e2f225feea0d215dec89623afa5"
+    },
+    {
+      "file": "schedule-v1.2.0.png",
+      "bytes": 101944,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "fd19933ff37302b9987f6e5a436803186baa02b79bf37ff89547b75af1f09c8f"
+    },
+    {
+      "file": "users-v1.2.0.png",
+      "bytes": 202333,
+      "width": 1440,
+      "height": 1000,
+      "sha256": "d1ce85b78390720dc72e7f6dc9adf249fbc7b49d5e88d41bee864c2f8d66a5a9"
+    }
+  ]
+}

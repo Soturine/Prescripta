@@ -12,19 +12,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 ASSETS_ROOT = ROOT / "docs" / "assets"
-MAX_BYTES = {".png": 2_000_000, ".gif": 5_000_000}
-CURRENT_STEMS = {
-    "overview",
-    "dashboard",
-    "dashboard-en-US",
-    "patient-workspace",
-    "clinical-check",
-    "clinical-result",
-    "pharmacy",
-    "research-workspace",
-    "research-analysis",
-    "audit",
-    "mobile-navigation",
+MAX_BYTES = {".png": 2_000_000, ".gif": 5_000_000, ".mp4": 8_000_000, ".vtt": 20_000}
+CURRENT_FILES = {
+    "overview.gif",
+    "overview.mp4",
+    "overview.pt-BR.vtt",
+    "overview.en-US.vtt",
+    "account-security.png",
+    "ai-settings.png",
+    "audit.png",
+    "clinical-abstention.png",
+    "clinical-check.png",
+    "clinical-result.png",
+    "dashboard.png",
+    "dashboard-dark.png",
+    "dashboard-en-US.png",
+    "document-review.png",
+    "evidence.png",
+    "login.png",
+    "medications.png",
+    "mobile-navigation.png",
+    "mobile-schedule.png",
+    "overview-poster.png",
+    "patient-workspace.png",
+    "patient-workspace-dark.png",
+    "pharmacy.png",
+    "protocols.png",
+    "reconciliation.png",
+    "reports.png",
+    "research-analysis.png",
+    "research-workspace.png",
+    "schedule.png",
+    "users.png",
 }
 
 
@@ -33,7 +52,13 @@ def dimensions(data: bytes, suffix: str) -> tuple[int, int]:
         return struct.unpack(">II", data[16:24])
     if suffix == ".gif" and data[:6] in {b"GIF87a", b"GIF89a"}:
         return struct.unpack("<HH", data[6:10])
-    raise ValueError("invalid image signature")
+    if suffix == ".mp4" and data[4:8] == b"ftyp":
+        # Largura e altura da faixa de vídeo ficam no fim do tkhd, em ponto fixo 16.16.
+        header = data.index(b"tkhd")
+        size = struct.unpack(">I", data[header - 4 : header])[0]
+        width, height = struct.unpack(">II", data[header + size - 12 : header + size - 4])
+        return width >> 16, height >> 16
+    raise ValueError("invalid media signature")
 
 
 def validate_gallery(
@@ -81,21 +106,28 @@ def validate_gallery(
             continue
         if len(data) > MAX_BYTES[suffix]:
             errors.append(f"Asset exceeds {MAX_BYTES[suffix]} bytes: {directory.name}/{name}")
-        try:
-            width, height = dimensions(data, suffix)
-        except ValueError as exc:
-            errors.append(f"{directory.name}/{name}: {exc}")
-            continue
-        if width < 320 or height < 400:
-            errors.append(f"Insufficient dimensions in {directory.name}/{name}: {width}x{height}")
+        measured: dict[str, object] = {}
+        if suffix == ".vtt":
+            if not data.startswith(b"WEBVTT") or b"-->" not in data:
+                errors.append(f"{directory.name}/{name}: invalid captions")
+        else:
+            try:
+                width, height = dimensions(data, suffix)
+            except (ValueError, struct.error) as exc:
+                errors.append(f"{directory.name}/{name}: {exc}")
+                continue
+            if width < 320 or height < 400:
+                errors.append(
+                    f"Insufficient dimensions in {directory.name}/{name}: {width}x{height}"
+                )
+            measured = {"width": width, "height": height}
         entry = entries.get(name)
         if entry is None:
             errors.append(f"Asset missing from manifest: {directory.name}/{name}")
             continue
         for field, value in {
             "bytes": len(data),
-            "width": width,
-            "height": height,
+            **measured,
             "sha256": hashlib.sha256(data).hexdigest(),
         }.items():
             if entry.get(field) != value:
@@ -116,11 +148,10 @@ current_manifest = json.loads(
     (ASSETS_ROOT / "current" / "manifest.json").read_text(encoding="utf-8")
 )
 current_version = str(current_manifest.get("version", ""))
-current_required = {f"{stem}{'.gif' if stem == 'overview' else '.png'}" for stem in CURRENT_STEMS}
 errors, _, current_count = validate_gallery(
     ASSETS_ROOT / "current",
     expected_version=None,
-    required=current_required,
+    required=CURRENT_FILES,
 )
 
 release_dir = ASSETS_ROOT / f"v{VERSION}"

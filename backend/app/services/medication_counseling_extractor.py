@@ -235,22 +235,22 @@ class FallbackDeterministicProvider:
     def _patient_summary(self, effects: list[str], insufficient: bool) -> str:
         if insufficient:
             return (
-                "Fonte insuficiente para resumo especifico. Orientar revisao da bula completa e "
-                "confirmar dados clinicos antes da decisao."
+                "Fonte insuficiente para resumo específico. Orientar revisão da bula completa e "
+                "confirmar dados clínicos antes da decisão."
             )
         labels = [label_for_effect(effect).lower() for effect in effects[:5]]
         return (
-            "Pode exigir orientacao pratica sobre "
-            f"{', '.join(labels)}. Procurar atendimento se houver reacao intensa "
+            "Pode exigir orientação prática sobre "
+            f"{', '.join(labels)}. Procurar atendimento se houver reação intensa "
             "ou piora importante."
         )
 
     def _professional_summary(self, effects: list[str], confidence: str) -> str:
         if confidence == "insufficient_evidence":
-            return "Evidencia insuficiente nos trechos recuperados; manter revisao profissional."
+            return "Evidência insuficiente nos trechos recuperados; manter revisão profissional."
         labels = [label_for_effect(effect).lower() for effect in effects[:8]]
         return (
-            "Resumo extraido apenas dos trechos recuperados. Revisar orientacao sobre "
+            "Resumo extraído apenas dos trechos recuperados. Revisar orientação sobre "
             f"{', '.join(labels)} e manter status deterministico separado."
         )
 
@@ -405,7 +405,7 @@ class MedicationCounselingExtractor:
             if item
         )
         if not fallback_text:
-            fallback_text = "Nenhum trecho especifico foi encontrado na base interna demonstrativa."
+            fallback_text = "Nenhum trecho específico foi encontrado na base interna demonstrativa."
         evidence = [
             CounselingEvidence(
                 source_id=source_id,

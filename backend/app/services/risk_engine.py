@@ -282,7 +282,7 @@ class RiskEngine:
                     ),
                     severity=RiskLevel.MODERATE,
                     recommendation=(
-                        "Registrar parametros de monitoramento antes de uso prolongado."
+                        "Registrar parâmetros de monitoramento antes de uso prolongado."
                     ),
                 )
             )
@@ -419,7 +419,7 @@ class RiskEngine:
                         "paciente possui fator hepático cadastrado."
                     ),
                     severity=RiskLevel.HIGH,
-                    recommendation=("Revisar funcao hepatica, dose, interacoes e monitoramento."),
+                    recommendation=("Revisar função hepática, dose, interações e monitoramento."),
                 )
             )
         return alerts
@@ -611,7 +611,7 @@ class RiskEngine:
                         "SNC demonstrativo."
                     ),
                     severity=RiskLevel.MODERATE,
-                    recommendation=("Revisar risco de sedacao, quedas e orientacoes ao paciente."),
+                    recommendation=("Revisar risco de sedação, quedas e orientações ao paciente."),
                 )
             )
 
@@ -635,7 +635,7 @@ class RiskEngine:
                     ),
                     severity=RiskLevel.LOW,
                     recommendation=(
-                        "Revisar contexto neuropsiquiatrico sem assumir contraindicacao."
+                        "Revisar contexto neuropsiquiátrico sem assumir contraindicação."
                     ),
                 )
             )
@@ -677,13 +677,13 @@ class RiskEngine:
             alerts.append(
                 Alert(
                     code="REPRODUCTIVE_REVIEW",
-                    title="Gestacao/lactacao a revisar",
+                    title="Gestação/lactação a revisar",
                     description=(
                         "Paciente possui fator gestacional, lactacional ou reprodutivo e o "
                         "medicamento tem cautela reprodutiva cadastrada."
                     ),
                     severity=RiskLevel.HIGH,
-                    recommendation="Revisar fonte validada, trimestre/lactacao e alternativas.",
+                    recommendation="Revisar fonte validada, trimestre/lactação e alternativas.",
                 )
             )
 
@@ -949,10 +949,10 @@ class RiskEngine:
                 f"fonte: {medication.evidence_source_type}",
                 f"validação: {medication.validation_status}",
                 "uso continuo" if medication.continuous_use else None,
-                "monitoramento necessario" if medication.monitoring_required else None,
+                "monitoramento necessário" if medication.monitoring_required else None,
                 medication.mechanism_of_action,
-                f"eliminacao renal: {medication.renal_elimination_level}",
-                f"metabolizacao hepatica: {medication.hepatic_metabolism_level}",
+                f"eliminação renal: {medication.renal_elimination_level}",
+                f"metabolização hepática: {medication.hepatic_metabolism_level}",
                 *(medication.cyp_interactions or []),
                 *(medication.neuropsychiatric_cautions or []),
                 *(medication.reproductive_cautions or []),

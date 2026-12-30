@@ -337,7 +337,7 @@ def _seed_knowledge_sources(
         ),
         (
             "dipirona",
-            "Anvisa - Bulario Eletronico",
+            "Anvisa - Bulário Eletrônico",
             "anvisa_bulario",
             "BR",
             BULARIO_URL,
@@ -357,7 +357,7 @@ def _seed_knowledge_sources(
         ),
         (
             "ibuprofeno",
-            "Anvisa - Bulario Eletronico",
+            "Anvisa - Bulário Eletrônico",
             "anvisa_bulario",
             "BR",
             BULARIO_URL,
@@ -523,8 +523,8 @@ def _seed_medications(
                 renal_elimination_level="moderado",
                 hepatic_metabolism_level="moderado",
                 pharmacodynamic_notes="Analgesia e antitermia demonstrativas.",
-                pharmacokinetic_notes="Metabolismo hepatico e eliminacao renal demonstrativos.",
-                clinical_interpretation="Revisar funcao hepatica/renal em uso prolongado.",
+                pharmacokinetic_notes="Metabolismo hepático e eliminação renal demonstrativos.",
+                clinical_interpretation="Revisar função hepática/renal em uso prolongado.",
                 organs_involved=["hepatico", "renal"],
                 relevant_adverse_effects=["reacao alergica demonstrativa"],
                 structured_contraindications=["alergia"],
@@ -532,7 +532,7 @@ def _seed_medications(
                 alternative_group="analgesia",
                 related_medications=["paracetamol", "ibuprofeno"],
                 knowledge_source="DCB/Anvisa/manual_curated demonstrativo v0.5.0",
-                notes="Seed educacional centrado em principio ativo e aliases comerciais.",
+                notes="Seed educacional centrado em princípio ativo e aliases comerciais.",
             ),
             MedicationModel(
                 active_ingredient_id=ingredients["ibuprofeno"].id,
@@ -553,7 +553,7 @@ def _seed_medications(
                 continuous_use=False,
                 monitoring_required=True,
                 monitoring_notes=(
-                    "Revisar funcao renal e sinais gastrointestinais se uso prolongado."
+                    "Revisar função renal e sinais gastrointestinais se uso prolongado."
                 ),
                 condition_specific_limits={"renal": 1200, "gastrointestinal": 1200},
                 allowed_routes=["oral"],
@@ -569,8 +569,8 @@ def _seed_medications(
                 renal_elimination_level="moderado",
                 hepatic_metabolism_level="moderado",
                 cyp_interactions=["cyp2c9_a_revisar"],
-                pharmacodynamic_notes="Efeito anti-inflamatorio e analgesico demonstrativo.",
-                pharmacokinetic_notes="Metabolismo hepatico e eliminacao renal demonstrativos.",
+                pharmacodynamic_notes="Efeito anti-inflamatório e analgésico demonstrativo.",
+                pharmacokinetic_notes="Metabolismo hepático e eliminação renal demonstrativos.",
                 clinical_interpretation="Cautela renal/gastrointestinal em perfis de risco.",
                 organs_involved=["renal", "gastrointestinal"],
                 relevant_adverse_effects=["sangramento gastrointestinal", "gastrite"],
@@ -598,7 +598,7 @@ def _seed_medications(
                 max_cumulative_dose_mg=1000,
                 continuous_use=False,
                 monitoring_required=True,
-                monitoring_notes="Revisar funcao hepatica antes de uso prolongado.",
+                monitoring_notes="Revisar função hepática antes de uso prolongado.",
                 condition_specific_limits={"hepatico": 100},
                 allowed_routes=["oral"],
                 contraindications=["doenca hepatica"],
@@ -611,9 +611,9 @@ def _seed_medications(
                 elimination_organs=["renal"],
                 renal_elimination_level="moderado",
                 hepatic_metabolism_level="alto",
-                pharmacodynamic_notes="Efeito anti-inflamatorio demonstrativo.",
-                pharmacokinetic_notes="Metabolismo hepatico relevante demonstrativo.",
-                clinical_interpretation="Cautela hepatica e revisao profissional.",
+                pharmacodynamic_notes="Efeito anti-inflamatório demonstrativo.",
+                pharmacokinetic_notes="Metabolismo hepático relevante demonstrativo.",
+                clinical_interpretation="Cautela hepática e revisão profissional.",
                 organs_involved=["renal", "hepatico", "gastrointestinal"],
                 relevant_adverse_effects=["hepatotoxicidade demonstrativa", "dispepsia"],
                 structured_contraindications=["hepatico"],
@@ -621,7 +621,7 @@ def _seed_medications(
                 alternative_group="analgesia anti-inflamatoria",
                 related_medications=["ibuprofeno", "paracetamol"],
                 knowledge_source="Base interna demonstrativa v0.5.0",
-                notes="Seed educacional para cautela renal, hepatica e gastrointestinal.",
+                notes="Seed educacional para cautela renal, hepática e gastrointestinal.",
             ),
             MedicationModel(
                 active_ingredient_id=ingredients["paracetamol"].id,
@@ -638,7 +638,7 @@ def _seed_medications(
                 max_cumulative_dose_mg=12000,
                 continuous_use=False,
                 monitoring_required=True,
-                monitoring_notes="Revisar funcao hepatica quando houver risco ou uso prolongado.",
+                monitoring_notes="Revisar função hepática quando houver risco ou uso prolongado.",
                 condition_specific_limits={"hepatico": 1500},
                 allowed_routes=["oral"],
                 contraindications=["doenca hepatica grave"],
@@ -649,8 +649,8 @@ def _seed_medications(
                 renal_elimination_level="baixo",
                 hepatic_metabolism_level="alto",
                 pharmacodynamic_notes="Analgesia e antitermia demonstrativas.",
-                pharmacokinetic_notes="Metabolismo hepatico relevante demonstrativo.",
-                clinical_interpretation="Cautela hepatica em dose acumulada.",
+                pharmacokinetic_notes="Metabolismo hepático relevante demonstrativo.",
+                clinical_interpretation="Cautela hepática em dose acumulada.",
                 organs_involved=["hepatico"],
                 relevant_adverse_effects=["hepatotoxicidade demonstrativa"],
                 structured_contraindications=["hepatico"],
@@ -667,7 +667,7 @@ def _seed_medications(
                 max_daily_dose_mg=1000,
                 allowed_routes=["oral", "intravenosa"],
                 contraindications=["arritmia grave"],
-                notes="Seed educacional para testar interacoes.",
+                notes="Seed educacional para testar interações.",
             ),
             MedicationModel(
                 brand_name="Metfor",
@@ -676,7 +676,7 @@ def _seed_medications(
                 max_daily_dose_mg=2550,
                 allowed_routes=["oral"],
                 contraindications=["doenca renal grave", "acidose metabolica"],
-                notes="Seed educacional para contraindicacao por comorbidade.",
+                notes="Seed educacional para contraindicação por comorbidade.",
             ),
             MedicationModel(
                 brand_name="Sertral",
@@ -688,14 +688,14 @@ def _seed_medications(
                 continuous_use=True,
                 monitoring_required=True,
                 monitoring_notes=(
-                    "Monitorar resposta, eventos adversos e associacoes serotoninergicas."
+                    "Monitorar resposta, eventos adversos e associações serotoninérgicas."
                 ),
                 allowed_routes=["oral"],
                 contraindications=["uso de imao"],
                 mechanism_of_action="Inibicao seletiva da recaptacao de serotonina demonstrativa.",
                 hepatic_metabolism_level="moderado",
                 neuropsychiatric_cautions=["risco_serotoninergico", "uso_imao"],
-                notes="Seed educacional para interacoes demonstrativas.",
+                notes="Seed educacional para interações demonstrativas.",
             ),
             MedicationModel(
                 active_ingredient_id=ingredients["rifampicina"].id,
@@ -711,7 +711,7 @@ def _seed_medications(
                 max_duration_days=180,
                 max_cumulative_dose_mg=108000,
                 monitoring_required=True,
-                monitoring_notes="Regra demonstrativa: revisar interacoes e contracepcao hormonal.",
+                monitoring_notes="Regra demonstrativa: revisar interações e contracepção hormonal.",
                 allowed_routes=["oral"],
                 contraindications=[],
                 hepatic_caution=True,
@@ -722,7 +722,7 @@ def _seed_medications(
                 cyp_interactions=["inducao_enzimatica_a_revisar"],
                 reproductive_cautions=["uso_anticoncepcional_hormonal"],
                 knowledge_source="Base interna demonstrativa v0.6.0",
-                notes="Nao generalizar para todos os antibioticos.",
+                notes="Não generalizar para todos os antibióticos.",
             ),
             MedicationModel(
                 active_ingredient_id=ingredients["rifabutina"].id,
@@ -738,7 +738,7 @@ def _seed_medications(
                 max_duration_days=180,
                 max_cumulative_dose_mg=54000,
                 monitoring_required=True,
-                monitoring_notes="Regra demonstrativa: revisar interacoes e contracepcao hormonal.",
+                monitoring_notes="Regra demonstrativa: revisar interações e contracepção hormonal.",
                 allowed_routes=["oral"],
                 contraindications=[],
                 hepatic_caution=True,
@@ -749,7 +749,7 @@ def _seed_medications(
                 cyp_interactions=["inducao_enzimatica_a_revisar"],
                 reproductive_cautions=["uso_anticoncepcional_hormonal"],
                 knowledge_source="Base interna demonstrativa v0.6.0",
-                notes="Nao generalizar para todos os antibioticos.",
+                notes="Não generalizar para todos os antibióticos.",
             ),
         ]
     )
@@ -779,7 +779,7 @@ def _seed_v07_medications(
             continuous_use=True,
             monitoring_required=True,
             monitoring_notes=(
-                "Demo: orientar tontura, hipotensao ortostatica e atividades de risco."
+                "Demo: orientar tontura, hipotensão ortostática e atividades de risco."
             ),
             condition_specific_limits={},
             allowed_routes=["oral"],
@@ -787,8 +787,8 @@ def _seed_v07_medications(
             cardiac_caution=True,
             elderly_caution=True,
             mechanism_of_action="Antagonismo alfa-1 demonstrativo.",
-            pharmacodynamic_notes="Pode reduzir pressao ao levantar em demo.",
-            clinical_interpretation="Revisar risco de queda, direcao e maquinas.",
+            pharmacodynamic_notes="Pode reduzir pressão ao levantar em demo.",
+            clinical_interpretation="Revisar risco de queda, direção e máquinas.",
             relevant_adverse_effects=[
                 "tontura",
                 "hipotensao_ortostatica",
@@ -799,7 +799,7 @@ def _seed_v07_medications(
             therapeutic_action="sintomas urinarios",
             alternative_group="urologia",
             knowledge_source="Base interna demonstrativa v0.7.0",
-            notes="Seed demo para orientacao pratica; nao substitui bula.",
+            notes="Seed demo para orientação prática; não substitui bula.",
         ),
         MedicationModel(
             active_ingredient_id=ingredients["litio"].id,
@@ -989,7 +989,7 @@ def _seed_patients(db: Session) -> None:
                 reproductive_gynecologic_factors=["uso_anticoncepcional_hormonal"],
             ),
             PatientModel(
-                name="Carlos Demonstracao",
+                name="Carlos Demonstração",
                 age=72,
                 weight_kg=81,
                 height_cm=174,
@@ -1010,7 +1010,7 @@ def _seed_patients(db: Session) -> None:
                 mental_health_factors=["uso_isrs"],
                 reproductive_gynecologic_factors=[],
                 adverse_reactions=["sangramento gastrointestinal"],
-                clinical_notes="Perfil demonstrativo para triagem rapida e cautela renal.",
+                clinical_notes="Perfil demonstrativo para triagem rápida e cautela renal.",
                 clinical_profile_completeness_score=89,
             ),
         ]
@@ -1018,7 +1018,7 @@ def _seed_patients(db: Session) -> None:
 
 
 def _seed_functional_profiles(db: Session) -> None:
-    patient = db.scalar(select(PatientModel).where(PatientModel.name == "Carlos Demonstracao"))
+    patient = db.scalar(select(PatientModel).where(PatientModel.name == "Carlos Demonstração"))
     if patient is None:
         return
     existing = db.scalar(
@@ -1077,13 +1077,13 @@ def _seed_counseling_summaries(db: Session) -> None:
             "sedation_attention_warning": True,
             "red_flags": ["desmaio", "reacao_alergica", "procurar_atendimento"],
             "patient_friendly_summary": (
-                "Pode causar tontura e queda de pressao ao levantar. Cautela ao dirigir, "
-                "operar maquinas ou trabalhar em altura ate saber como reage. Pode causar "
-                "alteracoes ejaculatorias."
+                "Pode causar tontura e queda de pressão ao levantar. Cautela ao dirigir, "
+                "operar máquinas ou trabalhar em altura até saber como reage. Pode causar "
+                "alterações ejaculatórias."
             ),
             "professional_summary": (
-                "Demo v0.7: revisar hipotensao ortostatica, quedas, direcao/maquinas e "
-                "efeitos ejaculatorios; resumo pendente de revisao."
+                "Demo v0.7: revisar hipotensão ortostática, quedas, direção/máquinas e "
+                "efeitos ejaculatórios; resumo pendente de revisão."
             ),
         },
         {
@@ -1117,8 +1117,8 @@ def _seed_counseling_summaries(db: Session) -> None:
             "sedation_attention_warning": True,
             "red_flags": ["agitacao", "procurar_atendimento"],
             "patient_friendly_summary": (
-                "Pode alterar sono, apetite, humor, libido/funcao sexual e causar dor de "
-                "cabeca. Associacoes serotoninergicas exigem revisao."
+                "Pode alterar sono, apetite, humor, libido/função sexual e causar dor de "
+                "cabeça. Associações serotoninérgicas exigem revisão."
             ),
             "professional_summary": (
                 "Demo v0.7: orientar sono, apetite, humor, efeitos sexuais, cefaleia e "
@@ -1140,7 +1140,7 @@ def _seed_counseling_summaries(db: Session) -> None:
             "red_flags": ["procurar_atendimento", "dor_intensa_persistente"],
             "monitoring_required": ["monitoramento_renal"],
             "patient_friendly_summary": (
-                "Demo: observar tremor, sudorese e alteracoes de temperatura. Procurar "
+                "Demo: observar tremor, sudorese e alterações de temperatura. Procurar "
                 "atendimento se sintomas forem intensos ou houver piora importante."
             ),
             "professional_summary": (
@@ -1562,16 +1562,18 @@ def _seed_clinic(db: Session) -> None:
     day = today + timedelta(days=1)
     while day.weekday() > 4:
         day += timedelta(days=1)
-    for patient, service, clock, status in (
-        (patients[0], consultation, time(9), "scheduled"),
-        (patients[1], follow_up, time(10), "confirmed"),
+    for patient, practitioner, service, clock, status in (
+        (patients[0], doctor, consultation, time(9), "scheduled"),
+        (patients[1], doctor, follow_up, time(10), "confirmed"),
+        (patients[1], psychologist, consultation, time(14), "scheduled"),
+        (patients[0], psychologist, follow_up, time(15), "requested"),
     ):
         starts_at = datetime.combine(day, clock, tzinfo=tz).astimezone(UTC)
         ends_at = starts_at + timedelta(minutes=service.duration_minutes)
         appointment = ClinicAppointmentModel(
             institution_id="demo",
             patient_id=patient.id,
-            practitioner_id=doctor.id,
+            practitioner_id=practitioner.id,
             location_id=location.id,
             service_id=service.id,
             starts_at=starts_at,

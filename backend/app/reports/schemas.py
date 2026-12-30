@@ -146,7 +146,7 @@ class ReportNarrativeSchema(BaseModel):
     def safe_text(cls, value: object) -> str:
         text = str(value or "").strip()
         if "<" in text or ">" in text:
-            raise ValueError("HTML bruto nao e aceito em narrativa de relatorio.")
+            raise ValueError("HTML bruto não é aceito em narrativa de relatório.")
         return text[:3000]
 
     @field_validator("warnings", "cited_source_ids", mode="before")

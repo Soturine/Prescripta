@@ -23,8 +23,8 @@ from app.services.patient_functional_profile import (
 )
 
 CONTEXTUAL_QUESTION_TEXT = (
-    "Este medicamento pode causar tontura, sedacao, queda de pressao ou alteracao de reflexos. "
-    "O paciente dirige, opera maquinas, trabalha em altura ou realiza atividade de risco hoje?"
+    "Este medicamento pode causar tontura, sedação, queda de pressão ou alteração de reflexos. "
+    "O paciente dirige, opera máquinas, trabalha em altura ou realiza atividade de risco hoje?"
 )
 
 
@@ -71,36 +71,36 @@ class PatientCounselingService:
         if not patient.allergies:
             missing.append("alergias")
         if not patient.current_medications:
-            missing.append("medicamentos continuos")
+            missing.append("medicamentos contínuos")
         if not patient.renal_condition:
-            missing.append("condicao renal")
+            missing.append("condição renal")
         if not patient.hepatic_condition:
-            missing.append("condicao hepatica")
+            missing.append("condição hepática")
         if patient.pregnancy_or_lactation is None:
             missing.append("gestacao/lactacao")
         if profile is None:
-            missing.extend(["perfil funcional", "atividades que exigem atencao"])
+            missing.extend(["perfil funcional", "atividades que exigem atenção"])
         else:
             unknown_fields = [
                 field for field in FUNCTIONAL_FIELDS if getattr(profile, field, None) is None
             ]
             if unknown_fields:
-                missing.append("atividades que exigem atencao")
+                missing.append("atividades que exigem atenção")
         incomplete = bool(missing)
         return MissingDataMode(
             incomplete_history=incomplete,
             message=(
-                "Historico clinico incompleto. A analise sera baseada em medicamento, dose, "
-                "duracao, efeitos principais e dados minimos disponiveis."
+                "Histórico clínico incompleto. A análise será baseada em medicamento, dose, "
+                "duração, efeitos principais e dados mínimos disponíveis."
                 if incomplete
-                else "Historico clinico demonstrativo revisado para os campos principais."
+                else "Histórico clínico demonstrativo revisado para os campos principais."
             ),
             limitation_summary=(
                 "Risco personalizado limitado por falta de dados. Revisar alergias, "
-                "medicamentos continuos, gravidez/lactacao, condicao renal/hepatica e "
-                "atividades que exigem atencao."
+                "medicamentos contínuos, gravidez/lactação, condição renal/hepática e "
+                "atividades que exigem atenção."
                 if incomplete
-                else "Nao ha limitacao principal por ausencia de dados nos campos demonstrativos."
+                else "Não há limitação principal por ausência de dados nos campos demonstrativos."
             ),
             missing_data=missing,
             does_not_block_flow=True,
@@ -127,11 +127,11 @@ class PatientCounselingService:
                 and (profile.drives_regularly or profile.professional_driver)
             ):
                 personalized_warnings.append(
-                    "Paciente dirige regularmente; reforcar cautela ate saber como reage."
+                    "Paciente dirige regularmente; reforçar cautela até saber como reage."
                 )
             if summary and summary.machine_operation_warning and profile.operates_machinery:
                 personalized_warnings.append(
-                    "Paciente opera maquinas; orientar pausa/cautela se houver sono ou tontura."
+                    "Paciente opera máquinas; orientar pausa/cautela se houver sono ou tontura."
                 )
             if (
                 summary
@@ -143,7 +143,7 @@ class PatientCounselingService:
                 )
             ):
                 personalized_warnings.append(
-                    "Perfil com altura/queda; destacar risco de tontura, pressao baixa ou reflexos."
+                    "Perfil com altura/queda; destacar risco de tontura, pressão baixa ou reflexos."
                 )
             if (
                 summary
@@ -151,7 +151,7 @@ class PatientCounselingService:
                 and (profile.high_attention_activity or profile.caregiver_responsibility)
             ):
                 personalized_warnings.append(
-                    "Rotina exige atencao; orientar observacao nas primeiras doses."
+                    "Rotina exige atenção; orientar observação nas primeiras doses."
                 )
             if (
                 summary
@@ -159,7 +159,7 @@ class PatientCounselingService:
                 and profile.frequent_alcohol_use
             ):
                 personalized_warnings.append(
-                    "Uso frequente de alcool informado; revisar risco de sedacao/tontura."
+                    "Uso frequente de álcool informado; revisar risco de sedação/tontura."
                 )
         question = self.contextual_question(
             summary,
@@ -202,7 +202,7 @@ class PatientCounselingService:
             should_ask=should_ask,
             question=CONTEXTUAL_QUESTION_TEXT if should_ask else None,
             reason=(
-                "Risco pratico de direcao, maquinas, altura ou reflexos com dado funcional ausente."
+                "Risco prático de direção, máquinas, altura ou reflexos com dado funcional ausente."
                 if should_ask
                 else None
             ),
@@ -215,7 +215,7 @@ class PatientCounselingService:
     ) -> list[str]:
         if summary is None:
             return [
-                "Resumo pratico ainda nao gerado para este medicamento.",
+                "Resumo prático ainda não gerado para este medicamento.",
                 "Revisar bula/fonte cadastrada antes de orientar efeitos especificos.",
             ]
         points: list[str] = []
@@ -227,7 +227,7 @@ class PatientCounselingService:
         if not functional_context.personalized_warnings:
             points.extend(functional_context.generic_warnings[:2])
         if summary.requires_review:
-            points.append("Resumo pendente de revisao profissional; nao apresentar como validado.")
+            points.append("Resumo pendente de revisão profissional; não apresentar como validado.")
         return points
 
     def source_label(self, summary: MedicationCounselingSummaryModel | None) -> str | None:
@@ -235,23 +235,23 @@ class PatientCounselingService:
             return None
         return (
             f"{summary.source_name} [{summary.jurisdiction}, "
-            f"{summary.validation_status}, {summary.source_version or 'sem versao'}]"
+            f"{summary.validation_status}, {summary.source_version or 'sem versão'}]"
         )
 
     def _generic_warnings(self, summary: MedicationCounselingSummaryModel | None) -> list[str]:
         if summary is None:
-            return ["Dados funcionais desconhecidos; manter orientacao geral."]
+            return ["Dados funcionais desconhecidos; manter orientação geral."]
         warnings: list[str] = []
         if summary.driving_warning:
-            warnings.append("Cautela ao dirigir ate saber como o paciente reage.")
+            warnings.append("Cautela ao dirigir até saber como o paciente reage.")
         if summary.machine_operation_warning or summary.sedation_attention_warning:
-            warnings.append("Cautela ao operar maquinas ou tarefas de alta atencao.")
+            warnings.append("Cautela ao operar máquinas ou tarefas de alta atenção.")
         if summary.work_at_height_warning or summary.fall_risk_warning:
             warnings.append("Cautela em trabalho em altura, risco de queda ou atividade de risco.")
         if summary.blood_pressure_warning:
-            warnings.append("Orientar levantar devagar e observar tontura/queda de pressao.")
+            warnings.append("Orientar levantar devagar e observar tontura/queda de pressão.")
         if not warnings:
-            warnings.append("Sem alerta funcional especifico extraido dos trechos disponiveis.")
+            warnings.append("Sem alerta funcional específico extraído dos trechos disponíveis.")
         return warnings
 
     def _has_activity_relevant_risk(self, summary: MedicationCounselingSummaryModel | None) -> bool:

@@ -21,5 +21,5 @@ class MockHospitalAdapter:
             "conditions": ["problema nos rins"],
             "current_medications": ["sertralina"],
             "observations": [{"name": "creatinina", "value": "pendente de revisao"}],
-            "documents": [{"title": "Resumo clinico mock"}],
+            "documents": [{"title": "Resumo clínico mock"}],
         }

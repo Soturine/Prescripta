@@ -13,15 +13,15 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
         return [
             {
                 "order": 1,
-                "title": "Prescricao criada/avaliada",
+                "title": "Prescrição criada/avaliada",
                 "status": "registrada",
                 "at": checked_at,
                 "details": {"audit_id": audit_id},
             },
             {
                 "order": 2,
-                "title": "Regras deterministicas executadas",
-                "status": "concluido",
+                "title": "Regras determinísticas executadas",
+                "status": "concluído",
                 "details": {"rules_fired": bundle.rules_fired},
             },
             {
@@ -50,8 +50,8 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             },
             {
                 "order": 6,
-                "title": "Relatorio gerado",
-                "status": "pendente de download/exportacao",
+                "title": "Relatório gerado",
+                "status": "pendente de download/exportação",
                 "details": {"bundle_hash": bundle.hash()},
             },
         ]
@@ -81,7 +81,7 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             },
             {
                 "order": 4,
-                "title": "Flags e calculos registrados",
+                "title": "Flags e cálculos registrados",
                 "status": f"{len(result.get('triage_flags') or [])} flag(s)",
                 "details": {
                     "triage_flags": result.get("triage_flags") or [],
@@ -90,7 +90,7 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             },
             {
                 "order": 5,
-                "title": "Relatorio de protocolo gerado",
+                "title": "Relatório de protocolo gerado",
                 "status": "registrado",
                 "details": {"bundle_hash": bundle.hash()},
             },
@@ -99,7 +99,7 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
         return [
             {
                 "order": 1,
-                "title": "Importacao clinica criada",
+                "title": "Importação clínica criada",
                 "status": bundle.metadata.get("status"),
                 "details": {"batch_id": bundle.metadata.get("batch_id")},
             },
@@ -111,12 +111,12 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             {
                 "order": 3,
                 "title": "Reconciliação granular criada",
-                "status": "concluido",
+                "status": "concluído",
                 "details": bundle.reconciliation_result.get("summary", {}),
             },
             {
                 "order": 4,
-                "title": "Relatorio de reconciliacao gerado",
+                "title": "Relatório de reconciliação gerado",
                 "status": "registrado",
                 "details": {"bundle_hash": bundle.hash()},
             },
@@ -126,7 +126,7 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             {
                 "order": 1,
                 "title": "Filtros aplicados",
-                "status": "concluido",
+                "status": "concluído",
                 "details": bundle.audit_result.get("filters", {}),
             },
             {
@@ -136,7 +136,7 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             },
             {
                 "order": 3,
-                "title": "Relatorio de auditoria gerado",
+                "title": "Relatório de auditoria gerado",
                 "status": "registrado",
                 "details": {"bundle_hash": bundle.hash()},
             },
@@ -173,7 +173,7 @@ def evidence_view(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
                     "jurisdiction": source.jurisdiction,
                     "validation_status": source.validation_status,
                     "evidence_type": source.evidence_type,
-                    "confidence": source.confidence or "nao informado",
+                    "confidence": source.confidence or "não informado",
                     "review_status": source.validation_status,
                 }
             )

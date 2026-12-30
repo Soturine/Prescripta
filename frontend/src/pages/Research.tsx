@@ -570,7 +570,7 @@ export default function Research() {
                           currentUserId={user?.id}
                           hash={version.definition_hash}
                           key={version.id}
-                          label={`v${version.version} · ${t("research.cost", { cost: version.query_cost })}`}
+                          label={`v${version.version}, ${t("research.cost", { cost: version.query_cost })}`}
                           onExecute={
                             version.status === "reviewed_demo" &&
                             can("research.cohort.execute")
@@ -709,7 +709,7 @@ export default function Research() {
                             >
                               <strong>{String(event.title)}</strong>
                               <span className="mt-1 block text-xs text-slate-500">
-                                {String(event.occurred_at)} ·{" "}
+                                {String(event.occurred_at)},{" "}
                                 {String(event.event_type)}
                               </span>
                               <p className="mt-2">{String(event.summary)}</p>
@@ -845,7 +845,7 @@ function StudyOverview({ workspace }: { workspace: StudyWorkspace }) {
         <h3 className="font-bold">{t("research.overview.execution")}</h3>
         <dl className="mt-4 grid gap-3 text-sm">
           <div><dt className="text-slate-500">{t("research.overview.snapshot")}</dt><dd className="font-bold">{run?.data_snapshot_marker ?? "—"}</dd></div>
-          <div><dt className="text-slate-500">{t("research.overview.protocol")}</dt><dd className="font-bold">{protocol ? `v${protocol.version} · ${formatStatus(protocol.status)}` : "—"}</dd></div>
+          <div><dt className="text-slate-500">{t("research.overview.protocol")}</dt><dd className="font-bold">{protocol ? `v${protocol.version}, ${formatStatus(protocol.status)}` : "—"}</dd></div>
           <div><dt className="text-slate-500">{t("research.overview.quality")}</dt><dd className="font-bold">{workspace.data_quality.status ? formatStatus(String(workspace.data_quality.status)) : t("research.overview.notAvailable")}</dd></div>
           <div><dt className="text-slate-500">{t("research.overview.lastRun")}</dt><dd className="font-bold">{run ? formatDateTime(run.executed_at) : t("research.overview.notRun")}</dd></div>
         </dl>
@@ -977,7 +977,7 @@ function DesignPanel({
           items={workspace.outcomes.map((item) => ({
             id: item.id,
             author: item.authored_by_user_id,
-            label: `${item.name} · v${item.version}`,
+            label: `${item.name}, v${item.version}`,
             status: item.review_status,
             hash: item.definition_hash,
           }))}
@@ -1223,7 +1223,7 @@ function EvidencePanel({
         {workspace.research_packages.map((item) => (
           <details className="mt-3 rounded-xl bg-emerald-50 p-3" key={item.id}>
             <summary className="cursor-pointer text-sm font-bold text-emerald-900">
-              {t("research.packageReady")} · {item.content_hash.slice(0, 12)}
+              {t("research.packageReady")}: {item.content_hash.slice(0, 12)}
             </summary>
             <pre className="mt-2 overflow-auto text-xs">
               {JSON.stringify(item.manifest, null, 2)}

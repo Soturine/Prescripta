@@ -123,8 +123,8 @@ describe("checagem de prescrição", () => {
     fireEvent.click(screen.getByRole("button", { name: "Baixar relatório técnico" }));
     fireEvent.click(screen.getByRole("button", { name: "Baixar orientação ao paciente" }));
     fireEvent.click(screen.getByRole("button", { name: "Exportar JSON" }));
-    fireEvent.click(screen.getByRole("button", { name: "Solicitar override" }));
-    const dialog = screen.getByRole("dialog", { name: "Solicitar override clínico" });
+    fireEvent.click(screen.getByRole("button", { name: "Solicitar exceção" }));
+    const dialog = screen.getByRole("dialog", { name: "Solicitar exceção clínica" });
     fireEvent.change(within(dialog).getByRole("textbox", { name: /Justificativa clínica/ }), { target: { value: "Justificativa clínica fictícia" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Registrar solicitação" }));
     await waitFor(() => expect(apiMocks.requestDecisionOverride).toHaveBeenCalledWith(21, "Justificativa clínica fictícia"));

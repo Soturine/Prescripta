@@ -89,7 +89,7 @@ describe("workspace do paciente", () => {
     renderPage();
     await screen.findByText("Equipe, vínculo e grants");
     fireEvent.change(screen.getByLabelText("ID do profissional"), { target: { value: "8" } });
-    fireEvent.change(screen.getByLabelText("Capacidade"), { target: { value: "patient.write" } });
+    fireEvent.change(screen.getByLabelText("Permissão"), { target: { value: "patient.write" } });
     fireEvent.change(screen.getByLabelText("Motivo do vínculo"), { target: { value: "Atendimento temporário" } });
     fireEvent.click(screen.getByRole("button", { name: "Conceder acesso" }));
     await waitFor(() => expect(apiMocks.createPatientAccessGrant).toHaveBeenCalledWith(7, expect.objectContaining({ user_id: 8, capability: "patient.write" })));

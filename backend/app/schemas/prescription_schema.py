@@ -119,7 +119,7 @@ class MissingDataMode(BaseModel):
 class ContextualQuestion(BaseModel):
     should_ask: bool
     question: str | None = None
-    options: list[str] = Field(default_factory=lambda: ["Sim", "Nao", "Nao informado"])
+    options: list[str] = Field(default_factory=lambda: ["Sim", "Não", "Não informado"])
     reason: str | None = None
 
 
@@ -142,7 +142,7 @@ class PatientCounselingResponse(BaseModel):
     functional_context: FunctionalContextSummary
     missing_data_mode: MissingDataMode
     educational_notice: str = (
-        "Resumo pratico demonstrativo; nao substitui bula completa nem decisao profissional."
+        "Resumo prático demonstrativo; não substitui bula completa nem decisão profissional."
     )
 
 

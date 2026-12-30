@@ -32,8 +32,8 @@ class AnvisaMedicationLookupService:
                 "source_url": source_url,
                 "validation_status": ingredient.validation_status,
                 "guidance": (
-                    "Registro encontrado no catalogo local. A consulta externa fica assistida "
-                    "por link oficial e deve permanecer pendente de revisao quando criada."
+                    "Registro encontrado no catálogo local. A consulta externa fica assistida "
+                    "por link oficial e deve permanecer pendente de revisão quando criada."
                 ),
             }
         return {
@@ -46,8 +46,8 @@ class AnvisaMedicationLookupService:
             "source_url": source_url,
             "validation_status": "pending_review",
             "guidance": (
-                "Nenhuma API publica oficial foi assumida nesta versao. Use o link assistido "
-                "para consulta no Bulario/Anvisa e revise manualmente antes de validar."
+                "Nenhuma API pública oficial foi assumida nesta versão. Use o link assistido "
+                "para consulta no Bulário/Anvisa e revise manualmente antes de validar."
             ),
         }
 
@@ -84,7 +84,7 @@ class AnvisaMedicationLookupService:
 
     def cache_lookup_result(self, result: dict) -> MedicationKnowledgeSourceModel:
         source = MedicationKnowledgeSourceModel(
-            source_name="Anvisa Bulario Eletronico",
+            source_name="Anvisa Bulário Eletrônico",
             source_type="anvisa_bulario",
             jurisdiction="BR",
             source_url=result["source_url"],

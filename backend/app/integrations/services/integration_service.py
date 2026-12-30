@@ -152,7 +152,7 @@ class IntegrationService:
         batch.finished_at = datetime.now(UTC)
         for record in self.list_records(batch.id):
             record.accepted_by_user = False
-            record.rejected_reason = reason or "Rejeitado em revisao humana."
+            record.rejected_reason = reason or "Rejeitado em revisão humana."
         self.audit.record(
             user=user,
             patient_id=batch.patient_id,

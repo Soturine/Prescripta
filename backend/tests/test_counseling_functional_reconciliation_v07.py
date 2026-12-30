@@ -188,7 +188,7 @@ def test_functional_profile_and_no_history_mode_shape_prescription_counseling(
     headers = _seeded_headers(client, db_session, auth_headers)
     medication = _medication_by_active(db_session, "tansulosina")
     patient = db_session.scalar(
-        select(PatientModel).where(PatientModel.name == "Carlos Demonstracao")
+        select(PatientModel).where(PatientModel.name == "Carlos Demonstração")
     )
     assert patient is not None
 

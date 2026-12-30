@@ -72,7 +72,7 @@ class SimplePDFRenderer:
                 continue
             wrapped.extend(textwrap.wrap(line, width=92) or [""])
         pages = [wrapped[index : index + 48] for index in range(0, len(wrapped), 48)]
-        return pages or [["Relatorio Prescripta"]]
+        return pages or [["Relatório Prescripta"]]
 
     def _content_stream(self, lines: list[str]) -> bytes:
         content = ["BT", "/F1 10 Tf", "50 800 Td", "14 TL"]

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote
+
 ROOT = Path(__file__).resolve().parents[1]
 errors=[]
 for file in [ROOT/'README.md', *sorted((ROOT/'docs').rglob('*.md'))]:
