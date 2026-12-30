@@ -13501,7 +13501,7 @@
       "PatientCounselingResponse": {
         "properties": {
           "educational_notice": {
-            "default": "Resumo pratico demonstrativo; nao substitui bula completa nem decisao profissional.",
+            "default": "Resumo prático demonstrativo; não substitui bula completa nem decisão profissional.",
             "title": "Educational Notice",
             "type": "string"
           },
@@ -14075,7 +14075,7 @@
             "title": "Drives Regularly"
           },
           "educational_notice": {
-            "default": "Perfil funcional demonstrativo; dados desconhecidos geram alerta geral, nao bloqueio.",
+            "default": "Perfil funcional demonstrativo; dados desconhecidos geram alerta geral, não bloqueio.",
             "title": "Educational Notice",
             "type": "string"
           },
@@ -14545,7 +14545,7 @@
             "type": "array"
           },
           "educational_notice": {
-            "default": "Bundle minimizado para apoio explicativo; nao substitui revisao humana.",
+            "default": "Bundle minimizado para apoio explicativo; não substitui revisão humana.",
             "title": "Educational Notice",
             "type": "string"
           },
