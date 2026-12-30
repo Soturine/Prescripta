@@ -419,7 +419,7 @@ export default function Research() {
       <section className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="surface-card h-fit p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-black">{t("research.studies")}</h2>
+            <h2 className="font-bold">{t("research.studies")}</h2>
             <Badge>{studiesQuery.data?.length ?? 0}</Badge>
           </div>
           <div className="mt-3 grid gap-2">
@@ -431,7 +431,7 @@ export default function Research() {
                 onClick={() => selectStudy(study.id)}
                 type="button"
               >
-                <span className="block text-sm font-black">{study.title}</span>
+                <span className="block text-sm font-bold">{study.title}</span>
                 <span className="mt-1 block text-xs text-slate-500">
                   {humanizeTechnicalValue(study.design)}
                 </span>
@@ -506,7 +506,7 @@ export default function Research() {
               {tab === "cohort" ? (
                 <section className="grid gap-4">
                   <div className="surface-card p-5">
-                    <h2 className="mb-4 font-black">{t("research.cohortBuilder")}</h2>
+                    <h2 className="mb-4 font-bold">{t("research.cohortBuilder")}</h2>
                     <div className="flex flex-wrap items-end gap-3">
                       <label className="min-w-64 flex-1 text-sm font-bold">
                         {t("research.cohortName")}
@@ -545,13 +545,13 @@ export default function Research() {
                       />
                     </div>
                     <TechnicalDetails label={t("research.advancedJson")} copyValue={JSON.stringify(cohort, null, 2)}>
-                      <pre className="mt-2 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">
+                      <pre className="mt-2 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
                         {JSON.stringify(cohort, null, 2)}
                       </pre>
                     </TechnicalDetails>
                   </div>
                   <div className="surface-card p-5">
-                    <h3 className="font-black">
+                    <h3 className="font-bold">
                       {t("research.cohortPreview")}
                     </h3>
                     <label className="mt-3 block text-sm font-bold">
@@ -658,7 +658,7 @@ export default function Research() {
               {tab === "results" ? (
                 <section className="grid gap-4">
                   <div className="surface-card p-5">
-                    <h2 className="font-black">
+                    <h2 className="font-bold">
                       {t("research.populationAnalytics")}
                     </h2>
                     <div className="mt-4">
@@ -670,7 +670,7 @@ export default function Research() {
                   </div>
                   {can("research.patient_journey.read") ? (
                     <div className="surface-card p-5">
-                      <h2 className="font-black">
+                      <h2 className="font-bold">
                         {t("research.patientJourney")}
                       </h2>
                       <p className="mt-1 text-sm text-slate-600">
@@ -780,10 +780,10 @@ function StudyHeader({ workspace }: { workspace: StudyWorkspace }) {
     <section className="surface-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-wide text-ocean">
+          <p className="text-xs font-bold text-ocean">
             {t("research.studyWorkspace")}
           </p>
-          <h2 className="mt-1 text-2xl font-black">{workspace.study.title}</h2>
+          <h2 className="mt-1 text-2xl font-bold">{workspace.study.title}</h2>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">
             {workspace.study.research_question}
           </p>
@@ -835,14 +835,14 @@ function StudyOverview({ workspace }: { workspace: StudyWorkspace }) {
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           {items.map(([label, value]) => (
             <div className="border-l-2 border-cyan-700 pl-3" key={label}>
-              <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt>
+              <dt className="text-xs font-bold text-slate-500">{label}</dt>
               <dd className="mt-1 text-sm font-semibold text-ink">{value}</dd>
             </div>
           ))}
         </dl>
       </div>
       <div className="surface-card p-5">
-        <h3 className="font-black">{t("research.overview.execution")}</h3>
+        <h3 className="font-bold">{t("research.overview.execution")}</h3>
         <dl className="mt-4 grid gap-3 text-sm">
           <div><dt className="text-slate-500">{t("research.overview.snapshot")}</dt><dd className="font-bold">{run?.data_snapshot_marker ?? "—"}</dd></div>
           <div><dt className="text-slate-500">{t("research.overview.protocol")}</dt><dd className="font-bold">{protocol ? `v${protocol.version} · ${formatStatus(protocol.status)}` : "—"}</dd></div>
@@ -913,7 +913,7 @@ function DesignPanel({
   return (
     <section className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(18rem,.75fr)]">
       <div className="surface-card p-5">
-        <h3 className="font-black">{t("research.protocolEditor")}</h3>
+        <h3 className="font-bold">{t("research.protocolEditor")}</h3>
         <p className="mt-1 text-sm text-slate-600">
           {t("research.immutableVersions")}
         </p>
@@ -1041,7 +1041,7 @@ function AnalysisPanel({
       <div className="surface-card p-5">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <h3 className="font-black">{t("research.dataQuality")}</h3>
+            <h3 className="font-bold">{t("research.dataQuality")}</h3>
             <p className="text-sm text-slate-600">
               {t("research.dataQualityBody")}
             </p>
@@ -1110,7 +1110,7 @@ function AnalysisPanel({
       <div className="surface-card p-5">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <h3 className="font-black">{t("research.analysisPlan")}</h3>
+            <h3 className="font-bold">{t("research.analysisPlan")}</h3>
             <p className="text-sm text-slate-600">
               {t("research.analysisPlanBody")}
             </p>
@@ -1187,7 +1187,7 @@ function EvidencePanel({
       <div className="surface-card p-5">
         <div className="flex items-center gap-2">
           <FileBarChart aria-hidden="true" className="h-5 w-5 text-ocean" />
-          <h3 className="font-black">{t("research.researchPackage")}</h3>
+          <h3 className="font-bold">{t("research.researchPackage")}</h3>
         </div>
         <p className="mt-2 text-sm text-slate-600">
           {t("research.researchPackageBody")}
@@ -1234,7 +1234,7 @@ function EvidencePanel({
           <summary className="cursor-pointer text-sm font-bold text-ocean">
             {t("research.provenance")}
           </summary>
-          <pre className="mt-2 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">
+          <pre className="mt-2 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
             {JSON.stringify(
               workspace.analysis_runs[0]?.provenance ?? {},
               null,
@@ -1246,7 +1246,7 @@ function EvidencePanel({
       <div className="surface-card p-5">
         <div className="flex items-center gap-2">
           <Bot aria-hidden="true" className="h-5 w-5 text-violet-700" />
-          <h3 className="font-black">{t("research.copilot")}</h3>
+          <h3 className="font-bold">{t("research.copilot")}</h3>
         </div>
         <p className="mt-2 text-sm text-slate-600">
           {t("research.copilotBody")}
@@ -1274,7 +1274,7 @@ function EvidencePanel({
           {t("research.generateProposal")}
         </button>
         {copilotResult ? (
-          <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">
+          <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
             {JSON.stringify(copilotResult, null, 2)}
           </pre>
         ) : null}
@@ -1316,7 +1316,7 @@ function StudyDialog({
     <div
       aria-labelledby="create-study-title"
       aria-modal="true"
-      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-scrim/50 p-4"
       role="dialog"
     >
       <form
@@ -1327,7 +1327,7 @@ function StudyDialog({
         }}
       >
         <div className="flex justify-between gap-3">
-          <h2 className="text-xl font-black" id="create-study-title">
+          <h2 className="text-xl font-bold" id="create-study-title">
             {t("research.newStudy")}
           </h2>
           <button
@@ -1467,7 +1467,7 @@ function VersionRow({
           {formatStatus(status)}
         </Badge>
       </div>
-      <p className="mt-2 break-all font-mono text-[0.6875rem] text-slate-500">
+      <p className="mt-2 break-all font-mono text-xs text-slate-500">
         {hash}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

@@ -1,52 +1,224 @@
 @import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
 
+/*
+ * Identidade "farmácia": azul de metileno é a única cor de marca e de ação. Verde, âmbar e vermelho
+ * são reservados a estado, porque em contexto clínico verde é lido como "seguro". Violeta de
+ * genciana marca exclusivamente proposta de IA. A família Atkinson Hyperlegible separa 0/O e 1/l/I.
+ */
 @theme {
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-ink: #102033;
-  --color-canvas: #f4f7f9;
-  --color-ocean: #0f6577;
-  --color-mint: #0f766e;
-  --color-warning: #9a5d06;
-  --color-danger: #b42318;
-  --color-ai: #6d4aff;
-  --color-clinical-blue: #176b87;
-  --color-clinical-teal: #13766f;
-  --color-clinical-mist: #eaf5f3;
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-soft: 0 12px 32px -22px rgba(15, 23, 42, 0.42);
-  --shadow-float: 0 22px 60px -28px rgba(15, 23, 42, 0.45);
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-surface: #ffffff;
+  --color-canvas: #f5f7fa;
+  --color-ink: #141b2b;
+  --color-ocean: #143d8d;
+  --color-mint: #1f5b33;
+  --color-warning: #754906;
+  --color-danger: #a3281f;
+  --color-ai: #7b2d8b;
+  --color-action: #143d8d;
+  --color-action-hover: #0f2f6e;
+  --color-positive: #246a3b;
+  --color-negative: #a3281f;
+  --color-negative-hover: #7f1e17;
+  --color-nav-active: #143d8d;
+  --color-code: #141b2b;
+  --color-code-ink: #e7ecf6;
+  --color-scrim: #0a0f1a;
+  --color-focus: #b1590a;
+  --color-slate-50: #f5f7fa;
+  --color-slate-100: #ebeff4;
+  --color-slate-200: #d9dfe8;
+  --color-slate-300: #bcc5d3;
+  --color-slate-400: #8a94a6;
+  --color-slate-500: #5b6577;
+  --color-slate-600: #465063;
+  --color-slate-700: #343d4f;
+  --color-slate-800: #232b3b;
+  --color-slate-900: #141b2b;
+  --color-slate-950: #0c1220;
+  --color-cyan-50: #edf3fc;
+  --color-cyan-100: #dbe7f9;
+  --color-cyan-200: #b8cef2;
+  --color-cyan-300: #8bade6;
+  --color-cyan-400: #5b87d3;
+  --color-cyan-500: #3565b8;
+  --color-cyan-600: #245099;
+  --color-cyan-700: #143d8d;
+  --color-cyan-800: #10316f;
+  --color-cyan-900: #0d2858;
+  --color-cyan-950: #0a1e42;
+  --color-emerald-50: #ebf6ee;
+  --color-emerald-100: #d3ebd9;
+  --color-emerald-200: #a9d6b5;
+  --color-emerald-300: #78bb8a;
+  --color-emerald-400: #4a9b61;
+  --color-emerald-500: #2f7f48;
+  --color-emerald-600: #246a3b;
+  --color-emerald-700: #1f5b33;
+  --color-emerald-800: #194829;
+  --color-emerald-900: #143a21;
+  --color-emerald-950: #0c2615;
+  --color-amber-50: #fdf5e6;
+  --color-amber-100: #f9e7c4;
+  --color-amber-200: #efcd8b;
+  --color-amber-300: #dfae52;
+  --color-amber-400: #c48a25;
+  --color-amber-500: #a56d10;
+  --color-amber-600: #8a5808;
+  --color-amber-700: #754906;
+  --color-amber-800: #5e3a05;
+  --color-amber-900: #4a2e05;
+  --color-amber-950: #2f1d03;
+  --color-orange-50: #fdf1e8;
+  --color-orange-100: #fae0cc;
+  --color-orange-200: #f2bf98;
+  --color-orange-300: #e59a62;
+  --color-orange-400: #cf7433;
+  --color-orange-500: #b05a1c;
+  --color-orange-600: #934813;
+  --color-orange-700: #7a3b10;
+  --color-orange-800: #612f0e;
+  --color-orange-900: #4c250c;
+  --color-orange-950: #301707;
+  --color-red-50: #fcefed;
+  --color-red-100: #f8dcd8;
+  --color-red-200: #efb8b1;
+  --color-red-300: #e08b81;
+  --color-red-400: #cc5d50;
+  --color-red-500: #b53d30;
+  --color-red-600: #a3281f;
+  --color-red-700: #8c2019;
+  --color-red-800: #701a14;
+  --color-red-900: #571510;
+  --color-red-950: #360c09;
+  --color-violet-50: #f8effa;
+  --color-violet-100: #f0dff4;
+  --color-violet-200: #dfbee7;
+  --color-violet-300: #c894d4;
+  --color-violet-400: #ab67bb;
+  --color-violet-500: #90449f;
+  --color-violet-600: #7b2d8b;
+  --color-violet-700: #692577;
+  --color-violet-800: #541e5f;
+  --color-violet-900: #41174a;
+  --color-violet-950: #290e2f;
+  --shadow-xs: 0 1px 2px rgb(20 27 43 / 0.06);
+  --shadow-soft: 0 10px 28px -20px rgb(20 27 43 / 0.45);
+  --shadow-float: 0 22px 56px -26px rgb(20 27 43 / 0.5);
 }
 
 :root {
-  --color-text-strong: #102033;
-  --color-text-default: #334155;
-  --color-text-muted: #64748b;
-  --color-surface-canvas: #f3f5f4;
-  --color-surface-raised: #ffffff;
-  --color-surface-muted: #edf2f1;
-  --color-surface-clinical: #e7f3f0;
-  --color-surface-research: #eef0f8;
-  --color-border-subtle: #dce4e2;
-  --color-border-strong: #aebdb9;
-  --color-action-primary: #075f64;
-  --color-action-hover: #064e52;
-  --color-action-subtle: #dcefed;
-  --color-focus: #0891b2;
-  --color-ai-surface: #f2edff;
-  --color-ai-border: #cbbdf3;
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
   --motion-fast: 120ms;
   --motion-normal: 180ms;
   color: var(--color-ink);
   background: var(--color-canvas);
   font-family: var(--font-sans);
   font-synthesis: none;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #151d2d;
+  --color-canvas: #0f1624;
+  --color-ink: #eef2f8;
+  --color-ocean: #a6c1f4;
+  --color-mint: #92cba4;
+  --color-warning: #e0bc75;
+  --color-danger: #eca59d;
+  --color-ai: #dfbce8;
+  --color-action: #2f5fc0;
+  --color-action-hover: #3d6fd2;
+  --color-positive: #2c7a45;
+  --color-negative: #b23a2f;
+  --color-negative-hover: #c4493d;
+  --color-nav-active: #29447f;
+  --color-code: #0a0f1a;
+  --color-code-ink: #dfe5ee;
+  --color-scrim: #05080f;
+  --color-focus: #f0b35a;
+  --color-slate-50: #1b2436;
+  --color-slate-100: #222d42;
+  --color-slate-200: #2f3b54;
+  --color-slate-300: #46546f;
+  --color-slate-400: #7e8ba4;
+  --color-slate-500: #9aa6bc;
+  --color-slate-600: #b4becf;
+  --color-slate-700: #cdd5e2;
+  --color-slate-800: #dfe5ee;
+  --color-slate-900: #eef2f8;
+  --color-slate-950: #0a0f1a;
+  --color-cyan-50: #17264a;
+  --color-cyan-100: #1c305d;
+  --color-cyan-200: #29447f;
+  --color-cyan-300: #3b5fa9;
+  --color-cyan-400: #5f86d0;
+  --color-cyan-500: #86a9ea;
+  --color-cyan-600: #9dbbf1;
+  --color-cyan-700: #b3caf5;
+  --color-cyan-800: #c8d9f8;
+  --color-cyan-900: #dde8fb;
+  --color-cyan-950: #eaf1fd;
+  --color-emerald-50: #14291f;
+  --color-emerald-100: #1a3728;
+  --color-emerald-200: #265239;
+  --color-emerald-300: #37744f;
+  --color-emerald-400: #54996d;
+  --color-emerald-500: #7cbc91;
+  --color-emerald-600: #92cba4;
+  --color-emerald-700: #a9d8b7;
+  --color-emerald-800: #c1e4cb;
+  --color-emerald-900: #d8efde;
+  --color-emerald-950: #e8f6ec;
+  --color-amber-50: #2e2413;
+  --color-amber-100: #3d2f17;
+  --color-amber-200: #5b4620;
+  --color-amber-300: #82642c;
+  --color-amber-400: #b18a3f;
+  --color-amber-500: #d4ab5b;
+  --color-amber-600: #e0bc75;
+  --color-amber-700: #e9cb90;
+  --color-amber-800: #f0daae;
+  --color-amber-900: #f6e8cb;
+  --color-amber-950: #faf1df;
+  --color-orange-50: #30211a;
+  --color-orange-100: #40291c;
+  --color-orange-200: #633d26;
+  --color-orange-300: #8c5532;
+  --color-orange-400: #bd7749;
+  --color-orange-500: #dd9a6c;
+  --color-orange-600: #e6ae88;
+  --color-orange-700: #edc2a4;
+  --color-orange-800: #f3d5c0;
+  --color-orange-900: #f8e6da;
+  --color-orange-950: #fbf1ea;
+  --color-red-50: #331d1d;
+  --color-red-100: #452423;
+  --color-red-200: #6b3431;
+  --color-red-300: #974843;
+  --color-red-400: #c7675f;
+  --color-red-500: #e58f86;
+  --color-red-600: #eca59d;
+  --color-red-700: #f2bab4;
+  --color-red-800: #f6cfca;
+  --color-red-900: #fae2df;
+  --color-red-950: #fcf0ee;
+  --color-violet-50: #2b1c33;
+  --color-violet-100: #392343;
+  --color-violet-200: #573466;
+  --color-violet-300: #7b4b8e;
+  --color-violet-400: #a56cb8;
+  --color-violet-500: #c792d6;
+  --color-violet-600: #d3a7df;
+  --color-violet-700: #dfbce8;
+  --color-violet-800: #e9d0ef;
+  --color-violet-900: #f2e3f5;
+  --color-violet-950: #f8f0fa;
 }
 
 html {
   min-width: 320px;
-  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -54,18 +226,24 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
-  background: var(--color-surface-canvas);
+  background: var(--color-canvas);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(8, 145, 178, 0.2);
+  background: color-mix(in srgb, var(--color-ocean) 24%, transparent);
 }
 
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
+}
+
+/* Foco programático após navegação: anuncia a página, não é um controle. */
+#page-title:focus-visible,
+#main-content:focus-visible {
+  outline: none;
 }
 
 button,
@@ -98,7 +276,7 @@ dialog::backdrop {
   z-index: 100;
   translate: 0 -200%;
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--color-surface);
   padding: 0.75rem 1rem;
   color: var(--color-ink);
   font-size: 0.875rem;
@@ -113,7 +291,7 @@ dialog::backdrop {
 
 @layer components {
   .field {
-    @apply min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-400 hover:border-slate-400 focus:border-cyan-800 focus:ring-3 focus:ring-cyan-800/15 disabled:bg-slate-100 disabled:text-slate-500;
+    @apply min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-ink outline-hidden transition placeholder:text-slate-400 hover:border-slate-400 focus:border-ocean focus:ring-3 focus:ring-ocean/20 disabled:bg-slate-100 disabled:text-slate-500;
   }
 
   .field[aria-invalid="true"] {
@@ -121,7 +299,7 @@ dialog::backdrop {
   }
 
   .label {
-    @apply text-xs font-extrabold tracking-[0.01em] text-slate-700;
+    @apply text-xs font-bold tracking-[0.01em] text-slate-700;
   }
 
   .field-hint {
@@ -133,23 +311,23 @@ dialog::backdrop {
   }
 
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-ocean px-4 py-2 text-sm font-extrabold text-white outline-hidden transition hover:bg-cyan-900 focus-visible:ring-3 focus-visible:ring-cyan-600/30 disabled:bg-slate-300 disabled:text-slate-600;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-bold text-white outline-hidden transition hover:bg-action-hover focus-visible:ring-3 focus-visible:ring-cyan-600/30 disabled:bg-slate-300 disabled:text-slate-600;
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-extrabold text-slate-700 outline-hidden transition hover:border-cyan-800 hover:text-ocean focus-visible:ring-3 focus-visible:ring-cyan-600/25 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-bold text-slate-700 outline-hidden transition hover:border-cyan-800 hover:text-ocean focus-visible:ring-3 focus-visible:ring-cyan-600/25 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400;
   }
 
   .btn-danger {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-extrabold text-white shadow-xs outline-hidden transition hover:bg-red-800 focus-visible:ring-3 focus-visible:ring-red-500/30 disabled:bg-slate-300 disabled:text-slate-600;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-negative px-4 py-2 text-sm font-bold text-white shadow-xs outline-hidden transition hover:bg-negative-hover focus-visible:ring-3 focus-visible:ring-red-500/30 disabled:bg-slate-300 disabled:text-slate-600;
   }
 
   .icon-button {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-xs outline-hidden transition hover:border-slate-300 hover:bg-slate-50 hover:text-ink focus-visible:ring-3 focus-visible:ring-cyan-500/25 disabled:text-slate-300;
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-surface text-slate-600 shadow-xs outline-hidden transition hover:border-slate-300 hover:bg-slate-50 hover:text-ink focus-visible:ring-3 focus-visible:ring-cyan-500/25 disabled:text-slate-300;
   }
 
   .surface-card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-xs;
+    @apply rounded-xl border border-slate-200 bg-surface shadow-xs;
   }
 
   .subtle-panel {
@@ -157,7 +335,7 @@ dialog::backdrop {
   }
 
   .table-shell {
-    @apply overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs;
+    @apply overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-xs;
   }
 
   .data-table {
@@ -165,7 +343,7 @@ dialog::backdrop {
   }
 
   .data-table thead {
-    @apply sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-xs font-extrabold uppercase tracking-[0.06em] text-slate-600 backdrop-blur;
+    @apply sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-sm font-bold text-slate-600;
   }
 
   .data-table th,
@@ -186,18 +364,13 @@ dialog::backdrop {
   }
 
   .clinical-hero {
-    @apply overflow-hidden border-b border-cyan-900/15;
-    background: linear-gradient(90deg, rgba(231, 243, 240, 0.88), rgba(255, 255, 255, 0));
+    @apply overflow-hidden border-b border-slate-200;
   }
 
   .clinical-metric {
-    @apply relative flex min-h-36 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-5 outline-hidden transition hover:border-cyan-700/50 focus-visible:ring-3 focus-visible:ring-cyan-600/25;
+    @apply relative flex min-h-36 flex-col overflow-hidden rounded-xl border border-slate-200 bg-surface p-5 outline-hidden transition hover:border-cyan-700/50 focus-visible:ring-3 focus-visible:ring-cyan-600/25;
   }
 
-  .clinical-metric::after {
-    content: "";
-    @apply absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-ocean via-emerald-500 to-transparent opacity-65;
-  }
 
   .clinical-metric__icon {
     @apply flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-900/10 bg-cyan-50 text-ocean;
@@ -208,11 +381,51 @@ dialog::backdrop {
   }
 
   .eyebrow {
-    @apply text-[0.6875rem] font-black uppercase tracking-[0.16em] text-ocean;
+    @apply text-sm font-semibold text-slate-500;
+  }
+
+  /*
+   * Faixa de decisão: o estado é dito por texto e por textura, não só por cor. Cheia = bloqueio,
+   * hachura = revisão obrigatória, tracejada = cobertura insuficiente, fina = sem achado.
+   */
+  .decision-band {
+    --band: var(--color-slate-400);
+    position: relative;
+    padding-top: 1.5rem;
+  }
+
+  .decision-band::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.75rem;
+    background: var(--band);
+  }
+
+  .decision-band[data-state="blocked"] {
+    --band: var(--color-negative);
+  }
+
+  .decision-band[data-state="review"] {
+    --band: var(--color-amber-400);
+  }
+
+  .decision-band[data-state="review"]::before {
+    background: repeating-linear-gradient(
+      -45deg, var(--band) 0 10px, color-mix(in srgb, var(--band) 35%, var(--color-surface)) 10px 20px
+    );
+  }
+
+  .decision-band[data-state="insufficient"]::before {
+    background: repeating-linear-gradient(90deg, var(--band) 0 18px, transparent 18px 28px);
+  }
+
+  .decision-band[data-state="clear"]::before {
+    height: 0.25rem;
   }
 
   .technical-surface {
-    @apply overflow-auto rounded-lg border border-slate-300 bg-slate-950 p-4 font-mono text-xs leading-5 text-slate-100;
+    @apply overflow-auto rounded-lg border border-slate-300 bg-code p-4 font-mono text-xs leading-5 text-code-ink;
   }
 
   .tabular-number {
@@ -220,11 +433,46 @@ dialog::backdrop {
   }
 }
 
-.login-canvas {
-  background:
-    radial-gradient(circle at 12% 12%, rgba(19, 118, 111, 0.15), transparent 28rem),
-    radial-gradient(circle at 88% 88%, rgba(23, 107, 135, 0.13), transparent 25rem),
-    linear-gradient(145deg, #f4faf8, #eef4f8 55%, #f9fbfb);
+.login-story {
+  background: #123277;
+  color: #f4f7fd;
+}
+
+[data-theme="dark"] .login-story {
+  background: #13244a;
+}
+
+/* As três faixas de decisão do produto, com a mesma textura usada no resultado da checagem. */
+.login-band {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: 1.25rem;
+  padding: 0.75rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.login-band::before {
+  content: "";
+  grid-row: span 2;
+  height: 100%;
+  min-height: 2.75rem;
+}
+
+.login-band[data-state="blocked"]::before {
+  background: #e0574a;
+}
+
+.login-band[data-state="review"]::before {
+  background: repeating-linear-gradient(-45deg, #eeb54d 0 9px, #7b6430 9px 18px);
+}
+
+.login-band[data-state="insufficient"]::before {
+  background: repeating-linear-gradient(90deg, #b8c4dc 0 14px, transparent 14px 22px);
+}
+
+.page-enter > .grid > * {
+  min-width: 0;
 }
 
 .page-enter {

@@ -56,7 +56,7 @@
     "primaryNavigation": "Primary navigation",
     "breadcrumb": "Breadcrumb",
     "workspaceFallback": "Workspace",
-    "protectedSession": "Protected session · HttpOnly cookie",
+    "protectedSession": "Protected session, HttpOnly cookie",
     "logout": "Sign out",
     "offlineWarning": "You are offline. On-screen data may be stale; reconnect before performing actions.",
     "safetyTitle": "Demonstration safety",
@@ -65,10 +65,10 @@
     "collapseSidebar": "Collapse sidebar",
     "mobileNavigation": "Primary shortcuts",
     "subtitle": "Controlled educational / demonstration use",
-    "kicker": "Clinical intelligence"
+    "userMenu": "Account and preferences"
   },
   "auth": {
-    "title": "Clinical support with traceable evidence",
+    "title": "Every alert shows the rule and the source behind it",
     "description": "Explore demonstration workflows for medication safety, research, and audit with role-based access.",
     "demoNotice": "Use synthetic data only. This environment does not replace clinical judgment or institutional validation.",
     "signIn": "Sign in",
@@ -85,12 +85,14 @@
     "doctor": "Physician",
     "nursing": "Nursing",
     "auditor": "Audit",
-    "signalSafety": "Safety",
-    "signalSafetyDetail": "Rules + review",
-    "signalEvidence": "Evidence",
-    "signalEvidenceDetail": "Sources + audit",
-    "signalAI": "Assistive AI",
-    "signalAIDetail": "Proposal only"
+    "band": {
+      "blocked": "Blocked",
+      "blockedDetail": "A sourced rule prevents going further.",
+      "review": "Needs review",
+      "reviewDetail": "A professional must decide first.",
+      "insufficient": "Not enough data",
+      "insufficientDetail": "Information is missing, so the system abstains."
+    }
   },
   "dashboard": {
     "loading": "Loading overview",
@@ -120,14 +122,13 @@
     "deterministicFallback": "Deterministic fallback",
     "sessionScope": "Session scope",
     "sessionScopeBody": "You only see modules compatible with your capabilities. A global profile alone does not grant patient access.",
-    "coverage": "Coverage",
     "catalogQuality": "Catalog quality",
     "catalogDescription": "Gaps remain visible; demo or pending content never appears validated.",
     "reviewCatalog": "Review catalog",
     "safetySignals": "Recorded safety signals",
     "safetyDescription": "Accumulated audit trail count; it does not represent clinical incidence.",
     "openTrail": "Open audit trail",
-    "footer": "Prescripta {{version}} · demonstration environment · critical decisions remain deterministic and auditable.",
+    "footer": "Prescripta {{version}}, demonstration environment. Critical decisions are deterministic and auditable.",
     "metricActiveIngredients": "Active ingredients",
     "metricCurated": "Curated or validated",
     "metricPending": "Pending review",
@@ -136,12 +137,10 @@
     "metricNoDose": "Dose rule pending",
     "metricNoPolicy": "Policy pending",
     "metricCounseling": "Counseling summaries",
-    "continueWork": "Continue work",
     "continueDescription": "Resume a clinical or research task with one clear primary action. No decision is made on this screen.",
     "attentionNow": "Attention now",
     "attentionDescription": "Items that deserve professional review before moving forward. Counts are demonstrative, not clinical incidence.",
     "reviewAlerts": "Review trail and alerts",
-    "dataState": "Data state",
     "operationalContext": "Operational context",
     "operationalDescription": "Compact references that support work without turning the overview into a KPI dashboard."
   },
@@ -336,7 +335,10 @@
       "provenance": "Provenance"
     },
     "analysisAreas": "Analysis areas",
-    "analysisTabs": { "comparison": "Comparison and methods", "quality": "Plan and quality" },
+    "analysisTabs": {
+      "comparison": "Comparison and methods",
+      "quality": "Plan and quality"
+    },
     "provenanceAreas": "Provenance areas",
     "overview": {
       "title": "Study summary",
@@ -471,7 +473,9 @@
       }
     },
     "v093": {
-      "tabs": { "agent": "Evidence Agent" },
+      "tabs": {
+        "agent": "Evidence Agent"
+      },
       "sensitivity": {
         "title": "Sensitivity and causal validation",
         "body": "Deterministic grids show stability, overlap, and balance. They do not remove residual confounding or authorize causal language."
@@ -727,11 +731,6 @@
   "prescription": {
     "title": "Clinical prescription check",
     "description": "A workflow based on an authorized patient, dimensional dose, coverage, and a persisted decision. AI only explains after the decision.",
-    "stepPatient": "Patient",
-    "stepMedication": "Medication",
-    "stepDose": "Dose and context",
-    "stepReview": "Review",
-    "stepResult": "Result",
     "loading": "Loading data",
     "missingData": "Register at least one patient and one medication",
     "errorTitle": "The check was not executed",
@@ -837,6 +836,59 @@
         "prnLimit": "PRN requires a maximum administration count.",
         "volumeConcentration": "A volume amount requires concentration to calculate mass."
       }
+    },
+    "decision": {
+      "evaluated_no_issue": "Evaluated: no actionable finding",
+      "not_evaluated": "Not evaluated",
+      "insufficient_data": "Not enough data",
+      "insufficient_coverage": "Not enough coverage",
+      "review_required": "Review required",
+      "blocked": "Prescription blocked",
+      "subject": "{{medication}} for {{patient}}",
+      "coverage": "Coverage: {{status}}",
+      "number": "Decision #{{id}}",
+      "actions": "Required actions"
+    },
+    "coverageStatus": {
+      "covered": "evaluated",
+      "partially_covered": "partial",
+      "not_covered": "not evaluated",
+      "unknown_medication": "unknown medication",
+      "rule_pending_review": "rule pending review",
+      "source_expired": "source expired",
+      "required_context_missing": "missing context",
+      "unsupported_dose_dimension": "unsupported dimension",
+      "terminology_unresolved": "unresolved terminology"
+    },
+    "alerts": {
+      "title": "Alerts for this prescription",
+      "none": "No alerts were raised for what was evaluated.",
+      "low": "Low-risk notices ({{total}})"
+    },
+    "policyStatus": {
+      "allowed": "Allowed",
+      "allowed_with_warning": "Allowed with warning",
+      "blocked_by_policy": "Blocked by policy",
+      "requires_second_review": "Requires a second reviewer",
+      "requires_specialist_review": "Requires specialist review",
+      "insufficient_credentials": "Insufficient credentials",
+      "insufficient_protocol_context": "Missing protocol context"
+    },
+    "doseStatus": {
+      "insufficient_rule": "No rule registered for the calculation",
+      "insufficient_data": "Missing data for the calculation",
+      "insufficient_context": "Missing context for the calculation",
+      "not_evaluated": "Not evaluated",
+      "within_usual_range": "Within the usual range",
+      "within_single_limit": "Within the single-dose limit",
+      "above_single_maximum": "Above the single-dose maximum",
+      "within_prn_ceiling": "Within the as-needed ceiling",
+      "above_usual_range": "Above the usual range",
+      "below_usual_range": "Below the usual range",
+      "calculated": "Calculated",
+      "above_maximum": "Above the maximum",
+      "above_procedure_maximum": "Above the procedure maximum",
+      "above_cumulative_maximum": "Above the cumulative maximum"
     }
   },
   "patients": {
@@ -888,7 +940,8 @@
     "functional": "Functional profile",
     "psychology": "Psychological context",
     "access": "Care team and access",
-    "activity": "Activity"
+    "activity": "Activity",
+    "edit": "Edit record"
   },
   "patientForm": {
     "name": "Name",
@@ -961,28 +1014,134 @@
     "doenca_inflamatoria_intestinal": "Inflammatory bowel disease",
     "historico_gastrointestinal_a_revisar": "Gastrointestinal history requires review"
   },
-    "alternatives": {
-      "title": "Alternatives for professional review",
-      "notice": "Candidates for human review, screened by the same rules as the check. They are not a recommendation or an automatic substitution, and the dose of each alternative was not evaluated.",
-      "columns": {
-        "medication": "Medication",
-        "similarity": "Similarity",
-        "screening": "Screening",
-        "risk": "Aggregate level",
-        "dose": "Dose"
-      },
-      "similarity": {
-        "alternative_group": "Same alternative group (demo)",
-        "therapeutic_class": "Same registered therapeutic class",
-        "therapeutic_action": "Similar therapeutic action",
-        "related": "Registered relationship"
-      },
-      "review": {
-        "candidate_for_human_review": "Candidate for review"
-      },
-      "dose": {
-        "not_evaluated_for_alternative": "Not evaluated"
-      },
-      "unknown": "Not provided"
-    }
+  "alternatives": {
+    "title": "Alternatives for professional review",
+    "notice": "Candidates for human review, screened by the same rules as the check. They are not a recommendation or an automatic substitution, and the dose of each alternative was not evaluated.",
+    "columns": {
+      "medication": "Medication",
+      "similarity": "Similarity",
+      "screening": "Screening",
+      "risk": "Aggregate level",
+      "dose": "Dose"
+    },
+    "similarity": {
+      "alternative_group": "Same alternative group (demo)",
+      "therapeutic_class": "Same registered therapeutic class",
+      "therapeutic_action": "Similar therapeutic action",
+      "related": "Registered relationship"
+    },
+    "review": {
+      "candidate_for_human_review": "Candidate for review"
+    },
+    "dose": {
+      "not_evaluated_for_alternative": "Not evaluated"
+    },
+    "unknown": "Not provided"
+  },
+  "theme": {
+    "label": "Interface theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "documents": {
+    "title": "Clinical documents",
+    "description": "Attach a PDF or paste the text. Nothing enters the synthetic record until you review each item.",
+    "modePdf": "PDF file",
+    "modeText": "Text",
+    "mode": "How to send",
+    "documentTitle": "Document title",
+    "file": "PDF file, up to 10 MB",
+    "fileHint": "Scanned pages without text are flagged, not read.",
+    "text": "Document text",
+    "textHint": "Up to 20,000 characters. Use synthetic data only.",
+    "attach": "Attach document",
+    "attaching": "Attaching…",
+    "empty": "No documents attached. Send a PDF or paste a report to begin.",
+    "extract": "Extract items",
+    "extractAgain": "Extract again",
+    "extracting": "Extracting…",
+    "openReview": "Review items",
+    "seeReview": "See review",
+    "closeReview": "Close review",
+    "download": "Download original",
+    "pages": "{{count}} pages",
+    "notExtracted": "Not extracted yet",
+    "status": {
+      "pending": "Awaiting extraction",
+      "pending_review": "Awaiting review",
+      "reviewed": "Reviewed",
+      "accepted": "Reviewed",
+      "rejected": "Rejected",
+      "superseded": "Superseded"
+    },
+    "review": {
+      "title": "Items found",
+      "instruction": "Select only what the document confirms about the patient today. Anything left unselected is recorded as rejected.",
+      "selectGroup": "Select all in {{group}}",
+      "page": "Page {{page}}",
+      "excerpt": "Document excerpt",
+      "noExcerpt": "No excerpt was located for this item. Check the original before accepting.",
+      "justification": "Review note (optional)",
+      "submit": "Record {{accepted}} accepted and {{rejected}} rejected",
+      "rejectAll": "Reject the extraction",
+      "saving": "Recording…",
+      "nothing": "No items were found in this document.",
+      "notProposed": "Mentioned but not proposed ({{count}})",
+      "notProposedHint": "The text denies these items, attributes them to a relative or to the past, or leaves them in doubt.",
+      "acceptedList": "Accepted",
+      "rejectedList": "Rejected",
+      "none": "None",
+      "done": "Review recorded.",
+      "source": "Extraction source",
+      "deterministic": "deterministic rules, no AI",
+      "ai": "configured AI ({{provider}}), checked against the text"
+    },
+    "assertion": {
+      "affirmed": "Affirmed",
+      "negated": "Denied in the text",
+      "family": "Family history",
+      "historical": "Past",
+      "uncertain": "Uncertain"
+    },
+    "category": {
+      "medications": "Current medications",
+      "past_medications": "Past medications",
+      "allergies": "Allergies",
+      "conditions": "Conditions",
+      "observations": "Observations",
+      "lab_results": "Laboratory results",
+      "adverse_reactions": "Adverse reactions",
+      "mental_health_factors": "Mental health factors",
+      "reproductive_factors": "Reproductive factors",
+      "notes": "Notes",
+      "pregnancy_or_lactation": "Pregnancy or lactation"
+    },
+    "pregnancyValue": "Possible pregnancy or lactation mentioned in the document",
+    "coverage": {
+      "title": "The document was not fully read",
+      "ocr": "Scanned pages without text: {{pages}}.",
+      "failed": "Pages that could not be read: {{pages}}.",
+      "truncated": "Pages read only in part: {{pages}}.",
+      "notRead": "{{count}} pages were beyond the reading limit.",
+      "omitted": "{{count}} items exceeded the limit and are not listed.",
+      "advice": "Check the original before concluding that something is absent."
+    },
+    "error": {
+      "tooLarge": "The file is larger than 10 MB.",
+      "notPdf": "Send a PDF file.",
+      "duplicate": "This document is already attached to this patient.",
+      "conflict": "This extraction was already reviewed or superseded. Reopen it to see the current version.",
+      "invalid": "The file could not be accepted: it is protected, corrupted or contains active content.",
+      "generic": "The action could not be completed. Check the connection and try again.",
+      "load": "The items from this extraction could not be loaded."
+    },
+    "history": "Consolidated history",
+    "reviewedDocuments": "Reviewed documents",
+    "reviewedExtractions": "Reviewed extractions",
+    "medicationHistory": "Medications in history",
+    "missing": "Missing data",
+    "timeline": "Timeline",
+    "timelineEmpty": "No events recorded yet."
+  }
 }

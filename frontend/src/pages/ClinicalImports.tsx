@@ -286,7 +286,7 @@ export default function ClinicalImports() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-normal text-ink">Importações Clínicas</h1>
+        <h1 className="text-3xl font-bold text-ink">Importações Clínicas</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           Importação clínica assistida com consentimento, auditoria e revisão humana obrigatória.
         </p>
@@ -298,7 +298,7 @@ export default function ClinicalImports() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ocean" />
             <h2 className="text-lg font-bold text-ink">Nova importação</h2>
@@ -309,7 +309,7 @@ export default function ClinicalImports() {
                 <button
                   className={[
                     "flex-1 rounded-md px-3 py-2 text-sm font-semibold transition",
-                    mode === item ? "bg-white text-ocean shadow-sm" : "text-slate-600",
+                    mode === item ? "bg-surface text-ocean shadow-sm" : "text-slate-600",
                   ].join(" ")}
                   key={item}
                   onClick={() => changeMode(item)}
@@ -398,7 +398,7 @@ export default function ClinicalImports() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <DatabaseZap aria-hidden="true" className="h-5 w-5 text-ocean" />
             <h2 className="text-lg font-bold text-ink">Lotes importados</h2>
@@ -458,7 +458,7 @@ export default function ClinicalImports() {
         />
       ) : null}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
         <div className="flex items-center gap-3">
           <FlaskConical aria-hidden="true" className="h-5 w-5 text-ocean" />
           <h2 className="text-lg font-bold text-ink">Integração externa / CDS API</h2>
@@ -488,12 +488,12 @@ export default function ClinicalImports() {
                 <div className="flex flex-wrap gap-2">
                   <RiskBadge status={cdsMutation.data.status as never} />
                   <RiskBadge level={cdsMutation.data.risk_level as never} />
-                  <span className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-600">
+                  <span className="rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-slate-600">
                     {cdsMutation.data.audit_id}
                   </span>
                 </div>
                 {cdsMutation.data.cards.map((card) => (
-                  <div className="rounded-lg bg-white p-3 text-sm" key={card.summary}>
+                  <div className="rounded-lg bg-surface p-3 text-sm" key={card.summary}>
                     <p className="font-bold text-ink">{card.summary}</p>
                     <p className="mt-1 text-slate-600">{card.detail}</p>
                   </div>
@@ -553,7 +553,7 @@ function ImportDetail({
   setRejectReason: (value: string) => void;
 }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Detalhes da importação #{batch.id}</h2>
@@ -594,13 +594,13 @@ function ImportDetail({
           <article className="rounded-lg border border-slate-100 bg-slate-50 p-4" key={record.id}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-ink">{labelRecordType(record.record_type)}</h3>
-              <span className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-slate-600">
+              <span className="rounded-lg bg-surface px-3 py-1 text-xs font-semibold text-slate-600">
                 confiança {Math.round(record.confidence * 100)}%
               </span>
             </div>
             <div className="mt-3">
               <TechnicalDetails label="Payload mapeado" copyValue={JSON.stringify(record.mapped_payload, null, 2)}>
-                <pre className="max-h-52 overflow-auto rounded-lg bg-white p-3 text-xs text-slate-700">
+                <pre className="max-h-52 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
                   {JSON.stringify(record.mapped_payload, null, 2)}
                 </pre>
               </TechnicalDetails>
@@ -671,7 +671,7 @@ function ReconciliationPanel({
 }) {
   const hasConflicts = (reconciliation.summary.conflicts ?? 0) > 0;
   return (
-    <section className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
+    <section className="mt-5 rounded-lg border border-slate-200 bg-surface p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h3 className="text-base font-bold text-ink">Reconciliação granular</h3>
@@ -705,7 +705,7 @@ function ReconciliationPanel({
       <div className="mt-4 grid gap-2 sm:grid-cols-4">
         {Object.entries(reconciliation.summary).map(([key, value]) => (
           <div className="rounded-lg bg-slate-50 p-3" key={key}>
-            <p className="text-xs font-bold uppercase tracking-normal text-slate-500">
+            <p className="text-xs font-bold text-slate-500">
               {labelSummaryKey(key)}
             </p>
             <p className="mt-1 text-lg font-bold text-ink">{value}</p>
@@ -715,7 +715,7 @@ function ReconciliationPanel({
       <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-bold uppercase tracking-normal text-slate-500">
+            <thead className="bg-slate-50 text-xs font-bold text-slate-500">
               <tr>
                 <th className="px-4 py-3">Item</th>
                 <th className="px-4 py-3">Atual</th>
@@ -871,7 +871,7 @@ function StatusPill({ status }: { status: ClinicalImportBatch["status"] }) {
     failed: "Falhou",
   }[status];
   return (
-    <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-normal text-slate-700">
+    <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
       {label}
     </span>
   );

@@ -56,7 +56,7 @@
     "primaryNavigation": "Navegação principal",
     "breadcrumb": "Breadcrumb",
     "workspaceFallback": "Área de trabalho",
-    "protectedSession": "Sessão protegida · cookie HttpOnly",
+    "protectedSession": "Sessão protegida, cookie HttpOnly",
     "logout": "Encerrar sessão",
     "offlineWarning": "Sem conexão. Dados em tela podem estar desatualizados; reconecte para executar ações.",
     "safetyTitle": "Segurança demonstrativa",
@@ -65,10 +65,10 @@
     "collapseSidebar": "Recolher barra lateral",
     "mobileNavigation": "Atalhos principais",
     "subtitle": "Uso educacional / demonstrativo controlado",
-    "kicker": "Inteligência clínica"
+    "userMenu": "Conta e preferências"
   },
   "auth": {
-    "title": "Apoio clínico com evidência rastreável",
+    "title": "Cada alerta mostra a regra e a fonte que o sustentam",
     "description": "Explore fluxos demonstrativos de segurança da medicação, pesquisa e auditoria com acesso por perfil.",
     "demoNotice": "Use somente dados sintéticos. Este ambiente não substitui julgamento clínico nem validação institucional.",
     "signIn": "Entrar",
@@ -85,12 +85,14 @@
     "doctor": "Médico",
     "nursing": "Enfermagem",
     "auditor": "Auditoria",
-    "signalSafety": "Segurança",
-    "signalSafetyDetail": "Regras + revisão",
-    "signalEvidence": "Evidência",
-    "signalEvidenceDetail": "Fontes + auditoria",
-    "signalAI": "IA assistiva",
-    "signalAIDetail": "Somente proposta"
+    "band": {
+      "blocked": "Bloqueado",
+      "blockedDetail": "Uma regra com fonte impede seguir.",
+      "review": "Exige revisão",
+      "reviewDetail": "Um profissional precisa decidir antes.",
+      "insufficient": "Dados insuficientes",
+      "insufficientDetail": "Falta informação; o sistema se abstém."
+    }
   },
   "dashboard": {
     "loading": "Carregando visão geral",
@@ -120,14 +122,13 @@
     "deterministicFallback": "Fallback determinístico",
     "sessionScope": "Escopo da sessão",
     "sessionScopeBody": "Você vê somente módulos compatíveis com suas capacidades. Um perfil global, por si só, não concede acesso a pacientes.",
-    "coverage": "Cobertura",
     "catalogQuality": "Qualidade do catálogo",
     "catalogDescription": "Lacunas permanecem visíveis; conteúdo demo ou pendente nunca aparenta validação.",
     "reviewCatalog": "Revisar catálogo",
     "safetySignals": "Sinais de segurança registrados",
     "safetyDescription": "Contagem acumulada na trilha de auditoria; não representa incidência clínica.",
     "openTrail": "Abrir trilha",
-    "footer": "Prescripta {{version}} · ambiente demonstrativo · decisões críticas permanecem determinísticas e auditáveis.",
+    "footer": "Prescripta {{version}}, ambiente demonstrativo. Decisões críticas são determinísticas e auditáveis.",
     "metricActiveIngredients": "Princípios ativos",
     "metricCurated": "Curados ou validados",
     "metricPending": "Pendentes de revisão",
@@ -136,12 +137,10 @@
     "metricNoDose": "Regra de dose pendente",
     "metricNoPolicy": "Política pendente",
     "metricCounseling": "Resumos para orientação",
-    "continueWork": "Continuar trabalho",
     "continueDescription": "Retome uma tarefa clínica ou de pesquisa com uma ação principal clara. Nenhuma decisão é tomada nesta tela.",
     "attentionNow": "Atenção agora",
     "attentionDescription": "Itens que merecem revisão profissional antes de avançar. As contagens são demonstrativas, não incidência clínica.",
     "reviewAlerts": "Revisar trilha e alertas",
-    "dataState": "Estado dos dados",
     "operationalContext": "Contexto operacional",
     "operationalDescription": "Referências compactas para orientar o trabalho, sem transformar a visão geral em painel de KPIs."
   },
@@ -336,7 +335,10 @@
       "provenance": "Proveniência"
     },
     "analysisAreas": "Áreas de análise",
-    "analysisTabs": { "comparison": "Comparação e métodos", "quality": "Plano e qualidade" },
+    "analysisTabs": {
+      "comparison": "Comparação e métodos",
+      "quality": "Plano e qualidade"
+    },
     "provenanceAreas": "Áreas de proveniência",
     "overview": {
       "title": "Resumo do estudo",
@@ -471,7 +473,9 @@
       }
     },
     "v093": {
-      "tabs": { "agent": "Agente de evidência" },
+      "tabs": {
+        "agent": "Agente de evidência"
+      },
       "sensitivity": {
         "title": "Sensibilidade e validação causal",
         "body": "Grades determinísticas mostram estabilidade, overlap e balance. Não eliminam confusão residual nem autorizam linguagem causal."
@@ -727,11 +731,6 @@
   "prescription": {
     "title": "Checagem clínica da prescrição",
     "description": "Fluxo orientado por paciente autorizado, dose dimensional, cobertura e decisão persistida. A IA só explica depois da decisão.",
-    "stepPatient": "Paciente",
-    "stepMedication": "Medicamento",
-    "stepDose": "Dose e contexto",
-    "stepReview": "Revisão",
-    "stepResult": "Resultado",
     "loading": "Carregando dados",
     "missingData": "Cadastre ao menos um paciente e um medicamento",
     "errorTitle": "A checagem não foi executada",
@@ -837,6 +836,59 @@
         "prnLimit": "PRN exige teto de administrações.",
         "volumeConcentration": "Quantidade em volume exige concentração para calcular massa."
       }
+    },
+    "decision": {
+      "evaluated_no_issue": "Avaliado: nenhum achado acionável",
+      "not_evaluated": "Não avaliado",
+      "insufficient_data": "Dados insuficientes",
+      "insufficient_coverage": "Cobertura insuficiente",
+      "review_required": "Revisão necessária",
+      "blocked": "Prescrição bloqueada",
+      "subject": "{{medication}} para {{patient}}",
+      "coverage": "Cobertura: {{status}}",
+      "number": "Decisão #{{id}}",
+      "actions": "Ações necessárias"
+    },
+    "coverageStatus": {
+      "covered": "avaliada",
+      "partially_covered": "parcial",
+      "not_covered": "não avaliada",
+      "unknown_medication": "medicamento desconhecido",
+      "rule_pending_review": "regra pendente",
+      "source_expired": "fonte expirada",
+      "required_context_missing": "contexto ausente",
+      "unsupported_dose_dimension": "dimensão não suportada",
+      "terminology_unresolved": "terminologia não resolvida"
+    },
+    "alerts": {
+      "title": "Alertas desta prescrição",
+      "none": "Nenhum alerta gerado para o que foi avaliado.",
+      "low": "Avisos de baixo risco ({{total}})"
+    },
+    "policyStatus": {
+      "allowed": "Permitida",
+      "allowed_with_warning": "Permitida com alerta",
+      "blocked_by_policy": "Bloqueada pela política",
+      "requires_second_review": "Exige segundo revisor",
+      "requires_specialist_review": "Exige revisão de especialista",
+      "insufficient_credentials": "Credencial insuficiente",
+      "insufficient_protocol_context": "Falta contexto do protocolo"
+    },
+    "doseStatus": {
+      "insufficient_rule": "Sem regra cadastrada para calcular",
+      "insufficient_data": "Faltam dados para calcular",
+      "insufficient_context": "Falta contexto para calcular",
+      "not_evaluated": "Não avaliada",
+      "within_usual_range": "Dentro da faixa usual",
+      "within_single_limit": "Dentro do limite por dose",
+      "above_single_maximum": "Acima do máximo por dose",
+      "within_prn_ceiling": "Dentro do teto sob demanda",
+      "above_usual_range": "Acima da faixa usual",
+      "below_usual_range": "Abaixo da faixa usual",
+      "calculated": "Calculada",
+      "above_maximum": "Acima do máximo",
+      "above_procedure_maximum": "Acima do máximo para o procedimento",
+      "above_cumulative_maximum": "Acima do máximo acumulado"
     }
   },
   "patients": {
@@ -888,7 +940,8 @@
     "functional": "Perfil funcional",
     "psychology": "Contexto psicológico",
     "access": "Equipe e acesso",
-    "activity": "Atividade"
+    "activity": "Atividade",
+    "edit": "Editar cadastro"
   },
   "patientForm": {
     "name": "Nome",
@@ -961,28 +1014,134 @@
     "doenca_inflamatoria_intestinal": "Doença inflamatória intestinal",
     "historico_gastrointestinal_a_revisar": "Histórico gastrointestinal a revisar"
   },
-    "alternatives": {
-      "title": "Alternativas para avaliação profissional",
-      "notice": "Candidatos para revisão humana, triados pelas mesmas regras da checagem. Não são recomendação nem substituição automática, e a dose de cada alternativa não foi avaliada.",
-      "columns": {
-        "medication": "Medicamento",
-        "similarity": "Semelhança",
-        "screening": "Triagem",
-        "risk": "Nível agregado",
-        "dose": "Dose"
-      },
-      "similarity": {
-        "alternative_group": "Mesmo grupo alternativo (demonstrativo)",
-        "therapeutic_class": "Mesma classe terapêutica cadastrada",
-        "therapeutic_action": "Ação terapêutica semelhante",
-        "related": "Relacionamento cadastrado"
-      },
-      "review": {
-        "candidate_for_human_review": "Candidato para revisão"
-      },
-      "dose": {
-        "not_evaluated_for_alternative": "Não avaliada"
-      },
-      "unknown": "Não informado"
-    }
+  "alternatives": {
+    "title": "Alternativas para avaliação profissional",
+    "notice": "Candidatos para revisão humana, triados pelas mesmas regras da checagem. Não são recomendação nem substituição automática, e a dose de cada alternativa não foi avaliada.",
+    "columns": {
+      "medication": "Medicamento",
+      "similarity": "Semelhança",
+      "screening": "Triagem",
+      "risk": "Nível agregado",
+      "dose": "Dose"
+    },
+    "similarity": {
+      "alternative_group": "Mesmo grupo alternativo (demonstrativo)",
+      "therapeutic_class": "Mesma classe terapêutica cadastrada",
+      "therapeutic_action": "Ação terapêutica semelhante",
+      "related": "Relacionamento cadastrado"
+    },
+    "review": {
+      "candidate_for_human_review": "Candidato para revisão"
+    },
+    "dose": {
+      "not_evaluated_for_alternative": "Não avaliada"
+    },
+    "unknown": "Não informado"
+  },
+  "theme": {
+    "label": "Tema da interface",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "documents": {
+    "title": "Documentos clínicos",
+    "description": "Anexe um PDF ou cole o texto. Nada entra no prontuário sintético antes de você revisar cada item.",
+    "modePdf": "Arquivo PDF",
+    "modeText": "Texto",
+    "mode": "Forma de envio",
+    "documentTitle": "Título do documento",
+    "file": "Arquivo PDF, até 10 MB",
+    "fileHint": "Páginas digitalizadas sem texto são sinalizadas, não lidas.",
+    "text": "Texto do documento",
+    "textHint": "Até 20 mil caracteres. Use apenas dados sintéticos.",
+    "attach": "Anexar documento",
+    "attaching": "Anexando…",
+    "empty": "Nenhum documento anexado. Envie um PDF ou cole o texto de um laudo para começar.",
+    "extract": "Extrair itens",
+    "extractAgain": "Extrair novamente",
+    "extracting": "Extraindo…",
+    "openReview": "Revisar itens",
+    "seeReview": "Ver revisão",
+    "closeReview": "Fechar revisão",
+    "download": "Baixar original",
+    "pages": "{{count}} páginas",
+    "notExtracted": "Ainda não extraído",
+    "status": {
+      "pending": "Aguardando extração",
+      "pending_review": "Aguardando revisão",
+      "reviewed": "Revisado",
+      "accepted": "Revisado",
+      "rejected": "Rejeitado",
+      "superseded": "Substituído"
+    },
+    "review": {
+      "title": "Itens encontrados",
+      "instruction": "Marque só o que o documento confirma sobre o paciente hoje. O que ficar desmarcado é registrado como rejeitado.",
+      "selectGroup": "Marcar todos em {{group}}",
+      "page": "Página {{page}}",
+      "excerpt": "Trecho do documento",
+      "noExcerpt": "Item sem trecho localizado. Confira no original antes de aceitar.",
+      "justification": "Observação da revisão (opcional)",
+      "submit": "Registrar {{accepted}} aceitos e {{rejected}} rejeitados",
+      "rejectAll": "Rejeitar a extração",
+      "saving": "Registrando…",
+      "nothing": "Nenhum item encontrado neste documento.",
+      "notProposed": "Citados, mas não propostos ({{count}})",
+      "notProposedHint": "O texto nega estes itens, os atribui a familiar, ao passado ou os deixa em dúvida.",
+      "acceptedList": "Aceitos",
+      "rejectedList": "Rejeitados",
+      "none": "Nenhum",
+      "done": "Revisão registrada.",
+      "source": "Origem da extração",
+      "deterministic": "regras determinísticas, sem IA",
+      "ai": "IA configurada ({{provider}}), conferida contra o texto"
+    },
+    "assertion": {
+      "affirmed": "Afirmado",
+      "negated": "Negado no texto",
+      "family": "Histórico familiar",
+      "historical": "Passado",
+      "uncertain": "Incerto"
+    },
+    "category": {
+      "medications": "Medicamentos em uso",
+      "past_medications": "Medicamentos anteriores",
+      "allergies": "Alergias",
+      "conditions": "Condições",
+      "observations": "Observações",
+      "lab_results": "Exames laboratoriais",
+      "adverse_reactions": "Reações adversas",
+      "mental_health_factors": "Fatores de saúde mental",
+      "reproductive_factors": "Fatores reprodutivos",
+      "notes": "Notas",
+      "pregnancy_or_lactation": "Gestação ou lactação"
+    },
+    "pregnancyValue": "Possível gestação ou lactação citada no documento",
+    "coverage": {
+      "title": "Leitura incompleta do documento",
+      "ocr": "Páginas digitalizadas sem texto: {{pages}}.",
+      "failed": "Páginas que não puderam ser lidas: {{pages}}.",
+      "truncated": "Páginas lidas só em parte: {{pages}}.",
+      "notRead": "{{count}} páginas ficaram fora do limite de leitura.",
+      "omitted": "{{count}} itens passaram do limite e não aparecem na lista.",
+      "advice": "Confira o original antes de concluir que algo não consta."
+    },
+    "error": {
+      "tooLarge": "O arquivo passa de 10 MB.",
+      "notPdf": "Envie um arquivo PDF.",
+      "duplicate": "Este documento já está anexado a este paciente.",
+      "conflict": "Esta extração já foi revisada ou substituída. Reabra para ver a versão atual.",
+      "invalid": "O arquivo não pôde ser aceito: está protegido, corrompido ou contém conteúdo ativo.",
+      "generic": "Não foi possível concluir. Verifique a conexão e tente de novo.",
+      "load": "Não foi possível carregar os itens desta extração."
+    },
+    "history": "Histórico consolidado",
+    "reviewedDocuments": "Documentos revisados",
+    "reviewedExtractions": "Extrações revisadas",
+    "medicationHistory": "Medicamentos no histórico",
+    "missing": "Dados que faltam",
+    "timeline": "Linha do tempo",
+    "timelineEmpty": "Nenhum evento registrado ainda."
+  }
 }

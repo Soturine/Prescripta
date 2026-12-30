@@ -18,6 +18,11 @@ async function openCheck(page: Page) {
   await login(page, "medico");
   await page.getByRole("link", { name: "Checagem clínica", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Checagem clínica da prescrição" })).toBeVisible();
+  await page.locator('[name="patient_id"]').selectOption({ index: 1 });
+  await page.locator('[name="medication_id"]').selectOption({ index: 1 });
+  await page.locator('[name="amount"]').fill("100");
+  await page.locator('[name="frequency_per_day"]').fill("1");
+  await page.locator('[name="route"]').selectOption("oral");
 }
 
 test.describe("dose dimensional e decisão clínica", () => {

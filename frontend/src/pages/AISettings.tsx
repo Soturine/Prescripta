@@ -170,7 +170,7 @@ export default function AISettings() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-normal text-ink">Configurações de IA</h1>
+        <h1 className="text-3xl font-bold text-ink">Configurações de IA</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           Configure provider, chave, modelo e chamadas externas. O frontend nunca chama o
           provider diretamente e a API Key não é retornada pela API.
@@ -187,7 +187,7 @@ export default function AISettings() {
       {isLoadingCurrent ? <LoadingState label="Carregando configuração de IA" /> : null}
 
       <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <KeyRound aria-hidden="true" className="h-5 w-5 text-ocean" />
             <h2 className="text-lg font-bold text-ink">Provider e credencial</h2>
@@ -289,7 +289,7 @@ export default function AISettings() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <RefreshCw aria-hidden="true" className="h-5 w-5 text-ocean" />
             <h2 className="text-lg font-bold text-ink">Modelo e chamada</h2>
@@ -461,7 +461,7 @@ export default function AISettings() {
 function AIHealthPanel({ health }: { health: AIHealth | null }) {
   const degraded = health?.circuit_breaker_state === "open";
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-ocean">
@@ -476,7 +476,7 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
         </div>
         <span
           className={[
-            "rounded-lg px-3 py-1 text-xs font-bold uppercase tracking-normal",
+            "rounded-lg px-3 py-1 text-xs font-bold",
             degraded ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700",
           ].join(" ")}
         >
@@ -510,7 +510,7 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
           <div className="mt-3 grid gap-2">
             {health.recent_events.slice(0, 4).map((event) => (
               <div
-                className="flex flex-col gap-1 rounded-lg bg-white p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-1 rounded-lg bg-surface p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                 key={`${event.action}-${event.created_at}`}
               >
                 <span className="font-semibold text-ink">
@@ -532,7 +532,7 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
 function HealthMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-      <p className="text-xs font-bold uppercase tracking-normal text-slate-500">{label}</p>
+      <p className="text-xs font-bold text-slate-500">{label}</p>
       <p className="mt-1 break-words text-sm font-bold text-ink">{value}</p>
     </div>
   );

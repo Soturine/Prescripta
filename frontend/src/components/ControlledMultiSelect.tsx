@@ -27,7 +27,7 @@ export default function ControlledMultiSelect({
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <label
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm font-semibold text-slate-700"
             key={option.value}
           >
             <input

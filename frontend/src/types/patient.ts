@@ -146,6 +146,37 @@ export type PatientClinicalDocument = {
   review_status: string;
   file_hash: string | null;
   storage_path: string | null;
+  file?: {
+    media_type: string;
+    byte_size: number;
+    sha256: string;
+    pages_total: number;
+  } | null;
+};
+
+export type PatientDocumentUploadPayload = {
+  title: string;
+  content_base64: string;
+};
+
+export type ExtractionCandidate = {
+  category: string;
+  value: string;
+  assertion: "affirmed" | "negated" | "family" | "historical" | "uncertain";
+  page: number;
+  excerpt: string;
+};
+
+export type ExtractionCoverage = {
+  omitted_over_limit?: number | Record<string, number>;
+  pages?: {
+    pages_total: number;
+    pages_needing_ocr: number[];
+    pages_failed: number[];
+    pages_truncated: number[];
+    pages_not_read: number;
+    complete: boolean;
+  };
 };
 
 export type PatientClinicalDocumentPayload = {
@@ -166,6 +197,11 @@ export type PatientDocumentExtraction = {
   provider: string;
   model: string | null;
   extracted_entities: Record<string, unknown>;
+  accepted_entities: Record<string, unknown> | null;
+  rejected_entities: Record<string, unknown>;
+  review_justification: string | null;
+  candidates: ExtractionCandidate[] | null;
+  coverage: ExtractionCoverage | null;
   confidence: number;
   validation_status: string;
   review_status: string;

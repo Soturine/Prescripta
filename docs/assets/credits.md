@@ -1,5 +1,12 @@
 # Créditos de Assets
 
+## v1.2.0
+
+- **Atkinson Hyperlegible Next**, de Braille Institute of America, The Atkinson Hyperlegible Next Project Authors.
+  URL: https://github.com/googlefonts/atkinson-hyperlegible-next. Licença: SIL Open Font License 1.1, copiada
+  em `frontend/public/licenses/atkinson-hyperlegible-next.txt` e distribuída com a aplicação. Motivo: separa
+  0/O e 1/l/I, o que importa na leitura de doses e identificadores. Servida localmente, sem CDN.
+
 ## v0.9.0
 
 As duas capturas em `docs/assets/v0.9.0/` foram geradas da aplicação local com fixture exclusivamente

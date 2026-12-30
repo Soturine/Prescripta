@@ -7,7 +7,10 @@ import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import i18n from "./i18n";
 import "./index.css";
+import { applyTheme, watchTheme } from "./theme";
 
+applyTheme();
+watchTheme();
 document.documentElement.lang = i18n.resolvedLanguage ?? "pt-BR";
 
 const queryClient = new QueryClient({

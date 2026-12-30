@@ -16,7 +16,7 @@ export default function AlternativeMedicationsCard({
   return (
     <section
       aria-labelledby="alternatives-title"
-      className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+      className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm"
     >
       <h2 id="alternatives-title" className="text-lg font-bold text-ink">
         {t("alternatives.title")}
@@ -24,7 +24,7 @@ export default function AlternativeMedicationsCard({
       <p className="mt-1 text-sm text-slate-600">{t("alternatives.notice")}</p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-bold uppercase tracking-normal text-slate-500">
+          <thead className="bg-slate-50 text-xs font-bold text-slate-500">
             <tr>
               <th scope="col" className="px-4 py-3">{t("alternatives.columns.medication")}</th>
               <th scope="col" className="px-4 py-3">{t("alternatives.columns.similarity")}</th>

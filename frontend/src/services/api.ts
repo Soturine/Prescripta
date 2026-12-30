@@ -41,6 +41,7 @@ import type {
   PatientClinicalDocumentPayload,
   PatientDocumentExtraction,
   PatientDocumentReviewPayload,
+  PatientDocumentUploadPayload,
   PatientFunctionalProfile,
   PatientFunctionalProfilePayload,
   PatientIdentifier,
@@ -327,6 +328,28 @@ export async function createPatientDocument(
   const response = await api.post<PatientClinicalDocument>(
     `/patients/${id}/documents`,
     payload,
+  );
+  return response.data;
+}
+
+export async function uploadPatientDocument(id: number, payload: PatientDocumentUploadPayload) {
+  const response = await api.post<PatientClinicalDocument>(
+    `/patients/${id}/documents/upload`,
+    payload,
+  );
+  return response.data;
+}
+
+export async function downloadPatientDocument(id: number, documentId: number) {
+  await downloadFromApi(
+    `/patients/${id}/documents/${documentId}/file`,
+    `documento-${documentId}.pdf`,
+  );
+}
+
+export async function fetchPatientDocumentExtraction(id: number, documentId: number) {
+  const response = await api.get<PatientDocumentExtraction>(
+    `/patients/${id}/documents/${documentId}/extraction`,
   );
   return response.data;
 }

@@ -150,7 +150,7 @@ function CriteriaGroup({
 
   return (
     <fieldset className="rounded-2xl border border-slate-200 p-4">
-      <legend className="px-2 text-sm font-black">
+      <legend className="px-2 text-sm font-bold">
         {phase === "inclusion"
           ? t("research.builder.inclusion")
           : t("research.builder.exclusion")}
@@ -455,7 +455,7 @@ function IconButton({
   return (
     <button
       aria-label={label}
-      className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-ocean"
+      className="rounded-lg p-2 text-slate-500 hover:bg-surface hover:text-ocean"
       onClick={onClick}
       type="button"
     >

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { fillPrescription } from "../test/prescription";
 import type { Medication } from "../types/medication";
 import type { Patient } from "../types/patient";
 import PrescriptionForm from "./PrescriptionForm";
@@ -18,9 +19,20 @@ const medication = {
 } as Medication;
 
 describe("dose estruturada", () => {
+  it("abre sem paciente, medicamento, dose ou via e não envia assim", async () => {
+    const onSubmit = vi.fn();
+    render(<PrescriptionForm medications={[medication]} onSubmit={onSubmit} patients={[patient]} />);
+    expect(screen.getByLabelText("Paciente")).toHaveValue("0");
+    expect(screen.getByLabelText("Medicamento")).toHaveValue("0");
+    fireEvent.click(screen.getByRole("button", { name: "Executar checagem" }));
+    await waitFor(() => expect(screen.getByLabelText(/^Paciente/)).toHaveFocus());
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("produz contrato dimensional explícito", async () => {
     const onSubmit = vi.fn();
     render(<PrescriptionForm medications={[medication]} onSubmit={onSubmit} patients={[patient]} />);
+    await fillPrescription(7, 11);
 
     fireEvent.click(screen.getByRole("button", { name: "Executar checagem" }));
 
@@ -40,6 +52,7 @@ describe("dose estruturada", () => {
 
   it("exige taxa em infusão contínua", async () => {
     render(<PrescriptionForm medications={[medication]} onSubmit={vi.fn()} patients={[patient]} />);
+    await fillPrescription(7, 11);
     fireEvent.change(screen.getByLabelText("Modalidade"), { target: { value: "continuous" } });
     await screen.findByRole("spinbutton", { name: /Taxa de infusão/ });
     fireEvent.click(screen.getByRole("button", { name: "Executar checagem" }));
@@ -50,6 +63,7 @@ describe("dose estruturada", () => {
   it("exige teto para PRN e o envia separado de frequência", async () => {
     const onSubmit = vi.fn();
     render(<PrescriptionForm medications={[medication]} onSubmit={onSubmit} patients={[patient]} />);
+    await fillPrescription(7, 11);
     fireEvent.change(screen.getByLabelText("Modalidade"), { target: { value: "prn" } });
     await screen.findByRole("spinbutton", { name: /Teto de administrações/ });
     fireEvent.click(screen.getByRole("button", { name: "Executar checagem" }));
@@ -63,6 +77,7 @@ describe("dose estruturada", () => {
 
   it("não aceita volume sem concentração", async () => {
     render(<PrescriptionForm medications={[medication]} onSubmit={vi.fn()} patients={[patient]} />);
+    await fillPrescription(7, 11);
     fireEvent.change(screen.getByLabelText("Unidade"), { target: { value: "mL" } });
     fireEvent.click(screen.getByRole("button", { name: "Executar checagem" }));
     expect(await screen.findByText("Quantidade em volume exige concentração para calcular massa.")).toBeVisible();

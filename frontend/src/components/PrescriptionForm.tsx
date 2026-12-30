@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Calculator, Check, ClipboardCheck, FlaskConical, Route, Timer } from "lucide-react";
 import type { TFunction } from "i18next";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,7 @@ const createPrescriptionSchema = (t: TFunction) => z
   .object({
     patient_id: z.number().int().positive(t("prescription.form.errors.patient")),
     medication_id: z.number().int().positive(t("prescription.form.errors.medication")),
-    amount: z.number().positive(t("prescription.form.errors.amount")),
+    amount: z.number({ error: t("prescription.form.errors.amount") }).positive(t("prescription.form.errors.amount")),
     amount_unit: z.enum(["mg", "mcg", "g", "mL", "mg/kg", "mcg/kg", "mg/m2", "mcg/kg/min"]),
     administration_kind: z.enum(["bolus", "intermittent", "continuous", "prn"]),
     concentration_value: optionalPositive,
@@ -72,9 +72,11 @@ type PrescriptionFormProps = {
   medications: Medication[];
   onSubmit: (payload: PrescriptionCheckPayload) => Promise<void> | void;
   disabled?: boolean;
+  /** Qualquer edição invalida o resultado anterior: ele descrevia outra prescrição. */
+  onEdit?: () => void;
 };
 
-export default function PrescriptionForm({ patients, medications, onSubmit, disabled }: PrescriptionFormProps) {
+export default function PrescriptionForm({ patients, medications, onSubmit, disabled, onEdit }: PrescriptionFormProps) {
   const { t } = useTranslation();
   const schema = useMemo(() => createPrescriptionSchema(t), [t]);
   const {
@@ -82,21 +84,17 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
-    reset,
   } = useForm<PrescriptionFormValues>({
     resolver: zodResolver(schema),
     mode: "onBlur",
     defaultValues: {
-      patient_id: patients[0]?.id ?? 0,
-      medication_id: medications[0]?.id ?? 0,
-      amount: 100,
+      // Nada clínico vem pré-escolhido: um padrão aqui vira erro de paciente, droga ou dose.
+      patient_id: 0,
+      medication_id: 0,
       amount_unit: "mg",
       administration_kind: "intermittent",
-      frequency_per_day: 1,
-      route: "oral",
-      duration_value: 3,
-      duration_unit: "day",
-      indication: "dor",
+      route: "",
+      indication: "",
       professional_notes: "",
     },
   });
@@ -105,14 +103,6 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
   const amountUnit = useWatch({ control, name: "amount_unit" });
   const concentrationValue = useWatch({ control, name: "concentration_value" });
   const volume = useWatch({ control, name: "volume" });
-
-  useEffect(() => {
-    reset((values) => ({
-      ...values,
-      patient_id: values.patient_id || patients[0]?.id || 0,
-      medication_id: values.medication_id || medications[0]?.id || 0,
-    }));
-  }, [medications, patients, reset]);
 
   async function submit(values: PrescriptionFormValues) {
     const isPrn = values.administration_kind === "prn";
@@ -158,19 +148,19 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
   }
 
   return (
-    <form className="grid gap-5" noValidate onSubmit={handleSubmit(submit, focusFirstError)}>
+    <form className="grid gap-5" noValidate onChange={onEdit} onSubmit={handleSubmit(submit, focusFirstError)}>
       <FormStep icon={Route} number="1" title={t("prescription.form.authorizedContext")} description={t("prescription.form.authorizedContextBody")}>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label={t("prescription.form.patient")} error={errors.patient_id?.message}>
             <select aria-invalid={Boolean(errors.patient_id)} className="field" disabled={disabled} {...register("patient_id", { valueAsNumber: true })}>
               <option value={0}>{t("prescription.form.select")}</option>
-              {patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name} · {t("prescription.form.contextScore", { score: patient.clinical_profile_completeness_score })}</option>)}
+              {patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name} ({t("prescription.form.contextScore", { score: patient.clinical_profile_completeness_score })})</option>)}
             </select>
           </Field>
           <Field label={t("prescription.form.medication")} error={errors.medication_id?.message}>
             <select aria-invalid={Boolean(errors.medication_id)} className="field" disabled={disabled} {...register("medication_id", { valueAsNumber: true })}>
               <option value={0}>{t("prescription.form.select")}</option>
-              {medications.map((medication) => <option key={medication.id} value={medication.id}>{medication.brand_name} · {medication.active_ingredient}</option>)}
+              {medications.map((medication) => <option key={medication.id} value={medication.id}>{medication.brand_name} ({medication.active_ingredient})</option>)}
             </select>
           </Field>
         </div>
@@ -221,7 +211,7 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
           {administrationKind === "prn" ? <Field label={t("prescription.form.prnDailyLimit")} error={errors.max_administrations_per_day?.message} hint={t("prescription.form.prnRequired")}><input aria-invalid={Boolean(errors.max_administrations_per_day)} className="field" disabled={disabled} min="1" max="96" type="number" {...register("max_administrations_per_day", optionalNumber)} /></Field> : null}
           <Field label={t("prescription.form.duration")} error={errors.duration_value?.message}><input aria-invalid={Boolean(errors.duration_value)} className="field" disabled={disabled} min="0" step="any" type="number" {...register("duration_value", optionalNumber)} /></Field>
           <Field label={t("prescription.form.durationUnit")} error={errors.duration_unit?.message}><select aria-invalid={Boolean(errors.duration_unit)} className="field" disabled={disabled} {...register("duration_unit")}><option value="">{t("prescription.form.notReportedFemale")}</option><option value="h">{t("prescription.form.hours")}</option><option value="day">{t("prescription.form.days")}</option><option value="min">{t("prescription.form.minutes")}</option></select></Field>
-          <Field label={t("prescription.form.route")} error={errors.route?.message}><select aria-invalid={Boolean(errors.route)} className="field" disabled={disabled} {...register("route")}><option value="oral">{t("prescription.form.routes.oral")}</option><option value="intravenosa">{t("prescription.form.routes.intravenous")}</option><option value="intramuscular">{t("prescription.form.routes.intramuscular")}</option><option value="subcutanea">{t("prescription.form.routes.subcutaneous")}</option><option value="inalatoria">{t("prescription.form.routes.inhaled")}</option><option value="topica">{t("prescription.form.routes.topical")}</option></select></Field>
+          <Field label={t("prescription.form.route")} error={errors.route?.message}><select aria-invalid={Boolean(errors.route)} className="field" disabled={disabled} {...register("route")}><option value="">{t("prescription.form.select")}</option><option value="oral">{t("prescription.form.routes.oral")}</option><option value="intravenosa">{t("prescription.form.routes.intravenous")}</option><option value="intramuscular">{t("prescription.form.routes.intramuscular")}</option><option value="subcutanea">{t("prescription.form.routes.subcutaneous")}</option><option value="inalatoria">{t("prescription.form.routes.inhaled")}</option><option value="topica">{t("prescription.form.routes.topical")}</option></select></Field>
           <Field label={t("prescription.form.site")}><input className="field" disabled={disabled} placeholder={t("prescription.form.whenRelevant")} {...register("site")} /></Field>
           <Field label={t("prescription.form.procedure")}><input className="field" disabled={disabled} placeholder={t("prescription.form.procedurePlaceholder")} {...register("procedure_context")} /></Field>
         </div>
@@ -259,11 +249,11 @@ function dimensionLabel(unit: string, t: TFunction) {
 function FormStep({ icon: Icon, number, title, description, children }: { icon: typeof Route; number: string; title: string; description: string; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <fieldset className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <fieldset className="rounded-2xl border border-slate-200 bg-surface p-4 sm:p-5">
       <legend className="px-1">
         <span className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-ocean"><Icon aria-hidden="true" className="h-4 w-4" /></span>
-          <span><span className="block text-xs font-extrabold uppercase tracking-[0.12em] text-ocean">{t("prescription.form.step", { number })}</span><span className="block text-base font-black text-ink">{title}</span></span>
+          <span><span className="block text-xs font-bold text-ocean">{t("prescription.form.step", { number })}</span><span className="block text-base font-bold text-ink">{title}</span></span>
         </span>
       </legend>
       <p className="mb-4 mt-2 text-sm leading-6 text-slate-600">{description}</p>

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
+import { fillPrescription } from "../test/prescription";
 import type { PrescriptionCheckResult } from "../types/prescription";
 import PrescriptionCheck from "./PrescriptionCheck";
 
@@ -77,11 +78,24 @@ beforeEach(() => {
   apiMocks.requestDecisionOverride.mockResolvedValue({ id: 1 });
 });
 
+async function runCheck() {
+  await fillPrescription(7, 1);
+  fireEvent.click(screen.getByRole("button", { name: "Executar checagem" }));
+}
+
 describe("checagem de prescrição", () => {
+  it("descarta o resultado quando a prescrição muda", async () => {
+    renderPage();
+    await runCheck();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Revisão necessária");
+    fireEvent.change(screen.getByLabelText(/Quantidade por administração/), { target: { value: "900" } });
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
   it("persiste decisão antes de liberar IA e distingue cobertura", async () => {
     renderPage();
     expect(screen.queryByRole("button", { name: "Explicar com IA" })).not.toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: "Executar checagem" }));
+    await runCheck();
     expect(await screen.findByRole("alert")).toHaveTextContent("Revisão necessária");
     expect(screen.getByText("Cobertura: parcial")).toBeVisible();
     expect(screen.getByText("Revisar dose com segundo profissional")).toBeVisible();
@@ -90,7 +104,7 @@ describe("checagem de prescrição", () => {
 
   it("mostra detalhes técnicos, evidências e explicação por audit_id", async () => {
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Executar checagem" }));
+    await runCheck();
     await screen.findByText("Revisão necessária antes de prosseguir.");
     fireEvent.click(screen.getByRole("button", { name: "Modo técnico" }));
     expect(await screen.findByText("Evidências da decisão")).toBeVisible();
@@ -103,7 +117,7 @@ describe("checagem de prescrição", () => {
 
   it("exporta, anonimiza e solicita override com segundo revisor", async () => {
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Executar checagem" }));
+    await runCheck();
     await screen.findByText("Revisão necessária antes de prosseguir.");
     fireEvent.click(screen.getByLabelText("Dados anonimizados"));
     fireEvent.click(screen.getByRole("button", { name: "Baixar relatório técnico" }));
@@ -120,7 +134,7 @@ describe("checagem de prescrição", () => {
 
   it("reexecuta contexto funcional sem apagar o payload dimensional", async () => {
     renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Executar checagem" }));
+    await runCheck();
     await screen.findByText("Dirige regularmente?");
     fireEvent.click(screen.getByRole("button", { name: "Sim" }));
     await waitFor(() => expect(apiMocks.checkPrescription).toHaveBeenCalledTimes(2));
@@ -130,7 +144,7 @@ describe("checagem de prescrição", () => {
   it("não presume decisão em erro ou ausência de catálogo", async () => {
     apiMocks.checkPrescription.mockRejectedValue(new Error("backend recusou"));
     const { unmount } = renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Executar checagem" }));
+    await runCheck();
     expect(await screen.findByText("A checagem não foi executada")).toBeVisible();
     unmount();
     apiMocks.fetchPatients.mockResolvedValue([]);

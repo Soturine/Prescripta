@@ -30,7 +30,7 @@ export default function Tabs({
       {options.map((option, index) => (
         <button
           aria-selected={value === option.id}
-          className={`min-h-10 shrink-0 rounded-lg px-3 py-2 text-sm font-bold transition ${value === option.id ? 'bg-white text-ink shadow-xs' : 'text-slate-600 hover:text-ink'}`}
+          className={`min-h-10 shrink-0 rounded-lg px-3 py-2 text-sm font-bold transition ${value === option.id ? 'bg-surface text-ink shadow-xs' : 'text-slate-600 hover:text-ink'}`}
           id={`tab-${option.id}`}
           key={option.id}
           onClick={() => onChange(option.id)}

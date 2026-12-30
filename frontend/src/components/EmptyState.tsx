@@ -7,7 +7,7 @@ type EmptyStateProps = {
 
 export default function EmptyState({ title, description }: EmptyStateProps) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white p-7 text-center shadow-sm">
+    <div className="rounded-lg border border-dashed border-slate-300 bg-surface p-7 text-center shadow-sm">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
         <FileQuestion aria-hidden="true" className="h-6 w-6" />
       </div>

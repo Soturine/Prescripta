@@ -16,7 +16,7 @@ export default function ChartFrame({
   return (
     <figure aria-describedby={descriptionId} aria-labelledby={titleId} className="border-t border-slate-200 pt-4">
       <figcaption>
-        <h3 className="text-sm font-black text-ink" id={titleId}>{title}</h3>
+        <h3 className="text-sm font-bold text-ink" id={titleId}>{title}</h3>
         <p className="mt-1 text-xs text-slate-600" id={descriptionId}>{description}</p>
       </figcaption>
       <div aria-hidden="true" className="mt-4">{children}</div>

@@ -429,6 +429,29 @@ def download_patient_document(
     )
 
 
+@router.get(
+    "/{patient_id}/documents/{document_id}/extraction",
+    response_model=PatientDocumentExtractionRead,
+)
+def read_latest_patient_document_extraction(
+    patient_id: int,
+    document_id: int,
+    db: DbSession,
+    _current_user: PatientReader,
+) -> PatientDocumentExtractionRead:
+    """Última proposta do documento, para retomar a revisão sem extrair de novo."""
+
+    patient = PatientRepository(db).get(patient_id)
+    extraction = (
+        PatientHistoryService(db).latest_extraction(patient_id, document_id) if patient else None
+    )
+    if extraction is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Extração clínica não encontrada."
+        )
+    return extraction
+
+
 @router.post(
     "/{patient_id}/documents/{document_id}/extract",
     response_model=PatientDocumentExtractionRead,

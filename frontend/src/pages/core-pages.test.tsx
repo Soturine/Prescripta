@@ -241,7 +241,7 @@ describe("login e expiração", () => {
     const login = vi.fn().mockRejectedValue(new Error("inválido"));
     authMock.mockReturnValue({ isAuthenticated: false, login });
     renderPage(<Routes><Route path="/login" element={<Login />} /></Routes>, "/login");
-    fireEvent.click(screen.getByRole("button", { name: /Médico ·/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Médico/ }));
     expect(screen.getByLabelText("E-mail")).toHaveValue("medico@prescripta.local");
     fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
     expect(await screen.findByText(/E-mail ou senha inválidos/)).toBeVisible();

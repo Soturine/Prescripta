@@ -68,7 +68,7 @@ export default function Audit() {
           <FilterInput label={t("audit.eventType")} value={draft.action} onChange={(action) => setDraft({ ...draft, action })} />
         </div>
         <details className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-          <summary className="cursor-pointer text-sm font-black text-ocean">{t("audit.advancedFilters")}</summary>
+          <summary className="cursor-pointer text-sm font-bold text-ocean">{t("audit.advancedFilters")}</summary>
           <div className="mt-4 grid gap-3 md:grid-cols-3 xl:grid-cols-5">
           <FilterInput label={t("audit.medication")} value={draft.medication} onChange={(medication) => setDraft({ ...draft, medication })} />
           <FilterInput label={t("audit.activeIngredient")} value={draft.active_ingredient} onChange={(active_ingredient) => setDraft({ ...draft, active_ingredient })} />
@@ -143,10 +143,10 @@ export default function Audit() {
         <EmptyState title={t("audit.empty")} />
       ) : null}
       {!isLoading && records.length > 0 ? (
-        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-surface shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-bold uppercase tracking-normal text-slate-500">
+              <thead className="bg-slate-50 text-xs font-bold text-slate-500">
                 <tr>
                   <th className="px-4 py-3">{t("audit.date")}</th>
                   <th className="px-4 py-3">{t("audit.user")}</th>
@@ -354,7 +354,7 @@ function AuditDetail({
           </div>
         </div>
       </div>
-      <details className="mt-4"><summary className="cursor-pointer text-sm font-bold text-ocean">{t("audit.rawDetails")}</summary><pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-slate-950 p-4 text-xs text-slate-100">{JSON.stringify(record.details, null, 2)}</pre></details>
+      <details className="mt-4"><summary className="cursor-pointer text-sm font-bold text-ocean">{t("audit.rawDetails")}</summary><pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">{JSON.stringify(record.details, null, 2)}</pre></details>
     </section>
   );
 }

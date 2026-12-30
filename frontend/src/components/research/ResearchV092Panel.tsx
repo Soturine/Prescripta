@@ -330,7 +330,7 @@ export default function ResearchV092Panel({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="eyebrow">{t("research.v092.signal.eyebrow")}</p>
-                <h2 className="mt-1 text-xl font-black">
+                <h2 className="mt-1 text-xl font-bold">
                   {t("research.v092.signal.title")}
                 </h2>
               </div>
@@ -344,7 +344,7 @@ export default function ResearchV092Panel({
                 ["timeAtRisk", "90–119 days"],
               ].map(([key, value]) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={key}>
-                  <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  <dt className="text-xs font-bold text-slate-500">
                     {t(`research.v092.signal.${key}`)}
                   </dt>
                   <dd className="mt-1 break-all text-sm font-bold">
@@ -372,7 +372,7 @@ export default function ResearchV092Panel({
           </div>
           <div className="surface-card p-5">
             <FlaskConical aria-hidden="true" className="h-7 w-7 text-cyan-700" />
-            <h3 className="mt-3 font-black">{t("research.v092.journey.title")}</h3>
+            <h3 className="mt-3 font-bold">{t("research.v092.journey.title")}</h3>
             <p className="mt-2 text-sm text-slate-600">
               {t("research.v092.journey.body")}
             </p>
@@ -380,7 +380,7 @@ export default function ResearchV092Panel({
               {["start", "switch", "refill", "overlap", "outcome"].map(
                 (step, index) => (
                   <li className="flex items-center gap-3" key={step}>
-                    <span className="grid h-7 w-7 place-items-center rounded-full bg-cyan-50 font-black text-cyan-800">
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-cyan-50 font-bold text-cyan-800">
                       {index + 1}
                     </span>
                     {t(`research.v092.journey.${step}`)}
@@ -408,17 +408,17 @@ export default function ResearchV092Panel({
                   ["hash", `${current.content_hash.slice(0, 12)}…`],
                 ].map(([key, value]) => (
                   <div className="surface-card p-4" key={key as string}>
-                    <p className="text-xs font-bold uppercase text-slate-500">
+                    <p className="text-xs font-bold text-slate-500">
                       {t(`research.v092.comparison.${key}`)}
                     </p>
-                    <p className="mt-2 break-all text-lg font-black">{String(value)}</p>
+                    <p className="mt-2 break-all text-lg font-bold">{String(value)}</p>
                   </div>
                 ))}
               </div>
               <div className="surface-card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                   <div>
-                    <h2 className="font-black">{t("research.v092.tableOne.title")}</h2>
+                    <h2 className="font-bold">{t("research.v092.tableOne.title")}</h2>
                     <p className="text-sm text-slate-500">
                       {t("research.v092.tableOne.body")}
                     </p>
@@ -440,7 +440,7 @@ export default function ResearchV092Panel({
                     <caption className="sr-only">
                       {t("research.v092.tableOne.caption")}
                     </caption>
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                    <thead className="bg-slate-50 text-xs text-slate-500">
                       <tr>
                         <th className="p-3" scope="col">{t("research.v092.tableOne.variable")}</th>
                         <th className="p-3" scope="col">{t("research.v092.tableOne.exposed")}</th>
@@ -476,11 +476,11 @@ export default function ResearchV092Panel({
             <MethodCard icon={ShieldCheck} method="IPTW" result={iptw} />
           </div>
           <div className="surface-card p-5">
-            <h2 className="font-black">{t("research.v093.sensitivity.title")}</h2>
+            <h2 className="font-bold">{t("research.v093.sensitivity.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">
               {t("research.v093.sensitivity.body")}
             </p>
-            <pre className="mt-4 max-h-64 overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-slate-100">
+            <pre className="mt-4 max-h-64 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink">
               {JSON.stringify(sensitivity, null, 2)}
             </pre>
           </div>
@@ -491,7 +491,7 @@ export default function ResearchV092Panel({
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="surface-card p-5">
             <FileSearch aria-hidden="true" className="h-7 w-7 text-cyan-700" />
-            <h2 className="mt-3 font-black">{t("research.v092.evidence.title")}</h2>
+            <h2 className="mt-3 font-bold">{t("research.v092.evidence.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">
               {t("research.v092.evidence.body")}
             </p>
@@ -529,7 +529,7 @@ export default function ResearchV092Panel({
             ) : null}
           </div>
           <div className="surface-card p-5">
-            <h3 className="font-black">{t("research.v092.evidence.registered")}</h3>
+            <h3 className="font-bold">{t("research.v092.evidence.registered")}</h3>
             <div className="mt-3 grid gap-2">
               {(evidence.data ?? []).map((source) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={source.id}>
@@ -551,7 +551,7 @@ export default function ResearchV092Panel({
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="surface-card p-5">
             <Bot aria-hidden="true" className="h-7 w-7 text-cyan-700" />
-            <h2 className="mt-3 font-black">{t("research.v093.agent.title")}</h2>
+            <h2 className="mt-3 font-bold">{t("research.v093.agent.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">
               {t("research.v093.agent.body")}
             </p>
@@ -578,12 +578,12 @@ export default function ResearchV092Panel({
             <Badge tone={agentRun?.state === "waiting_human" ? "warning" : "info"}>
               {agentRun?.state ? formatStatus(agentRun.state) : t("research.v093.agent.notStarted")}
             </Badge>
-            <p className="mt-4 text-xs font-bold uppercase text-slate-500">
+            <p className="mt-4 text-xs font-bold text-slate-500">
               {t("research.v093.agent.tools")}
             </p>
             <p className="mt-2 text-sm">{agentRun?.allowed_tools.join(" · ") ?? "—"}</p>
             {agentRun ? (
-              <pre className="mt-4 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">
+              <pre className="mt-4 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
                 {JSON.stringify({ budget: agentRun.budgets, usage: agentRun.usage }, null, 2)}
               </pre>
             ) : null}
@@ -596,7 +596,7 @@ export default function ResearchV092Panel({
           <div className="flex items-start gap-3">
             <Bot aria-hidden="true" className="h-7 w-7 text-cyan-700" />
             <div>
-              <h2 className="font-black">Research Copilot v2</h2>
+              <h2 className="font-bold">Research Copilot v2</h2>
               <p className="mt-1 text-sm text-slate-600">
                 {t("research.v092.copilot.body")}
               </p>
@@ -623,7 +623,7 @@ export default function ResearchV092Panel({
             ))}
           </div>
           {copilotOutput ? (
-            <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-slate-100">
+            <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink">
               {JSON.stringify(copilotOutput, null, 2)}
             </pre>
           ) : null}
@@ -633,7 +633,7 @@ export default function ResearchV092Panel({
       {area === "query" ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="surface-card p-5">
-            <h2 className="font-black">{t("research.v092.query.title")}</h2>
+            <h2 className="font-bold">{t("research.v092.query.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">{t("research.v092.query.body")}</p>
             <label className="mt-4 block text-sm font-bold">
               {t("research.v092.query.proposal")}
@@ -663,7 +663,7 @@ export default function ResearchV092Panel({
                 <p className="mt-3 text-xs text-slate-500">
                   {t("research.v092.query.cost", { cost: queryPreview.estimated_cost })}
                 </p>
-                <pre className="mt-3 overflow-auto rounded-xl bg-slate-950 p-3 text-xs text-slate-100">
+                <pre className="mt-3 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
                   {queryPreview.normalized_query}
                 </pre>
                 <pre className="mt-3 overflow-auto rounded-xl bg-slate-100 p-3 text-xs text-slate-800">
@@ -702,7 +702,7 @@ function MethodCard({
           <Icon aria-hidden="true" className="h-7 w-7 text-cyan-700" />
           <div>
             <p className="eyebrow">{t("research.v092.experimental")}</p>
-            <h2 className="font-black">{method}</h2>
+            <h2 className="font-bold">{method}</h2>
           </div>
         </div>
         <Badge tone={status.includes("computed") ? "success" : "warning"}>
@@ -728,7 +728,7 @@ function MethodCard({
               </div>
               <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-cyan-600"
+                  className="h-full rounded-full bg-action"
                   style={{ width: `${Math.max(2, after * 100)}%` }}
                 />
               </div>

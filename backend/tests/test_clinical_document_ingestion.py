@@ -238,3 +238,28 @@ def test_report_pdf_keeps_accents_units_and_symbols() -> None:
     assert "Medicação: 1,5 µg à noite" in text
     assert "TFG >= 60 -> manter" in text
     assert "Símbolo [U+03B1]" in text
+
+
+def test_latest_extraction_can_be_resumed_and_respects_patient_scope(
+    client: TestClient, headers, patient_id: int, create_test_user, auth_headers
+) -> None:
+    document = _upload(
+        client, headers, patient_id, make_pdf([{"text": [(50, 700, "Alergia a dipirona.")]}])
+    ).json()
+    url = f"/api/patients/{patient_id}/documents/{document['id']}/extraction"
+    assert client.get(url, headers=headers).status_code == 404
+
+    first = client.post(url.removesuffix("ion"), headers=headers).json()
+    second = client.post(url.removesuffix("ion"), headers=headers).json()
+    resumed = client.get(url, headers=headers).json()
+    assert resumed["id"] == second["id"] != first["id"]
+    assert resumed["candidates"] == second["candidates"]
+
+    other = client.post(
+        "/api/patients", headers=headers, json={"name": "Outro", "age": 40, "weight_kg": 60}
+    ).json()["id"]
+    crossed = f"/api/patients/{other}/documents/{document['id']}/extraction"
+    assert client.get(crossed, headers=headers).status_code == 404
+    create_test_user(email="semvinculo@pdf.local", role=UserRole.MEDICO)
+    outsider = auth_headers("semvinculo@pdf.local", "Admin@12345")
+    assert client.get(url, headers=outsider).status_code == 404

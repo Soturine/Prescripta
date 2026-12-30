@@ -14,8 +14,9 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
     ["Condição hepática", formatClinicalValue(patient.hepatic_condition)],
     ["Risco cardiovascular", formatClinicalValue(patient.cardiac_condition)],
     ["Histórico gastrointestinal", formatClinicalValue(patient.gastrointestinal_history)],
-    ["Hipertensão", patient.hypertension ? "Sim" : "Não"],
-    ["Diabetes", patient.diabetes ? "Sim" : "Não"],
+    // O cadastro só marca presença; desmarcado não significa negado.
+    ["Hipertensão", patient.hypertension ? "Sim" : "Não registrada"],
+    ["Diabetes", patient.diabetes ? "Sim" : "Não registrado"],
     [
       "Gravidez/lactação",
       patient.pregnancy_or_lactation === null ? "-" : patient.pregnancy_or_lactation ? "Sim" : "Não",
@@ -29,7 +30,7 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
   ];
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-ocean">
@@ -57,7 +58,7 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
           {patient.identifiers.length ? (
             patient.identifiers.map((identifier) => (
               <span
-                className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+                className="rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-slate-700"
                 key={identifier.id}
               >
                 {identifier.display_masked}

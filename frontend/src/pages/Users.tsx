@@ -138,7 +138,7 @@ export default function Users() {
               <div className="grid gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(14rem,.8fr)_minmax(13rem,.7fr)_auto] lg:items-center">
                 <div className="flex items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><UserCog aria-hidden="true" className="h-5 w-5" /></span>
-                  <div className="min-w-0"><h2 className="truncate font-extrabold text-ink">{user.name}</h2><p className="truncate text-xs text-slate-500">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><Badge tone={user.is_active ? "success" : "neutral"}>{user.is_active ? "Ativo" : "Inativo"}</Badge><Badge>{user.capabilities.length} capacidades</Badge></div></div>
+                  <div className="min-w-0"><h2 className="truncate font-bold text-ink">{user.name}</h2><p className="truncate text-xs text-slate-500">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><Badge tone={user.is_active ? "success" : "neutral"}>{user.is_active ? "Ativo" : "Inativo"}</Badge><Badge>{user.capabilities.length} capacidades</Badge></div></div>
                 </div>
                 <label className="grid gap-1.5"><span className="label">Papel global</span><select className="field" disabled={roleMutation.isPending} onChange={(event) => void changeRole(user, event.target.value as UserRole)} value={user.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></label>
                 <div><p className="label">Perfil profissional</p><p className="mt-1 text-sm font-bold text-slate-700">{PROFESSIONAL_TEMPLATES[user.role].description}</p><p className="mt-1 text-xs text-slate-500">Criado {formatDateTime(user.created_at)}</p></div>
@@ -159,7 +159,7 @@ export default function Users() {
             <Field label="Credencial demo"><input className="field" onChange={(event) => setForm((value) => ({ ...value, credential_code_demo: event.target.value || null }))} placeholder="Nunca use credencial real" value={form.credential_code_demo ?? ""} /></Field>
             <Field label="Região"><input className="field" maxLength={20} onChange={(event) => setForm((value) => ({ ...value, credential_region: event.target.value.toUpperCase() || null }))} value={form.credential_region ?? ""} /></Field>
           </div>
-          <div className="subtle-panel p-4"><p className="text-sm font-extrabold text-ink">Template: {form.capabilities?.length ?? 0} capacidades</p><p className="mt-1 text-xs leading-5 text-slate-600">{PROFESSIONAL_TEMPLATES[form.role].description}</p></div>
+          <div className="subtle-panel p-4"><p className="text-sm font-bold text-ink">Template: {form.capabilities?.length ?? 0} capacidades</p><p className="mt-1 text-xs leading-5 text-slate-600">{PROFESSIONAL_TEMPLATES[form.role].description}</p></div>
           {createMutation.isError ? <p className="field-error" role="alert">Não foi possível criar. Revise o perfil e o e-mail.</p> : null}
           <button className="btn-primary justify-self-end" disabled={createMutation.isPending} type="submit"><Plus aria-hidden="true" className="h-4 w-4" />{createMutation.isPending ? "Criando…" : "Criar usuário"}</button>
         </form>

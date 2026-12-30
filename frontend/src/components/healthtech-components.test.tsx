@@ -5,18 +5,10 @@ import { describe, expect, it } from "vitest";
 
 import { selectLocale } from "../i18n";
 import Help from "../pages/Help";
-import ClinicalCheckStepper from "./clinical/ClinicalCheckStepper";
 import ClinicalMetricCard from "./clinical/ClinicalMetricCard";
 import AttritionFlow from "./research/AttritionFlow";
 
 describe("healthtech domain components", () => {
-  it("shows progression before and after a clinical result", () => {
-    const { rerender } = render(<ClinicalCheckStepper hasResult={false} />);
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Revisão");
-    rerender(<ClinicalCheckStepper hasResult />);
-    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Resultado");
-  });
-
   it("presents linked metrics and accessible attrition without inventing data", () => {
     render(
       <MemoryRouter>

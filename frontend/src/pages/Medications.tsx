@@ -198,7 +198,7 @@ export default function Medications() {
         Itens demo, pendentes ou curados não são apresentados como validados. Fontes brasileiras têm prioridade contextual e toda estruturação assistida exige revisão humana.
       </StatusPanel>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="text-lg font-bold text-ink">Busca por princípio ativo ou alias</h2>
@@ -235,7 +235,7 @@ export default function Medications() {
             <div className="mt-3 grid gap-3">
               {catalogResults.length ? (
                 catalogResults.map((result) => (
-                  <article className="rounded-lg border border-slate-200 bg-white p-3" key={result.active_ingredient.id}>
+                  <article className="rounded-lg border border-slate-200 bg-surface p-3" key={result.active_ingredient.id}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-bold text-ink">
@@ -302,7 +302,7 @@ export default function Medications() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-        <div className="rounded-lg border border-cyan-100 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
           <div className="flex items-start gap-3">
             <RefreshCw aria-hidden="true" className="mt-1 h-5 w-5 text-ocean" />
             <div>
@@ -363,7 +363,7 @@ export default function Medications() {
           ) : null}
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <h2 className="text-lg font-bold text-ink">Fila de curadoria</h2>
           <div className="mt-4 grid max-h-[420px] gap-3 overflow-auto pr-1">
             {curationQueue.length ? (
@@ -379,7 +379,7 @@ export default function Medications() {
                     {canManageMedication ? (
                       <div className="flex gap-2">
                         <button
-                          className="btn-secondary bg-white"
+                          className="btn-secondary bg-surface"
                           disabled={reviewKnowledgeMutation.isPending}
                           onClick={() => reviewKnowledgeMutation.mutate({ item, decision: "approve" })}
                           type="button"
@@ -388,7 +388,7 @@ export default function Medications() {
                           Aprovar
                         </button>
                         <button
-                          className="btn-secondary bg-white"
+                          className="btn-secondary bg-surface"
                           disabled={reviewKnowledgeMutation.isPending}
                           onClick={() => reviewKnowledgeMutation.mutate({ item, decision: "reject" })}
                           type="button"
@@ -398,7 +398,7 @@ export default function Medications() {
                       </div>
                     ) : null}
                   </div>
-                  <pre className="mt-3 max-h-36 overflow-auto rounded-lg bg-white p-3 text-xs text-slate-700">
+                  <pre className="mt-3 max-h-36 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
                     {JSON.stringify(item.extracted_payload, null, 2)}
                   </pre>
                 </article>
@@ -411,7 +411,7 @@ export default function Medications() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <h2 className="text-lg font-bold text-ink">Catálogo de princípios ativos</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {activeIngredients.map((ingredient) => (
@@ -430,7 +430,7 @@ export default function Medications() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <h2 className="text-lg font-bold text-ink">Política de conflito de fontes</h2>
           <div className="mt-3 grid gap-2 text-sm leading-6 text-slate-600">
             <p>Para contexto brasileiro, fontes BR/Anvisa/DCB têm prioridade.</p>
@@ -452,7 +452,7 @@ export default function Medications() {
       />
 
       {canManageMedication ? (
-        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <h2 className="text-lg font-bold text-ink">
             {selectedMedication ? "Editar medicamento" : "Novo medicamento"}
           </h2>
@@ -527,9 +527,9 @@ export default function Medications() {
           <>
           <div className="grid gap-3 lg:hidden">
             {filteredMedications.map((medication) => (
-              <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" key={medication.id}>
+              <article className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm" key={medication.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><h3 className="font-extrabold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient} · {medication.therapeutic_class}</p></div>
+                  <div><h3 className="font-bold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient} · {medication.therapeutic_class}</p></div>
                   <SourceBadge jurisdiction={medication.source_jurisdiction} source={medication.evidence_source_type} status={medication.validation_status} />
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -548,10 +548,10 @@ export default function Medications() {
               </article>
             ))}
           </div>
-          <div className="hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm lg:block">
+          <div className="hidden overflow-hidden rounded-lg border border-slate-200 bg-surface shadow-sm lg:block">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1240px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-bold uppercase tracking-normal text-slate-500">
+                <thead className="bg-slate-50 text-xs font-bold text-slate-500">
                   <tr>
                     <th className="px-4 py-3">Nome</th>
                     <th className="px-4 py-3">Princípio ativo</th>
@@ -663,7 +663,7 @@ function MedicationCounselingPanel({
   );
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Resumo prático de segurança</h2>
@@ -677,7 +677,7 @@ function MedicationCounselingPanel({
           <button
             className={[
               "rounded-md px-3 py-2 text-sm font-semibold",
-              tab === "practical" ? "bg-white text-ocean shadow-sm" : "text-slate-600",
+              tab === "practical" ? "bg-surface text-ocean shadow-sm" : "text-slate-600",
             ].join(" ")}
             onClick={() => setTab("practical")}
             type="button"
@@ -687,7 +687,7 @@ function MedicationCounselingPanel({
           <button
             className={[
               "rounded-md px-3 py-2 text-sm font-semibold",
-              tab === "taxonomy" ? "bg-white text-ocean shadow-sm" : "text-slate-600",
+              tab === "taxonomy" ? "bg-surface text-ocean shadow-sm" : "text-slate-600",
             ].join(" ")}
             onClick={() => setTab("taxonomy")}
             type="button"
@@ -736,7 +736,7 @@ function MedicationCounselingPanel({
               <article className="rounded-lg border border-slate-100 bg-slate-50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-ink">Orientações ao paciente</h3>
-                  <span className="rounded-lg bg-white px-3 py-1 text-xs font-bold text-slate-700">
+                  <span className="rounded-lg bg-surface px-3 py-1 text-xs font-bold text-slate-700">
                     confiança {summary.confidence}
                   </span>
                 </div>
@@ -796,7 +796,7 @@ function MedicationCounselingPanel({
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {entries.map((entry) => (
                   <span
-                    className="rounded-lg bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                    className="rounded-lg bg-surface px-2 py-1 text-xs font-semibold text-slate-700"
                     key={entry.code}
                   >
                     {entry.code}
@@ -814,12 +814,12 @@ function MedicationCounselingPanel({
 function EffectChips({ title, values }: { title: string; values: string[] }) {
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-normal text-slate-500">{title}</p>
+      <p className="text-xs font-bold text-slate-500">{title}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {values.length ? (
           values.map((value) => (
             <span
-              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+              className="rounded-lg border border-slate-200 bg-surface px-2 py-1 text-xs font-semibold text-slate-700"
               key={value}
             >
               {value}

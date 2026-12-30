@@ -178,7 +178,7 @@ class PatientHistoryService:
             patient_id=patient.id,
             document_type=payload.document_type,
             title=payload.title,
-            summary=payload.summary or raw_text[:240],
+            summary=payload.summary or " ".join(raw_text.split())[:240],
             source_type=payload.source_type,
             source_system=payload.source_system,
             document_date=payload.document_date,
@@ -224,6 +224,19 @@ class PatientHistoryService:
                 .where(PatientClinicalDocumentModel.patient_id == patient_id)
                 .order_by(PatientClinicalDocumentModel.uploaded_at.desc())
             )
+        )
+
+    def latest_extraction(
+        self, patient_id: int, document_id: int
+    ) -> PatientDocumentExtractionModel | None:
+        return self.db.scalar(
+            select(PatientDocumentExtractionModel)
+            .where(
+                PatientDocumentExtractionModel.patient_id == patient_id,
+                PatientDocumentExtractionModel.document_id == document_id,
+            )
+            .order_by(PatientDocumentExtractionModel.id.desc())
+            .limit(1)
         )
 
     def extract_document(

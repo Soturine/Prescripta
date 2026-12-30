@@ -19,7 +19,6 @@ import { Link } from "react-router-dom";
 import AlertCard from "../components/AlertCard";
 import AlternativeMedicationsCard from "../components/AlternativeMedicationsCard";
 import ClinicalContextGraphCard from "../components/ClinicalContextGraphCard";
-import ClinicalCheckStepper from "../components/clinical/ClinicalCheckStepper";
 import CompatibilityBadge from "../components/CompatibilityBadge";
 import DoseAccumulationCard from "../components/DoseAccumulationCard";
 import EmptyState from "../components/EmptyState";
@@ -202,7 +201,6 @@ export default function PrescriptionCheck() {
         title={t("prescription.title")}
         description={t("prescription.description")}
       />
-      <ClinicalCheckStepper hasResult={Boolean(checkMutation.data)} />
 
       <section className="surface-card p-4 sm:p-6">
         {isLoading ? <LoadingState label={t("prescription.loading")} /> : null}
@@ -213,6 +211,10 @@ export default function PrescriptionCheck() {
           <PrescriptionForm
             disabled={checkMutation.isPending}
             medications={medications}
+            onEdit={() => {
+              if (checkMutation.data || checkMutation.isError) checkMutation.reset();
+              explanationMutation.reset();
+            }}
             onSubmit={handleSubmit}
             patients={patients}
           />
@@ -222,12 +224,16 @@ export default function PrescriptionCheck() {
 
       {checkMutation.data ? (
         <section className="grid gap-4">
-          <DecisionBanner result={checkMutation.data} />
+          <DecisionBanner
+            medicationName={selectedMedication?.brand_name}
+            patientName={patients.find((item) => item.id === checkMutation.variables?.patient_id)?.name}
+            result={checkMutation.data}
+          />
+          <AlertGroups alerts={checkMutation.data.alerts} />
           <div className="surface-card p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-bold text-ink">{t("prescription.result")}</h2>
-                <p className="mt-1 text-sm text-slate-600">{checkMutation.data.recommendation}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <RiskBadge status={checkMutation.data.status} />
@@ -319,7 +325,7 @@ export default function PrescriptionCheck() {
               ) : null}
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-              <label className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
+              <label className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-surface px-3 text-sm font-semibold text-slate-700">
                 <input
                   checked={anonymizedReport}
                   className="h-4 w-4 accent-ocean"
@@ -411,7 +417,7 @@ export default function PrescriptionCheck() {
           </div>
 
           {isTechnicalMode ? (
-          <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
             <h2 className="text-lg font-bold text-ink">Compatibilidade paciente–medicação</h2>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <CompatibilityBadge level={checkMutation.data.compatibility.level} />
@@ -454,18 +460,8 @@ export default function PrescriptionCheck() {
             <ClinicalContextGraphCard graph={checkMutation.data.clinical_context_graph} />
           ) : null}
 
-          {checkMutation.data.alerts.length > 0 ? (
-            <div className="grid gap-3">
-              {checkMutation.data.alerts.map((alert, index) => (
-                <AlertCard key={`${alert.code}-${index}`} alert={alert} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState title="Nenhum alerta gerado" />
-          )}
-
           {explanationMutation.data ? (
-            <section className="rounded-lg border border-cyan-100 bg-white p-5 shadow-sm">
+            <section className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-ocean">
                   <FileText aria-hidden="true" className="h-5 w-5" />
@@ -542,47 +538,67 @@ export default function PrescriptionCheck() {
   );
 }
 
-function DecisionBanner({ result }: { result: PrescriptionCheckResult }) {
-  const presentation = {
-    evaluated_no_issue: { title: "Avaliado: nenhum achado acionável", tone: "success" as const },
-    not_evaluated: { title: "Não avaliado", tone: "warning" as const },
-    insufficient_data: { title: "Dados insuficientes", tone: "warning" as const },
-    insufficient_coverage: { title: "Cobertura insuficiente", tone: "warning" as const },
-    review_required: { title: "Revisão necessária", tone: "danger" as const },
-    blocked: { title: "Prescrição bloqueada", tone: "critical" as const },
-  }[result.decision.decision_status];
+const PRIORITY: Record<string, number> = { critico: 0, alto: 1, moderado: 2, baixo: 3 };
 
+/** O que motiva a decisão aparece aberto; aviso de baixo risco fica acessível sem competir com ele. */
+function AlertGroups({ alerts }: { alerts: PrescriptionCheckResult["alerts"] }) {
+  const { t } = useTranslation();
+  const ordered = [...alerts].sort((left, right) => (PRIORITY[left.severity] ?? 0) - (PRIORITY[right.severity] ?? 0));
+  const low = ordered.filter((alert) => alert.severity === "baixo");
+  const main = ordered.filter((alert) => alert.severity !== "baixo");
+  if (!alerts.length) return <p className="text-sm text-slate-600">{t("prescription.alerts.none")}</p>;
   return (
-    <StatusPanel title={presentation.title} tone={presentation.tone}>
-      <p>{result.decision.recommendation}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Badge tone={result.decision.coverage.sufficient ? "success" : "warning"}>Cobertura: {coverageLabel(result.decision.coverage.status)}</Badge>
-        <Badge>Decisão #{result.audit_id}</Badge>
-        <RiskBadge level={result.decision.highest_severity} />
-      </div>
-      {result.decision.required_actions.length ? (
-        <div className="mt-4">
-          <p className="text-xs font-extrabold uppercase tracking-[0.1em]">Ações necessárias</p>
-          <ul className="mt-2 grid gap-1.5 text-sm">{result.decision.required_actions.map((action) => <li className="flex gap-2" key={action}><span aria-hidden="true">•</span><span>{action}</span></li>)}</ul>
-        </div>
+    <section aria-label={t("prescription.alerts.title")} className="grid gap-3">
+      {main.map((alert, index) => <AlertCard alert={alert} key={`${alert.code}-${index}`} />)}
+      {low.length ? (
+        <details className="surface-card px-5 py-3">
+          <summary className="flex min-h-9 cursor-pointer items-center text-sm font-bold text-ocean">{t("prescription.alerts.low", { total: low.length })}</summary>
+          <div className="mt-3 grid gap-3">{low.map((alert, index) => <AlertCard alert={alert} key={`${alert.code}-${index}`} />)}</div>
+        </details>
       ) : null}
-    </StatusPanel>
+    </section>
   );
 }
 
-function coverageLabel(value: string) {
-  const labels: Record<string, string> = {
-    covered: "avaliada",
-    partially_covered: "parcial",
-    not_covered: "não avaliada",
-    unknown_medication: "medicamento desconhecido",
-    rule_pending_review: "regra pendente",
-    source_expired: "fonte expirada",
-    required_context_missing: "contexto ausente",
-    unsupported_dose_dimension: "dimensão não suportada",
-    terminology_unresolved: "terminologia não resolvida",
-  };
-  return labels[value] ?? value;
+const DECISION_BANDS = {
+  evaluated_no_issue: "clear",
+  not_evaluated: "insufficient",
+  insufficient_data: "insufficient",
+  insufficient_coverage: "insufficient",
+  review_required: "review",
+  blocked: "blocked",
+} as const;
+
+function DecisionBanner({ result, patientName, medicationName }: {
+  result: PrescriptionCheckResult;
+  patientName?: string;
+  medicationName?: string;
+}) {
+  const { t } = useTranslation();
+  const { decision } = result;
+  const band = DECISION_BANDS[decision.decision_status];
+  return (
+    <section
+      className="decision-band border border-t-0 border-slate-200 bg-surface px-5 pb-6 sm:px-6"
+      data-state={band}
+      role={band === "blocked" || band === "review" ? "alert" : "status"}
+    >
+      <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">{t(`prescription.decision.${decision.decision_status}`)}</h2>
+      {patientName && medicationName ? <p className="mt-1 text-sm font-semibold text-slate-600">{t("prescription.decision.subject", { medication: medicationName, patient: patientName })}</p> : null}
+      <p className="mt-3 max-w-[72ch] leading-7 text-slate-700">{decision.recommendation}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Badge tone={decision.coverage.sufficient ? "success" : "warning"}>{t("prescription.decision.coverage", { status: t(`prescription.coverageStatus.${decision.coverage.status}`, { defaultValue: t("prescription.coverageStatus.not_covered") }) })}</Badge>
+        <Badge>{t("prescription.decision.number", { id: result.audit_id })}</Badge>
+        <RiskBadge level={decision.highest_severity} />
+      </div>
+      {decision.required_actions.length ? (
+        <div className="mt-5">
+          <h3 className="text-sm font-bold text-ink">{t("prescription.decision.actions")}</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-700">{decision.required_actions.map((action) => <li key={action}>{action}</li>)}</ul>
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 function ClinicalIntelligenceCards({
@@ -596,31 +612,32 @@ function ClinicalIntelligenceCards({
   psychotropic: PrescriptionCheckResult["psychotropic_safety"];
   technical: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="grid gap-4 xl:grid-cols-3">
-      <section className="rounded-lg border border-cyan-100 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
         <h2 className="text-lg font-bold text-ink">Dose Intelligence</h2>
-        <p className="mt-2 text-sm text-slate-600">Status: {formatStatus(dose.status)}</p>
+        <p className="mt-2 text-sm text-slate-600">{t(`prescription.doseStatus.${dose.status}`, { defaultValue: formatStatus(dose.status) })}</p>
         <p className="mt-1 text-sm text-slate-600">
           Faixa calculada: {dose.calculated_dose ?? "dados insuficientes"} {dose.calculated_unit}
         </p>
         <p className="mt-3 text-xs leading-5 text-slate-500">{dose.educational_notice}</p>
-        {technical ? <pre className="mt-3 overflow-auto rounded bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(dose, null, 2)}</pre> : null}
+        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(dose, null, 2)}</pre> : null}
       </section>
-      <section className="rounded-lg border border-violet-100 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-violet-100 bg-surface p-5 shadow-sm">
         <h2 className="text-lg font-bold text-ink">Segurança psicotrópica</h2>
         <p className="mt-2 text-sm text-slate-600">{psychotropic.length} sinal(is) para revisão.</p>
         <ul className="mt-3 grid gap-2 text-sm text-slate-700">
           {psychotropic.slice(0, 4).map((signal) => <li key={signal.code}>{signal.title}</li>)}
         </ul>
-        {technical ? <pre className="mt-3 overflow-auto rounded bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(psychotropic, null, 2)}</pre> : null}
+        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(psychotropic, null, 2)}</pre> : null}
       </section>
-      <section className="rounded-lg border border-amber-100 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-amber-100 bg-surface p-5 shadow-sm">
         <h2 className="text-lg font-bold text-ink">Política de prescrição</h2>
-        <p className="mt-2 text-sm font-semibold text-slate-700">{formatStatus(policy.status)}</p>
+        <p className="mt-2 text-sm font-semibold text-slate-700">{t(`prescription.policyStatus.${policy.status}`, { defaultValue: formatStatus(policy.status) })}</p>
         <p className="mt-2 text-sm text-slate-600">Requer revisão: {policy.requires_human_review ? "Sim" : "Não"}</p>
         {policy.warnings.map((warning) => <p className="mt-2 text-xs text-amber-900" key={warning}>{warning}</p>)}
-        {technical ? <pre className="mt-3 overflow-auto rounded bg-slate-950 p-3 text-xs text-slate-100">{JSON.stringify(policy, null, 2)}</pre> : null}
+        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(policy, null, 2)}</pre> : null}
       </section>
     </div>
   );
@@ -641,7 +658,7 @@ function PatientDataConsideredCard({
 }) {
   const considered = clinicalView.patient_data_considered ?? [];
   return (
-    <section className="rounded-lg border border-cyan-100 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">Dados do paciente considerados</h2>
@@ -658,7 +675,7 @@ function PatientDataConsideredCard({
         {considered.length ? (
           considered.map((item) => (
             <div className="rounded-lg border border-slate-100 bg-slate-50 p-3" key={item.label}>
-              <p className="text-xs font-bold uppercase tracking-normal text-slate-500">
+              <p className="text-xs font-bold text-slate-500">
                 {item.label}
               </p>
               <p className="mt-1 text-sm font-semibold text-ink">{item.value}</p>
@@ -719,7 +736,7 @@ function ReportSummaryCard({
     return null;
   }
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -755,7 +772,7 @@ function ReportSummaryCard({
 
 function DecisionEvidenceCard({ evidence }: { evidence: DecisionEvidenceItem[] }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ocean" />
         <h2 className="text-lg font-bold text-ink">Evidências da decisão</h2>
@@ -788,7 +805,7 @@ function DecisionEvidenceCard({ evidence }: { evidence: DecisionEvidenceItem[] }
 
 function DecisionTimelineCard({ timeline }: { timeline: DecisionTimelineItem[] }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <History aria-hidden="true" className="h-5 w-5 text-ocean" />
         <h2 className="text-lg font-bold text-ink">Linha do tempo da decisão</h2>
@@ -820,7 +837,7 @@ function PatientCounselingCard({
   counseling: PatientCounselingResponse | null;
 }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-ocean">
           <ListChecks aria-hidden="true" className="h-5 w-5" />
@@ -854,7 +871,7 @@ function FunctionalContextCard({
   onAnswer: (answer: string) => Promise<void>;
 }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-ocean">
           <Route aria-hidden="true" className="h-5 w-5" />
@@ -886,7 +903,7 @@ function FunctionalContextCard({
               <div className="mt-3 flex flex-wrap gap-2">
                 {["Sim", "Não", "Não informado"].map((answer) => (
                   <button
-                    className="btn-secondary bg-white"
+                    className="btn-secondary bg-surface"
                     key={answer}
                     onClick={() => onAnswer(answer)}
                     type="button"
@@ -905,7 +922,7 @@ function FunctionalContextCard({
 
 function MissingDataCard({ mode }: { mode: MissingDataMode | null }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
           <AlertTriangle aria-hidden="true" className="h-5 w-5" />
@@ -945,7 +962,7 @@ function PracticalSafetySummaryCard({
 }) {
   const summary = counseling?.summary;
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-bold text-ink">Resumo prático de segurança</h2>
       {summary ? (
         <div className="mt-4 grid gap-3">

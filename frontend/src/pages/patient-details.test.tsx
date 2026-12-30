@@ -7,7 +7,7 @@ import type { Patient } from "../types/patient";
 import PatientDetails from "./PatientDetails";
 
 const apiMocks = vi.hoisted(() => ({
-  createPatientAccessGrant: vi.fn(), createPatientDocument: vi.fn(), extractPatientDocument: vi.fn(),
+  createPatientAccessGrant: vi.fn(), createPatientDocument: vi.fn(), extractPatientDocument: vi.fn(), uploadPatientDocument: vi.fn(), downloadPatientDocument: vi.fn(), fetchPatientDocumentExtraction: vi.fn(),
   fetchPatient: vi.fn(), fetchPatientAccessGrants: vi.fn(), fetchPatientCareTeam: vi.fn(),
   fetchPatientClinicalContext: vi.fn(), fetchPatientDocuments: vi.fn(), fetchPatientFunctionalProfile: vi.fn(),
   fetchPatientKnowledgeBundle: vi.fn(), fetchPatientPsychologicalContext: vi.fn(), fetchPatientTimeline: vi.fn(),
@@ -51,7 +51,9 @@ beforeEach(() => {
   apiMocks.fetchPatientPsychologicalContext.mockResolvedValue({ id: 4, patient_id: 7, purpose: "treatment", medication_safety_factors: ["adesão"], confidential_notes: "Nota confidencial fictícia", consent_status: "recorded", policy_reference: "POL-DEMO", updated_by_user_id: 3, created_at: "2026-01-01", updated_at: "2026-07-29" });
   apiMocks.fetchPatientAccessGrants.mockResolvedValue([{ id: 5, patient_id: 7, user_id: 2, institution_id: "demo", capability: "patient.read", purpose: "treatment", reason: "Equipe assistencial", starts_at: "2026-01-01", expires_at: null, revoked_at: null, status: "active", care_episode_id: null }]);
   apiMocks.fetchPatientCareTeam.mockResolvedValue([{ id: 6, patient_id: 7, user_id: 3, institution_id: "demo", team_code: "equipe-demo", care_role: "farmacêutico", capabilities: ["patient.read"], purpose: "treatment", starts_at: "2026-01-01", expires_at: null, revoked_at: null }]);
-  apiMocks.extractPatientDocument.mockResolvedValue({ id: 9, provider: "fallback", confidence: 0.8, extracted_entities: { allergy: "demo" } });
+  const extraction = { id: 9, provider: "fallback", confidence: 0.8, review_status: "pending_review", extracted_entities: { allergies: ["Dipirona"] }, candidates: [], coverage: null };
+  apiMocks.extractPatientDocument.mockResolvedValue(extraction);
+  apiMocks.fetchPatientDocumentExtraction.mockResolvedValue(extraction);
   apiMocks.reviewPatientDocumentExtraction.mockResolvedValue({});
   apiMocks.createPatientDocument.mockResolvedValue({});
   apiMocks.updatePatientPsychologicalContext.mockResolvedValue({});
@@ -71,7 +73,7 @@ describe("workspace do paciente", () => {
     expect(screen.getByText("Nota confidencial fictícia")).toBeVisible();
     expect(screen.getByText("Profissional #2")).toBeVisible();
     expect(screen.getByText("equipe-demo · patient.read")).toBeVisible();
-    expect(screen.getByText(/Dados faltantes: creatinina/)).toBeVisible();
+    expect(screen.getByText("creatinina")).toBeVisible();
   });
 
   it("salva somente o segmento psicológico minimizado", async () => {
@@ -99,13 +101,13 @@ describe("workspace do paciente", () => {
     await waitFor(() => expect(apiMocks.revokePatientAccessGrant).toHaveBeenCalledWith(5, "Fim do atendimento"));
   });
 
-  it("extrai documento mas exige aceite humano", async () => {
+  it("extrai o documento e abre a revisão sem aceitar nada sozinho", async () => {
     renderPage();
     await screen.findByText("Laudo fictício");
-    fireEvent.click(screen.getByRole("button", { name: "Extrair dados" }));
-    expect(await screen.findByText("Extração pendente de revisão")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Aceitar itens" }));
-    await waitFor(() => expect(apiMocks.reviewPatientDocumentExtraction).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole("button", { name: "Extrair novamente" }));
+    expect(await screen.findByRole("heading", { name: "Itens encontrados" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Registrar 0 aceitos/ })).toBeDisabled();
+    expect(apiMocks.reviewPatientDocumentExtraction).not.toHaveBeenCalled();
   });
 
   it("não consulta nem mostra conteúdo sensível sem capacidade", async () => {

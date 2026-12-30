@@ -74,7 +74,7 @@ export default function Reports() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold tracking-normal text-ink">Relatórios</h1>
+        <h1 className="text-3xl font-bold text-ink">Relatórios</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           Histórico auditável de relatórios gerados, hashes, versões de template e uso de IA.
         </p>
@@ -139,7 +139,7 @@ function ReportListItem({
   return (
     <button
       className={[
-        "rounded-lg border bg-white p-4 text-left shadow-sm transition",
+        "rounded-lg border bg-surface p-4 text-left shadow-sm transition",
         isSelected ? "border-ocean bg-cyan-50" : "border-slate-200 hover:bg-slate-50",
       ].join(" ")}
       onClick={onSelect}
@@ -184,7 +184,7 @@ function ReportDetail({
   onRegenerate: () => void;
 }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 className="text-lg font-bold text-ink">{labelForReport(report.report_type)}</h2>
@@ -248,7 +248,7 @@ function ReportDetail({
         </section>
       ) : null}
 
-      <pre className="mt-4 max-h-64 overflow-auto rounded-lg bg-slate-950 p-4 text-xs text-slate-100">
+      <pre className="mt-4 max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">
         {JSON.stringify(report.metadata_json, null, 2)}
       </pre>
     </article>
@@ -258,7 +258,7 @@ function ReportDetail({
 function ReportMeta({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-      <p className="text-xs font-bold uppercase tracking-normal text-slate-500">{label}</p>
+      <p className="text-xs font-bold text-slate-500">{label}</p>
       <p className="mt-1 break-words text-sm font-semibold text-ink">{value}</p>
     </div>
   );

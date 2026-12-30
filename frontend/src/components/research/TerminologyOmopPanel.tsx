@@ -92,7 +92,7 @@ export default function TerminologyOmopPanel(props: Props) {
         </StatusPanel>
         <div className="grid gap-4 xl:grid-cols-2">
           <div className="surface-card p-5">
-            <h2 className="font-black">{t("research.terminology.registry")}</h2>
+            <h2 className="font-bold">{t("research.terminology.registry")}</h2>
             <div className="mt-4 grid gap-3">
               {(sources.data ?? []).map((source) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={source.id}>
@@ -106,7 +106,7 @@ export default function TerminologyOmopPanel(props: Props) {
             </div>
           </div>
           <div className="surface-card p-5">
-            <h2 className="font-black">{t("research.terminology.releases")}</h2>
+            <h2 className="font-bold">{t("research.terminology.releases")}</h2>
             <div className="mt-4 grid gap-3">
               {(releases.data ?? []).map((release) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={release.id}>
@@ -122,7 +122,7 @@ export default function TerminologyOmopPanel(props: Props) {
           </div>
         </div>
         <div className="surface-card p-5">
-          <h2 className="font-black">{t("research.terminology.search")}</h2>
+          <h2 className="font-bold">{t("research.terminology.search")}</h2>
           <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); setSubmittedQuery(query.trim()); }}>
             <input className="field min-w-0 flex-1" onChange={(event) => setQuery(event.target.value)} value={query} />
             <button className="btn-secondary" type="submit"><Search aria-hidden="true" className="h-4 w-4" />{t("research.terminology.searchAction")}</button>
@@ -138,7 +138,7 @@ export default function TerminologyOmopPanel(props: Props) {
           </div>
         </div>
         <div className="surface-card p-5">
-          <h2 className="font-black">{t("research.terminology.mappingQueue")}</h2>
+          <h2 className="font-bold">{t("research.terminology.mappingQueue")}</h2>
           <div className="mt-4 grid gap-3">
             {(mappings.data ?? []).map((mapping) => (
               <div className="rounded-xl border border-slate-200 p-3" key={mapping.id}>
@@ -162,7 +162,7 @@ export default function TerminologyOmopPanel(props: Props) {
       <StatusPanel title={t("research.omop.title")} tone="warning">{t("research.omop.notice")}</StatusPanel>
       <div className="surface-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h2 className="font-black">{t("research.omop.adapter")}</h2><p className="mt-1 text-sm text-slate-600">{t("research.omop.adapterBody")}</p></div>
+          <div><h2 className="font-bold">{t("research.omop.adapter")}</h2><p className="mt-1 text-sm text-slate-600">{t("research.omop.adapterBody")}</p></div>
           <div className="flex gap-2">
             <button className="btn-secondary" disabled={!props.cohortRunId || action.isPending} onClick={() => action.mutate("preview")} type="button"><Database aria-hidden="true" className="h-4 w-4" />{t("research.omop.preview")}</button>
             {props.canExportOmop ? <button className="btn-primary" disabled={!props.cohortRunId || action.isPending} onClick={() => action.mutate("exports")} type="button">{t("research.omop.export")}</button> : null}
@@ -171,11 +171,11 @@ export default function TerminologyOmopPanel(props: Props) {
         {!props.cohortRunId ? <p className="mt-3 text-sm font-bold text-amber-700">{t("research.omop.runRequired")}</p> : null}
       </div>
       <div className="surface-card overflow-x-auto p-5">
-        <h2 className="font-black">{t("research.omop.compatibility")}</h2>
+        <h2 className="font-bold">{t("research.omop.compatibility")}</h2>
         <table className="mt-4 w-full min-w-[720px] text-left text-sm"><thead><tr><th className="p-2">{t("research.omop.target")}</th><th className="p-2">{t("research.omop.level")}</th><th className="p-2">{t("research.omop.proven")}</th><th className="p-2">{t("research.omop.missing")}</th></tr></thead><tbody>{(compatibility.data?.targets ?? []).map((item) => <tr className="border-t border-slate-200" key={item.target}><td className="p-2 font-bold">{item.target}</td><td className="p-2"><Badge>{item.level}</Badge></td><td className="p-2">{item.proven}</td><td className="p-2">{item.missing}</td></tr>)}</tbody></table>
       </div>
       <div className="surface-card p-5">
-        <h2 className="font-black">{t("research.omop.history")}</h2>
+        <h2 className="font-bold">{t("research.omop.history")}</h2>
         <div className="mt-4 grid gap-3">{(runs.data ?? []).map((run) => <div className="rounded-xl border border-slate-200 p-3" key={run.id}><div className="flex flex-wrap justify-between gap-2"><strong>{run.status} · CDM {run.cdm_version}</strong><Badge tone="warning">{t("research.synthetic")}</Badge></div><p className="mt-1 text-xs text-slate-500">{run.source_snapshot_marker} · {run.export_hash.slice(0, 16)}…</p></div>)}</div>
       </div>
     </section>

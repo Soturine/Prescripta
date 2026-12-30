@@ -1,6 +1,6 @@
 export default function MedicationOrganProcessingCard({ factors }: { factors: string[] }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-bold text-ink">Fatores do medicamento considerados</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {factors.length ? (

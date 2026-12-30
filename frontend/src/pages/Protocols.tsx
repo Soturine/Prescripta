@@ -134,17 +134,17 @@ export default function Protocols() {
 
   return (
     <div className="grid gap-6">
-      <header className="overflow-hidden rounded-lg border border-cyan-200 bg-gradient-to-br from-cyan-900 via-ocean to-slate-900 p-6 text-white shadow-soft">
+      <header className="overflow-hidden rounded-lg border border-slate-200 bg-surface p-6 text-ink">
         <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs font-bold">
+            <div className="inline-flex items-center gap-2 rounded-lg bg-red-50 text-danger px-3 py-1 text-xs font-bold">
               <Siren aria-hidden="true" className="h-4 w-4" />
               Central de Protocolos Rápidos
             </div>
-            <h1 className="mt-4 text-3xl font-bold tracking-normal">
+            <h1 className="mt-4 text-3xl font-bold">
               Apoio emergencial estruturado, rastreável e sem decisão automática.
             </h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-cyan-50">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
               Fluxos demonstrativos com fonte, passos auditáveis, contexto mínimo e explicação
               controlada. A execução registra auditoria e preserva decisão humana.
             </p>
@@ -159,7 +159,7 @@ export default function Protocols() {
 
       <section className="grid gap-4 xl:grid-cols-[360px_1fr]">
         <aside className="grid content-start gap-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="rounded-lg border border-slate-200 bg-surface p-4 shadow-sm">
             <div className="grid gap-3">
               <label className="grid gap-1.5">
                 <span className="label">Buscar protocolo</span>
@@ -201,7 +201,7 @@ export default function Protocols() {
                   "group rounded-lg border p-4 text-left shadow-sm transition",
                   selectedProtocol.id === protocol.id
                     ? "border-ocean bg-cyan-50"
-                    : "border-slate-200 bg-white hover:border-cyan-300 hover:bg-cyan-50/50",
+                    : "border-slate-200 bg-surface hover:border-cyan-300 hover:bg-cyan-50/50",
                 ].join(" ")}
                 key={protocol.id}
                 onClick={() => setSelectedId(protocol.id)}
@@ -224,7 +224,7 @@ export default function Protocols() {
           <ProtocolHeader protocol={selectedProtocol} />
 
           <section className="grid gap-4 lg:grid-cols-[1fr_360px]">
-            <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h2 className="text-lg font-bold text-ink">Passo a passo</h2>
@@ -295,12 +295,12 @@ export default function Protocols() {
           </section>
 
           {reportMutation.data ? (
-            <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <FileText aria-hidden="true" className="h-5 w-5 text-ocean" />
                 <h2 className="text-lg font-bold text-ink">Preview do relatório</h2>
               </div>
-              <pre className="mt-4 max-h-96 overflow-auto rounded-lg bg-slate-950 p-4 text-xs leading-6 text-slate-100">
+              <pre className="mt-4 max-h-96 overflow-auto rounded-lg bg-code p-4 text-xs leading-6 text-code-ink">
                 {reportMutation.data.report_lines.join("\n")}
               </pre>
             </section>
@@ -313,16 +313,16 @@ export default function Protocols() {
 
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-lg border border-white/15 bg-white/10 px-3 py-4">
+    <div className="rounded-lg border border-white/15 bg-red-50 text-danger px-3 py-4">
       <p className="text-2xl font-bold">{value}</p>
-      <p className="mt-1 text-xs font-semibold text-cyan-50">{label}</p>
+      <p className="mt-1 text-xs font-semibold text-slate-600">{label}</p>
     </div>
   );
 }
 
 function ProtocolHeader({ protocol }: { protocol: EmergencyProtocol }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -331,7 +331,7 @@ function ProtocolHeader({ protocol }: { protocol: EmergencyProtocol }) {
               {protocol.jurisdiction} · {protocol.validation_status}
             </span>
           </div>
-          <h2 className="mt-3 text-2xl font-bold tracking-normal text-ink">{protocol.title}</h2>
+          <h2 className="mt-3 text-2xl font-bold text-ink">{protocol.title}</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
             {protocol.clinical_goal}
           </p>
@@ -390,7 +390,7 @@ function ProtocolStepRow({
         <button
           className={[
             "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition",
-            checked ? "border-ocean bg-ocean text-white" : "border-slate-300 bg-white text-slate-400",
+            checked ? "border-ocean bg-action text-white" : "border-slate-300 bg-surface text-slate-400",
           ].join(" ")}
           onClick={onToggle}
           title={checked ? "Desmarcar passo" : "Marcar passo"}
@@ -400,7 +400,7 @@ function ProtocolStepRow({
         </button>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-white px-2 py-1 text-xs font-bold text-slate-600">
+            <span className="rounded-md bg-surface px-2 py-1 text-xs font-bold text-slate-600">
               {step.order}
             </span>
             <h3 className="text-sm font-bold text-ink">{step.title}</h3>
@@ -443,7 +443,7 @@ function ContextPanel({
   onRun: () => void;
 }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-bold text-ink">Contexto mínimo</h2>
       <div className="mt-4 grid gap-3">
         <label className="grid gap-1.5">
@@ -590,7 +590,7 @@ function RunResultPanel({
       </div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {result.patient_context_summary && Object.keys(result.patient_context_summary).length ? (
-          <div className="rounded-lg border border-emerald-200 bg-white p-4 lg:col-span-2">
+          <div className="rounded-lg border border-emerald-200 bg-surface p-4 lg:col-span-2">
             <h3 className="text-sm font-bold text-ink">Contexto do paciente</h3>
             <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -609,7 +609,7 @@ function RunResultPanel({
             </div>
           </div>
         ) : null}
-        <div className="rounded-lg border border-emerald-200 bg-white p-4">
+        <div className="rounded-lg border border-emerald-200 bg-surface p-4">
           <h3 className="text-sm font-bold text-ink">Flags</h3>
           <div className="mt-3 grid gap-2 text-sm text-slate-600">
             {result.triage_flags.map((flag) => (
@@ -617,7 +617,7 @@ function RunResultPanel({
             ))}
           </div>
         </div>
-        <div className="rounded-lg border border-emerald-200 bg-white p-4">
+        <div className="rounded-lg border border-emerald-200 bg-surface p-4">
           <h3 className="text-sm font-bold text-ink">Cálculos demonstrativos</h3>
           <div className="mt-3 grid gap-2 text-sm text-slate-600">
             {result.calculated_values.length ? (
@@ -644,7 +644,7 @@ function EvidencePanel({
   evidence: ProtocolEvidence[];
 }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <ShieldAlert aria-hidden="true" className="h-5 w-5 text-ocean" />
         <h2 className="text-lg font-bold text-ink">Fonte e evidência</h2>
@@ -661,7 +661,7 @@ function EvidencePanel({
       <div className="mt-4 grid gap-2">
         {evidence.slice(0, 6).map((item) => (
           <article className="rounded-lg border border-slate-100 bg-slate-50 p-3" key={item.evidence_ref}>
-            <p className="text-xs font-bold uppercase tracking-normal text-slate-500">
+            <p className="text-xs font-bold text-slate-500">
               {item.evidence_ref}
             </p>
             <p className="mt-1 text-sm leading-6 text-slate-600">{item.summary}</p>
@@ -696,7 +696,7 @@ function ExplainPanel({
   } | null;
 }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <Bot aria-hidden="true" className="h-5 w-5 text-ocean" />
         <h2 className="text-lg font-bold text-ink">Explicação controlada</h2>

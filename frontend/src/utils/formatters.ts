@@ -39,10 +39,11 @@ const doseFormatOptions: Intl.NumberFormatOptions = {
   useGrouping: false,
 };
 
-export function formatDose(value: number | null | undefined) {
+// O backend serializa Decimal como texto ("4000.000000000000").
+export function formatDose(value: number | string | null | undefined) {
   return value === null || value === undefined
     ? (currentLocale() === "en-US" ? "Not calculable" : "Não calculável")
-    : `${value.toLocaleString(currentLocale(), doseFormatOptions)} mg`;
+    : `${Number(value).toLocaleString(currentLocale(), doseFormatOptions)} mg`;
 }
 
 export function formatRole(role: UserRole | string | null | undefined) {

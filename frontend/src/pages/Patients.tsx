@@ -112,7 +112,7 @@ export default function Patients() {
                   {visiblePatients.map((patient) => (
                     <tr key={patient.id}>
                       <td>
-                        <p className="font-extrabold text-ink">{patient.name}</p>
+                        <p className="font-bold text-ink">{patient.name}</p>
                         <p className="mt-1 text-xs text-slate-500">{patient.age !== null ? t("patients.years", { age: patient.age }) : t("patients.ageByBirth")} · {t("patients.authorizedLink")}</p>
                       </td>
                       <td><Completeness score={patient.clinical_profile_completeness_score} label={patient.clinical_profile_badge} /></td>
@@ -132,7 +132,7 @@ export default function Patients() {
                 <div className="flex items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-ocean"><UsersRound aria-hidden="true" className="h-5 w-5" /></span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-extrabold text-ink">{patient.name}</h2>
+                    <h2 className="font-bold text-ink">{patient.name}</h2>
                     <p className="mt-0.5 text-xs text-slate-500">{patient.age !== null ? t("patients.years", { age: patient.age }) : t("patients.ageByBirth")}</p>
                   </div>
                   <Badge tone="info">{t("patients.authorized")}</Badge>
@@ -169,7 +169,7 @@ function Completeness({ score, label }: { score: number; label: string }) {
   const tone = score >= 80 ? "success" : score >= 50 ? "warning" : "danger";
   return (
     <div className="min-w-40">
-      <div className="flex items-center justify-between gap-2"><Badge tone={tone}>{label}</Badge><span className="text-xs font-extrabold text-slate-600">{score}%</span></div>
+      <div className="flex items-center justify-between gap-2"><Badge tone={tone}>{label}</Badge><span className="text-xs font-bold text-slate-600">{score}%</span></div>
       <div aria-label={`${score}% do contexto preenchido`} aria-valuemax={100} aria-valuemin={0} aria-valuenow={score} className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar"><span className={`block h-full rounded-full ${score >= 80 ? "bg-emerald-600" : score >= 50 ? "bg-amber-600" : "bg-red-600"}`} style={{ width: `${Math.min(100, Math.max(0, score))}%` }} /></div>
     </div>
   );

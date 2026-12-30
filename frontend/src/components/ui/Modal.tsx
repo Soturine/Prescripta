@@ -29,7 +29,7 @@ export default function Modal({
     <dialog
       aria-describedby={description ? descriptionId : undefined}
       aria-labelledby={titleId}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(94vw,42rem)] rounded-t-3xl border border-slate-200 bg-white p-0 text-ink shadow-2xl backdrop:bg-slate-950/45 sm:rounded-3xl"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(94vw,42rem)] rounded-t-3xl border border-slate-200 bg-surface p-0 text-ink shadow-2xl backdrop:bg-scrim/45 sm:rounded-3xl"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -37,9 +37,9 @@ export default function Modal({
       onClose={onClose}
       ref={ref}
     >
-      <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 sm:px-6">
+      <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-slate-200 bg-surface px-5 py-4 sm:px-6">
         <div>
-          <h2 className="text-lg font-extrabold" id={titleId}>{title}</h2>
+          <h2 className="text-lg font-bold" id={titleId}>{title}</h2>
           {description ? <p className="mt-1 text-sm text-slate-600" id={descriptionId}>{description}</p> : null}
         </div>
         <button aria-label="Fechar" className="icon-button" onClick={onClose} type="button">

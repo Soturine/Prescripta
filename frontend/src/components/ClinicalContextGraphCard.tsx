@@ -7,7 +7,7 @@ export default function ClinicalContextGraphCard({ graph }: { graph: Graph }) {
   const nodeLabels = Object.fromEntries(graph.nodes.map((node) => [node.id, node.label]));
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-bold text-ink">Mapa de contexto clínico</h2>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div>

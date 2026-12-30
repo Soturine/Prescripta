@@ -99,7 +99,7 @@ export default function PopulationAnalytics({
                   </div>
                   <div className="mt-1 h-3 rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-ocean"
+                      className="h-full rounded-full bg-action"
                       style={{ width: `${width}%` }}
                     />
                   </div>
@@ -116,7 +116,7 @@ export default function PopulationAnalytics({
         </div>
 
         <div className="rounded-2xl border border-slate-200 p-4">
-          <h3 className="font-black">{t("research.analytics.table1")}</h3>
+          <h3 className="font-bold">{t("research.analytics.table1")}</h3>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
@@ -180,9 +180,9 @@ export default function PopulationAnalytics({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-cyan-950/10 bg-white p-4">
-      <p className="text-2xl font-black text-ink">{value}</p>
-      <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">
+    <div className="rounded-2xl border border-slate-200 bg-surface p-4">
+      <p className="text-2xl font-bold text-ink">{value}</p>
+      <p className="mt-1 text-xs font-bold text-slate-500">
         {label}
       </p>
     </div>
