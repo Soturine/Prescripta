@@ -7,6 +7,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from app.services.clinical_text_extraction import (
+    as_records,
     build_proposal,
     extract_candidates,
     fold,
@@ -16,7 +17,7 @@ from app.services.clinical_text_extraction import (
 
 
 def _proposal(text: str) -> dict:
-    return build_proposal(text, extract_candidates(text))[0]
+    return build_proposal(extract_candidates(text))[0]
 
 
 @pytest.mark.parametrize(
@@ -41,6 +42,16 @@ def _proposal(text: str) -> dict:
         ("Alergias:\n- nega\n\nMedicamentos:\n- sertralina", "medications", ["sertralina"]),
         ("Alergias:\n- nega\n\nMedicamentos:\n- sertralina", "allergies", []),
         ("Alergias:\n- Dipirona\nMedicamentos em uso: diazepam", "medications", ["diazepam"]),
+        ("Alergias:\n- Ibuprofeno (urticária em 2019)", "allergies", ["Ibuprofeno"]),
+        ("Alergia a dipirona em 2015.", "allergies", ["dipirona"]),
+        ("Alergia a dipirona (urticária) e penicilina.", "allergies", ["dipirona", "penicilina"]),
+        ("Reação adversa: tontura em 2019", "adverse_reactions", ["tontura em 2019"]),
+        ("Alergias:\n\n- Ibuprofeno\n\n- Dipirona", "allergies", ["Ibuprofeno", "Dipirona"]),
+        ("Alergias:\n \n- Ibuprofeno (urticária)", "medications", []),
+        ("Alergias:\n\n- Ibuprofeno em 2019\n", "past_medications", []),
+        ("Alergias:\n\nDipirona\n\nSono preservado", "allergies", ["Dipirona"]),
+        ("Alergias:\n\nRetorno em 30 dias", "allergies", []),
+        ("Alergias:\n\nMedicamentos:\n- sertralina", "allergies", []),
         ("Intolerância a dipirona.", "allergies", ["dipirona"]),
         ("Intolerância a dipirona.", "medications", []),
         ("Nega tabagismo, alérgica a dipirona.", "allergies", ["dipirona"]),
@@ -105,3 +116,18 @@ def test_ai_items_need_support_in_the_source() -> None:
     )
     assert grounded["medications"] == ["Diazepam"]
     assert rejected == {"not_in_source": 1, "contradicts_negation": 1}
+
+
+def test_leftover_line_keeps_its_place_and_a_heading_is_not_an_observation() -> None:
+    text = "Conduta:\nRetorno em 30 dias\n\fUsa sertralina"
+    observation = next(c for c in extract_candidates(text) if c.category == "observations")
+    assert (observation.value, observation.page) == ("Retorno em 30 dias", 1)
+    assert observation.excerpt == "Retorno em 30 dias"
+    assert _proposal(text)["observations"] == ["Retorno em 30 dias"]
+
+
+def test_long_documents_keep_facts_before_leftover_lines() -> None:
+    text = "\n".join(f"linha solta {index}" for index in range(1500)) + "\nUsa sertralina"
+    records = as_records(extract_candidates(text))
+    assert len(records) == 1000
+    assert records[0]["value"] == "sertralina"

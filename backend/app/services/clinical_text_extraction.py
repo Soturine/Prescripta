@@ -119,7 +119,11 @@ _EMPTY_TERM = re.compile(
 # "Nega tabagismo, alérgica a dipirona": a negação só alcança a alergia que ela governa.
 _NEW_STATEMENT = re.compile(r"[,;]|\be\b")
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-*•–·]|\d{1,2}[.)])[ \t]*")
-_ITEM_DETAIL = re.compile(r"\s*(?:[:(]|\s[-–]\s).*$")
+_SHORT_ITEM = re.compile(r"[^\W\d]+(?:[ ,/-]+[^\W\d]+){0,4}\.?")
+# O que vem depois do nome conta a reação ou a data: "dipirona (urticária)", "dipirona em 2015".
+_ITEM_DETAIL = re.compile(
+    r"\s*(?:[:(]|\s[-–]\s|\b(?:em|desde|ha|com|na|no)\s).*$"
+)
 _HEADING = re.compile(r"[a-z][^:]{0,60}:")
 
 PROPOSED_LIMIT = 200
@@ -167,29 +171,51 @@ def _clause_of(clauses: list[tuple[int, int]], position: int) -> tuple[int, int]
 
 
 def _lines_below(folded: str, start: int) -> Iterator[tuple[int, int, bool]]:
-    """Linhas de uma lista abaixo do título: param em branco, outro título ou outra afirmação."""
+    """Linhas de uma lista abaixo do título: param em outro título ou em outra afirmação.
 
+    O PDF costuma ter linha em branco entre o título e a lista, e entre um item e outro. Depois de
+    um branco só continua o que ainda parece item: marcador ou poucas palavras sem número.
+    """
+
+    after_blank = listed = False
     while start < len(folded):
         stop = re.compile(r"[\n\f]|$").search(folded, start).start()
         line = folded[start:stop]
         item = _LIST_ITEM.match(line)
-        if not line.strip() or (
-            not item and (_HEADING.match(line.strip()) or _SCOPE_BREAK.search(line))
+        if not line.strip():
+            if folded[stop : stop + 1] == "\f":
+                return
+            after_blank, start = True, stop + 1
+            continue
+        if not item and (
+            _HEADING.match(line.strip())
+            or _SCOPE_BREAK.search(line)
+            or (after_blank and (listed or not _SHORT_ITEM.fullmatch(line.strip())))
         ):
             return
         yield start + (item.end() if item else 0), stop, item is not None
+        after_blank, listed = False, True
         start = stop + 1
 
 
-def _allergy_assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> str:
-    assertion = _assertion(folded, clause, start, end)
+def _reaction_assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> str:
+    """Reação com data ("urticária em 2019") continua valendo: ela não vira coisa do passado."""
+
+    assertion = _assertion(folded, clause, start, end, ("historical",))
     if assertion != "negated":
         return assertion
     breaks = list(_NEW_STATEMENT.finditer(folded, clause[0], start))
-    return _assertion(folded, (breaks[-1].end() if breaks else clause[0], clause[1]), start, end)
+    governed = (breaks[-1].end() if breaks else clause[0], clause[1])
+    return _assertion(folded, governed, start, end, ("historical",))
 
 
-def _assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> str:
+def _assertion(
+    folded: str,
+    clause: tuple[int, int],
+    start: int,
+    end: int,
+    ignored: tuple[str, ...] = (),
+) -> str:
     before = folded[clause[0] : start]
     breaks = list(_SCOPE_BREAK.finditer(before))
     scoped = before[breaks[-1].start() :] if breaks else before
@@ -199,12 +225,14 @@ def _assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> st
     ):
         return "negated"
     for name, pattern in _TRIGGERS:
+        if name in ignored:
+            continue
         if pattern.search(before if name == "family" else scoped):
             return name
     after = folded[end : clause[1]]
     if _POST_NEGATION.search(after):
         return "negated"
-    if _POST_HISTORICAL.search(after):
+    if "historical" not in ignored and _POST_HISTORICAL.search(after):
         return "historical"
     return "affirmed"
 
@@ -253,7 +281,9 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                     text[offset:end][:180],
                     offset,
                     end,
-                    _assertion(folded, (line_start, line_stop), offset, end),
+                    _assertion(
+                        folded, (line_start, line_stop), offset, end, ("historical",)
+                    ),
                 )
 
     def add_listed(category: str, pattern: re.Pattern[str]) -> None:
@@ -275,6 +305,8 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                 start = match.end() + part.start() + offset
                 term = re.sub(r"^e\s+", "", folded[start : match.end() + part.end()])
                 start = match.end() + part.end() - len(term)
+                if category == "allergies":
+                    term = _ITEM_DETAIL.sub("", term)
                 value = text[start : start + len(term)].strip(" :-")
                 if not value or _EMPTY_TERM.search(term.strip()):
                     continue
@@ -283,9 +315,7 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                     value[:180],
                     start,
                     start + len(term.rstrip()),
-                    (_allergy_assertion if category == "allergies" else _assertion)(
-                        folded, clause, match.start(), match.end()
-                    ),
+                    _reaction_assertion(folded, clause, match.start(), match.end()),
                 )
 
     add_listed("allergies", _ALLERGY)
@@ -307,10 +337,27 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
         # Preserva valor e unidade exatamente como no documento; nenhuma conversão é feita aqui.
         value = " ".join(text[match.start() : match.end()].split())
         add("lab_results", value, match.start(), match.end(), "affirmed")
+    _add_unrecognized_lines(text, found, add)
     return sorted(found, key=lambda item: (item.start, item.category))
 
 
-def build_proposal(text: str, candidates: list[Candidate]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _add_unrecognized_lines(text: str, found: list[Candidate], add) -> None:
+    """Linha sem termo reconhecido vira observação literal. Título de seção não diz nada sozinho."""
+
+    covered = [(item.start, item.end) for item in found]
+    for match in re.finditer(r"[^\n\f]+", text):
+        line = match.group().strip()
+        if not line or line.endswith(":"):
+            continue
+        if any(start < match.end() and stop > match.start() for start, stop in covered):
+            continue
+        clean = " ".join(line.split())
+        start = match.start() + len(match.group()) - len(match.group().lstrip())
+        value = clean if len(clean) <= 180 else clean[:179] + "…"
+        add("observations", value, start, start + len(line), "affirmed")
+
+
+def build_proposal(candidates: list[Candidate]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Agrupa os candidatos propostos por campo e informa tudo que ficou de fora."""
 
     proposal: dict[str, list[str]] = {}
@@ -331,14 +378,6 @@ def build_proposal(text: str, candidates: list[Candidate]) -> tuple[dict[str, An
         elif item.assertion == "historical" and item.category == "medications":
             propose("past_medications", item.value)
     # O mesmo medicamento pode aparecer como atual e como passado; o conflito é do revisor.
-    covered = [(item.start, item.end) for item in candidates]
-    position = 0
-    for line in text.replace("\f", "\n").split("\n"):
-        end = position + len(line)
-        if line.strip() and not any(start < end and stop > position for start, stop in covered):
-            clean = " ".join(line.split())
-            propose("observations", clean if len(clean) <= 180 else clean[:179] + "…")
-        position = end + 1
     not_proposed: dict[str, int] = {}
     for item in candidates:
         proposed = item.assertion == "affirmed" or (
@@ -350,7 +389,9 @@ def build_proposal(text: str, candidates: list[Candidate]) -> tuple[dict[str, An
 
 
 def as_records(candidates: list[Candidate], limit: int = 1000) -> list[dict[str, Any]]:
-    return [asdict(item) for item in candidates[:limit]]
+    # Observações são as linhas que sobraram: se faltar espaço, elas cedem lugar aos fatos.
+    ordered = sorted(candidates, key=lambda item: item.category == "observations")
+    return [asdict(item) for item in ordered[:limit]]
 
 
 def ground_external_items(

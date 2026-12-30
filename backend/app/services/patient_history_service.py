@@ -253,7 +253,7 @@ class PatientHistoryService:
         confidence = 0.42
         text = self._source_text(document)
         candidates = extract_candidates(text, self._medication_vocabulary())
-        entities, selection = build_proposal(text, candidates)
+        entities, selection = build_proposal(candidates)
         coverage: dict[str, Any] = {
             "characters_total": len(text),
             "candidates_total": len(candidates),

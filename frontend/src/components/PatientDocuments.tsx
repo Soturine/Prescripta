@@ -435,7 +435,7 @@ function Excerpt({ candidate }: { candidate?: ExtractionCandidate }) {
   return (
     <span className="mt-1 block text-sm leading-6 text-slate-600">
       <span className="sr-only">{t("documents.review.excerpt")}: </span>
-      <q>{candidate.excerpt}</q>{" "}
+      {candidate.excerpt === candidate.value ? null : <><q>{candidate.excerpt}</q>{" "}</>}
       <span className="font-semibold text-slate-700">{t("documents.review.page", { page: candidate.page })}</span>
     </span>
   );
