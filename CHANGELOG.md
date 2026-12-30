@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.2.0] - 2026-12-30
+
+Details, evidence and what was not tested: `docs/audits/2026-12-integral-evolution/`.
+
+### Security and data integrity
+
+- A document review with nothing selected no longer accepts every extracted item. Only accepted items
+  reach the patient context, checks, reports and AI; rejected and pending text stays out.
+- Patient context can only go to a local AI provider. The gateway refuses external providers before any
+  network call.
+- Closed reads across institutions in reports, imports, pharmacy and research objects, and made the login
+  lockout atomic.
+- Second factor lifecycle: enrollment, one-time recovery codes, replay protection, administrator reset and
+  ending other sessions.
+- Expired zlib exceptions removed. Base images and dependencies updated: Python, npm and frontend image
+  scans report no HIGH or CRITICAL finding. The glibc converters reached by CVE-2026-146838 are removed
+  from the backend image; see `docs/security/accepted-risks.md`.
+
+### Clinical rules
+
+- Allergies, interactions and duplicates match brands, salts, combinations and classes on both sides, and
+  unrecognized names are listed as not evaluated.
+- Dated allergic reactions stay active allergies, and lists split by blank lines are read in full.
+
+### Added
+
+- Clinic schedule: booking, rescheduling, check-in, no-show, waitlist, blocks, simulated reminders and
+  encounters with temporary record access. PostgreSQL exclusion constraints prevent double booking.
+- PDF and text letters read by rules, with page and excerpt for each item and item-by-item review.
+- Dark theme, account security screen, complete PT-BR and EN-US interface and plain-language copy.
+- `/ready` endpoint that requires the database and applied migrations.
+- One setup command for Windows, Linux and macOS (`scripts/prescripta.*`).
+- Public website in `site/`, English README, 26 screenshots and a captioned video.
+
+### Changed
+
+- Opening a report no longer issues one. Issuing is an explicit POST, with audit.
+- The prescription form starts empty instead of suggesting a dose.
+- `/api/reports` filters access in SQL: 1,506 to 3 queries and 2,959 to 34 ms (p50) with 500 reports.
+- PDF reports keep Portuguese accents.
+
+### Removed
+
+- `scripts/setup-dev.ps1`, `dev.ps1`, `check-install.ps1` and `reset-demo-db.ps1`, replaced by
+  `scripts/prescripta.*`.
+- Unused counseling providers that bypassed the AI gateway, and other orphan definitions.
+
 ## [1.1.0] - 2026-11-08
 
 ### Assurance audit 2026-11 (see `docs/audits/2026-11-prescripta-assurance/`)

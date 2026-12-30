@@ -10,9 +10,13 @@ ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
 - Defeito: estouro de buffer em `wcrtomb`/`wcsrtombs` quando o locale usa a codificação CP1255, que o
   advisory associa apenas a `yi_US`. Vetor local, complexidade alta (CVSS 7.4, Red Hat).
 - Situação: corrigido em Debian forky/sid; no trixie está como `no-dsa` (minor issue), sem pacote.
-- Exposição aqui: a imagem não define locale nem traz `locale-archive`, mas os módulos `gconv` estão
-  presentes. Isso reduz a exposição e não a elimina.
-- Efeito: o gate de Container continua vermelho e **bloqueia a release** até haver pacote corrigido,
+- Mitigação aplicada: a imagem não define locale e os módulos `CP1255.so` e `CP1258.so`, os únicos que
+  chegam ao código vulnerável, foram removidos. O smoke de containers confirma que abri-los falha.
+- Alternativas testadas em 2026-12-30: a base Wolfi passa no Trivy, mas traz a glibc 2.44, que o
+  [advisory](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD)
+  lista como afetada; o verde seria falso. Alpine não usa glibc, mas o scikit-learn 1.10.0 não tem pacote
+  pronto para musl e precisaria ser compilado a cada build.
+- Efeito: o Trivy ainda acusa o pacote, o gate de Container continua vermelho e **bloqueia a release** até haver pacote corrigido,
   troca de base ou aceite explícito, com PURL exato e prazo.
 
 ### Encerrado: CVE-2026-85091 e CVE-2026-76844 (zlib)

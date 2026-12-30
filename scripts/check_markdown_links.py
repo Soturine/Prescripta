@@ -8,7 +8,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 errors=[]
-for file in [ROOT/'README.md', *sorted((ROOT/'docs').rglob('*.md'))]:
+for file in [ROOT/'README.md', ROOT/'README.en.md', *sorted((ROOT/'docs').rglob('*.md'))]:
     text=file.read_text(encoding='utf-8')
     for number,line in enumerate(text.splitlines(),1):
         for match in re.finditer(r'!?\[[^]]*\]\(([^)]+)\)',line):

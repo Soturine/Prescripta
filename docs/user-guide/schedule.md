@@ -1,0 +1,52 @@
+# Agenda
+
+A tela **Agenda** reúne marcações, chegadas e atendimentos da unidade. O que você pode fazer depende do
+seu perfil. As regras completas estão em [agenda e atendimento](../product/clinic-operations.md).
+
+![Agenda do dia com dois profissionais e horários fictícios](../assets/current/schedule.png)
+
+## Ver a agenda
+
+- **Dia** mostra uma coluna por profissional. **Semana** e **Lista** ajudam em períodos maiores.
+- **Ir para a data** pula para qualquer dia. O endereço da página guarda o dia e a visualização.
+- A área cinza é horário sem atendimento. A linha horizontal marca a hora atual.
+- Os horários estão no fuso da unidade, escrito ao lado dos filtros.
+
+## Marcar um horário
+
+1. Escolha **Marcar horário**.
+2. Busque o paciente pelo nome e escolha serviço e profissional.
+3. Escolha um dos horários livres. O sistema mostra apenas os que cabem na disponibilidade.
+4. Reserve uma sala se precisar. Marque o lembrete só se o paciente autorizou.
+5. Confirme.
+
+Se outra pessoa ocupar o horário antes, você vê o conflito e continua no formulário. Um **encaixe**
+ignora a disponibilidade semanal, mas não permite sobreposição.
+
+## No dia
+
+1. Abra o compromisso e escolha **Registrar chegada** quando o paciente chegar.
+2. O profissional escolhe **Iniciar atendimento**. O prontuário fica acessível para ele.
+3. Ao terminar, o profissional escolhe **Encerrar atendimento**. O acesso termina junto.
+
+**Registrar falta** aparece só depois do horário marcado. **Cancelar horário** pede um motivo da lista.
+
+## Remarcar
+
+Abra o compromisso, escolha **Remarcar** e um novo horário. A reserva antiga só é liberada quando a nova
+está garantida.
+
+## Lista de espera
+
+Registre quem quer um horário antes do disponível. Quando surgir uma vaga, marque a partir da própria
+lista. O sistema não escolhe quem passa na frente.
+
+## Indicadores e configuração
+
+**Indicadores** mostra ocupação, faltas e espera com o total usado no cálculo. **Configuração** aparece
+para a administração: unidades, serviços, salas, disponibilidade e bloqueios.
+
+## O que a recepção não vê
+
+Prontuário, laudos, alergias, prescrições e pesquisa. O servidor recusa o acesso mesmo quando o endereço
+é digitado à mão.

@@ -1,14 +1,18 @@
 # CI e gates de release
 
+O workflow `pages.yml` publica só o site estático de `site/`, depois de validar arquivos e links. Ele não
+recebe segredo nem publica a aplicação.
+
 O CI executa qualidade do repositório, backend em Ubuntu e Windows, frontend Linux, regressão visual
 Chromium em Windows, PostgreSQL/Alembic, smoke controlado e um job final `release-readiness`. O backend
 mede cobertura combinada e branches de `app` separadamente, com ratchets de 82% e 65%. Conversões
-dimensionais também possuem teste baseado em propriedades com Hypothesis. O smoke só inicia quando
+dimensionais também possuem teste baseado em propriedades com Hypothesis. O job PostgreSQL roda a suíte inteira do backend, inclusive as disputas reais entre conexões, e ensaia
+backup e restauração. O smoke só inicia quando
 todos os grupos anteriores, inclusive visual e PostgreSQL, passam.
 
 Vitest mede o frontend com gates de 81% statements, 69% branches, 75% functions e 84% lines. As únicas
 exclusões são tipos, bootstrap trivial, testes, configuração e tokens puramente declarativos.
-Playwright recria banco/seed por execução e cobre perfis, BOLA, dose, override, axe, falha/retry/vazio,
+Playwright recria banco/seed por execução e cobre perfis, BOLA, dose, override, agenda, laudo em PDF, axe, falha/retry/vazio,
 Research/RWE aggregate-first, attrition, pharmacy, desktop/mobile/tablet e reduced motion. Snapshots
 Windows não são comparados a rasterização Linux.
 
@@ -23,6 +27,7 @@ override/revisão, auditoria, falhas e responsividade.
 
 O workflow `security.yml` adiciona CodeQL, `pip-audit`, audit npm sem exceção high/critical ativa,
 gitleaks, inspeção de install scripts e SBOM CycloneDX. O workflow `container.yml` executa smoke,
-Trivy HIGH/CRITICAL e SBOM das imagens. Actions são fixadas por SHA. Esses gates não substituem
+Trivy HIGH/CRITICAL e SBOM das imagens. A varredura de containers também roda toda
+semana. Um artefato de evidência ausente falha o job, em vez de só avisar. Actions são fixadas por SHA. Esses gates não substituem
 pentest, análise de licenças por advogado, validação clínica/epidemiológica ou revisão independente
 de uma implantação.

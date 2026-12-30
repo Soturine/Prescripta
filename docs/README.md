@@ -1,23 +1,25 @@
 # Documentação do Prescripta
 
-Documentação evergreen do Prescripta v1.1.0. Guias atuais descrevem o `main`; notas e auditorias
+Documentação atual do Prescripta 1.2.0. Guias atuais descrevem o `main`; notas e auditorias
 versionadas preservam a realidade de cada release. O sistema é demonstrativo, sintético e não deve
 ser usado em atendimento real.
 
 ## Começar
 
-- [Quick Start](setup/quickstart.md)
+- [Início rápido](setup/quickstart.md)
 - [Instalação local](getting-started/local-setup.md)
 - [Docker e Compose](operations/docker.md)
 - [Primeiro acesso](user-guide/getting-started.md)
-- [Troubleshooting](setup/troubleshooting.md)
+- [Solução de problemas](setup/troubleshooting.md)
 
 ## Usar
 
 - [Guia do usuário por tarefa](user-guide/README.md)
 - [Navegação](user-guide/navigation.md)
+- [Agenda](user-guide/schedule.md), [laudos](user-guide/clinical-documents.md) e
+  [segurança da conta](user-guide/account-security.md)
 - [Perfis, capacidades e acesso](user-guide/permissions-and-access.md)
-- [Idioma PT-BR/EN-US](user-guide/language-and-localization.md)
+- [Idioma e tema](user-guide/language-and-localization.md)
 - [Glossário](user-guide/glossary.md)
 - Guias por público: [avaliação](audiences/for-laypeople-and-evaluators.md),
   [médicos](audiences/for-physicians.md), [enfermagem](audiences/for-nursing.md),
@@ -27,6 +29,10 @@ ser usado em atendimento real.
 
 - [Visão geral](product/product-overview.md)
 - [Tour](product/product-tour.md)
+- [Matriz de capacidades](product/capability-matrix.md): o que existe, o que é parcial e o que não existe
+- [Agenda e atendimento](product/clinic-operations.md) e
+  [histórico e documentos](product/patient-history-and-documents.md)
+- [Referências externas](benchmark/external-references-2026-12.md)
 - [Estado atual](product/current-project-status.md)
 - [Limitações conhecidas](product/known-limitations.md)
 - [Roadmap](ROADMAP.md)
@@ -63,6 +69,8 @@ ser usado em atendimento real.
 - [Backup e restauração](operations/backup-and-restore.md)
 - [Segurança](security/threat-model.md), [papéis](security/authentication-and-roles.md) e
   [riscos aceitos](security/accepted-risks.md)
+- [Desempenho medido](performance/v1.2.0-http-benchmark.md) e
+  [evolução integral 2026-12](audits/2026-12-integral-evolution/README.md)
 - [Auditoria](auditing/README.md) e [relatórios](reports/README.md)
 - [Releases](releases/README.md) e [auditorias históricas](audits/README.md)
 

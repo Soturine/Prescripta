@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="pt-BR" href="{site}/">
+<link rel="alternate" hreflang="en" href="{site}/en/">
+<link rel="alternate" hreflang="x-default" href="{site}/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{site}/img/clinical-result.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="{base}favicon.png" type="image/png">
+<link rel="preload" href="{base}fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="{base}theme.js"></script>
+<link rel="stylesheet" href="{base}style.css">
+<script src="{base}site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{skip}</a>
+<header class="field">
+  <div class="bar wrap">
+    <a class="mark" href="{home}">Prescripta</a>
+    <nav aria-label="{nav_label}">
+      <a href="#case">{nav_case}</a>
+      <a href="#authority">{nav_authority}</a>
+      <a href="#screens">{nav_screens}</a>
+      <a href="#install">{nav_install}</a>
+    </nav>
+    <div class="tools">
+      <button type="button" class="theme" aria-pressed="false" hidden>{theme}</button>
+      <a href="{other_url}" hreflang="{other_lang_code}" lang="{other_lang_code}">{other_lang}</a>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="field">
+  <div class="hero wrap">
+    <h1>{h1}</h1>
+    <div>
+      <p class="lead">{lead}</p>
+      <p class="actions"><a class="button" href="{repo}">{cta_code}</a> <a class="quiet" href="#install">{cta_install}</a></p>
+    </div>
+  </div>
+  </div>
+  <section class="check" aria-labelledby="try" data-state="blocked">
+    <div class="band" aria-hidden="true"></div>
+    <div class="wrap check-grid">
+      <div>
+        <h2 id="try">{try_title}</h2>
+        <fieldset hidden>
+          <legend class="sr">{try_title}</legend>
+          {picks}
+        </fieldset>
+        <p class="note">{try_note}</p>
+      </div>
+      <div class="answers" aria-live="polite">
+        {answers}
+      </div>
+    </div>
+    <div class="wrap never">
+      <h3>{never_title}</h3>
+      <p>{never_body}</p>
+    </div>
+  </section>
+
+  <section class="wrap video" aria-labelledby="video">
+    <div class="head"><h2 id="video">{video_title}</h2><p>{video_body}</p></div>
+    <video controls preload="none" playsinline width="1280" height="800" poster="{base}img/overview-poster.png" aria-label="{video_label}">
+      <source src="{base}video/overview.mp4" type="video/mp4">
+      <track kind="captions" src="{base}video/overview.{lang_file}.vtt" srclang="{lang}" label="{lang_name}" default>
+    </video>
+  </section>
+
+  <section class="wrap case" id="case" aria-labelledby="case-t">
+    <h2 id="case-t">{case_title}</h2>
+    <ol>
+      {steps}
+    </ol>
+  </section>
+
+  <section class="authority" id="authority" aria-labelledby="auth-t">
+    <div class="wrap">
+      <div class="head"><h2 id="auth-t">{auth_title}</h2><p>{auth_body}</p></div>
+      <ol class="flow" aria-label="{flow_label}">
+        <li><strong>{f1}</strong><span>{f1b}</span></li>
+        <li><strong>{f2}</strong><span>{f2b}</span></li>
+        <li><strong>{f3}</strong><span>{f3b}</span></li>
+        <li><strong>{f4}</strong><span>{f4b}</span></li>
+      </ol>
+      <p class="aside"><strong>{f5}</strong><span>{f5b}</span></p>
+    </div>
+  </section>
+
+  <section class="wrap areas" aria-labelledby="areas-t">
+    <h2 id="areas-t">{areas_title}</h2>
+    <dl>
+      <div><dt>{a1_t}</dt><dd>{a1_b}</dd></div>
+      <div><dt>{a2_t}</dt><dd>{a2_b}</dd></div>
+      <div><dt>{a3_t}</dt><dd>{a3_b}</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap screens" id="screens" aria-labelledby="screens-t">
+    <div class="head"><h2 id="screens-t">{screens_title}</h2><p>{screens_body}</p></div>
+    <ul>
+      {gallery}
+    </ul>
+    <dialog aria-labelledby="zoom-t"><p id="zoom-t"></p><img alt="" src="{base}img/clinical-result.png"><button type="button">{close}</button></dialog>
+  </section>
+
+  <section class="wrap split" aria-label="{quality_title}">
+    <div>
+      <h2>{quality_title}</h2>
+      <p>{quality_body}</p>
+      <table>
+        <tbody>
+          <tr><th scope="row">{q_backend}</th><td>{e_backend}</td></tr>
+          <tr><th scope="row">{q_frontend}</th><td>{e_frontend}</td></tr>
+          <tr><th scope="row">{q_browser}</th><td>{e_browser}</td></tr>
+          <tr><th scope="row">{q_reports}</th><td>{q_reports_v}</td></tr>
+        </tbody>
+      </table>
+      <p>{quality_more}</p>
+    </div>
+    <div class="limits">
+      <h2>{limits_title}</h2>
+      <ul>{limits}</ul>
+      <p>{limits_more}</p>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install" aria-labelledby="install-t">
+    <h2 id="install-t">{install_title}</h2>
+    <div class="two">
+      <div>
+        <h3>{install_docker}</h3>
+        <pre tabindex="0"><code>git clone {repo}.git
+cd Prescripta
+docker compose up --build</code></pre>
+        <button type="button" class="copy" data-done="{copied}" hidden>{copy}</button>
+        <p>{install_docker_b}</p>
+      </div>
+      <div>
+        <h3>{install_native}</h3>
+        <pre tabindex="0"><code>git clone {repo}.git
+cd Prescripta
+.\scripts\prescripta.ps1 setup
+.\scripts\prescripta.ps1 start --open</code></pre>
+        <button type="button" class="copy" data-done="{copied}" hidden>{copy}</button>
+        <p>{install_native_b}</p>
+      </div>
+    </div>
+    <p>{install_more}</p>
+  </section>
+</main>
+<footer class="wrap">
+  <nav aria-label="{foot_nav}">
+    <a href="{repo}">GitHub</a>
+    <a href="{docs}README.md">{foot_docs}</a>
+    <a href="{repo}/blob/main/CHANGELOG.md">{foot_changes}</a>
+    <a href="{repo}/blob/main/SECURITY.md">{foot_security}</a>
+  </nav>
+  <p>{foot}</p>
+  <p>{privacy}</p>
+</footer>
+</body>
+</html>

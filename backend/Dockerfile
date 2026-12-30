@@ -14,11 +14,21 @@ COPY backend/requirements-lock.txt ./requirements-lock.txt
 RUN python -m pip install --no-cache-dir --requirement requirements-lock.txt \
     && python -m pip check
 
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runtime
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS base
+
+# CVE-2026-146838 só é alcançável pelos conversores CP1255 e CP1258 da glibc, que a aplicação não usa.
+# O Debian ainda não publicou pacote corrigido; sem os módulos, o código vulnerável não é chamado.
+FROM build AS base-files
+COPY --from=base / /rootfs/
+RUN rm /rootfs/usr/lib/x86_64-linux-gnu/gconv/CP1255.so /rootfs/usr/lib/x86_64-linux-gnu/gconv/CP1258.so
+
+FROM scratch AS runtime
+COPY --from=base-files /rootfs/ /
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH="/opt/venv/bin:$PATH"
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+    PATH="/opt/venv/bin:/usr/local/bin:/usr/bin:/bin"
 
 WORKDIR /app/backend
 

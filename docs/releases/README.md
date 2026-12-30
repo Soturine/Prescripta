@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.2.0 — Clinic, Documents and Trustworthy Defaults](v1.2.0.md)
 - [v1.1.0 — Assurance Audit Fixes](v1.1.0.md)
 - [v1.0.0 — Stable Demo Workstation](v1.0.0.md)
 - [v0.10.0 — Interoperability, Operations & Stabilization](v0.10.0.md)

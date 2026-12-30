@@ -1,0 +1,20 @@
+[
+  {
+    "id": "allergy",
+    "state": "blocked",
+    "request": {"patient_id": 1, "medication": "dipirona", "dose_mg": 500, "frequency_per_day": 3, "duration_days": 5, "route": "oral"},
+    "expect": {"decision_status": "blocked", "findings": ["ALLERGY_BLOCK"], "reasons": ["asma", "condição renal", "condição hepática"]}
+  },
+  {
+    "id": "dose",
+    "state": "blocked",
+    "request": {"patient_id": 1, "medication": "paracetamol", "dose_mg": 1500, "frequency_per_day": 3, "duration_days": 5, "route": "oral"},
+    "expect": {"decision_status": "blocked", "findings": ["MAX_DAILY_DOSE_EXCEEDED", "CUMULATIVE_DOSE_EXCEEDED"], "descriptions": ["4500 mg", "3000 mg", "22500 mg", "12000 mg"], "reasons": ["fonte da regra de dose", "condição hepática"]}
+  },
+  {
+    "id": "missing",
+    "state": "missing",
+    "request": {"patient_id": 2, "medication": "metformina", "dose_mg": 500, "frequency_per_day": 3, "duration_days": 5, "route": "oral"},
+    "expect": {"decision_status": "insufficient_data", "findings": ["CONTRAINDICATION", "POLYPHARMACY", "AGE_RISK"], "reasons": ["metoprolol", "condição hepática"]}
+  }
+]

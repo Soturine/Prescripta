@@ -1,55 +1,62 @@
-# Setup Local
+# Setup local
 
-Para um roteiro ainda mais curto, veja `docs/setup/quickstart.md`. Para
-problemas comuns, veja `docs/setup/troubleshooting.md`.
+Um único programa cuida do ambiente nativo: `scripts/prescripta.py`. Os atalhos `prescripta.ps1` e
+`prescripta.sh` só encontram o Python certo e repassam o comando.
 
-## Caminho Recomendado
+## Comandos
+
+Os exemplos usam o atalho do Windows. No Linux e no macOS, troque por `./scripts/prescripta.sh`.
+
+| Comando | O que faz |
+| --- | --- |
+| `prescripta.ps1 check` | Mostra o que está instalado e o que falta |
+| `prescripta.ps1 setup` | Cria `.venv`, instala as dependências travadas e cria `.env` se não existir |
+| `prescripta.ps1 setup --runtime-only` | Instala sem as ferramentas de teste |
+| `prescripta.ps1 start` | Inicia a API, espera ela ficar pronta e inicia a interface no mesmo terminal |
+| `prescripta.ps1 status` | Diz se a API e a interface estão respondendo |
+| `prescripta.ps1 test` | Roda lint, tipos, testes e cobertura; não inclui os testes de navegador |
+| `prescripta.ps1 reset-demo` | Recria o banco SQLite demonstrativo, depois de confirmar |
+
+O setup usa `npm ci` e o arquivo de versões travadas do Python, então instala as mesmas versões da CI.
+
+## Portas
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/setup-dev.ps1
-powershell -ExecutionPolicy Bypass -File scripts/check-install.ps1
-powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
+.\scripts\prescripta.ps1 start --backend-port 8010 --frontend-port 5174
 ```
 
-O setup cria `.venv`, instala `backend/requirements.txt` e executa `npm install` no frontend. O
-`dev.ps1` sobe backend e frontend em janelas separadas. Dependências de teste do backend ficam em
-`backend/requirements-dev.txt` e não são instaladas pelo setup básico.
+O CORS e o endereço da API acompanham as portas escolhidas. Se uma porta estiver ocupada, o comando
+avisa antes de iniciar e não encerra o programa que a usa.
 
-Política suportada no `main`: Python 3.12+, Node.js 22+ e npm 11.18.0. A matriz de CI usa Python 3.12
-e Node.js 24. Para Linux/macOS, Docker é o caminho cross-platform documentado; não há script shell
-equivalente ao fluxo PowerShell nesta rodada.
+Outras opções: `--open` abre o navegador e `--reload` recarrega a API quando o código muda.
 
-## Reset Do Banco Demo
+## Versões
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/reset-demo-db.ps1
-```
+| Ferramenta | Mínimo | Referência da CI |
+| --- | --- | --- |
+| Python | 3.12 | 3.12 |
+| Node.js | 22 | 24 |
+| npm | 11.18.0 | 11.18.0 |
 
-O reset remove apenas o banco SQLite demo dentro do workspace e recria os dados de
-exemplo. Não use dados reais de paciente.
+## Variáveis úteis
 
-## Variáveis Úteis
+| Variável | Uso |
+| --- | --- |
+| `PRESCRIPTA_ENV` | `development` libera seed e contas demonstrativas |
+| `PRESCRIPTA_DATABASE_URL` | SQLite local por padrão |
+| `PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS` | `false` por padrão |
+| `PRESCRIPTA_CONFIG_ENCRYPTION_KEY` | Cifra credenciais de IA e segredos do segundo fator |
+| `PRESCRIPTA_PUBLIC_BOOKING_ENABLED` | `false` por padrão; ver [agenda](../product/clinic-operations.md) |
 
-- `PRESCRIPTA_ENV=development`
-- `PRESCRIPTA_DATABASE_URL=sqlite:///./prescripta.db`
-- `PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS=false`
-- `PRESCRIPTA_CONFIG_ENCRYPTION_KEY=troque-esta-chave-local`
+A lista completa, com comentários, está em `.env.example`.
 
-## Health
+## Saúde
 
-`GET /api/health` retorna nome, versão, ambiente, banco, provider de IA e se
-chamadas externas estão habilitadas. A resposta não inclui segredo.
+- `GET /health` diz que o processo está vivo e não consulta o banco.
+- `GET /ready` diz que o banco responde e que as migrations estão aplicadas. Responde `503` quando não.
+- `GET /api/health` mostra versão e ambiente, sem segredos.
 
-## URLs locais
+## Banco demonstrativo
 
-- frontend: <http://127.0.0.1:5173>
-- API/health: <http://127.0.0.1:8000/api/health>
-- OpenAPI/Swagger: <http://127.0.0.1:8000/docs>
-
-Essas portas são diferentes das do frontend no Compose, que publica `8080`.
-
-## Primeiro Fluxo
-
-Depois de logar como admin demo, valide Dashboard, Medicamentos, Checagem,
-Importações, Relatórios, Protocolos e IA. A jornada detalhada está em
-`docs/product/first-run-user-journey.md`.
+`reset-demo` apaga somente o arquivo SQLite dentro deste repositório. Ele não toca no volume do Docker
+nem em outro banco configurado em `PRESCRIPTA_DATABASE_URL`. Nunca coloque dados reais de paciente nesse banco.

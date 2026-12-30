@@ -2,6 +2,8 @@
 
 ## Objetivo e estrutura
 
+O menu mostra só o que a sua conta pode usar. A recepção, por exemplo, vê apenas **Agenda** e **Ajuda**.
+
 A navegação agrupa tarefas em **Início**, **Cuidado e segurança**, **Evidência**, **Pesquisa**, **Governança** e **Ajuda**. Em telas estreitas, os destinos principais aparecem na barra inferior e o restante no menu.
 
 ## Uso
@@ -9,7 +11,7 @@ A navegação agrupa tarefas em **Início**, **Cuidado e segurança**, **Evidên
 1. Use o trilho lateral no desktop ou a barra inferior no celular.
 2. Consulte o título, o contexto da página e a ação principal no cabeçalho.
 3. Abra **Ajuda** para chegar ao guia correspondente à tarefa atual.
-4. Troque o idioma sem alterar dados clínicos ou a rota.
+4. Troque idioma, tema e segurança da conta no menu do seu nome.
 
 ## Estados e permissões
 

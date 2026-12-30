@@ -8,9 +8,11 @@ deployment hospitalar validado.
 ```bash
 git clone https://github.com/Soturine/Prescripta.git
 cd Prescripta
-cp .env.example .env
 docker compose up --build
 ```
+
+O arquivo `.env` é opcional. As portas são publicadas só em `127.0.0.1`; mude com
+`PRESCRIPTA_BIND_ADDRESS` apenas em uma rede controlada, porque as contas demonstrativas são públicas.
 
 Abra o frontend em <http://localhost:8080>, a API em <http://localhost:8000/api/health> e a
 documentação da API em <http://localhost:8000/docs>. PostgreSQL não publica porta no host.
@@ -39,7 +41,8 @@ banco entre reinícios, use apenas `docker compose down`.
   `cap_drop: ALL` e `no-new-privileges`;
 - frontend contém apenas o build estático e Nginx, com SPA fallback, compressão e headers;
 - secrets não entram na imagem; `.env` é ignorado e deve conter apenas valores locais nesta demo;
-- readiness do backend depende do banco, nunca de OpenAI/Gemini/Ollama.
+- `/health` diz que o processo está vivo; `/ready` exige banco no ar e migrations aplicadas e responde
+  `503` quando falta algo. Nenhum dos dois depende de provedor de IA.
 
 O estágio Node usa cache BuildKit em `/root/.npm`, `--prefer-offline` e retries limitados para não
 baixar novamente a mesma árvore em builds subsequentes. A instalação continua sendo `npm ci` sobre o
@@ -51,7 +54,8 @@ nenhum modelo é incorporado à imagem ou baixado no CI.
 
 ## Smoke e troubleshooting
 
-`bash scripts/container-smoke.sh` valida Compose, builds, PostgreSQL, migration, health, restart e
+`bash scripts/container-smoke.sh` valida Compose, builds, PostgreSQL, migration, prontidão, queda e
+retorno do banco, arquivos citados pelo `index.html`, CSP e CORS nas portas publicadas, restart e
 usuários non-root. Ele não repete pytest, Vitest ou Playwright.
 
 O workflow `Container` executa esse smoke, examina as duas imagens com Trivy e publica relatórios e
@@ -59,6 +63,7 @@ SBOMs CycloneDX das imagens. Achados HIGH ou CRITICAL falham o gate depois que a
 foram preservados. O workflow `Release Provenance` gera os SBOMs de dependências reproduzíveis e
 publica atestações associadas aos manifests travados.
 
-Se a porta estiver ocupada, altere `PRESCRIPTA_FRONTEND_PORT` ou `PRESCRIPTA_BACKEND_PORT`. Em falha
+Se a porta estiver ocupada, altere `PRESCRIPTA_FRONTEND_PORT` ou `PRESCRIPTA_BACKEND_PORT` e
+reconstrua as imagens; CORS, CSP e endereço da API acompanham. Em falha
 de banco, consulte `docker compose logs postgres migrate`. Uma falha de migration bloqueia o backend;
 ela nunca é ignorada para deixar o container aparentemente saudável.

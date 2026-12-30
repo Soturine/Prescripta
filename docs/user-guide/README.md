@@ -1,6 +1,6 @@
 # Guia do usuário
 
-Este guia descreve o Prescripta v1.0.0 por tarefa e rota. A versão canônica é PT-BR; a interface também oferece EN-US. O sistema apoia o trabalho clínico, mas não substitui julgamento profissional, protocolos institucionais, bula validada nem decisão humana.
+Este guia descreve o Prescripta 1.2.0 por tarefa e rota. A versão canônica é PT-BR; a interface também oferece EN-US. O sistema apoia o trabalho clínico, mas não substitui julgamento profissional, protocolos institucionais, bula validada nem decisão humana.
 
 ## Como ler cada página
 
@@ -15,18 +15,19 @@ Cada página informa objetivo, acesso, pré-requisitos, passos, persistência, a
 
 ## Percursos
 
-- [Primeiro acesso](getting-started.md) e [navegação](navigation.md)
+- [Primeiro acesso](getting-started.md), [navegação](navigation.md) e [segurança da conta](account-security.md)
+- [Agenda](schedule.md) e [laudos e documentos](clinical-documents.md)
 - [Dashboard](dashboard.md), [pacientes](patients.md) e [checagem de prescrição](prescription-check.md)
 - [Farmácia clínica](pharmacy.md), [reconciliação](medication-reconciliation.md) e [protocolos](protocols.md)
 - [Evidências](evidence.md) e [pesquisa/RWE](research/README.md)
 - [Auditoria](audit.md), [assistente de IA](ai-assistant.md) e [permissões](permissions-and-access.md)
-- [Idioma](language-and-localization.md) e [glossário](glossary.md)
+- [Idioma e tema](language-and-localization.md) e [glossário](glossary.md)
 
 ## Sequência recomendada para a demo
 
-1. inicie por Docker ou pelo setup local e entre com um [perfil demo](../../README.md#primeiro-uso-e-perfis-demo);
+1. inicie por Docker ou pelo setup local e entre com um [perfil demo](../../README.md#perfis-demonstrativos);
 2. use **Visão geral** para reconhecer tarefas e pendências do papel;
-3. abra **Pacientes** e revise o workspace longitudinal sintético;
+3. abra **Pacientes**, anexe um laudo fictício e aceite só os itens corretos;
 4. consulte **Medicamentos** e execute uma **Checagem clínica**;
 5. com perfil autorizado, explore **Farmácia clínica**, reconciliação e **Protocolos**;
 6. consulte relatórios, **Evidências** e o workspace de **Pesquisa e RWE**;

@@ -7,6 +7,12 @@
   em `frontend/public/licenses/atkinson-hyperlegible-next.txt` e distribuída com a aplicação. Motivo: separa
   0/O e 1/l/I, o que importa na leitura de doses e identificadores. Servida localmente, sem CDN.
 
+- As 26 capturas, o GIF, o vídeo e as legendas em `docs/assets/current/` e `docs/assets/v1.2.0/` saem da
+  aplicação local com banco temporário, dados sintéticos e IA externa desligada, pelo script
+  `scripts/capture-current-assets.mjs`. O laudo do vídeo é gerado pelo próprio script.
+- O site em `site/` usa essas mesmas capturas e a mesma fonte tipográfica, com a licença copiada em
+  `site/fonts/OFL.txt`.
+
 ## v0.9.0
 
 As duas capturas em `docs/assets/v0.9.0/` foram geradas da aplicação local com fixture exclusivamente

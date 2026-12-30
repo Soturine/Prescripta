@@ -40,6 +40,13 @@ curl --fail --silent --include --header "Origin: http://localhost:${frontend_por
 
 test "$("${compose[@]}" exec -T backend id -u)" != "0"
 test "$("${compose[@]}" exec -T frontend id -u)" != "0"
+# Mitigação da CVE-2026-146838: os conversores vulneráveis da glibc não podem estar disponíveis.
+"${compose[@]}" exec -T backend python -c "
+import ctypes
+libc = ctypes.CDLL(None)
+libc.iconv_open.restype = ctypes.c_long
+assert libc.iconv_open(b'UTF-8', b'CP1255') == libc.iconv_open(b'UTF-8', b'CP1258') == -1
+"
 
 "${compose[@]}" run --rm migrate
 "${compose[@]}" restart backend

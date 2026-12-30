@@ -1,4 +1,6 @@
-# Troubleshooting
+# Solução de problemas
+
+Comece por `scripts/prescripta.ps1 check` (ou `./scripts/prescripta.sh check`): ele diz o que falta.
 
 ## Python, Node ou npm não encontrados
 
@@ -16,8 +18,8 @@ cd frontend
 npm ci
 ```
 
-O `scripts/setup-dev.ps1` usa `npm install` por implementação. Não apague ou regenere o lockfile para
-contornar um erro; confira a versão do runtime e a mensagem do install script.
+Não apague nem regenere o lockfile para contornar um erro. Confira a versão do Node e a mensagem do
+instalador.
 
 ## Porta ocupada
 
@@ -27,11 +29,11 @@ contornar um erro; confira a versão do runtime e a mensagem do install script.
 Passe outras portas ao script local quando necessário:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 -BackendPort 8010 -FrontendPort 5174
+.\scripts\prescripta.ps1 start --backend-port 8010 --frontend-port 5174
 ```
 
-No Compose, defina `PRESCRIPTA_BACKEND_PORT` e `PRESCRIPTA_FRONTEND_PORT` no `.env` e ajuste
-`VITE_API_URL`/CORS de forma correspondente.
+No Compose, defina `PRESCRIPTA_BACKEND_PORT` e `PRESCRIPTA_FRONTEND_PORT` no `.env` e reconstrua com
+`docker compose up --build`. O CORS, a CSP e o endereço da API acompanham as portas.
 
 ## Docker daemon parado ou stack não saudável
 
@@ -54,7 +56,7 @@ docker compose run --rm migrate
 ```
 
 Para descartar somente os dados demonstrativos do Compose, use `docker compose down --volumes`. Para
-SQLite local, use `scripts/reset-demo-db.ps1`; esse script não altera o volume PostgreSQL.
+SQLite local, use `scripts/prescripta.ps1 reset-demo`; esse comando não altera o volume PostgreSQL.
 
 ## Health ou frontend não alcança a API
 
@@ -66,8 +68,8 @@ SQLite local, use `scripts/reset-demo-db.ps1`; esse script não altera o volume 
 ## Login demo falha
 
 - confirme `PRESCRIPTA_AUTO_SEED=true` no ambiente local;
-- use somente uma conta da [tabela pública de perfis demo](../../README.md#primeiro-uso-e-perfis-demo);
-- no SQLite local, execute `scripts/reset-demo-db.ps1` para recriar o seed;
+- use somente uma conta da [tabela pública de perfis demo](../../README.md#perfis-demonstrativos);
+- no SQLite local, execute `scripts/prescripta.ps1 reset-demo` para recriar o seed;
 - no Compose, recrie o volume apenas se puder perder todos os dados demonstrativos.
 
 ## IA externa indisponível
@@ -84,8 +86,19 @@ o GIF por `scripts/capture-current-assets.mjs`.
 
 ## PDF com caracteres estranhos
 
-O renderer simples normaliza caracteres para o conjunto suportado. Registre o texto que falhou; não
-altere código durante uma rodada documental.
+Acentos do português saem corretos desde a versão 1.2.0. Um caractere fora do conjunto Windows-1252 é
+trocado por um substituto. Se o texto extraído sair errado, abra uma issue com um exemplo fictício.
+
+## Laudo em PDF não gera itens
+
+- página digitalizada sem texto é sinalizada: o sistema não faz OCR;
+- PDF protegido por senha, corrompido ou acima do limite é recusado com o motivo;
+- cole o texto do laudo como alternativa.
+
+## Perdi o celular do segundo fator
+
+Use um dos códigos de recuperação na tela de login. Sem código, um administrador escolhe **Redefinir
+segundo fator** em **Acessos e perfis**; isso encerra todas as sessões da conta e fica na auditoria.
 
 ## Protocolos não executam
 

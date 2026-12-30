@@ -2,7 +2,8 @@
 
 ## Política de diretórios
 
-- `docs/assets/current/` é a vitrine evergreen do `main`: 10 PNGs, um GIF e `manifest.json`.
+- `docs/assets/current/` é a vitrine do `main`: 26 imagens, um GIF, um vídeo MP4, legendas em português
+  e inglês e `manifest.json`.
 - `docs/assets/vX.Y.Z/` preserva a vitrine histórica da release publicada correspondente.
 - diretórios legados sem manifesto permanecem apenas como registro histórico e não representam o
   produto atual.
@@ -23,8 +24,9 @@ python scripts/check_assets.py
 ```
 
 O capturador inicia a aplicação real com banco temporário e seed sintético, aguarda readiness,
-autentica por cookie HttpOnly, captura PT-BR, uma evidência EN-US e navegação móvel, e monta o GIF com
-frames atuais. Ele recusa erros inesperados do navegador; o `401` anônimo inicial de `/api/auth/me`
+autentica por cookie HttpOnly e captura as telas principais em português, uma em inglês, duas no tema
+escuro e duas no celular. O vídeo grava uma interação real no navegador, do login à prescrição
+bloqueada, e dele saem o GIF, a capa e as legendas. Leva cerca de três minutos. Ele recusa erros inesperados do navegador; o `401` anônimo inicial de `/api/auth/me`
 é a exceção esperada durante o bootstrap do login.
 
 Como o capturador lê `VERSION`, ele também pode escrever em `docs/assets/v<versão>/`. Se essa versão
@@ -33,7 +35,7 @@ já estiver publicada, preserve ou restaure o diretório histórico e aceite ape
 
 ## Manifesto e revisão
 
-`current/manifest.json` registra versão, SHA-256, dimensões e tamanho de cada asset. Antes do commit:
+`current/manifest.json` registra versão, SHA-256, dimensões e tamanho de cada arquivo. Antes do commit:
 
 1. confirme ausência de loading, modal/toast acidental, clipping, erro ou segredo;
 2. confirme que todos os dados são fictícios e que PT-BR, EN-US e mobile são legíveis;

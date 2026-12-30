@@ -2,191 +2,209 @@
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
-[![Release](https://img.shields.io/badge/release-v1.1.0-0891b2)](docs/releases/v1.1.0.md)
-[![Licença](https://img.shields.io/badge/licença-Apache--2.0-f59e0b)](LICENSE)
+[![Container](https://github.com/Soturine/Prescripta/actions/workflows/container.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/container.yml)
+[![Licença Apache 2.0](https://img.shields.io/badge/licença-Apache--2.0-143d8d)](LICENSE)
 
-O Prescripta é uma plataforma demonstrativa e educacional organizada em três pilares: Medication
-Safety, Research & RWE e Evidence Intelligence. Ela reúne contexto fictício, regras determinísticas,
-coortes agregadas, fontes rastreáveis, revisão humana, relatórios e auditoria em uma experiência
-healthtech responsiva, disponível em PT-BR e EN-US.
+[Read in English](README.en.md) | [Conhecer pelo site](https://soturine.github.io/Prescripta/)
 
-> Não é dispositivo médico, não possui validação clínica, regulatória ou institucional e não deve ser
-> usado em atendimento real. Não substitui avaliação profissional, bula, protocolo, autoridade
-> sanitária ou decisão institucional. Use somente dados fictícios.
+**Uma checagem de prescrição que mostra a regra, a fonte e o que falta saber.**
 
-![Fluxo demonstrativo atual do Prescripta, com dashboard, paciente, decisão clínica e Research](docs/assets/current/overview.gif)
+O Prescripta é um projeto educacional de segurança de medicamentos. Ele lê o contexto de um paciente
+fictício, aplica regras escritas em código e responde uma de quatro coisas: bloqueia, pede revisão, não
+encontra impedimento nas regras cobertas ou diz que não tem dados para responder. Em todos os casos,
+mostra por quê.
 
-## O que é — e o que não é
+![Do login à prescrição bloqueada: um laudo é lido, uma alergia é aceita e a checagem bloqueia o medicamento](docs/assets/current/overview.gif)
 
-O projeto é uma base de portfólio e pesquisa para tornar explícitos os dados usados, os dados ausentes,
-a vigência das fontes e a precedência entre achados. O backend é a fonte de autorização e da decisão.
-IA opcional apenas explica snapshots já calculados ou extrai conteúdo recuperado, sempre com fallback
-determinístico e revisão humana.
+> **Não use com pacientes.** O Prescripta não é dispositivo médico, não tem validação clínica nem
+> regulatória e não emite receita válida. Use somente dados fictícios.
 
-O projeto implementa somente um subset delimitado de FHIR R4 JSON; não implementa FHIR completo,
-SMART App Launch ou CDS Hooks. Os adapters de importação são compatibilidade parcial e demonstrativa;
-não representam uma integração hospitalar certificada. A base
-interna usa busca lexical indexada, não um RAG clinicamente validado.
+## O problema
 
-## Três pilares
+Alertas de prescrição costumam falhar de dois jeitos. Aparecem em excesso e sem contexto, e a pessoa passa
+a ignorá-los: estudos medem de [46% a 96% de alertas ignorados](docs/benchmark/external-references-2026-12.md#segurança-de-medicamentos).
+Ou ficam em silêncio quando falta informação, e o silêncio parece aprovação.
 
-| Pilar | O que demonstrar | Limite autoritativo |
-| --- | --- | --- |
-| **Medication Safety** | Dose dimensional, cobertura, abstention, alertas, protocolos, farmácia e reconciliação por item | Regras determinísticas calculam; o profissional decide |
-| **Evidence Intelligence** | Fontes versionadas, locators, vínculos, recuperação educacional e relatórios auditáveis | Fontes sustentam; IA não cria evidência nem conduta |
-| **Research & RWE** | Estudos sintéticos, coortes, attrition, Data Quality, Table 1, SMD e métodos experimentais | Resultados são aggregate-first, sem inferência causal |
+O Prescripta explora outra resposta para os dois casos:
 
-**LLMs propose. Deterministic systems calculate. Humans approve. Sources substantiate.**
+- **Falta de dado aparece como falta de dado.** Nome não reconhecido, unidade ausente ou alergia não
+  informada nunca viram resultado favorável.
+- **Todo achado tem regra, fonte e versão.** O resultado fica gravado com os dados usados, e o relatório lê
+  esse registro em vez de recalcular.
+- **A IA não decide.** Ela pode explicar um resultado pronto ou propor itens para revisão. Risco, dose e
+  bloqueio vêm do código.
 
-Como fundação transversal, a plataforma oferece autorização por capacidade e escopo de paciente,
-cookie HttpOnly, auditoria pseudonimizada, snapshots e hashes canônicos, PT-BR/EN-US, relatórios
-PDF/JSON/CSV e operação reproduzível com Alembic e PostgreSQL. O subset FHIR R4 JSON é delimitado; o
-adapter OMOP CDM 5.4 é parcial; PSM/IPTW são experimentais; NL→SQL permanece default-off; agentes e
-IA são proposal-only, limitados por ferramentas, orçamento, fontes e checkpoint humano.
+Com o catálogo demonstrativo, a resposta favorável não aparece: nenhuma regra foi validada por
+especialista, e o sistema trata isso como falta de cobertura.
 
-## Galeria
+## Um exemplo do começo ao fim
 
-| Workspace profissional | Paciente autorizado |
+Todos os nomes abaixo são inventados.
+
+1. A recepção marca uma consulta para Ana Exemplo. Ela vê a agenda, mas não o prontuário.
+2. O médico inicia o atendimento e ganha acesso temporário ao prontuário sintético de Ana.
+3. Ele anexa um laudo em PDF. O sistema propõe "alergia: ibuprofeno" e mostra a frase e a página de onde
+   tirou isso. "Mãe com diabetes" fica de fora, porque não é sobre a paciente.
+4. O médico aceita só a alergia. Os outros itens são registrados como rejeitados.
+5. Ele checa Ibuvida, uma marca fictícia de ibuprofeno. A prescrição é bloqueada.
+6. O resultado mostra a alergia, a regra, a fonte e o que ainda falta saber sobre a paciente.
+7. A auditoria guarda quem fez o quê, sem copiar nome ou dado clínico para o evento.
+
+## O que tem dentro
+
+Cada linha leva ao guia da tela. O estado real de cada função, com o limite e o teste que a cobre, está na
+[matriz de capacidades](docs/product/capability-matrix.md).
+
+### Cuidado e segurança
+
+| Tela | Para que serve |
 | --- | --- |
-| ![Dashboard profissional organizado pelas capacidades concedidas](docs/assets/current/dashboard.png) | ![Workspace longitudinal de paciente fictício autorizado](docs/assets/current/patient-workspace.png) |
-| Decisão clínica | Revisão farmacêutica |
-| ![Resultado determinístico com cobertura, abstention e auditoria](docs/assets/current/clinical-result.png) | ![Workflow farmacêutico demonstrativo](docs/assets/current/pharmacy.png) |
+| [Agenda](docs/user-guide/schedule.md) | Marcar, remarcar, registrar chegada e falta, lista de espera. O banco impede duas reservas no mesmo horário. |
+| [Pacientes](docs/user-guide/patients.md) | Perfil, linha do tempo e equipe. Só abre para quem tem vínculo. |
+| [Laudos e documentos](docs/user-guide/clinical-documents.md) | Ler PDF ou texto e aceitar item por item, com o trecho de origem. |
+| Medicamentos | Catálogo por princípio ativo, marcas, políticas de dose e fila de curadoria. |
+| [Checagem clínica](docs/user-guide/prescription-check.md) | Dose, alergia, interação, condição, idade e cobertura em um só resultado. |
+| [Farmácia clínica](docs/user-guide/pharmacy.md) | Registrar intervenções e revisar exceções com um segundo profissional. |
+| [Reconciliação](docs/user-guide/medication-reconciliation.md) | Importar JSON, CSV ou um recorte de FHIR R4 e decidir cada diferença. |
+| [Protocolos](docs/user-guide/protocols.md) | Passos educacionais de emergência, com registro de execução. |
 
-| Research Workspace | Análise acessível |
+### Evidência, pesquisa e governança
+
+| Tela | Para que serve |
 | --- | --- |
-| ![Study Workspace Research e RWE sobre dados sintéticos](docs/assets/current/research-workspace.png) | ![Comparação e métodos com alternativa tabular](docs/assets/current/research-analysis.png) |
+| [Evidências](docs/user-guide/evidence.md) | Fontes com versão e vínculos explícitos com as regras. |
+| [Pesquisa e RWE](docs/user-guide/research/README.md) | Estudos sobre dados sintéticos: coorte, atrito, qualidade e comparação. Sem conclusão causal. |
+| Relatórios | PDF, JSON e CSV gerados do registro da decisão, com código de verificação. |
+| [Auditoria](docs/user-guide/audit.md) | Eventos com filtros, perfil e recurso. |
+| [IA assistiva](docs/user-guide/ai-assistant.md) | Provedor, modelo e chave, configurados só pela administração. |
+| [Segurança da conta](docs/user-guide/account-security.md) | Segundo fator, códigos de recuperação e outras sessões. |
 
-| Entrada da checagem | Auditoria e proveniência |
+A interface funciona em português e inglês, em tema claro e escuro, no computador e no celular.
+
+## Telas
+
+| Resultado bloqueado | Dados insuficientes |
 | --- | --- |
-| ![Checagem clínica estruturada com dados sintéticos](docs/assets/current/clinical-check.png) | ![Auditoria demonstrativa com filtros e detalhes técnicos](docs/assets/current/audit.png) |
+| ![Prescrição bloqueada por alergia, com ações necessárias e nível crítico](docs/assets/current/clinical-result.png) | ![Resultado com dados insuficientes e a lista do que completar](docs/assets/current/clinical-abstention.png) |
+| **Revisão de um laudo** | **Agenda da unidade** |
+| ![Itens extraídos de um laudo fictício, cada um com o trecho de origem](docs/assets/current/document-review.png) | ![Agenda do dia com dois profissionais e horários fictícios](docs/assets/current/schedule.png) |
+| **Visão geral, tema escuro** | **Pesquisa sobre dados sintéticos** |
+| ![Visão geral do médico em tema escuro](docs/assets/current/dashboard-dark.png) | ![Área de um estudo sintético com as etapas concluídas](docs/assets/current/research-workspace.png) |
 
-A [galeria corrente e seu manifesto SHA-256](docs/assets/current/manifest.json) também incluem checagem estruturada, auditoria e mobile.
+As [26 imagens](docs/assets/current/), o [vídeo com legendas](docs/assets/current/overview.mp4) e o
+[manifesto com hashes](docs/assets/current/manifest.json) saem de um
+[único script](docs/assets/README.md) que usa o sistema real.
 
-## Quick Start A — Docker
+## Instalar
 
-Requer Docker com Compose v2. A stack inicia PostgreSQL, executa migrations e publica a interface em
-`http://localhost:8080` e a API em `http://localhost:8000`.
+### Com Docker
 
-```powershell
-Copy-Item .env.example .env
+Você precisa do Docker com Compose v2.
+
+```bash
+git clone https://github.com/Soturine/Prescripta.git
+cd Prescripta
 docker compose up --build
 ```
 
-Use `docker compose down` para parar preservando o volume. `docker compose down --volumes` também
-remove todos os dados demonstrativos locais. Health: `http://localhost:8000/api/health`; OpenAPI:
-`http://localhost:8000/docs`. Consulte o [guia Docker](docs/operations/docker.md).
+Abra <http://localhost:8080>. A documentação da API fica em <http://localhost:8000/docs>. Para parar, use
+`docker compose down`.
 
-## Quick Start B — desenvolvimento nativo
+### Sem Docker
 
-Requer Python 3.12+, Node.js 22+ e npm 11.18.0. A CI de referência usa Node.js 24.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r backend\requirements.txt
-.\.venv\Scripts\python -m pip install -r backend\requirements-dev.txt
-cd frontend
-npm ci
-```
-
-Copie `.env.example` para `.env` e mantenha o modo local enquanto usar SQLite, auto-seed e
-credenciais demonstrativas. Em terminais separados:
+Você precisa de Python 3.12 ou mais novo e Node.js 22 ou mais novo.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
+# Windows
+.\scripts\prescripta.ps1 setup
+.\scripts\prescripta.ps1 start --open
 ```
 
-Ou consulte o [guia de setup local](docs/getting-started/local-setup.md). Docker complementa esse
-fluxo; não substitui o ambiente Python/Node útil durante desenvolvimento.
-
-## Primeiro uso e perfis demo
-
-Com o seed local ativo, use somente as contas públicas e sintéticas abaixo. Todas usam dados de
-demonstração; nunca reutilize essas senhas fora do ambiente local.
-
-| Perfil demo | Login | O que explorar |
-| --- | --- | --- |
-| Médico | `medico@prescripta.local` / `Medico@12345` | Pacientes autorizados, medicamentos, checagem e protocolos |
-| Farmácia | `farmacia@prescripta.local` / `Farmacia@12345` | Intervenções farmacêuticas e revisão humana |
-| Pesquisa | `pesquisa@prescripta.local` / `Pesquisa@12345` | Study Workspace, coortes, análise, resultados e proveniência |
-| Auditoria | `auditor@prescripta.local` / `Auditor@12345` | Eventos, filtros, decisões e trilhas de auditoria |
-
-Abra o frontend, entre com o perfil correspondente e siga a [jornada inicial](docs/product/first-run-user-journey.md).
-A navegação muda porque o backend aplica capacidades, organização e escopo do objeto. Para recuperar
-o ambiente local, use o [troubleshooting](docs/setup/troubleshooting.md) ou recrie apenas o banco demo
-com `scripts/reset-demo-db.ps1`.
-
-## Arquitetura resumida
-
-```text
-React/TypeScript
-      │ cookie HttpOnly + contratos tipados
-FastAPI routes ── autorização por papel, instituição e objeto
-      │
-serviços de aplicação ─┬─ Medication Safety determinística
-      │                ├─ Research/RWE aggregate-first
-      │                └─ Evidence + AI Task Router controlado
-SQLAlchemy/Alembic ── JSON canônico, snapshots, provenance e auditoria
-      │
-PostgreSQL (produção alvo) / SQLite somente local-demo
+```bash
+# Linux ou macOS
+./scripts/prescripta.sh setup
+./scripts/prescripta.sh start --open
 ```
 
-Regras clínicas não ficam nas rotas nem no frontend. Uma checagem persiste decisão, eventos e snapshot
-na mesma transação. Relatórios de prescrição leem apenas esse snapshot e verificam seu hash.
+Portas, variáveis e os outros comandos estão no [setup local](docs/getting-started/local-setup.md). Se algo
+falhar, veja a [solução de problemas](docs/setup/troubleshooting.md).
 
-## Modo demo
+## Perfis demonstrativos
 
-O modo local cria dados artificiais quando `PRESCRIPTA_AUTO_SEED=true`. Credenciais demonstrativas,
-SQLite, CORS local e o segredo padrão são rejeitados em ambientes não locais. O catálogo e as regras
-seed permanecem marcados como `demo` ou `pending_review`; ausência de cobertura nunca aparece como
-resultado favorável.
+A tela de login lista estas contas e preenche a senha com um clique. Elas são públicas e existem só no
+banco demonstrativo.
 
-## Segurança e privacidade
+| Perfil | E-mail | Senha | Comece por |
+| --- | --- | --- | --- |
+| Médico | `medico@prescripta.local` | `Medico@12345` | Pacientes e checagem clínica |
+| Recepção | `recepcao@prescripta.local` | `Recepcao@12345` | Agenda |
+| Enfermagem | `enfermagem@prescripta.local` | `Enfermagem@12345` | Protocolos |
+| Farmácia | `farmacia@prescripta.local` | `Farmacia@12345` | Intervenções e reconciliação |
+| Pesquisa | `pesquisa@prescripta.local` | `Pesquisa@12345` | Estudos e análise |
+| Auditoria | `auditor@prescripta.local` | `Auditor@12345` | Eventos e relatórios |
+| Administração | `admin@prescripta.local` | `Admin@12345` | Acessos e configuração de IA |
 
-- não versione `.env`, banco local, chaves, caches, `node_modules` ou `dist`;
-- não envie CPF, CNS, contato, endereço ou identificadores reais a providers externos;
-- nomes e e-mails não são copiados para novos eventos de auditoria;
-- pseudonimização não é anonimização e continua sujeita a controle de acesso e retenção;
-- produção exige PostgreSQL, segredo forte, auto-seed desligado, CORS explícito e chave de criptografia;
-- vulnerabilidades devem seguir [SECURITY.md](SECURITY.md), não uma issue pública.
+O menu muda conforme o perfil, e o servidor confere cada acesso. Siga a
+[jornada inicial](docs/product/first-run-user-journey.md).
 
-O [modelo de ameaça](docs/security/threat-model.md), o
-[hazard log clínico](docs/security/clinical-safety-hazard-log.md) e os
-[riscos aceitos](docs/security/accepted-risks.md) registram controles e risco residual.
+## Como funciona
 
-## Documentação
+```mermaid
+flowchart LR
+    A[Navegador<br>React e TypeScript] -->|cookie HttpOnly| B[API FastAPI<br>confere capacidade e vínculo]
+    B --> C[Regras em Python<br>dose, alergia, interação, cobertura]
+    C --> D[(Registro da decisão<br>dados, regras, fontes e hash)]
+    D --> E[Tela, relatório e auditoria]
+    D -.->|só leitura| F[IA opcional<br>explica ou propõe]
+    F -.->|proposta| G[Pessoa revisa]
+    G --> D
+```
 
-- [índice da documentação](docs/README.md)
-- [guia do usuário por rota](docs/user-guide/README.md)
-- [arquitetura](docs/architecture/overview.md)
-- [roadmap](docs/ROADMAP.md)
-- [regras clínicas](docs/clinical-rules/risk-engine.md)
-- [Research & RWE](docs/research/README.md) e [Evidence Intelligence](docs/evidence/README.md)
-- [interoperabilidade](docs/interoperability/architecture.md)
-- [IA](docs/ai/multi-provider-ai.md) e [busca lexical](docs/rag/clinical-rag.md)
-- [frontend e i18n](docs/frontend/architecture.md), [testes](docs/testing/ci-and-release-gates.md) e [operações](docs/operations/README.md)
-- [auditorias históricas](docs/audits/README.md), [changelog](CHANGELOG.md) e
-  [índice de releases](docs/releases/README.md)
+- **As regras ficam em um lugar só.** Nem a rota nem a tela calculam risco. O
+  [orquestrador](docs/architecture/decisions.md) é a única autoridade da decisão.
+- **O registro é a fonte do relatório.** Decisão, eventos e dados usados são gravados na mesma transação e
+  conferidos por hash.
+- **Contexto de paciente não sai para IA externa.** O [gateway](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa)
+  recusa antes da rede. Sem IA configurada, tudo continua funcionando.
+- **PostgreSQL é o banco de referência.** SQLite serve só para desenvolvimento local.
+
+O detalhe está em [arquitetura](docs/architecture/overview.md),
+[modelo de ameaça](docs/security/threat-model.md) e
+[registro de perigos clínicos](docs/security/clinical-safety-hazard-log.md).
+
+## O que ele não faz
+
+- Não atende pessoas reais, não emite receita e não se conecta à RNDS, ao SNCR ou a hospitais.
+- Não cobre todos os medicamentos: o catálogo tem poucas dezenas de substâncias.
+- Não é um servidor FHIR nem implementa CDS Hooks ou SMART App Launch. O adaptador OMOP CDM 5.4 é parcial.
+- Não lê documento digitalizado como imagem.
+- Não cobra, não fatura convênio e não envia mensagens reais.
+
+As [limitações conhecidas](docs/product/known-limitations.md) trazem a lista completa. O enquadramento
+regulatório está nas [referências externas](docs/benchmark/external-references-2026-12.md).
 
 ## Testes
 
 ```powershell
-cd backend
-..\.venv\Scripts\python -m ruff check . --no-cache
-..\.venv\Scripts\python -m pytest
-cd ..\frontend
-npm run lint
-npm run typecheck
-npm run test:coverage
-npm run build
-npm run test:e2e
-cd ..
-python scripts/check_assets.py
+.\scripts\prescripta.ps1 test      # lint, tipos, testes e cobertura
+cd frontend
+npm run test:e2e                   # navegador real
 ```
 
-Os gates completos estão em `.github/workflows/ci.yml`, `.github/workflows/security.yml` e nos scripts
-`scripts/check_*.py`.
+A CI também roda o backend inteiro em PostgreSQL, com disputas reais entre conexões, além de acessibilidade
+com axe, comparação visual, contrato OpenAPI, ensaio de backup e varredura de dependências, segredos e
+imagens. Um teste que passa mostra que o software faz o que foi especificado, não que a especificação serve
+para cuidar de alguém. Veja os [gates](docs/testing/ci-and-release-gates.md).
+
+## Documentação
+
+O [índice](docs/README.md) organiza tudo por público e assunto. Para contribuir, leia
+[CONTRIBUTING.md](CONTRIBUTING.md). Para relatar uma vulnerabilidade, siga [SECURITY.md](SECURITY.md).
+O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md), e o que vem depois, no
+[roadmap](docs/ROADMAP.md).
 
 ## Licença
 
-[Apache License 2.0](LICENSE). Fontes, padrões e projetos usados apenas como benchmark mantêm suas
-próprias licenças; nenhum claim de conformidade é derivado deles.
+[Apache License 2.0](LICENSE). Fontes tipográficas e ícones mantêm as
+[próprias licenças](docs/assets/credits.md). Nenhum conteúdo de SNOMED CT, LOINC, RxNorm ou de bases
+comerciais é distribuído aqui.
