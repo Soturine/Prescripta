@@ -8,6 +8,10 @@
   longer part of the project.
 - Icons moved to lucide-react 1.x and the server's optional `websockets` package to 17.
 - TypeScript 7 waits for `typescript-eslint`, which accepts versions below 6.1 only.
+- Test tools moved to Vitest 5 and jsdom 31, SBOM generation to `cyclonedx-bom` 9, and the backend to
+  `cryptography` 51, `argon2-cffi-bindings` 26 and FastAPI 0.169. Stored passwords and second-factor secrets
+  written by the previous versions still open.
+- jsdom 31 declares support for Node 22.22, 24.15 or newer. Older versions of Node 24 show a warning at install.
 
 ## [1.2.0] - 2026-12-30
 

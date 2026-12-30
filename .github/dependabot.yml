@@ -49,6 +49,12 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+      # O vitest só instala com o pacote de cobertura na mesma versão.
+      vitest:
+        applies-to: version-updates
+        patterns:
+          - "vitest"
+          - "@vitest/*"
       frontend-compatible:
         applies-to: version-updates
         patterns:
