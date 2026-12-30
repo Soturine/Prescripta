@@ -6,9 +6,10 @@ recebe segredo nem publica a aplicação.
 O CI executa qualidade do repositório, backend em Ubuntu e Windows, frontend Linux, regressão visual
 Chromium em Windows, PostgreSQL/Alembic, smoke controlado e um job final `release-readiness`. O backend
 mede cobertura combinada e branches de `app` separadamente, com ratchets de 82% e 65%. Conversões
-dimensionais também possuem teste baseado em propriedades com Hypothesis. O job PostgreSQL roda a suíte inteira do backend, inclusive as disputas reais entre conexões, e ensaia
-backup e restauração. O smoke só inicia quando
-todos os grupos anteriores, inclusive visual e PostgreSQL, passam.
+dimensionais também possuem teste baseado em propriedades com Hypothesis. O job PostgreSQL faz a ida e volta
+das migrações e roda a suíte inteira do backend, inclusive as disputas reais entre conexões. Backup e
+restauração são ensaiados no workflow `qualification.yml`. O smoke só inicia quando todos os grupos
+anteriores, inclusive visual e PostgreSQL, passam.
 
 Vitest mede o frontend com gates de 81% statements, 69% branches, 75% functions e 84% lines. As únicas
 exclusões são tipos, bootstrap trivial, testes, configuração e tokens puramente declarativos.
