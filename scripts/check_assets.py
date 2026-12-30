@@ -66,6 +66,7 @@ def validate_gallery(
     *,
     expected_version: str | None,
     required: set[str] | None,
+    minimum: tuple[int, int] = (320, 400),
 ) -> tuple[list[str], str, int]:
     errors: list[str] = []
     manifest_path = directory / "manifest.json"
@@ -116,7 +117,7 @@ def validate_gallery(
             except (ValueError, struct.error) as exc:
                 errors.append(f"{directory.name}/{name}: {exc}")
                 continue
-            if width < 320 or height < 400:
+            if width < minimum[0] or height < minimum[1]:
                 errors.append(
                     f"Insufficient dimensions in {directory.name}/{name}: {width}x{height}"
                 )
@@ -154,6 +155,21 @@ errors, _, current_count = validate_gallery(
     required=CURRENT_FILES,
 )
 
+readme_errors, _, readme_count = validate_gallery(
+    ASSETS_ROOT / "readme",
+    expected_version=current_version,
+    required={
+        "blocked.png",
+        "demo.gif",
+        "document-review.png",
+        "logo-dark.png",
+        "logo-light.png",
+        "missing-data.png",
+    },
+    minimum=(320, 160),
+)
+errors.extend(readme_errors)
+
 release_dir = ASSETS_ROOT / f"v{VERSION}"
 release_errors, _, release_count = validate_gallery(
     release_dir,
@@ -170,5 +186,5 @@ if errors:
     sys.exit(1)
 print(
     f"Assets OK: stable gallery v{current_version} ({current_count}) and "
-    f"release v{VERSION} ({release_count})."
+    f"release v{VERSION} ({release_count}); README ({readme_count})."
 )

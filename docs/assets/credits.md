@@ -10,6 +10,9 @@
 - As 26 capturas, o GIF, o vídeo e as legendas em `docs/assets/current/` e `docs/assets/v1.2.0/` saem da
   aplicação local com banco temporário, dados sintéticos e IA externa desligada, pelo script
   `scripts/capture-current-assets.mjs`. O laudo do vídeo é gerado pelo próprio script.
+- O logotipo em `docs/assets/readme/` junta o ícone `heart-pulse`, da Lucide (licença ISC,
+  https://lucide.dev/license), o mesmo do menu do sistema, com o nome escrito em Atkinson Hyperlegible Next.
+  Os recortes e o GIF da mesma pasta vêm das capturas acima, por `scripts/build-readme-assets.mjs`.
 - O site em `site/` usa essas mesmas capturas e a mesma fonte tipográfica, com a licença copiada em
   `site/fonts/OFL.txt`.
 

@@ -4,11 +4,12 @@
 
 - `docs/assets/current/` é a vitrine do `main`: 26 imagens, um GIF, um vídeo MP4, legendas em português
   e inglês e `manifest.json`.
+- `docs/assets/readme/` guarda o logotipo, os recortes e o GIF curto dos READMEs, com `manifest.json` próprio.
 - `docs/assets/vX.Y.Z/` preserva a vitrine histórica da release publicada correspondente.
 - diretórios legados sem manifesto permanecem apenas como registro histórico e não representam o
   produto atual.
 
-O README principal deve usar somente `current/`. Uma captura pós-release nunca deve sobrescrever
+O README principal deve usar somente `readme/` e `current/`. Uma captura pós-release nunca deve sobrescrever
 `v1.0.0/` ou outro diretório versionado publicado.
 
 ## Recaptura da vitrine corrente
@@ -22,6 +23,9 @@ Na raiz do repositório:
 node scripts/capture-current-assets.mjs
 python scripts/check_assets.py
 ```
+
+Depois de recapturar, refaça os arquivos do README com `node scripts/build-readme-assets.mjs`. Ele só recorta
+o que está em `current/`, para o texto continuar legível em um celular.
 
 O capturador inicia a aplicação real com banco temporário e seed sintético, aguarda readiness,
 autentica por cookie HttpOnly e captura as telas principais em português, uma em inglês, duas no tema
