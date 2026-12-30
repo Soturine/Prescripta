@@ -1,38 +1,47 @@
-# Prescripta
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/logo-dark.png">
+  <img src="docs/assets/readme/logo-light.png" alt="Prescripta" width="300">
+</picture>
+
+**Confere uma prescrição, mostra a regra que usou e avisa quando falta informação.**
+
+[**Ver o site**](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
 [![Container](https://github.com/Soturine/Prescripta/actions/workflows/container.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/container.yml)
 [![Licença Apache 2.0](https://img.shields.io/badge/licença-Apache--2.0-143d8d)](LICENSE)
 
-[Read in English](README.en.md) | [Conhecer pelo site](https://soturine.github.io/Prescripta/)
+</div>
 
-**Uma checagem de prescrição que mostra a regra, a fonte e o que falta saber.**
+O Prescripta é um projeto educacional de segurança de medicamentos. Ele compara o remédio receitado com o que
+se sabe sobre um paciente fictício e responde se há um bloqueio, se alguém precisa revisar ou se faltam dados
+para responder. Em todos os casos, mostra por quê.
 
-O Prescripta é um projeto educacional de segurança de medicamentos. Ele lê o contexto de um paciente
-fictício, aplica regras escritas em código e responde uma de quatro coisas: bloqueia, pede revisão, não
-encontra impedimento nas regras cobertas ou diz que não tem dados para responder. Em todos os casos,
-mostra por quê.
-
-![Do login à prescrição bloqueada: um laudo é lido, uma alergia é aceita e a checagem bloqueia o medicamento](docs/assets/current/overview.gif)
+<p align="center">
+  <img src="docs/assets/readme/demo.gif" width="566" alt="Um laudo fictício é anexado, a alergia a ibuprofeno é aceita e a prescrição de ibuprofeno é bloqueada">
+</p>
 
 > **Não use com pacientes.** O Prescripta não é dispositivo médico, não tem validação clínica nem
 > regulatória e não emite receita válida. Use somente dados fictícios.
 
-## O problema
+## Em palavras simples
 
-Alertas de prescrição costumam falhar de dois jeitos. Aparecem em excesso e sem contexto, e a pessoa passa
-a ignorá-los: estudos medem de [46% a 96% de alertas ignorados](docs/benchmark/external-references-2026-12.md#segurança-de-medicamentos).
-Ou ficam em silêncio quando falta informação, e o silêncio parece aprovação.
+Imagine que alguém é alérgico a ibuprofeno e recebe uma receita com o nome de uma marca. Quem lê a marca pode
+não perceber que é o mesmo remédio. O Prescripta percebe, bloqueia e mostra de onde veio a informação.
 
-O Prescripta explora outra resposta para os dois casos:
+Sistemas assim costumam falhar de dois jeitos. Ou avisam demais, e as pessoas param de ler: estudos medem de
+[46% a 96% de alertas ignorados](docs/benchmark/external-references-2026-12.md#segurança-de-medicamentos). Ou
+ficam em silêncio quando falta informação, e o silêncio parece aprovação. O Prescripta segue três regras:
 
 - **Falta de dado aparece como falta de dado.** Nome não reconhecido, unidade ausente ou alergia não
   informada nunca viram resultado favorável.
-- **Todo achado tem regra, fonte e versão.** O resultado fica gravado com os dados usados, e o relatório lê
+- **Todo aviso tem regra, fonte e versão.** O resultado fica gravado com os dados usados, e o relatório lê
   esse registro em vez de recalcular.
-- **A IA não decide.** Ela pode explicar um resultado pronto ou propor itens para revisão. Risco, dose e
-  bloqueio vêm do código.
+- **A inteligência artificial não decide.** Ela pode explicar um resultado pronto ou propor itens para
+  revisão. Risco, dose e bloqueio vêm do código.
 
 Com o catálogo demonstrativo, a resposta favorável não aparece: nenhuma regra foi validada por
 especialista, e o sistema trata isso como falta de cobertura.
@@ -50,10 +59,50 @@ Todos os nomes abaixo são inventados.
 6. O resultado mostra a alergia, a regra, a fonte e o que ainda falta saber sobre a paciente.
 7. A auditoria guarda quem fez o quê, sem copiar nome ou dado clínico para o evento.
 
+### As três telas que contam a história
+
+**1. O laudo é lido, e a pessoa escolhe o que aceitar.** Cada item traz a frase e a página de origem.
+
+<img src="docs/assets/readme/document-review.png" width="676" alt="Itens encontrados em um laudo fictício; a alergia a ibuprofeno está marcada, com o trecho e a página de origem">
+
+**2. A alergia aceita bloqueia o remédio,** mesmo receitado pelo nome da marca.
+
+<img src="docs/assets/readme/blocked.png" width="620" alt="Prescrição bloqueada: Ibuvida para Ana Exemplo, nível crítico, com a lista de ações necessárias">
+
+**3. Quando falta informação, o sistema diz.** A faixa partida é o sinal de que não houve conclusão.
+
+<img src="docs/assets/readme/missing-data.png" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
+
+As [26 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
+[vídeo de um minuto com legendas](docs/assets/current/overview.mp4). Tudo sai do sistema real, por
+[script](docs/assets/README.md).
+
+## Para quem avalia o projeto
+
+**Tecnologias:** Python, FastAPI, SQLAlchemy, PostgreSQL, React, TypeScript, Tailwind, Docker e GitHub Actions.
+
+| O que ver | Onde está |
+| --- | --- |
+| Regra de negócio fora da rota e da tela | [Orquestrador](backend/app/services/clinical_decision_orchestrator.py) e [decisões de arquitetura](docs/architecture/decisions.md) |
+| Concorrência tratada no banco | [Disputas reais entre conexões](backend/tests/test_cds_idempotency_concurrency_pg.py) e a [trava contra reserva dupla](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
+| Segurança e privacidade | [Autorização por objeto](backend/app/services/object_authorization.py) e [modelo de ameaça](docs/security/threat-model.md) |
+| Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
+| Desempenho medido | [Lista de 500 relatórios: de 1.506 para 3 consultas](docs/performance/v1.2.0-http-benchmark.md) |
+| Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/2026-12-integral-evolution/README.md#controles-negativos) |
+| O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
+
+São mais de 600 testes no backend, 139 na interface e 44 no navegador, repetidos pela
+[CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. O
+[site](https://soturine.github.io/Prescripta/) deixa experimentar alguns casos sem instalar nada.
+
 ## O que tem dentro
 
-Cada linha leva ao guia da tela. O estado real de cada função, com o limite e o teste que a cobre, está na
+A interface funciona em português e inglês, em tema claro e escuro, no computador e no celular.
+O estado real de cada função, com o limite e o teste que a cobre, está na
 [matriz de capacidades](docs/product/capability-matrix.md).
+
+<details>
+<summary>Ver todas as telas e o que cada uma faz</summary>
 
 ### Cuidado e segurança
 
@@ -79,21 +128,7 @@ Cada linha leva ao guia da tela. O estado real de cada função, com o limite e 
 | [IA assistiva](docs/user-guide/ai-assistant.md) | Provedor, modelo e chave, configurados só pela administração. |
 | [Segurança da conta](docs/user-guide/account-security.md) | Segundo fator, códigos de recuperação e outras sessões. |
 
-A interface funciona em português e inglês, em tema claro e escuro, no computador e no celular.
-
-## Telas
-
-| Resultado bloqueado | Dados insuficientes |
-| --- | --- |
-| ![Prescrição bloqueada por alergia, com ações necessárias e nível crítico](docs/assets/current/clinical-result.png) | ![Resultado com dados insuficientes e a lista do que completar](docs/assets/current/clinical-abstention.png) |
-| **Revisão de um laudo** | **Agenda da unidade** |
-| ![Itens extraídos de um laudo fictício, cada um com o trecho de origem](docs/assets/current/document-review.png) | ![Agenda do dia com dois profissionais e horários fictícios](docs/assets/current/schedule.png) |
-| **Visão geral, tema escuro** | **Pesquisa sobre dados sintéticos** |
-| ![Visão geral do médico em tema escuro](docs/assets/current/dashboard-dark.png) | ![Área de um estudo sintético com as etapas concluídas](docs/assets/current/research-workspace.png) |
-
-As [26 imagens](docs/assets/current/), o [vídeo com legendas](docs/assets/current/overview.mp4) e o
-[manifesto com hashes](docs/assets/current/manifest.json) saem de um
-[único script](docs/assets/README.md) que usa o sistema real.
+</details>
 
 ## Instalar
 
@@ -134,15 +169,15 @@ falhar, veja a [solução de problemas](docs/setup/troubleshooting.md).
 A tela de login lista estas contas e preenche a senha com um clique. Elas são públicas e existem só no
 banco demonstrativo.
 
-| Perfil | E-mail | Senha | Comece por |
-| --- | --- | --- | --- |
-| Médico | `medico@prescripta.local` | `Medico@12345` | Pacientes e checagem clínica |
-| Recepção | `recepcao@prescripta.local` | `Recepcao@12345` | Agenda |
-| Enfermagem | `enfermagem@prescripta.local` | `Enfermagem@12345` | Protocolos |
-| Farmácia | `farmacia@prescripta.local` | `Farmacia@12345` | Intervenções e reconciliação |
-| Pesquisa | `pesquisa@prescripta.local` | `Pesquisa@12345` | Estudos e análise |
-| Auditoria | `auditor@prescripta.local` | `Auditor@12345` | Eventos e relatórios |
-| Administração | `admin@prescripta.local` | `Admin@12345` | Acessos e configuração de IA |
+| Perfil | E-mail e senha | Comece por |
+| --- | --- | --- |
+| Médico | `medico@prescripta.local`<br>`Medico@12345` | Pacientes e checagem |
+| Recepção | `recepcao@prescripta.local`<br>`Recepcao@12345` | Agenda |
+| Enfermagem | `enfermagem@prescripta.local`<br>`Enfermagem@12345` | Protocolos |
+| Farmácia | `farmacia@prescripta.local`<br>`Farmacia@12345` | Intervenções |
+| Pesquisa | `pesquisa@prescripta.local`<br>`Pesquisa@12345` | Estudos |
+| Auditoria | `auditor@prescripta.local`<br>`Auditor@12345` | Eventos |
+| Administração | `admin@prescripta.local`<br>`Admin@12345` | Acessos e IA |
 
 O menu muda conforme o perfil, e o servidor confere cada acesso. Siga a
 [jornada inicial](docs/product/first-run-user-journey.md).

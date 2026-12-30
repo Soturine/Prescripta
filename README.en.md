@@ -1,37 +1,49 @@
-# Prescripta
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/logo-dark.png">
+  <img src="docs/assets/readme/logo-light.png" alt="Prescripta" width="300">
+</picture>
+
+**Checks a prescription, shows the rule it used and says when information is missing.**
+
+[**See the website**](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
 [![Container](https://github.com/Soturine/Prescripta/actions/workflows/container.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/container.yml)
 [![Apache 2.0 license](https://img.shields.io/badge/license-Apache--2.0-143d8d)](LICENSE)
 
-[Ler em português](README.md) | [See the website](https://soturine.github.io/Prescripta/en/)
+</div>
 
-**A prescription check that shows the rule, the source and what it does not know.**
+Prescripta is an educational project about medication safety. It compares the prescribed drug with what is
+known about a fictional patient and answers whether it is blocked, needs review or lacks the data to answer.
+It always shows why.
 
-Prescripta is an educational project about medication safety. It reads the context of a fictional patient,
-applies rules written in code and gives one of four answers: it blocks, asks for review, finds no
-impediment within the rules it covers, or says it lacks the data to answer. It always shows why.
+<p align="center">
+  <img src="docs/assets/readme/demo.gif" width="566" alt="A fictional letter is attached, the ibuprofen allergy is accepted and the ibuprofen prescription is blocked">
+</p>
 
-![From sign-in to a blocked prescription: a letter is read, an allergy is accepted and the check blocks the drug](docs/assets/current/overview.gif)
-
+> [!WARNING]
 > **Do not use it with patients.** Prescripta is not a medical device, has no clinical or regulatory
 > validation and does not issue valid prescriptions. Use fictional data only.
 
-## The problem
+## In plain words
 
-Prescription alerts tend to fail in two ways. They show up too often and without context, so people start to
-ignore them: studies measure [46% to 96% of alerts overridden](docs/benchmark/external-references-2026-12.md#segurança-de-medicamentos).
-Or they stay silent when information is missing, and silence looks like approval.
+Imagine someone is allergic to ibuprofen and gets a prescription that uses a brand name. A person reading the
+brand may not notice it is the same drug. Prescripta notices, blocks it and shows where the information came
+from.
 
-Prescripta explores a different answer to both:
+Systems like this tend to fail in two ways. They warn too often and people stop reading: studies measure
+[46% to 96% of alerts overridden](docs/benchmark/external-references-2026-12.md#segurança-de-medicamentos). Or
+they stay silent when information is missing, and silence looks like approval. Prescripta follows three rules:
 
 - **Missing data shows up as missing data.** An unrecognized name, a missing unit or an unrecorded allergy
   never becomes a favorable result.
-- **Every finding has a rule, a source and a version.** The result is stored with the data it used, and the
+- **Every warning has a rule, a source and a version.** The result is stored with the data it used, and the
   report reads that record instead of computing again.
-- **AI does not decide.** It can explain a finished result or propose items for review. Risk, dose and
-  blocking come from code.
+- **Artificial intelligence does not decide.** It can explain a finished result or propose items for review.
+  Risk, dose and blocking come from code.
 
 With the demo catalog the favorable answer never appears: no rule has been validated by a specialist, and the
 system treats that as missing coverage.
@@ -49,10 +61,52 @@ All names below are made up.
 6. The result shows the allergy, the rule, the source and what is still unknown about the patient.
 7. The audit trail records who did what, without copying names or clinical data into the event.
 
+### The three screens that tell the story
+
+The interface also works in English; these captures are in Portuguese.
+
+**1. The letter is read, and a person chooses what to accept.** Each item shows its source sentence and page.
+
+<img src="docs/assets/readme/document-review.png" width="676" alt="Items found in a fictional letter; the ibuprofen allergy is ticked, with its source sentence and page">
+
+**2. The accepted allergy blocks the drug,** even when it is prescribed by its brand name.
+
+<img src="docs/assets/readme/blocked.png" width="620" alt="Prescription blocked: Ibuvida for Ana Exemplo, critical level, with the list of required actions">
+
+**3. When information is missing, the system says so.** The broken band means there was no conclusion.
+
+<img src="docs/assets/readme/missing-data.png" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
+
+The [26 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
+[one-minute captioned video](docs/assets/current/overview.mp4). All of it comes from the real system, through a
+[script](docs/assets/README.md).
+
+## If you are evaluating this project
+
+**Technologies:** Python, FastAPI, SQLAlchemy, PostgreSQL, React, TypeScript, Tailwind, Docker and GitHub Actions.
+
+| What to look at | Where it is |
+| --- | --- |
+| Business rules outside routes and screens | [Orchestrator](backend/app/services/clinical_decision_orchestrator.py) and [architecture decisions](docs/architecture/decisions.md) |
+| Concurrency handled in the database | [Real contention between connections](backend/tests/test_cds_idempotency_concurrency_pg.py) and the [double-booking constraint](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
+| Security and privacy | [Object-level authorization](backend/app/services/object_authorization.py) and [threat model](docs/security/threat-model.md) |
+| Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
+| Measured performance | [List of 500 reports: from 1,506 to 3 queries](docs/performance/v1.2.0-http-benchmark.md) |
+| Tests proven to fail | [Protections broken on purpose](docs/audits/2026-12-integral-evolution/README.md#controles-negativos) |
+| What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
+
+There are more than 600 backend tests, 139 interface tests and 44 browser tests, repeated by
+[CI](https://github.com/Soturine/Prescripta/actions) on every change. The
+[website](https://soturine.github.io/Prescripta/en/) lets you try a few cases without installing anything.
+
 ## What is inside
 
-Each row links to the guide for that screen. Guides are in Portuguese. The real state of each feature, with
-its limit and the test that covers it, is in the [capability matrix](docs/product/capability-matrix.md).
+The interface works in Portuguese and English, in light and dark themes, on desktop and mobile.
+The real state of each feature, with its limit and the test that covers it, is in the
+[capability matrix](docs/product/capability-matrix.md). Guides are in Portuguese.
+
+<details>
+<summary>See every screen and what it does</summary>
 
 ### Care and safety
 
@@ -78,21 +132,7 @@ its limit and the test that covers it, is in the [capability matrix](docs/produc
 | [Assistive AI](docs/user-guide/ai-assistant.md) | Provider, model and key, set by administrators only. |
 | [Account security](docs/user-guide/account-security.md) | Second factor, recovery codes and other sessions. |
 
-The interface works in Portuguese and English, in light and dark themes, on desktop and mobile.
-
-## Screens
-
-| Blocked result | Not enough data |
-| --- | --- |
-| ![Prescription blocked by an allergy, with required actions and critical level](docs/assets/current/clinical-result.png) | ![Result with insufficient data and the list of what to complete](docs/assets/current/clinical-abstention.png) |
-| **Reviewing a letter** | **The unit's schedule** |
-| ![Items extracted from a fictional letter, each with its source excerpt](docs/assets/current/document-review.png) | ![Day schedule with two professionals and fictional appointments](docs/assets/current/schedule.png) |
-| **Overview, in English** | **Research on synthetic data** |
-| ![Physician overview in English](docs/assets/current/dashboard-en-US.png) | ![Synthetic study workspace with completed stages](docs/assets/current/research-workspace.png) |
-
-The [26 images](docs/assets/current/), the [captioned video](docs/assets/current/overview.mp4) and the
-[hash manifest](docs/assets/current/manifest.json) come from a [single script](docs/assets/README.md) that
-drives the real system.
+</details>
 
 ## Install
 
@@ -133,15 +173,15 @@ If something fails, see [troubleshooting](docs/setup/troubleshooting.md).
 The sign-in screen lists these accounts and fills in the password with one click. They are public and exist
 only in the demo database.
 
-| Role | E-mail | Password | Start with |
-| --- | --- | --- | --- |
-| Physician | `medico@prescripta.local` | `Medico@12345` | Patients and the clinical check |
-| Front desk | `recepcao@prescripta.local` | `Recepcao@12345` | Schedule |
-| Nursing | `enfermagem@prescripta.local` | `Enfermagem@12345` | Protocols |
-| Pharmacy | `farmacia@prescripta.local` | `Farmacia@12345` | Interventions and reconciliation |
-| Research | `pesquisa@prescripta.local` | `Pesquisa@12345` | Studies and analysis |
-| Audit | `auditor@prescripta.local` | `Auditor@12345` | Events and reports |
-| Administration | `admin@prescripta.local` | `Admin@12345` | Access and AI settings |
+| Role | E-mail and password | Start with |
+| --- | --- | --- |
+| Physician | `medico@prescripta.local`<br>`Medico@12345` | Patients and the check |
+| Front desk | `recepcao@prescripta.local`<br>`Recepcao@12345` | Schedule |
+| Nursing | `enfermagem@prescripta.local`<br>`Enfermagem@12345` | Protocols |
+| Pharmacy | `farmacia@prescripta.local`<br>`Farmacia@12345` | Interventions |
+| Research | `pesquisa@prescripta.local`<br>`Pesquisa@12345` | Studies |
+| Audit | `auditor@prescripta.local`<br>`Auditor@12345` | Events |
+| Administration | `admin@prescripta.local`<br>`Admin@12345` | Access and AI |
 
 The menu changes with the role, and the server checks every access. Switch to English in the header, then
 follow the [first-run journey](docs/product/first-run-user-journey.md).

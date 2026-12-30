@@ -1,0 +1,48 @@
+{
+  "version": "1.2.0",
+  "generator": "scripts/build-readme-assets.mjs",
+  "assets": [
+    {
+      "file": "blocked.png",
+      "bytes": 56770,
+      "width": 620,
+      "height": 456,
+      "sha256": "e5614396cd63d195e675391a7d96eba9c6dd4b9d3b6a39e04e2eba23e6a8995f"
+    },
+    {
+      "file": "demo.gif",
+      "bytes": 1047780,
+      "width": 566,
+      "height": 560,
+      "sha256": "4e6d5340aed134b3fdafc1b46d4774e225f474e97d14ed4a10b2bd63a08a0e51"
+    },
+    {
+      "file": "document-review.png",
+      "bytes": 35704,
+      "width": 676,
+      "height": 400,
+      "sha256": "65a252c2a4089af8fe5346f55a84c769b0938eeded3cae26f8aa9dd06456c1e6"
+    },
+    {
+      "file": "logo-dark.png",
+      "bytes": 20068,
+      "width": 826,
+      "height": 192,
+      "sha256": "88291226a798b74deb7000073853a8a464af3705da1b2cabe675ca8569c82035"
+    },
+    {
+      "file": "logo-light.png",
+      "bytes": 20581,
+      "width": 826,
+      "height": 192,
+      "sha256": "e01d9236e39b226ced42ec017e1eaa0bb19962024e5c7c92a616b2fd0338aed7"
+    },
+    {
+      "file": "missing-data.png",
+      "bytes": 44287,
+      "width": 620,
+      "height": 366,
+      "sha256": "4c8434d5e697351028c4b54334f8ecf7a20ed83b27d2a55407dea4e01db66c40"
+    }
+  ]
+}
