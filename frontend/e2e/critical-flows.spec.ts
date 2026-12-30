@@ -51,7 +51,7 @@ test.describe("sessão, perfis e autorização", () => {
     await expect(page.getByText(/sem decisão automática/i).first()).toBeVisible();
   });
 
-  test("mesmo tenant e cross-tenant sem relação não concedem acesso; break-glass é explícito", async ({ page }) => {
+  test("mesma instituição sem vínculo não concede acesso; break-glass é explícito", async ({ page }) => {
     await login(page, "admin");
     const baseUser = {
       name: "Médico E2E sem vínculo", password: "SemGrant@12345", role: "medico", profession: "medicine",
@@ -60,8 +60,10 @@ test.describe("sessão, perfis e autorização", () => {
     };
     const sameTenant = await page.request.post("http://127.0.0.1:8013/api/users", { data: { ...baseUser, email: "sem-grant-e2e@prescripta.local" } });
     expect([201, 409]).toContain(sameTenant.status());
+    // Administração não cria conta fora da própria instituição; a leitura entre instituições é coberta
+    // em backend/tests/test_api_surface.py.
     const otherTenant = await page.request.post("http://127.0.0.1:8013/api/users", { data: { ...baseUser, email: "cross-tenant-e2e@prescripta.local", institution_id: "outra-instituicao-demo" } });
-    expect([201, 409]).toContain(otherTenant.status());
+    expect(otherTenant.status()).toBe(403);
 
     await loginWith(page, "sem-grant-e2e@prescripta.local", "SemGrant@12345");
     const sameList = await page.request.get("http://127.0.0.1:8013/api/patients");
@@ -72,11 +74,6 @@ test.describe("sessão, perfis e autorização", () => {
     expect(emergency.status()).toBe(201);
     expect((await page.request.get("http://127.0.0.1:8013/api/patients/1")).status()).toBe(200);
     await expect(page.request.post(`http://127.0.0.1:8013/api/access/break-glass/${(await emergency.json()).id}/end`)).resolves.toMatchObject({ ok: expect.anything() });
-
-    await loginWith(page, "cross-tenant-e2e@prescripta.local", "SemGrant@12345");
-    const crossList = await page.request.get("http://127.0.0.1:8013/api/patients");
-    expect(await crossList.json()).toEqual([]);
-    expect([403, 404]).toContain((await page.request.get("http://127.0.0.1:8013/api/patients/1")).status());
   });
 });
 

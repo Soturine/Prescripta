@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from app.reports.schemas import PRESCRIPTA_VERSION
-
 LEGAL_NOTICE = (
     "Prescripta é um sistema educacional de apoio à prescrição segura. "
     "Não é dispositivo médico validado e não substitui avaliação clínica, bula, "
@@ -22,7 +20,6 @@ PROMPT_VERSIONS = {
     "audit": "report_audit_v0.8.1",
 }
 
-REPORT_FOOTER = f"{LEGAL_NOTICE} Versão Prescripta: {PRESCRIPTA_VERSION}."
 
 
 def prompt_for_report_type(report_type: str) -> str:

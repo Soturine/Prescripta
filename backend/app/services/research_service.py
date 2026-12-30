@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections import Counter
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
@@ -913,11 +912,3 @@ class ResearchService:
             status=status,
             details=details or {},
         )
-
-
-def criterion_counts(definition: dict) -> dict[str, int]:
-    return dict(
-        Counter(
-            item["criterion"] for group in ("all", "exclude") for item in definition.get(group, [])
-        )
-    )

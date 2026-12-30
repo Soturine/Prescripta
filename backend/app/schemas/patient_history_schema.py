@@ -120,23 +120,6 @@ class PatientDocumentReviewRequest(BaseModel):
     justification: str | None = Field(default=None, max_length=1000)
 
 
-class PatientClinicalTimelineEventRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    patient_id: int
-    event_type: str
-    title: str
-    summary: str
-    source_type: str
-    source_system: str | None
-    event_date: datetime | None
-    payload: dict[str, Any]
-    validation_status: str
-    created_by: int | None
-    created_at: datetime
-
-
 class PatientKnowledgeBundleRead(BaseModel):
     patient_id: int
     patient_reference: str

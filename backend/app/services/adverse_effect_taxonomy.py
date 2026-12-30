@@ -99,10 +99,6 @@ ADVERSE_EFFECT_TAXONOMY: tuple[AdverseEffectCategory, ...] = (
 )
 
 ENTRY_BY_CODE = {entry.code: entry for entry in ADVERSE_EFFECT_TAXONOMY}
-ENTRY_BY_CATEGORY = {
-    category: [entry for entry in ADVERSE_EFFECT_TAXONOMY if entry.category == category]
-    for category in {entry.category for entry in ADVERSE_EFFECT_TAXONOMY}
-}
 
 ALIASES = {
     "sonolencia": "sonolencia",
@@ -184,10 +180,6 @@ def taxonomy_snapshot() -> list[dict]:
         {"category": item.category, "code": item.code, "label": item.label}
         for item in ADVERSE_EFFECT_TAXONOMY
     ]
-
-
-def is_supported_code(code: str) -> bool:
-    return code in ENTRY_BY_CODE
 
 
 def category_for_code(code: str) -> str | None:

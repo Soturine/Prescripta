@@ -4,8 +4,6 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SUPPORTED_AI_PROVIDERS = {"fallback", "openai", "gemini", "ollama", "openai_compatible"}
-
 
 class AIProviderInfo(BaseModel):
     provider: str
@@ -130,18 +128,3 @@ class AIConnectionTestResponse(BaseModel):
     message: str
     last_verified_at: datetime | None = None
     error_summary: str | None = None
-
-
-class AICompletionRequest(BaseModel):
-    system_instructions: str
-    payload: dict
-    purpose: str
-
-
-class AICompletionResult(BaseModel):
-    provider: str
-    model: str | None = None
-    content: str
-    parsed_json: dict | None = None
-    used_fallback: bool = False
-    fallback_reason: str | None = None

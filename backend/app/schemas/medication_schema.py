@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.version import CLINICAL_POLICY_VERSION
+
 
 class MedicationBase(BaseModel):
     active_ingredient_id: int | None = Field(default=None, gt=0)
@@ -51,7 +53,7 @@ class MedicationBase(BaseModel):
     policy_strength: str = "warning_only"
     policy_validation_status: str = "pending_review"
     policy_source_refs: list[str] = Field(default_factory=list)
-    policy_version: str = "demo_policy_2026-07-r1"
+    policy_version: str = CLINICAL_POLICY_VERSION
     source_version: str | None = None
     institution_id: str | None = None
     policy_effective_from: datetime | None = None

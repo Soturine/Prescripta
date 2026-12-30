@@ -52,7 +52,9 @@ export async function login(page: Page, role: DemoRole) {
   await page.getByLabel(/e-mail/i).fill(email);
   await page.getByLabel(/senha/i).fill(password);
   await page.getByRole("button", { name: /^Entrar$/ }).click();
-  await expect(page.getByRole("heading", { name: /^Olá,/ })).toBeVisible();
+  // Recepção não tem painel clínico: a agenda é a página inicial.
+  const landing = role === "recepcao" ? "Agenda" : /^Olá,/;
+  await expect(page.getByRole("heading", { level: 1, name: landing })).toBeVisible();
 }
 
 export async function loginWith(page: Page, email: string, password: string) {

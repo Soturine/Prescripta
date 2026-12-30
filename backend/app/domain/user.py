@@ -94,9 +94,6 @@ class Capability(StrEnum):
     ENCOUNTER_CONDUCT = "encounter.conduct"
 
 
-ALL_ROLES = tuple(UserRole)
-
-
 ROLE_PROFESSION: dict[UserRole, Profession] = {
     UserRole.ADMIN: Profession.ADMINISTRATION,
     UserRole.MEDICO: Profession.MEDICINE,

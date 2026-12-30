@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 WarningLevel = Literal["info", "attention", "high", "critical"]
 
@@ -141,16 +141,3 @@ class ProtocolReportPreview(BaseModel):
     report_payload: dict[str, Any]
     timeline: list[dict[str, Any]] = Field(default_factory=list)
     evidence: list[ProtocolEvidenceRead] = Field(default_factory=list)
-
-
-class ProtocolRunEventExport(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    action: str
-    resource_type: str
-    resource_id: str | None
-    created_at: datetime
-    status: str | None = None
-    risk_level: str | None = None
-    details: dict[str, Any] = Field(default_factory=dict)

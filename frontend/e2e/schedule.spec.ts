@@ -1,18 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { credentials, login } from "./helpers";
+import { login } from "./helpers";
 
 const ZONE = "America/Sao_Paulo";
-
-async function loginReception(page: Page) {
-  await page.goto("/login");
-  await page.getByLabel(/e-mail/i).fill(credentials.recepcao[0]);
-  await page.getByLabel(/senha/i).fill(credentials.recepcao[1]);
-  await page.getByRole("button", { name: /^Entrar$/ }).click();
-  // Recepção não tem painel clínico: a agenda é a página inicial.
-  await expect(page.getByRole("heading", { level: 1, name: "Agenda" })).toBeVisible();
-}
 
 function localNow(offsetMinutes: number) {
   const text = new Date(Date.now() + offsetMinutes * 60_000).toLocaleString("sv-SE", { timeZone: ZONE });
@@ -24,7 +15,7 @@ test("recepção marca, registra chegada, e o prontuário só abre durante o ate
   const start = localNow(3);
   test.skip(start.day !== now.day, "a jornada precisa caber no mesmo dia local");
 
-  await loginReception(page);
+  await login(page, "recepcao");
   await page.getByRole("button", { name: "Marcar horário" }).click();
   const booking = page.getByRole("dialog", { name: "Marcar horário" });
   await booking.getByRole("searchbox", { name: "Paciente" }).fill("ana");
@@ -58,7 +49,7 @@ test("recepção marca, registra chegada, e o prontuário só abre durante o ate
 });
 
 test("recepção não alcança telas clínicas pelo endereço", async ({ page }) => {
-  await loginReception(page);
+  await login(page, "recepcao");
   for (const path of ["/patients", "/patients/1", "/reports", "/users"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/access-denied/);
@@ -66,7 +57,7 @@ test("recepção não alcança telas clínicas pelo endereço", async ({ page })
 });
 
 test("agenda sem violações de acessibilidade nem rolagem lateral @responsive", async ({ page }) => {
-  await loginReception(page);
+  await login(page, "recepcao");
   for (const view of ["Semana", "Lista", "Dia"]) {
     await page.getByText(view, { exact: true }).click();
     await expect(page.getByRole("radio", { name: view })).toBeChecked();
@@ -76,7 +67,7 @@ test("agenda sem violações de acessibilidade nem rolagem lateral @responsive",
 });
 
 test("agenda responde ao teclado", async ({ page }) => {
-  await loginReception(page);
+  await login(page, "recepcao");
   await page.getByRole("radio", { name: "Dia" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Semana" })).toBeChecked();

@@ -327,9 +327,10 @@ def _require_public_booking() -> None:
     "/invites",
     response_model=InviteRead,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(_require_public_booking)],
 )
 def create_invite(payload: InviteCreate, service: Manager) -> dict[str, Any]:
+    # Dentro da rota: só quem pode administrar a agenda descobre que o recurso está desligado.
+    _require_public_booking()
     with _http_errors():
         token, expires_at = service.invite(payload)
     return {"token": token, "expires_at": expires_at}

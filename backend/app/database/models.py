@@ -20,6 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.sqlite import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.version import CLINICAL_POLICY_VERSION
 from app.database.session import Base
 from app.domain.document_review import rejected_entities
 
@@ -325,7 +326,7 @@ class MedicationModel(Base):
     )
     policy_source_refs: Mapped[list[str]] = mapped_column(JSON, default=list)
     policy_version: Mapped[str] = mapped_column(
-        String(40), default="demo_policy_2026-07-r1", nullable=False
+        String(40), default=CLINICAL_POLICY_VERSION, nullable=False
     )
     source_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
     institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True)

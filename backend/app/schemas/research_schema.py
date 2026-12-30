@@ -317,14 +317,6 @@ class TimelineEventCreate(BaseModel):
     visibility_classification: Literal["clinical", "restricted"] = "clinical"
 
 
-class TimelineEventRead(TimelineEventCreate):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: str
-    institution_id: str
-    created_at: datetime
-
-
 class DataQualityFindingRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -548,14 +540,3 @@ class StudyWorkspaceRead(BaseModel):
     data_quality: dict = Field(default_factory=dict)
     readiness: list[dict] = Field(default_factory=list)
     research_packages: list[ResearchPackageRead] = Field(default_factory=list)
-
-
-class StudyProtocolReviewEnvelope(BaseModel):
-    protocol: StudyProtocolVersionRead
-    study: ResearchStudyRead
-
-    @model_validator(mode="after")
-    def same_study(self) -> StudyProtocolReviewEnvelope:
-        if self.protocol.study_id != self.study.id:
-            raise ValueError("protocol e study divergentes")
-        return self
