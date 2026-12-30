@@ -27,7 +27,7 @@ from app.reports.schemas import (
     ReportSource,
 )
 from app.services.ai_settings import AISettingsService
-from app.services.clinical_snapshot import clinical_snapshot_hash
+from app.services.clinical_snapshot import verified_clinical_snapshot
 from app.services.patient_history_service import PatientHistoryService
 
 
@@ -60,10 +60,7 @@ class ReportEvidenceBundleBuilder:
         report_mode: str,
         anonymized: bool,
     ) -> ReportEvidenceBundle:
-        snapshot = dict(audit.clinical_snapshot)
-        algorithm, actual_hash = clinical_snapshot_hash(snapshot)
-        if audit.hash_algorithm != algorithm or audit.snapshot_hash != actual_hash:
-            raise ValueError("Falha de integridade no snapshot clínico da decisão.")
+        snapshot = verified_clinical_snapshot(audit)
 
         patient = dict(snapshot.get("patient") or {})
         medication = dict(snapshot.get("medication") or {})

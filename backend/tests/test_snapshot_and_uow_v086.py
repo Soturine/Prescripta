@@ -1,8 +1,10 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select, update
 
 from app.database.models import (
     AuditEventModel,
+    GeneratedReportModel,
     MedicationModel,
     PatientModel,
     PrescriptionAuditModel,
@@ -88,6 +90,33 @@ def test_snapshot_cannot_be_replaced_after_commit(
     with pytest.raises(ValueError, match="imutáveis"):
         db_session.commit()
     db_session.rollback()
+
+
+def test_a_snapshot_changed_in_the_database_is_never_reported_nor_explained(
+    client: TestClient, create_test_user, auth_headers, db_session
+):
+    """A trava do ORM não vê quem altera a linha direto no banco; o hash vê."""
+    audit_id, _, _ = _create_decision(client, create_test_user, auth_headers)
+    headers = auth_headers("snapshot@test.local", "Admin@12345")
+    snapshot = dict(db_session.get(PrescriptionAuditModel, audit_id).clinical_snapshot)
+    snapshot["decision"] = {**snapshot["decision"], "alerts": []}
+    db_session.execute(
+        update(PrescriptionAuditModel.__table__)
+        .where(PrescriptionAuditModel.__table__.c.id == audit_id)
+        .values(clinical_snapshot=snapshot)
+    )
+    db_session.commit()
+
+    responses = [
+        client.get(f"/api/reports/prescriptions/{audit_id}/preview", headers=headers),
+        client.post(f"/api/reports/prescriptions/{audit_id}/pdf", headers=headers),
+        client.post("/api/prescriptions/explain", headers=headers, json={"audit_id": audit_id}),
+    ]
+    assert [response.status_code for response in responses] == [409, 409, 409]
+    assert {response.json()["detail"]["code"] for response in responses} == {
+        "snapshot_integrity_failed"
+    }
+    assert db_session.scalar(select(func.count()).select_from(GeneratedReportModel)) == 0
 
 
 def test_prescription_transaction_rolls_back_audit_and_events_on_failure(

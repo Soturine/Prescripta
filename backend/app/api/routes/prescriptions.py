@@ -36,7 +36,7 @@ from app.services.alternative_service import AlternativeService
 from app.services.audit_service import AuditService
 from app.services.clinical_context_graph import build_clinical_context_graph
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
-from app.services.clinical_snapshot import build_clinical_snapshot
+from app.services.clinical_snapshot import build_clinical_snapshot, verified_clinical_snapshot
 from app.services.decision_override_service import (
     DecisionOverrideError,
     DecisionOverrideService,
@@ -365,7 +365,7 @@ def explain_prescription(
     ):
         raise HTTPException(status_code=404, detail="Decisão clínica não encontrada.")
     explanation = AIExplainer(settings, db).explain_snapshot(
-        audit.clinical_snapshot, requester_role=current_user.role
+        verified_clinical_snapshot(audit), requester_role=current_user.role
     )
     AuditService(db).record_action(
         user=current_user,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.database.models import PrescriptionAuditModel
 from app.domain.clinical_decision import ClinicalDecisionEnvelope
 from app.domain.medication import Medication
 from app.domain.patient import Patient
@@ -114,6 +115,19 @@ def build_clinical_snapshot(
         },
     }
     return json_compatible(snapshot)
+
+
+class SnapshotIntegrityError(ValueError):
+    """O conteúdo gravado não corresponde ao hash da decisão."""
+
+
+def verified_clinical_snapshot(audit: PrescriptionAuditModel) -> dict[str, Any]:
+    """Única leitura permitida do snapshot de uma decisão gravada."""
+
+    snapshot = dict(audit.clinical_snapshot)
+    if (audit.hash_algorithm, audit.snapshot_hash) != clinical_snapshot_hash(snapshot):
+        raise SnapshotIntegrityError("Falha de integridade no snapshot clínico da decisão.")
+    return snapshot
 
 
 def clinical_snapshot_hash(snapshot: dict[str, Any]) -> tuple[str, str]:

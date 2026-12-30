@@ -2,8 +2,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Response, status
+from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -53,6 +54,7 @@ from app.database.session import (
 )
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.clinical_snapshot import SnapshotIntegrityError
 
 
 @asynccontextmanager
@@ -86,6 +88,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(SafeObservabilityMiddleware)
+
+
+@app.exception_handler(SnapshotIntegrityError)
+def snapshot_integrity_failed(_request: Request, exc: SnapshotIntegrityError) -> JSONResponse:
+    detail = {"code": "snapshot_integrity_failed", "message": str(exc)}
+    return JSONResponse({"detail": detail}, status_code=status.HTTP_409_CONFLICT)
+
 
 app.include_router(auth.router, prefix=settings.api_prefix)
 app.include_router(access.router, prefix=settings.api_prefix)
