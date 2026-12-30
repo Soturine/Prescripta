@@ -6,6 +6,7 @@ especialista em saúde revisou este trabalho.
 
 ## Conteúdo
 
+- [Handoff](HANDOFF.md): resumo para quem chega agora, até a v1.2.1.
 - [Registro de achados](FINDINGS_REGISTER.md): o que estava errado, a correção e o teste.
 - [Pull requests e branches](PR_AND_BRANCH_TRIAGE.md): o que entrou, o que esperou e por quê.
 - [Uso das ferramentas](DOGFOOD.md) e [manifesto das execuções](RUN_MANIFEST.json).
