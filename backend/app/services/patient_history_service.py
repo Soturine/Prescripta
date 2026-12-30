@@ -19,6 +19,11 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.domain.document_review import (
+    ReviewConflictError,
+    rejected_entities,
+    select_accepted_entities,
+)
 from app.schemas.patient_history_schema import PatientClinicalDocumentCreate
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
@@ -167,6 +172,7 @@ class PatientHistoryService:
                     "allowed_status": "pending_review",
                 },
                 purpose="clinical_document_extraction",
+                data_classification="sensitive",
                 config=config,
             )
             parsed = ClinicalDocumentExtractionPayload.model_validate(raw)
@@ -176,6 +182,17 @@ class PatientHistoryService:
         except (AIConfigurationError, ValidationError, ValueError):
             parsed = self._fallback_extract(document)
 
+        # Uma proposta nova torna obsoletas as pendentes; o que já foi aceito permanece.
+        for stale in self.db.scalars(
+            select(PatientDocumentExtractionModel)
+            .where(
+                PatientDocumentExtractionModel.document_id == document.id,
+                PatientDocumentExtractionModel.review_status == "pending_review",
+            )
+            .with_for_update()
+        ):
+            stale.review_status = "superseded"
+            stale.validation_status = "superseded"
         extraction = PatientDocumentExtractionModel(
             patient_id=patient.id,
             document_id=document.id,
@@ -222,16 +239,38 @@ class PatientHistoryService:
         justification: str | None = None,
     ) -> PatientDocumentExtractionModel:
         now = datetime.now(UTC)
+        # Trava paciente e depois extração, sempre nesta ordem: as listas do paciente são
+        # lidas-modificadas-gravadas, e a mesma extração só pode receber uma decisão.
+        self.db.refresh(patient, with_for_update=True)
+        self.db.refresh(extraction, with_for_update=True)
+        proposed = extraction.extracted_entities or {}
+        entities = (
+            {} if decision == "reject" else select_accepted_entities(proposed, accepted_entities)
+        )
+        target_status = "rejected" if decision == "reject" else "accepted"
+        if extraction.review_status != "pending_review":
+            if (
+                extraction.review_status == target_status
+                and (extraction.accepted_entities or {}) == entities
+            ):
+                return extraction
+            raise ReviewConflictError(
+                "Extração já revisada com outra decisão ou substituída por extração mais nova."
+            )
+        extraction.accepted_entities = entities
+        extraction.review_justification = justification
         document = self.db.get(PatientClinicalDocumentModel, extraction.document_id)
         if decision == "reject":
             extraction.review_status = "rejected"
             extraction.validation_status = "rejected"
             if document is not None:
-                document.review_status = "rejected"
-                document.validation_status = "rejected"
+                previously_accepted = extraction.document_id in self._accepted_by_document(
+                    patient.id
+                )
+                document.review_status = "accepted" if previously_accepted else "rejected"
+                document.validation_status = "reviewed" if previously_accepted else "rejected"
             status = "rejected"
         else:
-            entities = accepted_entities or extraction.extracted_entities or {}
             self._apply_entities(patient, entities, document_id=extraction.document_id)
             extraction.review_status = "accepted"
             extraction.validation_status = "reviewed"
@@ -244,8 +283,12 @@ class PatientHistoryService:
             self._timeline(
                 patient_id=patient.id,
                 event_type="document_entities_reviewed",
-                title="Itens do documento aplicados ao histórico",
-                summary="Entidades extraídas foram revisadas por humano e aplicadas ao perfil.",
+                title="Revisão de documento concluída",
+                summary=(
+                    "Itens selecionados por revisão humana foram aplicados ao perfil."
+                    if entities
+                    else "Revisão humana concluída sem aceitar nenhum item."
+                ),
                 source_type="document_extraction",
                 source_system=document.source_system if document else None,
                 payload={"document_id": extraction.document_id, "entities": entities},
@@ -267,6 +310,8 @@ class PatientHistoryService:
                 "extraction_id": extraction.id,
                 "decision": decision,
                 "justification": justification,
+                "accepted_counts": _entity_counts(entities),
+                "rejected_counts": _entity_counts(rejected_entities(proposed, entities)),
                 "secret_logged": False,
             },
         )
@@ -341,8 +386,22 @@ class PatientHistoryService:
         include_identifiable: bool = False,
     ) -> dict[str, Any]:
         documents = self.list_documents(patient.id)
-        reviewed_docs = [doc for doc in documents if doc.review_status == "accepted"]
-        reviewed_entities = self._merge_reviewed_entities(reviewed_docs)
+        accepted_by_document = self._accepted_by_document(patient.id)
+        reviewed_docs = [doc for doc in documents if doc.id in accepted_by_document]
+        reviewed_entities = self._merge_reviewed_entities(accepted_by_document)
+        reviewed_document_rows = [
+            {
+                "id": doc.id,
+                "document_type": doc.document_type,
+                "title": doc.title,
+                "summary": self._reviewed_summary(doc),
+                "validation_status": "reviewed",
+                "review_status": "accepted",
+                "source_type": doc.source_type,
+                "source_system": doc.source_system,
+            }
+            for doc in reviewed_docs[:12]
+        ]
         imports = list(
             self.db.scalars(
                 select(ClinicalImportBatchModel)
@@ -353,7 +412,10 @@ class PatientHistoryService:
         medication_history = list(
             self.db.scalars(
                 select(PatientMedicationHistoryModel)
-                .where(PatientMedicationHistoryModel.patient_id == patient.id)
+                .where(
+                    PatientMedicationHistoryModel.patient_id == patient.id,
+                    PatientMedicationHistoryModel.validation_status == "reviewed",
+                )
                 .order_by(PatientMedicationHistoryModel.created_at.desc())
             )
         )
@@ -393,35 +455,11 @@ class PatientHistoryService:
                     patient.clinical_profile_completeness_score or 0
                 ),
             },
-            "documents": [
-                {
-                    "id": doc.id,
-                    "document_type": doc.document_type,
-                    "title": doc.title,
-                    "summary": doc.summary,
-                    "validation_status": doc.validation_status,
-                    "review_status": doc.review_status,
-                    "source_type": doc.source_type,
-                    "source_system": doc.source_system,
-                }
-                for doc in reviewed_docs[:12]
-            ],
-            "reviewed_documents": [
-                {
-                    "id": doc.id,
-                    "document_type": doc.document_type,
-                    "title": doc.title,
-                    "summary": doc.summary,
-                    "validation_status": doc.validation_status,
-                    "review_status": doc.review_status,
-                    "source_type": doc.source_type,
-                    "source_system": doc.source_system,
-                }
-                for doc in reviewed_docs[:12]
-            ],
+            "documents": reviewed_document_rows,
+            "reviewed_documents": reviewed_document_rows,
             "reviewed_entities": reviewed_entities,
             "reviewed_extractions": [
-                {"document_id": doc.id, "entities": doc.extracted_entities}
+                {"document_id": doc.id, "entities": accepted_by_document[doc.id]}
                 for doc in reviewed_docs[:12]
             ],
             "medication_history": [
@@ -435,7 +473,13 @@ class PatientHistoryService:
                 }
                 for item in medication_history[:20]
             ],
-            "timeline": self.timeline(patient.id)[:20],
+            # O texto do documento só entra no contexto pela revisão; o evento de anexo pode
+            # carregar trecho bruto ainda pendente ou rejeitado.
+            "timeline": [
+                event
+                for event in self.timeline(patient.id)
+                if event["event_type"] != "document_uploaded"
+            ][:20],
             "imported_context": [
                 {
                     "id": batch.id,
@@ -588,11 +632,22 @@ class PatientHistoryService:
         )
         if entities.get("pregnancy_or_lactation") is True:
             patient.pregnancy_or_lactation = True
-        for medication_name in list(entities.get("medications") or []):
+        known = set(
+            self.db.scalars(
+                select(PatientMedicationHistoryModel.medication_name).where(
+                    PatientMedicationHistoryModel.patient_id == patient.id,
+                    PatientMedicationHistoryModel.source_document_id == document_id,
+                )
+            )
+        )
+        for medication_name in entities.get("medications") or []:
+            name = medication_name[:180]
+            if name in known:
+                continue
             self.db.add(
                 PatientMedicationHistoryModel(
                     patient_id=patient.id,
-                    medication_name=str(medication_name)[:180],
+                    medication_name=name,
                     source_document_id=document_id,
                     validation_status="reviewed",
                 )
@@ -626,9 +681,36 @@ class PatientHistoryService:
             )
         )
 
+    def _accepted_by_document(self, patient_id: int) -> dict[int, dict[str, Any]]:
+        """União dos itens aceitos por documento, em ordem de revisão."""
+
+        result: dict[int, dict[str, Any]] = {}
+        for extraction in self.db.scalars(
+            select(PatientDocumentExtractionModel)
+            .where(
+                PatientDocumentExtractionModel.patient_id == patient_id,
+                PatientDocumentExtractionModel.review_status == "accepted",
+                PatientDocumentExtractionModel.accepted_entities.is_not(None),
+            )
+            .order_by(PatientDocumentExtractionModel.id)
+        ):
+            merged = result.setdefault(extraction.document_id, {})
+            for key, value in (extraction.accepted_entities or {}).items():
+                merged[key] = (
+                    merge_terms(merged.get(key), value) if isinstance(value, list) else value
+                )
+        return result
+
+    @staticmethod
+    def _reviewed_summary(document: PatientClinicalDocumentModel) -> str:
+        """Omite o resumo derivado do texto bruto: ele não passou pela revisão por item."""
+
+        automatic = (document.raw_text or "")[:240]
+        return "" if automatic and document.summary == automatic else document.summary
+
     def _merge_reviewed_entities(
         self,
-        documents: list[PatientClinicalDocumentModel],
+        accepted_by_document: dict[int, dict[str, Any]],
     ) -> dict[str, list[str]]:
         merged: dict[str, list[str]] = {
             "medications": [],
@@ -638,8 +720,7 @@ class PatientHistoryService:
             "reproductive_factors": [],
             "adverse_reactions": [],
         }
-        for document in documents:
-            entities = document.extracted_entities or {}
+        for entities in accepted_by_document.values():
             for key in merged:
                 merged[key] = merge_terms(merged[key], list(entities.get(key) or []))
         return merged
@@ -675,6 +756,10 @@ class PatientHistoryService:
         if patient.name:
             minimized = re.sub(re.escape(patient.name), "[paciente]", minimized, flags=re.I)
         return minimized
+
+
+def _entity_counts(entities: dict[str, Any]) -> dict[str, int]:
+    return {key: len(value) if isinstance(value, list) else 1 for key, value in entities.items()}
 
 
 def _document_extraction_prompt() -> str:

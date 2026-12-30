@@ -112,6 +112,10 @@ def _ensure_sqlite_v04_columns() -> None:
             "institutional_policy": "JSON NOT NULL DEFAULT '{}'",
             "sensitive_data_segments": "JSON NOT NULL DEFAULT '[]'",
         },
+        "patient_document_extractions": {
+            "accepted_entities": "JSON",
+            "review_justification": "TEXT",
+        },
         "patient_access_grants": {
             "institution_id": "VARCHAR(100) NOT NULL DEFAULT 'demo'",
             "capability": "VARCHAR(80) NOT NULL DEFAULT 'patient.read'",

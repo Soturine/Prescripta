@@ -19,6 +19,7 @@ from sqlalchemy.dialects.sqlite import JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.session import Base
+from app.domain.document_review import rejected_entities
 
 
 class PatientModel(Base):
@@ -1126,6 +1127,9 @@ class PatientDocumentExtractionModel(Base):
     provider: Mapped[str] = mapped_column(String(80), default="fallback", nullable=False)
     model: Mapped[str | None] = mapped_column(String(160), nullable=True)
     extracted_entities: Mapped[dict] = mapped_column(JSON, default=dict)
+    # NULL = ainda não revisado; {} = revisado e nada aceito. Só esta coluna alimenta o contexto.
+    accepted_entities: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    review_justification: Mapped[str | None] = mapped_column(Text, nullable=True)
     confidence: Mapped[float] = mapped_column(Float, default=0, nullable=False)
     validation_status: Mapped[str] = mapped_column(
         String(40), default="pending_review", nullable=False, index=True
@@ -1138,6 +1142,12 @@ class PatientDocumentExtractionModel(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
+
+    @property
+    def rejected_entities(self) -> dict:
+        if self.accepted_entities is None:
+            return {}
+        return rejected_entities(self.extracted_entities or {}, self.accepted_entities)
 
 
 class PatientMedicationHistoryModel(Base):

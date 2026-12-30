@@ -276,6 +276,8 @@ class EmergencyProtocolService:
                     "allowed_evidence_refs": sorted(evidence_refs),
                 },
                 purpose="protocol_explanation",
+                # Contexto e pergunta são texto livre digitado durante um atendimento.
+                data_classification="sensitive" if context or question else "public",
                 config=config,
             )
             narrative = ProtocolNarrative.model_validate(raw)

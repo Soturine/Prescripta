@@ -158,27 +158,32 @@ def test_external_calls_disabled_prevents_provider_call_and_uses_fallback(
     assert explained.json()["used_fallback"] is True
 
 
-def test_selected_model_is_used_by_real_external_ai_call(
+LOCAL_URL = "http://127.0.0.1:11434"
+
+
+def test_selected_model_is_used_by_real_local_ai_call(
     client: TestClient,
     db_session: Session,
     auth_headers,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Contexto de paciente só usa provider local (RE-A03); o modelo escolhido é o chamado."""
+
     headers = _headers(client, db_session, auth_headers)
     captured: dict[str, str] = {}
     client.post(
         "/api/settings/ai/credentials",
         headers=headers,
-        json={"provider": "openai", "api_key": "sk-test-secret-1234", "persist": True},
+        json={"provider": "ollama", "base_url": LOCAL_URL, "persist": True},
     )
     client.post(
         "/api/settings/ai/select-model",
         headers=headers,
         json={
-            "provider": "openai",
+            "provider": "ollama",
             "selected_model": "gpt-selected-test",
             "custom_model": None,
-            "base_url": None,
+            "base_url": LOCAL_URL,
             "enable_external_calls": True,
             "timeout_seconds": 30,
             "temperature": 0.2,
@@ -193,27 +198,21 @@ def test_selected_model_is_used_by_real_external_ai_call(
         _method,
         _url,
         *,
-        headers,
         json_body,
         timeout_seconds,
         **_kwargs,
     ):
         captured["model"] = json_body["model"]
-        assert "Authorization" in headers
         assert timeout_seconds == 30
         return FakeResponse(
             {
-                "choices": [
-                    {
-                        "message": {
-                            "content": (
-                                '{"simple_explanation":"ok","technical_summary":"ok",'
-                                '"review_questions":["revisar"],'
-                                '"educational_notice":"ok"}'
-                            )
-                        }
-                    }
-                ]
+                "message": {
+                    "content": (
+                        '{"simple_explanation":"ok","technical_summary":"ok",'
+                        '"review_questions":["revisar"],'
+                        '"educational_notice":"ok"}'
+                    )
+                }
             }
         )
 
@@ -226,7 +225,7 @@ def test_selected_model_is_used_by_real_external_ai_call(
 
     assert explained.status_code == 200
     assert captured["model"] == "gpt-selected-test"
-    assert explained.json()["provider"] == "openai"
+    assert explained.json()["provider"] == "ollama"
     assert explained.json()["model"] == "gpt-selected-test"
     assert explained.json()["used_fallback"] is False
 

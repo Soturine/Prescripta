@@ -58,19 +58,33 @@ MIGRATION_VIEWS = {
 }
 
 
-@pytest.fixture(autouse=True)
-def reset_database() -> Generator[None, None, None]:
-    postgres = engine.dialect.name == "postgresql"
-    if postgres:
+@pytest.fixture(scope="session", autouse=True)
+def _postgres_schema() -> Generator[None, None, None]:
+    """No PostgreSQL o schema é criado uma vez; cada teste recebe tabelas vazias por TRUNCATE."""
+
+    if engine.dialect.name == "postgresql":
         with engine.begin() as connection:
             for name in MIGRATION_VIEWS:
                 connection.exec_driver_sql(f"DROP VIEW IF EXISTS {name}")
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    if postgres:
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
         with engine.begin() as connection:
             for ddl in MIGRATION_VIEWS.values():
                 connection.exec_driver_sql(ddl)
+    yield
+
+
+@pytest.fixture(autouse=True)
+def reset_database(_postgres_schema: None) -> Generator[None, None, None]:
+    if engine.dialect.name == "postgresql":
+        tables = ", ".join(f'"{table.name}"' for table in Base.metadata.sorted_tables)
+        with engine.begin() as connection:
+            # Falha rápido se um teste anterior deixou transação aberta, em vez de travar.
+            connection.exec_driver_sql("SET LOCAL lock_timeout = '15s'")
+            connection.exec_driver_sql(f"TRUNCATE {tables} RESTART IDENTITY CASCADE")
+    else:
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
     yield
 
 

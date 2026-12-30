@@ -12,6 +12,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.session import get_db
+from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient_history_schema import (
@@ -411,14 +412,21 @@ def review_patient_document_extraction(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Extração clínica não encontrada.",
         )
-    return PatientHistoryService(db).review_extraction(
-        patient,
-        extraction,
-        decision=payload.decision,
-        accepted_entities=payload.accepted_entities,
-        user=current_user,
-        justification=payload.justification,
-    )
+    try:
+        return PatientHistoryService(db).review_extraction(
+            patient,
+            extraction,
+            decision=payload.decision,
+            accepted_entities=payload.accepted_entities,
+            user=current_user,
+            justification=payload.justification,
+        )
+    except ReviewSelectionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+    except ReviewConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 @router.get(

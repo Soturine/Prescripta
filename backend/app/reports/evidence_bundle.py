@@ -466,7 +466,11 @@ class ReportEvidenceBundleBuilder:
     def _ai_context(self) -> ReportAIContext:
         config = AISettingsService(self.db).runtime_config()
         return ReportAIContext(
-            allow_external_ai=bool(config.enable_external_calls and config.provider != "fallback"),
+            allow_external_ai=bool(
+                config.enable_external_calls
+                and config.provider != "fallback"
+                and AISettingsService.allows_data(config, "sensitive")
+            ),
             provider=config.provider,
             model=config.model or "deterministic",
             send_identifiable_data=False,

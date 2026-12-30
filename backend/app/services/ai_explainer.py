@@ -109,6 +109,7 @@ class AIExplainer:
                         system_instructions=SYSTEM_INSTRUCTIONS,
                         payload=self._build_context(payload, requester_role),
                         purpose="prescription_explanation",
+                        data_classification="sensitive",
                         config=config,
                     )
                     draft = self._draft_from_json(raw)
@@ -164,6 +165,7 @@ class AIExplainer:
                         system_instructions=SYSTEM_INSTRUCTIONS,
                         payload=context,
                         purpose="prescription_explanation_from_snapshot",
+                        data_classification="sensitive",
                         config=config,
                     )
                     draft = self._draft_from_json(raw)

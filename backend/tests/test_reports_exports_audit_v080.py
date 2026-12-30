@@ -152,16 +152,16 @@ def test_ai_report_composer_rejects_invalid_source_and_uses_fallback(
     client.post(
         "/api/settings/ai/credentials",
         headers=headers,
-        json={"provider": "openai", "api_key": "sk-test-secret-1234", "persist": True},
+        json={"provider": "ollama", "base_url": "http://127.0.0.1:11434", "persist": True},
     )
     client.post(
         "/api/settings/ai/select-model",
         headers=headers,
         json={
-            "provider": "openai",
+            "provider": "ollama",
             "selected_model": "gpt-report-test",
             "custom_model": None,
-            "base_url": None,
+            "base_url": "http://127.0.0.1:11434",
             "enable_external_calls": True,
             "timeout_seconds": 30,
             "temperature": 0.2,

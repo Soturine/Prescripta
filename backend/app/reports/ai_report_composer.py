@@ -53,6 +53,8 @@ class AIReportComposer:
                         "report_evidence_bundle": self._ai_safe_bundle(bundle),
                     },
                     purpose=f"report_{bundle.report_type}",
+                    # Todo relatório nasce de paciente, importação ou trilha de auditoria.
+                    data_classification="sensitive",
                     config=config,
                 )
                 self._assert_no_reserved_fields(raw)

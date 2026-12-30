@@ -92,8 +92,18 @@ PROVIDER_CATALOG = {
 _MEMORY_CREDENTIALS: dict[str, dict[str, str | None]] = {}
 
 
+# Classificações que podem sair para um provider externo. Lista de permissão: qualquer valor ausente
+# ou desconhecido é tratado como sensível e só pode usar provider local.
+EXTERNAL_DATA_CLASSIFICATIONS = frozenset({"public", "synthetic", "internal_demo"})
+LOCAL_AI_PROVIDERS = frozenset({"ollama"})
+
+
 class AIConfigurationError(ValueError):
     pass
+
+
+class AIDataPolicyError(AIConfigurationError):
+    """Classificação de dados não autoriza o provider configurado."""
 
 
 @dataclass(frozen=True)
@@ -468,6 +478,7 @@ class AISettingsService:
                 ),
                 payload={"test": "prescripta_ai_settings"},
                 purpose="connection_test",
+                data_classification="public",
                 config=config,
             )
             if result.get("ok") is not True:
@@ -555,9 +566,22 @@ class AISettingsService:
         system_instructions: str,
         payload: dict,
         purpose: str,
+        data_classification: str,
         config: ActiveAIConfig | None = None,
     ) -> dict:
+        """Único ponto de saída para providers de IA.
+
+        `data_classification` é obrigatório: contexto de paciente (`sensitive`/`restricted`) só pode
+        usar provider local, e a negação acontece antes de qualquer rede.
+        """
         config = config or self.runtime_config()
+        if not self.allows_data(config, data_classification):
+            self._record_outbound_call(
+                config, purpose, "blocked_by_data_policy", "AIDataPolicyError"
+            )
+            raise AIDataPolicyError(
+                "Contexto de paciente não é enviado a provider externo; usando fallback local."
+            )
         if not self._provider_ready(config):
             raise AIConfigurationError("Provider externo não configurado; usando fallback local.")
         if self._provider_degraded(config.provider):
@@ -580,6 +604,13 @@ class AISettingsService:
             self._record_outbound_call(config, purpose, "error", safe_error)
             self._record_provider_failure(config.provider, safe_error)
             raise
+
+    @staticmethod
+    def allows_data(config: ActiveAIConfig, data_classification: str) -> bool:
+        return (
+            config.provider in LOCAL_AI_PROVIDERS
+            or data_classification in EXTERNAL_DATA_CLASSIFICATIONS
+        )
 
     def _provider_ready(self, config: ActiveAIConfig) -> bool:
         if config.provider == "fallback" or not config.enable_external_calls:

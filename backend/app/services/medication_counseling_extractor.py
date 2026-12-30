@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -256,57 +255,6 @@ class FallbackDeterministicProvider:
         )
 
 
-class OpenAICompatibleCounselingProvider:
-    provider_name = "openai_compatible"
-
-    def __init__(self, provider_name: str, app_settings: Settings | None = None) -> None:
-        self.provider_name = provider_name
-        self.settings = app_settings or settings
-
-    def extract(self, request: CounselingExtractionRequest) -> dict:
-        from openai import OpenAI
-
-        client_kwargs = {"api_key": self.settings.ai_api_key or "local"}
-        if self.settings.ai_base_url:
-            client_kwargs["base_url"] = self.settings.ai_base_url
-        client = OpenAI(**client_kwargs)
-        response = client.responses.create(
-            model=self.settings.ai_model,
-            instructions=PROVIDER_INSTRUCTIONS,
-            input=json.dumps(
-                {
-                    "active_ingredient": request.active_ingredient,
-                    "jurisdiction": request.jurisdiction,
-                    "source_text": request.source_text,
-                    "patient_context": request.patient_context,
-                    "source_id": request.source_id,
-                    "source_name": request.source_name,
-                    "source_version": request.source_version,
-                },
-                ensure_ascii=False,
-            ),
-            text={"format": {"type": "json_object"}, "verbosity": "low"},
-        )
-        return json.loads(response.output_text)
-
-
-class GPTProvider(OpenAICompatibleCounselingProvider):
-    def __init__(self, app_settings: Settings | None = None) -> None:
-        super().__init__("gpt", app_settings)
-
-
-class LlamaProvider(OpenAICompatibleCounselingProvider):
-    def __init__(self, app_settings: Settings | None = None) -> None:
-        super().__init__("llama", app_settings)
-
-
-class GeminiProvider:
-    provider_name = "gemini"
-
-    def extract(self, request: CounselingExtractionRequest) -> dict:
-        return FallbackDeterministicProvider().extract(request)
-
-
 class ConfiguredAIProvider:
     def __init__(self, db: Session, app_settings: Settings | None = None) -> None:
         self.settings = app_settings or settings
@@ -321,7 +269,6 @@ class ConfiguredAIProvider:
                 "active_ingredient": request.active_ingredient,
                 "jurisdiction": request.jurisdiction,
                 "source_text": request.source_text,
-                "patient_context": request.patient_context,
                 "source_id": request.source_id,
                 "source_name": request.source_name,
                 "source_url": request.source_url,
@@ -329,6 +276,7 @@ class ConfiguredAIProvider:
                 "supported_output_schema": "MedicationCounselingProviderOutput",
             },
             purpose="medication_counseling_extraction",
+            data_classification="public",
             config=self.config,
         )
 
@@ -507,16 +455,4 @@ class MedicationCounselingExtractor:
             if configured.config.enable_external_calls and configured.config.provider != "fallback":
                 return configured
             return FallbackDeterministicProvider()
-        provider = self.settings.ai_provider.strip().lower()
-        external_ready = self.settings.ai_api_key.strip() or self.settings.ai_base_url.strip()
-        if provider == "openai" and external_ready and self.settings.ai_enable_external_calls:
-            return GPTProvider(self.settings)
-        if (
-            provider in {"llama", "local", "ollama"}
-            and external_ready
-            and self.settings.ai_enable_external_calls
-        ):
-            return LlamaProvider(self.settings)
-        if provider == "gemini" and external_ready and self.settings.ai_enable_external_calls:
-            return GeminiProvider()
         return FallbackDeterministicProvider()

@@ -65,6 +65,13 @@ class PatientDocumentExtractionRead(BaseModel):
     provider: str
     model: str | None
     extracted_entities: dict[str, Any]
+    accepted_entities: dict[str, Any] | None = Field(
+        default=None, description="Null antes da revisão; objeto vazio quando nada foi aceito."
+    )
+    rejected_entities: dict[str, Any] = Field(
+        default_factory=dict, description="Itens propostos e não aceitos na revisão."
+    )
+    review_justification: str | None = None
     confidence: float
     validation_status: str
     review_status: str
@@ -75,7 +82,13 @@ class PatientDocumentExtractionRead(BaseModel):
 
 class PatientDocumentReviewRequest(BaseModel):
     decision: Literal["accept", "reject"]
-    accepted_entities: dict[str, Any] | None = None
+    accepted_entities: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "Obrigatório em `accept`: subconjunto explícito da proposta. Vazio significa que "
+            "nenhum item foi aceito; ausência é erro, nunca aceite automático."
+        ),
+    )
     justification: str | None = Field(default=None, max_length=1000)
 
 

@@ -128,6 +128,7 @@ class AITaskRouter:
                     system_instructions=self._system_instructions(request.task_type),
                     payload=self._minimized_payload(request),
                     purpose=request.purpose,
+                    data_classification=request.data_classification,
                     config=configured,
                 )
                 model = configured.model

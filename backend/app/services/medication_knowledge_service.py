@@ -197,6 +197,7 @@ class MedicationKnowledgeService:
                         "source_text": payload.source_text[:12000],
                     },
                     purpose="medication_knowledge_extraction",
+                    data_classification="public",
                     config=config,
                 )
                 extracted = MedicationKnowledgePayload.model_validate(raw)
