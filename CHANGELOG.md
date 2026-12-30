@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Form validation moved to `@hookform/resolvers` 7. The breaking changes affect adapters the project does not use.
+
 ## [1.2.1] - 2026-12-30
 
 No change to clinical rules, the API contract or the database.
