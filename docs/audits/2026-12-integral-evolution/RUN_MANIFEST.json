@@ -1,0 +1,297 @@
+{
+ "manifest_version": 2,
+ "date": "2026-12-30",
+ "environment": "Windows 10, Python 3.12, Node 24, PostgreSQL 17 em container",
+ "notes": [
+  "Os originais ficam fora do repositório porque contêm caminhos locais. O SHA-256 permite conferir uma cópia, não dá acesso ao conteúdo.",
+  "<PRESCRIPTA>, <PY> e <ASSERTIVA> substituem caminhos locais.",
+  "local_changes diz se havia alteração não gravada em commit no diretório testado. null: não registrado."
+ ],
+ "tools": {
+  "assertiva": {
+   "version": "1.10.0",
+   "sha": "80fdc5d67a1878a81bed0d84bb1be0f4bea27a4c"
+  },
+  "derivanta_engine": {
+   "version": "0.1.0",
+   "sha": "809de3c833fb39f3d212a08b093d99b904dd0061"
+  },
+  "derivanta_framework": {
+   "sha": "48589646aa131b809042674741b3bc2e55e4f4d9"
+  }
+ },
+ "runs": [
+  {
+   "id": "AS-BACKEND",
+   "tool": "assertiva",
+   "provenance": "ENGINE_EXECUTED",
+   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "command": "assertiva audit <PRESCRIPTA> --execute --timeout-s 5400 --python <PY> --mutate backend/app/services/dose_calculator.py --mutate-tests backend/tests/test_dose_calculator.py",
+   "exit_code": 0,
+   "runner_status": "PASS",
+   "invocations": 607,
+   "passed": 597,
+   "failed": 0,
+   "skipped": 10,
+   "skip_reason": "testes que exigem PostgreSQL; executados em PG-FULL",
+   "coverage": {
+    "line_percent": 88.65,
+    "branch_percent": 71.55
+   },
+   "original_sha256": "c7e80cb8840a5c2383169a33bbd2dcfe1b33ed61b39cddb69bbaf524d5462ca9",
+   "local_changes": false
+  },
+  {
+   "id": "AS-BACKEND-TIMEOUT",
+   "tool": "assertiva",
+   "provenance": "ENGINE_EXECUTED",
+   "target": "b1042aee300b05af6f7c1ad2a9b7f2d5b42de57d",
+   "command": "assertiva audit <PRESCRIPTA> --execute --python <PY>",
+   "exit_code": 0,
+   "runner_status": "BLOCKED",
+   "note": "limite padrão de 900 s em máquina ocupada por outro projeto; repetida em AS-BACKEND",
+   "local_changes": false
+  },
+  {
+   "id": "AS-FRONTEND",
+   "tool": "assertiva",
+   "provenance": "ENGINE_EXECUTED",
+   "target": "b1042aee300b05af6f7c1ad2a9b7f2d5b42de57d",
+   "command": "assertiva audit <PRESCRIPTA>/frontend --execute",
+   "exit_code": 0,
+   "runner_status": "PASS no Vitest; BLOCKED no Playwright",
+   "invocations": 139,
+   "passed": 139,
+   "failed": 0,
+   "skipped": 0,
+   "coverage": {
+    "line_percent": 85.34,
+    "branch_percent": 72.67
+   },
+   "original_sha256": "7d7950d230f3fe2447cd4c0696224b9b8f7b47c3b7abdc0e8113a9683805dc7d",
+   "local_changes": false
+  },
+  {
+   "id": "AS-MUTATION-1",
+   "tool": "assertiva + cosmic-ray 8.10.0",
+   "provenance": "ENGINE_EXECUTED",
+   "target": "d8bb71bc0082cca74197c0152a28073f9e18a297",
+   "command": "--mutate backend/app/services/dose_calculator.py --mutate-tests test_dose_calculator.py test_dose_dimensions_v086.py test_clinical_decision_orchestrator.py",
+   "exit_code": 0,
+   "mutants": 39,
+   "killed": 11,
+   "timeout": 2,
+   "survived": 26,
+   "original_sha256": "71e7560429e40c4b7f3daa2f59a38a4e77390d0a531adb09ea8e3d67e0b51090",
+   "local_changes": false,
+   "limitations": "só os testes citados rodaram para cada mutante"
+  },
+  {
+   "id": "AS-MUTATION-2",
+   "tool": "assertiva + cosmic-ray 8.10.0",
+   "provenance": "ENGINE_EXECUTED",
+   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "command": "--mutate backend/app/services/dose_calculator.py --mutate-tests test_dose_calculator.py",
+   "exit_code": 0,
+   "mutants": 39,
+   "killed": 38,
+   "timeout": 0,
+   "survived": 1,
+   "original_sha256": "c7e80cb8840a5c2383169a33bbd2dcfe1b33ed61b39cddb69bbaf524d5462ca9",
+   "local_changes": false,
+   "limitations": "só os testes citados rodaram para cada mutante; o sobrevivente foi fechado em e3d4074 e conferido à mão, sem nova rodada da ferramenta"
+  },
+  {
+   "id": "ENG-INSPECT",
+   "tool": "derivanta-engine",
+   "provenance": "ENGINE_EXECUTED",
+   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "command": "derivanta-engine inspect . --maintainability --format json",
+   "exit_code": 0,
+   "findings": {
+    "duplication": 95,
+    "complexity": 74,
+    "unreferenced": 15,
+    "ci": 3
+   },
+   "original_sha256": "7f51299acb03aecd1170c77c213a2be75bd3e33480ad3fd5b796ff9d2adf2fba",
+   "local_changes": false,
+   "local_changes_note": "a ferramenta não registrou o commit; conferido com git antes da execução"
+  },
+  {
+   "id": "SQLITE-FULL",
+   "tool": "pytest",
+   "provenance": "execução direta",
+   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "command": "pytest -q, em cinco partes",
+   "exit_code": 0,
+   "passed": 597,
+   "failed": 0,
+   "skipped": 10,
+   "skip_reason": "testes que exigem PostgreSQL; executados em PG-FULL",
+   "original_sha256": "c2e629d2e76a757df9b9d22f3b31dda6a605ebaeda74ae7fae67ec44076b1b66",
+   "local_changes": true,
+   "local_changes_note": "só documentação e números do site"
+  },
+  {
+   "id": "PG-FULL",
+   "tool": "pytest",
+   "provenance": "execução direta",
+   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "command": "pytest -q, em cinco partes; os três de banco migrado em separado",
+   "environment_variables": [
+    "PRESCRIPTA_TEST_DATABASE_URL",
+    "PRESCRIPTA_DATABASE_URL"
+   ],
+   "exit_code": 0,
+   "passed": 607,
+   "failed": 0,
+   "skipped": 0,
+   "original_sha256": "f679881e2e77ea1d133ccf8b8bdc95a6a9fb76159dbaf5a924e01844dc1c84c5",
+   "local_changes": true,
+   "local_changes_note": "só documentação e números do site"
+  },
+  {
+   "id": "PG-CI",
+   "tool": "pytest",
+   "provenance": "execução direta",
+   "target": "d8bb71bc0082cca74197c0152a28073f9e18a297",
+   "command": "alembic upgrade/downgrade/upgrade/check; pytest -q -rs",
+   "environment_variables": [
+    "PRESCRIPTA_ENV",
+    "PRESCRIPTA_AUTO_SEED",
+    "PRESCRIPTA_DATABASE_URL",
+    "PRESCRIPTA_TEST_DATABASE_URL"
+   ],
+   "exit_code": 0,
+   "passed": 597,
+   "failed": 0,
+   "skipped": 0,
+   "original_sha256": "8b251cd85579764a55af16fe447140ac446c0f8d22dd22fcda43238fb9fc66ec",
+   "local_changes": true,
+   "local_changes_note": "documentação e workflow da CI",
+   "note": "reprodução do novo job da CI"
+  },
+  {
+   "id": "E2E",
+   "tool": "playwright",
+   "provenance": "execução direta",
+   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "command": "playwright test",
+   "exit_code": 0,
+   "passed": 44,
+   "failed": 0,
+   "skipped": 2,
+   "skip_reason": "menu móvel e movimento reduzido só valem nos projetos próprios",
+   "local_changes": true,
+   "local_changes_note": "só documentação e números do site",
+   "original_sha256": "cf4efb45505f5dc2756ef6198d7fd785ab91005c5f221b3f675178264b3effec"
+  },
+  {
+   "id": "SMOKE",
+   "tool": "docker compose",
+   "provenance": "execução direta",
+   "target": "d450c93",
+   "command": "scripts/container-smoke.sh",
+   "exit_code": 0,
+   "note": "inclui queda e volta do banco e a recusa dos conversores CP1255 e CP1258",
+   "local_changes": true,
+   "local_changes_note": "documentação do contrato da API"
+  }
+ ],
+ "negative_controls": [
+  {
+   "control": "NC-01 autorização",
+   "file": "backend/app/services/object_authorization.py",
+   "sabotage": "allowed = True",
+   "detected": true,
+   "first_failure": "tests/test_api_surface.py::test_another_institution_reads_nothing_about_a_patient"
+  },
+  {
+   "control": "NC-02 fonte",
+   "file": "backend/app/reports/ai_report_composer.py",
+   "sabotage": "if False",
+   "detected": true,
+   "first_failure": "tests/test_reports_exports_audit_v080.py::test_ai_report_composer_rejects_invalid_source_and_uses_fallback"
+  },
+  {
+   "control": "NC-03 hash",
+   "file": "backend/app/reports/evidence_bundle.py",
+   "sabotage": "if False:",
+   "detected": false,
+   "first_failure": null
+  },
+  {
+   "control": "NC-04 dose",
+   "file": "backend/app/services/dose_calculator.py",
+   "sabotage": "if converted <= maximum * 2:",
+   "detected": true,
+   "first_failure": "tests/test_clinical_decision_orchestrator.py::test_dose_above_maximum_blocks_aggregate_decision"
+  },
+  {
+   "control": "NC-05 persistência",
+   "file": "backend/app/services/patient_history_service.py",
+   "sabotage": "extraction.accepted_entities = proposed",
+   "detected": true,
+   "first_failure": "tests/test_document_review_integrity.py::test_explicit_empty_selection_accepts_nothing"
+  },
+  {
+   "control": "NC-06 alergia",
+   "file": "backend/app/services/allergy_checker.py",
+   "sabotage": "if True:",
+   "detected": true,
+   "first_failure": "tests/test_allergy_checker.py::test_blocks_when_patient_has_allergy_to_active_ingredient"
+  },
+  {
+   "control": "NC-07 sessão revogada",
+   "file": "backend/app/core/auth.py",
+   "sabotage": "if False:",
+   "detected": true,
+   "first_failure": "tests/test_account_security.py::test_enabling_ends_other_sessions_and_keeps_this_one"
+  },
+  {
+   "control": "NC-08 idempotência",
+   "file": "backend/app/services/clinic_service.py",
+   "sabotage": "if False:",
+   "detected": true,
+   "first_failure": "tests/test_clinic_operations.py::test_replay_with_the_same_key_books_once"
+  },
+  {
+   "control": "NC-03 hash (repetido)",
+   "file": "backend/app/services/clinical_snapshot.py",
+   "sabotage": "if False:",
+   "detected": true,
+   "first_failure": "tests/test_snapshot_and_uow_v086.py::test_a_snapshot_changed_in_the_database_is_never_reported_nor_explained"
+  },
+  {
+   "control": "NC-09 cobertura",
+   "sabotage": "branches cobertos reduzidos a 64,9%",
+   "detected": true,
+   "first_failure": "scripts/check_coverage_ratchet.py"
+  },
+  {
+   "control": "NC-10 contrato",
+   "sabotage": "rota /api/reports removida do OpenAPI",
+   "detected": true,
+   "first_failure": "scripts/check_openapi_compatibility.py"
+  },
+  {
+   "control": "NC-11 idioma",
+   "sabotage": "texto de um botão vazio",
+   "detected": false,
+   "first_failure": null
+  },
+  {
+   "control": "NC-11 idioma (repetido)",
+   "sabotage": "texto de um botão vazio",
+   "detected": true,
+   "first_failure": "scripts/check_i18n_catalogs.mjs"
+  },
+  {
+   "control": "NC-12 imagem",
+   "sabotage": "um byte acrescentado a uma captura",
+   "detected": true,
+   "first_failure": "scripts/check_assets.py"
+  }
+ ]
+}

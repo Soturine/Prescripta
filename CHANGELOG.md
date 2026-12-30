@@ -17,6 +17,7 @@ Details, evidence and what was not tested: `docs/audits/2026-12-integral-evoluti
 - Expired zlib exceptions removed. Base images and dependencies updated: Python, npm and frontend image
   scans report no HIGH or CRITICAL finding. The glibc converters reached by CVE-2026-146838 are removed
   from the backend image; see `docs/security/accepted-risks.md`.
+- Reports and explanations check the stored decision against its hash and refuse a changed record (409).
 
 ### Clinical rules
 
@@ -40,6 +41,7 @@ Details, evidence and what was not tested: `docs/audits/2026-12-integral-evoluti
 - The prescription form starts empty instead of suggesting a dose.
 - `/api/reports` filters access in SQL: 1,506 to 3 queries and 2,959 to 34 ms (p50) with 500 reports.
 - PDF reports keep Portuguese accents.
+- Every page fits a 320 px screen (400% zoom) without sideways scrolling.
 
 ### Removed
 

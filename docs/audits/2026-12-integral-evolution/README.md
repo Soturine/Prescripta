@@ -1,37 +1,83 @@
 # Evolução integral 2026-12
 
-Início: 2026-12-30. Baseline: `main` em `c8e3679e69efd58578fae079d5793310e284088c` (v1.1.0).
-Branch de trabalho: `evolution/2026-12-integral`. Este arquivo é o ponto de retomada.
+Auditoria e evolução da versão 1.1.0 (`c8e3679`) para a 1.2.0, feita por agente de IA a pedido do
+mantenedor. Tudo usa dados sintéticos. **Um teste técnico aprovado não é validação clínica**, e nenhum
+especialista em saúde revisou este trabalho.
 
-Prescripta continua sendo uma demonstração sintética e educacional. Um teste técnico aprovado não é
-validação clínica.
+## Conteúdo
 
-## Baseline executada em 2026-12-30
+- [Registro de achados](FINDINGS_REGISTER.md): o que estava errado, a correção e o teste.
+- [Pull requests e branches](PR_AND_BRANCH_TRIAGE.md): o que entrou, o que esperou e por quê.
+- [Uso das ferramentas](DOGFOOD.md) e [manifesto das execuções](RUN_MANIFEST.json).
+- [Experiência e acessibilidade](UX_ACCESSIBILITY.md).
 
-| Verificação | Resultado |
-|---|---|
-| Backend SQLite, suíte completa | 368 passed, 5 skipped |
-| Backend PostgreSQL 17, suíte completa | 370 passed, 3 skipped |
-| Security agendado `52314653134` | falha: `dnspython` 2.9.1, CVE-2026-128089 |
-| Container agendado `52319452214` | falha: backend 7 HIGH; frontend 29 HIGH/CRITICAL |
+Documentos vivos atualizados: [matriz de capacidades](../../product/capability-matrix.md),
+[limitações](../../product/known-limitations.md), [riscos aceitos](../../security/accepted-risks.md),
+[registro de perigos](../../security/clinical-safety-hazard-log.md),
+[decisões de arquitetura](../../architecture/decisions.md),
+[referências externas](../../benchmark/external-references-2026-12.md) e
+[desempenho](../../performance/v1.2.0-http-benchmark.md).
 
-## Achados
+## Verificações
 
-Estados: `REPRODUCED`, `VERIFIED` (corrigido, com teste que falhava antes), `OPEN`, `BLOCKED`.
+Código testado: `bc70267`. Depois dele só mudaram uma linha de teste, a documentação e os números do
+site. A CI repete os mesmos passos no commit publicado. O commit e o estado de cada execução
+estão no [manifesto](RUN_MANIFEST.json).
 
-| ID | Sev. | Estado | Resumo e evidência |
-|---|---|---|---|
-| RE-A02 | alta | VERIFIED | Seleção vazia aceitava tudo e o contexto lia a proposta inteira. `test_document_review_integrity.py`: 11 falhas antes. Sem as travas, os 2 testes de concorrência em PostgreSQL falham. |
-| RE-A02b | alta | VERIFIED | Texto bruto pendente ou rejeitado chegava ao bundle por resumo e evento de timeline, e dali a IA e relatórios. |
-| RE-A02c | média | VERIFIED | Nova extração rebaixava o documento e apagava do contexto fatos já aceitos. |
-| RE-A03 | alta | VERIFIED | Contexto de paciente ia a provider externo em extração, explicação, relatório e protocolo. Agora o gateway exige classificação e nega antes da rede. `test_ai_data_egress_policy.py` captura o payload enviado. |
-| RE-A03b | média | VERIFIED | Três providers de aconselhamento sem uso contornavam gateway e anti-SSRF. Removidos. |
-| EVO-01 | média | OPEN | O extrator determinístico lê "alergia: dipirona" também como medicamento em uso e ignora negação. |
-| EVO-02 | baixa | VERIFIED | Suíte PostgreSQL recriava o schema por teste. Com `TRUNCATE`, a parte mais lenta caiu de 366 s para 153 s na mesma máquina, com partes diferentes. |
+| Verificação | 1.1.0 | 1.2.0 |
+| --- | --- | --- |
+| Backend, SQLite | 368 passaram, 5 pulados | 597 passaram, 10 pulados |
+| Backend, PostgreSQL 17 | 370 passaram, 3 pulados | 607 passaram, 0 pulados |
+| Cobertura do backend (mínimo 82% / 65%) | não medida | 86,7% / 71,8% (em `d450c93`) |
+| Interface, testes de componente | 98 passaram | 139 passaram |
+| Cobertura da interface: linhas / funções (mínimo 84% / 75%) | não medida | 85,3% / 78,5% |
+| Navegador, com axe e comparação visual | 27 passaram, 2 pulados | 44 passaram, 2 pulados |
+| Vulnerabilidades HIGH ou CRITICAL, Python e npm | 1 em Python | 0 |
+| Vulnerabilidades HIGH ou CRITICAL, imagens | backend 7, interface 29 | backend 1 (EVO-20), interface 0 |
+| Segredos no histórico novo (Gitleaks) | não medido | 0 em 40 commits |
+| Containers: build, migração, saúde, queda e volta do banco | não executado | passou |
+| Backup e restauração com a agenda | não executado | passou, com dados e travas iguais |
+| Instalação a partir de um clone limpo | não executado | passou em Windows e Linux |
+
+Pulados: no SQLite, os dez testes que exigem PostgreSQL, todos executados na rodada PostgreSQL. Nela, três precisam
+de um banco já migrado e rodaram em separado. No
+navegador, dois testes de celular e movimento reduzido em projetos onde não se aplicam.
+
+## Controles negativos
+
+Cada proteção foi quebrada de propósito em uma cópia descartável. A verificação precisa falhar.
+
+| Controle | O que foi quebrado | Resultado |
+| --- | --- | --- |
+| NC-01 | Vínculo com o paciente sempre aceito | Detectado |
+| NC-02 | IA pode citar fonte inexistente | Detectado |
+| NC-03 | Hash do registro da decisão não conferido | **Não detectado**; teste criado (EVO-21), repetido e detectado |
+| NC-04 | Dose até o dobro do limite aceita | Detectado |
+| NC-05 | Revisão grava a proposta inteira | Detectado |
+| NC-06 | Alergia nunca bloqueia | Detectado |
+| NC-07 | Sessão revogada continua válida | Detectado |
+| NC-08 | Pedido repetido marca de novo | Detectado |
+| NC-09 | Cobertura abaixo do mínimo | Detectado |
+| NC-10 | Rota retirada do contrato da API | Detectado |
+| NC-11 | Texto de tela vazio | **Não detectado**; checagem corrigida (EVO-22), repetida e detectada |
+| NC-12 | Imagem alterada sem atualizar o manifesto | Detectado |
+
+A mutação do cálculo de dose, com 39 defeitos, mostrou que o limite exato e a conta por peso não eram
+testados diretamente. Com os testes novos, os 39 são detectados (EVO-25).
 
 ## Decisões
 
-- Aceite sem `accepted_entities` agora é erro 422. Antes significava aceitar tudo.
-- Revisões antigas são reconstruídas só a partir do evento gravado. Sem evento, o documento sai do
-  contexto até nova revisão.
-- Provider externo continua disponível para conteúdo público e sintético (fontes, pesquisa agregada).
+- Revisão de documento sem a lista de itens aceitos agora é erro 422. Antes significava aceitar tudo.
+- Revisões antigas são refeitas só a partir do evento gravado. Sem evento, o documento sai do contexto.
+- Contexto de paciente só vai para provedor local. Conteúdo público e sintético pode usar provedor externo.
+- A agenda não escreve no prontuário (ADR 013), e o banco impede conflito (ADR 014).
+- As exceções vencidas foram retiradas, não renovadas.
+
+## O que ficou de fora
+
+- Validação clínica, epidemiológica, regulatória e teste de invasão independente.
+- Leitor de tela real, teste com pessoas e outros navegadores.
+- Lista oficial de medicamentos da Anvisa em lote, busca por vetores e OCR.
+- DQD, Achilles e ATLAS; servidor FHIR, SMART App Launch e CDS Hooks.
+- Avaliação de modelos de IA reais. Os testes usam respostas sintéticas.
+- NEW-25 e PRE-07, descritos no registro de achados.

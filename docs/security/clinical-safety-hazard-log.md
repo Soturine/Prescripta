@@ -10,7 +10,7 @@ Nenhum item foi avaliado por comitê clínico externo.
 | H-03 | erro de unidade, concentração, frequência ou taxa em dose | catastrófica | quantidades dimensionais exatas, concentração × volume, intervalo, PRN/taxa separados, rounding rastreado e abstention adversarial | rulesets não são clinicamente aprovados |
 | H-04 | fórmula corporal usa sexo imputado | maior | input explícito e abstention quando ausente | sexo biológico/contexto clínico requer governança cuidadosa |
 | H-05 | cliente altera regra, limite ou decisão | catastrófica | CDS resolve catálogo no servidor; explicação usa `audit_id` e snapshot | superfícies futuras precisam manter o contrato |
-| H-06 | relatório histórico muda com cadastro | maior | snapshot imutável, hash canônico, relatório snapshot-only | falta assinatura/WORM externa |
+| H-06 | relatório histórico muda com cadastro | maior | snapshot imutável, relatório e explicação só leem o snapshot e conferem o hash a cada leitura; `test_snapshot_and_uow_v086.py` | falta assinatura/WORM externa |
 | H-07 | decisão parcial é persistida sem auditoria | maior | unit of work, flush/commit único e teste de rollback | integração distribuída exigiria outbox/coordenação |
 | H-08 | usuário acessa paciente sem relação, inclusive no mesmo tenant | maior | capability + relação/purpose, scoping no banco, break-glass governado e testes same/cross-tenant | modelo institucional demo não representa organizações reais |
 | H-09 | override apaga alerta ou reduz severidade | catastrófica | entidade separada, crítico/hard block não admite override, coassinatura independente | efetividade da policy depende de instituição real |
