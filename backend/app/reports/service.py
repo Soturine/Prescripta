@@ -764,27 +764,36 @@ class ReportService:
     def _can_access_generated_report(
         self, report: GeneratedReportModel, user: UserModel
     ) -> bool:
+        access = ObjectAuthorizationService(self.db)
         if report.target_type != "prescription_audit":
-            return user.role in {"admin", "auditor"}
+            return user.role in {"admin", "auditor"} and access.same_institution(
+                user, report.generated_by_user_id
+            )
         try:
             audit_id = int(report.target_id)
         except (TypeError, ValueError):
             return False
         audit = self.db.get(PrescriptionAuditModel, audit_id)
         return bool(
-            audit
-            and audit.patient_id
-            and ObjectAuthorizationService(self.db).can_access_patient(user, audit.patient_id)
+            audit and audit.patient_id and access.can_access_patient(user, audit.patient_id)
         )
 
     def _batch_or_error(self, import_id: int) -> ClinicalImportBatchModel:
         batch = self.db.get(ClinicalImportBatchModel, import_id)
-        if batch is None:
+        user = self.db.info.get("current_user")
+        if batch is None or (
+            user is not None
+            and not ObjectAuthorizationService(self.db).can_read_import(user, batch)
+        ):
             raise ReportNotFoundError("Importacao clinica nao encontrada.")
         return batch
 
     def _protocol_run_or_error(self, run_id: int) -> EmergencyProtocolRunModel:
         run = self.db.get(EmergencyProtocolRunModel, run_id)
-        if run is None:
+        user = self.db.info.get("current_user")
+        if run is None or (
+            user is not None
+            and not ObjectAuthorizationService(self.db).can_read_protocol_run(user, run)
+        ):
             raise ReportNotFoundError("Execucao de protocolo nao encontrada.")
         return run

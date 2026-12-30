@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import case, or_, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.models import AuditEventModel, LoginThrottleModel
@@ -29,17 +31,35 @@ class LoginThrottle:
     def failure(self, email: str, *, reason: str, action: str = "auth.login_failed") -> None:
         identifier = self.identifier(email)
         now = datetime.now(UTC)
-        row = self.db.get(LoginThrottleModel, identifier)
-        if row is None or now - self._aware(row.window_started_at) > LOGIN_WINDOW:
-            row = LoginThrottleModel(
-                identifier_hash=identifier,
-                failure_count=0,
-                window_started_at=now,
+        if self.db.get(LoginThrottleModel, identifier) is None:
+            try:
+                with self.db.begin_nested():
+                    self.db.add(
+                        LoginThrottleModel(
+                            identifier_hash=identifier, failure_count=0, window_started_at=now
+                        )
+                    )
+            except IntegrityError:
+                pass  # Outra tentativa simultânea criou a linha; a contagem abaixo vale para ela.
+        # Tudo num único UPDATE: tentativas paralelas somam em vez de sobrescrever a contagem.
+        expired = or_(
+            LoginThrottleModel.window_started_at < now - LOGIN_WINDOW,
+            LoginThrottleModel.locked_until <= now,
+        )
+        count = case((expired, 1), else_=LoginThrottleModel.failure_count + 1)
+        self.db.execute(
+            update(LoginThrottleModel)
+            .where(LoginThrottleModel.identifier_hash == identifier)
+            .values(
+                failure_count=count,
+                window_started_at=case((expired, now), else_=LoginThrottleModel.window_started_at),
+                locked_until=case(
+                    (count >= LOGIN_FAILURE_LIMIT, now + LOGIN_LOCKOUT), else_=None
+                ),
             )
-            self.db.add(row)
-        row.failure_count += 1
-        if row.failure_count >= LOGIN_FAILURE_LIMIT:
-            row.locked_until = now + LOGIN_LOCKOUT
+            .execution_options(synchronize_session=False)
+        )
+        row = self.db.get_one(LoginThrottleModel, identifier, populate_existing=True)
         self.db.add(
             AuditEventModel(
                 action=action,

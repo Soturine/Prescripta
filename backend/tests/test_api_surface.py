@@ -6,13 +6,23 @@ nas que forem criadas depois.
 """
 
 import re
+from io import BytesIO
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from pypdf import PdfReader
+from sqlalchemy import func, select
 
-from app.database.models import UserModel
+from app.database.models import (
+    AuditEventModel,
+    ClinicalImportBatchModel,
+    EmergencyProtocolRunModel,
+    PatientModel,
+    PrescriptionAuditModel,
+    UserModel,
+)
 from app.database.seed import DEMO_USERS, seed_demo_data
+from app.domain.user import UserRole
 from app.main import app
 
 SPEC = app.openapi()
@@ -128,3 +138,127 @@ def test_another_institution_reads_nothing_about_a_patient(
         if answer.status_code not in {403, 404}
     ]
     assert leaked == []
+
+
+def _text(answer) -> str:
+    if answer.headers.get("content-type", "").startswith("application/pdf"):
+        return " ".join(page.extract_text() for page in PdfReader(BytesIO(answer.content)).pages)
+    return answer.text
+
+
+@pytest.fixture
+def busy_institution(seeded, db_session) -> str:
+    """Uma checagem, uma execução de protocolo, uma importação e relatórios de um paciente."""
+
+    browser = TestClient(app)
+    for email in ("admin@prescripta.local", "medico@prescripta.local"):
+        password = next(item[2] for item in DEMO_USERS if item[1] == email)
+        browser.post("/api/auth/login", json={"email": email, "password": password})
+        if email.startswith("medico"):
+            break
+    patient = browser.get("/api/patients").json()[0]
+    marker = "Marcador Zyx"
+    db_session.get(PatientModel, patient["id"]).name = marker
+    db_session.commit()
+    ran = browser.post(
+        "/api/protocols/hipoglicemia/run",
+        json={
+            "patient_id": patient["id"],
+            "context": {"glucose_mg_dl": 52, "conscious": True, "can_swallow": True},
+            "selected_step_orders": [1],
+        },
+    )
+    assert ran.status_code == 200, ran.text
+    owner = db_session.scalar(
+        select(UserModel).where(UserModel.email == "medico@prescripta.local")
+    )
+    db_session.add(
+        ClinicalImportBatchModel(
+            institution_id=owner.institution_id,
+            source_system="ficticio",
+            source_type="json",
+            imported_by=owner.id,
+            patient_id=patient["id"],
+        )
+    )
+    db_session.commit()
+    browser.post("/api/reports/protocol-runs/1/pdf")
+    return marker
+
+
+@pytest.mark.parametrize("role_email", ["medico", "admin", "auditor"])
+def test_no_read_of_another_institution_reveals_a_person(
+    busy_institution: str, db_session, create_test_user, role_email: str
+) -> None:
+    template = db_session.scalar(
+        select(UserModel).where(UserModel.email == f"{role_email}@prescripta.local")
+    )
+    outsider = create_test_user(
+        email="fora@example.test",
+        password="Senha@12345",
+        role=UserRole(template.role),
+        institution_id="outra-instituicao",
+    )
+    # Capacidade não falta: a única barreira que resta é a instituição.
+    outsider.capabilities = sorted({*template.capabilities, "report.read", "patient.read"})
+    outsider.role = template.role
+    db_session.commit()
+    ids = {
+        str(value)
+        for model in (EmergencyProtocolRunModel, ClinicalImportBatchModel, PrescriptionAuditModel)
+        for value in db_session.scalars(select(model.id))
+    } | {"1"}
+    events = {str(value) for value in db_session.scalars(select(AuditEventModel.id))}
+    protocol_ids = {
+        str(value) for value in db_session.scalars(select(EmergencyProtocolRunModel.protocol_id))
+    }
+    browser = TestClient(app)
+    browser.post("/api/auth/login", json={"email": outsider.email, "password": "Senha@12345"})
+    leaked = []
+    for method, path, operation in OPERATIONS:
+        if method != "GET" or path.endswith("/ready"):
+            continue
+        candidates = [path]
+        for name, values in (
+            ("protocol_id", protocol_ids),
+            ("event_id", events),
+        ):
+            token = "{" + name + "}"
+            candidates = [
+                item.replace(token, value)
+                for item in candidates
+                for value in (sorted(values) if token in item else [""])
+            ]
+        targets = {_filled(item, value) for item in candidates for value in sorted(ids)}
+        for target in targets:
+            answer = browser.get(target, params=_required_query(operation))
+            if answer.status_code == 200 and busy_institution in _text(answer):
+                leaked.append(target)
+    assert leaked == []
+    seen = browser.get("/api/audit", params={"page_size": 100})
+    if seen.status_code == 200:
+        authors = {item["user_id"] for item in seen.json()["items"]} - {None}
+        assert authors <= {outsider.id}
+
+
+def test_protocol_run_refuses_a_patient_outside_the_relationship(
+    busy_institution: str, db_session, create_test_user
+) -> None:
+    outsider = create_test_user(
+        email="fora@example.test",
+        password="Senha@12345",
+        role=UserRole.MEDICO,
+        institution_id="outra-instituicao",
+    )
+    before = db_session.scalar(select(func.count(EmergencyProtocolRunModel.id)))
+    run = db_session.scalar(select(EmergencyProtocolRunModel))
+    browser = TestClient(app)
+    browser.post("/api/auth/login", json={"email": outsider.email, "password": "Senha@12345"})
+    answer = browser.post(
+        f"/api/protocols/{run.protocol_id}/run",
+        json={"patient_id": run.patient_id, "context": run.context, "selected_step_orders": [1]},
+    )
+    assert answer.status_code == 422
+    assert busy_institution not in answer.text
+    db_session.expire_all()
+    assert db_session.scalar(select(func.count(EmergencyProtocolRunModel.id))) == before

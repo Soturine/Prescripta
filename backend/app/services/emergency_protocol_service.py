@@ -9,7 +9,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
-    AuditEventModel,
     EmergencyProtocolRunModel,
     EmergencyProtocolRunReportModel,
     EmergencyProtocolRunStepModel,
@@ -31,6 +30,7 @@ from app.schemas.protocol_schema import (
 )
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
+from app.services.object_authorization import ObjectAuthorizationService
 from app.services.patient_history_service import PatientHistoryService
 
 PROTOCOL_EDUCATIONAL_NOTICE = (
@@ -115,7 +115,10 @@ class EmergencyProtocolService:
     ) -> ProtocolRunResponse:
         protocol = self.get_protocol(protocol_id)
         patient = self.db.get(PatientModel, payload.patient_id) if payload.patient_id else None
-        if payload.patient_id and patient is None:
+        if payload.patient_id and (
+            patient is None
+            or not ObjectAuthorizationService(self.db).require_patient(user, patient.id)
+        ):
             raise ProtocolValidationError("Paciente selecionado nao encontrado.")
         context = self._context_with_patient(payload.context, patient)
         self._validate_context(protocol, context)
@@ -728,21 +731,15 @@ class EmergencyProtocolService:
         if run_id is None:
             raise ProtocolValidationError("Informe a execucao do protocolo.")
         run = self.db.get(EmergencyProtocolRunModel, run_id)
-        if run is None:
+        user = self.db.info.get("current_user")
+        if run is None or (
+            user is not None
+            and not ObjectAuthorizationService(self.db).can_read_protocol_run(user, run)
+        ):
             raise ProtocolNotFoundError("Execucao de protocolo nao encontrada.")
         if run.protocol_id != protocol_id:
             raise ProtocolValidationError("Execucao nao pertence ao protocolo informado.")
         return run
-
-    def _run_event(self, run_id: int | None, protocol_id: str) -> AuditEventModel:
-        if run_id is None:
-            raise ProtocolValidationError("Informe o evento de execução do protocolo.")
-        event = self.db.get(AuditEventModel, run_id)
-        if event is None or event.action != "protocol.run":
-            raise ProtocolNotFoundError("Execução de protocolo não encontrada.")
-        if (event.details or {}).get("protocol_id") != protocol_id:
-            raise ProtocolValidationError("Evento não pertence ao protocolo informado.")
-        return event
 
 
 def _protocol_ai_instructions() -> str:

@@ -79,7 +79,8 @@ def verify_totp(code: str | None, encrypted_secret: str | None) -> bool:
 def matching_totp_counter(code: str | None, encrypted_secret: str | None) -> int | None:
     """Janela de 30 s que gerou o código; permite recusar o mesmo código duas vezes."""
 
-    if not code or not encrypted_secret:
+    # `\d` aceita algarismos de outros alfabetos, que `compare_digest` recusa com exceção.
+    if not code or not code.isascii() or not encrypted_secret:
         return None
     try:
         secret = _sensitive_fernet().decrypt(encrypted_secret.encode("ascii")).decode("ascii")

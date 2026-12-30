@@ -10,7 +10,7 @@ class LoginRequest(BaseModel):
     mfa_code: str | None = Field(
         default=None,
         max_length=24,
-        pattern=r"^(\d{6}|[A-Za-z2-7]{4}(-?[A-Za-z2-7]{4}){3})$",
+        pattern=r"^([0-9]{6}|[A-Za-z2-7]{4}(-?[A-Za-z2-7]{4}){3})$",
         description="Seis dígitos do aplicativo ou um código de recuperação.",
     )
 
@@ -30,7 +30,7 @@ class PasswordConfirmation(BaseModel):
 class MfaCode(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    code: str = Field(pattern=r"^\d{6}$")
+    code: str = Field(pattern=r"^[0-9]{6}$")
 
 
 class PasswordAndCode(PasswordConfirmation):

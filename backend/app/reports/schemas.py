@@ -97,6 +97,8 @@ class ReportEvidenceBundle(BaseModel):
     def stable_payload(self) -> dict[str, Any]:
         payload = self.model_dump(mode="json")
         payload.pop("generated_at", None)
+        # O contexto do paciente traz a hora em que foi montado; ela não é evidência.
+        (payload["metadata"].get("patient_knowledge_bundle") or {}).pop("generated_at", None)
         return payload
 
     def hash(self) -> str:

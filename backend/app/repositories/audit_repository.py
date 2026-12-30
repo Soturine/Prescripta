@@ -3,10 +3,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import String, cast, func, or_, select
+from sqlalchemy import Select, String, and_, cast, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.database.models import AuditEventModel, PrescriptionAuditModel
+from app.database.models import (
+    AuditEventModel,
+    PatientModel,
+    PrescriptionAuditModel,
+    UserModel,
+)
 from app.services.canonical_json import json_compatible
 
 
@@ -16,11 +21,44 @@ class AuditRepository:
 
     def list(self) -> list[AuditEventModel]:
         return list(
-            self.db.scalars(select(AuditEventModel).order_by(AuditEventModel.created_at.desc()))
+            self.db.scalars(self._visible().order_by(AuditEventModel.created_at.desc()))
         )
 
     def get_event(self, event_id: int) -> AuditEventModel | None:
-        return self.db.get(AuditEventModel, event_id)
+        return self.db.scalar(self._visible().where(AuditEventModel.id == event_id))
+
+    def _visible(self) -> Select[tuple[AuditEventModel]]:
+        """Eventos da instituição de quem consulta.
+
+        O evento pertence à instituição do autor. Sem autor (login negado, pedido público), vale a
+        instituição gravada em `details`; sem nenhuma das duas ele só tem um identificador em hash.
+        """
+
+        statement = select(AuditEventModel)
+        user = self.db.info.get("current_user")
+        if user is None:
+            return statement
+        stated = AuditEventModel.details["institution_id"].as_string()
+        return statement.where(
+            or_(
+                AuditEventModel.user_id.in_(
+                    select(UserModel.id).where(UserModel.institution_id == user.institution_id)
+                ),
+                and_(
+                    AuditEventModel.user_id.is_(None),
+                    or_(stated.is_(None), stated == user.institution_id),
+                ),
+            )
+        )
+
+    def _checks(self) -> Select[tuple[PrescriptionAuditModel]]:
+        statement = select(PrescriptionAuditModel)
+        user = self.db.info.get("current_user")
+        if user is None:
+            return statement
+        return statement.join(
+            PatientModel, PatientModel.id == PrescriptionAuditModel.patient_id
+        ).where(PatientModel.institution_id == user.institution_id)
 
     def list_filtered(
         self,
@@ -62,7 +100,7 @@ class AuditRepository:
         page_size: int = 100,
         include_total: bool = False,
     ) -> list[AuditEventModel] | tuple[list[AuditEventModel], int]:
-        statement = select(AuditEventModel)
+        statement = self._visible()
         direct_filters = {
             AuditEventModel.user_role: user_role,
             AuditEventModel.action: action,
@@ -160,12 +198,12 @@ class AuditRepository:
     def list_prescription_checks(self) -> list[PrescriptionAuditModel]:
         return list(
             self.db.scalars(
-                select(PrescriptionAuditModel).order_by(PrescriptionAuditModel.checked_at.desc())
+                self._checks().order_by(PrescriptionAuditModel.checked_at.desc())
             )
         )
 
     def count(self) -> int:
-        return self.db.scalar(select(func.count(PrescriptionAuditModel.id))) or 0
+        return self.db.scalar(select(func.count()).select_from(self._checks().subquery())) or 0
 
     def create_prescription_check(
         self, *, commit: bool = True, **values: object

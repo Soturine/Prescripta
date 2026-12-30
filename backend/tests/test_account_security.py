@@ -1,19 +1,29 @@
 import base64
+import threading
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import sessionmaker
 
 import app.main as main_module
 from app.api.routes import auth as auth_routes
 from app.core import security
 from app.core.config import settings
-from app.database.models import AuditEventModel, MfaRecoveryCodeModel
+from app.database.models import (
+    AuditEventModel,
+    LoginThrottleModel,
+    MfaRecoveryCodeModel,
+    UserModel,
+)
+from app.database.session import expected_revision
 from app.domain.user import UserRole
 from app.main import app
+from app.services.account_security import AccountSecurityService
 
 EMAIL, PASSWORD = "conta@example.test", "Senha@12345"
 
@@ -245,3 +255,84 @@ def test_ready_reports_database_and_migration_failures(client: TestClient, monke
     assert (down.status_code, down.json()) == (503, {"status": "unavailable"})
     # O processo segue vivo: reiniciar não conserta o banco.
     assert client.get("/health").status_code == 200
+
+
+def _age_failures(db_session, minutes: int) -> None:
+    for row in db_session.scalars(select(LoginThrottleModel)):
+        row.window_started_at = datetime.now(UTC) - timedelta(minutes=minutes)
+        if row.locked_until:
+            row.locked_until = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.commit()
+
+
+def test_lockout_still_works_after_an_old_failure(user, db_session) -> None:
+    assert sign_in(password="errada")[1].status_code == 401
+    _age_failures(db_session, 16)
+    statuses = [sign_in(password="errada")[1].status_code for _ in range(7)]
+    assert statuses == [401] * 5 + [429] * 2
+    # Vencido o bloqueio, a conta volta a responder e a contagem recomeça.
+    _age_failures(db_session, 1)
+    assert sign_in(password="errada")[1].status_code == 401
+    assert sign_in()[1].status_code == 200
+
+
+def test_second_factor_cannot_be_guessed_after_an_old_failure(user, clock, db_session) -> None:
+    secret, _codes = enroll(sign_in()[0], clock)
+    assert sign_in("000000")[1].status_code == 401
+    _age_failures(db_session, 16)
+    clock["value"] += 60
+    statuses = [sign_in("000000")[1].status_code for _ in range(6)]
+    assert statuses == [401] * 5 + [429]
+    assert sign_in(totp(secret, clock["value"]))[1].status_code == 429
+
+
+def test_parallel_guesses_are_all_counted(concurrent_database, user, db_session) -> None:
+    db_session.rollback()
+    barrier, statuses = threading.Barrier(12), []
+
+    def guess() -> None:
+        barrier.wait()
+        statuses.append(sign_in(password="errada")[1].status_code)
+
+    threads = [threading.Thread(target=guess) for _ in range(12)]
+    [thread.start() for thread in threads]
+    [thread.join(timeout=60) for thread in threads]
+    assert set(statuses) <= {401, 429}
+    count = db_session.scalar(select(LoginThrottleModel.failure_count))
+    assert count == statuses.count(401) >= 5
+    assert sign_in()[1].status_code == 429
+
+
+def test_digits_of_other_scripts_are_a_wrong_code_not_a_crash(user, clock) -> None:
+    browser, _ = sign_in()
+    enroll(browser, clock)
+    assert sign_in("\u0661\u0662\u0663\u0664\u0665\u0666")[1].status_code == 422
+    body = {"password": PASSWORD, "code": "códigos"}
+    assert browser.post("/api/auth/mfa/disable", json=body).status_code == 403
+
+
+def test_two_sessions_ending_the_others_get_different_versions(
+    concurrent_database, user, db_session
+) -> None:
+    user_id, new_session = user.id, sessionmaker(bind=db_session.get_bind())
+    db_session.rollback()
+    with new_session() as first, new_session() as second:
+        copies = [first.get(UserModel, user_id), second.get(UserModel, user_id)]
+        versions = []
+        for session, copy in ((first, copies[0]), (second, copies[1])):
+            session.expunge(copy)
+            session.rollback()
+            session.add(copy)
+        for session, copy in ((first, copies[0]), (second, copies[1])):
+            AccountSecurityService(session).end_sessions(copy)
+            versions.append(copy.session_version)
+            session.commit()
+    assert versions[0] != versions[1]
+
+
+def test_expected_revision_does_not_depend_on_the_working_directory(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    expected_revision.cache_clear()
+    assert expected_revision()

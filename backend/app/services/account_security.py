@@ -107,8 +107,15 @@ class AccountSecurityService:
         )
 
     def end_sessions(self, user: UserModel) -> None:
-        user.session_version += 1
+        # Somar no banco: dois encerramentos simultâneos precisam gerar versões diferentes.
         self.db.flush()
+        user.session_version = self.db.scalar(
+            update(UserModel)
+            .where(UserModel.id == user.id)
+            .values(session_version=UserModel.session_version + 1)
+            .returning(UserModel.session_version)
+            .execution_options(synchronize_session=False)
+        )
 
     def remaining(self, user: UserModel) -> int:
         return (

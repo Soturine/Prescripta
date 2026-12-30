@@ -11,6 +11,8 @@ from app.database.models import (
     BreakGlassAccessModel,
     CareEpisodeAssignmentModel,
     CareTeamMembershipModel,
+    ClinicalImportBatchModel,
+    EmergencyProtocolRunModel,
     PatientAccessGrantModel,
     PatientModel,
     UserModel,
@@ -187,6 +189,35 @@ class ObjectAuthorizationService:
                 purpose=purpose,
             )
         return allowed
+
+    def can_read_import(self, user: UserModel, batch: ClinicalImportBatchModel) -> bool:
+        """Mesma regra da tela de importações; os demais perfis precisam do vínculo."""
+
+        if batch.institution_id != user.institution_id:
+            self.record_denied(user, resource_type="clinical_import", resource_id=str(batch.id))
+            return False
+        return (
+            batch.patient_id is None
+            or self.has_capability(user, "reconciliation.review")
+            or self.has_capability(user, "audit.read")
+            or self.require_patient(user, batch.patient_id)
+        )
+
+    def can_read_protocol_run(self, user: UserModel, run: EmergencyProtocolRunModel) -> bool:
+        if not self.same_institution(user, run.user_id):
+            self.record_denied(user, resource_type="protocol_run", resource_id=str(run.id))
+            return False
+        return (
+            run.patient_id is None
+            or self.has_capability(user, "audit.read")
+            or self.require_patient(user, run.patient_id)
+        )
+
+    def same_institution(self, user: UserModel, other_user_id: int | None) -> bool:
+        """Registros sem coluna de instituição pertencem à de quem os criou."""
+
+        other = self.db.get(UserModel, other_user_id) if other_user_id else None
+        return other is not None and other.institution_id == user.institution_id
 
     def _has_grant(
         self,
