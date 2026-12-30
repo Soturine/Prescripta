@@ -2,6 +2,8 @@
 set -Eeuo pipefail
 
 compose=(docker compose --project-name prescripta-smoke)
+backend_port="${PRESCRIPTA_BACKEND_PORT:-8000}"
+frontend_port="${PRESCRIPTA_FRONTEND_PORT:-8080}"
 
 cleanup() {
   status=$?
@@ -19,11 +21,22 @@ trap cleanup EXIT
 "${compose[@]}" build backend frontend migrate
 "${compose[@]}" up --detach --wait
 
-curl --fail --silent --show-error http://127.0.0.1:8000/health >/dev/null
-curl --fail --silent --show-error http://127.0.0.1:8080/healthz >/dev/null
-curl --fail --silent --show-error http://127.0.0.1:8080/ >/dev/null
+curl --fail --silent --show-error http://127.0.0.1:${backend_port}/health >/dev/null
+curl --fail --silent --show-error http://127.0.0.1:${frontend_port}/healthz >/dev/null
+curl --fail --silent --show-error http://127.0.0.1:${frontend_port}/ >/dev/null
 
-curl --fail --silent --show-error http://127.0.0.1:8000/ready >/dev/null
+curl --fail --silent --show-error http://127.0.0.1:${backend_port}/ready >/dev/null
+
+# Todo arquivo local citado pelo index precisa existir na imagem, e a CSP e o CORS precisam
+# corresponder às portas publicadas.
+curl --fail --silent http://127.0.0.1:${frontend_port}/ | grep -oE '(src|href)="/[^"]+"' | cut -d'"' -f2 |
+  while read -r asset; do
+    curl --fail --silent --show-error "http://127.0.0.1:${frontend_port}${asset}" >/dev/null
+  done
+curl --fail --silent --head http://127.0.0.1:${frontend_port}/ | grep -qi "connect-src 'self' .*:${backend_port}"
+curl --fail --silent --include --header "Origin: http://localhost:${frontend_port}" \
+  http://127.0.0.1:${backend_port}/api/health |
+  grep -qi "access-control-allow-origin: http://localhost:${frontend_port}"
 
 test "$("${compose[@]}" exec -T backend id -u)" != "0"
 test "$("${compose[@]}" exec -T frontend id -u)" != "0"
@@ -31,13 +44,13 @@ test "$("${compose[@]}" exec -T frontend id -u)" != "0"
 "${compose[@]}" run --rm migrate
 "${compose[@]}" restart backend
 "${compose[@]}" up --detach --wait backend frontend
-curl --fail --silent --show-error http://127.0.0.1:8000/health >/dev/null
+curl --fail --silent --show-error http://127.0.0.1:${backend_port}/health >/dev/null
 
 # Banco fora: o processo continua vivo, mas deixa de aceitar tráfego; ao voltar, se recupera.
 "${compose[@]}" stop postgres
-curl --fail --silent --show-error http://127.0.0.1:8000/health >/dev/null
-test "$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/ready)" = "503"
+curl --fail --silent --show-error http://127.0.0.1:${backend_port}/health >/dev/null
+test "$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:${backend_port}/ready)" = "503"
 "${compose[@]}" up --detach --wait postgres
-curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:8000/ready >/dev/null
+curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:${backend_port}/ready >/dev/null
 
 echo "Container smoke OK: build, migration, readiness, database outage, restart and non-root verified."

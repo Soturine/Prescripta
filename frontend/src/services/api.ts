@@ -131,7 +131,25 @@ import type {
 } from "../types/user";
 import { sessionEpoch } from "./session";
 
-const baseURL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
+const LOOPBACK_HOSTS = ["localhost", "127.0.0.1"];
+
+/**
+ * O cookie de sessão é SameSite=Lax: `localhost` e `127.0.0.1` são sites diferentes para o
+ * navegador. Em uso local, a API é chamada pelo mesmo nome com que a página foi aberta.
+ */
+export function sameLoopbackHost(apiUrl: string, pageHost: string): string {
+  if (!LOOPBACK_HOSTS.includes(pageHost) || !URL.canParse(apiUrl)) return apiUrl;
+  const url = new URL(apiUrl);
+  if (!LOOPBACK_HOSTS.includes(url.hostname)) return apiUrl;
+  url.hostname = pageHost;
+  return url.href;
+}
+
+const baseURL = sameLoopbackHost(
+  import.meta.env.VITE_API_URL || "http://localhost:8000/api",
+  window.location.hostname,
+);
+
 export const api = axios.create({
   baseURL,
   withCredentials: true,

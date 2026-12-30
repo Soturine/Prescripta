@@ -14,11 +14,16 @@ RUN --mount=type=cache,target=/root/.npm,sharing=locked \
     && npm ci --prefer-offline --no-audit --no-fund
 
 COPY frontend/index.html frontend/tsconfig.json frontend/tsconfig.node.json frontend/vite.config.ts ./
+COPY frontend/public ./public
 COPY frontend/src ./src
 
 ARG VITE_API_URL=http://localhost:8000/api
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
+
+# A CSP só libera a API para a qual este build aponta.
+COPY frontend/nginx.conf scripts/render_nginx_conf.mjs /tmp/prescripta-nginx/
+RUN node /tmp/prescripta-nginx/render_nginx_conf.mjs /tmp/prescripta-nginx/nginx.conf /tmp/nginx.conf
 
 # `alpine-slim` não traz os módulos xslt/image/geoip nem libxml2, que este site estático não usa.
 FROM nginx:1.30.7-alpine-slim@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55
@@ -29,7 +34,7 @@ RUN apk add --no-cache --upgrade \
     'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
     'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0'
 
-COPY frontend/nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /tmp/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
 
 USER nginx

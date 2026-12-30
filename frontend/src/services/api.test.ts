@@ -5,6 +5,18 @@ import * as client from "./api";
 const marker = { ok: true };
 const payload = {} as never;
 
+describe("endereço da API em uso local", () => {
+  it.each([
+    ["http://localhost:8000/api", "127.0.0.1", "http://127.0.0.1:8000/api"],
+    ["http://127.0.0.1:8010/api", "localhost", "http://localhost:8010/api"],
+    ["http://localhost:8000/api", "prescripta.example", "http://localhost:8000/api"],
+    ["https://api.example/api", "localhost", "https://api.example/api"],
+    ["/api", "localhost", "/api"],
+  ])("%s aberta em %s usa %s", (apiUrl, pageHost, expected) => {
+    expect(client.sameLoopbackHost(apiUrl, pageHost)).toBe(expected);
+  });
+});
+
 describe("cliente HTTP", () => {
   beforeEach(() => {
     vi.spyOn(client.api, "get").mockResolvedValue({ data: marker, headers: {} } as never);

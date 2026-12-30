@@ -36,7 +36,8 @@ services:
       PRESCRIPTA_SECRET_KEY: ${PRESCRIPTA_SECRET_KEY:-prescripta-local-demo-secret-change-before-production}
       PRESCRIPTA_AUTO_SEED: "false"
       PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false"
-      PRESCRIPTA_CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      PRESCRIPTA_CORS_ORIGINS: ${PRESCRIPTA_COMPOSE_CORS_ORIGINS:-http://localhost:${PRESCRIPTA_FRONTEND_PORT:-8080},http://127.0.0.1:${PRESCRIPTA_FRONTEND_PORT:-8080}}
+      PRESCRIPTA_PUBLIC_BOOKING_ENABLED: ${PRESCRIPTA_PUBLIC_BOOKING_ENABLED:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -62,7 +63,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "${PRESCRIPTA_BACKEND_PORT:-8000}:8000"
+      - "${PRESCRIPTA_BIND_ADDRESS:-127.0.0.1}:${PRESCRIPTA_BACKEND_PORT:-8000}:8000"
     networks:
       - app
       - data
@@ -82,12 +83,12 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:${PRESCRIPTA_BACKEND_PORT:-8000}/api}
     depends_on:
       backend:
         condition: service_healthy
     ports:
-      - "${PRESCRIPTA_FRONTEND_PORT:-8080}:8080"
+      - "${PRESCRIPTA_BIND_ADDRESS:-127.0.0.1}:${PRESCRIPTA_FRONTEND_PORT:-8080}:8080"
     networks:
       - app
     restart: unless-stopped
