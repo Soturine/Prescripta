@@ -12,6 +12,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.session import get_db
+from app.domain.clinical_state import ABSENT_CODES, present_condition
 from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
 from app.repositories.patient_repository import PatientRepository
@@ -38,6 +39,7 @@ from app.schemas.patient_schema import (
 from app.services.audit_service import AuditService
 from app.services.clinical_document_ingestion import DocumentIngestionError
 from app.services.clinical_profile import (
+    ContradictoryAbsenceError,
     clinical_profile_badge,
     normalize_patient_payload,
     reviewed_now,
@@ -113,7 +115,12 @@ def create_patient(
             status_code=status.HTTP_409_CONFLICT,
             detail="Paciente possivelmente duplicado. Revise o cadastro existente.",
         )
-    patient = repository.create(payload)
+    try:
+        patient = repository.create(payload)
+    except ContradictoryAbsenceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
     _attach_patient_metadata(db, patient)
     AuditService(db).record_action(
         user=current_user,
@@ -240,6 +247,9 @@ def quick_triage_patient(
         "adverse_reactions": merge_terms(patient.adverse_reactions, payload.adverse_reactions),
         "clinical_notes": payload.clinical_notes or patient.clinical_notes,
         "clinical_profile_reviewed_at": reviewed_now(),
+        "confirmed_absent": sorted(
+            {*(patient.confirmed_absent or []), *payload.confirmed_absent}
+        ),
     }
     if payload.condition_to_review:
         values["comorbidities"] = merge_terms(patient.comorbidities, [payload.condition_to_review])
@@ -248,7 +258,12 @@ def quick_triage_patient(
         if before[field] and values[field] and before[field] != values[field]:
             conflicts.append(field)
 
-    normalized = normalize_patient_payload(values)
+    try:
+        normalized = normalize_patient_payload(values, patient)
+    except ContradictoryAbsenceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
     for field, value in normalized.items():
         setattr(patient, field, value)
     db.flush()
@@ -603,10 +618,10 @@ def patient_clinical_context(
     factors = [
         factor
         for factor in [
-            label_for_code(patient.renal_condition),
-            label_for_code(patient.hepatic_condition),
-            label_for_code(patient.cardiac_condition),
-            label_for_code(patient.gastrointestinal_history),
+            *(
+                label_for_code(present_condition(field, getattr(patient, field)))
+                for field in ABSENT_CODES
+            ),
             "hipertensão" if patient.hypertension else None,
             "diabetes" if patient.diabetes else None,
             *(patient.allergies or []),

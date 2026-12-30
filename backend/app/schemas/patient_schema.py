@@ -1,15 +1,14 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+
+from app.domain.clinical_state import ClinicalListField, clinical_states
+from app.domain.patient import age_in_years
 
 
 def age_on_date(birth_date: date, clinical_date: date | None = None) -> int:
-    reference = clinical_date or date.today()
-    years = reference.year - birth_date.year
-    if (reference.month, reference.day) < (birth_date.month, birth_date.day):
-        years -= 1
-    return years
+    return age_in_years(birth_date, None, clinical_date)
 
 
 class PatientBase(BaseModel):
@@ -29,13 +28,16 @@ class PatientBase(BaseModel):
     hepatic_condition: str | None = Field(default=None, max_length=120)
     cardiac_condition: str | None = Field(default=None, max_length=120)
     gastrointestinal_history: str | None = Field(default=None, max_length=160)
-    hypertension: bool = False
-    diabetes: bool = False
+    # `None` é "não informado"; `False` é ausência confirmada.
+    hypertension: bool | None = None
+    diabetes: bool | None = None
     pregnancy_or_lactation: bool | None = None
     mental_health_factors: list[str] = Field(default_factory=list)
     reproductive_gynecologic_factors: list[str] = Field(default_factory=list)
     adverse_reactions: list[str] = Field(default_factory=list)
     clinical_notes: str | None = None
+    # Listas que alguém confirmou estarem vazias ("sem alergias conhecidas").
+    confirmed_absent: list[ClinicalListField] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def ensure_age_or_birth_date(self) -> "PatientBase":
@@ -80,6 +82,7 @@ class PatientUpdate(BaseModel):
     reproductive_gynecologic_factors: list[str] | None = None
     adverse_reactions: list[str] | None = None
     clinical_notes: str | None = None
+    confirmed_absent: list[ClinicalListField] | None = None
 
     @model_validator(mode="after")
     def reject_divergent_age(self) -> "PatientUpdate":
@@ -120,6 +123,11 @@ class PatientRead(PatientBase):
     identifiers: list[PatientIdentifierRead] = Field(default_factory=list)
     possible_duplicate_matches: list[dict] = Field(default_factory=list)
 
+    @computed_field
+    @property
+    def clinical_states(self) -> dict[str, str]:
+        return clinical_states(self)
+
 
 class QuickTriageRequest(BaseModel):
     renal_condition: bool | str | None = None
@@ -136,6 +144,7 @@ class QuickTriageRequest(BaseModel):
     current_medications: list[str] = Field(default_factory=list)
     clinical_notes: str | None = None
     condition_to_review: str | None = None
+    confirmed_absent: list[ClinicalListField] = Field(default_factory=list)
 
 
 class PatientPsychologicalContextUpdate(BaseModel):

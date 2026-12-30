@@ -34,7 +34,6 @@ from app.schemas.prescription_schema import (
 from app.services.ai_explainer import AIExplainer
 from app.services.alternative_service import AlternativeService
 from app.services.audit_service import AuditService
-from app.services.clinical_context_graph import build_clinical_context_graph
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.clinical_snapshot import build_clinical_snapshot, verified_clinical_snapshot
 from app.services.decision_override_service import (
@@ -117,15 +116,6 @@ def check_prescription(
         missing_context=list(patient_knowledge_bundle.get("missing_data") or []),
     )
     result = evaluation.legacy_result
-    result.clinical_context_graph.update(
-        build_clinical_context_graph(
-            patient,
-            medication,
-            prescription,
-            [alert.to_dict() for alert in result.alerts],
-            rag_evidence,
-        )
-    )
     should_include_alternatives = (
         result.compatibility["level"] == "baixa" or result.status.value == "bloqueado"
     )
@@ -216,7 +206,7 @@ def check_prescription(
         "risk_level": evaluation.envelope.highest_severity.value,
         "primary_recommendation": evaluation.envelope.recommendation,
         "patient_data_considered": patient_data_considered,
-        "missing_data": patient_knowledge_bundle.get("missing_data", []),
+        "missing_data": evaluation.envelope.missing_data,
         "relevant_alerts": [
             {
                 "code": alert.code,

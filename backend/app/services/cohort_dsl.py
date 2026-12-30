@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from statistics import median, pstdev
 from typing import Any
@@ -15,6 +15,7 @@ from app.database.models import (
     PatientClinicalTimelineEventModel,
     PatientModel,
 )
+from app.domain.patient import age_in_years
 from app.services.canonical_json import canonical_sha256, json_compatible
 
 MAX_CRITERIA = 30
@@ -334,7 +335,8 @@ class DeterministicCohortEngine:
         selected_events = [
             event for patient in remaining for event in by_patient.get(patient.id, [])
         ]
-        return len(remaining), attrition, self._analytics(remaining, selected_events)
+        analytics = self._analytics(remaining, selected_events, executed_at.date())
+        return len(remaining), attrition, analytics
 
     def _matches_node(
         self, patient: PatientModel, events: list, node: dict, anchor: datetime
@@ -351,7 +353,9 @@ class DeterministicCohortEngine:
         operator = criterion.get("operator", "exists")
         value = criterion.get("value")
         if kind == "age":
-            return self._compare(patient.age, operator, value)
+            return self._compare(
+                age_in_years(patient.birth_date, patient.age, anchor.date()), operator, value
+            )
         if kind == "sex":
             return self._compare(patient.sex_for_dosing_calculation, operator, value)
         if kind == "demographic":
@@ -511,10 +515,17 @@ class DeterministicCohortEngine:
 
     @classmethod
     def _analytics(
-        cls, patients: list[PatientModel], events: list[PatientClinicalTimelineEventModel]
+        cls,
+        patients: list[PatientModel],
+        events: list[PatientClinicalTimelineEventModel],
+        on: date,
     ) -> dict:
         total = len(patients)
-        ages = [patient.age for patient in patients if patient.age is not None]
+        ages = [
+            age
+            for patient in patients
+            if (age := age_in_years(patient.birth_date, patient.age, on)) is not None
+        ]
         sex_values = [
             patient.sex_for_dosing_calculation
             for patient in patients

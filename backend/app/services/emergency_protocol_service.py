@@ -17,6 +17,8 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.domain.clinical_state import present_condition
+from app.domain.patient import age_in_years
 from app.reports.csv_exporter import export_csv_bytes
 from app.reports.json_exporter import export_json_bytes
 from app.schemas.protocol_schema import (
@@ -627,8 +629,9 @@ class EmergencyProtocolService:
             return safe
         if patient.weight_kg is not None and _empty(safe.get("weight_kg")):
             safe["weight_kg"] = patient.weight_kg
-        if patient.age is not None and _empty(safe.get("age_years")):
-            safe["age_years"] = patient.age
+        age = age_in_years(patient.birth_date, patient.age)
+        if age is not None and _empty(safe.get("age_years")):
+            safe["age_years"] = age
         if patient.height_cm is not None and _empty(safe.get("height_cm")):
             safe["height_cm"] = patient.height_cm
         safe["patient_selected"] = True
@@ -639,7 +642,17 @@ class EmergencyProtocolService:
             return {}
         bundle = PatientHistoryService(self.db).knowledge_bundle(patient)
         structured = bundle.get("structured_profile", {})
-        clinical = structured.get("clinical_flags", {})
+        # Só achado presente vira aviso; "sem doença conhecida" e "sem informação" não.
+        clinical = {
+            key: condition
+            for key, field in (
+                ("renal", "renal_condition"),
+                ("hepatic", "hepatic_condition"),
+                ("cardiac", "cardiac_condition"),
+                ("gastrointestinal", "gastrointestinal_history"),
+            )
+            if (condition := present_condition(field, structured.get(field)))
+        }
         height = structured.get("height_cm")
         weight = structured.get("weight_kg")
         bmi = None
@@ -690,7 +703,7 @@ class EmergencyProtocolService:
             "gastrointestinal": "Histórico gastrointestinal",
         }.items():
             value = clinical.get(key)
-            if value and value != "unknown":
+            if value:
                 flags.append(f"{label} com registro: revisar cautelas do protocolo.")
         if summary.get("missing_data"):
             flags.append("Há dados faltantes do paciente; interpretar o protocolo com cautela.")

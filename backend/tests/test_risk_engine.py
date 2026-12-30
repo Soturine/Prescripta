@@ -1,8 +1,10 @@
-from app.domain.alert import PrescriptionStatus, RiskLevel
+from dataclasses import fields
+
+from app.domain.alert import RiskLevel
 from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
-from app.services.risk_engine import RiskEngine
+from app.services.risk_engine import RiskEngine, RuleAssessment
 
 
 def _patient(**overrides: object) -> Patient:
@@ -43,19 +45,14 @@ def test_polypharmacy_generates_moderate_alert() -> None:
         PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral"),
     )
 
-    assert result.risk_level == RiskLevel.MODERATE
-    assert any(alert.code == "POLYPHARMACY" for alert in result.alerts)
+    polypharmacy = next(alert for alert in result.alerts if alert.code == "POLYPHARMACY")
+    assert polypharmacy.severity == RiskLevel.MODERATE
 
 
-def test_elderly_patient_increases_risk_level() -> None:
-    result = RiskEngine().evaluate(
-        _patient(age=70),
-        _medication(),
-        PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral"),
-    )
+def test_the_engine_reports_alerts_and_leaves_the_decision_to_the_orchestrator() -> None:
+    """ADR 012: um segundo status calculado aqui já divergiu da decisão final."""
 
-    assert result.risk_level == RiskLevel.MODERATE
-    assert result.status == PrescriptionStatus.ATTENTION
+    assert {field.name for field in fields(RuleAssessment)} == {"alerts", "dose_summary"}
 
 
 def test_release_when_no_relevant_risk_exists() -> None:
@@ -65,8 +62,6 @@ def test_release_when_no_relevant_risk_exists() -> None:
         PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral"),
     )
 
-    assert result.status == PrescriptionStatus.RELEASED
-    assert result.risk_level == RiskLevel.LOW
     assert result.alerts == []
 
 
@@ -77,9 +72,5 @@ def test_invalid_route_generates_high_alert() -> None:
         PrescriptionInput(dose_mg=100, frequency_per_day=1, route="intravenosa"),
     )
 
-    assert result.risk_level == RiskLevel.HIGH
-    assert any(alert.code == "INVALID_ROUTE" for alert in result.alerts)
-    # NEW-25: o status do RiskEngine não é a decisão (ADR 012), mas não pode divergir em silêncio;
-    # o mutante "HIGH → liberado" sobrevivia à suíte inteira.
-    assert result.status == PrescriptionStatus.ATTENTION
-    assert result.human_review_required is True
+    invalid_route = next(alert for alert in result.alerts if alert.code == "INVALID_ROUTE")
+    assert invalid_route.severity == RiskLevel.HIGH

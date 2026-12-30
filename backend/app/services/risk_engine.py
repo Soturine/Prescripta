@@ -1,13 +1,13 @@
 from collections.abc import Iterable
+from dataclasses import dataclass
 from decimal import Decimal
 
-from app.domain.alert import Alert, PrescriptionStatus, RiskLevel
+from app.domain.alert import Alert, RiskLevel
 from app.domain.dose_units import convert_value, format_clinical_decimal
 from app.domain.medication import Medication
 from app.domain.patient import Patient
-from app.domain.prescription import PrescriptionInput, PrescriptionResult
+from app.domain.prescription import PrescriptionInput
 from app.services.allergy_checker import check_allergies
-from app.services.clinical_context_graph import build_clinical_context_graph
 from app.services.controlled_vocabulary import label_for_code
 from app.services.dose_calculator import check_max_daily_dose, check_weight_based_dose
 from app.services.interaction_checker import check_interactions
@@ -32,8 +32,8 @@ AGE_ELEVATION_CEILING = RiskLevel.HIGH
 def compose_risk_level(severities: Iterable[RiskLevel], *, elderly: bool) -> RiskLevel:
     """Composição única e monotônica do risco agregado.
 
-    Usada pelo RiskEngine e pelo orquestrador para que o mesmo paciente receba o mesmo nível em
-    todos os caminhos. Acrescentar um achado nunca reduz o resultado.
+    Só o orquestrador a chama, sobre os achados de todos os módulos. Acrescentar um achado nunca
+    reduz o resultado.
     """
     base = max(severities, key=RISK_ORDER.index, default=RiskLevel.LOW)
     if not elderly:
@@ -42,20 +42,12 @@ def compose_risk_level(severities: Iterable[RiskLevel], *, elderly: bool) -> Ris
     return RISK_ORDER[max(RISK_ORDER.index(base), elevated_index)]
 
 
-def _status_for_risk(level: RiskLevel) -> PrescriptionStatus:
-    if level == RiskLevel.CRITICAL:
-        return PrescriptionStatus.BLOCKED
-    if level in {RiskLevel.MODERATE, RiskLevel.HIGH}:
-        return PrescriptionStatus.ATTENTION
-    return PrescriptionStatus.RELEASED
+@dataclass(frozen=True)
+class RuleAssessment:
+    """O que as regras encontraram. Status, risco agregado e recomendação são do orquestrador."""
 
-
-def _recommendation(status: PrescriptionStatus) -> str:
-    if status == PrescriptionStatus.BLOCKED:
-        return "Não prosseguir sem revisão humana e ajuste da prescrição."
-    if status == PrescriptionStatus.ATTENTION:
-        return "Revisar alertas antes de liberar a prescrição."
-    return "Nenhum risco relevante foi identificado pelas regras cadastradas."
+    alerts: list[Alert]
+    dose_summary: dict
 
 
 class RiskEngine:
@@ -66,7 +58,7 @@ class RiskEngine:
         prescription: PrescriptionInput,
         *,
         include_dose_checks: bool = True,
-    ) -> PrescriptionResult:
+    ) -> RuleAssessment:
         """`include_dose_checks=False` é o modo de triagem de alternativas: a dose informada
         pertence a outro medicamento, então checagens dependentes de dose não se aplicam."""
         alerts: list[Alert] = []
@@ -117,29 +109,13 @@ class RiskEngine:
                     )
                 )
 
-        risk_level = compose_risk_level((alert.severity for alert in alerts), elderly=elderly)
-        status = _status_for_risk(risk_level)
-        dose_summary = (
-            self._dose_summary(patient, medication, prescription)
-            if include_dose_checks
-            else {"status": "not_evaluated"}
-        )
-        compatibility = self._compatibility(patient, medication, alerts, status)
-        graph = build_clinical_context_graph(
-            patient,
-            medication,
-            prescription,
-            [alert.to_dict() for alert in alerts],
-        )
-        return PrescriptionResult(
-            status=status,
-            risk_level=risk_level,
+        return RuleAssessment(
             alerts=alerts,
-            recommendation=_recommendation(status),
-            human_review_required=status != PrescriptionStatus.RELEASED,
-            dose_summary=dose_summary,
-            compatibility=compatibility,
-            clinical_context_graph=graph,
+            dose_summary=(
+                self._dose_summary(patient, medication, prescription)
+                if include_dose_checks
+                else {"status": "not_evaluated"}
+            ),
         )
 
     def _check_polypharmacy(self, patient: Patient) -> list[Alert]:
@@ -846,31 +822,36 @@ class RiskEngine:
             "weight_based": weight_based_rule,
             "weight_based_rule": weight_based_rule,
             "anthropometrics": {
-                "age": patient.age,
+                "age": patient.computed_age,
                 "age_group": self._age_group(patient),
                 "weight_kg": patient.weight_kg,
                 "height_cm": patient.height_cm,
                 "bmi": bmi,
-                "bmi_considered": bmi is not None,
+                # O IMC só entra em conta quando a regra usa massa magra; fora disso é informativo.
+                "bmi_considered": (
+                    bmi is not None and medication.dose_calculation_basis == "lean_body_mass"
+                ),
             },
             "patient_data_considered": self._patient_data_considered(patient),
         }
 
     def _age_group(self, patient: Patient) -> str:
-        if patient.age is None:
+        age = patient.computed_age
+        if age is None:
             return "idade_nao_informada"
-        if patient.age < 12:
+        if age < 12:
             return "crianca"
-        if patient.age < 18:
+        if age < 18:
             return "adolescente"
-        if patient.age >= 65:
+        if age >= 65:
             return "idoso"
         return "adulto"
 
     def _patient_data_considered(self, patient: Patient) -> list[dict[str, str]]:
+        age = patient.computed_age
         items = [
             ("peso", f"{patient.weight_kg:g} kg"),
-            ("idade", str(patient.age) if patient.age is not None else "não informada"),
+            ("idade", "não informada" if age is None else str(age)),
         ]
         if patient.height_cm:
             items.append(("altura", f"{patient.height_cm:g} cm"))
@@ -894,82 +875,6 @@ class RiskEngine:
             if value:
                 items.append((label, value))
         return [{"label": label, "value": value} for label, value in items]
-
-    def _compatibility(
-        self,
-        patient: Patient,
-        medication: Medication,
-        alerts: list[Alert],
-        status: PrescriptionStatus,
-    ) -> dict:
-        high_or_critical = [
-            alert for alert in alerts if alert.severity in {RiskLevel.HIGH, RiskLevel.CRITICAL}
-        ]
-        moderate = [alert for alert in alerts if alert.severity == RiskLevel.MODERATE]
-        if status == PrescriptionStatus.BLOCKED or any(
-            alert.severity == RiskLevel.CRITICAL for alert in alerts
-        ):
-            level = "baixa"
-            score = 20
-        elif high_or_critical or len(moderate) >= 2:
-            level = "moderada"
-            score = 55
-        elif patient.clinical_profile_completeness_score >= 75:
-            level = "alta"
-            score = 85
-        else:
-            level = "moderada"
-            score = 65
-
-        patient_factors = [
-            factor
-            for factor in [
-                patient.renal_condition,
-                patient.hepatic_condition,
-                patient.cardiac_condition,
-                patient.gastrointestinal_history,
-                "hipertensão" if patient.hypertension else None,
-                "diabetes" if patient.diabetes else None,
-                *(patient.mental_health_factors or []),
-                *(patient.reproductive_gynecologic_factors or []),
-                *(patient.adverse_reactions or []),
-            ]
-            if factor
-        ]
-        medication_factors = [
-            factor
-            for factor in [
-                "cautela renal" if medication.renal_caution else None,
-                "cautela hepática" if medication.hepatic_caution else None,
-                "cautela cardíaca" if medication.cardiac_caution else None,
-                "cautela gastrointestinal" if medication.gastrointestinal_caution else None,
-                "cautela em idosos" if medication.elderly_caution else None,
-                f"princípio ativo: {medication.active_ingredient}",
-                f"jurisdição da fonte: {medication.source_jurisdiction}",
-                f"fonte: {medication.evidence_source_type}",
-                f"validação: {medication.validation_status}",
-                "uso continuo" if medication.continuous_use else None,
-                "monitoramento necessário" if medication.monitoring_required else None,
-                medication.mechanism_of_action,
-                f"eliminação renal: {medication.renal_elimination_level}",
-                f"metabolização hepática: {medication.hepatic_metabolism_level}",
-                *(medication.cyp_interactions or []),
-                *(medication.neuropsychiatric_cautions or []),
-                *(medication.reproductive_cautions or []),
-                *(medication.organs_involved or []),
-            ]
-            if factor
-        ]
-        reasons = [alert.title for alert in alerts[:5]]
-        return {
-            "level": level,
-            "score": score,
-            "patient_factors_considered": patient_factors,
-            "medication_factors_considered": medication_factors,
-            "reasons": reasons,
-            "review_required": level != "alta" or patient.clinical_profile_completeness_score < 75,
-            "educational_notice": "Compatibilidade demonstrativa; requer revisão profissional.",
-        }
 
     def _cumulative_dose(self, prescription: PrescriptionInput) -> float | None:
         return prescription.cumulative_total_mg or prescription.cumulative_upper_mg

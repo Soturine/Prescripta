@@ -239,7 +239,10 @@ class AIExplainer:
                     "renal_condition",
                     "hepatic_condition",
                     "cardiac_condition",
+                    "hypertension",
+                    "diabetes",
                     "pregnancy_or_lactation",
+                    "clinical_states",
                 )
             },
             "medication": {

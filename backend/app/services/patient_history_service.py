@@ -21,11 +21,14 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.domain.clinical_state import REQUIRED_CONTEXT, clinical_states, missing_labels
 from app.domain.document_review import (
     ReviewConflictError,
     rejected_entities,
     select_accepted_entities,
+    states_pregnancy,
 )
+from app.domain.patient import age_in_years
 from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
     PatientClinicalDocumentUpload,
@@ -34,6 +37,7 @@ from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256, json_compatible
 from app.services.clinical_document_ingestion import ingest_pdf, page_coverage
+from app.services.clinical_profile import refresh_profile
 from app.services.clinical_text_extraction import (
     PROPOSED_LIMIT,
     as_records,
@@ -298,7 +302,7 @@ class PatientHistoryService:
             # Tudo ou nada: resultado parcial de IA não se mistura à proposta determinística.
             pass
         extracted = ClinicalDocumentExtractionPayload(
-            **entities, pregnancy_or_lactation=bool(entities.get("reproductive_factors")) or None
+            **entities, pregnancy_or_lactation=states_pregnancy(entities) or None
         ).model_dump()
 
         # Uma proposta nova torna obsoletas as pendentes; o que já foi aceito permanece.
@@ -572,8 +576,8 @@ class PatientHistoryService:
             "generated_at": datetime.now(UTC).isoformat(),
             "send_identifiable_data": include_identifiable,
             "structured_profile": {
-                "age": patient.age,
-                "age_years": patient.age,
+                "age": age_in_years(patient.birth_date, patient.age),
+                "age_years": age_in_years(patient.birth_date, patient.age),
                 "weight_kg": patient.weight_kg,
                 "height_cm": patient.height_cm,
                 "allergies": list(patient.allergies or []),
@@ -588,6 +592,10 @@ class PatientHistoryService:
                     patient.reproductive_gynecologic_factors or []
                 ),
                 "adverse_reactions": list(patient.adverse_reactions or []),
+                "hypertension": patient.hypertension,
+                "diabetes": patient.diabetes,
+                "pregnancy_or_lactation": patient.pregnancy_or_lactation,
+                "clinical_states": clinical_states(patient),
                 "clinical_profile_completeness_score": (
                     patient.clinical_profile_completeness_score or 0
                 ),
@@ -731,6 +739,7 @@ class PatientHistoryService:
         )
         if entities.get("pregnancy_or_lactation") is True:
             patient.pregnancy_or_lactation = True
+        refresh_profile(patient)
         known = set(
             self.db.scalars(
                 select(PatientMedicationHistoryModel.medication_name).where(
@@ -834,19 +843,11 @@ class PatientHistoryService:
         patient: PatientModel,
         reviewed_docs: list[PatientClinicalDocumentModel],
     ) -> list[str]:
-        missing = []
-        checks = {
-            "altura": patient.height_cm,
-            "alergias": patient.allergies,
-            "medicamentos atuais": patient.current_medications,
-            "condição renal": patient.renal_condition,
-            "condição hepática": patient.hepatic_condition,
-            "documentos revisados": reviewed_docs,
-        }
-        for label, value in checks.items():
-            if value in (None, "", []) or value == []:
-                missing.append(label)
-        return missing
+        return [
+            *(["altura"] if patient.height_cm is None else []),
+            *missing_labels(patient, REQUIRED_CONTEXT),
+            *([] if reviewed_docs else ["documentos revisados"]),
+        ]
 
     def _minimize_text(self, text: str, patient: PatientModel) -> str:
         minimized = re.sub(r"[\w.\-+]+@[\w.\-]+", "[email]", text)

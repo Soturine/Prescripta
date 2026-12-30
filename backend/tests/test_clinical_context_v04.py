@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -11,6 +12,7 @@ from app.domain.user import UserRole
 from app.knowledge.rag_service import ClinicalRAGService
 from app.repositories.medication_repository import MedicationRepository
 from app.services.alternative_service import AlternativeService
+from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.normalizer import dedupe_terms, normalize_text
 from app.services.risk_engine import RiskEngine
 
@@ -145,11 +147,12 @@ def test_missing_duration_and_incomplete_profile_generate_review_alerts() -> Non
 
 
 def test_critical_block_results_in_low_compatibility() -> None:
-    result = RiskEngine().evaluate(
-        _patient(allergies=["ibuprofeno"]),
-        _medication(),
-        _prescription(),
-    )
+    result = ClinicalDecisionOrchestrator().evaluate(
+        patient=_patient(allergies=["ibuprofeno"]),
+        medication=_medication(),
+        prescription=_prescription(),
+        user=SimpleNamespace(role="medico"),
+    ).legacy_result
 
     assert result.status.value == "bloqueado"
     assert result.compatibility["level"] == "baixa"

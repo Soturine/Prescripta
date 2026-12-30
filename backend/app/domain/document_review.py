@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
+
+from app.services.normalizer import normalize_text
 
 
 class ReviewSelectionError(ValueError):
@@ -25,6 +28,17 @@ ENTITY_LIST_FIELDS = (
     "reproductive_factors",
     "notes",
 )
+
+
+# "Tentando engravidar" ou "anticoncepcional" são fatores reprodutivos, não gestação.
+_PREGNANCY_TERMS = re.compile(r"\b(gestante|gravida|gravidez|gestacao|lactante|lactacao)\b")
+
+
+def states_pregnancy(entities: dict[str, Any]) -> bool:
+    return any(
+        _PREGNANCY_TERMS.search(normalize_text(str(item)))
+        for item in entities.get("reproductive_factors") or []
+    )
 
 
 def select_accepted_entities(

@@ -130,7 +130,7 @@ class PatientRepository:
         return patient
 
     def update(self, patient: PatientModel, data: PatientUpdate) -> PatientModel:
-        values = normalize_patient_payload(data.model_dump(exclude_unset=True))
+        values = normalize_patient_payload(data.model_dump(exclude_unset=True), patient)
         effective_birth_date = values.get("birth_date", patient.birth_date)
         supplied_age = values.get("age")
         if effective_birth_date is not None:

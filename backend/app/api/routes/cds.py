@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import require_capabilities
 from app.database.models import CDSIdempotencyModel, MedicationModel, UserModel
 from app.database.session import get_db
+from app.domain.clinical_state import missing_labels
 from app.domain.dose import MedicationDoseInput
 from app.domain.medication import Medication
 from app.domain.patient import Patient
@@ -29,6 +30,7 @@ from app.services.clinical_decision_orchestrator import (
     ClinicalDecisionEvaluation,
     ClinicalDecisionOrchestrator,
 )
+from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.normalizer import normalize_text
 
 router = APIRouter(prefix="/cds", tags=["cds"])
@@ -309,18 +311,24 @@ def _patient_from_payload(
 ) -> tuple[Patient, list[str]]:
     data = payload.patient
     missing: list[str] = []
-    for value, label in (
-        (payload.allergies, "histórico de alergias"),
-        (payload.conditions, "condições clínicas"),
-        (payload.current_medications, "medicamentos atuais"),
+    # No contrato CDS, `null` é "não informado" e lista vazia é "nenhum" declarado pelo sistema
+    # que chama.
+    declared = {
+        "allergies": payload.allergies,
+        "comorbidities": payload.conditions,
+        "current_medications": payload.current_medications,
+        "mental_health_factors": data.mental_health_factors,
+        "reproductive_gynecologic_factors": data.reproductive_gynecologic_factors,
+        "adverse_reactions": data.adverse_reactions,
+    }
+    for field, label in (
+        ("allergies", "histórico de alergias"),
+        ("comorbidities", "condições clínicas"),
+        ("current_medications", "medicamentos atuais"),
     ):
-        if value is None:
+        if declared[field] is None:
             missing.append(label)
-    if data.hypertension is None:
-        missing.append("status de hipertensão")
-    if data.diabetes is None:
-        missing.append("status de diabetes")
-    return (
+    patient = (
         Patient(
             id=None,
             name="Paciente CDS pseudonimizado",
@@ -332,20 +340,28 @@ def _patient_from_payload(
             allergies=list(payload.allergies or []),
             comorbidities=list(payload.conditions or []),
             current_medications=list(payload.current_medications or []),
-            renal_condition=data.renal_condition,
-            hepatic_condition=data.hepatic_condition,
-            cardiac_condition=data.cardiac_condition,
-            gastrointestinal_history=data.gastrointestinal_history,
-            hypertension=bool(data.hypertension),
-            diabetes=bool(data.diabetes),
+            **normalize_patient_clinical_fields(
+                {
+                    "renal_condition": data.renal_condition,
+                    "hepatic_condition": data.hepatic_condition,
+                    "cardiac_condition": data.cardiac_condition,
+                    "gastrointestinal_history": data.gastrointestinal_history,
+                }
+            ),
+            hypertension=data.hypertension,
+            diabetes=data.diabetes,
             pregnancy_or_lactation=data.pregnancy_or_lactation,
             mental_health_factors=data.mental_health_factors or [],
             reproductive_gynecologic_factors=data.reproductive_gynecologic_factors or [],
             adverse_reactions=data.adverse_reactions or [],
             clinical_profile_completeness_score=0,
-        ),
-        missing,
+            confirmed_absent=frozenset(
+                field for field, value in declared.items() if value is not None and not value
+            ),
+        )
     )
+    missing.extend(missing_labels(patient, ("hypertension", "diabetes")))
+    return patient, missing
 
 
 def _prescription_from_payload(payload: CDSMedicationRequest) -> PrescriptionInput:

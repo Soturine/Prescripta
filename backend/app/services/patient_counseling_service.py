@@ -8,6 +8,7 @@ from app.database.models import (
     PatientFunctionalProfileModel,
     PatientModel,
 )
+from app.domain.clinical_state import is_known
 from app.schemas.prescription_schema import (
     ContextualQuestion,
     FunctionalContextSummary,
@@ -68,16 +69,15 @@ class PatientCounselingService:
         profile: PatientFunctionalProfileModel | None,
     ) -> MissingDataMode:
         missing: list[str] = []
-        if not patient.allergies:
-            missing.append("alergias")
-        if not patient.current_medications:
-            missing.append("medicamentos contínuos")
-        if not patient.renal_condition:
-            missing.append("condição renal")
-        if not patient.hepatic_condition:
-            missing.append("condição hepática")
-        if patient.pregnancy_or_lactation is None:
-            missing.append("gestacao/lactacao")
+        for field, label in (
+            ("allergies", "alergias"),
+            ("current_medications", "medicamentos contínuos"),
+            ("renal_condition", "condição renal"),
+            ("hepatic_condition", "condição hepática"),
+            ("pregnancy_or_lactation", "gestação ou lactação"),
+        ):
+            if not is_known(patient, field):
+                missing.append(label)
         if profile is None:
             missing.extend(["perfil funcional", "atividades que exigem atenção"])
         else:

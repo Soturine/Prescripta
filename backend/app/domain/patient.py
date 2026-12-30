@@ -3,6 +3,22 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
+from app.domain.clinical_state import (
+    ABSENT_CODES,
+    clinical_states,
+    present_condition,
+)
+
+
+def age_in_years(birth_date: date | None, age: int | None, on: date | None = None) -> int | None:
+    """A data de nascimento prevalece; quem só tem data de nascimento tem `age` vazio."""
+
+    if birth_date is None:
+        return age
+    reference = on or date.today()
+    before_birthday = (reference.month, reference.day) < (birth_date.month, birth_date.day)
+    return reference.year - birth_date.year - before_birthday
+
 
 @dataclass(frozen=True)
 class Patient:
@@ -23,8 +39,8 @@ class Patient:
     hepatic_condition: str | None = None
     cardiac_condition: str | None = None
     gastrointestinal_history: str | None = None
-    hypertension: bool = False
-    diabetes: bool = False
+    hypertension: bool | None = None
+    diabetes: bool | None = None
     pregnancy_or_lactation: bool | None = None
     mental_health_factors: list[str] | None = None
     reproductive_gynecologic_factors: list[str] | None = None
@@ -32,8 +48,25 @@ class Patient:
     clinical_notes: str | None = None
     clinical_profile_reviewed_at: datetime | None = None
     clinical_profile_completeness_score: float = 0
+    # Campos que alguém confirmou estarem vazios. Vazio sem confirmação é desconhecido.
+    confirmed_absent: frozenset[str] = frozenset()
     # Preenchido por `ClinicalTermResolver`; os textos originais nunca são reescritos.
     term_aliases: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # O vocabulário tem códigos para "sem doença conhecida" e "sem informação". As regras
+        # perguntam se há um achado, então aqui sobra só o achado; o estado fica em `states`.
+        confirmed = set(self.confirmed_absent)
+        for field_name, absent_code in ABSENT_CODES.items():
+            value = getattr(self, field_name)
+            if value == absent_code:
+                confirmed.add(field_name)
+            object.__setattr__(self, field_name, present_condition(field_name, value))
+        object.__setattr__(self, "confirmed_absent", frozenset(confirmed))
+
+    @property
+    def states(self) -> dict[str, str]:
+        return clinical_states(self)
 
     def _with_aliases(self, terms: list[str] | None) -> list[str]:
         known = [alias for term in terms or [] for alias in self.term_aliases.get(term, ())]
@@ -49,13 +82,7 @@ class Patient:
 
     @property
     def computed_age(self) -> int | None:
-        if self.birth_date is not None:
-            today = date.today()
-            years = today.year - self.birth_date.year
-            if (today.month, today.day) < (self.birth_date.month, self.birth_date.day):
-                years -= 1
-            return years
-        return self.age
+        return age_in_years(self.birth_date, self.age)
 
     @classmethod
     def from_record(cls, record: Any) -> "Patient":
@@ -88,4 +115,5 @@ class Patient:
             clinical_notes=record.clinical_notes,
             clinical_profile_reviewed_at=record.clinical_profile_reviewed_at,
             clinical_profile_completeness_score=record.clinical_profile_completeness_score or 0,
+            confirmed_absent=frozenset(getattr(record, "confirmed_absent", None) or ()),
         )

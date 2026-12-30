@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database.models import ActiveIngredientModel, MedicationModel
+from app.domain.clinical_state import ABSENT_CODES, MISSING_LABELS, NONE_STATED
 from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.services.controlled_vocabulary import VOCABULARY
@@ -112,23 +113,6 @@ CLASS_NAMES: tuple[tuple[str, ...], ...] = (
         "nsaids",
     ),
 )
-# "Não há" é resposta conhecida, não termo a comparar.
-NONE_STATED = frozenset(
-    {
-        "nenhum",
-        "nenhuma",
-        "nega",
-        "nega alergias",
-        "sem alergias",
-        "sem alergias conhecidas",
-        "none",
-        "none known",
-        "no known allergies",
-        "no known drug allergies",
-        "nka",
-        "nkda",
-    }
-)
 _ALLERGY_PREFIX = re.compile(
     r"^(?:alergia|alergic[oa]|hipersensibilidade|intolerancia|allergy|allergic|hypersensitivity"
     r"|intolerance)(?: (?:a|ao|aos|as|to))? "
@@ -208,6 +192,12 @@ class ClinicalTermResolver:
                     unresolved.append(f"{_LABELS[kind]} “{term.strip()[:80]}”")
                 if names:
                     aliases[term] = tuple(sorted(names))
+        for field in ABSENT_CODES:
+            value = getattr(patient, field)
+            # Texto livre fora do vocabulário continua valendo como achado a revisar, mas nenhum
+            # limite específico por quadro consegue ser comparado com ele.
+            if value and normalize_text(value) not in self._conditions:
+                unresolved.append(f"{MISSING_LABELS[field]} “{value.strip()[:80]}”")
         return ResolvedPatient(replace(patient, term_aliases=aliases), tuple(unresolved))
 
     def resolve_medication(self, medication: Medication) -> ResolvedMedication:

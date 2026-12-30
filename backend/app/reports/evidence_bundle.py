@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any
 
 from sqlalchemy import select
@@ -17,6 +18,8 @@ from app.database.models import (
     PatientModel,
     PrescriptionAuditModel,
 )
+from app.domain.clinical_state import ABSENT_CODES, clinical_states, is_known, present_condition
+from app.domain.patient import age_in_years
 from app.integrations.services.clinical_reconciliation_service import ClinicalReconciliationService
 from app.reports.schemas import (
     ReportAIContext,
@@ -126,13 +129,7 @@ class ReportEvidenceBundleBuilder:
                 if patient.get("pregnancy_or_lactation") is None
                 else "not_applicable_or_negative"
             ),
-            clinical_profile={
-                "renal": patient.get("renal_condition") or "unknown",
-                "hepatic": patient.get("hepatic_condition") or "unknown",
-                "cardiac": patient.get("cardiac_condition") or "unknown",
-                "hypertension": patient.get("hypertension"),
-                "diabetes": patient.get("diabetes"),
-            },
+            clinical_profile=_clinical_profile(patient, _snapshot_states(patient)),
             missing_data=missing_data,
         )
         return ReportEvidenceBundle(
@@ -369,7 +366,7 @@ class ReportEvidenceBundleBuilder:
         )
         return ReportPatientContext(
             patient_reference=self._patient_reference(patient, anonymized=anonymized),
-            age_group=self._age_group(patient.age),
+            age_group=self._age_group(age_in_years(patient.birth_date, patient.age)),
             sex_or_reproductive_context=(
                 "pregnancy_or_lactation"
                 if patient.pregnancy_or_lactation
@@ -377,13 +374,10 @@ class ReportEvidenceBundleBuilder:
                 if patient.pregnancy_or_lactation is None
                 else "not_applicable_or_negative"
             ),
-            clinical_profile={
-                "renal": patient.renal_condition or "unknown",
-                "hepatic": patient.hepatic_condition or "unknown",
-                "cardiac": patient.cardiac_condition or "unknown",
-                "hypertension": patient.hypertension,
-                "diabetes": patient.diabetes,
-            },
+            clinical_profile=_clinical_profile(
+                {field: getattr(patient, field) for field in ABSENT_CODES},
+                clinical_states(patient),
+            ),
             functional_profile=self._functional_profile(functional),
             missing_data=self._missing_patient_data(patient, functional),
         )
@@ -409,18 +403,20 @@ class ReportEvidenceBundleBuilder:
         patient: PatientModel,
         functional: PatientFunctionalProfileModel | None,
     ) -> list[str]:
-        missing = []
-        checks = {
-            "renal_condition": patient.renal_condition,
-            "hepatic_condition": patient.hepatic_condition,
-            "cardiac_condition": patient.cardiac_condition,
-            "pregnancy_lactation": patient.pregnancy_or_lactation,
-            "current_medications": patient.current_medications,
-            "allergies": patient.allergies,
-        }
-        for key, value in checks.items():
-            if value is None or value == "" or value == []:
-                missing.append(key)
+        missing = [
+            key
+            for key, field in (
+                ("renal_condition", "renal_condition"),
+                ("hepatic_condition", "hepatic_condition"),
+                ("cardiac_condition", "cardiac_condition"),
+                ("pregnancy_lactation", "pregnancy_or_lactation"),
+                ("current_medications", "current_medications"),
+                ("allergies", "allergies"),
+                ("hypertension", "hypertension"),
+                ("diabetes", "diabetes"),
+            )
+            if not is_known(patient, field)
+        ]
         if functional is None:
             missing.append("functional_profile")
         return missing
@@ -494,3 +490,33 @@ class ReportEvidenceBundleBuilder:
             else:
                 redacted[key] = value
         return redacted
+
+
+def _snapshot_states(patient: dict) -> dict[str, str]:
+    """Estados gravados na decisão. Na v1 do snapshot, `false` não distinguia "não tem" de
+    "não informado", então só pode ser lido como desconhecido."""
+
+    recorded = patient.get("clinical_states")
+    if recorded:
+        return dict(recorded)
+    legacy = SimpleNamespace(
+        **{
+            field: patient.get(field) or None if field in {"hypertension", "diabetes"} else value
+            for field, value in patient.items()
+        }
+    )
+    return clinical_states(legacy)
+
+
+def _clinical_profile(values: dict, states: dict[str, str]) -> dict[str, str]:
+    """Achado pelo código; sem achado, o estado (`confirmed_absent`, `unknown`)."""
+
+    profile = {}
+    for name, field in (
+        ("renal", "renal_condition"),
+        ("hepatic", "hepatic_condition"),
+        ("cardiac", "cardiac_condition"),
+        ("gastrointestinal", "gastrointestinal_history"),
+    ):
+        profile[name] = present_condition(field, values.get(field)) or states[field]
+    return {**profile, "hypertension": states["hypertension"], "diabetes": states["diabetes"]}

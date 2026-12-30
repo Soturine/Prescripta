@@ -191,7 +191,8 @@ def test_weight_age_height_bundle_and_psychotropic_rules_are_used(
     assert "WEIGHT_BASED_DOSE_EXCEEDED" in codes
     assert "ANTIDEPRESSANT_BIPOLAR_REVIEW" in codes
     assert body["dose_summary"]["weight_based_rule"]["was_considered"] is True
-    assert body["dose_summary"]["anthropometrics"]["bmi_considered"] is True
+    # A regra deste medicamento usa o peso real; o IMC é exibido, mas não entrou na conta.
+    assert body["dose_summary"]["anthropometrics"]["bmi_considered"] is False
     assert body["patient_knowledge_bundle"]["send_identifiable_data"] is False
     assert body["clinical_view"]["patient_data_considered"]
 

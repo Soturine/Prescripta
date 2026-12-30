@@ -15,14 +15,23 @@ from app.domain.clinical_decision import (
     CoverageStatus,
     DecisionStatus,
 )
+from app.domain.clinical_state import missing_labels
 from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput, PrescriptionResult
+from app.services.clinical_compatibility import describe_compatibility
+from app.services.clinical_context_graph import build_clinical_context_graph
 from app.services.clinical_terms import ClinicalTermResolver
 from app.services.dose_intelligence import DoseIntelligenceService
+from app.services.normalizer import normalize_terms, normalize_text
 from app.services.prescribing_policy import PrescribingPolicyService
 from app.services.psychotropic_safety import PsychotropicSafetyService
-from app.services.risk_engine import AGE_RISK_CODE, RiskEngine, compose_risk_level
+from app.services.risk_engine import (
+    AGE_RISK_CODE,
+    RiskEngine,
+    RuleAssessment,
+    compose_risk_level,
+)
 
 RISK_ORDER = {
     RiskLevel.LOW: 0,
@@ -109,7 +118,13 @@ class ClinicalDecisionOrchestrator:
         ]
         policy = self.policy_service.evaluate(user, medication, prescription, patient).to_dict()
         findings = self._findings(base, dose, psychotropic, policy, medication)
-        missing = self._unique([*(missing_context or []), *dose.get("missing_data", [])])
+        missing = self._unique(
+            [
+                *(missing_context or []),
+                *self._unknown_for_rules(patient, medication),
+                *dose.get("missing_data", []),
+            ]
+        )
         coverage = self._coverage(
             medication=medication,
             dose=dose,
@@ -160,12 +175,14 @@ class ClinicalDecisionOrchestrator:
             recommendation=envelope.recommendation,
             human_review_required=envelope.human_review_required,
             dose_summary=base.dose_summary,
-            compatibility={
-                **base.compatibility,
-                "review_required": envelope.human_review_required,
-                "coverage_status": envelope.coverage.status.value,
-            },
-            clinical_context_graph=base.clinical_context_graph,
+            compatibility=describe_compatibility(patient, medication, envelope),
+            clinical_context_graph=build_clinical_context_graph(
+                patient,
+                medication,
+                prescription,
+                [finding.to_legacy_alert().to_dict() for finding in findings],
+                rag_evidence,
+            ),
         )
         return ClinicalDecisionEvaluation(
             envelope=envelope,
@@ -174,6 +191,29 @@ class ClinicalDecisionOrchestrator:
             psychotropic_safety=psychotropic,
             prescribing_policy=policy,
         )
+
+    @staticmethod
+    def _unknown_for_rules(patient: Patient, medication: Medication) -> list[str]:
+        """Dado que uma cautela deste medicamento precisa consultar e ninguém informou.
+
+        Sem isto, a regra não dispara e o silêncio parece resposta. Não há bloqueio: a decisão
+        fica com dados insuficientes e diz o que falta.
+        """
+
+        high = {"alto", "critico revisar", "critico"}
+        reproductive = {"gestante", "lactante", "cautela reprodutiva", "tentando engravidar"}
+        consulted = {
+            "renal_condition": medication.renal_caution
+            or normalize_text(medication.renal_elimination_level) in high,
+            "hepatic_condition": medication.hepatic_caution
+            or normalize_text(medication.hepatic_metabolism_level) in high,
+            "cardiac_condition": medication.cardiac_caution,
+            "gastrointestinal_history": medication.gastrointestinal_caution,
+            "pregnancy_or_lactation": bool(
+                set(normalize_terms(medication.reproductive_cautions)) & reproductive
+            ),
+        }
+        return missing_labels(patient, [field for field, needed in consulted.items() if needed])
 
     def _dose_rule(self, medication: Medication) -> dict[str, Any]:
         return {
@@ -205,7 +245,7 @@ class ClinicalDecisionOrchestrator:
 
     def _findings(
         self,
-        base: PrescriptionResult,
+        base: RuleAssessment,
         dose: dict[str, Any],
         psychotropic: list[dict[str, Any]],
         policy: dict[str, Any],

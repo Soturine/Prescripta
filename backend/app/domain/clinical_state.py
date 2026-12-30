@@ -1,0 +1,179 @@
+"""Presente, ausente confirmado, desconhecido ou em conflito.
+
+"Não informado" nunca equivale a "não tem". Um campo vazio só significa ausência quando alguém
+confirmou: `False` nos campos sim/não, o código "sem doença conhecida" nas condições por órgão e
+`confirmed_absent` nas listas. Toda leitura (motor, contexto, relatório, IA e tela) usa esta
+mesma classificação, para que nenhuma delas transforme uma lacuna em resposta.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from enum import StrEnum
+from typing import Any, Literal, get_args
+
+from app.services.normalizer import normalize_text
+
+
+class ClinicalState(StrEnum):
+    PRESENT = "present"
+    CONFIRMED_ABSENT = "confirmed_absent"
+    UNKNOWN = "unknown"
+    # Duas fontes do próprio cadastro se contradizem. As regras tratam como presente.
+    CONFLICTING = "conflicting"
+
+
+# "Não há" é resposta conhecida, não um item da lista.
+NONE_STATED = frozenset(
+    {
+        "nenhum",
+        "nenhuma",
+        "nega",
+        "nega alergias",
+        "nao ha",
+        "nao possui",
+        "nao tem",
+        "sem alergias",
+        "sem alergias conhecidas",
+        "none",
+        "none known",
+        "no known allergies",
+        "no known drug allergies",
+        "nka",
+        "nkda",
+    }
+)
+UNKNOWN_STATED = frozenset(
+    {
+        "sem informacao",
+        "sem informacoes",
+        "nao informado",
+        "nao informada",
+        "nao sabe",
+        "desconhecido",
+        "desconhecida",
+        "unknown",
+        "not reported",
+        "not informed",
+    }
+)
+UNKNOWN_CODE = "sem_informacao"
+ABSENT_CODES = {
+    "renal_condition": "sem_doenca_renal_conhecida",
+    "hepatic_condition": "sem_doenca_hepatica_conhecida",
+    "cardiac_condition": "sem_doenca_cardiaca_conhecida",
+    "gastrointestinal_history": "sem_historico_gastrointestinal_conhecido",
+}
+ClinicalListField = Literal[
+    "allergies",
+    "current_medications",
+    "comorbidities",
+    "adverse_reactions",
+    "mental_health_factors",
+    "reproductive_gynecologic_factors",
+]
+LIST_FIELDS: tuple[str, ...] = get_args(ClinicalListField)
+
+# Uma comorbidade digitada em texto livre também informa o campo sim/não correspondente.
+_FLAG_EVIDENCE: dict[str, tuple[tuple[str, frozenset[str]], ...]] = {
+    "hypertension": (
+        ("comorbidities", frozenset({"hipertensao", "hipertensao arterial"})),
+        ("cardiac_condition", frozenset({"hipertensao"})),
+    ),
+    "diabetes": (
+        (
+            "comorbidities",
+            frozenset({"diabetes", "diabetes tipo 1", "diabetes tipo 2", "diabetes mellitus"}),
+        ),
+    ),
+    "pregnancy_or_lactation": (
+        ("reproductive_gynecologic_factors", frozenset({"gestante", "lactante"})),
+    ),
+}
+FLAG_FIELDS: tuple[str, ...] = tuple(_FLAG_EVIDENCE)
+STATE_FIELDS: tuple[str, ...] = (*LIST_FIELDS, *ABSENT_CODES, *FLAG_FIELDS)
+
+# Rótulos já usados em `missing_data`; mudar um deles muda o contrato.
+MISSING_LABELS = {
+    "height_cm": "altura",
+    "allergies": "alergias",
+    "current_medications": "medicamentos atuais",
+    "renal_condition": "condição renal",
+    "hepatic_condition": "condição hepática",
+    "cardiac_condition": "condição cardíaca",
+    "gastrointestinal_history": "histórico gastrointestinal",
+    "hypertension": "status de hipertensão",
+    "diabetes": "status de diabetes",
+    "pregnancy_or_lactation": "gestação ou lactação",
+}
+REQUIRED_CONTEXT = (
+    "allergies",
+    "current_medications",
+    "renal_condition",
+    "hepatic_condition",
+    "hypertension",
+    "diabetes",
+)
+
+
+def _terms(value: Any) -> set[str]:
+    values = value if isinstance(value, (list, tuple, set)) else [value]
+    return {normalize_text(str(item)) for item in values if item}
+
+
+def present_condition(field: str, value: str | None) -> str | None:
+    """Só o valor que descreve um achado. Ausência confirmada e desconhecido viram `None`."""
+
+    if not value or value in {UNKNOWN_CODE, ABSENT_CODES[field]}:
+        return None
+    return value
+
+
+def state_of(source: Any, field: str) -> ClinicalState:
+    """`source` pode ser o registro do banco ou a entidade de domínio."""
+
+    value = getattr(source, field, None)
+    confirmed = set(getattr(source, "confirmed_absent", None) or ())
+    if field in _FLAG_EVIDENCE:
+        described = any(
+            _terms(getattr(source, origin, None)) & terms
+            for origin, terms in _FLAG_EVIDENCE[field]
+        )
+        if value is None:
+            return ClinicalState.PRESENT if described else ClinicalState.UNKNOWN
+        if value:
+            return ClinicalState.PRESENT
+        return ClinicalState.CONFLICTING if described else ClinicalState.CONFIRMED_ABSENT
+    if field in ABSENT_CODES:
+        if value == ABSENT_CODES[field] or (not value and field in confirmed):
+            return ClinicalState.CONFIRMED_ABSENT
+        return (
+            ClinicalState.PRESENT if present_condition(field, value) else ClinicalState.UNKNOWN
+        )
+    stated = _terms(value) - {""}
+    if stated and stated <= NONE_STATED:
+        return ClinicalState.CONFIRMED_ABSENT
+    if stated:
+        return ClinicalState.CONFLICTING if field in confirmed else ClinicalState.PRESENT
+    return ClinicalState.CONFIRMED_ABSENT if field in confirmed else ClinicalState.UNKNOWN
+
+
+def clinical_states(source: Any) -> dict[str, str]:
+    return {field: state_of(source, field).value for field in STATE_FIELDS}
+
+
+def is_known(source: Any, field: str) -> bool:
+    return state_of(source, field) in {ClinicalState.PRESENT, ClinicalState.CONFIRMED_ABSENT}
+
+
+def missing_labels(source: Any, fields: Iterable[str]) -> list[str]:
+    """Lacunas e conflitos, com o rótulo exibido em `missing_data`."""
+
+    labels = []
+    for field in fields:
+        state = state_of(source, field)
+        if state is ClinicalState.UNKNOWN:
+            labels.append(MISSING_LABELS[field])
+        elif state is ClinicalState.CONFLICTING:
+            labels.append(f"{MISSING_LABELS[field]} (registros em conflito)")
+    return labels

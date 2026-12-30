@@ -13,7 +13,9 @@ from app.services.canonical_json import (
     json_compatible,
 )
 
-CLINICAL_SNAPSHOT_SCHEMA = "prescripta-clinical-snapshot-v1"
+# v2: `clinical_states` diz o que é presente, ausente confirmado, desconhecido ou em conflito.
+# Na v1, `hypertension` e `diabetes` falsos não distinguem "não tem" de "não informado".
+CLINICAL_SNAPSHOT_SCHEMA = "prescripta-clinical-snapshot-v2"
 
 
 def build_clinical_snapshot(
@@ -55,6 +57,7 @@ def build_clinical_snapshot(
             ),
             "adverse_reactions": list(patient.adverse_reactions or []),
             "clinical_profile_completeness_score": patient.clinical_profile_completeness_score,
+            "clinical_states": patient.states,
         },
         "medication": {
             "medication_id": medication.id,

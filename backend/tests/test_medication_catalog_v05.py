@@ -95,13 +95,6 @@ def test_brazilian_sources_have_priority_over_us_in_br_context(db_session: Sessi
 
 
 def test_rag_returns_evidence_with_jurisdiction_metadata() -> None:
-    hits = RiskEngine().evaluate(
-        _patient(renal_condition="funcao_renal_a_revisar"),
-        _medication(),
-        _prescription(),
-    )
-    assert hits.status.value in {"liberado", "atencao", "bloqueado"}
-
     from app.knowledge.rag_service import ClinicalRAGService
 
     evidence = ClinicalRAGService().retrieve_for_prescription(
@@ -145,8 +138,9 @@ def test_risk_engine_keeps_critical_blocks() -> None:
         _prescription(),
     )
 
-    assert result.status.value == "bloqueado"
-    assert result.risk_level == RiskLevel.CRITICAL
+    assert [alert.code for alert in result.alerts if alert.severity == RiskLevel.CRITICAL] == [
+        "ALLERGY_BLOCK"
+    ]
 
 
 def _patient(**overrides: Any) -> Patient:

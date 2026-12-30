@@ -51,13 +51,17 @@ class PatientModel(Base):
     hepatic_condition: Mapped[str | None] = mapped_column(String(120), nullable=True)
     cardiac_condition: Mapped[str | None] = mapped_column(String(120), nullable=True)
     gastrointestinal_history: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    hypertension: Mapped[bool] = mapped_column(default=False, nullable=False)
-    diabetes: Mapped[bool] = mapped_column(default=False, nullable=False)
+    # `NULL` é "não informado"; `false` é ausência confirmada.
+    hypertension: Mapped[bool | None] = mapped_column(default=None, nullable=True)
+    diabetes: Mapped[bool | None] = mapped_column(default=None, nullable=True)
     pregnancy_or_lactation: Mapped[bool | None] = mapped_column(default=None, nullable=True)
     mental_health_factors: Mapped[list[str]] = mapped_column(JSON, default=list)
     reproductive_gynecologic_factors: Mapped[list[str]] = mapped_column(JSON, default=list)
     adverse_reactions: Mapped[list[str]] = mapped_column(JSON, default=list)
     clinical_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confirmed_absent: Mapped[list[str]] = mapped_column(
+        JSON, default=list, server_default="[]", nullable=False
+    )
     clinical_profile_reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

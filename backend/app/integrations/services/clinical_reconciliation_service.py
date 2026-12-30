@@ -15,6 +15,7 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.domain.clinical_state import UNKNOWN_CODE
 from app.integrations.services.clinical_deduplication_service import ClinicalDeduplicationService
 from app.integrations.services.integration_audit_service import IntegrationAuditService
 from app.schemas.integration_schema import (
@@ -22,6 +23,7 @@ from app.schemas.integration_schema import (
     ClinicalReconciliationRead,
 )
 from app.services.audit_service import AuditService
+from app.services.clinical_profile import refresh_profile
 from app.services.controlled_vocabulary import category_for_patient_field
 from app.services.normalizer import merge_terms, normalize_text
 from app.services.patient_functional_profile import PatientFunctionalProfileService
@@ -316,6 +318,11 @@ class ClinicalReconciliationService:
             badge = "duplicado"
             suggestion = "keep_current"
             conflict = False
+        elif patient is not None and field_path in (patient.confirmed_absent or []):
+            # O cadastro diz que não há nenhum; aceitar em lote apagaria essa divergência.
+            badge = "conflito"
+            suggestion = "review_manually"
+            conflict = True
         elif payload.get("mapped_code") and payload.get("confidence", 0) >= 0.85:
             badge = "possivel_match"
             suggestion = "accept_new_data"
@@ -368,7 +375,7 @@ class ClinicalReconciliationService:
             if current == imported_code:
                 badge = "duplicado"
                 suggestion = "keep_current"
-            elif current:
+            elif current and current != UNKNOWN_CODE:
                 badge = "conflito"
                 suggestion = "review_manually"
                 conflict = True
@@ -712,6 +719,7 @@ class ClinicalReconciliationService:
                 self.db.flush()
             if hasattr(profile, field):
                 setattr(profile, field, imported)
+        refresh_profile(patient)
 
     def _apply_identifier(self, patient: PatientModel, imported: Any) -> None:
         if not isinstance(imported, dict):

@@ -2,8 +2,8 @@
 
 Contrato (docs/clinical-rules/risk-engine.md): idade >= 65 eleva o risco agregado em um nível.
 A elevação por idade, isolada, não cria bloqueio (teto ALTO): CRITICAL/BLOCKED exige um achado
-crítico próprio. RiskEngine (usado por alternativas) e o orquestrador (checagem e CDS) devem
-produzir o mesmo nível para o mesmo paciente.
+crítico próprio. O nível agregado é composto uma única vez, no orquestrador, sobre os achados de
+todos os módulos.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
-from app.services.risk_engine import RISK_ORDER, RiskEngine, compose_risk_level
+from app.services.risk_engine import RISK_ORDER, compose_risk_level
 
 
 def medication(**overrides: object) -> Medication:
@@ -113,7 +113,7 @@ def test_age_elevates_one_level_never_lowers_and_never_blocks_alone(severities) 
         (70, ["a", "b", "c", "d", "e"], True, RiskLevel.HIGH),
     ],
 )
-def test_risk_engine_and_orchestrator_agree_on_age_composition(
+def test_the_decision_composes_age_once(
     age: int,
     current_medications: list[str],
     elderly_caution: bool,
@@ -123,12 +123,10 @@ def test_risk_engine_and_orchestrator_agree_on_age_composition(
     drug = medication(elderly_caution=elderly_caution)
     prescription = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral")
 
-    base = RiskEngine().evaluate(patient, drug, prescription)
     orchestrated = evaluate(
         patient=patient, medication=drug, prescription=prescription, user=user()
     )
 
-    assert base.risk_level == expected
     assert orchestrated.envelope.highest_severity == expected
     assert orchestrated.legacy_result.risk_level == expected
 
@@ -137,19 +135,13 @@ def test_elderly_caution_never_lowers_an_age_elevated_high_risk() -> None:
     """Antes: base ALTO + idade -> CRÍTICO, mas + cautela em idoso -> ALTO (não monotônico)."""
     patient = _patient(70)
     prescription = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="intravenosa")
-    without_caution = RiskEngine().evaluate(patient, _engine_med(False), prescription)
-    with_caution = RiskEngine().evaluate(patient, _engine_med(True), prescription)
-    assert _rank(with_caution.risk_level) >= _rank(without_caution.risk_level)
-
-
-def _engine_med(elderly_caution: bool) -> Medication:
-    return Medication(
-        id=1,
-        brand_name="Seguro",
-        active_ingredient="seguridina",
-        therapeutic_class="teste",
-        max_daily_dose_mg=1000,
-        allowed_routes=["oral"],
-        contraindications=[],
-        elderly_caution=elderly_caution,
-    )
+    levels = [
+        evaluate(
+            patient=patient,
+            medication=medication(elderly_caution=caution),
+            prescription=prescription,
+            user=user(),
+        ).envelope.highest_severity
+        for caution in (False, True)
+    ]
+    assert _rank(levels[1]) >= _rank(levels[0])

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.domain.clinical_state import ABSENT_CODES, NONE_STATED, UNKNOWN_CODE, UNKNOWN_STATED
 from app.services.normalizer import normalize_text
 
 
@@ -243,18 +244,39 @@ def normalize_clinical_terms(category: str, values: list[str] | None) -> list[st
     seen: set[str] = set()
     for value in values or []:
         code = normalize_clinical_code(category, value)
-        if not code or code == "sem_informacao" or code in seen:
+        if code == UNKNOWN_CODE:
+            # Descartar o termo apagaria um fator que as regras sabem ler ("esquizofrenia").
+            code = _kept_text(value)
+        if not code or code in seen:
             continue
         seen.add(code)
         normalized_terms.append(code)
     return normalized_terms
 
 
+def _kept_text(value: str) -> str | None:
+    """O texto original, a menos que ele diga que não há ou que não se sabe."""
+
+    text = " ".join(value.split())
+    return None if normalize_text(text) in NONE_STATED | UNKNOWN_STATED else text or None
+
+
+def normalize_condition(field: str, value: str | None) -> str | None:
+    """Código do vocabulário quando existe; senão, o próprio texto informado."""
+
+    code = normalize_clinical_code(CATEGORY_FIELD_MAP[field], value)
+    if code != UNKNOWN_CODE or not value or value == UNKNOWN_CODE:
+        return code
+    if normalize_text(value) in NONE_STATED:
+        return ABSENT_CODES[field]
+    return _kept_text(value)
+
+
 def normalize_patient_clinical_fields(values: dict) -> dict:
     normalized = dict(values)
-    for field, category in CATEGORY_FIELD_MAP.items():
+    for field in CATEGORY_FIELD_MAP:
         if field in normalized:
-            normalized[field] = normalize_clinical_code(category, normalized[field])
+            normalized[field] = normalize_condition(field, normalized[field])
     if "mental_health_factors" in normalized and normalized["mental_health_factors"] is not None:
         normalized["mental_health_factors"] = normalize_clinical_terms(
             "mental_health", normalized["mental_health_factors"]
