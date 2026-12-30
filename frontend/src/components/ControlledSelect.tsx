@@ -1,6 +1,7 @@
 import type { SelectHTMLAttributes } from "react";
 
 import type { VocabularyOption } from "../utils/clinicalVocabulary";
+import FormField from "./FormField";
 
 type ControlledSelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   label: string;
@@ -15,8 +16,7 @@ export default function ControlledSelect({
   ...props
 }: ControlledSelectProps) {
   return (
-    <label className="grid gap-1.5">
-      <span className="label">{label}</span>
+    <FormField error={error} label={label}>
       <select className="field" {...props}>
         {options.map((option) => (
           <option key={option.value || "empty"} value={option.value}>
@@ -24,7 +24,6 @@ export default function ControlledSelect({
           </option>
         ))}
       </select>
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
-    </label>
+    </FormField>
   );
 }

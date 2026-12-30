@@ -46,6 +46,7 @@ Outras opções: `--open` abre o navegador e `--reload` recarrega a API quando o
 | `PRESCRIPTA_DATABASE_URL` | SQLite local por padrão |
 | `PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS` | `false` por padrão |
 | `PRESCRIPTA_CONFIG_ENCRYPTION_KEY` | Cifra credenciais de IA e segredos do segundo fator |
+| `PRESCRIPTA_PLATFORM_INSTITUTION_ID` | Instituição que administra a IA da instalação; `demo` por padrão |
 | `PRESCRIPTA_PUBLIC_BOOKING_ENABLED` | `false` por padrão; ver [agenda](../product/clinic-operations.md) |
 
 A lista completa, com comentários, está em `.env.example`.

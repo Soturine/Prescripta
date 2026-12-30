@@ -24,7 +24,7 @@ const patient = {
   allergies: ["substância demo"], comorbidities: ["hipertensão"], current_medications: ["medicamento demo"],
   renal_condition: "renal_normal", hepatic_condition: null, cardiac_condition: null, gastrointestinal_history: null,
   hypertension: true, diabetes: false, pregnancy_or_lactation: false, mental_health_factors: ["adesão"],
-  reproductive_gynecologic_factors: [], adverse_reactions: [], clinical_notes: "Nota fictícia",
+  reproductive_gynecologic_factors: [], adverse_reactions: [], clinical_notes: "Nota fictícia", confirmed_absent: [], clinical_states: { hypertension: "present", diabetes: "confirmed_absent", allergies: "present", current_medications: "present" },
   clinical_profile_reviewed_at: null, clinical_profile_completeness_score: 88, clinical_profile_badge: "Adequado",
   identifiers: [], possible_duplicate_matches: [],
 } as Patient;

@@ -1472,8 +1472,6 @@
     "mentalHealth": "Saúde mental",
     "reproductive": "Reprodutivo/ginecológico",
     "adverseReactions": "Reações adversas",
-    "notRecordedHypertension": "Não registrada",
-    "notRecorded": "Não registrado",
     "title": "Perfil clínico",
     "identifiers": "Identificadores mascarados",
     "noIdentifiers": "Nenhum identificador cadastrado.",
@@ -1570,6 +1568,7 @@
     "description": "Configure provedor, chave, modelo e chamadas externas. A chave fica cifrada no servidor e nunca volta para o navegador.",
     "notice": "A IA do Prescripta é explicativa e extratora/classificadora com fonte. Ela não decide prescrição, risco, bloqueio, dose ou recomendação final.",
     "loading": "Carregando configuração de IA",
+    "managedElsewhere": "Esta configuração vale para todas as instituições desta instalação. Só a administração da instituição que a opera pode alterá-la.",
     "providerCredential": "Provedor e credencial",
     "provider": "Provedor",
     "activeProvider": "Provedor ativo",
@@ -2438,5 +2437,15 @@
     "external_system_id": "Sistema externo",
     "CPF": "CPF",
     "CNS": "CNS"
+  },
+  "clinicalStates": {
+    "present": "Sim",
+    "confirmed_absent": "Não",
+    "unknown": "Não informado",
+    "conflicting": "Registros em conflito",
+    "none_allergies": "Sem alergias conhecidas",
+    "none_comorbidities": "Sem comorbidades conhecidas",
+    "none_current_medications": "Não usa medicamentos",
+    "none_adverse_reactions": "Sem reações anteriores conhecidas"
   }
 }

@@ -38,6 +38,7 @@ beforeEach(() => {
     timeout_seconds: 30,
     temperature: 0.2,
     max_output_tokens: 900,
+    can_manage: true,
     credential: { provider: "openai", masked_api_key: "sk-••••demo", is_persistent: true, last_verified_at: "2026-07-29T12:00:00Z" },
   });
   apiMocks.fetchAIHealth.mockResolvedValue({
@@ -95,6 +96,17 @@ describe("configuração segura de IA", () => {
     expect(await screen.findByLabelText("Base URL")).toBeDisabled();
     expect(screen.getByText("Breaker aberto")).toBeVisible();
     expect(screen.getByText(/Último erro/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Ativar modelo" })).toBeDisabled();
+  });
+
+  it("explica por que a administração de outra instituição não altera a configuração", async () => {
+    apiMocks.fetchCurrentAISettings.mockResolvedValue({
+      provider: "ollama", selected_model: null, enable_external_calls: false, use_json_mode: true,
+      timeout_seconds: 30, temperature: 0.2, max_output_tokens: 900, credential: null, can_manage: false,
+    });
+    renderPage();
+    expect(await screen.findByText(/vale para todas as instituições/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Salvar chave" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Ativar modelo" })).toBeDisabled();
   });
 });

@@ -395,6 +395,7 @@ class AISettingsService:
         *,
         refresh: bool,
         user: UserModel | None,
+        allow_network: bool = True,
     ) -> AIModelListResponse:
         provider = self._normalize_provider(provider)
         cached = self._cached_models(provider)
@@ -414,6 +415,8 @@ class AISettingsService:
             return self._model_response(provider, "manual", models)
         if cached and not refresh and self._cache_is_fresh(cached):
             return self._model_response(provider, "cache", cached)
+        if not allow_network:
+            return self._model_response(provider, "cache" if cached else "manual", cached)
         try:
             config = self.runtime_config(provider_override=provider, enable_external_calls=True)
             models = self._refresh_provider_models(config)

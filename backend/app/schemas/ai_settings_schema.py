@@ -71,6 +71,8 @@ class AISettingsRead(BaseModel):
     external_status: str = "fallback"
     fallback_available: bool = True
     updated_at: datetime | None = None
+    # A configuração vale para todas as instituições; só a operadora da instalação a altera.
+    can_manage: bool = False
 
 
 class AIHealthEventRead(BaseModel):

@@ -52,6 +52,9 @@ class Settings:
             )
         )
     )
+    # A configuração de IA (chave, provedor, modelo) é uma só para a instalação inteira. Só a
+    # administração desta instituição a altera; vazio desliga a alteração pela API.
+    platform_institution_id: str = os.getenv("PRESCRIPTA_PLATFORM_INSTITUTION_ID", "demo")
     # Solicitação de horário pelo paciente, por convite. Desligada até qualificação própria.
     public_booking_enabled: bool = (
         os.getenv("PRESCRIPTA_PUBLIC_BOOKING_ENABLED", "false").lower() == "true"

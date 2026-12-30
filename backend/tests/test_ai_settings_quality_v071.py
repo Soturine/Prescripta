@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -385,3 +386,71 @@ def test_additional_fhir_review_scenario_is_accepted_for_human_review(
     assert len(response.json()["records"]) == 2
     assert reconciliation.status_code == 200
     assert reconciliation.json()["summary"]["total"] >= 2
+
+
+def test_only_the_operating_institution_changes_the_shared_ai_settings(
+    client: TestClient,
+    create_test_user,
+    auth_headers,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A configuração é única; a administração de outra instituição não pode trocá-la nem usá-la."""
+
+    _MEMORY_CREDENTIALS.clear()
+    create_test_user(email="operadora@test.local")
+    create_test_user(email="outra@test.local", institution_id="hospital-b")
+    operator = auth_headers("operadora@test.local", "Admin@12345")
+    other = auth_headers("outra@test.local", "Admin@12345")
+
+    calls: list[object] = []
+
+    def fake_request(*args, **_kwargs):
+        calls.append(args)
+        return FakeResponse({"data": [{"id": "gpt-teste"}]})
+
+    monkeypatch.setattr(
+        "app.services.ai_settings.AISettingsService._request_outbound", fake_request
+    )
+    credential = {"provider": "openai", "api_key": "sk-test-secret-1234", "persist": False}
+    writes = [
+        ("post", "/api/settings/ai/credentials", credential),
+        ("post", "/api/settings/ai/test", {"provider": "openai", "model": "gpt-teste"}),
+        (
+            "post",
+            "/api/settings/ai/select-model",
+            {"provider": "fallback", "selected_model": "fallback_deterministic"},
+        ),
+        ("delete", "/api/settings/ai/credentials/openai", None),
+    ]
+    assert client.post(writes[0][1], headers=operator, json=credential).status_code == 200
+    for method, path, body in writes:
+        response = client.request(method, path, headers=other, json=body)
+        assert response.status_code == 403, path
+    models = "/api/settings/ai/models?provider=openai"
+    assert client.get(f"{models}&refresh=true", headers=other).status_code == 403
+    # Sem cache, ler a lista não pode virar uma chamada externa com a chave da instalação.
+    assert client.get(models, headers=other).json()["models"] == []
+    assert calls == []
+
+    assert client.get("/api/settings/ai/current", headers=other).json()["can_manage"] is False
+    assert client.get("/api/settings/ai/current", headers=operator).json()["can_manage"] is True
+    assert client.get(f"{models}&refresh=true", headers=operator).status_code == 200
+    assert calls
+    assert client.get(models, headers=other).json()["models"][0]["model_id"] == "gpt-teste"
+
+
+def test_empty_platform_institution_blocks_every_change(
+    client: TestClient, create_test_user, auth_headers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.api.routes import settings as settings_route
+
+    create_test_user(email="operadora@test.local")
+    monkeypatch.setattr(
+        settings_route, "settings", SimpleNamespace(platform_institution_id=" ")
+    )
+    response = client.post(
+        "/api/settings/ai/select-model",
+        headers=auth_headers("operadora@test.local", "Admin@12345"),
+        json={"provider": "fallback", "selected_model": "fallback_deterministic"},
+    )
+    assert response.status_code == 403

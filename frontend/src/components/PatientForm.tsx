@@ -2,11 +2,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { TFunction } from "i18next";
 import { Plus, Save } from "lucide-react";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import type { Patient, PatientPayload } from "../types/patient";
+import {
+  answers,
+  confirmableLists,
+  fromAnswer,
+  toAnswer,
+  withCurrentValue,
+} from "../utils/clinicalAnswers";
 import {
   cardiacOptions,
   gastrointestinalOptions,
@@ -14,14 +21,16 @@ import {
   renalOptions,
 } from "../utils/clinicalVocabulary";
 import { joinList, splitList } from "../utils/formatters";
+import { AnswerSelect, KnownListField } from "./ClinicalAnswerFields";
 import ControlledSelect from "./ControlledSelect";
+import FormField from "./FormField";
 
 const createPatientSchema = (t: TFunction) => z
   .object({
     name: z.string().min(2, t("patientForm.errors.name")),
     birth_date: z.string().optional(),
     age: z.number().min(0).max(130).optional(),
-    weight_kg: z.number().positive(t("patientForm.errors.weight")),
+    weight_kg: z.number({ error: t("patientForm.errors.weight") }).positive(t("patientForm.errors.weight")),
     height_cm: z.number().min(1).max(260).optional(),
     sex_for_dosing_calculation: z.enum(["male", "female"]).or(z.literal("")).optional(),
     phone: z.string().optional(),
@@ -34,9 +43,13 @@ const createPatientSchema = (t: TFunction) => z
     hepatic_condition: z.string().optional(),
     cardiac_condition: z.string().optional(),
     gastrointestinal_history: z.string().optional(),
-    hypertension: z.boolean(),
-    diabetes: z.boolean(),
-    pregnancy_or_lactation: z.boolean(),
+    hypertension: z.enum(answers),
+    diabetes: z.enum(answers),
+    pregnancy_or_lactation: z.enum(answers),
+    none_allergies: z.boolean(),
+    none_comorbidities: z.boolean(),
+    none_current_medications: z.boolean(),
+    none_adverse_reactions: z.boolean(),
     mental_health_factors: z.string().optional(),
     reproductive_gynecologic_factors: z.string().optional(),
     adverse_reactions: z.string().optional(),
@@ -48,6 +61,44 @@ const createPatientSchema = (t: TFunction) => z
   });
 
 type PatientFormValues = z.infer<ReturnType<typeof createPatientSchema>>;
+
+// `reset` não limpa um campo cujo valor é undefined: os números do cadastro anterior ficariam na tela.
+const BLANK = "" as unknown as undefined;
+
+function initialValues(patient?: Patient): DefaultValues<PatientFormValues> {
+  const known = (value: string | null | undefined) => (!value || value === "sem_informacao" ? "" : value);
+  const none = (field: (typeof confirmableLists)[number]) => patient?.clinical_states[field] === "confirmed_absent";
+  return {
+    name: patient?.name ?? "",
+    birth_date: patient?.birth_date ?? "",
+    age: patient?.age ?? BLANK,
+    // Sem peso sugerido: a dose depende dele, e um valor de exemplo salvo por engano parece medido.
+    weight_kg: patient?.weight_kg ?? BLANK,
+    height_cm: patient?.height_cm ?? BLANK,
+    sex_for_dosing_calculation: patient?.sex_for_dosing_calculation ?? "",
+    phone: patient?.phone ?? "",
+    email: patient?.email ?? "",
+    mother_name: patient?.mother_name ?? "",
+    allergies: joinList(patient?.allergies),
+    comorbidities: joinList(patient?.comorbidities),
+    current_medications: joinList(patient?.current_medications),
+    renal_condition: known(patient?.renal_condition),
+    hepatic_condition: known(patient?.hepatic_condition),
+    cardiac_condition: known(patient?.cardiac_condition),
+    gastrointestinal_history: known(patient?.gastrointestinal_history),
+    hypertension: toAnswer(patient?.hypertension),
+    diabetes: toAnswer(patient?.diabetes),
+    pregnancy_or_lactation: toAnswer(patient?.pregnancy_or_lactation),
+    none_allergies: none("allergies"),
+    none_comorbidities: none("comorbidities"),
+    none_current_medications: none("current_medications"),
+    none_adverse_reactions: none("adverse_reactions"),
+    mental_health_factors: joinList(patient?.mental_health_factors),
+    reproductive_gynecologic_factors: joinList(patient?.reproductive_gynecologic_factors),
+    adverse_reactions: joinList(patient?.adverse_reactions),
+    clinical_notes: patient?.clinical_notes ?? "",
+  };
+}
 
 type PatientFormProps = {
   initialPatient?: Patient;
@@ -63,35 +114,10 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
     handleSubmit,
     register,
     reset,
+    setValue,
   } = useForm<PatientFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: initialPatient?.name ?? "",
-      birth_date: initialPatient?.birth_date ?? "",
-      age: initialPatient?.age ?? undefined,
-      weight_kg: initialPatient?.weight_kg ?? 70,
-      height_cm: initialPatient?.height_cm ?? undefined,
-      sex_for_dosing_calculation: initialPatient?.sex_for_dosing_calculation ?? "",
-      phone: initialPatient?.phone ?? "",
-      email: initialPatient?.email ?? "",
-      mother_name: initialPatient?.mother_name ?? "",
-      allergies: joinList(initialPatient?.allergies),
-      comorbidities: joinList(initialPatient?.comorbidities),
-      current_medications: joinList(initialPatient?.current_medications),
-      renal_condition: initialPatient?.renal_condition ?? "",
-      hepatic_condition: initialPatient?.hepatic_condition ?? "",
-      cardiac_condition: initialPatient?.cardiac_condition ?? "",
-      gastrointestinal_history: initialPatient?.gastrointestinal_history ?? "",
-      hypertension: initialPatient?.hypertension ?? false,
-      diabetes: initialPatient?.diabetes ?? false,
-      pregnancy_or_lactation: initialPatient?.pregnancy_or_lactation ?? false,
-      mental_health_factors: joinList(initialPatient?.mental_health_factors),
-      reproductive_gynecologic_factors: joinList(
-        initialPatient?.reproductive_gynecologic_factors,
-      ),
-      adverse_reactions: joinList(initialPatient?.adverse_reactions),
-      clinical_notes: initialPatient?.clinical_notes ?? "",
-    },
+    defaultValues: initialValues(initialPatient),
   });
 
   const Icon = initialPatient ? Save : Plus;
@@ -100,7 +126,8 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
     await onSubmit({
       name: values.name,
       birth_date: values.birth_date || null,
-      age: values.age ?? null,
+      // Com data de nascimento, a idade é calculada; reenviar a antiga recusaria a edição após o aniversário.
+      age: values.birth_date ? null : (values.age ?? null),
       weight_kg: values.weight_kg,
       height_cm: values.height_cm ?? null,
       sex_for_dosing_calculation: values.sex_for_dosing_calculation || null,
@@ -114,57 +141,36 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
       hepatic_condition: values.hepatic_condition || null,
       cardiac_condition: values.cardiac_condition || null,
       gastrointestinal_history: values.gastrointestinal_history || null,
-      hypertension: values.hypertension,
-      diabetes: values.diabetes,
-      pregnancy_or_lactation: values.pregnancy_or_lactation,
+      hypertension: fromAnswer(values.hypertension),
+      diabetes: fromAnswer(values.diabetes),
+      pregnancy_or_lactation: fromAnswer(values.pregnancy_or_lactation),
       mental_health_factors: splitList(values.mental_health_factors ?? ""),
       reproductive_gynecologic_factors: splitList(
         values.reproductive_gynecologic_factors ?? "",
       ),
       adverse_reactions: splitList(values.adverse_reactions ?? ""),
       clinical_notes: values.clinical_notes || null,
+      confirmed_absent: [
+        ...(initialPatient?.confirmed_absent ?? []).filter(
+          (field) => !confirmableLists.some((item) => item === field),
+        ),
+        ...confirmableLists.filter((field) => values[`none_${field}`]),
+      ],
     });
 
     if (!initialPatient) {
-      reset({
-        name: "",
-        birth_date: "",
-        age: undefined,
-        weight_kg: 70,
-        height_cm: undefined,
-        sex_for_dosing_calculation: "",
-        phone: "",
-        email: "",
-        mother_name: "",
-        allergies: "",
-        comorbidities: "",
-        current_medications: "",
-        renal_condition: "",
-        hepatic_condition: "",
-        cardiac_condition: "",
-        gastrointestinal_history: "",
-        hypertension: false,
-        diabetes: false,
-        pregnancy_or_lactation: false,
-        mental_health_factors: "",
-        reproductive_gynecologic_factors: "",
-        adverse_reactions: "",
-        clinical_notes: "",
-      });
+      reset(initialValues());
     }
   }
 
   return (
     <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientForm.name")}</span>
+        <FormField error={errors.name?.message} label={t("patientForm.name")}>
           <input className="field" {...register("name")} />
-          {errors.name ? <span className="text-xs text-danger">{errors.name.message}</span> : null}
-        </label>
+        </FormField>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientForm.age")}</span>
+        <FormField error={errors.age?.message} label={t("patientForm.age")}>
           <input
             className="field"
             min="0"
@@ -173,16 +179,14 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
               setValueAs: (value) => (value === "" ? undefined : Number(value)),
             })}
           />
-          {errors.age ? <span className="text-xs text-danger">{errors.age.message}</span> : null}
-        </label>
+        </FormField>
 
         <label className="grid gap-1.5">
           <span className="label">{t("patientForm.birthDate")}</span>
           <input className="field" type="date" {...register("birth_date")} />
         </label>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientForm.weightKg")}</span>
+        <FormField error={errors.weight_kg?.message} label={t("patientForm.weightKg")}>
           <input
             className="field"
             min="0"
@@ -190,10 +194,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
             type="number"
             {...register("weight_kg", { valueAsNumber: true })}
           />
-          {errors.weight_kg ? (
-            <span className="text-xs text-danger">{errors.weight_kg.message}</span>
-          ) : null}
-        </label>
+        </FormField>
 
         <label className="grid gap-1.5">
           <span className="label">{t("patientForm.heightCm")}</span>
@@ -235,21 +236,35 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
           <input className="field" placeholder={t("patientForm.matchingHint")} {...register("mother_name")} />
         </label>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientForm.allergies")}</span>
-          <input className="field" placeholder="dipirona" {...register("allergies")} />
-        </label>
+        <KnownListField
+          input={register("allergies", { onChange: () => setValue("none_allergies", false) })}
+          label={t("patientForm.allergies")}
+          none={register("none_allergies")}
+          noneLabel={t("clinicalStates.none_allergies")}
+          placeholder="dipirona"
+        />
       </div>
 
-      <label className="grid gap-1.5">
-        <span className="label">{t("patientForm.comorbidities")}</span>
-        <input className="field" {...register("comorbidities")} />
-      </label>
-
-      <label className="grid gap-1.5">
-        <span className="label">{t("patientForm.currentMedications")}</span>
-        <input className="field" {...register("current_medications")} />
-      </label>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <KnownListField
+          input={register("comorbidities", { onChange: () => setValue("none_comorbidities", false) })}
+          label={t("patientForm.comorbidities")}
+          none={register("none_comorbidities")}
+          noneLabel={t("clinicalStates.none_comorbidities")}
+        />
+        <KnownListField
+          input={register("current_medications", { onChange: () => setValue("none_current_medications", false) })}
+          label={t("patientForm.currentMedications")}
+          none={register("none_current_medications")}
+          noneLabel={t("clinicalStates.none_current_medications")}
+        />
+        <KnownListField
+          input={register("adverse_reactions", { onChange: () => setValue("none_adverse_reactions", false) })}
+          label={t("patientForm.adverseReactions")}
+          none={register("none_adverse_reactions")}
+          noneLabel={t("clinicalStates.none_adverse_reactions")}
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
@@ -272,39 +287,21 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <ControlledSelect label={t("patientForm.renal")} options={localizedOptions(renalOptions, t)} {...register("renal_condition")} />
-        <ControlledSelect label={t("patientForm.hepatic")} options={localizedOptions(hepaticOptions, t)} {...register("hepatic_condition")} />
-        <ControlledSelect label={t("patientForm.cardiovascular")} options={localizedOptions(cardiacOptions, t)} {...register("cardiac_condition")} />
+        <ControlledSelect label={t("patientForm.renal")} options={withCurrentValue(renalOptions, initialPatient?.renal_condition)} {...register("renal_condition")} />
+        <ControlledSelect label={t("patientForm.hepatic")} options={withCurrentValue(hepaticOptions, initialPatient?.hepatic_condition)} {...register("hepatic_condition")} />
+        <ControlledSelect label={t("patientForm.cardiovascular")} options={withCurrentValue(cardiacOptions, initialPatient?.cardiac_condition)} {...register("cardiac_condition")} />
         <ControlledSelect
           label={t("patientForm.gastrointestinal")}
-          options={localizedOptions(gastrointestinalOptions, t)}
+          options={withCurrentValue(gastrointestinalOptions, initialPatient?.gastrointestinal_history)}
           {...register("gastrointestinal_history")}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
-          <input className="h-4 w-4 accent-ocean" type="checkbox" {...register("hypertension")} />
-          {t("patientForm.hypertension")}
-        </label>
-        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
-          <input className="h-4 w-4 accent-ocean" type="checkbox" {...register("diabetes")} />
-          {t("patientForm.diabetes")}
-        </label>
-        <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
-          <input
-            className="h-4 w-4 accent-ocean"
-            type="checkbox"
-            {...register("pregnancy_or_lactation")}
-          />
-          {t("patientForm.pregnancyLactation")}
-        </label>
+        <AnswerSelect label={t("patientForm.hypertension")} {...register("hypertension")} />
+        <AnswerSelect label={t("patientForm.diabetes")} {...register("diabetes")} />
+        <AnswerSelect label={t("patientForm.pregnancyLactation")} {...register("pregnancy_or_lactation")} />
       </div>
-
-      <label className="grid gap-1.5">
-        <span className="label">{t("patientForm.adverseReactions")}</span>
-        <input className="field" {...register("adverse_reactions")} />
-      </label>
 
       <label className="grid gap-1.5">
         <span className="label">{t("patientForm.clinicalNotes")}</span>
@@ -319,11 +316,4 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
       </div>
     </form>
   );
-}
-
-function localizedOptions(options: typeof renalOptions, t: TFunction) {
-  return options.map((option) => ({
-    ...option,
-    label: t(`clinicalVocabulary.${option.value || "not_reported"}`),
-  }));
 }

@@ -234,8 +234,6 @@ export default function ClinicalImports() {
         patient: {
           age: 30,
           weight_kg: 70,
-          hypertension: false,
-          diabetes: false,
           reproductive_gynecologic_factors: ["uso_anticoncepcional_hormonal"],
         },
         medication_request: {

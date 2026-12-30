@@ -41,6 +41,7 @@ import type {
   QuickTriagePayload,
 } from "../types/patient";
 import type { Capability } from "../types/user";
+import { formatPatientList } from "../utils/clinicalAnswers";
 import { formatCapability, translateCode } from "../utils/formatters";
 
 export default function PatientDetails() {
@@ -237,7 +238,7 @@ export default function PatientDetails() {
             <div>
               <dt className="label">{t("patientForm.allergies")}</dt>
               <dd className="mt-1 font-semibold text-ink">
-                {patient.allergies.join(", ") || "-"}
+                {formatPatientList(patient, "allergies", t("clinicalStates.none_allergies"))}
               </dd>
             </div>
             <div>
@@ -249,7 +250,7 @@ export default function PatientDetails() {
             <div className="md:col-span-2">
               <dt className="label">{t("patientForm.currentMedications")}</dt>
               <dd className="mt-1 font-semibold text-ink">
-                {patient.current_medications.join(", ") || "-"}
+                {formatPatientList(patient, "current_medications", t("clinicalStates.none_current_medications"))}
               </dd>
             </div>
           </dl>

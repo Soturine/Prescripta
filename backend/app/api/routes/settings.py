@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
+from app.core.config import settings
 from app.database.models import UserModel
 from app.database.session import get_db
 from app.domain.user import Capability
@@ -28,9 +29,33 @@ AISettingsReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.AI_STATUS_VIEW)),
 ]
-AISettingsManager = Annotated[
-    UserModel, Depends(require_capabilities(Capability.AI_SETTINGS_MANAGE))
-]
+
+
+def _operates_platform(user: UserModel) -> bool:
+    platform = settings.platform_institution_id.strip()
+    return (
+        bool(platform)
+        and user.institution_id == platform
+        and Capability.AI_SETTINGS_MANAGE.value in (user.capabilities or [])
+    )
+
+
+def _platform_manager(
+    current_user: Annotated[
+        UserModel, Depends(require_capabilities(Capability.AI_SETTINGS_MANAGE))
+    ],
+) -> UserModel:
+    """A chave e o modelo valem para todas as instituições: ver ADR 022."""
+
+    if not _operates_platform(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="A configuração de IA é da instalação e só a instituição operadora a altera.",
+        )
+    return current_user
+
+
+AISettingsManager = Annotated[UserModel, Depends(_platform_manager)]
 
 
 @router.get("/providers", response_model=list[AIProviderInfo])
@@ -44,9 +69,11 @@ def list_ai_providers(
 @router.get("/current", response_model=AISettingsRead)
 def get_current_ai_settings(
     db: DbSession,
-    _current_user: AISettingsReader,
+    current_user: AISettingsReader,
 ) -> AISettingsRead:
-    return AISettingsService(db).current()
+    current = AISettingsService(db).current()
+    current.can_manage = _operates_platform(current_user)
+    return current
 
 
 @router.get("/health", response_model=AIHealthRead)
@@ -64,11 +91,19 @@ def list_ai_models(
     provider: str = Query(default="fallback"),
     refresh: bool = Query(default=False),
 ) -> AIModelListResponse:
+    # Consultar o provedor usa a chave da instalação e sai para a rede; quem só lê recebe o cache.
+    can_refresh = _operates_platform(current_user)
+    if refresh and not can_refresh:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Só a instituição operadora atualiza a lista de modelos.",
+        )
     try:
         return AISettingsService(db).list_models(
             provider,
             refresh=refresh,
             user=current_user if refresh else None,
+            allow_network=can_refresh,
         )
     except AIConfigurationError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc

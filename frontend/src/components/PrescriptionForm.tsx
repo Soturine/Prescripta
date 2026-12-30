@@ -11,6 +11,7 @@ import type { Medication } from "../types/medication";
 import type { Patient } from "../types/patient";
 import type { PrescriptionCheckPayload } from "../types/prescription";
 import Badge from "./ui/Badge";
+import FormField from "./FormField";
 
 const optionalPositive = z.number().positive().optional();
 
@@ -151,48 +152,48 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
     <form className="grid gap-5" noValidate onChange={onEdit} onSubmit={handleSubmit(submit, focusFirstError)}>
       <FormStep icon={Route} number="1" title={t("prescription.form.authorizedContext")} description={t("prescription.form.authorizedContextBody")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label={t("prescription.form.patient")} error={errors.patient_id?.message}>
+          <FormField label={t("prescription.form.patient")} error={errors.patient_id?.message}>
             <select aria-invalid={Boolean(errors.patient_id)} className="field" disabled={disabled} {...register("patient_id", { valueAsNumber: true })}>
               <option value={0}>{t("prescription.form.select")}</option>
               {patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name} ({t("prescription.form.contextScore", { score: patient.clinical_profile_completeness_score })})</option>)}
             </select>
-          </Field>
-          <Field label={t("prescription.form.medication")} error={errors.medication_id?.message}>
+          </FormField>
+          <FormField label={t("prescription.form.medication")} error={errors.medication_id?.message}>
             <select aria-invalid={Boolean(errors.medication_id)} className="field" disabled={disabled} {...register("medication_id", { valueAsNumber: true })}>
               <option value={0}>{t("prescription.form.select")}</option>
               {medications.map((medication) => <option key={medication.id} value={medication.id}>{medication.brand_name} ({medication.active_ingredient})</option>)}
             </select>
-          </Field>
+          </FormField>
         </div>
       </FormStep>
 
       <FormStep icon={FlaskConical} number="2" title={t("prescription.form.quantityDimension")} description={t("prescription.form.quantityDimensionBody")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label={t("prescription.form.amountPerAdministration")} error={errors.amount?.message} hint={t("prescription.form.dimension", { dimension: dimensionLabel(amountUnit, t) })}>
+          <FormField label={t("prescription.form.amountPerAdministration")} error={errors.amount?.message} hint={t("prescription.form.dimension", { dimension: dimensionLabel(amountUnit, t) })}>
             <input aria-invalid={Boolean(errors.amount)} className="field" disabled={disabled} inputMode="decimal" min="0" step="any" type="number" {...register("amount", { valueAsNumber: true })} />
-          </Field>
-          <Field label={t("prescription.form.unit")} error={errors.amount_unit?.message}>
+          </FormField>
+          <FormField label={t("prescription.form.unit")} error={errors.amount_unit?.message}>
             <select aria-invalid={Boolean(errors.amount_unit)} className="field" disabled={disabled} {...register("amount_unit")}>
               {amountUnits(t).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
-          </Field>
-          <Field label={t("prescription.form.concentration")} error={errors.concentration_value?.message} hint={t("prescription.form.concentrationHint")}>
+          </FormField>
+          <FormField label={t("prescription.form.concentration")} error={errors.concentration_value?.message} hint={t("prescription.form.concentrationHint")}>
             <input aria-invalid={Boolean(errors.concentration_value)} className="field" disabled={disabled} min="0" placeholder="Ex.: 50" step="any" type="number" {...register("concentration_value", optionalNumber)} />
-          </Field>
-          <Field label={t("prescription.form.concentrationUnit")} error={errors.concentration_unit?.message}>
+          </FormField>
+          <FormField label={t("prescription.form.concentrationUnit")} error={errors.concentration_unit?.message}>
             <select aria-invalid={Boolean(errors.concentration_unit)} className="field" disabled={disabled} {...register("concentration_unit")}>
               <option value="">{t("prescription.form.notApplicable")}</option><option value="mg/mL">mg/mL</option><option value="mcg/mL">mcg/mL</option><option value="g/L">g/L</option>
             </select>
-          </Field>
-          <Field label={t("prescription.form.administeredVolume")} error={errors.volume?.message} hint={concentrationValue && volume ? t("prescription.form.derivedMass") : undefined}>
+          </FormField>
+          <FormField label={t("prescription.form.administeredVolume")} error={errors.volume?.message} hint={concentrationValue && volume ? t("prescription.form.derivedMass") : undefined}>
             <input aria-invalid={Boolean(errors.volume)} className="field" disabled={disabled} min="0" placeholder="Ex.: 2" step="any" type="number" {...register("volume", optionalNumber)} />
-          </Field>
-          <Field label={t("prescription.form.volumeUnit")} error={errors.volume_unit?.message}>
+          </FormField>
+          <FormField label={t("prescription.form.volumeUnit")} error={errors.volume_unit?.message}>
             <select aria-invalid={Boolean(errors.volume_unit)} className="field" disabled={disabled} {...register("volume_unit")}><option value="">{t("prescription.form.notApplicable")}</option><option value="mL">mL</option><option value="L">L</option></select>
-          </Field>
-          <Field label={t("prescription.form.modality")}>
+          </FormField>
+          <FormField label={t("prescription.form.modality")}>
             <select className="field" disabled={disabled} {...register("administration_kind")}><option value="intermittent">{t("prescription.form.intermittent")}</option><option value="bolus">Bolus</option><option value="continuous">{t("prescription.form.continuous")}</option><option value="prn">{t("prescription.form.prn")}</option></select>
-          </Field>
+          </FormField>
           <div className="flex items-end"><Badge tone="info" icon={<Calculator aria-hidden="true" className="h-3.5 w-3.5" />}>{t("prescription.form.rounding")}</Badge></div>
         </div>
       </FormStep>
@@ -200,27 +201,27 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
       <FormStep icon={Timer} number="3" title={t("prescription.form.regimenLimits")} description={t("prescription.form.regimenLimitsBody")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {administrationKind === "intermittent" ? <>
-            <Field label={t("prescription.form.administrationsPerDay")} error={errors.frequency_per_day?.message} hint={t("prescription.form.frequencyHint")}><input aria-invalid={Boolean(errors.frequency_per_day)} className="field" disabled={disabled} min="1" max="96" type="number" {...register("frequency_per_day", optionalNumber)} /></Field>
-            <Field label={t("prescription.form.interval")} error={errors.interval_value?.message}><input aria-invalid={Boolean(errors.interval_value)} className="field" disabled={disabled} min="0" placeholder={t("prescription.form.exampleEight")} step="any" type="number" {...register("interval_value", optionalNumber)} /></Field>
-            <Field label={t("prescription.form.intervalUnit")} error={errors.interval_unit?.message}><select aria-invalid={Boolean(errors.interval_unit)} className="field" disabled={disabled} {...register("interval_unit")}><option value="">{t("prescription.form.notReported")}</option><option value="h">{t("prescription.form.hours")}</option><option value="min">{t("prescription.form.minutes")}</option><option value="day">{t("prescription.form.days")}</option></select></Field>
+            <FormField label={t("prescription.form.administrationsPerDay")} error={errors.frequency_per_day?.message} hint={t("prescription.form.frequencyHint")}><input aria-invalid={Boolean(errors.frequency_per_day)} className="field" disabled={disabled} min="1" max="96" type="number" {...register("frequency_per_day", optionalNumber)} /></FormField>
+            <FormField label={t("prescription.form.interval")} error={errors.interval_value?.message}><input aria-invalid={Boolean(errors.interval_value)} className="field" disabled={disabled} min="0" placeholder={t("prescription.form.exampleEight")} step="any" type="number" {...register("interval_value", optionalNumber)} /></FormField>
+            <FormField label={t("prescription.form.intervalUnit")} error={errors.interval_unit?.message}><select aria-invalid={Boolean(errors.interval_unit)} className="field" disabled={disabled} {...register("interval_unit")}><option value="">{t("prescription.form.notReported")}</option><option value="h">{t("prescription.form.hours")}</option><option value="min">{t("prescription.form.minutes")}</option><option value="day">{t("prescription.form.days")}</option></select></FormField>
           </> : null}
           {administrationKind === "continuous" ? <>
-            <Field label={t("prescription.form.infusionRate")} error={errors.rate_value?.message}><input aria-invalid={Boolean(errors.rate_value)} className="field" disabled={disabled} min="0" step="any" type="number" {...register("rate_value", optionalNumber)} /></Field>
-            <Field label={t("prescription.form.rateUnit")} error={errors.rate_unit?.message}><select aria-invalid={Boolean(errors.rate_unit)} className="field" disabled={disabled} {...register("rate_unit")}><option value="">{t("prescription.form.select")}</option><option value="mL/h">mL/h</option><option value="mg/h">mg/h</option><option value="mcg/min">mcg/min</option><option value="mcg/kg/min">mcg/kg/min</option></select></Field>
+            <FormField label={t("prescription.form.infusionRate")} error={errors.rate_value?.message}><input aria-invalid={Boolean(errors.rate_value)} className="field" disabled={disabled} min="0" step="any" type="number" {...register("rate_value", optionalNumber)} /></FormField>
+            <FormField label={t("prescription.form.rateUnit")} error={errors.rate_unit?.message}><select aria-invalid={Boolean(errors.rate_unit)} className="field" disabled={disabled} {...register("rate_unit")}><option value="">{t("prescription.form.select")}</option><option value="mL/h">mL/h</option><option value="mg/h">mg/h</option><option value="mcg/min">mcg/min</option><option value="mcg/kg/min">mcg/kg/min</option></select></FormField>
           </> : null}
-          {administrationKind === "prn" ? <Field label={t("prescription.form.prnDailyLimit")} error={errors.max_administrations_per_day?.message} hint={t("prescription.form.prnRequired")}><input aria-invalid={Boolean(errors.max_administrations_per_day)} className="field" disabled={disabled} min="1" max="96" type="number" {...register("max_administrations_per_day", optionalNumber)} /></Field> : null}
-          <Field label={t("prescription.form.duration")} error={errors.duration_value?.message}><input aria-invalid={Boolean(errors.duration_value)} className="field" disabled={disabled} min="0" step="any" type="number" {...register("duration_value", optionalNumber)} /></Field>
-          <Field label={t("prescription.form.durationUnit")} error={errors.duration_unit?.message}><select aria-invalid={Boolean(errors.duration_unit)} className="field" disabled={disabled} {...register("duration_unit")}><option value="">{t("prescription.form.notReportedFemale")}</option><option value="h">{t("prescription.form.hours")}</option><option value="day">{t("prescription.form.days")}</option><option value="min">{t("prescription.form.minutes")}</option></select></Field>
-          <Field label={t("prescription.form.route")} error={errors.route?.message}><select aria-invalid={Boolean(errors.route)} className="field" disabled={disabled} {...register("route")}><option value="">{t("prescription.form.select")}</option><option value="oral">{t("prescription.form.routes.oral")}</option><option value="intravenosa">{t("prescription.form.routes.intravenous")}</option><option value="intramuscular">{t("prescription.form.routes.intramuscular")}</option><option value="subcutanea">{t("prescription.form.routes.subcutaneous")}</option><option value="inalatoria">{t("prescription.form.routes.inhaled")}</option><option value="topica">{t("prescription.form.routes.topical")}</option></select></Field>
-          <Field label={t("prescription.form.site")}><input className="field" disabled={disabled} placeholder={t("prescription.form.whenRelevant")} {...register("site")} /></Field>
-          <Field label={t("prescription.form.procedure")}><input className="field" disabled={disabled} placeholder={t("prescription.form.procedurePlaceholder")} {...register("procedure_context")} /></Field>
+          {administrationKind === "prn" ? <FormField label={t("prescription.form.prnDailyLimit")} error={errors.max_administrations_per_day?.message} hint={t("prescription.form.prnRequired")}><input aria-invalid={Boolean(errors.max_administrations_per_day)} className="field" disabled={disabled} min="1" max="96" type="number" {...register("max_administrations_per_day", optionalNumber)} /></FormField> : null}
+          <FormField label={t("prescription.form.duration")} error={errors.duration_value?.message}><input aria-invalid={Boolean(errors.duration_value)} className="field" disabled={disabled} min="0" step="any" type="number" {...register("duration_value", optionalNumber)} /></FormField>
+          <FormField label={t("prescription.form.durationUnit")} error={errors.duration_unit?.message}><select aria-invalid={Boolean(errors.duration_unit)} className="field" disabled={disabled} {...register("duration_unit")}><option value="">{t("prescription.form.notReportedFemale")}</option><option value="h">{t("prescription.form.hours")}</option><option value="day">{t("prescription.form.days")}</option><option value="min">{t("prescription.form.minutes")}</option></select></FormField>
+          <FormField label={t("prescription.form.route")} error={errors.route?.message}><select aria-invalid={Boolean(errors.route)} className="field" disabled={disabled} {...register("route")}><option value="">{t("prescription.form.select")}</option><option value="oral">{t("prescription.form.routes.oral")}</option><option value="intravenosa">{t("prescription.form.routes.intravenous")}</option><option value="intramuscular">{t("prescription.form.routes.intramuscular")}</option><option value="subcutanea">{t("prescription.form.routes.subcutaneous")}</option><option value="inalatoria">{t("prescription.form.routes.inhaled")}</option><option value="topica">{t("prescription.form.routes.topical")}</option></select></FormField>
+          <FormField label={t("prescription.form.site")}><input className="field" disabled={disabled} placeholder={t("prescription.form.whenRelevant")} {...register("site")} /></FormField>
+          <FormField label={t("prescription.form.procedure")}><input className="field" disabled={disabled} placeholder={t("prescription.form.procedurePlaceholder")} {...register("procedure_context")} /></FormField>
         </div>
       </FormStep>
 
       <FormStep icon={Check} number="4" title={t("prescription.form.reviewExecution")} description={t("prescription.form.reviewExecutionBody")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label={t("prescription.form.demoIndication")}><input className="field" disabled={disabled} {...register("indication")} /></Field>
-          <Field label={t("prescription.form.professionalNotes")} error={errors.professional_notes?.message}><textarea className="field min-h-24 resize-y" disabled={disabled} {...register("professional_notes")} /></Field>
+          <FormField label={t("prescription.form.demoIndication")}><input className="field" disabled={disabled} {...register("indication")} /></FormField>
+          <FormField label={t("prescription.form.professionalNotes")} error={errors.professional_notes?.message}><textarea className="field min-h-24 resize-y" disabled={disabled} {...register("professional_notes")} /></FormField>
         </div>
         <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-2xl text-xs leading-5 text-slate-500">{t("prescription.form.executionNotice")}</p>
@@ -260,8 +261,4 @@ function FormStep({ icon: Icon, number, title, description, children }: { icon: 
       {children}
     </fieldset>
   );
-}
-
-function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
-  return <label className="grid content-start gap-1.5"><span className="label">{label}</span>{children}{error ? <span className="field-error" role="alert">{error}</span> : hint ? <span className="field-hint">{hint}</span> : null}</label>;
 }

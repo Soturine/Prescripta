@@ -1051,6 +1051,11 @@
       },
       "AISettingsRead": {
         "properties": {
+          "can_manage": {
+            "default": false,
+            "title": "Can Manage",
+            "type": "boolean"
+          },
           "credential": {
             "anyOf": [
               {

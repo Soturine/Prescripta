@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 
+import FormField from "../components/FormField";
 import LanguageSelector from "../components/LanguageSelector";
 import ThemeSelector from "../components/ThemeSelector";
 import { useAuth } from "../context/AuthContext";
@@ -80,9 +81,9 @@ export default function Login() {
         <div className="my-auto w-full max-w-md self-center py-8">
           <h2 className="text-2xl font-bold">{t("auth.signIn")}</h2>
           <form className="mt-6 grid gap-4" onSubmit={handleSubmit(submit)}>
-            <label className="grid gap-1.5"><span className="label">{t("auth.email")}</span><input autoComplete="username" className="field" type="email" {...register("email")} />{errors.email ? <span className="field-error">{errors.email.message}</span> : null}</label>
-            <label className="grid gap-1.5"><span className="label">{t("auth.password")}</span><input autoComplete="current-password" className="field" type="password" {...register("password")} />{errors.password ? <span className="field-error">{errors.password.message}</span> : null}</label>
-            {needsCode ? <label className="grid gap-1.5"><span className="label">{t("auth.mfa")}</span><input autoComplete="one-time-code" autoFocus className="field" maxLength={24} {...register("mfa_code")} /><span className="text-xs text-slate-600">{t("auth.mfaHint")}</span>{errors.mfa_code ? <span className="field-error">{errors.mfa_code.message}</span> : null}</label> : null}
+            <FormField error={errors.email?.message} label={t("auth.email")}><input autoComplete="username" className="field" type="email" {...register("email")} /></FormField>
+            <FormField error={errors.password?.message} label={t("auth.password")}><input autoComplete="current-password" className="field" type="password" {...register("password")} /></FormField>
+            {needsCode ? <FormField error={errors.mfa_code?.message} hint={t("auth.mfaHint")} label={t("auth.mfa")}><input autoComplete="one-time-code" autoFocus className="field" maxLength={24} {...register("mfa_code")} /></FormField> : null}
             {errors.root ? <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-danger" role="alert">{errors.root.message}</p> : null}
             <button className="btn-primary" disabled={isSubmitting} type="submit"><LogIn aria-hidden="true" className="h-4 w-4" />{t("auth.signIn")}</button>
           </form>

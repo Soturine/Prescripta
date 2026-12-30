@@ -1,3 +1,13 @@
+export type ClinicalState = "present" | "confirmed_absent" | "unknown" | "conflicting";
+
+export type ClinicalListField =
+  | "allergies"
+  | "current_medications"
+  | "comorbidities"
+  | "adverse_reactions"
+  | "mental_health_factors"
+  | "reproductive_gynecologic_factors";
+
 export type Patient = {
   id: number;
   name: string;
@@ -16,13 +26,15 @@ export type Patient = {
   hepatic_condition: string | null;
   cardiac_condition: string | null;
   gastrointestinal_history: string | null;
-  hypertension: boolean;
-  diabetes: boolean;
+  hypertension: boolean | null;
+  diabetes: boolean | null;
   pregnancy_or_lactation: boolean | null;
   mental_health_factors?: string[];
   reproductive_gynecologic_factors?: string[];
   adverse_reactions: string[];
   clinical_notes: string | null;
+  confirmed_absent: ClinicalListField[];
+  clinical_states: Record<string, ClinicalState>;
   clinical_profile_reviewed_at: string | null;
   clinical_profile_completeness_score: number;
   clinical_profile_badge: string;
@@ -33,6 +45,7 @@ export type Patient = {
 export type PatientPayload = Omit<
   Patient,
   | "id"
+  | "clinical_states"
   | "clinical_profile_reviewed_at"
   | "clinical_profile_completeness_score"
   | "clinical_profile_badge"
@@ -87,6 +100,7 @@ export type QuickTriagePayload = {
   allergies: string[];
   current_medications: string[];
   adverse_reactions: string[];
+  confirmed_absent?: ClinicalListField[];
   clinical_notes?: string | null;
   condition_to_review?: string | null;
 };

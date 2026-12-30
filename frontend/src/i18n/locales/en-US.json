@@ -1472,8 +1472,6 @@
     "mentalHealth": "Mental health",
     "reproductive": "Reproductive/gynecologic",
     "adverseReactions": "Adverse reactions",
-    "notRecordedHypertension": "Not recorded",
-    "notRecorded": "Not recorded",
     "title": "Clinical profile",
     "identifiers": "Masked identifiers",
     "noIdentifiers": "No identifier registered.",
@@ -1570,6 +1568,7 @@
     "description": "Configure the provider, key, model and external calls. The key is encrypted on the server and never returns to the browser.",
     "notice": "AI in Prescripta explains, and extracts or classifies with a source. It does not decide prescription, risk, blocking, dose, or final recommendation.",
     "loading": "Loading AI settings",
+    "managedElsewhere": "These settings apply to every institution on this installation. Only the administrators of the institution that operates it can change them.",
     "providerCredential": "Provider and credential",
     "provider": "Provider",
     "activeProvider": "Active provider",
@@ -2438,5 +2437,15 @@
     "external_system_id": "External system",
     "CPF": "CPF",
     "CNS": "CNS"
+  },
+  "clinicalStates": {
+    "present": "Yes",
+    "confirmed_absent": "No",
+    "unknown": "Not reported",
+    "conflicting": "Conflicting records",
+    "none_allergies": "No known allergies",
+    "none_comorbidities": "No known comorbidities",
+    "none_current_medications": "Takes no medications",
+    "none_adverse_reactions": "No known previous reactions"
   }
 }

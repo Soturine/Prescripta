@@ -57,6 +57,7 @@ export type AISettings = {
   external_status: string;
   fallback_available: boolean;
   updated_at: string | null;
+  can_manage: boolean;
 };
 
 export type AIHealthEvent = {

@@ -110,6 +110,8 @@ function patientFixture(id = 1): Patient {
     reproductive_gynecologic_factors: [],
     adverse_reactions: [],
     clinical_notes: null,
+    confirmed_absent: [],
+    clinical_states: { hypertension: "present", diabetes: "confirmed_absent", allergies: "present", current_medications: "present" },
     clinical_profile_reviewed_at: null,
     clinical_profile_completeness_score: id === 2 ? 45 : 85,
     clinical_profile_badge: id === 2 ? "Incompleto" : "Adequado",

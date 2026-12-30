@@ -45,7 +45,6 @@ export default function AISettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { can } = useAuth();
-  const canManage = can("ai.settings.manage");
   const [provider, setProvider] = useState<AIProviderId>("fallback");
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
@@ -67,6 +66,8 @@ export default function AISettings() {
     queryKey: ["ai-settings-current"],
     queryFn: fetchCurrentAISettings,
   });
+  // A API decide; a tela só evita oferecer o que ela recusaria.
+  const canManage = can("ai.settings.manage") && Boolean(current?.can_manage);
   const { data: health } = useQuery({
     queryKey: ["ai-health"],
     queryFn: fetchAIHealth,
@@ -185,6 +186,11 @@ export default function AISettings() {
       <AIHealthPanel health={health ?? null} />
 
       {isLoadingCurrent ? <LoadingState label={t("aiSettings.loading")} /> : null}
+      {current && can("ai.settings.manage") && !canManage ? (
+        <p className="rounded-lg border border-slate-200 bg-surface p-4 text-sm text-slate-700" role="status">
+          {t("aiSettings.managedElsewhere")}
+        </p>
+      ) : null}
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">

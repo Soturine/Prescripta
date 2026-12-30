@@ -15,7 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { createPatient, fetchPatients } from "../services/api";
 import type { PatientPayload } from "../types/patient";
 import { currentLocale } from "../i18n";
-import { joinList } from "../utils/formatters";
+import { formatPatientList } from "../utils/clinicalAnswers";
 
 const pageSize = 8;
 
@@ -116,8 +116,8 @@ export default function Patients() {
                         <p className="mt-1 text-xs text-slate-500">{patient.age !== null ? t("patients.years", { age: patient.age }) : t("patients.ageByBirth")}, {t("patients.authorizedLink")}</p>
                       </td>
                       <td><Completeness score={patient.clinical_profile_completeness_score} label={patient.clinical_profile_badge} /></td>
-                      <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{joinList(patient.allergies) || t("patients.noneReported")}</span></td>
-                      <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{joinList(patient.current_medications) || t("patients.notReported")}</span></td>
+                      <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{formatPatientList(patient, "allergies", t("clinicalStates.none_allergies"))}</span></td>
+                      <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{formatPatientList(patient, "current_medications", t("clinicalStates.none_current_medications"))}</span></td>
                       <td className="text-right"><Link aria-label={t("patients.openWorkspace", { name: patient.name })} className="btn-secondary" to={`/patients/${patient.id}`}>{t("patients.open")} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></td>
                     </tr>
                   ))}
@@ -139,8 +139,8 @@ export default function Patients() {
                 </div>
                 <div className="mt-4"><Completeness score={patient.clinical_profile_completeness_score} label={patient.clinical_profile_badge} /></div>
                 <dl className="mt-4 grid gap-3 text-sm">
-                  <div><dt className="text-xs font-bold text-slate-500">{t("patients.allergies")}</dt><dd className="mt-1 leading-5 text-slate-700">{joinList(patient.allergies) || t("patients.noneReported")}</dd></div>
-                  <div><dt className="text-xs font-bold text-slate-500">{t("patients.continuousUse")}</dt><dd className="mt-1 leading-5 text-slate-700">{joinList(patient.current_medications) || t("patients.notReported")}</dd></div>
+                  <div><dt className="text-xs font-bold text-slate-500">{t("patients.allergies")}</dt><dd className="mt-1 leading-5 text-slate-700">{formatPatientList(patient, "allergies", t("clinicalStates.none_allergies"))}</dd></div>
+                  <div><dt className="text-xs font-bold text-slate-500">{t("patients.continuousUse")}</dt><dd className="mt-1 leading-5 text-slate-700">{formatPatientList(patient, "current_medications", t("clinicalStates.none_current_medications"))}</dd></div>
                 </dl>
                 <Link className="btn-secondary mt-4 w-full" to={`/patients/${patient.id}`}>{t("patients.open")} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
               </article>

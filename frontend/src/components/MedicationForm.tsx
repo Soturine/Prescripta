@@ -12,6 +12,7 @@ import { joinList, splitList } from "../utils/formatters";
 import Autocomplete from "./Autocomplete";
 import ControlledSelect from "./ControlledSelect";
 import TagInput from "./TagInput";
+import FormField from "./FormField";
 
 const createMedicationSchema = (t: TFunction) => z.object({
   active_ingredient_id: z.number().optional(),
@@ -259,13 +260,9 @@ export default function MedicationForm({
   return (
     <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <label className="grid gap-1.5">
-          <span className="label">{t("medicationForm.brand")}</span>
+        <FormField error={errors.brand_name?.message} label={t("medicationForm.brand")}>
           <input className="field" placeholder="Novalgina Demo" {...register("brand_name")} />
-          {errors.brand_name ? (
-            <span className="text-xs text-danger">{errors.brand_name.message}</span>
-          ) : null}
-        </label>
+        </FormField>
 
         <Autocomplete
           error={errors.active_ingredient?.message}
@@ -276,17 +273,13 @@ export default function MedicationForm({
           {...register("active_ingredient")}
         />
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("medicationForm.mainClass")}</span>
+        <FormField error={errors.therapeutic_class?.message} label={t("medicationForm.mainClass")}>
           <input
             className="field"
             placeholder={t("common.catalogTermExample", { terms: "analgésico antitérmico" })}
             {...register("therapeutic_class")}
           />
-          {errors.therapeutic_class ? (
-            <span className="text-xs text-danger">{errors.therapeutic_class.message}</span>
-          ) : null}
-        </label>
+        </FormField>
 
         <TagInput
           label={t("medicationForm.aliases")}
@@ -302,8 +295,7 @@ export default function MedicationForm({
           {...register("therapeutic_classes")}
         />
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("medicationForm.maxDailyDose")}</span>
+        <FormField error={errors.max_daily_dose_mg?.message} label={t("medicationForm.maxDailyDose")}>
           <input
             className="field"
             min="0"
@@ -311,10 +303,7 @@ export default function MedicationForm({
             type="number"
             {...register("max_daily_dose_mg", { valueAsNumber: true })}
           />
-          {errors.max_daily_dose_mg ? (
-            <span className="text-xs text-danger">{errors.max_daily_dose_mg.message}</span>
-          ) : null}
-        </label>
+        </FormField>
 
         <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
           <input
@@ -476,10 +465,7 @@ export default function MedicationForm({
         />
       </label>
 
-      <TagInput label={t("medicationForm.routes")} placeholder={t("common.catalogTermExample", { terms: "oral, intravenosa" })} {...register("allowed_routes")} />
-      {errors.allowed_routes ? (
-        <span className="text-xs text-danger">{errors.allowed_routes.message}</span>
-      ) : null}
+      <TagInput error={errors.allowed_routes?.message} label={t("medicationForm.routes")} placeholder={t("common.catalogTermExample", { terms: "oral, intravenosa" })} {...register("allowed_routes")} />
 
       <TagInput
         label={t("medicationForm.contraindications")}

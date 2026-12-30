@@ -1,0 +1,49 @@
+import i18n from "../i18n";
+import type { ClinicalListField, ClinicalState, Patient } from "../types/patient";
+import { formatClinicalValue, type VocabularyOption } from "./clinicalVocabulary";
+
+// Pergunta sem resposta é diferente de "não": vazio vira null, nunca false.
+export type Answer = "" | "yes" | "no";
+export const answers = ["", "yes", "no"] as const;
+
+export function toAnswer(value: boolean | null | undefined): Answer {
+  if (value === null || value === undefined) return "";
+  return value ? "yes" : "no";
+}
+
+export function fromAnswer(answer: Answer): boolean | null {
+  return answer === "" ? null : answer === "yes";
+}
+
+// Listas em que a tela permite confirmar "nenhum conhecido".
+export const confirmableLists = [
+  "allergies",
+  "comorbidities",
+  "current_medications",
+  "adverse_reactions",
+] as const satisfies readonly ClinicalListField[];
+export type ConfirmableList = (typeof confirmableLists)[number];
+
+export function stateLabel(state: ClinicalState | undefined) {
+  return i18n.t(`clinicalStates.${state ?? "unknown"}`);
+}
+
+export function formatFlag(patient: Patient, field: "hypertension" | "diabetes" | "pregnancy_or_lactation") {
+  return stateLabel(patient.clinical_states[field]);
+}
+
+export function formatPatientList(patient: Patient, field: ClinicalListField, confirmedLabel?: string) {
+  const values = patient[field] ?? [];
+  const state = patient.clinical_states[field];
+  if (values.length && state !== "confirmed_absent") {
+    return values.map((value) => formatClinicalValue(value)).join(", ");
+  }
+  return state === "confirmed_absent" && confirmedLabel ? confirmedLabel : stateLabel(state);
+}
+
+// Um valor fora da lista continua selecionável; sem isto, abrir e salvar o cadastro o apagaria.
+export function withCurrentValue(options: VocabularyOption[], value: string | null | undefined) {
+  return !value || options.some((option) => option.value === value)
+    ? options
+    : [...options, { value, label: formatClinicalValue(value) }];
+}

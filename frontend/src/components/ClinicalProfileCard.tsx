@@ -2,8 +2,9 @@ import { ClipboardList } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { Patient } from "../types/patient";
+import { formatFlag, formatPatientList } from "../utils/clinicalAnswers";
 import { formatClinicalValue } from "../utils/clinicalVocabulary";
-import { formatDateTime, joinList, translateCode } from "../utils/formatters";
+import { formatDateTime, translateCode } from "../utils/formatters";
 
 type ClinicalProfileCardProps = {
   patient: Patient;
@@ -12,23 +13,19 @@ type ClinicalProfileCardProps = {
 export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProps) {
   const { t } = useTranslation();
   const rows = [
-    [t("patientForm.renal"), formatClinicalValue(patient.renal_condition)],
-    [t("patientForm.hepatic"), formatClinicalValue(patient.hepatic_condition)],
-    [t("patientForm.cardiovascular"), formatClinicalValue(patient.cardiac_condition)],
-    [t("patientForm.gastrointestinal"), formatClinicalValue(patient.gastrointestinal_history)],
-    // O cadastro só marca presença; desmarcado não significa negado.
-    [t("patientForm.hypertension"), patient.hypertension ? t("common.yes") : t("clinicalProfile.notRecordedHypertension")],
-    [t("patientForm.diabetes"), patient.diabetes ? t("common.yes") : t("clinicalProfile.notRecorded")],
+    [t("patientForm.renal"), formatClinicalValue(patient.renal_condition || "not_reported")],
+    [t("patientForm.hepatic"), formatClinicalValue(patient.hepatic_condition || "not_reported")],
+    [t("patientForm.cardiovascular"), formatClinicalValue(patient.cardiac_condition || "not_reported")],
+    [t("patientForm.gastrointestinal"), formatClinicalValue(patient.gastrointestinal_history || "not_reported")],
+    [t("patientForm.hypertension"), formatFlag(patient, "hypertension")],
+    [t("patientForm.diabetes"), formatFlag(patient, "diabetes")],
+    [t("patientForm.pregnancyLactation"), formatFlag(patient, "pregnancy_or_lactation")],
+    [t("clinicalProfile.mentalHealth"), formatPatientList(patient, "mental_health_factors")],
+    [t("clinicalProfile.reproductive"), formatPatientList(patient, "reproductive_gynecologic_factors")],
     [
-      t("patientForm.pregnancyLactation"),
-      patient.pregnancy_or_lactation === null ? "-" : patient.pregnancy_or_lactation ? t("common.yes") : t("common.no"),
+      t("clinicalProfile.adverseReactions"),
+      formatPatientList(patient, "adverse_reactions", t("clinicalStates.none_adverse_reactions")),
     ],
-    [t("clinicalProfile.mentalHealth"), formatClinicalList(patient.mental_health_factors ?? [])],
-    [
-      t("clinicalProfile.reproductive"),
-      formatClinicalList(patient.reproductive_gynecologic_factors ?? []),
-    ],
-    [t("clinicalProfile.adverseReactions"), joinList(patient.adverse_reactions) || "-"],
   ];
 
   return (
@@ -80,8 +77,4 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
       </p>
     </section>
   );
-}
-
-function formatClinicalList(values: string[]) {
-  return values.map((value) => formatClinicalValue(value)).join(", ") || "-";
 }
