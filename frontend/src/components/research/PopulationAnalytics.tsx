@@ -54,10 +54,10 @@ export default function PopulationAnalytics({
   const categories = sex?.categories ?? [];
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <section
         aria-label={t("research.analytics.summary")}
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <Metric
           label={t("research.analytics.population")}
@@ -77,7 +77,7 @@ export default function PopulationAnalytics({
         />
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4">
           <ChartFrame
             description={t("research.analytics.chartDescription")}

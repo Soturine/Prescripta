@@ -212,7 +212,7 @@ function ReportDetail({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <ReportMeta label={t("reportsPage.template")} value={report.template_version} />
         <ReportMeta label={t("reportsPage.appVersion")} value={report.prescripta_version} />
         <ReportMeta label={t("reportsPage.ai")} value={`${report.ai_provider ?? "fallback"} / ${report.ai_model ?? t("reportsPage.deterministic")}`} />

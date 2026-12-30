@@ -85,7 +85,7 @@ export default function BookingDialog({
         }}
       >
         <PatientPicker onChange={setPatient} value={patient} />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="grid gap-1">
             <span className="label">{t("schedule.service")}</span>
             <select

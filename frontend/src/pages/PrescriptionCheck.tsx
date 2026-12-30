@@ -407,7 +407,7 @@ export default function PrescriptionCheck() {
             />
           ) : null}
 
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <PatientCounselingCard counseling={checkMutation.data.patient_counseling} />
             <FunctionalContextCard
               context={checkMutation.data.patient_counseling?.functional_context ?? null}
@@ -440,7 +440,7 @@ export default function PrescriptionCheck() {
           ) : null}
 
           {isTechnicalMode ? (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <PatientRiskFactorsCard factors={checkMutation.data.patient_factors_considered} />
             <MedicationOrganProcessingCard factors={checkMutation.data.medication_factors_considered} />
           </div>
@@ -449,7 +449,7 @@ export default function PrescriptionCheck() {
           {isTechnicalMode ? <RagEvidencePanel evidence={checkMutation.data.rag_evidence} /> : null}
 
           {isTechnicalMode ? (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <DecisionEvidenceCard evidence={evidenceQuery.data ?? []} />
             <DecisionTimelineCard timeline={timelineQuery.data ?? []} />
           </div>
@@ -475,7 +475,7 @@ export default function PrescriptionCheck() {
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+              <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                 <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
                   <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.technicalSummary")}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -615,7 +615,7 @@ function ClinicalIntelligenceCards({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="grid gap-4 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       <section className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
         <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.dose")}</h2>
         <p className="mt-2 text-sm text-slate-600">{t(`prescription.doseStatus.${dose.status}`, { defaultValue: formatStatus(dose.status) })}</p>
@@ -673,7 +673,7 @@ function PatientDataConsideredCard({
           {technical ? t("prescriptionCheckPage.technicalVisible") : t("prescriptionCheckPage.clinicalView")}
         </span>
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {considered.length ? (
           considered.map((item) => (
             <div className="rounded-lg border border-slate-100 bg-slate-50 p-3" key={item.label}>
@@ -696,7 +696,7 @@ function PatientDataConsideredCard({
         </div>
       ) : null}
       {technical ? (
-        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
             <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.patientRecord")}</h3>
             <p className="mt-2 text-sm text-slate-600">

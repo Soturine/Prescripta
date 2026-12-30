@@ -79,7 +79,7 @@ export default function Dashboard() {
         <div className="mt-5"><DemoContext /></div>
       </section>
 
-      <section className="grid gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,.55fr)]">
+      <section className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,.55fr)]">
         <div>
           
           <h2 className="mt-2 text-2xl font-bold text-ink">{t("dashboard.availableActions")}</h2>

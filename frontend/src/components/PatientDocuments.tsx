@@ -447,7 +447,7 @@ function ReviewOutcome({ extraction }: { extraction: PatientDocumentExtraction }
     return <ItemList items={toItems(extraction.extracted_entities)} title={t("documents.review.title")} />;
   }
   return (
-    <div className="mt-4 grid gap-5 sm:grid-cols-2">
+    <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
       <ItemList items={toItems(extraction.accepted_entities)} title={t("documents.review.acceptedList")} />
       <ItemList items={toItems(extraction.rejected_entities)} title={t("documents.review.rejectedList")} />
       {extraction.review_justification ? <p className="text-sm text-slate-600 sm:col-span-2">{extraction.review_justification}</p> : null}

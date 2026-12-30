@@ -156,7 +156,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
 
   return (
     <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="label">{t("patientForm.name")}</span>
           <input className="field" {...register("name")} />
@@ -251,7 +251,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
         <input className="field" {...register("current_medications")} />
       </label>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="label">{t("patientForm.neuropsychiatric")}</span>
           <input
@@ -271,7 +271,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
         </label>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <ControlledSelect label={t("patientForm.renal")} options={localizedOptions(renalOptions, t)} {...register("renal_condition")} />
         <ControlledSelect label={t("patientForm.hepatic")} options={localizedOptions(hepaticOptions, t)} {...register("hepatic_condition")} />
         <ControlledSelect label={t("patientForm.cardiovascular")} options={localizedOptions(cardiacOptions, t)} {...register("cardiac_condition")} />
@@ -282,7 +282,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
         />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
           <input className="h-4 w-4 accent-ocean" type="checkbox" {...register("hypertension")} />
           {t("patientForm.hypertension")}

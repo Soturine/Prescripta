@@ -89,7 +89,7 @@ export default function Login() {
           {demoAccounts.length ? <div className="mt-8 border-t border-slate-200 pt-6">
             <h3 className="text-sm font-bold">{t("auth.demoCredentials")}</h3>
             <p className="mt-1 text-sm text-slate-600">{t("auth.profileHint")}</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {demoAccounts.map(({ email, password, role }) => (
                 <button className="min-h-11 rounded-lg border border-slate-200 px-3 py-2 text-left text-sm transition-colors hover:border-ocean hover:text-ocean" key={email} onClick={() => { setValue("email", email); setValue("password", password); }} type="button"><span className="block font-bold">{formatRole(role)}</span><span className="block truncate text-xs text-slate-600">{email}</span></button>
               ))}

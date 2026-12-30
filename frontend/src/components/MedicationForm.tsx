@@ -258,7 +258,7 @@ export default function MedicationForm({
 
   return (
     <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="label">{t("medicationForm.brand")}</span>
           <input className="field" placeholder="Novalgina Demo" {...register("brand_name")} />
@@ -364,7 +364,7 @@ export default function MedicationForm({
         </label>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <ControlledSelect
           label={t("medicationForm.jurisdiction")}
           options={[
@@ -398,7 +398,7 @@ export default function MedicationForm({
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <label className="grid gap-1.5">
           <span className="label">{t("medicationForm.concentration")}</span>
           <input className="field" placeholder="500 mg/mL" {...register("concentration")} />
@@ -430,7 +430,7 @@ export default function MedicationForm({
         />
       </label>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {[
           ["renal_caution", t("medicationForm.renalCaution")],
           ["hepatic_caution", t("medicationForm.hepaticCaution")],
@@ -452,7 +452,7 @@ export default function MedicationForm({
         ))}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
           <input className="h-4 w-4 accent-ocean" type="checkbox" {...register("continuous_use")} />
           {t("medicationForm.continuousUse")}
@@ -487,7 +487,7 @@ export default function MedicationForm({
         {...register("contraindications")}
       />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="label">{t("medicationForm.mechanism")}</span>
           <input className="field" {...register("mechanism_of_action")} />
@@ -561,7 +561,7 @@ export default function MedicationForm({
         <TagInput label={t("medicationForm.related")} placeholder={t("common.catalogTermExample", { terms: "paracetamol, ibuprofeno" })} {...register("related_medications")} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
         <span className="label">{t("medicationForm.pharmacodynamic")}</span>
           <textarea className="field min-h-20 resize-y" {...register("pharmacodynamic_notes")} />

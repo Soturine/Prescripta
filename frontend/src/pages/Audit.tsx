@@ -61,7 +61,7 @@ export default function Audit() {
       <PageHeader title={t("audit.title")} description={t("audit.description")} />
 
       <section className="surface-card p-5">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <FilterInput label={t("audit.freeText")} value={draft.text} onChange={(text) => setDraft({ ...draft, text })} />
           <FilterInput label={t("audit.user")} value={draft.user} onChange={(user) => setDraft({ ...draft, user })} />
           <FilterInput label={t("audit.patient")} value={draft.patient} onChange={(patient) => setDraft({ ...draft, patient })} />
@@ -69,7 +69,7 @@ export default function Audit() {
         </div>
         <details className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <summary className="cursor-pointer text-sm font-bold text-ocean">{t("audit.advancedFilters")}</summary>
-          <div className="mt-4 grid gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <FilterInput label={t("audit.medication")} value={draft.medication} onChange={(medication) => setDraft({ ...draft, medication })} />
           <FilterInput label={t("audit.activeIngredient")} value={draft.active_ingredient} onChange={(active_ingredient) => setDraft({ ...draft, active_ingredient })} />
           <FilterInput label={t("audit.protocol")} value={draft.protocol} onChange={(protocol) => setDraft({ ...draft, protocol })} />
@@ -326,7 +326,7 @@ function AuditDetail({
         </div>
         <AuditBadges record={record} />
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
           <h3 className="text-sm font-bold text-ink">{t("audit.decisionTimeline")}</h3>
           <ol className="mt-3 grid gap-2">

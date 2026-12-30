@@ -100,6 +100,8 @@ export default function Research() {
     requestedArea && allowedAreas.includes(requestedArea) ? requestedArea : "overview",
   );
   const [analysisArea, setAnalysisArea] = useState("comparison");
+  const readsAnalyses = can("research.analysis.read");
+  const shownAnalysisArea = readsAnalyses ? analysisArea : "quality";
   const [provenanceArea, setProvenanceArea] = useState("terminology");
   const [showCreateStudy, setShowCreateStudy] = useState(false);
   const [studyForm, setStudyForm] = useState(emptyStudy);
@@ -416,7 +418,7 @@ export default function Research() {
         </StatusPanel>
       ) : null}
 
-      <section className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <aside className="surface-card h-fit p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-bold">{t("research.studies")}</h2>
@@ -443,7 +445,7 @@ export default function Research() {
           </div>
         </aside>
 
-        <div className="min-w-0 grid gap-4">
+        <div className="grid min-w-0 grid-cols-1 gap-4">
           {!selectedStudyId ? (
             <StatusPanel title={t("research.selectStudyTitle")} tone="info">
               {t("research.selectStudyBody")}
@@ -504,7 +506,7 @@ export default function Research() {
               ) : null}
 
               {tab === "cohort" ? (
-                <section className="grid gap-4">
+                <section className="grid grid-cols-1 gap-4">
                   <div className="surface-card p-5">
                     <h2 className="mb-4 font-bold">{t("research.cohortBuilder")}</h2>
                     <div className="flex flex-wrap items-end gap-3">
@@ -604,14 +606,14 @@ export default function Research() {
               ) : null}
 
               {tab === "analysis" ? (
-                <section className="grid gap-4">
+                <section className="grid grid-cols-1 gap-4">
                   <div className="surface-card p-3">
                     <Tabs label={t("research.analysisAreas")} onChange={setAnalysisArea} options={[
-                      { id: "comparison", label: t("research.analysisTabs.comparison") },
+                      ...(readsAnalyses ? [{ id: "comparison", label: t("research.analysisTabs.comparison") }] : []),
                       { id: "quality", label: t("research.analysisTabs.quality") },
-                    ]} value={analysisArea} />
+                    ]} value={shownAnalysisArea} />
                   </div>
-                  {analysisArea === "comparison" ? <ResearchV092Panel
+                  {shownAnalysisArea === "comparison" ? <ResearchV092Panel
                     canExecute={can("research.analysis.execute")}
                     canExport={can("research.package.export")}
                     canUseAI={can("research.ai.use")}
@@ -656,7 +658,7 @@ export default function Research() {
               ) : null}
 
               {tab === "results" ? (
-                <section className="grid gap-4">
+                <section className="grid grid-cols-1 gap-4">
                   <div className="surface-card p-5">
                     <h2 className="font-bold">
                       {t("research.populationAnalytics")}
@@ -723,7 +725,7 @@ export default function Research() {
               ) : null}
 
               {tab === "provenance" ? (
-                <section className="grid gap-4">
+                <section className="grid grid-cols-1 gap-4">
                   <div className="surface-card p-3">
                     <Tabs label={t("research.provenanceAreas")} onChange={setProvenanceArea} options={[
                       { id: "terminology", label: t("research.tabs.terminology") },
@@ -829,14 +831,14 @@ function StudyOverview({ workspace }: { workspace: StudyWorkspace }) {
     [t("research.overview.outcome"), String(protocol?.outcome.description ?? "—")],
   ];
   return (
-    <section className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,.65fr)]">
+    <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,.65fr)]">
       <div className="surface-card p-5">
         <p className="eyebrow">{t("research.overview.title")}</p>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+        <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {items.map(([label, value]) => (
             <div className="border-l-2 border-cyan-700 pl-3" key={label}>
               <dt className="text-xs font-bold text-slate-500">{label}</dt>
-              <dd className="mt-1 text-sm font-semibold text-ink">{value}</dd>
+              <dd className="mt-1 break-words text-sm font-semibold text-ink">{value}</dd>
             </div>
           ))}
         </dl>
@@ -911,13 +913,13 @@ function DesignPanel({
     { key: "sourceRef", label: t("research.protocolFields.source") },
   ];
   return (
-    <section className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(18rem,.75fr)]">
+    <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(18rem,.75fr)]">
       <div className="surface-card p-5">
         <h3 className="font-bold">{t("research.protocolEditor")}</h3>
         <p className="mt-1 text-sm text-slate-600">
           {t("research.immutableVersions")}
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {fields.map((field) => (
             <label className="grid gap-1 text-sm font-bold" key={field.key}>
               {field.label}
@@ -1037,7 +1039,7 @@ function AnalysisPanel({
     dimensions?: Record<string, number>;
   };
   return (
-    <section className="grid gap-4 xl:grid-cols-2">
+    <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <div className="surface-card p-5">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
@@ -1183,7 +1185,7 @@ function EvidencePanel({
     "patient_journey_summary",
   ];
   return (
-    <section className="grid gap-4 xl:grid-cols-2">
+    <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <div className="surface-card p-5">
         <div className="flex items-center gap-2">
           <FileBarChart aria-hidden="true" className="h-5 w-5 text-ocean" />

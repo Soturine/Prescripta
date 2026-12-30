@@ -296,7 +296,7 @@ export default function ClinicalImports() {
         {t("importsPage.notice")}
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ocean" />
@@ -462,7 +462,7 @@ export default function ClinicalImports() {
           <FlaskConical aria-hidden="true" className="h-5 w-5 text-ocean" />
           <h2 className="text-lg font-bold text-ink">{t("importsPage.cdsTitle")}</h2>
         </div>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
             <p className="font-mono text-sm font-semibold text-ink">
               POST /api/cds/prescription-check
@@ -706,7 +706,7 @@ function ReconciliationPanel({
           />
         </label>
       ) : null}
-      <div className="mt-4 grid gap-2 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-4">
         {Object.entries(reconciliation.summary).map(([key, value]) => (
           <div className="rounded-lg bg-slate-50 p-3" key={key}>
             <p className="text-xs font-bold text-slate-500">

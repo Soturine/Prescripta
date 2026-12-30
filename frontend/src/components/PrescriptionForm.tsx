@@ -150,7 +150,7 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
   return (
     <form className="grid gap-5" noValidate onChange={onEdit} onSubmit={handleSubmit(submit, focusFirstError)}>
       <FormStep icon={Route} number="1" title={t("prescription.form.authorizedContext")} description={t("prescription.form.authorizedContextBody")}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label={t("prescription.form.patient")} error={errors.patient_id?.message}>
             <select aria-invalid={Boolean(errors.patient_id)} className="field" disabled={disabled} {...register("patient_id", { valueAsNumber: true })}>
               <option value={0}>{t("prescription.form.select")}</option>
@@ -167,7 +167,7 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
       </FormStep>
 
       <FormStep icon={FlaskConical} number="2" title={t("prescription.form.quantityDimension")} description={t("prescription.form.quantityDimensionBody")}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t("prescription.form.amountPerAdministration")} error={errors.amount?.message} hint={t("prescription.form.dimension", { dimension: dimensionLabel(amountUnit, t) })}>
             <input aria-invalid={Boolean(errors.amount)} className="field" disabled={disabled} inputMode="decimal" min="0" step="any" type="number" {...register("amount", { valueAsNumber: true })} />
           </Field>
@@ -198,7 +198,7 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
       </FormStep>
 
       <FormStep icon={Timer} number="3" title={t("prescription.form.regimenLimits")} description={t("prescription.form.regimenLimitsBody")}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {administrationKind === "intermittent" ? <>
             <Field label={t("prescription.form.administrationsPerDay")} error={errors.frequency_per_day?.message} hint={t("prescription.form.frequencyHint")}><input aria-invalid={Boolean(errors.frequency_per_day)} className="field" disabled={disabled} min="1" max="96" type="number" {...register("frequency_per_day", optionalNumber)} /></Field>
             <Field label={t("prescription.form.interval")} error={errors.interval_value?.message}><input aria-invalid={Boolean(errors.interval_value)} className="field" disabled={disabled} min="0" placeholder={t("prescription.form.exampleEight")} step="any" type="number" {...register("interval_value", optionalNumber)} /></Field>
@@ -218,7 +218,7 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
       </FormStep>
 
       <FormStep icon={Check} number="4" title={t("prescription.form.reviewExecution")} description={t("prescription.form.reviewExecutionBody")}>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label={t("prescription.form.demoIndication")}><input className="field" disabled={disabled} {...register("indication")} /></Field>
           <Field label={t("prescription.form.professionalNotes")} error={errors.professional_notes?.message}><textarea className="field min-h-24 resize-y" disabled={disabled} {...register("professional_notes")} /></Field>
         </div>

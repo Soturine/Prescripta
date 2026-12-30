@@ -186,7 +186,7 @@ export default function AISettings() {
 
       {isLoadingCurrent ? <LoadingState label={t("aiSettings.loading")} /> : null}
 
-      <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <KeyRound aria-hidden="true" className="h-5 w-5 text-ocean" />
@@ -352,7 +352,7 @@ export default function AISettings() {
               />
             </label>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold text-slate-700">
                 <input
                   checked={externalCalls}
@@ -375,7 +375,7 @@ export default function AISettings() {
               </label>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="grid gap-1.5">
                 <span className="label">{t("aiSettings.timeout")}</span>
                 <input
@@ -487,7 +487,7 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
         </span>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <HealthMetric label={t("aiSettings.provider")} value={health?.provider ?? "-"} />
         <HealthMetric label={t("aiSettings.model")} value={health?.selected_model ?? "fallback"} />
         <HealthMetric label={t("aiSettings.externalCalls")} value={health?.external_calls_enabled ? t("aiSettings.enabled") : t("aiSettings.disabled")} />

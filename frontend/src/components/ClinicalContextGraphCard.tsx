@@ -12,7 +12,7 @@ export default function ClinicalContextGraphCard({ graph }: { graph: Graph }) {
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-bold text-ink">{t("contextGraph.title")}</h2>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
           <h3 className="text-sm font-bold text-ink">{t("contextGraph.nodes")}</h3>
           <ul className="mt-2 grid gap-2 text-sm text-slate-600">

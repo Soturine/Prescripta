@@ -12,7 +12,7 @@ export default function LanguageSelector({ compact = false }: { compact?: boolea
       <span className={compact ? "sr-only" : "hidden xl:inline"}>{t("common.language")}</span>
       <select
         aria-label={t("locale.selectorLabel")}
-        className="min-h-9 max-w-40 appearance-none bg-transparent pr-4 text-xs font-bold outline-none"
+        className="min-h-9 max-w-20 appearance-none truncate sm:max-w-40 bg-transparent pr-4 text-xs font-bold outline-none"
         onChange={(event) => void selectLocale(event.target.value as SupportedLocale)}
         value={currentLocale()}
       >

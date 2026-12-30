@@ -43,7 +43,7 @@ export default function Pharmacy() {
   return (
     <div className="grid gap-6 lg:gap-8">
       <PageHeader title={t("pharmacy.title")} description={t("pharmacy.description")} actions={<Badge tone="info">{t("pharmacy.humanDecision")}</Badge>} />
-      <section className="grid gap-6 xl:grid-cols-[minmax(20rem,.72fr)_minmax(0,1.28fr)]">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(20rem,.72fr)_minmax(0,1.28fr)]">
         {can("pharmacy.intervention.write") ? (
           <form className="surface-card grid content-start gap-3 p-5" onSubmit={(event) => { event.preventDefault(); createMutation.mutate(); }}>
             <div className="mb-2 flex items-center gap-2"><ClipboardPlus aria-hidden="true" className="h-5 w-5 text-ocean" /><h2 className="font-bold">{t("pharmacy.new")}</h2></div>
@@ -63,7 +63,7 @@ export default function Pharmacy() {
                 <div className="flex gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800"><MessageSquareWarning aria-hidden="true" className="h-5 w-5" /></span><div><h3 className="font-bold">{humanizeTechnicalValue(item.intervention_type)}</h3><p className="mt-1 text-xs text-slate-500">{t("pharmacy.version", { version: item.version })}</p></div></div>
                 <Badge tone={item.status === "resolved" ? "success" : item.priority === "urgent" ? "danger" : "warning"}>{formatStatus(item.status)}</Badge>
               </div>
-              <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_15rem]">
+              <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_15rem]">
                 <div>
                   <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-600"><span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-1"><UserRound aria-hidden="true" className="h-3.5 w-3.5" />{patientById.get(item.patient_id) ?? t("pharmacy.authorizedPatient")}</span><span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1"><Pill aria-hidden="true" className="h-3.5 w-3.5" />{item.medication_id ? medicationById.get(item.medication_id) ?? t("pharmacy.linkedMedication") : t("pharmacy.noMedication")}</span></div>
                   <p className="mt-4 text-sm font-bold text-slate-800">{item.problem}</p>

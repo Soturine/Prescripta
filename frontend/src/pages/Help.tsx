@@ -20,7 +20,7 @@ export default function Help() {
     <div className="grid gap-6">
       <PageHeader title={t("help.title")} description={t("help.description")} />
 
-      <section className="clinical-hero grid gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
+      <section className="clinical-hero grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-center">
         <div>
           <div className="flex items-center gap-2 text-sm font-bold text-ocean">
             <CircleHelp aria-hidden="true" className="h-5 w-5" />

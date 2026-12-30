@@ -80,7 +80,7 @@ export default function QuickTriageForm({ onSubmit }: QuickTriageFormProps) {
 
   return (
     <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <ControlledSelect label={t("patientForm.renal")} options={renalOptions} {...register("renal_condition")} />
         <ControlledSelect label={t("patientForm.hepatic")} options={hepaticOptions} {...register("hepatic_condition")} />
         <ControlledSelect label={t("patientForm.cardiovascular")} options={cardiacOptions} {...register("cardiac_condition")} />
@@ -91,7 +91,7 @@ export default function QuickTriageForm({ onSubmit }: QuickTriageFormProps) {
         />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
           <input className="h-4 w-4 accent-ocean" type="checkbox" {...register("hypertension")} />
           {t("patientForm.hypertension")}
@@ -110,7 +110,7 @@ export default function QuickTriageForm({ onSubmit }: QuickTriageFormProps) {
         </label>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="label">{t("quickTriage.allergies")}</span>
           <input className="field" placeholder={t("common.catalogTermExample", { terms: "dipirona" })} {...register("allergies")} />

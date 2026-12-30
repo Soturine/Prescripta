@@ -91,7 +91,7 @@ export default function TerminologyOmopPanel(props: Props) {
         <StatusPanel title={t("research.terminology.title")} tone="info">
           {t("research.terminology.notice")}
         </StatusPanel>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <div className="surface-card p-5">
             <h2 className="font-bold">{t("research.terminology.registry")}</h2>
             <div className="mt-4 grid gap-3">

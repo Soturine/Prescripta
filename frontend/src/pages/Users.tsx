@@ -143,10 +143,10 @@ export default function Users() {
       {!isLoading && !error && filteredUsers.length === 0 ? <EmptyState title={t("usersPage.empty")} /> : null}
 
       {!isLoading && !error && filteredUsers.length ? (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {filteredUsers.map((user) => (
             <article className="surface-card p-4 sm:p-5" key={user.id}>
-              <div className="grid gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(14rem,.8fr)_minmax(13rem,.7fr)_auto] lg:items-center">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(14rem,.8fr)_minmax(13rem,.7fr)_auto] lg:items-center">
                 <div className="flex items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><UserCog aria-hidden="true" className="h-5 w-5" /></span>
                   <div className="min-w-0"><h2 className="truncate font-bold text-ink">{user.name}</h2><p className="truncate text-xs text-slate-500">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><Badge tone={user.is_active ? "success" : "neutral"}>{user.is_active ? t("status.active") : t("status.inactive")}</Badge><Badge>{t("usersPage.capabilityCount", { count: user.capabilities.length })}</Badge></div></div>
@@ -162,7 +162,7 @@ export default function Users() {
 
       <Modal description={t("usersPage.newDescription")} onClose={() => setCreateOpen(false)} open={createOpen} title={t("usersPage.new")}>
         <form className="grid gap-5" onSubmit={handleCreate}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("patientForm.name")}><input className="field" onChange={(event) => setForm((value) => ({ ...value, name: event.target.value }))} required value={form.name} /></Field>
             <Field label={t("patientForm.email")}><input className="field" onChange={(event) => setForm((value) => ({ ...value, email: event.target.value }))} required type="email" value={form.email} /></Field>
             <Field label={t("usersPage.initialPassword")}><input className="field" minLength={8} onChange={(event) => setForm((value) => ({ ...value, password: event.target.value }))} required type="password" value={form.password} /></Field>
@@ -179,7 +179,7 @@ export default function Users() {
       <Modal description={t("usersPage.capabilitiesDescription")} onClose={() => setProfileUser(null)} open={Boolean(profileUser)} title={t("usersPage.capabilitiesOf", { name: profileUser?.name ?? t("usersPage.user") })}>
         {profileUser ? (
           <div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PROFESSIONAL_TEMPLATES[profileUser.role].capabilities.map((capability) => (
                 <label className="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm" key={capability}><input checked={profileCapabilities.includes(capability)} className="mt-0.5 h-4 w-4 accent-ocean" onChange={() => toggleCapability(capability)} type="checkbox" /><span><span className="block font-bold text-ink">{formatCapability(capability)}</span><span className="mt-0.5 block text-xs text-slate-500">{capability}</span></span></label>
               ))}

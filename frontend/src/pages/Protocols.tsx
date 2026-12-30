@@ -138,7 +138,7 @@ export default function Protocols() {
   return (
     <div className="grid gap-6">
       <header className="overflow-hidden rounded-lg border border-slate-200 bg-surface p-6 text-ink">
-        <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
             <div className="inline-flex items-center gap-2 rounded-lg bg-red-50 text-danger px-3 py-1 text-xs font-bold">
               <Siren aria-hidden="true" className="h-4 w-4" />
@@ -159,7 +159,7 @@ export default function Protocols() {
         </div>
       </header>
 
-      <section className="grid gap-4 xl:grid-cols-[360px_1fr]">
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_1fr]">
         <aside className="grid content-start gap-4">
           <div className="rounded-lg border border-slate-200 bg-surface p-4 shadow-sm">
             <div className="grid gap-3">
@@ -225,7 +225,7 @@ export default function Protocols() {
         <div className="grid gap-4">
           <ProtocolHeader protocol={selectedProtocol} />
 
-          <section className="grid gap-4 lg:grid-cols-[1fr_360px]">
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
             <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -284,7 +284,7 @@ export default function Protocols() {
             />
           ) : null}
 
-          <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
             <EvidencePanel evidence={evidence} protocol={selectedProtocol} />
             <ExplainPanel
               canRun={canRun}
@@ -345,7 +345,7 @@ function ProtocolHeader({ protocol }: { protocol: EmergencyProtocol }) {
           <p className="mt-1 text-xs font-semibold">{protocol.source_version}</p>
         </div>
       </div>
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         <InfoList title={t("protocolsPage.alerts")} items={protocol.red_flags} icon={AlertTriangle} />
         <InfoList title={t("protocolsPage.monitor")} items={protocol.monitoring} icon={ShieldAlert} />
         <InfoList title={t("protocolsPage.document")} items={protocol.documentation_items} icon={FileJson} />
@@ -603,7 +603,7 @@ function RunResultPanel({
           </button>
         </div>
       </div>
-      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {result.patient_context_summary && Object.keys(result.patient_context_summary).length ? (
           <div className="rounded-lg border border-emerald-200 bg-surface p-4 lg:col-span-2">
             <h3 className="text-sm font-bold text-ink">{t("protocolsPage.patientContext")}</h3>

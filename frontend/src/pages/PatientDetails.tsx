@@ -431,7 +431,7 @@ function PsychologySection({
             <span className="label">{t("patientDetails.confidentialNotes")}</span>
             <textarea className="field min-h-28" defaultValue={context?.confidential_notes ?? ""} disabled={!canWrite} name="confidential_notes" />
           </label>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="grid gap-1.5">
               <span className="label">{t("patientDetails.consentBasis")}</span>
               <select className="field" defaultValue={context?.consent_status ?? "policy_required"} disabled={!canWrite} name="consent_status">
@@ -541,7 +541,7 @@ function AccessSection({
       </form>
       {mutationError ? <p className="mt-3 text-sm font-semibold text-danger" role="alert">{t("patientDetails.accessError")}</p> : null}
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <div>
           <h3 className="text-sm font-bold text-ink">{t("patientDetails.grants", { total: grants.length })}</h3>
           <div className="mt-3 grid gap-2">

@@ -232,7 +232,7 @@ export default function Medications() {
           </label>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-ink">{t("medicationsPage.results")}</h3>
@@ -309,7 +309,7 @@ export default function Medications() {
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
           <div className="flex items-start gap-3">
             <RefreshCw aria-hidden="true" className="mt-1 h-5 w-5 text-ocean" />
@@ -426,7 +426,7 @@ export default function Medications() {
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <h2 className="text-lg font-bold text-ink">{t("medicationsPage.ingredients")}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -749,7 +749,7 @@ function MedicationCounselingPanel({
           ) : null}
 
           {summary ? (
-            <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
               <article className="rounded-lg border border-slate-100 bg-slate-50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-ink">{t("medicationsPage.patientGuidance")}</h3>

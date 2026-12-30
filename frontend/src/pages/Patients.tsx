@@ -73,7 +73,7 @@ export default function Patients() {
       />
 
       <section aria-label={t("patients.filters")} className="surface-card p-4 sm:p-5">
-        <div className="grid gap-3 lg:grid-cols-[minmax(16rem,1fr)_auto_auto] lg:items-end">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(16rem,1fr)_auto_auto] lg:items-end">
           <label className="grid gap-1.5">
             <span className="label">{t("patients.search")}</span>
             <span className="relative">

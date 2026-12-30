@@ -321,7 +321,7 @@ export default function ResearchV092Panel({
   });
 
   return (
-    <section className="grid gap-4">
+    <section className="grid grid-cols-1 gap-4">
       <StatusPanel title={t("research.v092.noticeTitle")} tone="warning">
         {t("research.v092.notice")}
       </StatusPanel>
@@ -335,7 +335,7 @@ export default function ResearchV092Panel({
       </div>
 
       {area === "signal" ? (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
           <div className="surface-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -346,7 +346,7 @@ export default function ResearchV092Panel({
               </div>
               <Badge tone="warning">{t("research.v092.experimental")}</Badge>
             </div>
-            <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+            <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
                 ["exposure", exposedRun?.id],
                 ["comparator", comparatorRun?.id],
@@ -410,7 +410,7 @@ export default function ResearchV092Panel({
             </StatusPanel>
           ) : (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                   ["exposed", tableOne.exposed_n],
                   ["comparator", tableOne.comparator_n],
@@ -481,7 +481,7 @@ export default function ResearchV092Panel({
 
       {area === "methods" ? (
         <div className="grid gap-4">
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <MethodCard icon={Scale} method="PSM" result={psm} />
             <MethodCard icon={ShieldCheck} method="IPTW" result={iptw} />
           </div>
@@ -502,7 +502,7 @@ export default function ResearchV092Panel({
       ) : null}
 
       {area === "evidence" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="surface-card p-5">
             <FileSearch aria-hidden="true" className="h-7 w-7 text-cyan-700" />
             <h2 className="mt-3 font-bold">{t("research.v092.evidence.title")}</h2>
@@ -562,7 +562,7 @@ export default function ResearchV092Panel({
       ) : null}
 
       {area === "agent" ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="surface-card p-5">
             <Bot aria-hidden="true" className="h-7 w-7 text-cyan-700" />
             <h2 className="mt-3 font-bold">{t("research.v093.agent.title")}</h2>
@@ -649,7 +649,7 @@ export default function ResearchV092Panel({
       ) : null}
 
       {area === "query" ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="surface-card p-5">
             <h2 className="font-bold">{t("research.v092.query.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">{t("research.v092.query.body")}</p>
