@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -31,6 +32,7 @@ BASE_MEDICATIONS = (
     "metamizol",
     "novalgina",
 )
+# Os laudos chegam em português e em inglês; o valor proposto mantém a palavra do documento.
 CONDITIONS = (
     "doenca renal cronica",
     "insuficiencia renal",
@@ -41,6 +43,20 @@ CONDITIONS = (
     "asma",
     "epilepsia",
     "convulsao",
+    "chronic kidney disease",
+    "kidney disease",
+    "renal failure",
+    "liver disease",
+    "heart failure",
+    "hypertension",
+    "asthma",
+    "epilepsy",
+    "seizures",
+)
+# Siglas só valem em maiúsculas: "has" em inglês é verbo.
+_ABBREVIATIONS = re.compile(
+    r"(?<!\w)(?:(?<!PATIENT )(?<!HE )HAS(?!\s+(?:A|AN|THE|NO|HAD|BEEN)\b)|HTN"
+    r"|DM[ -]?[12]?|DRC|IRC|CKD|ICC|CHF|DPOC|COPD)(?!\w)"
 )
 MENTAL_HEALTH = (
     "depressao",
@@ -53,76 +69,150 @@ MENTAL_HEALTH = (
     "uso alcool",
     "uso de substancias",
     "uso substancias",
+    "depression",
+    "bipolar disorder",
+    "suicide risk",
+    "suicidal ideation",
+    "anxiety",
+    "alcohol use",
+    "substance use",
 )
-REPRODUCTIVE = ("gestante", "lactante", "gravidez", "tentando engravidar")
+REPRODUCTIVE = (
+    "gestante",
+    "lactante",
+    "gravidez",
+    "tentando engravidar",
+    "pregnant",
+    "pregnancy",
+    "breastfeeding",
+    "trying to conceive",
+)
 
 _LAB_NAMES = (
     "hemoglobina glicada|hba1c|hemoglobina|hematocrito|leucocitos|plaquetas|creatinina|ureia|"
     "glicemia de jejum|glicemia|tgo|tgp|ast|alt|sodio|potassio|inr|tsh|colesterol total|ldl|hdl|"
-    "triglicerides|tfg|bilirrubina total|albumina"
+    "triglicerides|tfg|bilirrubina total|albumina|hemoglobin a1c|hemoglobin|hematocrit|platelets|"
+    "creatinine|fasting glucose|glucose|potassium|sodium|egfr|total cholesterol|triglycerides|"
+    "total bilirubin|albumin"
 )
 _LAB = re.compile(
     rf"\b({_LAB_NAMES})\b(?:\s*\([^)\n]{{0,20}}\))?[ \t]*[:=]?[ \t]*"
     # O número de uma data ("Glicemia 12/05/2026") não é resultado.
     r"([<>]?[ \t]?\d+(?:[.,]\d+)*)(?![\d.,]*/\d)"
-    r"(?:[ \t]*(%|[a-zµμ]+(?:/[a-z0-9.,µμ³²]+)+|meq|mmol|mui|ui|mg|mcg|g))?",
+    r"(?:[ \t]*(%|[a-zµμ]+(?:/[a-z0-9µμ³²]+(?:[.,][a-z0-9µμ³²]+)*)+|meq|mmol|mui|ui|mg|mcg|g))?",
 )
 
 _CLAUSE_END = re.compile(r"[;\n\f]|[.!?](?=\s|$)")
 _SCOPE_BREAK = re.compile(
     r"\b(?:mas|porem|entretanto|contudo|todavia|refere|relata|apresenta|em uso(?: atual)? de|"
-    r"usa|utiliza|mantem|iniciou|atualmente)\b"
+    r"usa|utiliza|mantem|iniciou|atualmente|hoje|but|however|reports|takes|taking|currently|"
+    r"now on|patient has|started)\b"
+)
+# Uma negação que governa o verbo continua valendo depois dele: "não está atualmente usando X".
+_NEGATED_VERB = re.compile(
+    r"\b(?:nao|nunca|nega(?:ndo)?|denie[sd]|denying|not|never|no longer|stopped|without)"
+    r"(?:\s+(?:que|esta|estava|mais|is|has|been|se))*\s*$"
+)
+# "Não nega alergia" e "não deixou de tomar" afirmam. O trecho sai da conta sem mudar posições.
+_DOUBLE_NEGATION = re.compile(
+    r"\bnao\s+(?:nega(?:m|ndo|do)?|negou|ha\s+duvidas?(?:\s+de\s+que)?"
+    r"|(?:deixou|parou)\s+de\s+(?:tomar|usar)|interrompeu|suspendeu)\b"
+    r"|\b(?:does|did)\s+not\s+(?:deny|stop(?:\s+taking)?|discontinue)\b"
+    r"|\bno\s+doubt\s+(?:that|about)\b"
 )
 _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "family",
         re.compile(
             r"\b(?:(?:historia|historico|antecedentes?) familiar(?:es)?|mae|pai|irmaos?|irmas?|"
-            r"avos?|tios?|tias?|familiares)\b"
+            r"avos?|tios?|tias?|familiares|family history|mother|father|brothers?|sisters?|"
+            r"siblings?|parents?|grand(?:mother|father|parents?)|uncles?|aunts?)\b"
         ),
     ),
     (
         "negated",
         re.compile(
             r"\b(?:nega(?:da|do|ndo|m)?|negou|sem|nao|nunca|ausencia de|descart(?:a|ada|ado|ou)|"
-            r"exclui(?:da|do|u)?)\b"
+            r"exclui(?:da|do|u)?|denie[sd]|denying|not|never|without|absence of|negative for|"
+            r"ruled out|"
+            # "No" sozinho é preposição em português.
+            r"no (?:known|history|evidence|signs?|prior|previous|current|drug|allerg(?:y|ies)))\b"
         ),
     ),
     (
         "historical",
         re.compile(
-            r"\b(?:suspen(?:deu|so|sa|dido|dida)|interromp(?:eu|ido|ida)|parou|descontinu(?:ou|"
+            r"\b(?:suspen(?:deu|s[oa]s?|did[oa]s?)|interromp(?:eu|ido|ida)|parou|descontinu(?:ou|"
             r"ado|ada)|usou|fez uso|uso previo|previamente|anteriormente|no passado|"
-            r"ex-?usuari[oa])\b"
+            r"ex-?usuari[oa]|teve|previously|formerly|stopped|discontinued|took|used to|"
+            r"no longer|(?<!has )(?<!have )had|past use)\b"
         ),
     ),
     (
         "uncertain",
         re.compile(
-            r"\b(?:suspeita|possivel|provavel|a esclarecer|investigar|hipotese|questiona)\b"
+            r"\b(?:suspeita|possivel|provavel|a esclarecer|investigar|hipotese|questiona|"
+            r"suspect(?:ed|s)?|possible|probable|likely|to be investigated|rule out|unclear|"
+            # Tolerar um medicamento não diz que ele está em uso.
+            r"tolera|tolerates?|tolerated)\b"
         ),
     ),
 )
-_POST_NEGATION = re.compile(r"^\s*[:\-]?\s*(?:negad[oa]s?|ausentes?|descartad[oa]s?|nao)\b")
+_POST_NEGATION = re.compile(
+    r"^\s*[:\-]?\s*(?:negad[oa]s?|ausentes?|descartad[oa]s?|nao|denied|absent|ruled out|none)\b"
+)
 _POST_HISTORICAL = re.compile(
-    r"^[^,;.\n]{0,40}\b(?:suspens[oa]|interrompid[oa]|descontinuad[oa]|ate \d{4}|em \d{4})\b"
+    r"^[^,;.\n]{0,40}\b(?:suspens[oa]|interrompid[oa]|descontinuad[oa]|ate \d{4}|em \d{4}|"
+    r"discontinued|stopped|until \d{4})\b"
+    r"|^[^;.\n]{0,40}\b(?:resolvid[oa]|curad[oa]|na infancia|quando crianca|resolved|"
+    r"in childhood)\b"
+)
+# Título de seção que vale para as linhas de baixo, até o próximo título.
+_SECTIONS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "family",
+        re.compile(
+            r"(?:(?:historia|historico|antecedentes?) familiar(?:es)?|family (?:medical )?history)"
+        ),
+    ),
+    (
+        "historical",
+        re.compile(
+            r"(?:medicac(?:ao|oes)|medicamentos?|farmacos?|remedios?)(?: (?:em )?uso)? "
+            r"(?:suspens[oa]s?|previ[oa]s?|anterior(?:es)?|interrompid[oa]s?)"
+            r"|(?:previous|past|prior|former|discontinued|stopped) medications?"
+        ),
+    ),
+)
+_ANY_HEADING = re.compile(
+    r"(?:historia|historico|antecedentes?|medicac(?:ao|oes)|medicamentos?|alergias?|exames?|"
+    r"diagnosticos?|evolucao|conduta|queixa|past medical history|social history|medications?|"
+    r"current medications?|allergies|assessment|plan|labs?)(?: \w+){0,3}"
 )
 _ALLERGY = re.compile(
-    r"\b(?:alergi(?:a|as|co|ca|cos|cas)|hipersensibilidade|intoleranci(?:a|as)|intolerantes?)\b"
-    r"(?:\s*(?:conhecidas?|medicamentosas?))?\s*[:\-]?\s*(?:(?:a|ao|aos|as|à|às)\s+)?"
+    r"\b(?:alergi(?:a|as|co|ca|cos|cas)|hipersensibilidade|intoleranci(?:a|as)|intolerantes?|"
+    r"allerg(?:y|ies|ic)|hypersensitivity|intolerance)\b"
+    r"(?:\s*(?:conhecidas?|medicamentosas?))?\s*[:\-]?\s*(?:(?:a|ao|aos|as|à|às|to)\s+)?"
 )
-_ADVERSE = re.compile(r"\b(?:reac(?:ao|oes) adversas?|eventos? adversos?)\b\s*[:\-]?\s*")
+_ADVERSE = re.compile(
+    r"\b(?:reac(?:ao|oes) adversas?|eventos? adversos?|adverse (?:reactions?|events?))\b"
+    r"\s*[:\-]?\s*(?:to\s+)?"
+)
 _EMPTY_TERM = re.compile(
-    r"^(?:negad[oa]s?|nega|nao|nenhuma?|ausentes?|desconhecidas?|sem|conhecidas?|medicamentosas?)\b"
+    r"^(?:negad[oa]s?|nega|nao|nenhuma?|ausentes?|desconhecidas?|sem|conhecidas?|medicamentosas?|"
+    r"none|no|not|denie[sd]|unknown|negative|absent|nkd?a)\b"
 )
 
 # "Nega tabagismo, alérgica a dipirona": a negação só alcança a alergia que ela governa.
-_NEW_STATEMENT = re.compile(r"[,;]|\be\b")
+_NEW_STATEMENT = re.compile(r"[,;]|\b(?:e|and)\b")
+_LIST_PART = re.compile(r"(?:(?!\s+(?:e|and)\s+)[^,/])+")
+_LEADING_AND = re.compile(r"^\s*(?:e|and)\s+")
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-*•–·]|\d{1,2}[.)])[ \t]*")
 _SHORT_ITEM = re.compile(r"[^\W\d]+(?:[ ,/-]+[^\W\d]+){0,4}\.?")
 # O que vem depois do nome conta a reação ou a data: "dipirona (urticária)", "dipirona em 2015".
 _ITEM_DETAIL = re.compile(
-    r"\s*(?:[:(]|\s[-–]\s|\b(?:em|desde|ha|com|na|no)\s).*$"
+    r"\s*(?:[:(]|\s[-–]\s|\b(?:em|desde|ha|com|na|no|apos|confirmad[oa]|relatad[oa]|in|since|"
+    r"after|with|causing|confirmed|reported)\b).*$"
 )
 _HEADING = re.compile(r"[a-z][^:]{0,60}:")
 
@@ -138,6 +228,24 @@ class Candidate:
     end: int
     page: int
     excerpt: str
+
+
+class _Spans:
+    """Trechos unidos e ordenados: cada consulta é uma busca, não uma varredura do documento."""
+
+    def __init__(self, spans: Iterable[tuple[int, int]]) -> None:
+        self._starts: list[int] = []
+        self._ends: list[int] = []
+        for start, end in sorted(spans):
+            if self._ends and start <= self._ends[-1]:
+                self._ends[-1] = max(self._ends[-1], end)
+            else:
+                self._starts.append(start)
+                self._ends.append(end)
+
+    def touches(self, start: int, end: int) -> bool:
+        index = bisect_left(self._starts, end) - 1
+        return index >= 0 and self._ends[index] > start
 
 
 def fold(text: str) -> str:
@@ -221,9 +329,7 @@ def _assertion(
     breaks = list(_SCOPE_BREAK.finditer(before))
     scoped = before[breaks[-1].start() :] if breaks else before
     # "nao usa X" / "nega que usa X": o gatilho antes do verbo ainda governa o termo.
-    if breaks and re.search(
-        r"\b(?:nao|nunca|nega(?:ndo)?(?: que)?)\s*$", before[: breaks[-1].start()]
-    ):
+    if any(_NEGATED_VERB.search(before[: item.start()]) for item in breaks[-2:]):
         return "negated"
     for name, pattern in _TRIGGERS:
         if name in ignored:
@@ -238,6 +344,24 @@ def _assertion(
     return "affirmed"
 
 
+def _section_labels(folded: str) -> list[tuple[int, int, str]]:
+    """Trechos governados por um título como "História familiar" ou "Medicações suspensas:"."""
+
+    spans, label, start = [], None, 0
+    for match in re.finditer(r"[^\n\f]+", folded):
+        line = match.group().strip()
+        title = line.rstrip(":").strip()
+        kind = next((name for name, pattern in _SECTIONS if pattern.fullmatch(title)), None)
+        if not kind and not (_HEADING.match(line) or _ANY_HEADING.fullmatch(title)):
+            continue
+        if label:
+            spans.append((start, match.start(), label))
+        label, start = kind, match.end()
+    if label:
+        spans.append((start, len(folded), label))
+    return spans
+
+
 def _term_pattern(terms: Iterable[str]) -> re.Pattern[str] | None:
     unique = sorted({fold(term).strip() for term in terms if len(term.strip()) >= 3}, key=len)
     if not unique:
@@ -247,22 +371,30 @@ def _term_pattern(terms: Iterable[str]) -> re.Pattern[str] | None:
 
 
 def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[Candidate]:
-    folded = fold(text)
+    folded = _DOUBLE_NEGATION.sub(lambda match: " " * len(match.group()), fold(text))
     clauses = _clauses(folded)
+    sections = _section_labels(folded)
+    section_starts = [start for start, _end, _label in sections]
+    page_breaks = [match.start() for match in re.finditer("\f", folded)]
     found: list[Candidate] = []
     allergy_spans: list[tuple[int, int]] = []
 
     def add(category: str, value: str, start: int, end: int, assertion: str | None = None) -> None:
         clause = _clause_of(clauses, start)
         left, right = max(clause[0], start - 90), min(clause[1], end + 90)
+        state = assertion or _assertion(folded, clause, start, end)
+        if state == "affirmed" and category not in {"lab_results", "observations"}:
+            index = bisect_right(section_starts, start) - 1
+            if index >= 0 and start < sections[index][1]:
+                state = sections[index][2]
         found.append(
             Candidate(
                 category=category,
                 value=value,
-                assertion=assertion or _assertion(folded, clause, start, end),
+                assertion=state,
                 start=start,
                 end=end,
-                page=folded.count("\f", 0, start) + 1,
+                page=bisect_left(page_breaks, start) + 1,
                 excerpt=" ".join(text[left:right].split()),
             )
         )
@@ -270,8 +402,8 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
     def add_allergies_below(heading: int, start: int) -> None:
         for line_start, line_stop, _bulleted in _lines_below(folded, start):
             allergy_spans.append((line_start, line_stop))
-            for part in re.finditer(r"(?:(?!\s+e\s+)[^,/])+", folded[line_start:line_stop]):
-                raw = re.sub(r"^\s+(?:e\s+)?", lambda gap: " " * len(gap.group()), part.group())
+            for part in _LIST_PART.finditer(folded[line_start:line_stop]):
+                raw = _LEADING_AND.sub(lambda gap: " " * len(gap.group()), part.group())
                 offset = line_start + part.start() + len(raw) - len(raw.lstrip())
                 term = _ITEM_DETAIL.sub("", raw.strip()).strip(" .")
                 if not term or _EMPTY_TERM.search(term):
@@ -300,11 +432,9 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                     folded[match.end() : stop].strip()
                 ):
                     add_allergies_below(match.start(), stop + 1)
-            for part in re.finditer(r"(?:(?!\s+e\s+)[^,/])+", folded[match.end() : stop]):
-                raw = part.group()
-                offset = len(raw) - len(raw.lstrip(" :-")) + (2 if raw.startswith(" e ") else 0)
-                start = match.end() + part.start() + offset
-                term = re.sub(r"^e\s+", "", folded[start : match.end() + part.end()])
+            for part in _LIST_PART.finditer(folded[match.end() : stop]):
+                raw = _LEADING_AND.sub(lambda gap: " " * len(gap.group()), part.group())
+                term = raw.lstrip(" :-")
                 start = match.end() + part.end() - len(term)
                 if category == "allergies":
                     term = _ITEM_DETAIL.sub("", term)
@@ -321,6 +451,7 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
 
     add_listed("allergies", _ALLERGY)
     add_listed("adverse_reactions", _ADVERSE)
+    inside_allergy = _Spans(allergy_spans)
     for category, terms in (
         ("medications", (*BASE_MEDICATIONS, *medication_terms)),
         ("conditions", CONDITIONS),
@@ -329,11 +460,11 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
     ):
         pattern = _term_pattern(terms)
         for match in pattern.finditer(folded) if pattern else ():
-            if category == "medications" and any(
-                start <= match.start() < stop for start, stop in allergy_spans
-            ):
+            if category == "medications" and inside_allergy.touches(*match.span()):
                 continue
             add(category, match.group(), match.start(), match.end())
+    for match in _ABBREVIATIONS.finditer(text):
+        add("conditions", match.group(), match.start(), match.end())
     for match in _LAB.finditer(folded):
         # Preserva valor e unidade exatamente como no documento; nenhuma conversão é feita aqui.
         value = " ".join(text[match.start() : match.end()].split())
@@ -345,12 +476,12 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
 def _add_unrecognized_lines(text: str, found: list[Candidate], add) -> None:
     """Linha sem termo reconhecido vira observação literal, exceto título e pontuação solta."""
 
-    covered = [(item.start, item.end) for item in found]
+    covered = _Spans((item.start, item.end) for item in found)
     for match in re.finditer(r"[^\n\f]+", text):
         line = match.group().strip()
         if line.endswith(":") or not any(char.isalnum() for char in line):
             continue
-        if any(start < match.end() and stop > match.start() for start, stop in covered):
+        if covered.touches(*match.span()):
             continue
         clean = " ".join(line.split())
         start = match.start() + len(match.group()) - len(match.group().lstrip())

@@ -90,6 +90,40 @@ def normalize_text(value: str | None) -> str:
     return SYNONYMS.get(ascii_text, ascii_text)
 
 
+# Sal, éster e hidrato não mudam o princípio ativo que a alergia ou a interação cita.
+_SALT_PREFIX = re.compile(
+    r"^(?:(?:di|mono)?(?:cloridrato|bromidrato|hidrato)|(?:hemi|bis)?sulfato|(?:hemi)?tartarato"
+    r"|(?:hemi)?fumarato|maleato|mesilato|besilato|tosilato|succinato|citrato|acetato|fosfato"
+    r"|nitrato|oxalato|carbonato|lactato|gluconato|estearato|estolato|palmitato|pamoato"
+    r"|decanoato|enantato|propionato|dipropionato|valerato) de "
+)
+_SALT_SUFFIX = re.compile(
+    r" (?:(?:di)?(?:sodic|potassic)[oa]|(?:de )?(?:sodio|potassio|calcio|magnesio)|calcic[oa]"
+    r"|magnesic[oa]|(?:mono|di|tri|hemi|penta|sesqui)? ?h?idratad[oa]|anidr[oa]|arginina|lisina"
+    r"|trometamol|trometamina|colina|dietilamonio|(?:di)?sodium|potassium|calcium|magnesium"
+    r"|(?:di)?hydrochloride|hcl|(?:hemi)?sulfate|maleate|mesylate|besylate|tartrate|succinate"
+    r"|fumarate|citrate|acetate|phosphate|(?:mono|di|tri|hemi)?hydrate|anhydrous)$"
+)
+# Sobras de um sal inorgânico. "Cloreto de sódio" e "cloreto de potássio" não são a mesma coisa.
+_BARE_IONS = frozenset(
+    {
+        "acetato", "bicarbonato", "brometo", "calcio", "carbonato", "citrato", "cloreto", "ferro",
+        "fluoreto", "fosfato", "gluconato", "hidroxido", "iodeto", "lactato", "magnesio",
+        "nitrato", "oxido", "potassio", "sodio", "sulfato", "zinco",
+    }
+)
+
+
+def without_salt(name: str) -> str:
+    """Princípio ativo de um nome já normalizado; o de um sal inorgânico é o nome inteiro."""
+
+    base, previous = name, None
+    while previous != base:
+        previous = base
+        base = _SALT_SUFFIX.sub("", _SALT_PREFIX.sub("", base)).strip()
+    return name if base in _BARE_IONS else base
+
+
 def normalize_terms(values: Iterable[str] | None) -> list[str]:
     return [normalize_text(value) for value in values or [] if normalize_text(value)]
 

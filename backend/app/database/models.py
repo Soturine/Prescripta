@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     LargeBinary,
     Numeric,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     event,
     inspect,
+    text,
 )
 from sqlalchemy.dialects.sqlite import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -120,6 +122,47 @@ class ActiveIngredientModel(Base):
         onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
+
+
+class DcbReleaseModel(Base):
+    """Uma versão da lista oficial de Denominações Comuns Brasileiras, para toda a instalação."""
+
+    __tablename__ = "dcb_releases"
+    __table_args__ = (
+        Index(
+            "uq_dcb_releases_active",
+            "status",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+            sqlite_where=text("status = 'active'"),
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: _uuid())
+    version: Mapped[str] = mapped_column(String(120), nullable=False)
+    reference: Mapped[str] = mapped_column(String(500), nullable=False)
+    artifact_name: Mapped[str] = mapped_column(String(240), nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    entry_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="staged", nullable=False)
+    staged_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class DcbEntryModel(Base):
+    __tablename__ = "dcb_entries"
+
+    release_id: Mapped[str] = mapped_column(
+        ForeignKey("dcb_releases.id", ondelete="CASCADE"), primary_key=True
+    )
+    number: Mapped[str] = mapped_column(String(5), primary_key=True)
+    name: Mapped[str] = mapped_column(String(300), nullable=False)
+    normalized_name: Mapped[str] = mapped_column(String(300), nullable=False, index=True)
+    # Sem sal nem hidrato: "cloridrato de propranolol" também responde por "propranolol".
+    base_name: Mapped[str] = mapped_column(String(300), nullable=False, index=True)
+    cas: Mapped[str | None] = mapped_column(String(20))
 
 
 class DrugProductModel(Base):

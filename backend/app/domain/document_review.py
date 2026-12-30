@@ -31,7 +31,10 @@ ENTITY_LIST_FIELDS = (
 
 
 # "Tentando engravidar" ou "anticoncepcional" são fatores reprodutivos, não gestação.
-_PREGNANCY_TERMS = re.compile(r"\b(gestante|gravida|gravidez|gestacao|lactante|lactacao)\b")
+_PREGNANCY_TERMS = re.compile(
+    r"\b(gestante|gravida|gravidez|gestacao|lactante|lactacao|"
+    r"pregnant|pregnancy|breastfeeding|lactating)\b"
+)
 
 
 def states_pregnancy(entities: dict[str, Any]) -> bool:

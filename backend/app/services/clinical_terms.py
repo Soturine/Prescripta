@@ -22,7 +22,8 @@ from app.domain.clinical_state import ABSENT_CODES, MISSING_LABELS, NONE_STATED
 from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.services.controlled_vocabulary import VOCABULARY
-from app.services.normalizer import SYNONYMS, normalize_text
+from app.services.dcb_registry import find_dcb
+from app.services.normalizer import SYNONYMS, normalize_text, without_salt
 
 # Nomes em inglês (INN/USAN) dos princípios ativos do catálogo demonstrativo.
 ENGLISH_NAMES: dict[str, tuple[str, ...]] = {
@@ -119,19 +120,24 @@ _ALLERGY_PREFIX = re.compile(
 )
 _ALLERGY_SUFFIX = re.compile(r" (?:allergy|hypersensitivity|intolerance)$")
 _SEPARATOR = re.compile(r"\s*(?:[+/;,]|\s(?:e|and|com|with|associad[oa] (?:a|ao|com))\s)\s*", re.I)
-# Sal, éster e hidrato não mudam o princípio ativo que a alergia ou a interação cita.
-_SALT_PREFIX = re.compile(
-    r"^(?:(?:di|mono)?(?:cloridrato|bromidrato|hidrato)|(?:hemi|bis)?sulfato|(?:hemi)?tartarato"
-    r"|(?:hemi)?fumarato|maleato|mesilato|besilato|tosilato|succinato|citrato|acetato|fosfato"
-    r"|nitrato|oxalato|carbonato|lactato|gluconato|estearato|estolato|palmitato|pamoato"
-    r"|decanoato|enantato|propionato|dipropionato|valerato) de "
+# Quem digita a lista de uso costuma juntar dose, forma e frequência ao nome. Nada disso muda a
+# substância. O texto limpo só é usado se o que sobra for um nome conhecido.
+_DIRECTIONS = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ug|g|ml|ui|iu|meq|%)(?:\s*/\s*(?:\d+(?:[.,]\d+)?\s*)?"
+    r"(?:ml|l|kg|h|hora|dia|day|dose|gota|comprimido|tablet))?(?!\w)"
+    r"|\b\d+\s*(?:x|vez(?:es)?)\s*(?:/|ao|por|a)?\s*(?:dia|semana|day|week)\b"
+    r"|\b(?:de\s+)?\d+\s*(?:/|em)\s*\d+\s*(?:h|horas?|hours?)\b"
+    r"|\b(?:once|twice)\s+(?:a\s+day|daily)\b|\bdaily\b|\bvia\s+oral\b"
+    r"|\b(?:comprimidos?|c[aá]psulas?|gotas|xarope|ampolas?|pomada|creme|tablets?|capsules?)\b"
+    r"|\s\d+\s*$",
+    re.I,
 )
-_SALT_SUFFIX = re.compile(
-    r" (?:(?:di)?(?:sodic|potassic)[oa]|(?:de )?(?:sodio|potassio|calcio|magnesio)|calcic[oa]"
-    r"|magnesic[oa]|(?:mono|di|tri|hemi|penta|sesqui)? ?h?idratad[oa]|anidr[oa]|arginina|lisina"
-    r"|trometamol|trometamina|colina|dietilamonio|(?:di)?sodium|potassium|calcium|magnesium"
-    r"|(?:di)?hydrochloride|hcl|(?:hemi)?sulfate|maleate|mesylate|besylate|tartrate|succinate"
-    r"|fumarate|citrate|acetate|phosphate|(?:mono|di|tri|hemi)?hydrate|anhydrous)$"
+# A reação descrita junto da alergia também não é parte do nome.
+_REACTION = re.compile(
+    r"\s*[(\-–:,]\s*(?:urtic[aá]ria|rash|exantema|prurido|coceira|angioedema|edema|anafilaxia"
+    r"|choque anafil[aá]tico|falta de ar|n[aá]useas?|v[oô]mitos?|hives|itching|swelling"
+    r"|anaphylaxis)\s*\)?\s*$",
+    re.I,
 )
 _LABELS = {"allergies": "alergia", "comorbidities": "comorbidade", "medications": "medicamento"}
 
@@ -150,15 +156,33 @@ class ResolvedMedication:
 
 @dataclass(frozen=True)
 class _Components:
-    """O que um nome de medicamento contém: nomes equivalentes e partes não reconhecidas."""
+    """O que um nome de medicamento contém.
+
+    `identified` são partes que a lista DCB confirma, mas para as quais o catálogo não tem regra:
+    servem para casar o mesmo nome dos dois lados e continuam reduzindo a cobertura.
+    """
 
     names: frozenset[str]
     known: frozenset[str]
     unknown: tuple[str, ...]
+    identified: dict[str, str]
+
+    def describe(self, label: str) -> list[str]:
+        return [
+            f"{label} “{part[:80]}”"
+            + (
+                f" (DCB {self.identified[part]}, sem regra neste catálogo)"
+                if part in self.identified
+                else ""
+            )
+            for part in self.unknown
+        ]
 
 
 class ClinicalTermResolver:
     def __init__(self, db: Session | None = None) -> None:
+        self._db = db
+        self._dcb_numbers: dict[frozenset[str], str | None] = {}
         self._ingredients: dict[str, set[str]] = {}
         self._classes: dict[str, set[str]] = {}
         self._classes_of: dict[str, set[str]] = {}
@@ -187,9 +211,8 @@ class ClinicalTermResolver:
             ("comorbidities", patient.comorbidities),
         ):
             for term in terms or []:
-                names, recognized = self._patient_names(term, kind)
-                if not recognized:
-                    unresolved.append(f"{_LABELS[kind]} “{term.strip()[:80]}”")
+                names, pending = self._patient_names(term, kind)
+                unresolved.extend(pending)
                 if names:
                     aliases[term] = tuple(sorted(names))
         for field in ABSENT_CODES:
@@ -208,7 +231,8 @@ class ClinicalTermResolver:
         """
 
         parts = self._components(medication.active_ingredient)
-        names, known, unknown = set(parts.names), set(parts.known), parts.unknown
+        names, known = set(parts.names), set(parts.known)
+        pending = parts.describe("medicamento prescrito")
         linked = self._linked.get(medication.active_ingredient_id or 0)
         if linked:
             names |= linked
@@ -216,49 +240,69 @@ class ClinicalTermResolver:
             # "valproato" vinculado a "valproato de sódio": o vínculo reconhece o nome inteiro,
             # mas não as partes de uma associação.
             if len(_parts(medication.active_ingredient)) == 1:
-                unknown = ()
+                pending = []
         for name in known:
             names |= self._classes_of.get(name, set())
         for label in (medication.therapeutic_class, *(medication.therapeutic_classes or [])):
             names |= self._classes.get(normalize_text(label), set())
         return ResolvedMedication(
             replace(medication, term_aliases=tuple(sorted(names))),
-            tuple(f"medicamento prescrito “{part[:80]}”" for part in unknown),
+            tuple(pending),
         )
 
-    def _patient_names(self, term: str, kind: str) -> tuple[set[str], bool]:
-        """Nomes equivalentes e se o termo foi reconhecido por inteiro."""
+    def _patient_names(self, term: str, kind: str) -> tuple[set[str], list[str]]:
+        """Nomes equivalentes e o que ficou sem reconhecimento."""
 
+        pending = [f"{_LABELS[kind]} “{term.strip()[:80]}”"]
         normalized = normalize_text(term)
         if not normalized or normalized in NONE_STATED:
-            return set(), True
+            return set(), []
         if kind == "comorbidities":
             known = normalized in self._conditions
-            return ({normalized} if known else set()), known
-        text = term
-        if kind == "allergies":
-            bare = _ALLERGY_SUFFIX.sub("", _ALLERGY_PREFIX.sub("", normalized))
-            if bare != normalized:
-                text, normalized = bare, bare
+            return ({normalized}, []) if known else (set(), pending)
+        text = _allergen(term) if kind == "allergies" else term
+        normalized = normalize_text(text)
         for source in (self._classes, self._brands):
             if names := source.get(normalized):
-                return set(names), True
+                return set(names), []
         parts = self._components(text)
-        return set(parts.names) if parts.known else set(), not parts.unknown
+        if parts.unknown:
+            cleaned = _DIRECTIONS.sub(" ", _REACTION.sub("", term))
+            clean = self._components(_allergen(cleaned) if kind == "allergies" else cleaned)
+            if clean.known and len(clean.unknown) < len(parts.unknown):
+                parts = clean
+        if not (parts.known or parts.identified):
+            return set(), pending
+        if parts.unknown and not parts.identified:
+            return set(parts.names), pending
+        return set(parts.names), parts.describe(_LABELS[kind])
 
     def _components(self, text: str | None) -> _Components:
         whole = normalize_text(text)
         names, known, unknown = set(), set(self._ingredients.get(whole, ())), []
+        identified: dict[str, str] = {}
         parts = _parts(text)
         for part in parts:
-            bare = _without_salt(part)
+            bare = without_salt(part)
             group = self._ingredients.get(part) or self._ingredients.get(bare)
             names |= {part, bare} - {""}
             if group:
                 known |= group
             elif not (len(parts) == 1 and known):
                 unknown.append(part)
-        return _Components(frozenset(names | known), frozenset(known), tuple(unknown))
+                if number := self._dcb(part, bare):
+                    identified[part] = number
+        return _Components(
+            frozenset(names | known), frozenset(known), tuple(unknown), identified
+        )
+
+    def _dcb(self, part: str, bare: str) -> str | None:
+        if self._db is None:
+            return None
+        key = frozenset({part, bare} - {""})
+        if key not in self._dcb_numbers:
+            self._dcb_numbers[key] = find_dcb(self._db, set(key)) if key else None
+        return self._dcb_numbers[key]
 
     def _load_catalog(self, db: Session) -> None:
         products = db.execute(
@@ -336,15 +380,15 @@ def _group(groups: dict[str, set[str]], names: Iterable[str | None]) -> set[str]
     return merged
 
 
+def _allergen(text: str) -> str:
+    """O que vem depois de "alergia a". Sem esse prefixo, o texto fica como foi digitado."""
+
+    normalized = normalize_text(text)
+    bare = _ALLERGY_SUFFIX.sub("", _ALLERGY_PREFIX.sub("", normalized))
+    return text if bare == normalized else bare
+
+
 def _parts(text: str | None) -> list[str]:
     """Princípios ativos de uma associação, já normalizados e sem repetição."""
 
     return list(dict.fromkeys(filter(None, map(normalize_text, _SEPARATOR.split(text or "")))))
-
-
-def _without_salt(name: str) -> str:
-    previous = None
-    while previous != name:
-        previous = name
-        name = _SALT_SUFFIX.sub("", _SALT_PREFIX.sub("", name)).strip()
-    return name
