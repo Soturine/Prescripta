@@ -28,7 +28,8 @@ Cada pessoa ativa o segundo fator em **Segurança da conta**:
 3. Dez códigos de recuperação aparecem uma única vez. Cada um funciona uma vez.
 
 O TOTP segue o RFC 6238: SHA-1, seis dígitos, janela de um passo de 30 segundos para cada lado. Um
-código já usado não serve de novo. O segredo fica cifrado e os códigos de recuperação, em hash.
+código já usado não serve de novo. O segredo fica cifrado e os códigos de recuperação, em
+hash lento (scrypt) com sal por usuário.
 
 A administração pode remover o segundo fator de outra conta da mesma instituição, para quem perdeu o
 aparelho. Não pode fazer isso com a própria conta.

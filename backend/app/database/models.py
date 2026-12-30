@@ -703,11 +703,11 @@ class UserModel(Base):
 
 class MfaRecoveryCodeModel(Base):
     __tablename__ = "mfa_recovery_codes"
-    __table_args__ = (UniqueConstraint("user_id", "code_sha256"),)
+    __table_args__ = (UniqueConstraint("user_id", "code_hash"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    code_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 

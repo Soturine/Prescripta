@@ -32,9 +32,9 @@ def upgrade() -> None:
             sa.ForeignKey("users.id", ondelete="CASCADE"),
             nullable=False,
         ),
-        sa.Column("code_sha256", sa.String(64), nullable=False),
+        sa.Column("code_hash", sa.String(64), nullable=False),
         sa.Column("used_at", sa.DateTime(timezone=True), nullable=True),
-        sa.UniqueConstraint("user_id", "code_sha256"),
+        sa.UniqueConstraint("user_id", "code_hash"),
     )
     op.create_index("ix_mfa_recovery_codes_user_id", "mfa_recovery_codes", ["user_id"])
 

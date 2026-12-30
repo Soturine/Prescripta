@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import re
 import secrets
 from datetime import UTC, datetime
 from urllib.parse import quote, urlencode
@@ -23,9 +24,17 @@ from app.services.audit_service import AuditService
 RECOVERY_CODE_COUNT = 10
 
 
-def _digest(code: str) -> str:
-    # 80 bits aleatórios: hash rápido basta, não há senha escolhida por alguém para adivinhar.
-    return hashlib.sha256(code.replace("-", "").strip().upper().encode("utf-8")).hexdigest()
+RECOVERY_CODE = re.compile(r"[A-Z2-7]{16}")
+
+
+def _digest(user_id: int, code: str) -> str | None:
+    """Derivação lenta com sal por usuário; `None` se o texto não tem forma de código."""
+
+    normalized = code.replace("-", "").strip().upper()
+    if not RECOVERY_CODE.fullmatch(normalized):
+        return None
+    salt = f"prescripta:mfa-recovery:v1:{user_id}".encode()
+    return hashlib.scrypt(normalized.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32).hex()
 
 
 class AccountSecurityService:
@@ -58,13 +67,14 @@ class AccountSecurityService:
                 .values(mfa_last_counter=counter)
             )
             return claimed.rowcount == 1
-        if not recovery:
+        digest = _digest(user.id, code) if recovery else None
+        if digest is None:
             return False
         spent = self.db.execute(
             update(MfaRecoveryCodeModel)
             .where(
                 MfaRecoveryCodeModel.user_id == user.id,
-                MfaRecoveryCodeModel.code_sha256 == _digest(code),
+                MfaRecoveryCodeModel.code_hash == digest,
                 MfaRecoveryCodeModel.used_at.is_(None),
             )
             .values(used_at=datetime.now(UTC))
@@ -87,7 +97,8 @@ class AccountSecurityService:
             raw = base64.b32encode(secrets.token_bytes(10)).decode("ascii")
             codes.append("-".join(raw[index : index + 4] for index in range(0, 16, 4)))
         self.db.add_all(
-            MfaRecoveryCodeModel(user_id=user.id, code_sha256=_digest(code)) for code in codes
+            MfaRecoveryCodeModel(user_id=user.id, code_hash=_digest(user.id, code))
+            for code in codes
         )
         self.db.flush()
         return codes
@@ -131,9 +142,7 @@ class AccountSecurityService:
         )
 
     def _drop_codes(self, user: UserModel) -> None:
-        self.db.execute(
-            delete(MfaRecoveryCodeModel).where(MfaRecoveryCodeModel.user_id == user.id)
-        )
+        self.db.execute(delete(MfaRecoveryCodeModel).where(MfaRecoveryCodeModel.user_id == user.id))
 
     def _audit(self, user: UserModel, action: str, details: dict | None = None) -> None:
         AuditService(self.db).record_action(

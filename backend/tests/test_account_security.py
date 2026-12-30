@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import threading
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -112,8 +113,12 @@ def test_recovery_code_works_once_and_is_stored_only_as_hash(user, clock, db_ses
     browser, _ = sign_in()
     _secret, codes = enroll(browser, clock)
     assert len(set(codes)) == 10
-    stored = set(db_session.scalars(select(MfaRecoveryCodeModel.code_sha256)))
-    assert not stored & set(codes)
+    stored = set(db_session.scalars(select(MfaRecoveryCodeModel.code_hash)))
+    plain = {code.replace("-", "") for code in codes}
+    assert len(stored) == 10
+    assert not stored & (set(codes) | plain)
+    # Um hash rápido e sem sal poderia ser conferido por quem tivesse só uma cópia do banco.
+    assert not stored & {hashlib.sha256(code.encode()).hexdigest() for code in plain}
 
     recovered, first = sign_in(codes[0].lower())
     assert first.status_code == 200, first.text
