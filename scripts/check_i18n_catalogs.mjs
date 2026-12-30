@@ -10,9 +10,9 @@ const catalogs = {
 function flatten(value, prefix = "", result = new Map()) {
   for (const [key, child] of Object.entries(value)) {
     const path = prefix ? `${prefix}.${key}` : key;
-    if (typeof child === "string") result.set(path, child);
+    if (typeof child === "string" && child.trim()) result.set(path, child);
     else if (child && typeof child === "object" && !Array.isArray(child)) flatten(child, path, result);
-    else throw new Error(`Invalid catalog value at ${path}`);
+    else throw new Error(`Invalid or empty catalog value at ${path}`);
   }
   return result;
 }
