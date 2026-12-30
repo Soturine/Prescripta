@@ -1,0 +1,292 @@
+from __future__ import annotations
+
+from datetime import date, datetime, time
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+from app.domain.clinic import as_utc
+
+# Resposta sempre com fuso explícito: sem ele o navegador leria UTC como hora local.
+UtcDatetime = Annotated[datetime, AfterValidator(as_utc)]
+ReasonCode = Literal[
+    "patient_request",
+    "practitioner_unavailable",
+    "clinic_unavailable",
+    "duplicate",
+    "fit_in",
+    "other",
+]
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class LocationCreate(StrictModel):
+    name: str = Field(min_length=2, max_length=120)
+    timezone: str = Field(default="America/Sao_Paulo", max_length=64)
+
+
+class ServiceCreate(StrictModel):
+    name: str = Field(min_length=2, max_length=120)
+    duration_minutes: int = Field(ge=5, le=480)
+    buffer_minutes: int = Field(default=0, ge=0, le=120)
+
+
+class ResourceCreate(StrictModel):
+    location_id: int
+    name: str = Field(min_length=2, max_length=120)
+
+
+class AvailabilityCreate(StrictModel):
+    practitioner_id: int
+    location_id: int
+    weekday: int = Field(ge=0, le=6, description="0 = segunda-feira.")
+    start_time: time
+    end_time: time = Field(description="Janela que cruza a meia-noite deve ser dividida em duas.")
+    valid_from: date
+    valid_until: date | None = None
+
+    @model_validator(mode="after")
+    def ordered(self) -> AvailabilityCreate:
+        if self.start_time.tzinfo or self.end_time.tzinfo:
+            raise ValueError("Informe hora local, sem deslocamento de fuso.")
+        if self.end_time <= self.start_time:
+            raise ValueError("O fim precisa ser depois do início, no mesmo dia.")
+        if self.valid_until and self.valid_until < self.valid_from:
+            raise ValueError("A vigência termina antes de começar.")
+        return self
+
+
+class BlockCreate(StrictModel):
+    location_id: int | None = None
+    practitioner_id: int | None = None
+    kind: Literal["holiday", "vacation", "block"] = "block"
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def ordered(self) -> BlockCreate:
+        if self.ends_at <= self.starts_at:
+            raise ValueError("O fim precisa ser depois do início.")
+        if self.location_id is None and self.practitioner_id is None:
+            raise ValueError("Informe unidade, profissional ou ambos.")
+        return self
+
+
+class NamedRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
+class LocationRead(NamedRead):
+    timezone: str
+
+
+class ServiceRead(NamedRead):
+    duration_minutes: int
+    buffer_minutes: int
+
+
+class ResourceRead(NamedRead):
+    location_id: int
+
+
+class AvailabilityRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    practitioner_id: int
+    location_id: int
+    weekday: int
+    start_time: time
+    end_time: time
+    valid_from: date
+    valid_until: date | None
+
+
+class BlockRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    location_id: int | None
+    practitioner_id: int | None
+    kind: str
+    starts_at: UtcDatetime
+    ends_at: UtcDatetime
+
+
+class ClinicSetupRead(BaseModel):
+    locations: list[LocationRead]
+    services: list[ServiceRead]
+    resources: list[ResourceRead]
+    practitioners: list[NamedRead]
+    availabilities: list[AvailabilityRead]
+    blocks: list[BlockRead]
+    public_booking_enabled: bool
+
+
+class DirectoryPatientRead(BaseModel):
+    """Identificação administrativa mínima. Nenhum campo clínico entra aqui."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    birth_date: date | None
+
+
+class SlotRead(BaseModel):
+    starts_at: UtcDatetime
+    ends_at: UtcDatetime
+    practitioner: NamedRead
+
+
+class AppointmentCreate(StrictModel):
+    patient_id: int
+    practitioner_id: int
+    location_id: int
+    service_id: int
+    resource_id: int | None = None
+    starts_at: AwareDatetime
+    reminder_opt_in: bool = False
+    fit_in: bool = Field(
+        default=False,
+        description="Encaixe fora da disponibilidade. Nunca autoriza sobreposição.",
+    )
+    waitlist_id: int | None = None
+
+
+class AppointmentTransition(StrictModel):
+    action: Literal["approve", "confirm", "check_in", "cancel", "no_show"]
+    expected_version: int = Field(ge=1)
+    reason_code: ReasonCode | None = None
+
+
+class AppointmentReschedule(StrictModel):
+    starts_at: AwareDatetime
+    practitioner_id: int | None = None
+    expected_version: int = Field(ge=1)
+    reason_code: ReasonCode
+    fit_in: bool = False
+
+
+class EncounterRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    started_at: UtcDatetime
+    finished_at: UtcDatetime | None
+    follow_up_days: int | None
+
+
+class AppointmentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: str
+    origin: str
+    version: int
+    starts_at: UtcDatetime
+    ends_at: UtcDatetime
+    reminder_opt_in: bool
+    patient: NamedRead
+    practitioner: NamedRead
+    location: LocationRead
+    service: ServiceRead
+    resource: ResourceRead | None
+    encounter: EncounterRead | None
+
+
+class AppointmentEventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    action: str
+    from_status: str | None
+    to_status: str
+    reason_code: str | None
+    details: dict
+    actor_user_id: int | None
+    occurred_at: UtcDatetime
+
+
+class EncounterFinish(StrictModel):
+    follow_up_days: int | None = Field(default=None, ge=1, le=730)
+
+
+class WaitlistCreate(StrictModel):
+    patient_id: int
+    service_id: int
+    location_id: int
+    practitioner_id: int | None = None
+
+
+class WaitlistRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: str
+    created_at: UtcDatetime
+    patient: NamedRead
+    service: ServiceRead
+    location: LocationRead
+    practitioner: NamedRead | None
+
+
+class ClinicMetricsRead(BaseModel):
+    """Contagens com os denominadores usados; taxa sem denominador é nula, nunca zero."""
+
+    timezone: str
+    date_from: date
+    date_to: date
+    by_status: dict[str, int]
+    offered_minutes: int
+    booked_minutes: int
+    occupancy_rate: float | None
+    attended_or_missed: int
+    no_show_rate: float | None
+    waited_count: int
+    median_wait_minutes: float | None
+
+
+class InviteCreate(StrictModel):
+    patient_id: int
+    service_id: int
+    location_id: int
+    practitioner_id: int
+    valid_hours: int = Field(default=48, ge=1, le=168)
+
+
+class InviteRead(BaseModel):
+    token: str = Field(description="Mostrado uma única vez; o servidor guarda apenas o hash.")
+    expires_at: UtcDatetime
+
+
+class PublicSlotsRequest(StrictModel):
+    token: str = Field(min_length=20, max_length=200)
+    date_from: date
+
+
+class PublicBookingRequest(StrictModel):
+    token: str = Field(min_length=20, max_length=200)
+    starts_at: AwareDatetime
+
+
+class PublicSlotsRead(BaseModel):
+    timezone: str
+    location_name: str
+    slots: list[UtcDatetime]
+
+
+class PublicBookingRead(BaseModel):
+    status: Literal["requested"] = "requested"
+    starts_at: UtcDatetime
+
+
+class ReminderDispatchRead(BaseModel):
+    sent: int
+    cancelled: int

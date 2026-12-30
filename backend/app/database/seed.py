@@ -1,10 +1,19 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
+from app.database.clinic_models import (
+    ClinicAppointmentEventModel,
+    ClinicAppointmentModel,
+    ClinicAvailabilityModel,
+    ClinicLocationModel,
+    ClinicResourceModel,
+    ClinicServiceModel,
+)
 from app.database.models import (
     ActiveIngredientModel,
     ClinicalVocabularyModel,
@@ -85,6 +94,7 @@ def seed_demo_data(db: Session) -> None:
     _seed_demo_patient_access(db)
     db.flush()
     _seed_v088_workflows(db)
+    _seed_clinic(db)
     db.commit()
 
 
@@ -1399,6 +1409,13 @@ def _seed_users(db: Session) -> None:
             UserRole.PESQUISADOR,
             None,
         ),
+        (
+            "Recepção demonstração",
+            "recepcao@prescripta.local",
+            "Recepcao@12345",
+            UserRole.RECEPCAO,
+            None,
+        ),
     ]
     for name, email, password, role, specialty in specs:
         profession = ROLE_PROFESSION[role]
@@ -1482,6 +1499,95 @@ def _seed_demo_patient_access(db: Session) -> None:
                             reason="deterministic_demo_seed",
                         )
                     )
+
+
+def _seed_clinic(db: Session) -> None:
+    """Agenda sintética relativa ao dia da primeira carga; não gera dado clínico nem de pesquisa."""
+
+    if db.scalar(select(ClinicLocationModel.id).limit(1)):
+        return
+    users = {
+        user.email: user
+        for user in db.scalars(
+            select(UserModel).where(
+                UserModel.email.in_(
+                    [
+                        "medico@prescripta.local",
+                        "psicologia@prescripta.local",
+                        "recepcao@prescripta.local",
+                    ]
+                )
+            )
+        )
+    }
+    patients = list(db.scalars(select(PatientModel).order_by(PatientModel.id).limit(2)))
+    if len(users) < 3 or len(patients) < 2:
+        return
+    tz = ZoneInfo("America/Sao_Paulo")
+    location = ClinicLocationModel(
+        institution_id="demo", name="Unidade Central (fictícia)", timezone=tz.key
+    )
+    consultation = ClinicServiceModel(
+        institution_id="demo", name="Consulta", duration_minutes=30, buffer_minutes=10
+    )
+    follow_up = ClinicServiceModel(
+        institution_id="demo", name="Retorno", duration_minutes=20, buffer_minutes=0
+    )
+    db.add_all([location, consultation, follow_up])
+    db.flush()
+    db.add(ClinicResourceModel(institution_id="demo", location_id=location.id, name="Sala 1"))
+    today = datetime.now(tz).date()
+    doctor, psychologist, reception = (
+        users["medico@prescripta.local"],
+        users["psicologia@prescripta.local"],
+        users["recepcao@prescripta.local"],
+    )
+    for practitioner in (doctor, psychologist):
+        for weekday in range(5):
+            for start, end in ((time(8), time(12)), (time(13), time(18))):
+                db.add(
+                    ClinicAvailabilityModel(
+                        institution_id="demo",
+                        practitioner_id=practitioner.id,
+                        location_id=location.id,
+                        weekday=weekday,
+                        start_time=start,
+                        end_time=end,
+                        valid_from=today,
+                    )
+                )
+    day = today + timedelta(days=1)
+    while day.weekday() > 4:
+        day += timedelta(days=1)
+    for patient, service, clock, status in (
+        (patients[0], consultation, time(9), "scheduled"),
+        (patients[1], follow_up, time(10), "confirmed"),
+    ):
+        starts_at = datetime.combine(day, clock, tzinfo=tz).astimezone(UTC)
+        ends_at = starts_at + timedelta(minutes=service.duration_minutes)
+        appointment = ClinicAppointmentModel(
+            institution_id="demo",
+            patient_id=patient.id,
+            practitioner_id=doctor.id,
+            location_id=location.id,
+            service_id=service.id,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            occupied_until=ends_at + timedelta(minutes=service.buffer_minutes),
+            status=status,
+            created_by_user_id=reception.id,
+        )
+        db.add(appointment)
+        db.flush()
+        db.add(
+            ClinicAppointmentEventModel(
+                appointment_id=appointment.id,
+                action="create",
+                to_status=status,
+                details={"origin": "demo_seed"},
+                actor_user_id=reception.id,
+            )
+        )
 
 
 def _seed_v088_workflows(db: Session) -> None:

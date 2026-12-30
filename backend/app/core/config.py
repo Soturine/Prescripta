@@ -52,6 +52,10 @@ class Settings:
             )
         )
     )
+    # Solicitação de horário pelo paciente, por convite. Desligada até qualificação própria.
+    public_booking_enabled: bool = (
+        os.getenv("PRESCRIPTA_PUBLIC_BOOKING_ENABLED", "false").lower() == "true"
+    )
     auto_seed: bool = os.getenv("PRESCRIPTA_AUTO_SEED", "true").lower() == "true"
 
 

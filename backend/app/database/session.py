@@ -49,7 +49,7 @@ def finish_denied_request(db: Session) -> bool:
 
 
 def init_db() -> None:
-    from app.database import models  # noqa: F401
+    from app.database import clinic_models, models  # noqa: F401
 
     if not is_local_environment(settings.environment):
         _verify_migration_head()

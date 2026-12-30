@@ -10,6 +10,7 @@ class UserRole(StrEnum):
     AUDITOR = "auditor"
     PESQUISADOR = "pesquisador"
     CLINICAL_SAFETY_OFFICER = "clinical_safety_officer"
+    RECEPCAO = "recepcao"
 
 
 class Profession(StrEnum):
@@ -21,6 +22,7 @@ class Profession(StrEnum):
     AUDIT = "audit"
     RESEARCH = "research"
     CLINICAL_SAFETY = "clinical_safety"
+    RECEPTION = "reception"
 
 
 class Capability(StrEnum):
@@ -85,6 +87,11 @@ class Capability(StrEnum):
     AI_STATUS_VIEW = "ai.status.view"
     AI_SETTINGS_MANAGE = "ai.settings.manage"
     SYSTEM_HEALTH_VIEW = "system.health.view"
+    SCHEDULE_READ_OWN = "schedule.read_own"
+    SCHEDULE_READ_UNIT = "schedule.read_unit"
+    SCHEDULE_MANAGE = "schedule.manage"
+    SCHEDULE_CONFIGURE = "schedule.configure"
+    ENCOUNTER_CONDUCT = "encounter.conduct"
 
 
 ALL_ROLES = tuple(UserRole)
@@ -99,6 +106,7 @@ ROLE_PROFESSION: dict[UserRole, Profession] = {
     UserRole.AUDITOR: Profession.AUDIT,
     UserRole.PESQUISADOR: Profession.RESEARCH,
     UserRole.CLINICAL_SAFETY_OFFICER: Profession.CLINICAL_SAFETY,
+    UserRole.RECEPCAO: Profession.RECEPTION,
 }
 
 
@@ -144,6 +152,13 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.AI_STATUS_VIEW,
         Capability.AI_SETTINGS_MANAGE,
         Capability.SYSTEM_HEALTH_VIEW,
+        # Configura a agenda e lê indicadores agregados; não vê quem está agendado.
+        Capability.SCHEDULE_CONFIGURE,
+    ),
+    # Só agenda e identificação administrativa: nenhuma capacidade clínica, de pesquisa ou painel.
+    Profession.RECEPTION: (
+        Capability.SCHEDULE_READ_UNIT,
+        Capability.SCHEDULE_MANAGE,
     ),
     Profession.MEDICINE: (
         Capability.DASHBOARD_VIEW,
@@ -161,6 +176,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.CLINICAL_PROTOCOL_READ,
         Capability.PHARMACY_INTERVENTION_DECIDE,
         Capability.AI_STATUS_VIEW,
+        Capability.SCHEDULE_READ_OWN,
+        Capability.ENCOUNTER_CONDUCT,
     ),
     Profession.NURSING: (
         Capability.DASHBOARD_VIEW,
@@ -176,6 +193,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.BREAK_GLASS_INVOKE,
         Capability.PATIENT_TIMELINE_READ,
         Capability.AI_STATUS_VIEW,
+        Capability.SCHEDULE_READ_OWN,
+        Capability.ENCOUNTER_CONDUCT,
     ),
     Profession.PHARMACY: (
         Capability.DASHBOARD_VIEW,
@@ -200,6 +219,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.PATIENT_SENSITIVE_PSYCHOLOGY_READ,
         Capability.PSYCHOLOGY_CONTEXT_WRITE,
         Capability.BREAK_GLASS_INVOKE,
+        Capability.SCHEDULE_READ_OWN,
+        Capability.ENCOUNTER_CONDUCT,
     ),
     Profession.AUDIT: (
         Capability.DASHBOARD_VIEW,

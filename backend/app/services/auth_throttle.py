@@ -26,7 +26,7 @@ class LoginThrottle:
         locked_until = self._aware(row.locked_until)
         return locked_until > datetime.now(UTC)
 
-    def failure(self, email: str, *, reason: str) -> None:
+    def failure(self, email: str, *, reason: str, action: str = "auth.login_failed") -> None:
         identifier = self.identifier(email)
         now = datetime.now(UTC)
         row = self.db.get(LoginThrottleModel, identifier)
@@ -42,7 +42,7 @@ class LoginThrottle:
             row.locked_until = now + LOGIN_LOCKOUT
         self.db.add(
             AuditEventModel(
-                action="auth.login_failed",
+                action=action,
                 resource_type="authentication",
                 status="locked" if row.locked_until else "denied",
                 details={"identifier_hash": identifier, "reason": reason},

@@ -12,3 +12,4 @@ pwdlib[argon2]>=0.4.2
 cryptography>=50.0.2
 scikit-learn>=1.10.0
 sqlglot>=30.41.0
+tzdata>=2026.6

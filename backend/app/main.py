@@ -13,6 +13,7 @@ from app.api.routes import (
     audit,
     auth,
     cds,
+    clinic,
     clinical_protocols,
     dashboard,
     data_quality,
@@ -101,6 +102,8 @@ app.include_router(reports.router, prefix=settings.api_prefix)
 app.include_router(exports.router, prefix=settings.api_prefix)
 app.include_router(users.router, prefix=settings.api_prefix)
 app.include_router(integrations.router, prefix=settings.api_prefix)
+app.include_router(clinic.router, prefix=settings.api_prefix)
+app.include_router(clinic.public_router, prefix=settings.api_prefix)
 app.include_router(settings_routes.router, prefix=settings.api_prefix)
 
 
