@@ -36,7 +36,7 @@ enquadramento.
 | --- | --- | --- |
 | FHIR R4 `Appointment`, `Schedule` e `Slot`, oficial | Horário livre não garante a reserva. Agendamento e atendimento são recursos separados. | Modelo separa `Appointment` de `Encounter`. A garantia vem do banco. |
 | OpenMRS, módulo de pacientes 12.1.1 (MPL 2.0), projeto | Separa cadastro administrativo de prontuário. | A recepção usa um diretório sem conteúdo clínico. |
-| OpenEMR 8.6.0 (GPL-3.0), projeto | Cobre agenda, faturamento e prontuário. | Faturamento foi deixado de fora de propósito. |
+| OpenEMR 8.6 (GPL-3.0), projeto | Cobre agenda, faturamento e prontuário. | Faturamento foi deixado de fora de propósito. |
 | Cal.com, projeto | A versão aberta passou a declarar uso pessoal, não de produção. | Não incorporado. |
 | iClinic e Feegow, fornecedor | Anunciam agenda, lembrete e prontuário integrados. | Só confirmam o que o público espera; nenhum texto ou tela foi copiado. |
 
