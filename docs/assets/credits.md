@@ -1,5 +1,10 @@
 # Créditos de Assets
 
+## v1.2.1
+
+Mesmas fontes, ícones e script da v1.2.0. As capturas de `docs/assets/current/` e `docs/assets/v1.2.1/` foram
+refeitas com a interface desta versão.
+
 ## v1.2.0
 
 - **Atkinson Hyperlegible Next**, de Braille Institute of America, The Atkinson Hyperlegible Next Project Authors.
@@ -7,7 +12,7 @@
   em `frontend/public/licenses/atkinson-hyperlegible-next.txt` e distribuída com a aplicação. Motivo: separa
   0/O e 1/l/I, o que importa na leitura de doses e identificadores. Servida localmente, sem CDN.
 
-- As 26 capturas, o GIF, o vídeo e as legendas em `docs/assets/current/` e `docs/assets/v1.2.0/` saem da
+- As 26 capturas, o GIF, o vídeo e as legendas em `docs/assets/v1.2.0/` saem da
   aplicação local com banco temporário, dados sintéticos e IA externa desligada, pelo script
   `scripts/capture-current-assets.mjs`. O laudo do vídeo é gerado pelo próprio script.
 - O logotipo em `docs/assets/readme/` junta o ícone `heart-pulse`, da Lucide (licença ISC,

@@ -80,6 +80,11 @@ demonstrativa enquanto não existir validação independente.
 - entregue: segundo fator, encerramento de sessões e isolamento por instituição testado em toda a API;
 - entregue: interface nova, tema escuro e inglês completo.
 
+## v1.2.1 — README claro e ferramentas atuais
+
+- entregue: logotipo e README legível no celular, com explicação para quem não é da área;
+- entregue: Node 26 LTS e dependências atualizadas, sem mudança em regra clínica, API ou banco.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.

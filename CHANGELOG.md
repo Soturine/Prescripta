@@ -1,6 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.1] - 2026-12-30
+
+No change to clinical rules, the API contract or the database.
+
+### Documentation
+
+- Logo, a 22-second demo and screens readable on phones in both READMEs, with a plain-language section and one
+  for people evaluating the project.
 
 ### Changed
 
