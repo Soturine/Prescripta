@@ -1,6 +1,7 @@
 # Pull requests e branches
 
-Consultado em 2026-12-30, com nove pull requests abertos.
+Consultado em 2026-12-30, com nove pull requests abertos. Depois da publicação da 1.2.0, os cinco que
+restavam (#37, #39, #40, #41 e #42) foram resolvidos juntos no mesmo dia.
 
 | PR | Decisão | Motivo |
 | --- | --- | --- |
@@ -8,11 +9,11 @@ Consultado em 2026-12-30, com nove pull requests abertos.
 | #76, 12 dependências da interface | Integrado | Tipos, testes, E2E e `npm audit` sem achados |
 | #78, 3 ações da CI | Integrado | SHA de cada ação conferido com a tag publicada |
 | #80, revisão adaptativa (rascunho) | Substituído pelo mapa abaixo | O método foi aplicado. O arquivo original marca tudo como não executado e não deve virar documento vivo nesse estado |
-| #37, websockets 17 | Adiado | Dependência opcional do servidor; a aplicação não tem WebSocket e a troca não corrige falha de segurança |
-| #39, TypeScript 7 | Bloqueado | O `typescript-eslint` em uso aceita só versões abaixo de 6.1 |
-| #40, plugin React 6 | Adiado | Exige Vite 8 |
-| #41, Vite 8 | Adiado | Versão maior, sem falha de segurança que a justifique agora; deve entrar junto com #40 |
-| #42, lucide-react 1.x | Adiado | Versão maior de ícones; pede revisão visual de todas as telas |
+| #37, websockets 17 | Integrado após a 1.2.0 | Versão 17.4. Conexão real testada com os três modos do uvicorn; a aplicação não usa WebSocket |
+| #39, TypeScript 7 | Substituído por TypeScript 6.0 | O `typescript-eslint` aceita só versões abaixo de 6.1. O Dependabot ignora o 7 até isso mudar |
+| #40, plugin React 6 | Integrado após a 1.2.0 | Versão 6.4.0, junto com o Vite 8 |
+| #41, Vite 8 | Integrado após a 1.2.0 | Versão 8.4.6. O `esbuild` e seu script de instalação saíram do projeto |
+| #42, lucide-react 1.x | Integrado após a 1.2.0 | Versão 1.96.0. Os 90 ícones usados foram comparados: 16 mudaram pouco de traço, nenhum de significado |
 
 ## Cenários propostos no #80
 

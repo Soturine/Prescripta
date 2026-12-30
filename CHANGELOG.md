@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Build tools moved to Vite 8, the React plugin 6 and TypeScript 6.0. `esbuild` and its install script are no
+  longer part of the project.
+- Icons moved to lucide-react 1.x and the server's optional `websockets` package to 17.
+- TypeScript 7 waits for `typescript-eslint`, which accepts versions below 6.1 only.
+
 ## [1.2.0] - 2026-12-30
 
 Details, evidence and what was not tested: `docs/audits/2026-12-integral-evolution/`.

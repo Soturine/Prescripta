@@ -56,6 +56,11 @@ updates:
         update-types:
           - patch
           - minor
+    ignore:
+      # O typescript-eslint aceita TypeScript só abaixo de 6.1. Remover quando ele aceitar o 7.
+      - dependency-name: typescript
+        versions:
+          - ">=6.1.0"
   - package-ecosystem: github-actions
     directory: /
     schedule:
