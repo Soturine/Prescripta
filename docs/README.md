@@ -59,7 +59,7 @@ ser usado em atendimento real.
 - [Arquitetura](architecture/overview.md) e [transações/migrations](architecture/transaction-boundaries.md)
 - [Frontend](frontend/architecture.md), [design system](frontend/design-system.md),
   [informação](frontend/information-architecture.md) e [i18n](frontend/internationalization.md)
-- [OpenAPI e política de compatibilidade](api/openapi-policy.json)
+- [Contrato da API, compatibilidade e versões anteriores](api/README.md)
 - [Níveis de validação](testing/validation-levels.md) e [CI/release gates](testing/ci-and-release-gates.md)
 - [Assets e captura visual](assets/README.md)
 

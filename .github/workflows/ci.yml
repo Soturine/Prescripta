@@ -33,7 +33,10 @@ jobs:
       - name: Version consistency
         run: python scripts/check_version_consistency.py
       - name: Reviewed OpenAPI compatibility policy
-        run: python scripts/check_openapi_compatibility.py --config docs/api/openapi-policy.json
+        run: |
+          tag="$(python -c "import json; print(json.load(open('docs/api/openapi-policy.json'))['baseline_tag'])")"
+          git fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
+          python scripts/openapi_contract.py compat
       - name: Static site
         run: python scripts/build_site.py _site
       - name: Governed frontend assets
@@ -60,10 +63,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt && python -m pip check
-      - name: Canonical OpenAPI snapshot
-        run: |
-          python ../scripts/generate_openapi_snapshot.py --output .tmp-openapi.json
-          python -c "import json; from pathlib import Path; policy=json.loads(Path('../docs/api/openapi-policy.json').read_text(encoding='utf-8')); assert json.loads(Path('.tmp-openapi.json').read_text(encoding='utf-8')) == json.loads((Path('../docs/api') / policy['candidate']).read_text(encoding='utf-8')), 'committed OpenAPI snapshot is stale'"
+      - name: Committed OpenAPI contract matches the application
+        run: python ../scripts/openapi_contract.py check-app
       - name: Lint
         run: python -m ruff check .
       - name: Test

@@ -1,5 +1,20 @@
 {
-  "baseline": "openapi-v1.2.0.json",
-  "candidate": "openapi-v1.2.1.json",
-  "allowlist": "openapi-breaking-allowlist-v1.2.1.json"
+  "baseline_tag": "v1.2.1",
+  "baseline_path": "docs/api/openapi-v1.2.1.json",
+  "baseline_sha256": "04dd50f74fd30eb7635430f8c881a9d1813ca75b0e787b5c1501e993d649c64c",
+  "reviewed_changes": {
+    "added_constraint:/components/schemas/PatientCreate/properties/diabetes/anyOf": "Aceita null e deixa de assumir false: sem resposta agora significa desconhecido. true e false continuam válidos.",
+    "added_constraint:/components/schemas/PatientCreate/properties/hypertension/anyOf": "Aceita null e deixa de assumir false: sem resposta agora significa desconhecido. true e false continuam válidos.",
+    "added_constraint:/components/schemas/PatientRead/properties/diabetes/anyOf": "A resposta pode trazer null quando a condição não foi informada, em vez de um false que ninguém confirmou.",
+    "added_constraint:/components/schemas/PatientRead/properties/hypertension/anyOf": "A resposta pode trazer null quando a condição não foi informada, em vez de um false que ninguém confirmou.",
+    "new_required:/components/schemas/PatientRead/required/clinical_states": "Campo novo e sempre presente na resposta; cliente antigo o ignora.",
+    "removed:/components/schemas/PatientCreate/properties/diabetes/default": "Aceita null e deixa de assumir false: sem resposta agora significa desconhecido. true e false continuam válidos.",
+    "removed:/components/schemas/PatientCreate/properties/diabetes/type": "Aceita null e deixa de assumir false: sem resposta agora significa desconhecido. true e false continuam válidos.",
+    "removed:/components/schemas/PatientCreate/properties/hypertension/default": "Aceita null e deixa de assumir false: sem resposta agora significa desconhecido. true e false continuam válidos.",
+    "removed:/components/schemas/PatientCreate/properties/hypertension/type": "Aceita null e deixa de assumir false: sem resposta agora significa desconhecido. true e false continuam válidos.",
+    "removed:/components/schemas/PatientRead/properties/diabetes/default": "A resposta pode trazer null quando a condição não foi informada, em vez de um false que ninguém confirmou.",
+    "removed:/components/schemas/PatientRead/properties/diabetes/type": "A resposta pode trazer null quando a condição não foi informada, em vez de um false que ninguém confirmou.",
+    "removed:/components/schemas/PatientRead/properties/hypertension/default": "A resposta pode trazer null quando a condição não foi informada, em vez de um false que ninguém confirmou.",
+    "removed:/components/schemas/PatientRead/properties/hypertension/type": "A resposta pode trazer null quando a condição não foi informada, em vez de um false que ninguém confirmou."
+  }
 }

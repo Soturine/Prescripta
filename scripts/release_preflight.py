@@ -37,6 +37,8 @@ for checker in (
 ):
     run(sys.executable, f"scripts/{checker}")
 run("node", "scripts/check_i18n_catalogs.mjs")
+for command in ("compat", "check-app"):
+    run(sys.executable, "scripts/openapi_contract.py", command)
 run(sys.executable, "-m", "ruff", "check", ".", "--no-cache", cwd=ROOT / "backend")
 run(
     sys.executable,
