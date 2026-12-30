@@ -8096,7 +8096,7 @@
             "anyOf": [
               {
                 "maxLength": 24,
-                "pattern": "^(\\d{6}|[A-Za-z2-7]{4}(-?[A-Za-z2-7]{4}){3})$",
+                "pattern": "^([0-9]{6}|[A-Za-z2-7]{4}(-?[A-Za-z2-7]{4}){3})$",
                 "type": "string"
               },
               {
@@ -12354,7 +12354,7 @@
         "additionalProperties": false,
         "properties": {
           "code": {
-            "pattern": "^\\d{6}$",
+            "pattern": "^[0-9]{6}$",
             "title": "Code",
             "type": "string"
           }

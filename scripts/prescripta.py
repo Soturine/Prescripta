@@ -163,9 +163,16 @@ def stop_tree(process: subprocess.Popen[bytes]) -> None:
         process.kill()
 
 
+def interrupt(*_: object) -> None:
+    raise KeyboardInterrupt
+
+
 def start(args: argparse.Namespace) -> None:
     if not VENV_PYTHON.is_file() or not (FRONTEND / "node_modules").is_dir():
         raise Problem("Rode o comando setup antes de iniciar.")
+    node = shutil.which("node")
+    if not node:
+        raise Problem("Node.js não encontrado. Rode o comando check.")
     for name, port, option in (
         ("API", args.backend_port, "--backend-port"),
         ("interface", args.frontend_port, "--frontend-port"),
@@ -180,6 +187,10 @@ def start(args: argparse.Namespace) -> None:
     env["VITE_API_URL"] = f"{api}/api"
     group = {} if WINDOWS else {"start_new_session": True}
     processes: list[subprocess.Popen[bytes]] = []
+    # Um pedido de término também precisa encerrar os filhos, não só Ctrl+C.
+    for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), interrupt)
     try:
         processes.append(
             subprocess.Popen(
@@ -197,7 +208,7 @@ def start(args: argparse.Namespace) -> None:
             time.sleep(0.5)
         processes.append(
             subprocess.Popen(
-                [npm(), "run", "dev", "--", "--host", "127.0.0.1",
+                [node, str(FRONTEND / "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1",
                  "--port", str(args.frontend_port), "--strictPort"],
                 cwd=FRONTEND, env=env, **group,
             )

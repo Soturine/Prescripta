@@ -13,7 +13,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite",
     "build": "npm run typecheck && vite build",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
@@ -23,7 +23,7 @@
     "test:assets": "node ../scripts/check_frontend_assets.mjs",
     "test:e2e": "playwright test",
     "test:e2e:visual": "playwright test --grep @visual",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
