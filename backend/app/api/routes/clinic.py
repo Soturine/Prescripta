@@ -2,7 +2,6 @@
 
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
-from datetime import date, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
@@ -44,6 +43,8 @@ from app.schemas.clinic_schema import (
     ReminderDispatchRead,
     ResourceCreate,
     ResourceRead,
+    ScheduleDate,
+    ScheduleInstant,
     ServiceCreate,
     ServiceRead,
     SlotRead,
@@ -190,7 +191,7 @@ def list_slots(
     service: Manager,
     service_id: int,
     location_id: int,
-    date_from: date,
+    date_from: ScheduleDate,
     practitioner_id: int | None = None,
     days: Annotated[int, Query(ge=1, le=31)] = 7,
 ) -> Any:
@@ -207,8 +208,8 @@ def list_slots(
 @router.get("/appointments", response_model=list[AppointmentRead])
 def list_appointments(
     service: Reader,
-    starts_from: datetime,
-    starts_until: datetime,
+    starts_from: ScheduleInstant,
+    starts_until: ScheduleInstant,
     practitioner_id: int | None = None,
     location_id: int | None = None,
     service_id: int | None = None,
@@ -297,8 +298,8 @@ def leave_waitlist(record_id: int, service: Manager) -> None:
 @router.get("/metrics", response_model=ClinicMetricsRead)
 def read_metrics(
     location_id: int,
-    date_from: date,
-    date_to: date,
+    date_from: ScheduleDate,
+    date_to: ScheduleDate,
     db: DbSession,
     user: Annotated[
         UserModel,

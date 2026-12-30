@@ -22,6 +22,7 @@ from app.database.clinic_models import (
     ClinicAppointmentModel,
     ClinicBookingInviteModel,
     ClinicReminderModel,
+    ClinicServiceModel,
 )
 from app.database.models import (
     AuditEventModel,
@@ -34,6 +35,7 @@ from app.domain.clinic import (
     AppointmentStatus,
     SlotConflictError,
     WeeklyWindow,
+    as_utc,
     free_slots,
     neutral_reminder,
     next_status,
@@ -41,6 +43,7 @@ from app.domain.clinic import (
 )
 from app.domain.user import Capability, UserRole
 from app.main import app
+from app.services.clinic_service import ClinicService
 
 SP = ZoneInfo("America/Sao_Paulo")
 NY = ZoneInfo("America/New_York")
@@ -614,9 +617,47 @@ def test_guessing_invites_is_uniform_and_throttled(
     assert statuses[-1] == 429
 
 
-# PostgreSQL -------------------------------------------------------------------------------------
+def test_invite_follows_the_same_rules_as_the_reception(
+    clinic: Clinic, db_session: Session, public_booking: None
+) -> None:
+    token = _invite(clinic).json()["token"]
+    far = {"token": token, "date_from": "9999-12-31"}
+    assert clinic.client.post("/api/public/booking/slots", json=far).status_code == 422
+    db_session.get(ClinicServiceModel, clinic.ids["service"]).active = False
+    db_session.commit()
+    asked = clinic.client.post(
+        "/api/public/booking/request", json={"token": token, "starts_at": clinic.at(9)}
+    )
+    assert asked.json()["detail"]["code"] == "inactive"
+    assert db_session.scalar(select(func.count()).select_from(ClinicAppointmentModel)) == 0
 
-postgres_only = pytest.mark.skipif(not POSTGRES, reason="concorrência real exige PostgreSQL")
+
+def test_replay_of_a_waitlist_booking_returns_the_booking(clinic: Clinic) -> None:
+    waiting = clinic.client.post(
+        "/api/clinic/waitlist",
+        headers=clinic.headers["reception"],
+        json={
+            "patient_id": clinic.ids["patient"],
+            "service_id": clinic.ids["service"],
+            "location_id": clinic.ids["location"],
+        },
+    ).json()
+    first, again = (clinic.book(9, key="espera-1", waitlist_id=waiting["id"]) for _ in range(2))
+    assert (first.status_code, again.status_code) == (201, 201)
+    assert first.json()["id"] == again.json()["id"]
+    other_key = clinic.book(10, key="espera-2", waitlist_id=waiting["id"])
+    assert other_key.json()["detail"]["code"] == "waitlist_closed"
+
+
+# Concorrência -----------------------------------------------------------------------------------
+
+postgres_only = pytest.mark.skipif(not POSTGRES, reason="restrição de exclusão é do PostgreSQL")
+
+
+@pytest.fixture
+def busy_clinic(concurrent_database: None, clinic: Clinic, db_session: Session) -> Clinic:
+    db_session.rollback()  # Não segura leitura aberta enquanto os outros disputam.
+    return clinic
 
 
 def _race(calls: list[Callable[[], Any]]) -> list[Any]:
@@ -635,10 +676,8 @@ def _race(calls: list[Callable[[], Any]]) -> list[Any]:
     return results
 
 
-@postgres_only
-def test_concurrent_requests_for_one_slot_have_one_winner(
-    clinic: Clinic, db_session: Session
-) -> None:
+def test_concurrent_requests_for_one_slot_have_one_winner(busy_clinic: Clinic) -> None:
+    clinic = busy_clinic
     for hour in (8, 9, 10, 11):
         responses = _race(
             [
@@ -654,10 +693,10 @@ def test_concurrent_requests_for_one_slot_have_one_winner(
         assert not (codes[0] == 201 and 201 in codes[1:])
 
 
-@postgres_only
 def test_concurrent_moves_into_one_slot_lose_no_booking(
-    clinic: Clinic, db_session: Session
+    busy_clinic: Clinic, db_session: Session
 ) -> None:
+    clinic = busy_clinic
     first = clinic.book(8).json()
     second = clinic.book(9, patient_id=clinic.ids["second_patient"]).json()
 
@@ -675,16 +714,52 @@ def test_concurrent_moves_into_one_slot_lose_no_booking(
     responses = _race([lambda: move(first), lambda: move(second)])
     assert sorted(item.status_code for item in responses) == [200, 409]
     starts = db_session.scalars(select(ClinicAppointmentModel.starts_at)).all()
-    hours = sorted(start.astimezone(SP).hour for start in starts)
+    hours = sorted(as_utc(start).astimezone(SP).hour for start in starts)
     assert hours in ([8, 11], [9, 11])
 
 
-@postgres_only
-def test_same_key_in_parallel_books_once(clinic: Clinic, db_session: Session) -> None:
+def test_same_key_in_parallel_books_once(busy_clinic: Clinic, db_session: Session) -> None:
+    clinic = busy_clinic
     responses = _race([lambda: clinic.book(9, key="corrida-de-chave")] * 3)
     assert {item.status_code for item in responses} == {201}
     assert len({item.json()["id"] for item in responses}) == 1
     assert db_session.scalar(select(func.count()).select_from(ClinicAppointmentModel)) == 1
+
+
+def test_one_waitlist_entry_becomes_one_booking(
+    busy_clinic: Clinic, db_session: Session
+) -> None:
+    clinic = busy_clinic
+    waiting = clinic.client.post(
+        "/api/clinic/waitlist",
+        headers=clinic.headers["reception"],
+        json={
+            "patient_id": clinic.ids["patient"],
+            "service_id": clinic.ids["service"],
+            "location_id": clinic.ids["location"],
+        },
+    ).json()
+    responses = _race(
+        [lambda hour=hour: clinic.book(hour, waitlist_id=waiting["id"]) for hour in (8, 9, 10)]
+    )
+    assert sorted(item.status_code for item in responses) == [201, 409, 409]
+
+
+def test_failure_after_the_reservation_leaves_nothing(
+    busy_clinic: Clinic, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_args: Any, **_kwargs: Any) -> None:
+        raise RuntimeError("falha depois da reserva")
+
+    monkeypatch.setattr(ClinicService, "_event", broken)
+    browser = TestClient(app, raise_server_exceptions=False)
+    answer = browser.post(
+        "/api/clinic/appointments",
+        headers=busy_clinic.headers["reception"],
+        json=busy_clinic.booking(9),
+    )
+    assert answer.status_code == 500
+    assert db_session.scalar(select(func.count()).select_from(ClinicAppointmentModel)) == 0
 
 
 @postgres_only

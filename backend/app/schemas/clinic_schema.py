@@ -9,6 +9,18 @@ from app.domain.clinic import as_utc
 
 # Resposta sempre com fuso explícito: sem ele o navegador leria UTC como hora local.
 UtcDatetime = Annotated[datetime, AfterValidator(as_utc)]
+
+
+def _in_range(value: date) -> date:
+    """Datas perto do limite do calendário estouram ao somar dias ou converter o fuso."""
+
+    if not 2000 <= value.year <= 2100:
+        raise ValueError("Informe uma data entre 2000 e 2100.")
+    return value
+
+
+ScheduleDate = Annotated[date, AfterValidator(_in_range)]
+ScheduleInstant = Annotated[AwareDatetime, AfterValidator(_in_range)]
 ReasonCode = Literal[
     "patient_request",
     "practitioner_unavailable",
@@ -45,8 +57,8 @@ class AvailabilityCreate(StrictModel):
     weekday: int = Field(ge=0, le=6, description="0 = segunda-feira.")
     start_time: time
     end_time: time = Field(description="Janela que cruza a meia-noite deve ser dividida em duas.")
-    valid_from: date
-    valid_until: date | None = None
+    valid_from: ScheduleDate
+    valid_until: ScheduleDate | None = None
 
     @model_validator(mode="after")
     def ordered(self) -> AvailabilityCreate:
@@ -63,8 +75,8 @@ class BlockCreate(StrictModel):
     location_id: int | None = None
     practitioner_id: int | None = None
     kind: Literal["holiday", "vacation", "block"] = "block"
-    starts_at: AwareDatetime
-    ends_at: AwareDatetime
+    starts_at: ScheduleInstant
+    ends_at: ScheduleInstant
 
     @model_validator(mode="after")
     def ordered(self) -> BlockCreate:
@@ -104,8 +116,8 @@ class AvailabilityRead(BaseModel):
     weekday: int
     start_time: time
     end_time: time
-    valid_from: date
-    valid_until: date | None
+    valid_from: ScheduleDate
+    valid_until: ScheduleDate | None
 
 
 class BlockRead(BaseModel):
@@ -151,7 +163,7 @@ class AppointmentCreate(StrictModel):
     location_id: int
     service_id: int
     resource_id: int | None = None
-    starts_at: AwareDatetime
+    starts_at: ScheduleInstant
     reminder_opt_in: bool = False
     fit_in: bool = Field(
         default=False,
@@ -167,7 +179,7 @@ class AppointmentTransition(StrictModel):
 
 
 class AppointmentReschedule(StrictModel):
-    starts_at: AwareDatetime
+    starts_at: ScheduleInstant
     practitioner_id: int | None = None
     expected_version: int = Field(ge=1)
     reason_code: ReasonCode
@@ -241,8 +253,8 @@ class ClinicMetricsRead(BaseModel):
     """Contagens com os denominadores usados; taxa sem denominador é nula, nunca zero."""
 
     timezone: str
-    date_from: date
-    date_to: date
+    date_from: ScheduleDate
+    date_to: ScheduleDate
     by_status: dict[str, int]
     offered_minutes: int
     booked_minutes: int
@@ -268,12 +280,12 @@ class InviteRead(BaseModel):
 
 class PublicSlotsRequest(StrictModel):
     token: str = Field(min_length=20, max_length=200)
-    date_from: date
+    date_from: ScheduleDate
 
 
 class PublicBookingRequest(StrictModel):
     token: str = Field(min_length=20, max_length=200)
-    starts_at: AwareDatetime
+    starts_at: ScheduleInstant
 
 
 class PublicSlotsRead(BaseModel):

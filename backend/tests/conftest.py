@@ -2,6 +2,7 @@ import os
 from collections.abc import Callable, Generator
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -9,7 +10,13 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.security import hash_password
 from app.database.models import UserModel
-from app.database.session import Base, finish_denied_request, get_db
+from app.database.session import (
+    Base,
+    build_engine,
+    finish_denied_request,
+    get_db,
+    reserve_sqlite_writer,
+)
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
 from app.repositories.user_repository import UserRepository
@@ -29,9 +36,11 @@ engine = (
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-def override_get_db() -> Generator[Session, None, None]:
+def override_get_db(request: Request) -> Generator[Session, None, None]:
     db = TestingSessionLocal()
     try:
+        if db.get_bind() is not engine:
+            reserve_sqlite_writer(db, request.method)
         yield db
         db.commit()
     except Exception:
@@ -86,6 +95,25 @@ def reset_database(_postgres_schema: None) -> Generator[None, None, None]:
         Base.metadata.drop_all(bind=engine)
         Base.metadata.create_all(bind=engine)
     yield
+
+
+@pytest.fixture
+def concurrent_database(tmp_path) -> Generator[None, None, None]:
+    """Várias conexões de verdade: o SQLite em memória da suíte tem uma só.
+
+    Peça antes de `db_session`. No PostgreSQL a suíte já usa conexões separadas.
+    """
+
+    if engine.dialect.name == "postgresql":
+        yield
+        return
+    file_engine = build_engine(f"sqlite:///{(tmp_path / 'concurrent.db').as_posix()}")
+    Base.metadata.create_all(bind=file_engine)
+    # Sem reler após o commit, a sessão do teste não segura uma trava de leitura.
+    TestingSessionLocal.configure(bind=file_engine, expire_on_commit=False)
+    yield
+    TestingSessionLocal.configure(bind=engine, expire_on_commit=True)
+    file_engine.dispose()
 
 
 @pytest.fixture

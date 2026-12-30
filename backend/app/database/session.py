@@ -2,21 +2,51 @@ from collections.abc import Generator
 from functools import lru_cache
 from pathlib import Path
 
-from sqlalchemy import Connection, create_engine, text
+from fastapi import Request
+from sqlalchemy import Connection, Engine, create_engine, event, text
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.core.config import is_local_environment, settings
 
-connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 
-engine = create_engine(settings.database_url, connect_args=connect_args)
+def build_engine(url: str) -> Engine:
+    """No SQLite, transações explícitas: o driver padrão confirma ao liberar um savepoint."""
+
+    if not url.startswith("sqlite"):
+        return create_engine(url)
+    built = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+
+    @event.listens_for(built, "connect")
+    def manual_transactions(dbapi_connection, _record) -> None:
+        dbapi_connection.isolation_level = None
+
+    @event.listens_for(built, "begin")
+    def begin(connection: Connection) -> None:
+        mode = connection.get_execution_options().get("sqlite_begin", "DEFERRED")
+        connection.exec_driver_sql(f"BEGIN {mode}")
+
+    return built
+
+
+engine = build_engine(settings.database_url)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
-def get_db() -> Generator[Session, None, None]:
+def reserve_sqlite_writer(db: Session, method: str) -> None:
+    """Enfileira pedidos que podem gravar: no SQLite, `FOR UPDATE` não trava nada.
+
+    Sem isto, duas reservas simultâneas leem o mesmo horário livre e ambas gravam.
+    """
+
+    if db.get_bind().dialect.name == "sqlite" and method not in {"GET", "HEAD", "OPTIONS"}:
+        db.connection(execution_options={"sqlite_begin": "IMMEDIATE"})
+
+
+def get_db(request: Request) -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
+        reserve_sqlite_writer(db, request.method)
         yield db
         db.commit()
     except Exception:
@@ -65,7 +95,10 @@ def expected_revision() -> str | None:
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
-    config = Config(str(Path(__file__).parents[2] / "alembic.ini"))
+    backend = Path(__file__).parents[2]
+    config = Config(str(backend / "alembic.ini"))
+    # O caminho em alembic.ini é relativo ao diretório de execução.
+    config.set_main_option("script_location", str(backend / "migrations").replace("%", "%%"))
     return ScriptDirectory.from_config(config).get_current_head()
 
 

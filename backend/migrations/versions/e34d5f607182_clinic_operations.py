@@ -427,5 +427,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Acessos abertos por atendimentos perdem o sentido sem as tabelas da agenda; deixados, colidem
+    # com os números de atendimento de um novo upgrade.
+    op.execute("DELETE FROM care_episode_assignments WHERE episode_id LIKE 'encounter:%'")
     for table in reversed(TABLES):
         op.drop_table(table)

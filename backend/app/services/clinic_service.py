@@ -355,21 +355,8 @@ class ClinicService:
     ) -> ClinicAppointmentModel:
         patient = self._owned(PatientModel, payload.patient_id)
         practitioner = self._practitioner(payload.practitioner_id)
-        service = self._owned(ClinicServiceModel, payload.service_id)
-        location = self._owned(ClinicLocationModel, payload.location_id)
-        if not (service.active and location.active):
-            raise ClinicError("inactive", "Serviço ou unidade fora de uso.")
-        if payload.resource_id is not None:
-            resource = self._owned(ClinicResourceModel, payload.resource_id)
-            if resource.location_id != location.id or not resource.active:
-                raise ClinicError("resource_mismatch", "A sala não pertence a esta unidade.")
-        waiting = (
-            self._owned(ClinicWaitlistModel, payload.waitlist_id) if payload.waitlist_id else None
-        )
-        if waiting and (waiting.patient_id != patient.id or waiting.status != "waiting"):
-            raise SlotConflictError("waitlist_closed", "Este pedido de espera já foi encerrado.")
-
         self._serialize(practitioner.id, patient.id)
+        # A repetição responde antes de qualquer regra: o primeiro pedido já mudou o estado.
         fingerprint = _digest(payload.model_dump_json())
         if idempotency_key:
             previous = self.db.scalar(
@@ -384,6 +371,20 @@ class ClinicService:
                         "idempotency_key_reused", "Esta chave já foi usada em outro pedido."
                     )
                 return self.appointment(previous.appointment_id)
+
+        service, location = self._bookable(payload.service_id, payload.location_id)
+        if payload.resource_id is not None:
+            resource = self._owned(ClinicResourceModel, payload.resource_id)
+            if resource.location_id != location.id or not resource.active:
+                raise ClinicError("resource_mismatch", "A sala não pertence a esta unidade.")
+        waiting = None
+        if payload.waitlist_id:
+            waiting = self._owned(ClinicWaitlistModel, payload.waitlist_id)
+            self.db.refresh(waiting, with_for_update={"of": ClinicWaitlistModel})
+            if waiting.patient_id != patient.id or waiting.status != "waiting":
+                raise SlotConflictError(
+                    "waitlist_closed", "Este pedido de espera já foi encerrado."
+                )
 
         record = self._reserve(
             ClinicAppointmentModel(
@@ -679,7 +680,7 @@ class ClinicService:
         return cls(db, None, invite.institution_id), invite
 
     def invite_slots(self, invite: ClinicBookingInviteModel, date_from: date) -> dict[str, Any]:
-        location = self._owned(ClinicLocationModel, invite.location_id)
+        _service, location = self._bookable(invite.service_id, invite.location_id)
         slots = self.slots(
             service_id=invite.service_id,
             location_id=invite.location_id,
@@ -696,8 +697,7 @@ class ClinicService:
     def request_from_invite(
         self, invite: ClinicBookingInviteModel, starts_at: datetime
     ) -> ClinicAppointmentModel:
-        service = self._owned(ClinicServiceModel, invite.service_id)
-        location = self._owned(ClinicLocationModel, invite.location_id)
+        service, location = self._bookable(invite.service_id, invite.location_id)
         self._practitioner(invite.practitioner_id)
         self._serialize(invite.practitioner_id, invite.patient_id)
         record = self._reserve(
@@ -795,6 +795,15 @@ class ClinicService:
         except IntegrityError as exc:
             raise SlotConflictError("slot_taken", "Este horário acabou de ser ocupado.") from exc
         return record
+
+    def _bookable(
+        self, service_id: int, location_id: int
+    ) -> tuple[ClinicServiceModel, ClinicLocationModel]:
+        service = self._owned(ClinicServiceModel, service_id)
+        location = self._owned(ClinicLocationModel, location_id)
+        if not (service.active and location.active):
+            raise ClinicError("inactive", "Serviço ou unidade fora de uso.")
+        return service, location
 
     def _require_available(
         self, practitioner_id: int, location: ClinicLocationModel, interval: Interval
