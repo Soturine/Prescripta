@@ -43,7 +43,7 @@ API ── policy + autorização por objeto ── PostgreSQL
 | reidentificação por resultado pequeno | resposta aggregate-first e snapshot sem IDs de paciente | há supressão de células pequenas nos resultados, sem prova formal contra diferenciação entre consultas; somente dados sintéticos são permitidos |
 | adulteração de estudo revisado | versões revisadas e runs imutáveis, JSON canônico, hashes e nova versão para correção | falta assinatura externa, WORM e preservação do dataset original |
 | log/CSV/XSS injection | redaction de eventos, JSON tipado, React escaping, export controlado | testes DAST e fórmula CSV em todos os campos devem continuar no roadmap |
-| dependência/Action comprometida | lockfiles, Actions por SHA, Dependabot, CodeQL, SCA, gitleaks e SBOM | majors deferidos exigem nova revisão; não há exceção high/critical ativa |
+| dependência/Action comprometida | lockfiles, Actions por SHA, Dependabot, CodeQL, SCA, gitleaks e SBOM | majors deferidos exigem nova revisão; há uma exceção HIGH ativa, com prazo, em [riscos aceitos](accepted-risks.md) |
 | imagem base maliciosa ou mutable tag | bases oficiais por versão e digest, multi-stage, Trivy, SBOM de imagem | digest protege imutabilidade, não prova origem benigna; monitorar advisory e reconstruir |
 | install script npm malicioso | lock com integrity e verificador fail-closed de path/versão exatos antes do `npm ci` | scripts permitidos ainda executam código de pacote; mudança exige revisão manual |
 | vocabulário ou ZIP terminológico adulterado | release com licença/checksum, limites de bytes/linhas, tipos allowlisted, rejeição de traversal/archive bomb e parsing sem execução | o operador continua responsável pela origem, autorização e atualização do artefato |

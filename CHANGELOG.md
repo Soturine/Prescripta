@@ -15,8 +15,9 @@ Details, evidence and what was not tested: `docs/audits/2026-12-integral-evoluti
 - Second factor lifecycle: enrollment, one-time recovery codes, replay protection, administrator reset and
   ending other sessions.
 - Expired zlib exceptions removed. Base images and dependencies updated: Python, npm and frontend image
-  scans report no HIGH or CRITICAL finding. The glibc converters reached by CVE-2026-146838 are removed
-  from the backend image; see `docs/security/accepted-risks.md`.
+  scans report no HIGH or CRITICAL finding. The backend image has one: CVE-2026-146838 in glibc, which has
+  no Debian 13 package. The converters that reach it are removed, and the risk is accepted until
+  2027-01-31; see `docs/security/accepted-risks.md`.
 - Reports and explanations check the stored decision against its hash and refuse a changed record (409).
 
 ### Clinical rules

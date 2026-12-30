@@ -1,9 +1,13 @@
 # Riscos temporariamente aceitos
 
-Os gates de Python, npm e imagens falham diante de vulnerabilidade HIGH/CRITICAL. **Não há exceção
+Os gates de Python, npm e imagens falham diante de vulnerabilidade HIGH/CRITICAL. Há **uma exceção
 ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
 
-### Pendente de decisão do mantenedor: CVE-2026-146838 (glibc)
+### Aceito até 2027-01-31: CVE-2026-146838 (glibc)
+
+- Decisão: aceite explícito do mantenedor em 2026-12-30, só para o PURL
+  `pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8`. Outra versão do pacote, outro
+  pacote ou outra CVE continuam reprovando o gate.
 
 - Componente: `libc6 2.41-12+deb13u6`, na base distroless Debian 13 do backend. É o único achado
   HIGH/CRITICAL restante nas duas imagens.
@@ -16,8 +20,10 @@ ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
   [advisory](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD)
   lista como afetada; o verde seria falso. Alpine não usa glibc, mas o scikit-learn 1.10.0 não tem pacote
   pronto para musl e precisaria ser compilado a cada build (8 minutos medidos).
-- Efeito: o Trivy ainda acusa o pacote, o gate de Container continua vermelho e **bloqueia a release** até haver pacote corrigido,
-  troca de base ou aceite explícito, com PURL exato e prazo.
+- Aceito não significa corrigido: o pacote continua vulnerável. Sem a exceção, o Trivy acusa 1 achado HIGH.
+- Fim do prazo: em 2027-01-31 a exceção deixa de valer, e a varredura semanal do Container volta a falhar se o
+  pacote ainda estiver na imagem. Não há renovação automática; prorrogar exige nova decisão do mantenedor.
+- Remover antes disso assim que a base distroless trouxer a glibc corrigida.
 
 ### Encerrado: CVE-2026-85091 e CVE-2026-76844 (zlib)
 

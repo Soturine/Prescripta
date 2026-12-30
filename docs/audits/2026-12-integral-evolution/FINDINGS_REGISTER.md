@@ -47,7 +47,7 @@ falha na versão anterior e passa na atual. Os testes citados ficam em `backend/
 | EVO-17 | média | Corrigido | O contrato OpenAPI versionado ficou para trás depois da revisão de textos. | comparação do passo "Canonical OpenAPI snapshot" |
 | EVO-18 | média | Corrigido | A 320 px (zoom de 400%), o cabeçalho, o painel, os usuários e a pesquisa rolavam na horizontal. | `profile-accessibility.spec.ts` |
 | EVO-19 | média | Corrigido | O perfil de segurança do paciente via uma área da pesquisa que a API negava com 403. | idem |
-| EVO-20 | alta | Mitigado, aberto | CVE-2026-146838 na glibc, sem pacote corrigido no Debian 13. Os conversores vulneráveis saem da imagem. O scanner ainda acusa. | [riscos aceitos](../../security/accepted-risks.md) |
+| EVO-20 | alta | Mitigado, risco aceito até 2027-01-31 | CVE-2026-146838 na glibc, sem pacote corrigido no Debian 13. Os conversores vulneráveis saem da imagem. O pacote continua vulnerável; o mantenedor aceitou o risco com prazo em 2026-12-30. | [riscos aceitos](../../security/accepted-risks.md) |
 | EVO-21 | alta | Corrigido | A explicação de uma decisão lia o registro sem conferir o hash, e um registro alterado no banco derrubava o relatório com erro 500. Agora as duas leituras recusam com 409. Nenhum teste notava a falta da conferência. | controle NC-03, `test_snapshot_and_uow_v086.py` |
 | EVO-22 | baixa | Corrigido | Texto de tela vazio passava na checagem de idiomas. | controle NC-11 |
 | EVO-23 | baixa | Corrigido | Em um clone novo no Windows, as legendas do vídeo trocavam o fim de linha e a checagem de imagens falhava. | `.gitattributes` |

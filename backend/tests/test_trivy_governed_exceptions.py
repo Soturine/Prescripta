@@ -14,9 +14,16 @@ module = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(module)
 
 
-def test_current_file_has_no_active_exceptions(capsys) -> None:
+def test_current_file_has_only_the_accepted_exception(capsys) -> None:
     assert module.main([str(ROOT / ".trivyignore.yaml"), "--today", "2026-12-30"]) == 0
-    assert json.loads(capsys.readouterr().out) == []
+    assert json.loads(capsys.readouterr().out) == [
+        {"id": "CVE-2026-146838", "expired_at": "2027-01-31"}
+    ]
+
+
+def test_accepted_exception_blocks_release_after_its_deadline(capsys) -> None:
+    assert module.main([str(ROOT / ".trivyignore.yaml"), "--today", "2027-02-01"]) == 1
+    assert "CVE-2026-146838: vencida" in capsys.readouterr().err
 
 
 def test_expired_exception_blocks_release(tmp_path, capsys) -> None:

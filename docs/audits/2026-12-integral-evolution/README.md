@@ -20,9 +20,9 @@ Documentos vivos atualizados: [matriz de capacidades](../../product/capability-m
 
 ## Verificações
 
-Backend, interface e navegador foram testados no `5a6ef25`; depois dele só mudaram documentação e números
-do site. As ferramentas, a cobertura e os containers foram medidos em commits próximos, indicados no
-[manifesto](RUN_MANIFEST.json). A CI repete os mesmos passos no commit publicado.
+Backend, interface e navegador foram testados no `5a6ef25`; depois dele só mudaram documentação, números
+do site e a exceção da glibc, com um teste a mais no backend. As ferramentas, a cobertura e os
+containers foram medidos em commits próximos, indicados no [manifesto](RUN_MANIFEST.json). A CI repete os mesmos passos no commit publicado.
 
 | Verificação | 1.1.0 | 1.2.0 |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ do site. As ferramentas, a cobertura e os containers foram medidos em commits pr
 | Cobertura da interface: linhas / funções (mínimo 84% / 75%) | não medida | 85,3% / 78,5% |
 | Navegador, com axe e comparação visual | 27 passaram, 2 pulados | 44 passaram, 2 pulados |
 | Vulnerabilidades HIGH ou CRITICAL, Python e npm | 1 em Python | 0 |
-| Vulnerabilidades HIGH ou CRITICAL, imagens | backend 7, interface 29 | backend 1 (EVO-20), interface 0 |
+| Vulnerabilidades HIGH ou CRITICAL, imagens | backend 7, interface 29 | backend 1, aceita até 2027-01-31 (EVO-20); interface 0 |
 | Segredos no histórico novo (Gitleaks) | não medido | 0 em 40 commits |
 | Containers: build, migração, saúde, queda e volta do banco | não executado | passou |
 | Backup e restauração com a agenda | não executado | passou, com dados e travas iguais |
@@ -71,6 +71,7 @@ testados diretamente. Com os testes novos, os 39 são detectados (EVO-25).
 - Contexto de paciente só vai para provedor local. Conteúdo público e sintético pode usar provedor externo.
 - A agenda não escreve no prontuário (ADR 013), e o banco impede conflito (ADR 014).
 - As exceções vencidas foram retiradas, não renovadas.
+- O mantenedor aceitou a CVE da glibc até 2027-01-31, só para a versão exata do pacote.
 
 ## O que ficou de fora
 

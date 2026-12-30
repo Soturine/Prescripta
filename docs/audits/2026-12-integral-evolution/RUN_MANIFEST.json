@@ -204,7 +204,7 @@
    "results": {
     "CI": "passou",
     "Security": "passou; CodeQL abriu um alerta, corrigido em 5a6ef25 (EVO-27)",
-    "Container": "falhou só por CVE-2026-146838 (EVO-20)"
+    "Container": "falhou só por CVE-2026-146838 (EVO-20); risco aceito pelo mantenedor depois desta rodada, até 2027-01-31"
    }
   }
  ],

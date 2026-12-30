@@ -1,3 +1,12 @@
-# Nenhuma exceção ativa. Política e histórico: docs/security/accepted-risks.md.
-# Toda exceção nova exige PURL exato, justificativa verificável e expired_at.
-vulnerabilities: []
+# Política e histórico: docs/security/accepted-risks.md.
+# Toda exceção exige PURL exato, justificativa verificável e expired_at. Vencida, não renove sem nova decisão.
+vulnerabilities:
+  # Aceite do mantenedor em 2026-12-30. Remover assim que a base distroless trouxer a glibc corrigida.
+  - id: CVE-2026-146838
+    purls:
+      - "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8"
+    expired_at: 2027-01-31
+    statement: >-
+      glibc wcrtomb/wcsrtombs overflow reachable only through the CP1255 and CP1258 converters. Both are
+      removed from the backend image and the container smoke test checks that they cannot be opened.
+      Debian 13 has no fixed package (no-dsa, minor issue).
