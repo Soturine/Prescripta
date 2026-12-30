@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
@@ -31,6 +32,20 @@ class Patient:
     clinical_notes: str | None = None
     clinical_profile_reviewed_at: datetime | None = None
     clinical_profile_completeness_score: float = 0
+    # Preenchido por `ClinicalTermResolver`; os textos originais nunca são reescritos.
+    term_aliases: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def _with_aliases(self, terms: list[str] | None) -> list[str]:
+        known = [alias for term in terms or [] for alias in self.term_aliases.get(term, ())]
+        return [*(terms or []), *known]
+
+    @property
+    def allergy_terms(self) -> list[str]:
+        return self._with_aliases(self.allergies)
+
+    @property
+    def medication_terms(self) -> list[str]:
+        return self._with_aliases(self.current_medications)
 
     @property
     def computed_age(self) -> int | None:

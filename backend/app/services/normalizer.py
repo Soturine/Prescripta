@@ -55,6 +55,28 @@ SYNONYMS = {
     "hipertensao": "hipertensao",
     "diabetes": "diabetes",
     "diabete": "diabetes",
+    # A interface em inglês permite digitar o quadro em inglês; a regra é a mesma.
+    "kidney disease": "renal",
+    "chronic kidney disease": "renal",
+    "ckd": "renal",
+    "kidney failure": "renal",
+    "renal failure": "renal",
+    "dialysis": "renal",
+    "hemodialysis": "renal",
+    "kidney transplant": "renal",
+    "liver disease": "hepatico",
+    "liver failure": "hepatico",
+    "hepatitis": "hepatico",
+    "cirrhosis": "hepatico",
+    "fatty liver": "hepatico",
+    "heart disease": "cardiaco",
+    "heart failure": "cardiaco",
+    "coronary artery disease": "cardiaco",
+    "gastritis": "gastrointestinal",
+    "peptic ulcer": "gastrointestinal",
+    "gastrointestinal bleeding": "gastrointestinal",
+    "high blood pressure": "hipertensao",
+    "hypertension": "hipertensao",
 }
 
 

@@ -74,7 +74,7 @@ class RiskEngine:
         if include_dose_checks:
             alerts.extend(check_max_daily_dose(medication, prescription))
             alerts.extend(check_weight_based_dose(patient, medication, prescription))
-        alerts.extend(check_interactions(medication, patient.current_medications))
+        alerts.extend(check_interactions(medication, patient.medication_terms))
         alerts.extend(self._check_polypharmacy(patient))
         alerts.extend(self._check_contraindications(patient, medication))
         alerts.extend(self._check_route(medication, prescription))
@@ -431,7 +431,7 @@ class RiskEngine:
         cautions = set(normalize_terms(medication.neuropsychiatric_cautions or []))
         patient_factors = set(normalize_terms(patient.mental_health_factors or []))
         patient_terms = set(normalize_terms(patient.comorbidities or []))
-        current = set(normalize_terms(patient.current_medications or []))
+        current = set(normalize_terms(patient.medication_terms))
         therapeutic_terms = set(
             normalize_terms([medication.therapeutic_class, *(medication.therapeutic_classes or [])])
         )

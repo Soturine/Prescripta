@@ -18,6 +18,7 @@ from app.domain.clinical_decision import (
 from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput, PrescriptionResult
+from app.services.clinical_terms import ClinicalTermResolver
 from app.services.dose_intelligence import DoseIntelligenceService
 from app.services.prescribing_policy import PrescribingPolicyService
 from app.services.psychotropic_safety import PsychotropicSafetyService
@@ -55,6 +56,8 @@ class ClinicalDecisionOrchestrator:
         self.dose_service = DoseIntelligenceService()
         self.psychotropic_service = PsychotropicSafetyService()
         self.policy_service = PrescribingPolicyService(db)
+        self.db = db
+        self._terms: ClinicalTermResolver | None = None
 
     def evaluate(
         self,
@@ -72,6 +75,10 @@ class ClinicalDecisionOrchestrator:
     ) -> ClinicalDecisionEvaluation:
         """`include_dose=False`: triagem sem dose aplicável (alternativas). A dose vira dado
         ausente, então a decisão nunca é `evaluated_no_issue`."""
+        if self._terms is None:
+            self._terms = ClinicalTermResolver(self.db)
+        resolved = self._terms.resolve(patient)
+        patient = resolved.patient
         base = self.risk_engine.evaluate(
             patient, medication, prescription, include_dose_checks=include_dose
         )
@@ -104,6 +111,7 @@ class ClinicalDecisionOrchestrator:
             policy=policy,
             missing=missing,
             rag_evidence=rag_evidence or [],
+            unresolved_terms=resolved.unresolved,
         )
         unevaluated_inputs = list(unevaluated_inputs or [])
         if include_dose and prescription.dose is not None and (
@@ -274,6 +282,7 @@ class ClinicalDecisionOrchestrator:
         policy: dict[str, Any],
         missing: list[str],
         rag_evidence: list[dict[str, Any]],
+        unresolved_terms: tuple[str, ...] = (),
     ) -> ClinicalCoverage:
         evaluated = [
             "risk_engine",
@@ -287,6 +296,14 @@ class ClinicalDecisionOrchestrator:
         not_evaluated: list[dict[str, str]] = []
         reasons: list[str] = []
         source_ids = self._source_ids(medication, rag_evidence)
+        if unresolved_terms:
+            reasons.append(
+                "Termo não reconhecido no catálogo e por isso não comparado com nenhuma regra: "
+                + "; ".join(unresolved_terms)
+            )
+            not_evaluated.append(
+                {"module": "terminology", "reason": "termo do paciente não reconhecido"}
+            )
         if medication.id is None:
             return ClinicalCoverage(
                 status=CoverageStatus.UNKNOWN_MEDICATION,
@@ -298,8 +315,14 @@ class ClinicalDecisionOrchestrator:
             return ClinicalCoverage(
                 status=CoverageStatus.UNSUPPORTED_DOSE_DIMENSION,
                 evaluated=evaluated,
-                not_evaluated=[{"module": "dose", "reason": "dimensão não suportada"}],
-                reasons=["A dose não pode ser comparada com segurança à regra cadastrada."],
+                not_evaluated=[
+                    *not_evaluated,
+                    {"module": "dose", "reason": "dimensão não suportada"},
+                ],
+                reasons=[
+                    *reasons,
+                    "A dose não pode ser comparada com segurança à regra cadastrada.",
+                ],
                 source_ids=source_ids,
             )
         if missing:
@@ -307,6 +330,14 @@ class ClinicalDecisionOrchestrator:
             not_evaluated.append({"module": "context", "reason": "dados obrigatórios ausentes"})
             return ClinicalCoverage(
                 status=CoverageStatus.REQUIRED_CONTEXT_MISSING,
+                evaluated=evaluated,
+                not_evaluated=not_evaluated,
+                reasons=reasons,
+                source_ids=source_ids,
+            )
+        if unresolved_terms:
+            return ClinicalCoverage(
+                status=CoverageStatus.TERMINOLOGY_UNRESOLVED,
                 evaluated=evaluated,
                 not_evaluated=not_evaluated,
                 reasons=reasons,
@@ -391,6 +422,10 @@ class ClinicalDecisionOrchestrator:
         actions = [finding.recommendation for finding in findings if finding.recommendation]
         if missing:
             actions.append("Completar os dados obrigatórios antes de interpretar a decisão.")
+        if any(item["module"] == "terminology" for item in coverage.not_evaluated):
+            actions.append(
+                "Conferir manualmente os termos do paciente que o catálogo não reconheceu."
+            )
         if not coverage.sufficient:
             actions.append("Revisar cobertura, fontes e versões com profissional habilitado.")
         return self._unique(actions)

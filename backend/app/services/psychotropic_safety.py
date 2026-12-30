@@ -61,7 +61,12 @@ class PsychotropicSafetyService:
         )
         current = {
             normalize_text(str(item))
-            for item in (current_medications or get(patient, "current_medications", []) or [])
+            for item in (
+                current_medications
+                or get(patient, "medication_terms", None)
+                or get(patient, "current_medications", [])
+                or []
+            )
         }
         all_meds = current | {new}
         factors = {

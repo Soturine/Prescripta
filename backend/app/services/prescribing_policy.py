@@ -361,7 +361,11 @@ class PrescribingPolicyService:
         patient_factors = {
             str(item).casefold()
             for item in (
-                list(self._get(patient, "allergies", []) or [])
+                list(
+                    self._get(patient, "allergy_terms", None)
+                    or self._get(patient, "allergies", [])
+                    or []
+                )
                 + list(self._get(patient, "comorbidities", []) or [])
             )
         }

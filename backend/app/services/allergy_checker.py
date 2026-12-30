@@ -9,9 +9,11 @@ def check_allergies(patient: Patient, medication: Medication) -> list[Alert]:
         medication.brand_name,
         medication.active_ingredient,
         medication.therapeutic_class,
+        *(medication.commercial_aliases or []),
+        *(medication.therapeutic_classes or []),
     ]
 
-    if not any_token_matches(patient.allergies, medication_terms):
+    if not any_token_matches(patient.allergy_terms, medication_terms):
         return []
 
     return [
