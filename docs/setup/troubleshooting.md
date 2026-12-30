@@ -5,9 +5,9 @@ Comece por `scripts/prescripta.ps1 check` (ou `./scripts/prescripta.sh check`): 
 ## Python, Node ou npm não encontrados
 
 - confirme `python --version`, `node --version` e `npm --version`;
-- o backend requer Python 3.12+; o frontend declara Node.js 22+ e npm 11.18.0;
-- a CI de referência usa Python 3.12 e Node.js 24;
-- o aviso `EBADENGINE` sobre `jsdom` aparece em Node.js abaixo de 22.22 ou 24.15. Ele só afeta os testes de
+- o backend requer Python 3.12+; o frontend declara Node.js 24+ e npm 11.18.0;
+- a CI de referência usa Python 3.12 e Node.js 26;
+- o aviso `EBADENGINE` sobre `jsdom` aparece em Node.js abaixo de 24.15. Ele só afeta os testes de
   componente; atualizar o Node resolve;
 - no Windows, reabra o terminal depois de instalar ou alterar o `PATH`.
 

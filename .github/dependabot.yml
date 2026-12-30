@@ -55,6 +55,12 @@ updates:
         patterns:
           - "vitest"
           - "@vitest/*"
+      # O react-i18next maior exige o i18next correspondente.
+      i18n:
+        applies-to: version-updates
+        patterns:
+          - "i18next"
+          - "react-i18next"
       frontend-compatible:
         applies-to: version-updates
         patterns:

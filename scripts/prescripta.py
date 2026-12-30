@@ -27,7 +27,7 @@ WINDOWS = os.name == "nt"
 VENV_PYTHON = ROOT / ".venv" / ("Scripts/python.exe" if WINDOWS else "bin/python")
 DEMO_DATABASE = BACKEND / "prescripta.db"
 MIN_PYTHON = (3, 12)
-MIN_NODE = 22
+MIN_NODE = 24
 
 
 class Problem(Exception):
@@ -37,7 +37,7 @@ class Problem(Exception):
 def npm() -> str:
     found = shutil.which("npm")
     if not found:
-        raise Problem("npm não encontrado. Instale o Node.js 22 ou mais novo e reabra o terminal.")
+        raise Problem("npm não encontrado. Instale o Node.js 24 ou mais novo e reabra o terminal.")
     return found
 
 
@@ -109,7 +109,7 @@ def node_major() -> int | None:
 def check(_: argparse.Namespace) -> None:
     node = node_major()
     checks = [
-        ("Node.js 22 ou mais novo", node is not None and node >= MIN_NODE, "instale o Node.js 22+"),
+        ("Node.js 24 ou mais novo", node is not None and node >= MIN_NODE, "instale o Node.js 24+"),
         ("npm", shutil.which("npm") is not None, "vem com o Node.js; reabra o terminal"),
         ("Ambiente Python (.venv)", VENV_PYTHON.is_file(), "rode o comando setup"),
         ("Dependências da interface", (FRONTEND / "node_modules").is_dir(), "rode o comando setup"),
@@ -133,7 +133,7 @@ def check(_: argparse.Namespace) -> None:
 def setup(args: argparse.Namespace) -> None:
     node = node_major()
     if node is None or node < MIN_NODE:
-        raise Problem("Instale o Node.js 22 ou mais novo antes do setup.")
+        raise Problem("Instale o Node.js 24 ou mais novo antes do setup.")
     if not VENV_PYTHON.is_file():
         run([sys.executable, "-m", "venv", str(ROOT / ".venv")], ROOT)
     requirements = ["requirements.txt"] + ([] if args.runtime_only else ["requirements-dev.txt"])

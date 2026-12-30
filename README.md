@@ -147,7 +147,7 @@ Abra <http://localhost:8080>. A documentação da API fica em <http://localhost:
 
 ### Sem Docker
 
-Você precisa de Python 3.12 ou mais novo e Node.js 22 ou mais novo.
+Você precisa de Python 3.12 ou mais novo e Node.js 24 ou mais novo.
 
 ```powershell
 # Windows

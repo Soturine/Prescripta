@@ -35,7 +35,7 @@ Outras opções: `--open` abre o navegador e `--reload` recarrega a API quando o
 | Ferramenta | Mínimo | Referência da CI |
 | --- | --- | --- |
 | Python | 3.12 | 3.12 |
-| Node.js | 22 | 24 |
+| Node.js | 24 | 26 |
 | npm | 11.18.0 | 11.18.0 |
 
 ## Variáveis úteis

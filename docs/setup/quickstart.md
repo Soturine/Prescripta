@@ -27,7 +27,7 @@ Para parar e manter os dados, use `docker compose down`. Para apagar também o b
 
 ## Rodar sem Docker
 
-Você precisa de Python 3.12 ou mais novo e Node.js 22 ou mais novo.
+Você precisa de Python 3.12 ou mais novo e Node.js 24 ou mais novo.
 
 No Windows:
 

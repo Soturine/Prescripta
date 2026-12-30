@@ -11,7 +11,9 @@
 - Test tools moved to Vitest 5 and jsdom 31, SBOM generation to `cyclonedx-bom` 9, and the backend to
   `cryptography` 51, `argon2-cffi-bindings` 26 and FastAPI 0.169. Stored passwords and second-factor secrets
   written by the previous versions still open.
-- jsdom 31 declares support for Node 22.22, 24.15 or newer. Older versions of Node 24 show a warning at install.
+- Node 26 LTS builds the interface in CI and in the image. The minimum for local use is now Node 24; versions
+  before 24.15 show an install warning from jsdom, which only the component tests use.
+- Translations moved to i18next 27 and react-i18next 18, and the test matchers to jest-dom 8.
 
 ## [1.2.0] - 2026-12-30
 
