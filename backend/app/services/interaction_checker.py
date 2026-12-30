@@ -54,14 +54,6 @@ DEMO_INTERACTIONS = [
 ]
 
 
-def _medication_terms(medication: Medication) -> set[str]:
-    return {
-        normalize_text(medication.brand_name),
-        normalize_text(medication.active_ingredient),
-        normalize_text(medication.therapeutic_class),
-    }
-
-
 def _matches(value: str, terms: set[str]) -> bool:
     return terminology.any_confirmed_match([value], terms)
 
@@ -72,7 +64,7 @@ def check_interactions(
     interaction_rules: list[InteractionRule] | None = None,
 ) -> list[Alert]:
     rules = interaction_rules or DEMO_INTERACTIONS
-    new_terms = _medication_terms(medication)
+    new_terms = {normalize_text(term) for term in medication.terms}
     current_terms = [normalize_text(item) for item in current_medications]
     alerts: list[Alert] = []
 

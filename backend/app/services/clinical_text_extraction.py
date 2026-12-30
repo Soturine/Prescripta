@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -63,7 +63,8 @@ _LAB_NAMES = (
 )
 _LAB = re.compile(
     rf"\b({_LAB_NAMES})\b(?:\s*\([^)\n]{{0,20}}\))?[ \t]*[:=]?[ \t]*"
-    r"([<>]?[ \t]?\d+(?:[.,]\d+)*)"
+    # O número de uma data ("Glicemia 12/05/2026") não é resultado.
+    r"([<>]?[ \t]?\d+(?:[.,]\d+)*)(?![\d.,]*/\d)"
     r"(?:[ \t]*(%|[a-zµμ]+(?:/[a-z0-9.,µμ³²]+)+|meq|mmol|mui|ui|mg|mcg|g))?",
 )
 
@@ -107,13 +108,19 @@ _POST_HISTORICAL = re.compile(
     r"^[^,;.\n]{0,40}\b(?:suspens[oa]|interrompid[oa]|descontinuad[oa]|ate \d{4}|em \d{4})\b"
 )
 _ALLERGY = re.compile(
-    r"\b(?:alergi(?:a|as|co|ca)|hipersensibilidade)\b"
+    r"\b(?:alergi(?:a|as|co|ca|cos|cas)|hipersensibilidade|intoleranci(?:a|as)|intolerantes?)\b"
     r"(?:\s*(?:conhecidas?|medicamentosas?))?\s*[:\-]?\s*(?:(?:a|ao|aos|as|à|às)\s+)?"
 )
 _ADVERSE = re.compile(r"\b(?:reac(?:ao|oes) adversas?|eventos? adversos?)\b\s*[:\-]?\s*")
 _EMPTY_TERM = re.compile(
     r"^(?:negad[oa]s?|nega|nao|nenhuma?|ausentes?|desconhecidas?|sem|conhecidas?|medicamentosas?)\b"
 )
+
+# "Nega tabagismo, alérgica a dipirona": a negação só alcança a alergia que ela governa.
+_NEW_STATEMENT = re.compile(r"[,;]|\be\b")
+_LIST_ITEM = re.compile(r"^[ \t]*(?:[-*•–·]|\d{1,2}[.)])[ \t]*")
+_ITEM_DETAIL = re.compile(r"\s*(?:[:(]|\s[-–]\s).*$")
+_HEADING = re.compile(r"[a-z][^:]{0,60}:")
 
 PROPOSED_LIMIT = 200
 
@@ -157,6 +164,29 @@ def _clause_of(clauses: list[tuple[int, int]], position: int) -> tuple[int, int]
         else:
             high = middle - 1
     return clauses[low]
+
+
+def _lines_below(folded: str, start: int) -> Iterator[tuple[int, int, bool]]:
+    """Linhas de uma lista abaixo do título: param em branco, outro título ou outra afirmação."""
+
+    while start < len(folded):
+        stop = re.compile(r"[\n\f]|$").search(folded, start).start()
+        line = folded[start:stop]
+        item = _LIST_ITEM.match(line)
+        if not line.strip() or (
+            not item and (_HEADING.match(line.strip()) or _SCOPE_BREAK.search(line))
+        ):
+            return
+        yield start + (item.end() if item else 0), stop, item is not None
+        start = stop + 1
+
+
+def _allergy_assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> str:
+    assertion = _assertion(folded, clause, start, end)
+    if assertion != "negated":
+        return assertion
+    breaks = list(_NEW_STATEMENT.finditer(folded, clause[0], start))
+    return _assertion(folded, (breaks[-1].end() if breaks else clause[0], clause[1]), start, end)
 
 
 def _assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> str:
@@ -208,6 +238,24 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
             )
         )
 
+    def add_allergies_below(heading: int, start: int) -> None:
+        for line_start, line_stop, _bulleted in _lines_below(folded, start):
+            allergy_spans.append((line_start, line_stop))
+            for part in re.finditer(r"(?:(?!\s+e\s+)[^,/])+", folded[line_start:line_stop]):
+                raw = re.sub(r"^\s+(?:e\s+)?", lambda gap: " " * len(gap.group()), part.group())
+                offset = line_start + part.start() + len(raw) - len(raw.lstrip())
+                term = _ITEM_DETAIL.sub("", raw.strip()).strip(" .")
+                if not term or _EMPTY_TERM.search(term):
+                    continue
+                end = offset + len(term)
+                add(
+                    "allergies",
+                    text[offset:end][:180],
+                    offset,
+                    end,
+                    _assertion(folded, (line_start, line_stop), offset, end),
+                )
+
     def add_listed(category: str, pattern: re.Pattern[str]) -> None:
         for match in pattern.finditer(folded):
             clause = _clause_of(clauses, match.start())
@@ -217,6 +265,10 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                 stop = scope_break.start()
             if category == "allergies":
                 allergy_spans.append((match.start(), stop))
+                if stop < len(folded) and folded[stop] in "\n\f" and not (
+                    folded[match.end() : stop].strip()
+                ):
+                    add_allergies_below(match.start(), stop + 1)
             for part in re.finditer(r"(?:(?!\s+e\s+)[^,/])+", folded[match.end() : stop]):
                 raw = part.group()
                 offset = len(raw) - len(raw.lstrip(" :-")) + (2 if raw.startswith(" e ") else 0)
@@ -231,7 +283,9 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                     value[:180],
                     start,
                     start + len(term.rstrip()),
-                    _assertion(folded, clause, match.start(), match.end()),
+                    (_allergy_assertion if category == "allergies" else _assertion)(
+                        folded, clause, match.start(), match.end()
+                    ),
                 )
 
     add_listed("allergies", _ALLERGY)

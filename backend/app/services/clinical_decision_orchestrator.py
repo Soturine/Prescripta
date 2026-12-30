@@ -79,6 +79,11 @@ class ClinicalDecisionOrchestrator:
             self._terms = ClinicalTermResolver(self.db)
         resolved = self._terms.resolve(patient)
         patient = resolved.patient
+        product = self._terms.resolve_medication(medication)
+        medication = product.medication
+        # Sem alergia nem medicamento em uso, não há termo do paciente que pudesse coincidir.
+        compared = patient.allergy_terms or patient.medication_terms
+        unresolved = resolved.unresolved + (product.unresolved if compared else ())
         base = self.risk_engine.evaluate(
             patient, medication, prescription, include_dose_checks=include_dose
         )
@@ -111,7 +116,7 @@ class ClinicalDecisionOrchestrator:
             policy=policy,
             missing=missing,
             rag_evidence=rag_evidence or [],
-            unresolved_terms=resolved.unresolved,
+            unresolved_terms=unresolved,
         )
         unevaluated_inputs = list(unevaluated_inputs or [])
         if include_dose and prescription.dose is not None and (
@@ -302,7 +307,7 @@ class ClinicalDecisionOrchestrator:
                 + "; ".join(unresolved_terms)
             )
             not_evaluated.append(
-                {"module": "terminology", "reason": "termo do paciente não reconhecido"}
+                {"module": "terminology", "reason": "termo não reconhecido"}
             )
         if medication.id is None:
             return ClinicalCoverage(

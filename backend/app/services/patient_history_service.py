@@ -807,8 +807,10 @@ class PatientHistoryService:
     def _reviewed_summary(document: PatientClinicalDocumentModel) -> str:
         """Omite o resumo derivado do texto bruto: ele não passou pela revisão por item."""
 
-        automatic = (document.raw_text or "")[:240]
-        return "" if automatic and document.summary == automatic else document.summary
+        raw = document.raw_text or ""
+        # Versões anteriores gravavam os primeiros caracteres sem juntar as linhas.
+        automatic = {raw[:240], " ".join(raw.split())[:240]} - {""}
+        return "" if document.summary in automatic else document.summary
 
     def _merge_reviewed_entities(
         self,

@@ -303,3 +303,23 @@ def test_concurrent_reviews_of_two_documents_lose_no_update(client, headers) -> 
 
         patient, _ = _state(client, headers, patient_id)
         assert sorted(patient["current_medications"]) == sorted(names)
+
+
+def test_automatic_summary_with_line_breaks_stays_out_of_the_context(
+    client: TestClient, headers: dict[str, str]
+) -> None:
+    patient_id = _patient(client, headers)
+    text = "Laudo sintetico\nMae com HIV positivo\n\nUsa sertralina."
+    extraction = _extraction(client, headers, patient_id, text)
+    reviewed = _review(
+        client,
+        headers,
+        patient_id,
+        extraction["id"],
+        decision="accept",
+        accepted_entities={"medications": ["sertralina"]},
+    )
+    assert reviewed.status_code == 200, reviewed.text
+    bundle = client.get(f"/api/patients/{patient_id}/knowledge-bundle", headers=headers)
+    assert "sertralina" in bundle.text
+    assert "HIV" not in bundle.text

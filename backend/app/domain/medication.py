@@ -96,6 +96,21 @@ class Medication:
     psychotropic_class: str | None = None
     psychotropic_profile: dict | None = None
     max_cumulative_dose_unit: str = "mg"
+    # Preenchido por `ClinicalTermResolver`: princípios ativos e classes equivalentes.
+    term_aliases: tuple[str, ...] = ()
+
+    @property
+    def terms(self) -> list[str]:
+        """Todos os nomes pelos quais uma alergia ou interação pode citar este produto."""
+
+        return [
+            self.brand_name,
+            self.active_ingredient,
+            self.therapeutic_class,
+            *(self.commercial_aliases or []),
+            *(self.therapeutic_classes or []),
+            *self.term_aliases,
+        ]
 
     @classmethod
     def from_record(cls, record: Any) -> "Medication":

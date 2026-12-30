@@ -5,15 +5,7 @@ from app.services.text import any_token_matches
 
 
 def check_allergies(patient: Patient, medication: Medication) -> list[Alert]:
-    medication_terms = [
-        medication.brand_name,
-        medication.active_ingredient,
-        medication.therapeutic_class,
-        *(medication.commercial_aliases or []),
-        *(medication.therapeutic_classes or []),
-    ]
-
-    if not any_token_matches(patient.allergy_terms, medication_terms):
+    if not any_token_matches(patient.allergy_terms, medication.terms):
         return []
 
     return [

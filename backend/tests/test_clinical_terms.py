@@ -154,3 +154,92 @@ def test_english_names_never_point_to_two_ingredients() -> None:
     names = [name for group in ENGLISH_NAMES.items() for name in (group[0], *group[1])]
     assert len(names) == len(set(names))
     assert all(normalize_text(name) == name for name in names)
+
+
+def _product(db: Session, ingredient: str, brand: str = "Produto Teste", **values) -> Medication:
+    """Produto cadastrado pela API sem vínculo com o princípio ativo."""
+
+    record = MedicationModel(
+        brand_name=brand,
+        active_ingredient=ingredient,
+        therapeutic_class=values.pop("therapeutic_class", "nao informada"),
+        max_daily_dose_mg=4000,
+        usual_dose_low=500,
+        usual_dose_high=2000,
+        dose_source_refs=["teste"],
+        dose_rule_validation_status="curated",
+        allowed_routes=["oral"],
+        contraindications=[],
+        **values,
+    )
+    db.add(record)
+    db.flush()
+    return Medication.from_record(record)
+
+
+@pytest.mark.parametrize(
+    ("ingredient", "allergy"),
+    [
+        ("varfarina sódica", "varfarina"),
+        ("varfarina sódica", "Marevan Demo"),
+        ("warfarin sodium", "varfarina"),
+        ("cloridrato de sertralina", "sertralina"),
+        ("dipirona monoidratada", "Novalgina"),
+        ("paracetamol + codeína", "paracetamol"),
+        ("fosfato de codeína + paracetamol", "codeine"),
+        ("amoxicilina + clavulanato de potássio", "amoxicilina"),
+        ("amoxicilina/ácido clavulânico", "amoxicillin"),
+        ("sulfametoxazol + trimetoprima", "sulfametoxazol"),
+        ("varfarina", "varfarina sódica"),
+        ("paracetamol", "paracetamol + codeína"),
+    ],
+)
+def test_salts_and_combinations_of_the_prescribed_drug_block(
+    db_session: Session, catalog: dict[str, Medication], ingredient: str, allergy: str
+) -> None:
+    envelope = _evaluate(db_session, _product(db_session, ingredient), allergies=[allergy])
+    assert "ALLERGY_BLOCK" in _codes(envelope)
+    assert envelope.decision_status == DecisionStatus.BLOCKED
+
+
+@pytest.mark.parametrize("ingredient", ["varfarina sódica", "warfarin", "Warfarin Sodium"])
+def test_interaction_reaches_the_salt_of_the_prescribed_drug(
+    db_session: Session, catalog: dict[str, Medication], ingredient: str
+) -> None:
+    envelope = _evaluate(
+        db_session, _product(db_session, ingredient), current_medications=["ibuprofeno"]
+    )
+    assert "DRUG_INTERACTION" in _codes(envelope)
+
+
+@pytest.mark.parametrize("ingredient", ["substancia nova", "dipirona + substancia nova"])
+def test_unknown_ingredient_is_never_a_favorable_silence(
+    db_session: Session, catalog: dict[str, Medication], ingredient: str
+) -> None:
+    product = _product(db_session, ingredient)
+    envelope = _evaluate(db_session, product, allergies=["ibuprofeno"])
+    assert envelope.coverage.status == CoverageStatus.TERMINOLOGY_UNRESOLVED
+    assert "substancia nova" in " ".join(envelope.coverage.reasons)
+    # Sem alergia nem uso atual não há termo que pudesse coincidir.
+    alone = _evaluate(db_session, product)
+    assert alone.coverage.status != CoverageStatus.TERMINOLOGY_UNRESOLVED
+
+
+def test_class_of_the_ingredient_reaches_a_product_that_does_not_state_it(
+    db_session: Session, catalog: dict[str, Medication]
+) -> None:
+    for linked in (catalog["ibuprofeno"].active_ingredient_id, None):
+        product = _product(db_session, "ibuprofeno", active_ingredient_id=linked)
+        envelope = _evaluate(db_session, product, allergies=["AINE"])
+        assert "ALLERGY_BLOCK" in _codes(envelope), linked
+
+
+def test_brand_shared_by_two_drugs_identifies_neither(
+    db_session: Session, catalog: dict[str, Medication]
+) -> None:
+    losartan = _product(db_session, "losartana", brand="Genérico")
+    _product(db_session, "dipirona", brand="Genérico")
+    unrelated = _evaluate(db_session, losartan, allergies=["dipirona"])
+    assert "ALLERGY_BLOCK" not in _codes(unrelated)
+    ambiguous = _evaluate(db_session, catalog["ibuprofeno"], allergies=["Genérico"])
+    assert ambiguous.coverage.status == CoverageStatus.TERMINOLOGY_UNRESOLVED

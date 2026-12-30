@@ -435,10 +435,10 @@ class RiskEngine:
         therapeutic_terms = set(
             normalize_terms([medication.therapeutic_class, *(medication.therapeutic_classes or [])])
         )
-        active = normalize_text(medication.active_ingredient)
+        names = {normalize_text(term) for term in medication.terms}
         is_serotonergic = bool(
             cautions & {"risco serotoninergico", "uso isrs"}
-            or active in {"sertralina", "fluoxetina", "paroxetina", "escitalopram"}
+            or names & {"sertralina", "fluoxetina", "paroxetina", "escitalopram"}
             or "serotonina" in normalize_text(medication.therapeutic_class)
             or "inibidor seletivo da recaptacao de serotonina" in therapeutic_terms
         )
@@ -509,8 +509,8 @@ class RiskEngine:
                 "triciclico",
                 "inibidor seletivo da recaptacao de serotonina",
             }
-            or active
-            in {
+            or names
+            & {
                 "sertralina",
                 "fluoxetina",
                 "paroxetina",
@@ -540,7 +540,7 @@ class RiskEngine:
                 )
             )
 
-        lithium_current_or_new = active in {"litio", "carbonato de litio"} or bool(
+        lithium_current_or_new = bool(names & {"litio", "carbonato de litio"}) or bool(
             current & {"litio", "carbonato de litio", "lítio", "carbonato de lítio"}
         )
         renal_or_nsaid_context = bool(
@@ -554,7 +554,7 @@ class RiskEngine:
                 "hidroclorotiazida",
                 "furosemida",
             }
-            or active in {"ibuprofeno", "nimesulida", "diclofenaco", "naproxeno"}
+            or names & {"ibuprofeno", "nimesulida", "diclofenaco", "naproxeno"}
         )
         if lithium_current_or_new and renal_or_nsaid_context:
             alerts.append(
@@ -647,12 +647,12 @@ class RiskEngine:
         alerts: list[Alert] = []
         patient_factors = set(normalize_terms(patient.reproductive_gynecologic_factors or []))
         cautions = set(normalize_terms(medication.reproductive_cautions or []))
-        active = normalize_text(medication.active_ingredient)
+        names = {normalize_text(term) for term in medication.terms}
         uses_hormonal_contraceptive = bool(
             patient_factors
             & {"uso anticoncepcional hormonal", "diu hormonal", "tratamento hormonal"}
         )
-        if active in {"rifampicina", "rifabutina"} and uses_hormonal_contraceptive:
+        if names & {"rifampicina", "rifabutina"} and uses_hormonal_contraceptive:
             alerts.append(
                 Alert(
                     code="RIFAMYCIN_HORMONAL_CONTRACEPTIVE_REVIEW",
@@ -725,9 +725,7 @@ class RiskEngine:
     def _check_adverse_history(self, patient: Patient, medication: Medication) -> list[Alert]:
         adverse_reactions = patient.adverse_reactions or []
         medication_terms = [
-            medication.brand_name,
-            medication.active_ingredient,
-            medication.therapeutic_class,
+            *medication.terms,
             *(medication.relevant_adverse_effects or []),
             *(medication.structured_contraindications or []),
         ]
