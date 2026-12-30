@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
@@ -39,11 +40,13 @@ import type {
   ProtocolStep,
   ProtocolWarningLevel,
 } from "../types/protocol";
+import { formatValidationStatus } from "../utils/formatters";
 
 type FieldValues = Record<string, string>;
 
 export default function Protocols() {
   const { can, canAny } = useAuth();
+  const { t } = useTranslation();
   const canRun = canAny("prescription.check", "nursing.protocol_prescribe");
   // Auditoria e safety leem protocolos sem ler pacientes; pedir a lista gerava 403 a cada visita.
   const canReadPatients = can("patient.read");
@@ -54,7 +57,7 @@ export default function Protocols() {
   const [selectedSteps, setSelectedSteps] = useState<number[]>([]);
   const [selectedPatientId, setSelectedPatientId] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
-  const [question, setQuestion] = useState("Explique o racional sem alterar o fluxo.");
+  const [question, setQuestion] = useState(() => t("protocolsPage.defaultQuestion"));
 
   const { data: protocols = [], isLoading } = useQuery({
     queryKey: ["protocols"],
@@ -125,11 +128,11 @@ export default function Protocols() {
   });
 
   if (isLoading) {
-    return <LoadingState label="Carregando protocolos" />;
+    return <LoadingState label={t("protocolsPage.loading")} />;
   }
 
   if (!selectedProtocol) {
-    return <EmptyState title="Nenhum protocolo disponível" />;
+    return <EmptyState title={t("protocolsPage.empty")} />;
   }
 
   return (
@@ -139,20 +142,19 @@ export default function Protocols() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-lg bg-red-50 text-danger px-3 py-1 text-xs font-bold">
               <Siren aria-hidden="true" className="h-4 w-4" />
-              Central de Protocolos Rápidos
+              {t("protocolsPage.eyebrow")}
             </div>
             <h1 className="mt-4 text-3xl font-bold">
-              Apoio emergencial estruturado, rastreável e sem decisão automática.
+              {t("protocolsPage.title")}
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-              Fluxos demonstrativos com fonte, passos auditáveis, contexto mínimo e explicação
-              controlada. A execução registra auditoria e preserva decisão humana.
+              {t("protocolsPage.description")}
             </p>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <Metric label="Protocolos" value={protocols.length} />
-            <Metric label="Fontes BR" value="7" />
-            <Metric label="IA" value="explica" />
+            <Metric label={t("protocolsPage.protocols")} value={protocols.length} />
+            <Metric label={t("protocolsPage.brSources")} value={new Set(protocols.filter((item) => item.jurisdiction === "BR").map((item) => item.source_name)).size} />
+            <Metric label={t("protocolsPage.ai")} value={t("protocolsPage.aiExplains")} />
           </div>
         </div>
       </header>
@@ -162,7 +164,7 @@ export default function Protocols() {
           <div className="rounded-lg border border-slate-200 bg-surface p-4 shadow-sm">
             <div className="grid gap-3">
               <label className="grid gap-1.5">
-                <span className="label">Buscar protocolo</span>
+                <span className="label">{t("protocolsPage.search")}</span>
                 <span className="relative">
                   <Search
                     aria-hidden="true"
@@ -171,19 +173,19 @@ export default function Protocols() {
                   <input
                     className="field pl-9"
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Anafilaxia, glicemia, dor..."
+                    placeholder={t("protocolsPage.searchPlaceholder")}
                     value={search}
                   />
                 </span>
               </label>
               <label className="grid gap-1.5">
-                <span className="label">Categoria</span>
+                <span className="label">{t("protocolsPage.category")}</span>
                 <select
                   className="field"
                   onChange={(event) => setCategory(event.target.value)}
                   value={category}
                 >
-                  <option value="todos">Todas</option>
+                  <option value="todos">{t("protocolsPage.all")}</option>
                   {categories.map((item) => (
                     <option key={item} value={item}>
                       {item}
@@ -227,13 +229,13 @@ export default function Protocols() {
             <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Passo a passo</h2>
+                  <h2 className="text-lg font-bold text-ink">{t("protocolsPage.steps")}</h2>
                   <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Marque apenas o que foi revisado/executado no cenário demonstrativo.
+                    {t("protocolsPage.stepsBody")}
                   </p>
                 </div>
                 <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-                  {selectedProtocol.steps.length} passos
+                  {t("protocolsPage.stepCount", { count: selectedProtocol.steps.length })}
                 </span>
               </div>
               <div className="mt-4 grid gap-3">
@@ -266,7 +268,7 @@ export default function Protocols() {
               />
               {runMutation.isError ? (
                 <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
-                  Não foi possível executar. Confira o contexto mínimo obrigatório.
+                  {t("protocolsPage.runError")}
                 </div>
               ) : null}
             </div>
@@ -298,7 +300,7 @@ export default function Protocols() {
             <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <FileText aria-hidden="true" className="h-5 w-5 text-ocean" />
-                <h2 className="text-lg font-bold text-ink">Preview do relatório</h2>
+                <h2 className="text-lg font-bold text-ink">{t("protocolsPage.preview")}</h2>
               </div>
               <pre className="mt-4 max-h-96 overflow-auto rounded-lg bg-code p-4 text-xs leading-6 text-code-ink">
                 {reportMutation.data.report_lines.join("\n")}
@@ -321,6 +323,7 @@ function Metric({ label, value }: { label: string; value: string | number }) {
 }
 
 function ProtocolHeader({ protocol }: { protocol: EmergencyProtocol }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -328,7 +331,7 @@ function ProtocolHeader({ protocol }: { protocol: EmergencyProtocol }) {
           <div className="flex flex-wrap items-center gap-2">
             <WarningBadge level={protocol.severity_level} />
             <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-              {protocol.jurisdiction} · {protocol.validation_status}
+              {protocol.jurisdiction}, {formatValidationStatus(protocol.validation_status)}
             </span>
           </div>
           <h2 className="mt-3 text-2xl font-bold text-ink">{protocol.title}</h2>
@@ -337,15 +340,15 @@ function ProtocolHeader({ protocol }: { protocol: EmergencyProtocol }) {
           </p>
         </div>
         <div className="rounded-lg border border-cyan-100 bg-cyan-50 p-3 text-sm leading-6 text-cyan-950 lg:max-w-sm">
-          <p className="font-bold">Fonte</p>
+          <p className="font-bold">{t("medicationsPage.source")}</p>
           <p>{protocol.source_name}</p>
           <p className="mt-1 text-xs font-semibold">{protocol.source_version}</p>
         </div>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
-        <InfoList title="Alertas" items={protocol.red_flags} icon={AlertTriangle} />
-        <InfoList title="Monitorar" items={protocol.monitoring} icon={ShieldAlert} />
-        <InfoList title="Documentar" items={protocol.documentation_items} icon={FileJson} />
+        <InfoList title={t("protocolsPage.alerts")} items={protocol.red_flags} icon={AlertTriangle} />
+        <InfoList title={t("protocolsPage.monitor")} items={protocol.monitoring} icon={ShieldAlert} />
+        <InfoList title={t("protocolsPage.document")} items={protocol.documentation_items} icon={FileJson} />
       </div>
     </section>
   );
@@ -384,6 +387,7 @@ function ProtocolStepRow({
   checked: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <article className="rounded-lg border border-slate-100 bg-slate-50 p-4 transition hover:border-cyan-200 hover:bg-cyan-50/40">
       <div className="flex gap-3">
@@ -393,7 +397,7 @@ function ProtocolStepRow({
             checked ? "border-ocean bg-action text-white" : "border-slate-300 bg-surface text-slate-400",
           ].join(" ")}
           onClick={onToggle}
-          title={checked ? "Desmarcar passo" : "Marcar passo"}
+          title={checked ? t("protocolsPage.uncheckStep") : t("protocolsPage.checkStep")}
           type="button"
         >
           <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
@@ -409,7 +413,7 @@ function ProtocolStepRow({
           <p className="mt-2 text-sm font-semibold leading-6 text-slate-800">{step.action}</p>
           <p className="mt-1 text-sm leading-6 text-slate-600">{step.explanation}</p>
           <p className="mt-2 text-xs font-semibold text-slate-500">
-            Evidência: {step.evidence_ref}
+            {t("protocolsPage.stepEvidence", { reference: step.evidence_ref })}
           </p>
         </div>
       </div>
@@ -442,12 +446,13 @@ function ContextPanel({
   onPatientChange: (value: number | null) => void;
   onRun: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-ink">Contexto mínimo</h2>
+      <h2 className="text-lg font-bold text-ink">{t("protocolsPage.minimumContext")}</h2>
       <div className="mt-4 grid gap-3">
         <label className="grid gap-1.5">
-          <span className="label">Selecionar paciente</span>
+          <span className="label">{t("protocolsPage.selectPatient")}</span>
           <select
             className="field"
             onChange={(event) =>
@@ -455,15 +460,19 @@ function ContextPanel({
             }
             value={selectedPatientId ?? ""}
           >
-            <option value="">Sem paciente vinculado</option>
+            <option value="">{t("protocolsPage.noPatient")}</option>
             {patients.map((patient) => (
               <option key={patient.id} value={patient.id}>
-                {patient.name} - {patient.age ?? "idade?"} anos - {patient.weight_kg} kg
+                {t("protocolsPage.patientOption", {
+                  name: patient.name,
+                  age: patient.age ?? "?",
+                  weight: patient.weight_kg,
+                })}
               </option>
             ))}
           </select>
           <span className="text-xs text-slate-500">
-            Idade, peso, alergias, medicamentos e historico revisado entram como contexto.
+            {t("protocolsPage.patientHint")}
           </span>
         </label>
         {protocol.context_fields.map((field) => (
@@ -475,11 +484,11 @@ function ContextPanel({
           />
         ))}
         <label className="grid gap-1.5">
-          <span className="label">Notas do cenário</span>
+          <span className="label">{t("protocolsPage.notes")}</span>
           <textarea
             className="field min-h-20 resize-y"
             onChange={(event) => onNotesChange(event.target.value)}
-            placeholder="Sem dado real de paciente"
+            placeholder={t("protocolsPage.notesPlaceholder")}
             value={notes}
           />
         </label>
@@ -491,11 +500,11 @@ function ContextPanel({
         type="button"
       >
         <Siren aria-hidden="true" className="h-4 w-4" />
-        {isRunning ? "Registrando..." : "Executar fluxo"}
+        {isRunning ? t("protocolsPage.recording") : t("protocolsPage.run")}
       </button>
       {!canRun ? (
         <p className="mt-2 text-xs font-semibold text-slate-500">
-          Seu perfil pode consultar protocolos, mas não registrar execução.
+          {t("protocolsPage.cannotRun")}
         </p>
       ) : null}
     </section>
@@ -511,6 +520,7 @@ function ContextInput({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   if (field.field_type === "boolean") {
     return (
       <label className="grid gap-1.5">
@@ -519,9 +529,9 @@ function ContextInput({
           {field.required ? " *" : ""}
         </span>
         <select className="field" onChange={(event) => onChange(event.target.value)} value={value}>
-          <option value="">Não informado</option>
-          <option value="true">Sim</option>
-          <option value="false">Não</option>
+          <option value="">{t("common.notReported")}</option>
+          <option value="true">{t("common.yes")}</option>
+          <option value="false">{t("common.no")}</option>
         </select>
         {field.helper ? <span className="text-xs text-slate-500">{field.helper}</span> : null}
       </label>
@@ -558,21 +568,26 @@ function RunResultPanel({
   onJson: () => void;
   onCsv: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-emerald-950">Execução registrada</h2>
+          <h2 className="text-lg font-bold text-emerald-950">{t("protocolsPage.runRecorded")}</h2>
           <p className="mt-1 text-sm font-semibold text-emerald-900">{result.audit_notice}</p>
           <p className="mt-1 text-xs font-bold text-emerald-900">
-            Versao {result.protocol_version}
-            {result.patient_id ? ` - Paciente #${result.patient_id}` : " - sem paciente vinculado"}
+            {t("protocolsPage.runVersion", {
+              version: result.protocol_version,
+              patient: result.patient_id
+                ? t("protocolsPage.runPatient", { id: result.patient_id })
+                : t("protocolsPage.runWithoutPatient"),
+            })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-secondary" onClick={onReport} type="button">
             <FileText aria-hidden="true" className="h-4 w-4" />
-            Preview
+            {t("protocolsPage.previewShort")}
           </button>
           <button className="btn-secondary" onClick={onPdf} type="button">
             <Download aria-hidden="true" className="h-4 w-4" />
@@ -591,16 +606,16 @@ function RunResultPanel({
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {result.patient_context_summary && Object.keys(result.patient_context_summary).length ? (
           <div className="rounded-lg border border-emerald-200 bg-surface p-4 lg:col-span-2">
-            <h3 className="text-sm font-bold text-ink">Contexto do paciente</h3>
+            <h3 className="text-sm font-bold text-ink">{t("protocolsPage.patientContext")}</h3>
             <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                ["Idade", result.patient_context_summary.age_years],
-                ["Peso", result.patient_context_summary.weight_kg],
+                [t("patientForm.age"), result.patient_context_summary.age_years],
+                [t("protocolsPage.weight"), result.patient_context_summary.weight_kg],
                 [
-                  "Altura/IMC",
+                  t("protocolsPage.heightBmi"),
                   `${result.patient_context_summary.height_cm ?? "-"} / ${result.patient_context_summary.bmi ?? "-"}`,
                 ],
-                ["Documentos revisados", result.patient_context_summary.reviewed_documents],
+                [t("protocolsPage.reviewedDocuments"), result.patient_context_summary.reviewed_documents],
               ].map(([label, value]) => (
                 <p className="rounded-lg bg-slate-50 px-3 py-2" key={String(label)}>
                   <strong className="text-ink">{String(label)}:</strong> {String(value ?? "-")}
@@ -610,7 +625,7 @@ function RunResultPanel({
           </div>
         ) : null}
         <div className="rounded-lg border border-emerald-200 bg-surface p-4">
-          <h3 className="text-sm font-bold text-ink">Flags</h3>
+          <h3 className="text-sm font-bold text-ink">{t("protocolsPage.flags")}</h3>
           <div className="mt-3 grid gap-2 text-sm text-slate-600">
             {result.triage_flags.map((flag) => (
               <p key={flag}>{flag}</p>
@@ -618,7 +633,7 @@ function RunResultPanel({
           </div>
         </div>
         <div className="rounded-lg border border-emerald-200 bg-surface p-4">
-          <h3 className="text-sm font-bold text-ink">Cálculos demonstrativos</h3>
+          <h3 className="text-sm font-bold text-ink">{t("protocolsPage.calculations")}</h3>
           <div className="mt-3 grid gap-2 text-sm text-slate-600">
             {result.calculated_values.length ? (
               result.calculated_values.map((item) => (
@@ -627,7 +642,7 @@ function RunResultPanel({
                 </p>
               ))
             ) : (
-              <p>Nenhum cálculo aplicável para o contexto informado.</p>
+              <p>{t("protocolsPage.noCalculation")}</p>
             )}
           </div>
         </div>
@@ -643,18 +658,19 @@ function EvidencePanel({
   protocol: EmergencyProtocol;
   evidence: ProtocolEvidence[];
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <ShieldAlert aria-hidden="true" className="h-5 w-5 text-ocean" />
-        <h2 className="text-lg font-bold text-ink">Fonte e evidência</h2>
+        <h2 className="text-lg font-bold text-ink">{t("protocolsPage.sourceEvidence")}</h2>
       </div>
       <div className="mt-4 rounded-lg border border-cyan-100 bg-cyan-50 p-4 text-sm leading-6 text-cyan-950">
         <p className="font-bold">{protocol.source_name}</p>
         <p>{protocol.source_version}</p>
         {protocol.source_url ? (
           <a className="font-bold underline" href={protocol.source_url} rel="noreferrer" target="_blank">
-            Abrir fonte
+            {t("protocolsPage.openSource")}
           </a>
         ) : null}
       </div>
@@ -695,14 +711,15 @@ function ExplainPanel({
     structure_locked: boolean;
   } | null;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <Bot aria-hidden="true" className="h-5 w-5 text-ocean" />
-        <h2 className="text-lg font-bold text-ink">Explicação controlada</h2>
+        <h2 className="text-lg font-bold text-ink">{t("protocolsPage.controlledExplanation")}</h2>
       </div>
       <label className="mt-4 grid gap-1.5">
-        <span className="label">Pergunta contextual</span>
+        <span className="label">{t("protocolsPage.question")}</span>
         <textarea
           className="field min-h-20 resize-y"
           onChange={(event) => setQuestion(event.target.value)}
@@ -716,14 +733,14 @@ function ExplainPanel({
         type="button"
       >
         <Sparkles aria-hidden="true" className="h-4 w-4" />
-        {isExplaining ? "Explicando..." : "Explicar protocolo"}
+        {isExplaining ? t("protocolsPage.explaining") : t("protocolsPage.explain")}
       </button>
       {result ? (
         <div className="mt-4 grid gap-3 rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
           <p>
-            <strong className="text-ink">Provider:</strong> {result.provider}
-            {result.model ? ` / ${result.model}` : ""} ·{" "}
-            {result.used_fallback ? "fallback local" : "IA externa"}
+            <strong className="text-ink">{t("aiSettings.provider")}:</strong> {result.provider}
+            {result.model ? ` / ${result.model}` : ""} (
+            {result.used_fallback ? t("protocolsPage.localFallback") : t("protocolsPage.externalAi")})
           </p>
           <p>{result.simple_explanation}</p>
           <p>{result.professional_summary}</p>
@@ -735,21 +752,16 @@ function ExplainPanel({
 }
 
 function WarningBadge({ level }: { level: ProtocolWarningLevel }) {
+  const { t } = useTranslation();
   const styles: Record<ProtocolWarningLevel, string> = {
     info: "bg-slate-100 text-slate-700",
     attention: "bg-amber-50 text-amber-700",
     high: "bg-orange-50 text-orange-700",
     critical: "bg-red-50 text-red-700",
   };
-  const labels: Record<ProtocolWarningLevel, string> = {
-    info: "informativo",
-    attention: "atenção",
-    high: "alto",
-    critical: "crítico",
-  };
   return (
     <span className={`rounded-lg px-2 py-1 text-xs font-bold ${styles[level]}`}>
-      {labels[level]}
+      {t(`protocolsPage.levels.${level}`)}
     </span>
   );
 }

@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function Modal({
   open,
@@ -14,6 +15,7 @@ export default function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -42,7 +44,7 @@ export default function Modal({
           <h2 className="text-lg font-bold" id={titleId}>{title}</h2>
           {description ? <p className="mt-1 text-sm text-slate-600" id={descriptionId}>{description}</p> : null}
         </div>
-        <button aria-label="Fechar" className="icon-button" onClick={onClose} type="button">
+        <button aria-label={t("common.close")} className="icon-button" onClick={onClose} type="button">
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>

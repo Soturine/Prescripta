@@ -40,7 +40,7 @@ beforeEach(() => {
     { id: "source-1", public_name: "LOINC subset sintético", family: "loinc", steward: "Regenstrief", canonical_system: "http://loinc.org" },
   ]);
   api.fetchTerminologyReleases.mockResolvedValue([
-    { id: "release-1", version: "demo-1", status: "imported", license_status: "authorized", license_name: "Fixture only", source_checksum: "a".repeat(64) },
+    { id: "release-1", version: "demo-1", status: "installed", license_status: "authorized", license_name: "Fixture only", source_checksum: "a".repeat(64) },
   ]);
   api.searchTerminologyConcepts.mockResolvedValue({
     items: [{ id: "concept-1", source_code: "DEMO-1", display: "Medição sintética", source_system: "fixture", domain: "Measurement", standard_status: "Standard" }],
@@ -66,7 +66,7 @@ describe("Terminology and partial OMOP workspace", () => {
   it("shows governed releases, suggestion search, and independent mapping review", async () => {
     renderPanel("terminology");
     expect(await screen.findByText("LOINC subset sintético")).toBeVisible();
-    expect(screen.getByText("Fixture only · SHA-256 aaaaaaaaaaaa…")).toBeVisible();
+    expect(screen.getByText("Fixture only, SHA-256 aaaaaaaaaaaa…")).toBeVisible();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "medição" } });
     fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
     expect(await screen.findByText(/DEMO-1/)).toBeVisible();

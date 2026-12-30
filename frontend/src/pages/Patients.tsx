@@ -103,7 +103,7 @@ export default function Patients() {
       {!isLoading && !error && filtered.length === 0 ? <EmptyState title={patients.length ? t("patients.noMatches") : t("patients.empty")} description={patients.length ? t("patients.changeFilters") : t("patients.requestAccess")} /> : null}
 
       {!isLoading && !error && visiblePatients.length > 0 ? (
-        <section aria-label="Pacientes autorizados">
+        <section aria-label={t("patients.listLabel")}>
           <div className="hidden table-shell md:block">
             <div className="max-h-[42rem] overflow-auto">
               <table className="data-table min-w-[860px]">
@@ -113,7 +113,7 @@ export default function Patients() {
                     <tr key={patient.id}>
                       <td>
                         <p className="font-bold text-ink">{patient.name}</p>
-                        <p className="mt-1 text-xs text-slate-500">{patient.age !== null ? t("patients.years", { age: patient.age }) : t("patients.ageByBirth")} · {t("patients.authorizedLink")}</p>
+                        <p className="mt-1 text-xs text-slate-500">{patient.age !== null ? t("patients.years", { age: patient.age }) : t("patients.ageByBirth")}, {t("patients.authorizedLink")}</p>
                       </td>
                       <td><Completeness score={patient.clinical_profile_completeness_score} label={patient.clinical_profile_badge} /></td>
                       <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{joinList(patient.allergies) || t("patients.noneReported")}</span></td>
@@ -147,7 +147,7 @@ export default function Patients() {
             ))}
           </div>
 
-          <nav aria-label="Paginação de pacientes" className="mt-4 flex items-center justify-between gap-3">
+          <nav aria-label={t("patients.pagination")} className="mt-4 flex items-center justify-between gap-3">
             <p className="text-xs font-semibold text-slate-600">{t("patients.page", { page: currentPage, pages: totalPages })}</p>
             <div className="flex gap-2">
               <button aria-label={t("patients.previousPage")} className="icon-button" disabled={currentPage === 1} onClick={() => setPage((value) => Math.max(1, value - 1))} type="button"><ChevronLeft aria-hidden="true" className="h-4 w-4" /></button>
@@ -166,11 +166,12 @@ export default function Patients() {
 }
 
 function Completeness({ score, label }: { score: number; label: string }) {
+  const { t } = useTranslation();
   const tone = score >= 80 ? "success" : score >= 50 ? "warning" : "danger";
   return (
     <div className="min-w-40">
       <div className="flex items-center justify-between gap-2"><Badge tone={tone}>{label}</Badge><span className="text-xs font-bold text-slate-600">{score}%</span></div>
-      <div aria-label={`${score}% do contexto preenchido`} aria-valuemax={100} aria-valuemin={0} aria-valuenow={score} className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar"><span className={`block h-full rounded-full ${score >= 80 ? "bg-emerald-600" : score >= 50 ? "bg-amber-600" : "bg-red-600"}`} style={{ width: `${Math.min(100, Math.max(0, score))}%` }} /></div>
+      <div aria-label={t("patients.completeness", { score })} aria-valuemax={100} aria-valuemin={0} aria-valuenow={score} className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar"><span className={`block h-full rounded-full ${score >= 80 ? "bg-emerald-600" : score >= 50 ? "bg-amber-600" : "bg-red-600"}`} style={{ width: `${Math.min(100, Math.max(0, score))}%` }} /></div>
     </div>
   );
 }

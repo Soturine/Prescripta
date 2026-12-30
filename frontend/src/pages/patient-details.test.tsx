@@ -72,7 +72,7 @@ describe("workspace do paciente", () => {
     expect(screen.getByText("Contexto psicológico segmentado")).toBeVisible();
     expect(screen.getByText("Nota confidencial fictícia")).toBeVisible();
     expect(screen.getByText("Profissional #2")).toBeVisible();
-    expect(screen.getByText("equipe-demo · patient.read")).toBeVisible();
+    expect(screen.getByText("equipe-demo: Ler paciente autorizado")).toBeVisible();
     expect(screen.getByText("creatinina")).toBeVisible();
   });
 

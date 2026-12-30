@@ -58,7 +58,7 @@ describe("configuração segura de IA", () => {
     renderPage();
     expect(await screen.findByText("sk-••••demo")).toBeVisible();
     expect(screen.getByText("Operacional")).toBeVisible();
-    expect(screen.getByText(/test · openai/)).toBeVisible();
+    expect(screen.getByText(/Test: openai \/ gpt-demo/)).toBeVisible();
     expect(screen.getByRole("link", { name: "Obter chave" })).toHaveAttribute("target", "_blank");
   });
 

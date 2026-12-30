@@ -11,6 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import LoadingState from "../components/LoadingState";
 import { useAuth } from "../context/AuthContext";
@@ -30,7 +31,7 @@ import type {
   AIProviderId,
   AIProviderInfo,
 } from "../types/aiSettings";
-import { formatDateTime } from "../utils/formatters";
+import { formatDateTime, translateCode } from "../utils/formatters";
 
 const providerOrder: AIProviderId[] = [
   "fallback",
@@ -41,6 +42,7 @@ const providerOrder: AIProviderId[] = [
 ];
 
 export default function AISettings() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { can } = useAuth();
   const canManage = can("ai.settings.manage");
@@ -170,32 +172,30 @@ export default function AISettings() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold text-ink">Configurações de IA</h1>
+        <h1 className="text-3xl font-bold text-ink">{t("aiSettings.title")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          Configure provider, chave, modelo e chamadas externas. O frontend nunca chama o
-          provider diretamente e a API Key não é retornada pela API.
+          {t("aiSettings.description")}
         </p>
       </header>
 
       <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-900">
-        A IA do Prescripta é explicativa e extratora/classificadora com fonte. Ela não decide
-        prescrição, risco, bloqueio, dose ou recomendação final.
+        {t("aiSettings.notice")}
       </section>
 
       <AIHealthPanel health={health ?? null} />
 
-      {isLoadingCurrent ? <LoadingState label="Carregando configuração de IA" /> : null}
+      {isLoadingCurrent ? <LoadingState label={t("aiSettings.loading")} /> : null}
 
       <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <KeyRound aria-hidden="true" className="h-5 w-5 text-ocean" />
-            <h2 className="text-lg font-bold text-ink">Provider e credencial</h2>
+            <h2 className="text-lg font-bold text-ink">{t("aiSettings.providerCredential")}</h2>
           </div>
 
           <div className="mt-4 grid gap-4">
             <label className="grid gap-1.5">
-              <span className="label">Provider</span>
+              <span className="label">{t("aiSettings.provider")}</span>
               <select
                 className="field"
                 disabled={!canManage}
@@ -218,17 +218,17 @@ export default function AISettings() {
             </label>
 
             <div className="grid gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm">
-              <StatusLine label="Provider ativo" value={current?.provider ?? "-"} />
-              <StatusLine label="Modelo ativo" value={current?.selected_model ?? "fallback"} />
-              <StatusLine label="Chamadas externas" value={current?.enable_external_calls ? "habilitadas" : "desabilitadas"} />
-              <StatusLine label="Chave salva" value={displayedCredential?.masked_api_key ?? "não configurada"} />
-              <StatusLine label="Persistência" value={displayedCredential?.is_persistent ? "criptografada" : "memória/env/local"} />
-              <StatusLine label="Última verificação" value={displayedCredential?.last_verified_at ? formatDateTime(displayedCredential.last_verified_at) : "-"} />
+              <StatusLine label={t("aiSettings.activeProvider")} value={current?.provider ?? "-"} />
+              <StatusLine label={t("aiSettings.activeModel")} value={current?.selected_model ?? "fallback"} />
+              <StatusLine label={t("aiSettings.externalCalls")} value={current?.enable_external_calls ? t("aiSettings.enabled") : t("aiSettings.disabled")} />
+              <StatusLine label={t("aiSettings.savedKey")} value={displayedCredential?.masked_api_key ?? t("aiSettings.keyMissing")} />
+              <StatusLine label={t("aiSettings.persistence")} value={displayedCredential?.is_persistent ? t("aiSettings.encrypted") : t("aiSettings.memory")} />
+              <StatusLine label={t("aiSettings.lastCheck")} value={displayedCredential?.last_verified_at ? formatDateTime(displayedCredential.last_verified_at) : "-"} />
             </div>
 
             {activeProvider?.requires_base_url ? (
               <label className="grid gap-1.5">
-                <span className="label">Base URL</span>
+                <span className="label">{t("aiSettings.baseUrl")}</span>
                 <input
                   className="field"
                   disabled={!canManage}
@@ -241,13 +241,13 @@ export default function AISettings() {
 
             {activeProvider?.requires_api_key ? (
               <label className="grid gap-1.5">
-                <span className="label">API Key</span>
+                <span className="label">{t("aiSettings.apiKey")}</span>
                 <div className="flex gap-2">
                   <input
                     autoComplete="off"
                     className="field"
                     disabled={!canManage}
-                    placeholder={displayedCredential?.masked_api_key ?? "Cole a chave aqui"}
+                    placeholder={displayedCredential?.masked_api_key ?? t("aiSettings.keyPlaceholder")}
                     type={showKey ? "text" : "password"}
                     value={apiKey}
                     onChange={(event) => setApiKey(event.target.value)}
@@ -255,7 +255,7 @@ export default function AISettings() {
                   <button
                     className="btn-secondary aspect-square px-3"
                     onClick={() => setShowKey((value) => !value)}
-                    title={showKey ? "Ocultar chave" : "Mostrar chave"}
+                    title={showKey ? t("aiSettings.hideKey") : t("aiSettings.showKey")}
                     type="button"
                   >
                     {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -272,7 +272,7 @@ export default function AISettings() {
                 type="button"
               >
                 <Save aria-hidden="true" className="h-4 w-4" />
-                Salvar chave
+                {t("aiSettings.saveKey")}
               </button>
               <button
                 className="btn-secondary"
@@ -281,7 +281,7 @@ export default function AISettings() {
                 type="button"
               >
                 <Trash2 aria-hidden="true" className="h-4 w-4" />
-                Apagar chave
+                {t("aiSettings.deleteKey")}
               </button>
             </div>
 
@@ -292,16 +292,18 @@ export default function AISettings() {
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <RefreshCw aria-hidden="true" className="h-5 w-5 text-ocean" />
-            <h2 className="text-lg font-bold text-ink">Modelo e chamada</h2>
+            <h2 className="text-lg font-bold text-ink">{t("aiSettings.modelCall")}</h2>
           </div>
 
           <div className="mt-4 grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
               <div>
-                <p className="text-sm font-bold text-ink">Lista de modelos</p>
+                <p className="text-sm font-bold text-ink">{t("aiSettings.modelList")}</p>
                 <p className="text-xs text-slate-500">
-                  Status: {modelList?.status ?? "manual"} · atualizado em{" "}
-                  {modelList?.last_refreshed_at ? formatDateTime(modelList.last_refreshed_at) : "-"}
+                  {t("aiSettings.modelListStatus", {
+                    status: translateCode("aiSettings.listStatus", modelList?.status ?? "manual"),
+                    date: modelList?.last_refreshed_at ? formatDateTime(modelList.last_refreshed_at) : "-",
+                  })}
                 </p>
               </div>
               <button
@@ -311,7 +313,7 @@ export default function AISettings() {
                 type="button"
               >
                 <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                Atualizar modelos
+                {t("aiSettings.refreshModels")}
               </button>
             </div>
 
@@ -322,29 +324,29 @@ export default function AISettings() {
             ) : null}
 
             <label className="grid gap-1.5">
-              <span className="label">Modelo disponível</span>
+              <span className="label">{t("aiSettings.availableModel")}</span>
               <select
                 className="field"
                 disabled={!canManage || Boolean(customModel)}
                 value={selectedModel}
                 onChange={(event) => setSelectedModel(event.target.value)}
               >
-                <option value="">Selecionar modelo</option>
+                <option value="">{t("aiSettings.selectModel")}</option>
                 {models.map((model) => (
                   <option key={model.model_id} value={model.model_id}>
                     {model.display_name}
-                    {model.is_verified ? " · verificado" : ""}
+                    {model.is_verified ? ` (${t("aiSettings.verified")})` : ""}
                   </option>
                 ))}
               </select>
             </label>
 
             <label className="grid gap-1.5">
-              <span className="label">Modelo customizado</span>
+              <span className="label">{t("aiSettings.customModel")}</span>
               <input
                 className="field"
                 disabled={!canManage}
-                placeholder="Use apenas quando o modelo não aparecer na lista"
+                placeholder={t("aiSettings.customModelPlaceholder")}
                 value={customModel}
                 onChange={(event) => setCustomModel(event.target.value)}
               />
@@ -359,7 +361,7 @@ export default function AISettings() {
                   onChange={(event) => setExternalCalls(event.target.checked)}
                   type="checkbox"
                 />
-                Permitir chamadas externas de IA
+                {t("aiSettings.allowExternal")}
               </label>
               <label className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold text-slate-700">
                 <input
@@ -369,13 +371,13 @@ export default function AISettings() {
                   onChange={(event) => setUseJsonMode(event.target.checked)}
                   type="checkbox"
                 />
-                Usar modo JSON quando suportado
+                {t("aiSettings.jsonMode")}
               </label>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="grid gap-1.5">
-                <span className="label">Timeout</span>
+                <span className="label">{t("aiSettings.timeout")}</span>
                 <input
                   className="field"
                   disabled={!canManage}
@@ -387,7 +389,7 @@ export default function AISettings() {
                 />
               </label>
               <label className="grid gap-1.5">
-                <span className="label">Temperatura</span>
+                <span className="label">{t("aiSettings.temperature")}</span>
                 <input
                   className="field"
                   disabled={!canManage}
@@ -400,7 +402,7 @@ export default function AISettings() {
                 />
               </label>
               <label className="grid gap-1.5">
-                <span className="label">Máx. tokens</span>
+                <span className="label">{t("aiSettings.maxTokens")}</span>
                 <input
                   className="field"
                   disabled={!canManage}
@@ -421,7 +423,7 @@ export default function AISettings() {
                 type="button"
               >
                 <TestTube2 aria-hidden="true" className="h-4 w-4" />
-                Testar conexão
+                {t("aiSettings.testConnection")}
               </button>
               <button
                 className="btn-primary"
@@ -430,7 +432,7 @@ export default function AISettings() {
                 type="button"
               >
                 <Save aria-hidden="true" className="h-4 w-4" />
-                Ativar modelo
+                {t("aiSettings.activateModel")}
               </button>
             </div>
 
@@ -448,7 +450,7 @@ export default function AISettings() {
             ) : null}
             {selectMutation.isError || saveCredentialMutation.isError || testMutation.isError ? (
               <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
-                A operação não foi concluída. Revise provider, chave, base URL e modelo.
+                {t("aiSettings.operationError")}
               </p>
             ) : null}
           </div>
@@ -459,6 +461,7 @@ export default function AISettings() {
 }
 
 function AIHealthPanel({ health }: { health: AIHealth | null }) {
+  const { t } = useTranslation();
   const degraded = health?.circuit_breaker_state === "open";
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
@@ -468,9 +471,9 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
             <Activity aria-hidden="true" className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-ink">Saúde da IA</h2>
+            <h2 className="text-lg font-bold text-ink">{t("aiSettings.health")}</h2>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              Status operacional do provider, cache, fallback e histórico recente de configuração.
+              {t("aiSettings.healthDescription")}
             </p>
           </div>
         </div>
@@ -480,33 +483,33 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
             degraded ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700",
           ].join(" ")}
         >
-          {degraded ? "Breaker aberto" : "Operacional"}
+          {degraded ? t("aiSettings.breakerOpen") : t("aiSettings.operational")}
         </span>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <HealthMetric label="Provider" value={health?.provider ?? "-"} />
-        <HealthMetric label="Modelo" value={health?.selected_model ?? "fallback"} />
-        <HealthMetric label="Chamadas externas" value={health?.external_calls_enabled ? "habilitadas" : "desabilitadas"} />
-        <HealthMetric label="Credencial" value={health ? labelCredentialStatus(health.credential_status) : "-"} />
-        <HealthMetric label="Cache de modelos" value={health ? labelCacheStatus(health.cache_status) : "-"} />
-        <HealthMetric label="Modo JSON" value={health?.json_mode_enabled ? "ativo" : "inativo"} />
-        <HealthMetric label="Falhas recentes" value={String(health?.failure_count ?? 0)} />
+        <HealthMetric label={t("aiSettings.provider")} value={health?.provider ?? "-"} />
+        <HealthMetric label={t("aiSettings.model")} value={health?.selected_model ?? "fallback"} />
+        <HealthMetric label={t("aiSettings.externalCalls")} value={health?.external_calls_enabled ? t("aiSettings.enabled") : t("aiSettings.disabled")} />
+        <HealthMetric label={t("aiSettings.credential")} value={health ? translateCode("aiSettings.credentialStatus", health.credential_status) : "-"} />
+        <HealthMetric label={t("aiSettings.modelCache")} value={health ? translateCode("aiSettings.cacheStatus", health.cache_status) : "-"} />
+        <HealthMetric label={t("aiSettings.jsonModeShort")} value={health?.json_mode_enabled ? t("aiSettings.jsonActive") : t("aiSettings.jsonInactive")} />
+        <HealthMetric label={t("aiSettings.recentFailures")} value={String(health?.failure_count ?? 0)} />
         <HealthMetric
-          label="Última verificação"
+          label={t("aiSettings.lastCheck")}
           value={health?.last_verified_at ? formatDateTime(health.last_verified_at) : "-"}
         />
       </div>
 
       {health?.last_error ? (
         <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-          Último erro: {health.last_error}
+          {t("aiSettings.lastError", { message: health.last_error })}
         </p>
       ) : null}
 
       {health?.recent_events.length ? (
         <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
-          <h3 className="text-sm font-bold text-ink">Histórico recente</h3>
+          <h3 className="text-sm font-bold text-ink">{t("aiSettings.recentHistory")}</h3>
           <div className="mt-3 grid gap-2">
             {health.recent_events.slice(0, 4).map((event) => (
               <div
@@ -514,11 +517,11 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
                 key={`${event.action}-${event.created_at}`}
               >
                 <span className="font-semibold text-ink">
-                  {event.action} · {event.provider}
+                  {translateCode("aiSettings.events", event.action)}: {event.provider}
                   {event.model ? ` / ${event.model}` : ""}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">
-                  {event.result} · {formatDateTime(event.created_at)}
+                  {translateCode("aiSettings.results", event.result)}, {formatDateTime(event.created_at)}
                 </span>
               </div>
             ))}
@@ -538,24 +541,6 @@ function HealthMetric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function labelCredentialStatus(status: string) {
-  const labels: Record<string, string> = {
-    configured: "configurada",
-    missing: "ausente",
-    not_required: "não exigida",
-  };
-  return labels[status] ?? status;
-}
-
-function labelCacheStatus(status: string) {
-  const labels: Record<string, string> = {
-    fresh: "atual",
-    stale: "vencido",
-    empty: "vazio",
-  };
-  return labels[status] ?? status;
-}
-
 function StatusLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
@@ -570,6 +555,7 @@ function ProviderLinks({
 }: {
   provider: AIProviderInfo | undefined;
 }) {
+  const { t } = useTranslation();
   if (!provider?.api_key_url && !provider?.docs_url) {
     return null;
   }
@@ -578,13 +564,13 @@ function ProviderLinks({
       {provider.api_key_url ? (
         <a className="btn-secondary" href={provider.api_key_url} rel="noreferrer" target="_blank">
           <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          Obter chave
+          {t("aiSettings.getKey")}
         </a>
       ) : null}
       {provider.docs_url ? (
         <a className="btn-secondary" href={provider.docs_url} rel="noreferrer" target="_blank">
           <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          Abrir documentação
+          {t("aiSettings.openDocs")}
         </a>
       ) : null}
     </div>

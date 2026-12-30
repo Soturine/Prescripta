@@ -4,9 +4,8 @@ import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
 
 import { APP_VERSION } from "../config/appVersion";
-import { APP_ROUTES, NAV_SECTION_KEYS } from "../config/routes";
+import { APP_ROUTES, NAV_SECTION_KEYS, routeAllowed } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
-import type { Capability } from "../types/user";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -18,10 +17,10 @@ type SidebarProps = {
 const sections = ["workspace", "clinical", "evidence", "research", "governance", "help"] as const;
 
 export default function Sidebar({ collapsed, mobileOpen, onCollapsedChange, onMobileOpenChange }: SidebarProps) {
-  const { can } = useAuth();
+  const { canAny } = useAuth();
   const { t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const visibleLinks = APP_ROUTES.filter((item) => item.capability === null || can(item.capability as Capability));
+  const visibleLinks = APP_ROUTES.filter((item) => routeAllowed(item, canAny));
 
   useEffect(() => {
     if (!mobileOpen) return;

@@ -1,4 +1,5 @@
 import { Activity } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 type CompatibilityBadgeProps = {
   level: "alta" | "moderada" | "baixa";
@@ -11,6 +12,7 @@ const classes = {
 };
 
 export default function CompatibilityBadge({ level }: CompatibilityBadgeProps) {
+  const { t } = useTranslation();
   return (
     <span
       className={[
@@ -19,7 +21,7 @@ export default function CompatibilityBadge({ level }: CompatibilityBadgeProps) {
       ].join(" ")}
     >
       <Activity aria-hidden="true" className="h-3.5 w-3.5" />
-      Compatibilidade {level}
+      {t(`compatibility.${level}`)}
     </span>
   );
 }

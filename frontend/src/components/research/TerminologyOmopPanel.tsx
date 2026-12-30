@@ -13,6 +13,7 @@ import {
   reviewTerminologyMapping,
   searchTerminologyConcepts,
 } from "../../services/api";
+import { humanizeTechnicalValue, translateCode } from "../../utils/formatters";
 import Badge from "../ui/Badge";
 import StatusPanel from "../ui/StatusPanel";
 
@@ -69,7 +70,7 @@ export default function TerminologyOmopPanel(props: Props) {
         study_id: props.studyId,
         cohort_run_id: props.cohortRunId,
         terminology_release_ids: (releases.data ?? [])
-          .filter((item) => item.status === "imported")
+          .filter((item) => item.status === "installed")
           .map((item) => item.id),
       });
     },
@@ -99,7 +100,7 @@ export default function TerminologyOmopPanel(props: Props) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>{source.public_name}</strong><Badge>{source.family}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{source.steward} · {source.canonical_system}</p>
+                  <p className="mt-1 text-xs text-slate-500">{source.steward}, {source.canonical_system}</p>
                 </div>
               ))}
               {!sources.data?.length ? <p className="text-sm text-slate-500">{t("research.terminology.emptyRegistry")}</p> : null}
@@ -112,9 +113,9 @@ export default function TerminologyOmopPanel(props: Props) {
                 <div className="rounded-xl border border-slate-200 p-3" key={release.id}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>{release.version}</strong>
-                    <Badge tone={release.license_status === "authorized" ? "success" : "warning"}>{release.license_status}</Badge>
+                    <Badge tone={release.license_status === "authorized" ? "success" : "warning"}>{translateCode("research.terminology.licenseStatus", release.license_status)}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{release.license_name} · SHA-256 {release.source_checksum.slice(0, 12)}…</p>
+                  <p className="mt-1 text-xs text-slate-500">{release.license_name}, SHA-256 {release.source_checksum.slice(0, 12)}…</p>
                 </div>
               ))}
               {!releases.data?.length ? <p className="text-sm text-slate-500">{t("research.terminology.emptyReleases")}</p> : null}
@@ -131,8 +132,8 @@ export default function TerminologyOmopPanel(props: Props) {
           <div className="mt-4 grid gap-2">
             {(concepts.data?.items ?? []).map((concept) => (
               <div className="rounded-xl border border-slate-200 p-3" key={concept.id}>
-                <strong>{concept.source_code} · {concept.display}</strong>
-                <p className="text-xs text-slate-500">{concept.source_system} · {concept.domain} · {concept.standard_status}</p>
+                <strong>{concept.source_code}: {concept.display}</strong>
+                <p className="text-xs text-slate-500">{concept.source_system}, {concept.domain}, {concept.standard_status}</p>
               </div>
             ))}
           </div>
@@ -142,8 +143,8 @@ export default function TerminologyOmopPanel(props: Props) {
           <div className="mt-4 grid gap-3">
             {(mappings.data ?? []).map((mapping) => (
               <div className="rounded-xl border border-slate-200 p-3" key={mapping.id}>
-                <div className="flex flex-wrap items-center justify-between gap-2"><strong>v{mapping.version} · {mapping.relationship_type}</strong><Badge>{mapping.status}</Badge></div>
-                <p className="mt-1 text-xs text-slate-500">{mapping.mapping_hash.slice(0, 16)}… · {mapping.mapping_method}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2"><strong>v{mapping.version}, {mapping.relationship_type}</strong><Badge>{translateCode("research.terminology.mappingStatus", mapping.status)}</Badge></div>
+                <p className="mt-1 text-xs text-slate-500">{mapping.mapping_hash.slice(0, 16)}…, {humanizeTechnicalValue(mapping.mapping_method)}</p>
                 {mapping.status === "proposed" && props.canReviewMappings ? <button className="btn-secondary mt-3" disabled={review.isPending} onClick={() => review.mutate(mapping.id)} type="button"><CheckCircle2 aria-hidden="true" className="h-4 w-4" />{t("research.terminology.approve")}</button> : null}
               </div>
             ))}
@@ -172,11 +173,11 @@ export default function TerminologyOmopPanel(props: Props) {
       </div>
       <div className="surface-card overflow-x-auto p-5">
         <h2 className="font-bold">{t("research.omop.compatibility")}</h2>
-        <table className="mt-4 w-full min-w-[720px] text-left text-sm"><thead><tr><th className="p-2">{t("research.omop.target")}</th><th className="p-2">{t("research.omop.level")}</th><th className="p-2">{t("research.omop.proven")}</th><th className="p-2">{t("research.omop.missing")}</th></tr></thead><tbody>{(compatibility.data?.targets ?? []).map((item) => <tr className="border-t border-slate-200" key={item.target}><td className="p-2 font-bold">{item.target}</td><td className="p-2"><Badge>{item.level}</Badge></td><td className="p-2">{item.proven}</td><td className="p-2">{item.missing}</td></tr>)}</tbody></table>
+        <table className="mt-4 w-full min-w-[720px] text-left text-sm"><thead><tr><th className="p-2">{t("research.omop.target")}</th><th className="p-2">{t("research.omop.level")}</th><th className="p-2">{t("research.omop.proven")}</th><th className="p-2">{t("research.omop.missing")}</th></tr></thead><tbody>{(compatibility.data?.targets ?? []).map((item) => <tr className="border-t border-slate-200" key={item.target}><td className="p-2 font-bold">{item.target}</td><td className="p-2"><Badge>{translateCode("research.omop.levels", item.level)}</Badge></td><td className="p-2">{item.proven}</td><td className="p-2">{item.missing}</td></tr>)}</tbody></table>
       </div>
       <div className="surface-card p-5">
         <h2 className="font-bold">{t("research.omop.history")}</h2>
-        <div className="mt-4 grid gap-3">{(runs.data ?? []).map((run) => <div className="rounded-xl border border-slate-200 p-3" key={run.id}><div className="flex flex-wrap justify-between gap-2"><strong>{run.status} · CDM {run.cdm_version}</strong><Badge tone="warning">{t("research.synthetic")}</Badge></div><p className="mt-1 text-xs text-slate-500">{run.source_snapshot_marker} · {run.export_hash.slice(0, 16)}…</p></div>)}</div>
+        <div className="mt-4 grid gap-3">{(runs.data ?? []).map((run) => <div className="rounded-xl border border-slate-200 p-3" key={run.id}><div className="flex flex-wrap justify-between gap-2"><strong>{translateCode("research.omop.runStatus", run.status)}, CDM {run.cdm_version}</strong><Badge tone="warning">{t("research.synthetic")}</Badge></div><p className="mt-1 text-xs text-slate-500">{run.source_snapshot_marker}, {run.export_hash.slice(0, 16)}…</p></div>)}</div>
       </div>
     </section>
   );

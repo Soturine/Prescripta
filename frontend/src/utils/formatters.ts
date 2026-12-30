@@ -13,14 +13,31 @@ export function joinList(value: string[] | null | undefined) {
   return value?.join(", ") ?? "";
 }
 
+// Converte um código da API em rótulo localizado. Código desconhecido vira texto legível, nunca enum cru.
+export function translateCode(namespace: string, code: string, fallback = humanizeTechnicalValue(code)) {
+  const key = `${namespace}.${code.replace(/\./g, "_")}`;
+  return i18n.exists(key) ? i18n.t(key) : fallback;
+}
+
 export function formatRisk(level: RiskLevel | string) {
-  const key = `risk.${level}`;
-  return i18n.exists(key) ? i18n.t(key) : humanizeTechnicalValue(level);
+  return translateCode("risk", level);
 }
 
 export function formatStatus(status: PrescriptionStatus | string) {
-  const key = `status.${status}`;
-  return i18n.exists(key) ? i18n.t(key) : humanizeTechnicalValue(status);
+  return translateCode("status", status);
+}
+
+export function formatValidationStatus(status: string | null | undefined) {
+  return status ? translateCode("validationStatus", status) : "-";
+}
+
+export function formatCapability(capability: string) {
+  return translateCode("capabilities", capability);
+}
+
+// Efeito fora da taxonomia controlada chega como texto livre e é exibido como recebido.
+export function formatAdverseEffect(code: string) {
+  return translateCode("adverseEffects", code, code);
 }
 
 export function formatDateTime(value: string) {
@@ -42,14 +59,12 @@ const doseFormatOptions: Intl.NumberFormatOptions = {
 // O backend serializa Decimal como texto ("4000.000000000000").
 export function formatDose(value: number | string | null | undefined) {
   return value === null || value === undefined
-    ? (currentLocale() === "en-US" ? "Not calculable" : "Não calculável")
+    ? i18n.t("common.notCalculable")
     : `${Number(value).toLocaleString(currentLocale(), doseFormatOptions)} mg`;
 }
 
 export function formatRole(role: UserRole | string | null | undefined) {
-  if (!role) return "-";
-  const key = `roles.${role as UserRole}`;
-  return i18n.exists(key) ? i18n.t(key) : humanizeTechnicalValue(role);
+  return role ? translateCode("roles", role) : "-";
 }
 
 export function humanizeTechnicalValue(value: string) {
@@ -58,29 +73,5 @@ export function humanizeTechnicalValue(value: string) {
 }
 
 export function formatAuditAction(action: string) {
-  const labels: Record<string, string> = {
-    "patient.create": "Criou paciente",
-    "patient.update": "Editou paciente",
-    "patient.quick_triage": "Atualizou triagem clínica",
-    "medication.create": "Criou medicamento",
-    "medication.update": "Editou medicamento",
-    "prescription.check": "Verificou prescrição",
-    "prescription.alert_fired": "Registrou alerta de prescrição",
-    "prescription.clinical_intelligence_evaluated": "Avaliou inteligência clínica",
-    "prescription.explain": "Gerou explicação da prescrição",
-    "decision_override.requested": "Solicitou override clínico",
-    "decision_override.reviewed": "Revisou override clínico",
-    "auth.login_succeeded": "Autenticou sessão",
-    "medication_counseling.generate": "Gerou resumo prático",
-    "medication_counseling.review": "Revisou resumo prático",
-    "patient.functional_profile.update": "Atualizou perfil funcional",
-    "clinical_reconciliation.item.accepted": "Aceitou item reconciliado",
-    "clinical_reconciliation.item.rejected": "Rejeitou item reconciliado",
-    "clinical_reconciliation.safe_items.accepted": "Aceitou itens sem conflito",
-    "user.create": "Criou usuário",
-    "user.status_update": "Alterou status de usuário",
-    "user.role_update": "Alterou perfil de usuário",
-  };
-  if (currentLocale() === "en-US") return humanizeTechnicalValue(action);
-  return labels[action] ?? humanizeTechnicalValue(action);
+  return translateCode("auditActions", action);
 }

@@ -41,6 +41,7 @@ import type {
   QuickTriagePayload,
 } from "../types/patient";
 import type { Capability } from "../types/user";
+import { formatCapability, translateCode } from "../utils/formatters";
 
 export default function PatientDetails() {
   const { can } = useAuth();
@@ -214,39 +215,39 @@ export default function PatientDetails() {
               onSubmit={async (payload) => {
                 await updateMutation.mutateAsync(payload);
               }}
-              submitLabel="Salvar paciente"
+              submitLabel={t("patientDetails.savePatient")}
             />
             {updateMutation.isError ? (
-              <p className="mt-3 text-sm font-semibold text-danger">Não foi possível salvar.</p>
+              <p className="mt-3 text-sm font-semibold text-danger">{t("patientDetails.saveError")}</p>
             ) : null}
             {updateMutation.isSuccess ? (
-              <p className="mt-3 text-sm font-semibold text-mint">Paciente atualizado.</p>
+              <p className="mt-3 text-sm font-semibold text-mint">{t("patientDetails.saved")}</p>
             ) : null}
           </details>
         ) : (
           <dl className="grid gap-4 text-sm md:grid-cols-2">
             <div>
-              <dt className="label">Idade</dt>
+              <dt className="label">{t("patientForm.age")}</dt>
               <dd className="mt-1 font-semibold text-ink">{patient.age ?? "-"}</dd>
             </div>
             <div>
-              <dt className="label">Peso</dt>
+              <dt className="label">{t("protocolsPage.weight")}</dt>
               <dd className="mt-1 font-semibold text-ink">{patient.weight_kg} kg</dd>
             </div>
             <div>
-              <dt className="label">Alergias</dt>
+              <dt className="label">{t("patientForm.allergies")}</dt>
               <dd className="mt-1 font-semibold text-ink">
                 {patient.allergies.join(", ") || "-"}
               </dd>
             </div>
             <div>
-              <dt className="label">Comorbidades</dt>
+              <dt className="label">{t("patientForm.comorbidities")}</dt>
               <dd className="mt-1 font-semibold text-ink">
                 {patient.comorbidities.join(", ") || "-"}
               </dd>
             </div>
             <div className="md:col-span-2">
-              <dt className="label">Medicamentos contínuos</dt>
+              <dt className="label">{t("patientForm.currentMedications")}</dt>
               <dd className="mt-1 font-semibold text-ink">
                 {patient.current_medications.join(", ") || "-"}
               </dd>
@@ -332,7 +333,7 @@ export default function PatientDetails() {
 
       {canManagePatient ? (
         <section className="surface-card p-5">
-          <h2 className="text-lg font-bold text-ink">Triagem rápida</h2>
+          <h2 className="text-lg font-bold text-ink">{t("patientDetails.quickTriage")}</h2>
           <div className="mt-5">
             <QuickTriageForm
               onSubmit={async (payload) => {
@@ -341,7 +342,7 @@ export default function PatientDetails() {
             />
           </div>
           {quickTriageMutation.isSuccess ? (
-            <p className="mt-3 text-sm font-semibold text-mint">Triagem atualizada.</p>
+            <p className="mt-3 text-sm font-semibold text-mint">{t("patientDetails.triageUpdated")}</p>
           ) : null}
         </section>
       ) : null}
@@ -372,11 +373,12 @@ function PsychologySection({
   saveError: boolean;
   saveSuccess: boolean;
 }) {
+  const { t } = useTranslation();
   if (!canRead) {
     return (
       <div className="scroll-mt-28" id="psychology">
-        <StatusPanel title="Segmento psicológico protegido" tone="info">
-          Este perfil não possui a capacidade de leitura do contexto psicológico. Nenhum conteúdo sensível foi consultado.
+        <StatusPanel title={t("patientDetails.psychologyProtected")} tone="info">
+          {t("patientDetails.psychologyDenied")}
         </StatusPanel>
       </div>
     );
@@ -388,18 +390,18 @@ function PsychologySection({
         <div>
           <div className="flex items-center gap-2">
             <ShieldCheck aria-hidden="true" className="h-5 w-5 text-violet-700" />
-            <h2 className="text-lg font-bold text-ink">Contexto psicológico segmentado</h2>
+            <h2 className="text-lg font-bold text-ink">{t("patientDetails.psychologyTitle")}</h2>
           </div>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            Acesso auditado por finalidade. Somente fatores minimizados de segurança medicamentosa seguem para o perfil clínico; notas confidenciais não seguem para IA ou relatórios.
+            {t("patientDetails.psychologyBody")}
           </p>
         </div>
-        <Badge tone="ai">Conteúdo sensível</Badge>
+        <Badge tone="ai">{t("patientDetails.sensitive")}</Badge>
       </div>
 
-      {isLoading ? <div className="skeleton mt-5 h-28 rounded-xl" aria-label="Carregando contexto psicológico" /> : null}
+      {isLoading ? <div className="skeleton mt-5 h-28 rounded-xl" aria-label={t("patientDetails.psychologyLoading")} /> : null}
       {!isLoading && isError && !canWrite ? (
-        <p className="mt-5 text-sm text-slate-600">Não há contexto disponível para a finalidade de tratamento neste vínculo.</p>
+        <p className="mt-5 text-sm text-slate-600">{t("patientDetails.psychologyEmpty")}</p>
       ) : null}
       {!isLoading && (context || canWrite) ? (
         <form
@@ -421,35 +423,35 @@ function PsychologySection({
           }}
         >
           <label className="grid gap-1.5">
-            <span className="label">Fatores de segurança medicamentosa</span>
-            <input className="field" defaultValue={context?.medication_safety_factors.join(", ") ?? ""} disabled={!canWrite} name="medication_safety_factors" placeholder="Ex.: dificuldade de adesão, risco de sedação" />
-            <span className="text-xs text-slate-500">Separe os fatores controlados por vírgula. Não inclua diagnóstico narrativo.</span>
+            <span className="label">{t("patientDetails.safetyFactors")}</span>
+            <input className="field" defaultValue={context?.medication_safety_factors.join(", ") ?? ""} disabled={!canWrite} name="medication_safety_factors" placeholder={t("patientDetails.safetyFactorsPlaceholder")} />
+            <span className="text-xs text-slate-500">{t("patientDetails.safetyFactorsHint")}</span>
           </label>
           <label className="grid gap-1.5">
-            <span className="label">Notas confidenciais</span>
+            <span className="label">{t("patientDetails.confidentialNotes")}</span>
             <textarea className="field min-h-28" defaultValue={context?.confidential_notes ?? ""} disabled={!canWrite} name="confidential_notes" />
           </label>
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-1.5">
-              <span className="label">Base de consentimento</span>
+              <span className="label">{t("patientDetails.consentBasis")}</span>
               <select className="field" defaultValue={context?.consent_status ?? "policy_required"} disabled={!canWrite} name="consent_status">
-                <option value="recorded">Consentimento registrado</option>
-                <option value="waived_by_policy">Dispensado por política</option>
-                <option value="policy_required">Política exige registro</option>
+                <option value="recorded">{t("patientDetails.consentRecorded")}</option>
+                <option value="waived_by_policy">{t("patientDetails.consentWaived")}</option>
+                <option value="policy_required">{t("patientDetails.consentRequired")}</option>
               </select>
             </label>
             <label className="grid gap-1.5">
-              <span className="label">Referência da política</span>
+              <span className="label">{t("patientDetails.policyReference")}</span>
               <input className="field" defaultValue={context?.policy_reference ?? ""} disabled={!canWrite} name="policy_reference" />
             </label>
           </div>
           {canWrite ? (
             <button className="btn-primary w-fit" disabled={isSaving} type="submit">
-              {isSaving ? "Salvando…" : "Salvar segmento protegido"}
+              {isSaving ? t("common.saving") : t("patientDetails.savePsychology")}
             </button>
           ) : null}
-          {saveError ? <p className="text-sm font-semibold text-danger" role="alert">Não foi possível salvar o contexto.</p> : null}
-          {saveSuccess ? <p className="text-sm font-semibold text-mint" role="status">Contexto salvo e acesso auditado.</p> : null}
+          {saveError ? <p className="text-sm font-semibold text-danger" role="alert">{t("patientDetails.psychologySaveError")}</p> : null}
+          {saveSuccess ? <p className="text-sm font-semibold text-mint" role="status">{t("patientDetails.psychologySaved")}</p> : null}
         </form>
       ) : null}
     </section>
@@ -483,13 +485,14 @@ function AccessSection({
   onCreate: (payload: { user_id: number; capability: string; purpose: string; reason: string }) => Promise<unknown>;
   onRevoke: (grantId: number, reason: string) => Promise<unknown>;
 }) {
+  const { t } = useTranslation();
   const [revoking, setRevoking] = useState<PatientAccessGrant | null>(null);
 
   if (!canManage) {
     return (
       <div className="scroll-mt-28" id="access">
-        <StatusPanel title="Vínculo assistencial aplicado" tone="success">
-          Os dados exibidos neste workspace já estão limitados ao vínculo, à finalidade e às capacidades da sessão. A gestão dos grants é restrita aos responsáveis autorizados.
+        <StatusPanel title={t("patientDetails.accessApplied")} tone="success">
+          {t("patientDetails.accessAppliedBody")}
         </StatusPanel>
       </div>
     );
@@ -500,8 +503,8 @@ function AccessSection({
       <div className="flex items-start gap-3">
         <UsersRound aria-hidden="true" className="mt-0.5 h-5 w-5 text-ocean" />
         <div>
-          <h2 className="text-lg font-bold text-ink">Equipe, vínculo e grants</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">Conceda somente capacidades que o profissional já possui. Toda alteração registra motivo e auditoria.</p>
+          <h2 className="text-lg font-bold text-ink">{t("patientDetails.accessTitle")}</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-600">{t("patientDetails.accessBody")}</p>
         </div>
       </div>
 
@@ -521,53 +524,53 @@ function AccessSection({
         }}
       >
         <label className="grid gap-1.5">
-          <span className="label">ID do profissional</span>
+          <span className="label">{t("patientDetails.professionalId")}</span>
           <input className="field" min="1" name="user_id" required type="number" />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">Capacidade</span>
+          <span className="label">{t("patientDetails.capability")}</span>
           <select className="field" name="capability">
-            {GRANTABLE_CAPABILITIES.map((capability) => <option key={capability} value={capability}>{capability}</option>)}
+            {GRANTABLE_CAPABILITIES.map((capability) => <option key={capability} value={capability}>{formatCapability(capability)}</option>)}
           </select>
         </label>
         <label className="grid gap-1.5 md:col-span-2">
-          <span className="label">Motivo do vínculo</span>
-          <input className="field" minLength={8} name="reason" placeholder="Motivo assistencial auditável" required />
+          <span className="label">{t("patientDetails.linkReason")}</span>
+          <input className="field" minLength={8} name="reason" placeholder={t("patientDetails.linkReasonPlaceholder")} required />
         </label>
-        <button className="btn-primary w-fit" disabled={isCreating} type="submit">{isCreating ? "Concedendo…" : "Conceder acesso"}</button>
+        <button className="btn-primary w-fit" disabled={isCreating} type="submit">{isCreating ? t("patientDetails.granting") : t("patientDetails.grantAccess")}</button>
       </form>
-      {mutationError ? <p className="mt-3 text-sm font-semibold text-danger" role="alert">A operação foi recusada. Confirme o profissional, a capacidade e o motivo.</p> : null}
+      {mutationError ? <p className="mt-3 text-sm font-semibold text-danger" role="alert">{t("patientDetails.accessError")}</p> : null}
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <div>
-          <h3 className="text-sm font-bold text-ink">Grants individuais ({grants.length})</h3>
+          <h3 className="text-sm font-bold text-ink">{t("patientDetails.grants", { total: grants.length })}</h3>
           <div className="mt-3 grid gap-2">
             {grants.length ? grants.map((grant) => (
               <article className="rounded-xl border border-slate-200 p-3" key={grant.id}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div><p className="font-bold text-ink">Profissional #{grant.user_id}</p><p className="mt-1 text-sm text-slate-600">{grant.capability} · {grant.purpose}</p></div>
-                  <Badge tone={grant.revoked_at ? "neutral" : "success"}>{grant.revoked_at ? "Revogado" : "Ativo"}</Badge>
+                  <div><p className="font-bold text-ink">{t("patientDetails.professional", { id: grant.user_id })}</p><p className="mt-1 text-sm text-slate-600">{formatCapability(grant.capability)} ({translateCode("patientDetails.purposes", grant.purpose)})</p></div>
+                  <Badge tone={grant.revoked_at ? "neutral" : "success"}>{grant.revoked_at ? t("patientDetails.revoked") : t("status.active")}</Badge>
                 </div>
                 {grant.reason ? <p className="mt-2 text-sm text-slate-600">{grant.reason}</p> : null}
-                {!grant.revoked_at ? <button className="btn-secondary mt-3" onClick={() => setRevoking(grant)} type="button">Revogar grant</button> : null}
+                {!grant.revoked_at ? <button className="btn-secondary mt-3" onClick={() => setRevoking(grant)} type="button">{t("patientDetails.revokeGrant")}</button> : null}
               </article>
-            )) : <p className="text-sm text-slate-600">Nenhum grant individual registrado.</p>}
+            )) : <p className="text-sm text-slate-600">{t("patientDetails.noGrants")}</p>}
           </div>
         </div>
         <div>
-          <h3 className="text-sm font-bold text-ink">Equipe assistencial ({careTeam.length})</h3>
+          <h3 className="text-sm font-bold text-ink">{t("patientDetails.careTeam", { total: careTeam.length })}</h3>
           <div className="mt-3 grid gap-2">
             {careTeam.length ? careTeam.map((member) => (
               <article className="rounded-xl border border-slate-200 p-3" key={member.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">Profissional #{member.user_id}</p><Badge tone={member.revoked_at ? "neutral" : "info"}>{member.revoked_at ? "Encerrado" : member.care_role}</Badge></div>
-                <p className="mt-1 text-sm text-slate-600">{member.team_code} · {member.capabilities.join(", ")}</p>
+                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">{t("patientDetails.professional", { id: member.user_id })}</p><Badge tone={member.revoked_at ? "neutral" : "info"}>{member.revoked_at ? t("patientDetails.ended") : member.care_role}</Badge></div>
+                <p className="mt-1 text-sm text-slate-600">{member.team_code}: {member.capabilities.map(formatCapability).join(", ")}</p>
               </article>
-            )) : <p className="text-sm text-slate-600">Nenhum vínculo de equipe registrado.</p>}
+            )) : <p className="text-sm text-slate-600">{t("patientDetails.noTeam")}</p>}
           </div>
         </div>
       </div>
 
-      <Modal onClose={() => setRevoking(null)} open={Boolean(revoking)} title="Revogar acesso ao paciente">
+      <Modal onClose={() => setRevoking(null)} open={Boolean(revoking)} title={t("patientDetails.revokeTitle")}>
         <form
           className="grid gap-4"
           onSubmit={async (event) => {
@@ -578,9 +581,9 @@ function AccessSection({
             setRevoking(null);
           }}
         >
-          <p className="text-sm leading-6 text-slate-600">A revogação é imediata e auditada. O histórico do grant será preservado.</p>
-          <label className="grid gap-1.5"><span className="label">Motivo da revogação</span><textarea className="field min-h-24" minLength={8} name="reason" required /></label>
-          <div className="flex flex-wrap justify-end gap-2"><button className="btn-secondary" onClick={() => setRevoking(null)} type="button">Cancelar</button><button className="btn-danger" disabled={isRevoking} type="submit">{isRevoking ? "Revogando…" : "Confirmar revogação"}</button></div>
+          <p className="text-sm leading-6 text-slate-600">{t("patientDetails.revokeBody")}</p>
+          <label className="grid gap-1.5"><span className="label">{t("patientDetails.revokeReason")}</span><textarea className="field min-h-24" minLength={8} name="reason" required /></label>
+          <div className="flex flex-wrap justify-end gap-2"><button className="btn-secondary" onClick={() => setRevoking(null)} type="button">{t("common.cancel")}</button><button className="btn-danger" disabled={isRevoking} type="submit">{isRevoking ? t("patientDetails.revoking") : t("patientDetails.confirmRevoke")}</button></div>
         </form>
       </Modal>
     </section>

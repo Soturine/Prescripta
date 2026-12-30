@@ -1,4 +1,5 @@
 import { ClipboardList } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import type { Patient } from "../types/patient";
 import { formatClinicalValue } from "../utils/clinicalVocabulary";
@@ -9,24 +10,25 @@ type ClinicalProfileCardProps = {
 };
 
 export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProps) {
+  const { t } = useTranslation();
   const rows = [
-    ["Condição renal", formatClinicalValue(patient.renal_condition)],
-    ["Condição hepática", formatClinicalValue(patient.hepatic_condition)],
-    ["Risco cardiovascular", formatClinicalValue(patient.cardiac_condition)],
-    ["Histórico gastrointestinal", formatClinicalValue(patient.gastrointestinal_history)],
+    [t("patientForm.renal"), formatClinicalValue(patient.renal_condition)],
+    [t("patientForm.hepatic"), formatClinicalValue(patient.hepatic_condition)],
+    [t("patientForm.cardiovascular"), formatClinicalValue(patient.cardiac_condition)],
+    [t("patientForm.gastrointestinal"), formatClinicalValue(patient.gastrointestinal_history)],
     // O cadastro só marca presença; desmarcado não significa negado.
-    ["Hipertensão", patient.hypertension ? "Sim" : "Não registrada"],
-    ["Diabetes", patient.diabetes ? "Sim" : "Não registrado"],
+    [t("patientForm.hypertension"), patient.hypertension ? t("common.yes") : t("clinicalProfile.notRecordedHypertension")],
+    [t("patientForm.diabetes"), patient.diabetes ? t("common.yes") : t("clinicalProfile.notRecorded")],
     [
-      "Gravidez/lactação",
-      patient.pregnancy_or_lactation === null ? "-" : patient.pregnancy_or_lactation ? "Sim" : "Não",
+      t("patientForm.pregnancyLactation"),
+      patient.pregnancy_or_lactation === null ? "-" : patient.pregnancy_or_lactation ? t("common.yes") : t("common.no"),
     ],
-    ["Saúde mental", formatClinicalList(patient.mental_health_factors ?? [])],
+    [t("clinicalProfile.mentalHealth"), formatClinicalList(patient.mental_health_factors ?? [])],
     [
-      "Reprodutivo/ginecológico",
+      t("clinicalProfile.reproductive"),
       formatClinicalList(patient.reproductive_gynecologic_factors ?? []),
     ],
-    ["Reações adversas", joinList(patient.adverse_reactions) || "-"],
+    [t("clinicalProfile.adverseReactions"), joinList(patient.adverse_reactions) || "-"],
   ];
 
   return (
@@ -37,9 +39,9 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
             <ClipboardList aria-hidden="true" className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-ink">Perfil clínico inteligente</h2>
+            <h2 className="text-lg font-bold text-ink">{t("clinicalProfile.title")}</h2>
             <p className="mt-1 text-sm text-slate-600">
-              {patient.clinical_profile_badge} · {patient.clinical_profile_completeness_score}%
+              {patient.clinical_profile_badge} ({patient.clinical_profile_completeness_score}%)
             </p>
           </div>
         </div>
@@ -53,7 +55,7 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
         ))}
       </dl>
       <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-3">
-        <h3 className="text-sm font-bold text-ink">Identificadores mascarados</h3>
+        <h3 className="text-sm font-bold text-ink">{t("clinicalProfile.identifiers")}</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           {patient.identifiers.length ? (
             patient.identifiers.map((identifier) => (
@@ -65,15 +67,16 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
               </span>
             ))
           ) : (
-            <span className="text-sm text-slate-500">Nenhum identificador cadastrado.</span>
+            <span className="text-sm text-slate-500">{t("clinicalProfile.noIdentifiers")}</span>
           )}
         </div>
       </div>
       <p className="mt-3 text-xs font-medium text-slate-500">
-        Última revisão:{" "}
-        {patient.clinical_profile_reviewed_at
-          ? formatDateTime(patient.clinical_profile_reviewed_at)
-          : "não registrada"}
+        {t("clinicalProfile.lastReview", {
+          date: patient.clinical_profile_reviewed_at
+            ? formatDateTime(patient.clinical_profile_reviewed_at)
+            : t("clinicalProfile.noReview"),
+        })}
       </p>
     </section>
   );

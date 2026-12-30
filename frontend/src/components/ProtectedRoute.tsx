@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Navigate, Outlet } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
@@ -15,10 +16,11 @@ export default function ProtectedRoute({
   capabilities,
   requireAnyCapability = false,
 }: ProtectedRouteProps) {
+  const { t } = useTranslation();
   const { can, canAccess, canAny, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return <LoadingState label="Validando sessão" />;
+    return <LoadingState label={t("accessDenied.validating")} />;
   }
 
   if (!isAuthenticated) {

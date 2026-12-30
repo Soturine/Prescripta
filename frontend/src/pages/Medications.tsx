@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, CheckCircle, Database, ExternalLink, Pencil, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
@@ -10,6 +11,7 @@ import SourceBadge from "../components/SourceBadge";
 import Badge from "../components/ui/Badge";
 import ClinicalPictogram from "../components/ui/ClinicalPictogram";
 import StatusPanel from "../components/ui/StatusPanel";
+import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
 import {
   createMedication,
@@ -34,9 +36,16 @@ import type {
   MedicationCounselingSummary,
   MedicationPayload,
 } from "../types/medication";
-import { formatDose, joinList } from "../utils/formatters";
+import {
+  formatAdverseEffect,
+  formatDose,
+  formatValidationStatus,
+  joinList,
+  translateCode,
+} from "../utils/formatters";
 
 export default function Medications() {
+  const { t } = useTranslation();
   const { can } = useAuth();
   const canManageMedication = can("medication.manage");
   const canReviewCounseling = can("medication.manage");
@@ -131,7 +140,7 @@ export default function Medications() {
     mutationFn: (validation_status: "curated" | "validated") =>
       reviewMedicationCounselingSummary(Number(counselingMedication?.id), {
         validation_status,
-        justification: "Revisão demonstrativa v0.7.0.",
+        justification: "Revisão demonstrativa.",
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -169,7 +178,7 @@ export default function Medications() {
       reviewMedicationKnowledge(payload.item.id, {
         decision: payload.decision,
         edited_payload: payload.item.extracted_payload,
-        justification: `Curadoria ${payload.decision} v0.8.3.`,
+        justification: `Curadoria ${payload.decision}.`,
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["medication-curation-queue"] });
@@ -189,26 +198,25 @@ export default function Medications() {
   return (
     <div className="grid gap-6">
       <PageHeader
-        description="Catálogo demonstrativo com princípio ativo, aliases, evidência, políticas de dose e status de validação explícito."
-        title="Medicamentos e evidências"
+        description={t("medicationsPage.description")}
+        title={t("medicationsPage.title")}
       />
-      <div className="inline-flex items-center gap-2 text-sm font-bold text-ocean"><ClinicalPictogram kind="medicines" />Catálogo clínico governado</div>
+      <div className="inline-flex items-center gap-2 text-sm font-bold text-ocean"><ClinicalPictogram kind="medicines" />{t("medicationsPage.governed")}</div>
 
-      <StatusPanel title="Status da evidência permanece visível" tone="info">
-        Itens demo, pendentes ou curados não são apresentados como validados. Fontes brasileiras têm prioridade contextual e toda estruturação assistida exige revisão humana.
+      <StatusPanel title={t("medicationsPage.statusVisible")} tone="info">
+        {t("medicationsPage.statusVisibleBody")}
       </StatusPanel>
 
       <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="text-lg font-bold text-ink">Busca por princípio ativo ou alias</h2>
+            <h2 className="text-lg font-bold text-ink">{t("medicationsPage.searchTitle")}</h2>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              Nomes comerciais apontam para o princípio ativo DCB quando cadastrados no catálogo
-              local.
+              {t("medicationsPage.searchBody")}
             </p>
           </div>
           <label className="grid min-w-[260px] gap-1.5">
-            <span className="label">Pesquisar</span>
+            <span className="label">{t("medicationsPage.search")}</span>
             <span className="relative">
               <Search
                 aria-hidden="true"
@@ -227,9 +235,9 @@ export default function Medications() {
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-bold text-ink">Resultado do catálogo</h3>
+              <h3 className="text-sm font-bold text-ink">{t("medicationsPage.results")}</h3>
               {searchingCatalog ? (
-                <span className="text-xs font-semibold text-slate-500">buscando...</span>
+                <span className="text-xs font-semibold text-slate-500">{t("medicationsPage.searching")}</span>
               ) : null}
             </div>
             <div className="mt-3 grid gap-3">
@@ -243,8 +251,8 @@ export default function Medications() {
                         </p>
                         <p className="mt-1 text-xs font-semibold text-slate-500">
                           {result.match_type === "brand_alias"
-                            ? "Alias comercial resolvido"
-                            : "Princípio ativo"}
+                            ? t("medicationsPage.aliasResolved")
+                            : t("medicationsPage.activeIngredient")}
                         </p>
                       </div>
                       <SourceBadge
@@ -261,12 +269,12 @@ export default function Medications() {
                       ))}
                     </div>
                     <p className="mt-3 text-sm text-slate-600">
-                      Classes: {joinList(result.active_ingredient.therapeutic_classes) || "-"}
+                      {t("medicationsPage.classes", { classes: joinList(result.active_ingredient.therapeutic_classes) || "-" })}
                     </p>
                   </article>
                 ))
               ) : (
-                <p className="text-sm text-slate-500">Nenhum resultado local para a busca atual.</p>
+                <p className="text-sm text-slate-500">{t("medicationsPage.noResults")}</p>
               )}
             </div>
           </div>
@@ -274,7 +282,7 @@ export default function Medications() {
           <div className="rounded-lg border border-amber-100 bg-amber-50 p-4">
             <div className="flex items-center gap-2">
               <Database aria-hidden="true" className="h-4 w-4 text-amber-800" />
-              <h3 className="text-sm font-bold text-amber-950">Fonte Anvisa/DCB</h3>
+              <h3 className="text-sm font-bold text-amber-950">{t("medicationsPage.officialSource")}</h3>
             </div>
             {anvisaLookup ? (
               <div className="mt-3 grid gap-2 text-sm leading-6 text-amber-950">
@@ -283,8 +291,8 @@ export default function Medications() {
                   source={anvisaLookup.source}
                   status={anvisaLookup.validation_status}
                 />
-                <p>Status: {anvisaLookup.status}</p>
-                <p>Princípio ativo: {anvisaLookup.active_ingredient ?? "pendente"}</p>
+                <p>{t("medicationsPage.lookupStatus", { status: translateCode("medicationsPage.lookupStatuses", anvisaLookup.status) })}</p>
+                <p>{t("ragEvidence.activeIngredient", { name: anvisaLookup.active_ingredient ?? t("evidenceSource.pending") })}</p>
                 <p>{anvisaLookup.guidance}</p>
                 <a
                   className="inline-flex w-fit items-center gap-2 text-sm font-bold text-amber-950 underline"
@@ -292,7 +300,7 @@ export default function Medications() {
                   rel="noreferrer"
                   target="_blank"
                 >
-                  Abrir busca oficial
+                  {t("medicationsPage.openOfficial")}
                   <ExternalLink aria-hidden="true" className="h-4 w-4" />
                 </a>
               </div>
@@ -306,19 +314,18 @@ export default function Medications() {
           <div className="flex items-start gap-3">
             <RefreshCw aria-hidden="true" className="mt-1 h-5 w-5 text-ocean" />
             <div>
-              <h2 className="text-lg font-bold text-ink">Busca assistida por fonte</h2>
+              <h2 className="text-lg font-bold text-ink">{t("medicationsPage.assisted")}</h2>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Cole texto de bula/fonte ou use a busca oficial como referência. A estruturação fica
-                pendente de curadoria humana.
+                {t("medicationsPage.assistedBody")}
               </p>
             </div>
           </div>
           <label className="mt-4 grid gap-1.5">
-            <span className="label">Texto da fonte</span>
+            <span className="label">{t("medicationsPage.sourceText")}</span>
             <textarea
               className="field min-h-28"
               onChange={(event) => setKnowledgeSourceText(event.target.value)}
-              placeholder="Cole trecho de fonte, bula, DCB ou base institucional."
+              placeholder={t("medicationsPage.sourceTextPlaceholder")}
               value={knowledgeSourceText}
             />
           </label>
@@ -330,7 +337,7 @@ export default function Medications() {
               type="button"
             >
               <Search aria-hidden="true" className="h-4 w-4" />
-              Estruturar fonte
+              {t("medicationsPage.structure")}
             </button>
             <button
               className="btn-secondary"
@@ -339,11 +346,11 @@ export default function Medications() {
               type="button"
             >
               <Database aria-hidden="true" className="h-4 w-4" />
-              Importar lote
+              {t("medicationsPage.importBatch")}
             </button>
           </div>
           <label className="mt-4 grid gap-1.5">
-            <span className="label">CSV/JSON em lote</span>
+            <span className="label">{t("medicationsPage.batchLabel")}</span>
             <textarea
               className="field min-h-24 font-mono text-xs"
               onChange={(event) => setBulkImportText(event.target.value)}
@@ -352,19 +359,21 @@ export default function Medications() {
           </label>
           {lookupKnowledgeMutation.data ? (
             <div className="mt-4 rounded-lg border border-cyan-100 bg-cyan-50 p-3 text-sm text-cyan-950">
-              Item #{lookupKnowledgeMutation.data.id} enviado para curadoria como{" "}
-              {lookupKnowledgeMutation.data.review_status}.
+              {t("medicationsPage.sentToCuration", {
+                id: lookupKnowledgeMutation.data.id,
+                status: formatValidationStatus(lookupKnowledgeMutation.data.review_status),
+              })}
             </div>
           ) : null}
           {lookupKnowledgeMutation.isError || bulkImportMutation.isError ? (
             <p className="mt-3 text-sm font-semibold text-danger">
-              Não foi possível estruturar/importar. Confira o JSON e a fonte.
+              {t("medicationsPage.structureError")}
             </p>
           ) : null}
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
-          <h2 className="text-lg font-bold text-ink">Fila de curadoria</h2>
+          <h2 className="text-lg font-bold text-ink">{t("medicationsPage.curationQueue")}</h2>
           <div className="mt-4 grid max-h-[420px] gap-3 overflow-auto pr-1">
             {curationQueue.length ? (
               curationQueue.map((item) => (
@@ -373,7 +382,7 @@ export default function Medications() {
                     <div>
                       <p className="font-bold text-ink">{item.query}</p>
                       <p className="mt-1 text-xs font-semibold text-slate-500">
-                        {item.provider} · {item.validation_status} · {item.source_name}
+                        {item.provider}, {formatValidationStatus(item.validation_status)}, {item.source_name}
                       </p>
                     </div>
                     {canManageMedication ? (
@@ -385,7 +394,7 @@ export default function Medications() {
                           type="button"
                         >
                           <CheckCircle aria-hidden="true" className="h-4 w-4" />
-                          Aprovar
+                          {t("medicationsPage.approve")}
                         </button>
                         <button
                           className="btn-secondary bg-surface"
@@ -393,18 +402,25 @@ export default function Medications() {
                           onClick={() => reviewKnowledgeMutation.mutate({ item, decision: "reject" })}
                           type="button"
                         >
-                          Rejeitar
+                          {t("pharmacy.reject")}
                         </button>
                       </div>
                     ) : null}
                   </div>
-                  <pre className="mt-3 max-h-36 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
-                    {JSON.stringify(item.extracted_payload, null, 2)}
-                  </pre>
+                  <div className="mt-3">
+                    <TechnicalDetails
+                      copyValue={JSON.stringify(item.extracted_payload, null, 2)}
+                      label={t("medicationsPage.extractedData")}
+                    >
+                      <pre className="max-h-36 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
+                        {JSON.stringify(item.extracted_payload, null, 2)}
+                      </pre>
+                    </TechnicalDetails>
+                  </div>
                 </article>
               ))
             ) : (
-              <p className="text-sm text-slate-600">Fila pendente vazia.</p>
+              <p className="text-sm text-slate-600">{t("medicationsPage.queueEmpty")}</p>
             )}
           </div>
         </div>
@@ -412,7 +428,7 @@ export default function Medications() {
 
       <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
-          <h2 className="text-lg font-bold text-ink">Catálogo de princípios ativos</h2>
+          <h2 className="text-lg font-bold text-ink">{t("medicationsPage.ingredients")}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {activeIngredients.map((ingredient) => (
               <span
@@ -431,11 +447,11 @@ export default function Medications() {
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
-          <h2 className="text-lg font-bold text-ink">Política de conflito de fontes</h2>
+          <h2 className="text-lg font-bold text-ink">{t("medicationsPage.conflictPolicy")}</h2>
           <div className="mt-3 grid gap-2 text-sm leading-6 text-slate-600">
-            <p>Para contexto brasileiro, fontes BR/Anvisa/DCB têm prioridade.</p>
-            <p>Fontes internacionais entram como apoio secundário e precisam de aviso claro.</p>
-            <p>Dipirona/metamizol é exibida como diferença regulatória, não como erro automático.</p>
+            <p>{t("medicationsPage.conflictBr")}</p>
+            <p>{t("medicationsPage.conflictIntl")}</p>
+            <p>{t("medicationsPage.conflictDipyrone")}</p>
           </div>
         </div>
       </section>
@@ -454,7 +470,7 @@ export default function Medications() {
       {canManageMedication ? (
         <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <h2 className="text-lg font-bold text-ink">
-            {selectedMedication ? "Editar medicamento" : "Novo medicamento"}
+            {selectedMedication ? t("medicationsPage.edit") : t("medicationsPage.new")}
           </h2>
           <div className="mt-5">
             <MedicationForm
@@ -462,7 +478,7 @@ export default function Medications() {
               key={selectedMedication?.id ?? "new"}
               initialMedication={selectedMedication}
               onSubmit={handleSubmit}
-              submitLabel={selectedMedication ? "Salvar medicamento" : "Criar medicamento"}
+              submitLabel={selectedMedication ? t("medicationsPage.save") : t("medicationsPage.create")}
             />
           </div>
           {selectedMedication ? (
@@ -471,12 +487,12 @@ export default function Medications() {
               onClick={() => setSelectedMedication(undefined)}
               type="button"
             >
-              Cancelar edição
+              {t("medicationsPage.cancelEdit")}
             </button>
           ) : null}
           {createMutation.isError || updateMutation.isError ? (
             <p className="mt-3 text-sm font-semibold text-danger">
-              Não foi possível salvar medicamento.
+              {t("medicationsPage.saveError")}
             </p>
           ) : null}
         </section>
@@ -484,44 +500,44 @@ export default function Medications() {
 
       <section className="grid gap-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="text-lg font-bold text-ink">Lista de medicamentos</h2>
+          <h2 className="text-lg font-bold text-ink">{t("medicationsPage.list")}</h2>
           <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_180px]">
             <label className="grid gap-1.5">
-              <span className="label">Filtrar</span>
+              <span className="label">{t("medicationsPage.filter")}</span>
               <input
                 className="field"
                 onChange={(event) => setMedicationFilter(event.target.value)}
-                placeholder="Nome, princípio ativo, alias"
+                placeholder={t("medicationsPage.filterPlaceholder")}
                 value={medicationFilter}
               />
             </label>
             <label className="grid gap-1.5">
-              <span className="label">Status da fonte</span>
+              <span className="label">{t("medicationsPage.sourceStatus")}</span>
               <select
                 className="field"
                 onChange={(event) => setSourceFilter(event.target.value)}
                 value={sourceFilter}
               >
-                <option value="todos">Todos</option>
-                <option value="demo">Demo</option>
-                <option value="pending_review">Pendente</option>
-                <option value="curated">Curado</option>
-                <option value="validated">Validado</option>
+                <option value="todos">{t("medicationsPage.all")}</option>
+                <option value="demo">{t("validationStatus.demo")}</option>
+                <option value="pending_review">{t("medicationsPage.pending")}</option>
+                <option value="curated">{t("validationStatus.curated")}</option>
+                <option value="validated">{t("validationStatus.validated")}</option>
               </select>
             </label>
           </div>
         </div>
-        {isLoading ? <LoadingState label="Carregando medicamentos" /> : null}
+        {isLoading ? <LoadingState label={t("medicationsPage.loading")} /> : null}
         {isError ? (
-          <StatusPanel actions={<button className="btn-secondary" onClick={() => void refetch()} type="button">Tentar novamente</button>} title="Não foi possível carregar o catálogo" tone="danger">
-            Nenhum dado foi presumido. Verifique a conexão e repita a consulta.
+          <StatusPanel actions={<button className="btn-secondary" onClick={() => void refetch()} type="button">{t("common.tryAgain")}</button>} title={t("medicationsPage.loadError")} tone="danger">
+            {t("medicationsPage.loadErrorBody")}
           </StatusPanel>
         ) : null}
         {!isLoading && medications.length === 0 ? (
-          <EmptyState title="Nenhum medicamento cadastrado" />
+          <EmptyState title={t("medicationsPage.empty")} />
         ) : null}
         {!isLoading && medications.length > 0 && filteredMedications.length === 0 ? (
-          <EmptyState title="Nenhum medicamento corresponde aos filtros" />
+          <EmptyState title={t("medicationsPage.noMatches")} />
         ) : null}
         {!isLoading && !isError && filteredMedications.length > 0 ? (
           <>
@@ -529,21 +545,21 @@ export default function Medications() {
             {filteredMedications.map((medication) => (
               <article className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm" key={medication.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><h3 className="font-bold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient} · {medication.therapeutic_class}</p></div>
+                  <div><h3 className="font-bold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient}, {medication.therapeutic_class}</p></div>
                   <SourceBadge jurisdiction={medication.source_jurisdiction} source={medication.evidence_source_type} status={medication.validation_status} />
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="label">Dose máxima</dt><dd className="mt-1 font-bold text-ink">{formatDose(medication.max_daily_dose_mg)}</dd></div>
-                  <div><dt className="label">Vias</dt><dd className="mt-1 text-slate-700">{joinList(medication.allowed_routes) || "-"}</dd></div>
-                  <div className="col-span-2"><dt className="label">Aliases</dt><dd className="mt-1 text-slate-700">{joinList(medication.commercial_aliases) || "-"}</dd></div>
+                  <div><dt className="label">{t("medicationsPage.maxDose")}</dt><dd className="mt-1 font-bold text-ink">{formatDose(medication.max_daily_dose_mg)}</dd></div>
+                  <div><dt className="label">{t("medicationsPage.routes")}</dt><dd className="mt-1 text-slate-700">{joinList(medication.allowed_routes) || "-"}</dd></div>
+                  <div className="col-span-2"><dt className="label">{t("medicationsPage.aliases")}</dt><dd className="mt-1 text-slate-700">{joinList(medication.commercial_aliases) || "-"}</dd></div>
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {medication.dose_by_weight_enabled ? <Badge tone="warning">Regra por peso</Badge> : null}
-                  {medication.validation_status !== "validated" ? <Badge tone="warning">Não validado</Badge> : <Badge tone="success">Validado</Badge>}
+                  {medication.dose_by_weight_enabled ? <Badge tone="warning">{t("medicationsPage.weightRule")}</Badge> : null}
+                  {medication.validation_status !== "validated" ? <Badge tone="warning">{t("medicationsPage.notValidated")}</Badge> : <Badge tone="success">{t("validationStatus.validated")}</Badge>}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button className="btn-secondary" onClick={() => setCounselingMedication(medication)} type="button"><BookOpen aria-hidden="true" className="h-4 w-4" />Orientações</button>
-                  {canManageMedication ? <button className="btn-secondary" onClick={() => setSelectedMedication(medication)} type="button"><Pencil aria-hidden="true" className="h-4 w-4" />Editar</button> : null}
+                  <button className="btn-secondary" onClick={() => setCounselingMedication(medication)} type="button"><BookOpen aria-hidden="true" className="h-4 w-4" />{t("medicationsPage.guidance")}</button>
+                  {canManageMedication ? <button className="btn-secondary" onClick={() => setSelectedMedication(medication)} type="button"><Pencil aria-hidden="true" className="h-4 w-4" />{t("medicationsPage.editShort")}</button> : null}
                 </div>
               </article>
             ))}
@@ -553,15 +569,15 @@ export default function Medications() {
               <table className="w-full min-w-[1240px] text-left text-sm">
                 <thead className="bg-slate-50 text-xs font-bold text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">Nome</th>
-                    <th className="px-4 py-3">Princípio ativo</th>
-                    <th className="px-4 py-3">Aliases</th>
-                    <th className="px-4 py-3">Fonte</th>
-                    <th className="px-4 py-3">Classe</th>
-                    <th className="px-4 py-3">Dose máxima</th>
-                    <th className="px-4 py-3">Cautelas</th>
-                    <th className="px-4 py-3">Vias</th>
-                    <th className="px-4 py-3 text-right">Ação</th>
+                    <th className="px-4 py-3">{t("medicationsPage.name")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.activeIngredient")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.aliases")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.source")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.class")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.maxDose")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.cautionsTitle")}</th>
+                    <th className="px-4 py-3">{t("medicationsPage.routes")}</th>
+                    <th className="px-4 py-3 text-right">{t("medicationsPage.action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -588,10 +604,10 @@ export default function Medications() {
                       </td>
                       <td className="px-4 py-3">
                         {[
-                          medication.renal_caution ? "renal" : "",
-                          medication.hepatic_caution ? "hepática" : "",
-                          medication.gastrointestinal_caution ? "gastrointestinal" : "",
-                          medication.elderly_caution ? "idosos" : "",
+                          medication.renal_caution ? t("medicationsPage.cautions.renal") : "",
+                          medication.hepatic_caution ? t("medicationsPage.cautions.hepatic") : "",
+                          medication.gastrointestinal_caution ? t("medicationsPage.cautions.gastrointestinal") : "",
+                          medication.elderly_caution ? t("medicationsPage.cautions.elderly") : "",
                         ]
                           .filter(Boolean)
                           .join(", ") || "-"}
@@ -602,21 +618,21 @@ export default function Medications() {
                           <button
                             className="btn-secondary"
                             onClick={() => setCounselingMedication(medication)}
-                            title={`Orientações de ${medication.brand_name}`}
+                            title={t("medicationsPage.guidanceOf", { name: medication.brand_name })}
                             type="button"
                           >
                             <BookOpen aria-hidden="true" className="h-4 w-4" />
-                            Orientações
+                            {t("medicationsPage.guidance")}
                           </button>
                           {canManageMedication ? (
                           <button
                             className="btn-secondary"
                             onClick={() => setSelectedMedication(medication)}
-                            title={`Editar ${medication.brand_name}`}
+                            title={t("medicationsPage.editOf", { name: medication.brand_name })}
                             type="button"
                           >
                             <Pencil aria-hidden="true" className="h-4 w-4" />
-                            Editar
+                            {t("medicationsPage.editShort")}
                           </button>
                           ) : null}
                         </div>
@@ -653,6 +669,7 @@ function MedicationCounselingPanel({
   onGenerate: () => void;
   onReview: (status: "curated" | "validated") => void;
 }) {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<"practical" | "taxonomy">("practical");
   const taxonomyGroups = taxonomy.reduce<Record<string, AdverseEffectTaxonomyEntry[]>>(
     (groups, item) => {
@@ -666,11 +683,11 @@ function MedicationCounselingPanel({
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-ink">Resumo prático de segurança</h2>
+          <h2 className="text-lg font-bold text-ink">{t("medicationsPage.practicalSummary")}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
             {medication
               ? `${medication.brand_name} (${medication.active_ingredient})`
-              : "Selecione um medicamento na lista para abrir a aba de orientações práticas."}
+              : t("medicationsPage.selectMedication")}
           </p>
         </div>
         <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1">
@@ -682,7 +699,7 @@ function MedicationCounselingPanel({
             onClick={() => setTab("practical")}
             type="button"
           >
-            Orientações práticas
+            {t("medicationsPage.practicalGuidance")}
           </button>
           <button
             className={[
@@ -692,7 +709,7 @@ function MedicationCounselingPanel({
             onClick={() => setTab("taxonomy")}
             type="button"
           >
-            Taxonomia
+            {t("medicationsPage.taxonomy")}
           </button>
         </div>
       </div>
@@ -705,21 +722,21 @@ function MedicationCounselingPanel({
                 className="btn-secondary"
                 disabled={!canReview || isGenerating}
                 onClick={onGenerate}
-                title="Gerar resumo a partir da fonte/RAG"
+                title={t("medicationsPage.generateTitle")}
                 type="button"
               >
                 <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                {isGenerating ? "Gerando..." : "Gerar resumo"}
+                {isGenerating ? t("common.generating") : t("medicationsPage.generate")}
               </button>
               <button
                 className="btn-primary"
                 disabled={!canReview || !summary || isReviewing}
                 onClick={() => onReview("validated")}
-                title="Revisar e aprovar resumo"
+                title={t("medicationsPage.reviewTitle")}
                 type="button"
               >
                 <CheckCircle aria-hidden="true" className="h-4 w-4" />
-                {isReviewing ? "Revisando..." : "Aprovar resumo"}
+                {isReviewing ? t("medicationsPage.reviewing") : t("medicationsPage.approveSummary")}
               </button>
               {summary ? (
                 <SourceBadge
@@ -735,48 +752,48 @@ function MedicationCounselingPanel({
             <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
               <article className="rounded-lg border border-slate-100 bg-slate-50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-ink">Orientações ao paciente</h3>
+                  <h3 className="text-sm font-bold text-ink">{t("medicationsPage.patientGuidance")}</h3>
                   <span className="rounded-lg bg-surface px-3 py-1 text-xs font-bold text-slate-700">
-                    confiança {summary.confidence}
+                    {t("medicationsPage.confidence", { level: translateCode("clinicalLevel", summary.confidence) })}
                   </span>
                 </div>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   {summary.patient_friendly_summary}
                 </p>
                 <div className="mt-4 grid gap-3">
-                  <EffectChips title="Efeitos principais" values={summary.main_adverse_effects} />
-                  <EffectChips title="Atividades" values={summary.activity_warnings} />
-                  <EffectChips title="Sinais de alerta" values={summary.red_flags} />
+                  <EffectChips title={t("medicationsPage.mainEffects")} values={summary.main_adverse_effects} />
+                  <EffectChips title={t("medicationsPage.activities")} values={summary.activity_warnings} />
+                  <EffectChips title={t("medicationsPage.redFlags")} values={summary.red_flags} />
                 </div>
               </article>
 
               <article className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                <h3 className="text-sm font-bold text-ink">Resumo profissional</h3>
+                <h3 className="text-sm font-bold text-ink">{t("medicationsPage.professionalSummary")}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   {summary.professional_summary}
                 </p>
                 <dl className="mt-4 grid gap-2 text-sm text-slate-600">
                   <div>
-                    <dt className="label">Fonte</dt>
+                    <dt className="label">{t("medicationsPage.source")}</dt>
                     <dd className="mt-1 font-semibold text-ink">
                       {summary.source_name} [{summary.jurisdiction}]
                     </dd>
                   </div>
                   <div>
-                    <dt className="label">Status</dt>
+                    <dt className="label">{t("medicationsPage.status")}</dt>
                     <dd className="mt-1 font-semibold text-ink">
-                      {summary.validation_status}
-                      {summary.requires_review ? " - revisão pendente" : ""}
+                      {formatValidationStatus(summary.validation_status)}
+                      {summary.requires_review ? ` (${t("medicationsPage.reviewPending")})` : ""}
                     </dd>
                   </div>
                 </dl>
                 <div className="mt-4 grid gap-2">
-                  <EffectChips title="Sono/atenção" values={summary.sleep_effects} />
-                  <EffectChips title="Humor" values={summary.mood_behavior_effects} />
-                  <EffectChips title="Sexual/reprodutivo" values={summary.libido_sexual_effects} />
-                  <EffectChips title="Neurológico" values={summary.neurologic_effects} />
+                  <EffectChips title={t("medicationsPage.sleep")} values={summary.sleep_effects} />
+                  <EffectChips title={t("medicationsPage.mood")} values={summary.mood_behavior_effects} />
+                  <EffectChips title={t("medicationsPage.sexual")} values={summary.libido_sexual_effects} />
+                  <EffectChips title={t("medicationsPage.neurologic")} values={summary.neurologic_effects} />
                   <EffectChips
-                    title="Temperatura"
+                    title={t("medicationsPage.temperature")}
                     values={summary.temperature_regulation_effects}
                   />
                 </div>
@@ -784,7 +801,7 @@ function MedicationCounselingPanel({
             </div>
           ) : (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-              Nenhum resumo selecionado ou gerado para exibição.
+              {t("medicationsPage.noSummary")}
             </div>
           )}
         </div>
@@ -792,14 +809,14 @@ function MedicationCounselingPanel({
         <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {Object.entries(taxonomyGroups).map(([category, entries]) => (
             <article className="rounded-lg border border-slate-100 bg-slate-50 p-4" key={category}>
-              <h3 className="text-sm font-bold text-ink">{category}</h3>
+              <h3 className="text-sm font-bold text-ink">{translateCode("adverseEffectCategories", category)}</h3>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {entries.map((entry) => (
                   <span
                     className="rounded-lg bg-surface px-2 py-1 text-xs font-semibold text-slate-700"
                     key={entry.code}
                   >
-                    {entry.code}
+                    {formatAdverseEffect(entry.code)}
                   </span>
                 ))}
               </div>
@@ -822,7 +839,7 @@ function EffectChips({ title, values }: { title: string; values: string[] }) {
               className="rounded-lg border border-slate-200 bg-surface px-2 py-1 text-xs font-semibold text-slate-700"
               key={value}
             >
-              {value}
+              {formatAdverseEffect(value)}
             </span>
           ))
         ) : (

@@ -5,6 +5,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import LoadingState from "./components/LoadingState";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { APP_ROUTES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes";
+import { useAuth } from "./context/AuthContext";
 
 const AccessDenied = lazy(() => import("./pages/AccessDenied"));
 const AISettings = lazy(() => import("./pages/AISettings"));
@@ -20,9 +22,19 @@ const Patients = lazy(() => import("./pages/Patients"));
 const Pharmacy = lazy(() => import("./pages/Pharmacy"));
 const PrescriptionCheck = lazy(() => import("./pages/PrescriptionCheck"));
 const Protocols = lazy(() => import("./pages/Protocols"));
+const PublicBooking = lazy(() => import("./pages/PublicBooking"));
 const Reports = lazy(() => import("./pages/Reports"));
 const Research = lazy(() => import("./pages/Research"));
+const Schedule = lazy(() => import("./pages/Schedule"));
 const Users = lazy(() => import("./pages/Users"));
+
+/** Quem não tem painel (recepção) começa na primeira área que pode usar. */
+function Home() {
+  const { can, canAny } = useAuth();
+  if (can("dashboard.view")) return <Dashboard />;
+  const landing = APP_ROUTES.find((route) => route.to !== "/" && route.capability && routeAllowed(route, canAny));
+  return <Navigate replace to={landing?.to ?? "/help"} />;
+}
 
 export default function App() {
   const { t } = useTranslation();
@@ -30,13 +42,16 @@ export default function App() {
     <Suspense fallback={<LoadingState label={t("common.loadingScreen")} />}>
       <Routes>
         <Route path="login" element={<Login />} />
+        <Route path="booking" element={<PublicBooking />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
-            <Route element={<ProtectedRoute capabilities={["dashboard.view"]} />}>
-              <Route index element={<Dashboard />} />
-            </Route>
+            <Route index element={<Home />} />
             <Route path="access-denied" element={<AccessDenied />} />
             <Route path="help" element={<Help />} />
+
+            <Route element={<ProtectedRoute capabilities={[...SCHEDULE_CAPABILITIES]} requireAnyCapability />}>
+              <Route path="schedule" element={<Schedule />} />
+            </Route>
 
             <Route element={<ProtectedRoute capabilities={["patient.read"]} />}>
               <Route path="patients" element={<Patients />} />

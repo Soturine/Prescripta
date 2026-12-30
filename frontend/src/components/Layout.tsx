@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
-import { APP_ROUTES, findRoute } from "../config/routes";
+import { APP_ROUTES, findRoute, routeAllowed } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
-import type { Capability } from "../types/user";
 import { formatRole } from "../utils/formatters";
 import LanguageSelector from "./LanguageSelector";
 import Sidebar from "./Sidebar";
@@ -15,7 +14,7 @@ import Badge from "./ui/Badge";
 const SIDEBAR_PREFERENCE = "prescripta:sidebar-collapsed";
 
 export default function Layout() {
-  const { logout, user, can } = useAuth();
+  const { logout, user, canAny } = useAuth();
   const { t } = useTranslation();
   const location = useLocation();
   const route = findRoute(location.pathname);
@@ -24,11 +23,9 @@ export default function Layout() {
   const [collapsed, setCollapsed] = useState(
     () => window.localStorage.getItem(SIDEBAR_PREFERENCE) === "true",
   );
-  const visibleRoutes = APP_ROUTES.filter(
-    (item) => item.capability === null || can(item.capability as Capability),
-  );
+  const visibleRoutes = APP_ROUTES.filter((item) => routeAllowed(item, canAny));
   const mobileRoutes = visibleRoutes
-    .filter((item) => ["/", "/patients", "/prescription-check"].includes(item.to))
+    .filter((item) => ["/", "/schedule", "/patients", "/prescription-check"].includes(item.to))
     .slice(0, 3);
 
   useEffect(() => {

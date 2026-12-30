@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Plus, Save, Search, ShieldCheck, UserCog } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
@@ -9,10 +10,11 @@ import PageHeader from "../components/PageHeader";
 import Badge from "../components/ui/Badge";
 import Modal from "../components/ui/Modal";
 import StatusPanel from "../components/ui/StatusPanel";
-import { CAPABILITY_LABELS, PROFESSIONAL_TEMPLATES } from "../config/professionalProfiles";
+import { PROFESSIONAL_TEMPLATES } from "../config/professionalProfiles";
+import { currentLocale } from "../i18n";
 import { createUser, fetchUsers, updateUserClinicalProfile, updateUserRole, updateUserStatus } from "../services/api";
 import type { Capability, User, UserCreatePayload, UserRole } from "../types/user";
-import { formatDateTime, formatRole } from "../utils/formatters";
+import { formatCapability, formatDateTime, formatRole } from "../utils/formatters";
 
 const roles = Object.keys(PROFESSIONAL_TEMPLATES) as UserRole[];
 
@@ -41,6 +43,7 @@ function initialUser(role: UserRole = "medico"): UserCreatePayload {
 }
 
 export default function Users() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [form, setForm] = useState<UserCreatePayload>(() => initialUser());
   const [createOpen, setCreateOpen] = useState(false);
@@ -82,8 +85,8 @@ export default function Users() {
   });
 
   const filteredUsers = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase("pt-BR");
-    return users.filter((user) => !term || `${user.name} ${user.email} ${formatRole(user.role)}`.toLocaleLowerCase("pt-BR").includes(term));
+    const term = search.trim().toLocaleLowerCase(currentLocale());
+    return users.filter((user) => !term || `${user.name} ${user.email} ${formatRole(user.role)}`.toLocaleLowerCase(currentLocale()).includes(term));
   }, [search, users]);
   const isMedicalProfile = profileUser?.role === "medico";
 
@@ -110,26 +113,26 @@ export default function Users() {
 
   async function changeRole(user: User, role: UserRole) {
     if (role === user.role) return;
-    const confirmed = window.confirm(`Alterar ${user.name} para ${formatRole(role)}? As capacidades serão substituídas pelo template de menor privilégio.`);
+    const confirmed = window.confirm(t("usersPage.confirmRole", { name: user.name, role: formatRole(role) }));
     if (confirmed) await roleMutation.mutateAsync({ user, role });
   }
 
   return (
     <div className="grid gap-6 lg:gap-8">
-      <PageHeader title="Acessos e perfis" description="Profissão, especialidade e capacidades são dimensões separadas. Administração não recebe acesso clínico automaticamente." actions={<button className="btn-primary" onClick={() => setCreateOpen(true)} type="button"><Plus aria-hidden="true" className="h-4 w-4" />Novo usuário</button>} />
+      <PageHeader title={t("usersPage.title")} description={t("usersPage.description")} actions={<button className="btn-primary" onClick={() => setCreateOpen(true)} type="button"><Plus aria-hidden="true" className="h-4 w-4" />{t("usersPage.new")}</button>} />
 
-      <StatusPanel title="Menor privilégio ativo" tone="info">Mudanças de papel aplicam um template seguro; capacidades podem ser reduzidas individualmente. A autorização por paciente continua exigindo vínculo, grant ou break-glass.</StatusPanel>
+      <StatusPanel title={t("usersPage.leastPrivilege")} tone="info">{t("usersPage.leastPrivilegeBody")}</StatusPanel>
 
       <section className="surface-card p-4 sm:p-5">
         <label className="grid gap-1.5">
-          <span className="label">Buscar usuário</span>
-          <span className="relative max-w-xl"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="field pl-10" onChange={(event) => setSearch(event.target.value)} placeholder="Nome, e-mail ou perfil" type="search" value={search} /></span>
+          <span className="label">{t("usersPage.search")}</span>
+          <span className="relative max-w-xl"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="field pl-10" onChange={(event) => setSearch(event.target.value)} placeholder={t("usersPage.searchPlaceholder")} type="search" value={search} /></span>
         </label>
       </section>
 
-      {isLoading ? <LoadingState label="Carregando perfis" /> : null}
-      {error ? <StatusPanel actions={<button className="btn-secondary" onClick={() => void refetch()} type="button">Tentar novamente</button>} title="Falha ao carregar usuários" tone="danger" /> : null}
-      {!isLoading && !error && filteredUsers.length === 0 ? <EmptyState title="Nenhum usuário encontrado" /> : null}
+      {isLoading ? <LoadingState label={t("usersPage.loading")} /> : null}
+      {error ? <StatusPanel actions={<button className="btn-secondary" onClick={() => void refetch()} type="button">{t("common.tryAgain")}</button>} title={t("usersPage.loadError")} tone="danger" /> : null}
+      {!isLoading && !error && filteredUsers.length === 0 ? <EmptyState title={t("usersPage.empty")} /> : null}
 
       {!isLoading && !error && filteredUsers.length ? (
         <div className="grid gap-3">
@@ -138,44 +141,44 @@ export default function Users() {
               <div className="grid gap-4 lg:grid-cols-[minmax(14rem,1fr)_minmax(14rem,.8fr)_minmax(13rem,.7fr)_auto] lg:items-center">
                 <div className="flex items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><UserCog aria-hidden="true" className="h-5 w-5" /></span>
-                  <div className="min-w-0"><h2 className="truncate font-bold text-ink">{user.name}</h2><p className="truncate text-xs text-slate-500">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><Badge tone={user.is_active ? "success" : "neutral"}>{user.is_active ? "Ativo" : "Inativo"}</Badge><Badge>{user.capabilities.length} capacidades</Badge></div></div>
+                  <div className="min-w-0"><h2 className="truncate font-bold text-ink">{user.name}</h2><p className="truncate text-xs text-slate-500">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><Badge tone={user.is_active ? "success" : "neutral"}>{user.is_active ? t("status.active") : t("status.inactive")}</Badge><Badge>{t("usersPage.capabilityCount", { count: user.capabilities.length })}</Badge></div></div>
                 </div>
-                <label className="grid gap-1.5"><span className="label">Papel global</span><select className="field" disabled={roleMutation.isPending} onChange={(event) => void changeRole(user, event.target.value as UserRole)} value={user.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></label>
-                <div><p className="label">Perfil profissional</p><p className="mt-1 text-sm font-bold text-slate-700">{PROFESSIONAL_TEMPLATES[user.role].description}</p><p className="mt-1 text-xs text-slate-500">Criado {formatDateTime(user.created_at)}</p></div>
-                <div className="flex flex-wrap gap-2 lg:justify-end"><button className="btn-secondary" onClick={() => openProfile(user)} type="button"><KeyRound aria-hidden="true" className="h-4 w-4" />Capacidades</button><button className="btn-secondary" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: user.id, is_active: !user.is_active })} type="button"><Save aria-hidden="true" className="h-4 w-4" />{user.is_active ? "Inativar" : "Ativar"}</button></div>
+                <label className="grid gap-1.5"><span className="label">{t("usersPage.globalRole")}</span><select className="field" disabled={roleMutation.isPending} onChange={(event) => void changeRole(user, event.target.value as UserRole)} value={user.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></label>
+                <div><p className="label">{t("usersPage.professionalProfile")}</p><p className="mt-1 text-sm font-bold text-slate-700">{t(`profileDescriptions.${user.role}`)}</p><p className="mt-1 text-xs text-slate-500">{t("usersPage.createdAt", { date: formatDateTime(user.created_at) })}</p></div>
+                <div className="flex flex-wrap gap-2 lg:justify-end"><button className="btn-secondary" onClick={() => openProfile(user)} type="button"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("usersPage.capabilities")}</button><button className="btn-secondary" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: user.id, is_active: !user.is_active })} type="button"><Save aria-hidden="true" className="h-4 w-4" />{user.is_active ? t("usersPage.deactivate") : t("usersPage.activate")}</button></div>
               </div>
             </article>
           ))}
         </div>
       ) : null}
 
-      <Modal description="Somente dados fictícios. O template pode ser reduzido antes da criação." onClose={() => setCreateOpen(false)} open={createOpen} title="Novo usuário">
+      <Modal description={t("usersPage.newDescription")} onClose={() => setCreateOpen(false)} open={createOpen} title={t("usersPage.new")}>
         <form className="grid gap-5" onSubmit={handleCreate}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nome"><input className="field" onChange={(event) => setForm((value) => ({ ...value, name: event.target.value }))} required value={form.name} /></Field>
-            <Field label="E-mail"><input className="field" onChange={(event) => setForm((value) => ({ ...value, email: event.target.value }))} required type="email" value={form.email} /></Field>
-            <Field label="Senha inicial"><input className="field" minLength={8} onChange={(event) => setForm((value) => ({ ...value, password: event.target.value }))} required type="password" value={form.password} /></Field>
-            <Field label="Papel global"><select className="field" onChange={(event) => changeFormRole(event.target.value as UserRole)} value={form.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></Field>
-            <Field label="Credencial demo"><input className="field" onChange={(event) => setForm((value) => ({ ...value, credential_code_demo: event.target.value || null }))} placeholder="Nunca use credencial real" value={form.credential_code_demo ?? ""} /></Field>
-            <Field label="Região"><input className="field" maxLength={20} onChange={(event) => setForm((value) => ({ ...value, credential_region: event.target.value.toUpperCase() || null }))} value={form.credential_region ?? ""} /></Field>
+            <Field label={t("patientForm.name")}><input className="field" onChange={(event) => setForm((value) => ({ ...value, name: event.target.value }))} required value={form.name} /></Field>
+            <Field label={t("patientForm.email")}><input className="field" onChange={(event) => setForm((value) => ({ ...value, email: event.target.value }))} required type="email" value={form.email} /></Field>
+            <Field label={t("usersPage.initialPassword")}><input className="field" minLength={8} onChange={(event) => setForm((value) => ({ ...value, password: event.target.value }))} required type="password" value={form.password} /></Field>
+            <Field label={t("usersPage.globalRole")}><select className="field" onChange={(event) => changeFormRole(event.target.value as UserRole)} value={form.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></Field>
+            <Field label={t("usersPage.demoCredential")}><input className="field" onChange={(event) => setForm((value) => ({ ...value, credential_code_demo: event.target.value || null }))} placeholder={t("usersPage.credentialPlaceholder")} value={form.credential_code_demo ?? ""} /></Field>
+            <Field label={t("usersPage.region")}><input className="field" maxLength={20} onChange={(event) => setForm((value) => ({ ...value, credential_region: event.target.value.toUpperCase() || null }))} value={form.credential_region ?? ""} /></Field>
           </div>
-          <div className="subtle-panel p-4"><p className="text-sm font-bold text-ink">Template: {form.capabilities?.length ?? 0} capacidades</p><p className="mt-1 text-xs leading-5 text-slate-600">{PROFESSIONAL_TEMPLATES[form.role].description}</p></div>
-          {createMutation.isError ? <p className="field-error" role="alert">Não foi possível criar. Revise o perfil e o e-mail.</p> : null}
-          <button className="btn-primary justify-self-end" disabled={createMutation.isPending} type="submit"><Plus aria-hidden="true" className="h-4 w-4" />{createMutation.isPending ? "Criando…" : "Criar usuário"}</button>
+          <div className="subtle-panel p-4"><p className="text-sm font-bold text-ink">{t("usersPage.templateCount", { count: form.capabilities?.length ?? 0 })}</p><p className="mt-1 text-xs leading-5 text-slate-600">{t(`profileDescriptions.${form.role}`)}</p></div>
+          {createMutation.isError ? <p className="field-error" role="alert">{t("usersPage.createError")}</p> : null}
+          <button className="btn-primary justify-self-end" disabled={createMutation.isPending} type="submit"><Plus aria-hidden="true" className="h-4 w-4" />{createMutation.isPending ? t("usersPage.creating") : t("usersPage.create")}</button>
         </form>
       </Modal>
 
-      <Modal description="Selecione somente o necessário. O backend rejeita capacidades fora do template profissional." onClose={() => setProfileUser(null)} open={Boolean(profileUser)} title={`Capacidades de ${profileUser?.name ?? "usuário"}`}>
+      <Modal description={t("usersPage.capabilitiesDescription")} onClose={() => setProfileUser(null)} open={Boolean(profileUser)} title={t("usersPage.capabilitiesOf", { name: profileUser?.name ?? t("usersPage.user") })}>
         {profileUser ? (
           <div>
             <div className="grid gap-2 sm:grid-cols-2">
               {PROFESSIONAL_TEMPLATES[profileUser.role].capabilities.map((capability) => (
-                <label className="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm" key={capability}><input checked={profileCapabilities.includes(capability)} className="mt-0.5 h-4 w-4 accent-ocean" onChange={() => toggleCapability(capability)} type="checkbox" /><span><span className="block font-bold text-ink">{CAPABILITY_LABELS[capability]}</span><span className="mt-0.5 block text-xs text-slate-500">{capability}</span></span></label>
+                <label className="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm" key={capability}><input checked={profileCapabilities.includes(capability)} className="mt-0.5 h-4 w-4 accent-ocean" onChange={() => toggleCapability(capability)} type="checkbox" /><span><span className="block font-bold text-ink">{formatCapability(capability)}</span><span className="mt-0.5 block text-xs text-slate-500">{capability}</span></span></label>
               ))}
             </div>
-            {isMedicalProfile ? <div className="mt-4"><Field label="Especialidades (códigos separados por vírgula)"><input className="field" onChange={(event) => setSpecialties(event.target.value)} value={specialties} /></Field></div> : null}
-            {profileMutation.isError ? <p className="field-error mt-3" role="alert">O backend recusou a combinação de profissão, especialidade ou capacidade.</p> : null}
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button className="btn-secondary" onClick={() => setProfileUser(null)} type="button">Cancelar</button><button className="btn-primary" disabled={profileMutation.isPending} onClick={() => profileMutation.mutate({ user: profileUser, capabilities: profileCapabilities, specialty_codes: specialties.split(",").map((item) => item.trim()).filter(Boolean) })} type="button"><ShieldCheck aria-hidden="true" className="h-4 w-4" />Salvar menor privilégio</button></div>
+            {isMedicalProfile ? <div className="mt-4"><Field label={t("usersPage.specialties")}><input className="field" onChange={(event) => setSpecialties(event.target.value)} value={specialties} /></Field></div> : null}
+            {profileMutation.isError ? <p className="field-error mt-3" role="alert">{t("usersPage.profileError")}</p> : null}
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button className="btn-secondary" onClick={() => setProfileUser(null)} type="button">{t("common.cancel")}</button><button className="btn-primary" disabled={profileMutation.isPending} onClick={() => profileMutation.mutate({ user: profileUser, capabilities: profileCapabilities, specialty_codes: specialties.split(",").map((item) => item.trim()).filter(Boolean) })} type="button"><ShieldCheck aria-hidden="true" className="h-4 w-4" />{t("usersPage.save")}</button></div>
           </div>
         ) : null}
       </Modal>

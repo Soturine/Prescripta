@@ -29,10 +29,11 @@ import type {
   ResearchQueryPreview,
   StudyWorkspace,
 } from "../../types/research";
-import { formatStatus } from "../../utils/formatters";
+import { formatStatus, humanizeTechnicalValue } from "../../utils/formatters";
 import Badge from "../ui/Badge";
 import StatusPanel from "../ui/StatusPanel";
 import Tabs from "../ui/Tabs";
+import TechnicalDetails from "../ui/TechnicalDetails";
 
 type Props = {
   studyId: string;
@@ -68,6 +69,15 @@ function asArray(value: unknown): Array<Record<string, unknown>> {
 
 function numberValue(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+// Resumo estatístico da célula como texto ("n: 20, mean: 56"); as chaves são termos do método.
+function summarizeCell(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value !== "object") return String(value);
+  return Object.entries(value)
+    .map(([key, entry]) => `${key.replace(/_/g, " ")}: ${summarizeCell(entry)}`)
+    .join(", ");
 }
 
 function syntheticRecords(count: number, group: "exposed" | "comparator") {
@@ -341,7 +351,7 @@ export default function ResearchV092Panel({
                 ["exposure", exposedRun?.id],
                 ["comparator", comparatorRun?.id],
                 ["outcome", reviewedOutcomes[0]?.name],
-                ["timeAtRisk", "90–119 days"],
+                ["timeAtRisk", t("research.v092.signal.followUpRange", { from: 90, to: 119 })],
               ].map(([key, value]) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={key}>
                   <dt className="text-xs font-bold text-slate-500">
@@ -404,7 +414,7 @@ export default function ResearchV092Panel({
                 {[
                   ["exposed", tableOne.exposed_n],
                   ["comparator", tableOne.comparator_n],
-                  ["status", current.status],
+                  ["status", formatStatus(current.status)],
                   ["hash", `${current.content_hash.slice(0, 12)}…`],
                 ].map(([key, value]) => (
                   <div className="surface-card p-4" key={key as string}>
@@ -453,11 +463,11 @@ export default function ResearchV092Panel({
                         <tr className="border-t border-slate-100" key={`${String(row.variable)}-${index}`}>
                           <th className="p-3 font-bold" scope="row">
                             {String(row.variable)}
-                            {row.level ? ` · ${String(row.level)}` : ""}
+                            {row.level ? ` (${String(row.level)})` : ""}
                           </th>
-                          <td className="p-3"><code>{JSON.stringify(row.exposed)}</code></td>
-                          <td className="p-3"><code>{JSON.stringify(row.comparator)}</code></td>
-                          <td className="p-3">{String(row.smd_before ?? "not_computable")}</td>
+                          <td className="p-3">{summarizeCell(row.exposed)}</td>
+                          <td className="p-3">{summarizeCell(row.comparator)}</td>
+                          <td className="p-3">{String(row.smd_before ?? t("common.notCalculable"))}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -480,9 +490,13 @@ export default function ResearchV092Panel({
             <p className="mt-2 text-sm text-slate-600">
               {t("research.v093.sensitivity.body")}
             </p>
-            <pre className="mt-4 max-h-64 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink">
-              {JSON.stringify(sensitivity, null, 2)}
-            </pre>
+            <div className="mt-4">
+              <TechnicalDetails>
+                <pre className="max-h-64 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink">
+                  {JSON.stringify(sensitivity, null, 2)}
+                </pre>
+              </TechnicalDetails>
+            </div>
           </div>
         </div>
       ) : null}
@@ -523,7 +537,7 @@ export default function ResearchV092Panel({
             </div>
             {evidencePlan ? (
               <p className="mt-3 text-sm">
-                v{evidencePlan.version} · {formatStatus(evidencePlan.status)} · {evidencePlan.result_count}{" "}
+                v{evidencePlan.version}, {formatStatus(evidencePlan.status)}, {evidencePlan.result_count}{" "}
                 {t("research.v093.evidence.results")}
               </p>
             ) : null}
@@ -535,7 +549,7 @@ export default function ResearchV092Panel({
                 <div className="rounded-xl border border-slate-200 p-3" key={source.id}>
                   <strong className="text-sm">{source.title}</strong>
                   <p className="mt-1 text-xs text-slate-500">
-                    {source.identifier} · {formatStatus(source.review_status)}
+                    {source.identifier}, {formatStatus(source.review_status)}
                   </p>
                 </div>
               ))}
@@ -581,11 +595,15 @@ export default function ResearchV092Panel({
             <p className="mt-4 text-xs font-bold text-slate-500">
               {t("research.v093.agent.tools")}
             </p>
-            <p className="mt-2 text-sm">{agentRun?.allowed_tools.join(" · ") ?? "—"}</p>
+            <p className="mt-2 text-sm">{agentRun?.allowed_tools.map(humanizeTechnicalValue).join(", ") ?? "—"}</p>
             {agentRun ? (
-              <pre className="mt-4 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
-                {JSON.stringify({ budget: agentRun.budgets, usage: agentRun.usage }, null, 2)}
-              </pre>
+              <div className="mt-4">
+                <TechnicalDetails>
+                  <pre className="overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
+                    {JSON.stringify({ budget: agentRun.budgets, usage: agentRun.usage }, null, 2)}
+                  </pre>
+                </TechnicalDetails>
+              </div>
             ) : null}
           </div>
         </div>
@@ -596,7 +614,7 @@ export default function ResearchV092Panel({
           <div className="flex items-start gap-3">
             <Bot aria-hidden="true" className="h-7 w-7 text-cyan-700" />
             <div>
-              <h2 className="font-bold">Research Copilot v2</h2>
+              <h2 className="font-bold">{t("research.v092.tabs.copilot")}</h2>
               <p className="mt-1 text-sm text-slate-600">
                 {t("research.v092.copilot.body")}
               </p>
@@ -666,13 +684,17 @@ export default function ResearchV092Panel({
                 <pre className="mt-3 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
                   {queryPreview.normalized_query}
                 </pre>
-                <pre className="mt-3 overflow-auto rounded-xl bg-slate-100 p-3 text-xs text-slate-800">
-                  {JSON.stringify(
-                    asRecord(asRecord(queryPreview.structured_interpretation).planner),
-                    null,
-                    2,
-                  )}
-                </pre>
+                <div className="mt-3">
+                  <TechnicalDetails>
+                    <pre className="overflow-auto rounded-xl bg-slate-100 p-3 text-xs text-slate-800">
+                      {JSON.stringify(
+                        asRecord(asRecord(queryPreview.structured_interpretation).planner),
+                        null,
+                        2,
+                      )}
+                    </pre>
+                  </TechnicalDetails>
+                </div>
               </>
             ) : null}
           </div>
@@ -741,7 +763,7 @@ function MethodCard({
           <caption className="sr-only">
             {t("research.v092.methods.balanceTable", { method })}
           </caption>
-          <thead><tr><th className="p-2">Variable</th><th className="p-2">Before</th><th className="p-2">After</th></tr></thead>
+          <thead><tr><th className="p-2">{t("research.v092.tableOne.variable")}</th><th className="p-2">{t("research.v092.methods.before")}</th><th className="p-2">{t("research.v092.methods.after")}</th></tr></thead>
           <tbody>
             {balance.map((item, index) => (
               <tr className="border-t border-slate-100" key={`${String(item.variable)}-table-${index}`}>

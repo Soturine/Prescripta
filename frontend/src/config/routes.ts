@@ -1,5 +1,6 @@
 import {
   BookOpenCheck,
+  CalendarDays,
   CircleHelp,
   ClipboardCheck,
   DatabaseZap,
@@ -19,8 +20,17 @@ import type { LucideIcon } from "lucide-react";
 
 import type { Capability } from "../types/user";
 
+/** Quem tem qualquer uma destas entra na agenda; as abas seguem cada capacidade. */
+export const SCHEDULE_CAPABILITIES = [
+  "schedule.read_own",
+  "schedule.read_unit",
+  "schedule.manage",
+  "schedule.configure",
+] as const satisfies readonly Capability[];
+
 export const APP_ROUTES = [
   { to: "/", labelKey: "nav.overview", shortLabelKey: "nav.overviewShort", icon: LayoutDashboard, section: "workspace", capability: "dashboard.view" },
+  { to: "/schedule", labelKey: "nav.schedule", icon: CalendarDays, section: "clinical", capability: SCHEDULE_CAPABILITIES },
   { to: "/patients", labelKey: "nav.patients", icon: Users, section: "clinical", capability: "patient.read" },
   { to: "/medications", labelKey: "nav.medications", icon: Pill, section: "clinical", capability: "medication.read" },
   { to: "/prescription-check", labelKey: "nav.prescriptionCheck", icon: ClipboardCheck, section: "clinical", capability: "prescription.check" },
@@ -40,7 +50,7 @@ export const APP_ROUTES = [
   shortLabelKey?: string;
   icon: LucideIcon;
   section: "workspace" | "clinical" | "evidence" | "research" | "governance" | "help";
-  capability: Capability | null;
+  capability: Capability | readonly Capability[] | null;
 }>;
 
 export const NAV_SECTION_KEYS = {
@@ -51,6 +61,13 @@ export const NAV_SECTION_KEYS = {
   governance: "nav.sections.governance",
   help: "nav.sections.help",
 } as const;
+
+export function routeAllowed(
+  route: { capability: Capability | readonly Capability[] | null },
+  canAny: (...capabilities: Capability[]) => boolean,
+) {
+  return route.capability === null || canAny(...[route.capability].flat());
+}
 
 export function findRoute(pathname: string) {
   return [...APP_ROUTES]

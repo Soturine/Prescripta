@@ -6,7 +6,8 @@ export type UserRole =
   | "psicologo"
   | "auditor"
   | "pesquisador"
-  | "clinical_safety_officer";
+  | "clinical_safety_officer"
+  | "recepcao";
 
 export type Profession =
   | "administration"
@@ -16,7 +17,8 @@ export type Profession =
   | "psychology"
   | "audit"
   | "research"
-  | "clinical_safety";
+  | "clinical_safety"
+  | "reception";
 
 export type Capability =
   | "dashboard.view"
@@ -54,6 +56,7 @@ export type Capability =
   | "research.patient_journey.read"
   | "research.package.export"
   | "research.ai.use"
+  | "research.agent.use"
   | "terminology.read"
   | "terminology.manage"
   | "terminology.mapping.propose"
@@ -78,7 +81,12 @@ export type Capability =
   | "user.manage"
   | "ai.status.view"
   | "ai.settings.manage"
-  | "system.health.view";
+  | "system.health.view"
+  | "schedule.read_own"
+  | "schedule.read_unit"
+  | "schedule.manage"
+  | "schedule.configure"
+  | "encounter.conduct";
 
 export type User = {
   id: number;

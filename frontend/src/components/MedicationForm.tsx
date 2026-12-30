@@ -1,6 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { TFunction } from "i18next";
 import { Plus, Save } from "lucide-react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
 import type { ActiveIngredient } from "../types/catalog";
@@ -10,12 +13,12 @@ import Autocomplete from "./Autocomplete";
 import ControlledSelect from "./ControlledSelect";
 import TagInput from "./TagInput";
 
-const medicationSchema = z.object({
+const createMedicationSchema = (t: TFunction) => z.object({
   active_ingredient_id: z.number().optional(),
-  brand_name: z.string().min(2, "Informe o nome comercial."),
-  active_ingredient: z.string().min(2, "Informe o princípio ativo."),
+  brand_name: z.string().min(2, t("medicationForm.errors.brand")),
+  active_ingredient: z.string().min(2, t("medicationForm.errors.ingredient")),
   commercial_aliases: z.string().optional(),
-  therapeutic_class: z.string().min(2, "Informe a classe."),
+  therapeutic_class: z.string().min(2, t("medicationForm.errors.class")),
   therapeutic_classes: z.string().optional(),
   source_jurisdiction: z.string().min(2),
   evidence_source_type: z.string().min(2),
@@ -23,7 +26,7 @@ const medicationSchema = z.object({
   concentration: z.string().optional(),
   pharmaceutical_form: z.string().optional(),
   evidence_source_url: z.string().optional(),
-  max_daily_dose_mg: z.number().positive("Informe a dose máxima."),
+  max_daily_dose_mg: z.number().positive(t("medicationForm.errors.maxDose")),
   dose_mg_per_kg: z.number().positive().optional(),
   dose_by_weight_enabled: z.boolean(),
   max_duration_days: z.number().positive().optional(),
@@ -32,7 +35,7 @@ const medicationSchema = z.object({
   monitoring_required: z.boolean(),
   monitoring_notes: z.string().optional(),
   condition_specific_limits: z.string().optional(),
-  allowed_routes: z.string().min(2, "Informe ao menos uma via."),
+  allowed_routes: z.string().min(2, t("medicationForm.errors.route")),
   contraindications: z.string().optional(),
   renal_caution: z.boolean(),
   hepatic_caution: z.boolean(),
@@ -62,7 +65,7 @@ const medicationSchema = z.object({
   notes: z.string().optional(),
 });
 
-type MedicationFormValues = z.infer<typeof medicationSchema>;
+type MedicationFormValues = z.infer<ReturnType<typeof createMedicationSchema>>;
 
 type MedicationFormProps = {
   initialMedication?: Medication;
@@ -77,13 +80,15 @@ export default function MedicationForm({
   submitLabel,
   onSubmit,
 }: MedicationFormProps) {
+  const { t } = useTranslation();
+  const schema = useMemo(() => createMedicationSchema(t), [t]);
   const {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
     reset,
   } = useForm<MedicationFormValues>({
-    resolver: zodResolver(medicationSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       active_ingredient_id: initialMedication?.active_ingredient_id ?? undefined,
       brand_name: initialMedication?.brand_name ?? "",
@@ -255,7 +260,7 @@ export default function MedicationForm({
     <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
       <div className="grid gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
-          <span className="label">Nome comercial/produto</span>
+          <span className="label">{t("medicationForm.brand")}</span>
           <input className="field" placeholder="Novalgina Demo" {...register("brand_name")} />
           {errors.brand_name ? (
             <span className="text-xs text-danger">{errors.brand_name.message}</span>
@@ -264,18 +269,18 @@ export default function MedicationForm({
 
         <Autocomplete
           error={errors.active_ingredient?.message}
-          label="Princípio ativo DCB"
+          label={t("medicationForm.ingredient")}
           listId="active-ingredient-options"
           options={activeIngredientOptions}
-          placeholder="dipirona"
+          placeholder={t("common.catalogTermExample", { terms: "dipirona" })}
           {...register("active_ingredient")}
         />
 
         <label className="grid gap-1.5">
-          <span className="label">Classe terapêutica principal</span>
+          <span className="label">{t("medicationForm.mainClass")}</span>
           <input
             className="field"
-            placeholder="analgésico antitérmico"
+            placeholder={t("common.catalogTermExample", { terms: "analgésico antitérmico" })}
             {...register("therapeutic_class")}
           />
           {errors.therapeutic_class ? (
@@ -284,21 +289,21 @@ export default function MedicationForm({
         </label>
 
         <TagInput
-          label="Aliases e nomes comerciais"
+          label={t("medicationForm.aliases")}
           placeholder="Novalgina, Anador, Dorflex"
           valuePreview={initialMedication ? joinList(initialMedication.commercial_aliases) : ""}
           {...register("commercial_aliases")}
         />
 
         <TagInput
-          label="Classes controladas"
-          placeholder="analgésico, antitérmico"
+          label={t("medicationForm.classes")}
+          placeholder={t("common.catalogTermExample", { terms: "analgésico, antitérmico" })}
           valuePreview={initialMedication ? joinList(initialMedication.therapeutic_classes) : ""}
           {...register("therapeutic_classes")}
         />
 
         <label className="grid gap-1.5">
-          <span className="label">Dose máxima diária mg</span>
+          <span className="label">{t("medicationForm.maxDailyDose")}</span>
           <input
             className="field"
             min="0"
@@ -317,11 +322,11 @@ export default function MedicationForm({
             type="checkbox"
             {...register("dose_by_weight_enabled")}
           />
-          Dose por kg ativa
+          {t("medicationForm.doseByWeight")}
         </label>
 
         <label className="grid gap-1.5">
-          <span className="label">Dose mg/kg/dia</span>
+          <span className="label">{t("medicationForm.doseMgKg")}</span>
           <input
             className="field"
             min="0"
@@ -334,7 +339,7 @@ export default function MedicationForm({
         </label>
 
         <label className="grid gap-1.5">
-          <span className="label">Duração máxima dias</span>
+          <span className="label">{t("medicationForm.maxDuration")}</span>
           <input
             className="field"
             min="1"
@@ -346,7 +351,7 @@ export default function MedicationForm({
         </label>
 
         <label className="grid gap-1.5">
-          <span className="label">Dose acumulada máxima mg</span>
+          <span className="label">{t("medicationForm.maxCumulative")}</span>
           <input
             className="field"
             min="0"
@@ -361,33 +366,33 @@ export default function MedicationForm({
 
       <div className="grid gap-4 md:grid-cols-3">
         <ControlledSelect
-          label="Jurisdição da fonte"
+          label={t("medicationForm.jurisdiction")}
           options={[
-            { value: "BR", label: "Brasil (BR)" },
-            { value: "GLOBAL", label: "Global" },
-            { value: "US", label: "Estados Unidos (US)" },
-            { value: "EU", label: "União Europeia (EU)" },
+            { value: "BR", label: t("medicationForm.brazil") },
+            { value: "GLOBAL", label: t("medicationForm.global") },
+            { value: "US", label: t("medicationForm.unitedStates") },
+            { value: "EU", label: t("medicationForm.europeanUnion") },
           ]}
           {...register("source_jurisdiction")}
         />
         <ControlledSelect
-          label="Fonte da evidência"
+          label={t("medicationForm.evidenceSource")}
           options={[
-            { value: "manual_curated", label: "Curadoria manual" },
-            { value: "anvisa_bulario", label: "Anvisa/Bulário" },
+            { value: "manual_curated", label: t("medicationForm.manual") },
+            { value: "anvisa_bulario", label: t("medicationForm.anvisa") },
             { value: "dcb", label: "DCB" },
-            { value: "demo_seed", label: "Seed demonstrativo" },
-            { value: "external_reference", label: "Referência externa" },
+            { value: "demo_seed", label: t("medicationForm.demoSeed") },
+            { value: "external_reference", label: t("medicationForm.external") },
           ]}
           {...register("evidence_source_type")}
         />
         <ControlledSelect
-          label="Status de validação"
+          label={t("medicationForm.validation")}
           options={[
-            { value: "pending_review", label: "Pendente de revisão" },
-            { value: "demo", label: "Demonstrativo" },
-            { value: "curated", label: "Curado" },
-            { value: "validated", label: "Validado" },
+            { value: "pending_review", label: t("validationStatus.pending_review") },
+            { value: "demo", label: t("validationStatus.demo") },
+            { value: "curated", label: t("validationStatus.curated") },
+            { value: "validated", label: t("validationStatus.validated") },
           ]}
           {...register("validation_status")}
         />
@@ -395,19 +400,19 @@ export default function MedicationForm({
 
       <div className="grid gap-4 md:grid-cols-3">
         <label className="grid gap-1.5">
-          <span className="label">Concentração</span>
+          <span className="label">{t("medicationForm.concentration")}</span>
           <input className="field" placeholder="500 mg/mL" {...register("concentration")} />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">Forma farmacêutica</span>
+          <span className="label">{t("medicationForm.form")}</span>
           <input
             className="field"
-            placeholder="comprimido, gotas"
+            placeholder={t("common.catalogTermExample", { terms: "comprimido, gotas" })}
             {...register("pharmaceutical_form")}
           />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">URL da fonte/bula</span>
+          <span className="label">{t("medicationForm.sourceUrl")}</span>
           <input
             className="field"
             placeholder="https://consultas.anvisa.gov.br/..."
@@ -417,21 +422,21 @@ export default function MedicationForm({
       </div>
 
       <label className="grid gap-1.5">
-        <span className="label">Limites por condição</span>
+        <span className="label">{t("medicationForm.conditionLimits")}</span>
         <input
           className="field"
-          placeholder="renal:1200, hepatico:800"
+          placeholder={t("common.catalogTermExample", { terms: "renal:1200, hepatico:800" })}
           {...register("condition_specific_limits")}
         />
       </label>
 
       <div className="grid gap-3 md:grid-cols-3">
         {[
-          ["renal_caution", "Cautela renal"],
-          ["hepatic_caution", "Cautela hepática"],
-          ["cardiac_caution", "Cautela cardíaca"],
-          ["gastrointestinal_caution", "Cautela gastrointestinal"],
-          ["elderly_caution", "Cautela em idosos"],
+          ["renal_caution", t("medicationForm.renalCaution")],
+          ["hepatic_caution", t("medicationForm.hepaticCaution")],
+          ["cardiac_caution", t("medicationForm.cardiacCaution")],
+          ["gastrointestinal_caution", t("medicationForm.gastrointestinalCaution")],
+          ["elderly_caution", t("medicationForm.elderlyCaution")],
         ].map(([field, label]) => (
           <label
             className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
@@ -450,7 +455,7 @@ export default function MedicationForm({
       <div className="grid gap-3 md:grid-cols-2">
         <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
           <input className="h-4 w-4 accent-ocean" type="checkbox" {...register("continuous_use")} />
-          Uso contínuo
+          {t("medicationForm.continuousUse")}
         </label>
         <label className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">
           <input
@@ -458,122 +463,122 @@ export default function MedicationForm({
             type="checkbox"
             {...register("monitoring_required")}
           />
-          Monitoramento necessário
+          {t("medicationForm.monitoring")}
         </label>
       </div>
 
       <label className="grid gap-1.5">
-        <span className="label">Notas de monitoramento</span>
+        <span className="label">{t("medicationForm.monitoringNotes")}</span>
         <input
           className="field"
-          placeholder="revisar função renal/hepática, sinais clínicos"
+          placeholder={t("medicationForm.monitoringPlaceholder")}
           {...register("monitoring_notes")}
         />
       </label>
 
-      <TagInput label="Vias permitidas" placeholder="oral, intravenosa" {...register("allowed_routes")} />
+      <TagInput label={t("medicationForm.routes")} placeholder={t("common.catalogTermExample", { terms: "oral, intravenosa" })} {...register("allowed_routes")} />
       {errors.allowed_routes ? (
         <span className="text-xs text-danger">{errors.allowed_routes.message}</span>
       ) : null}
 
       <TagInput
-        label="Contraindicações estruturadas"
-        placeholder="úlcera ativa, doença renal grave"
+        label={t("medicationForm.contraindications")}
+        placeholder={t("common.catalogTermExample", { terms: "úlcera ativa, doença renal grave" })}
         {...register("contraindications")}
       />
 
       <div className="grid gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
-          <span className="label">Mecanismo de ação</span>
+          <span className="label">{t("medicationForm.mechanism")}</span>
           <input className="field" {...register("mechanism_of_action")} />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">Interpretação clínica</span>
+          <span className="label">{t("medicationForm.interpretation")}</span>
           <input className="field" {...register("clinical_interpretation")} />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">Absorção</span>
+          <span className="label">{t("medicationForm.absorption")}</span>
           <input className="field" {...register("absorption_notes")} />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">Distribuição</span>
+          <span className="label">{t("medicationForm.distribution")}</span>
           <input className="field" {...register("distribution_notes")} />
         </label>
-        <TagInput label="Metabolização/processamento" placeholder="hepático" {...register("metabolism_organs")} />
-        <TagInput label="Eliminação principal" placeholder="renal" {...register("elimination_organs")} />
+        <TagInput label={t("medicationForm.metabolism")} placeholder={t("common.catalogTermExample", { terms: "hepático" })} {...register("metabolism_organs")} />
+        <TagInput label={t("medicationForm.elimination")} placeholder="renal" {...register("elimination_organs")} />
         <ControlledSelect
-          label="Nível de eliminação renal"
+          label={t("medicationForm.renalLevel")}
           options={[
-            { value: "nao_informado", label: "Não informado" },
-            { value: "baixo", label: "Baixo" },
-            { value: "moderado", label: "Moderado" },
-            { value: "alto", label: "Alto" },
-            { value: "critico_revisar", label: "Crítico/revisar" },
+            { value: "nao_informado", label: t("clinicalLevel.nao_informado") },
+            { value: "baixo", label: t("clinicalLevel.baixo") },
+            { value: "moderado", label: t("clinicalLevel.moderado") },
+            { value: "alto", label: t("clinicalLevel.alto") },
+            { value: "critico_revisar", label: t("clinicalLevel.critico_revisar") },
           ]}
           {...register("renal_elimination_level")}
         />
         <ControlledSelect
-          label="Nível de metabolismo hepático"
+          label={t("medicationForm.hepaticLevel")}
           options={[
-            { value: "nao_informado", label: "Não informado" },
-            { value: "baixo", label: "Baixo" },
-            { value: "moderado", label: "Moderado" },
-            { value: "alto", label: "Alto" },
-            { value: "critico_revisar", label: "Crítico/revisar" },
+            { value: "nao_informado", label: t("clinicalLevel.nao_informado") },
+            { value: "baixo", label: t("clinicalLevel.baixo") },
+            { value: "moderado", label: t("clinicalLevel.moderado") },
+            { value: "alto", label: t("clinicalLevel.alto") },
+            { value: "critico_revisar", label: t("clinicalLevel.critico_revisar") },
           ]}
           {...register("hepatic_metabolism_level")}
         />
-        <TagInput label="Interações CYP" placeholder="cyp2c9_a_revisar" {...register("cyp_interactions")} />
+        <TagInput label={t("medicationForm.cyp")} placeholder={t("common.catalogTermExample", { terms: "cyp2c9_a_revisar" })} {...register("cyp_interactions")} />
         <TagInput
-          label="Cautelas neuropsiquiátricas"
-          placeholder="risco_serotoninergico, limiar_convulsivo"
+          label={t("medicationForm.neuropsychiatric")}
+          placeholder={t("common.catalogTermExample", { terms: "risco_serotoninergico, limiar_convulsivo" })}
           {...register("neuropsychiatric_cautions")}
         />
         <TagInput
-          label="Cautelas reprodutivas/ginecológicas"
-          placeholder="uso_anticoncepcional_hormonal, gestante"
+          label={t("medicationForm.reproductive")}
+          placeholder={t("common.catalogTermExample", { terms: "uso_anticoncepcional_hormonal, gestante" })}
           {...register("reproductive_cautions")}
         />
-        <TagInput label="Órgãos envolvidos" placeholder="renal, gastrointestinal" {...register("organs_involved")} />
+        <TagInput label={t("medicationForm.organs")} placeholder="renal, gastrointestinal" {...register("organs_involved")} />
         <TagInput
-          label="Efeitos adversos relevantes"
-          placeholder="sangramento gastrointestinal, gastrite"
+          label={t("medicationForm.adverseEffects")}
+          placeholder={t("common.catalogTermExample", { terms: "sangramento gastrointestinal, gastrite" })}
           {...register("relevant_adverse_effects")}
         />
         <TagInput
-          label="Contraindicações por categoria"
+          label={t("medicationForm.categoryContraindications")}
           placeholder="renal, gastrointestinal"
           {...register("structured_contraindications")}
         />
         <label className="grid gap-1.5">
-          <span className="label">Ação/finalidade</span>
+          <span className="label">{t("medicationForm.action")}</span>
           <input className="field" placeholder="analgesia" {...register("therapeutic_action")} />
         </label>
         <label className="grid gap-1.5">
-          <span className="label">Grupo de alternativas</span>
+          <span className="label">{t("medicationForm.alternativeGroup")}</span>
           <input className="field" placeholder="analgesia" {...register("alternative_group")} />
         </label>
-        <TagInput label="Medicamentos relacionados" placeholder="paracetamol, ibuprofeno" {...register("related_medications")} />
+        <TagInput label={t("medicationForm.related")} placeholder={t("common.catalogTermExample", { terms: "paracetamol, ibuprofeno" })} {...register("related_medications")} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <label className="grid gap-1.5">
-        <span className="label">Notas farmacodinâmicas</span>
+        <span className="label">{t("medicationForm.pharmacodynamic")}</span>
           <textarea className="field min-h-20 resize-y" {...register("pharmacodynamic_notes")} />
         </label>
         <label className="grid gap-1.5">
-        <span className="label">Notas farmacocinéticas</span>
+        <span className="label">{t("medicationForm.pharmacokinetic")}</span>
           <textarea className="field min-h-20 resize-y" {...register("pharmacokinetic_notes")} />
         </label>
       </div>
 
       <label className="grid gap-1.5">
-        <span className="label">Fonte demonstrativa/observação da evidência</span>
+        <span className="label">{t("medicationForm.knowledgeSource")}</span>
         <input className="field" {...register("knowledge_source")} />
       </label>
 
       <label className="grid gap-1.5">
-        <span className="label">Observações clínicas</span>
+        <span className="label">{t("patientForm.clinicalNotes")}</span>
         <textarea className="field min-h-24 resize-y" {...register("notes")} />
       </label>
 

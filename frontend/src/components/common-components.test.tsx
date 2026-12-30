@@ -25,6 +25,6 @@ describe("estados comuns", () => {
   it("não usa apenas cor para risco e fonte", () => {
     render(<><RiskBadge level="critico" /><SourceBadge jurisdiction="BR" source="Anvisa" status="pending_review" /></>);
     expect(screen.getByText("Crítico")).toBeVisible();
-    expect(screen.getByText(/Anvisa · BR · pendente/)).toBeVisible();
+    expect(screen.getByText("Anvisa, BR, pendente")).toBeVisible();
   });
 });

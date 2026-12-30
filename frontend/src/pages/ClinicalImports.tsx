@@ -12,11 +12,13 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import LoadingState from "../components/LoadingState";
 import RiskBadge from "../components/RiskBadge";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
+import i18n from "../i18n";
 import {
   acceptClinicalImport,
   acceptClinicalReconciliationItem,
@@ -39,7 +41,7 @@ import type {
   ClinicalReconciliationItem,
   ImportConsentPayload,
 } from "../types/integration";
-import { formatDateTime } from "../utils/formatters";
+import { formatDateTime, formatStatus, humanizeTechnicalValue, translateCode } from "../utils/formatters";
 
 const jsonDemo = JSON.stringify(
   {
@@ -57,7 +59,6 @@ const jsonDemo = JSON.stringify(
 
 const fhirScenarios = {
   medication: {
-    label: "Paciente + medicamento",
     bundle: {
     resourceType: "Bundle",
     entry: [
@@ -78,7 +79,6 @@ const fhirScenarios = {
   },
   },
   renalConflict: {
-    label: "Paciente + condição renal",
     bundle: {
       resourceType: "Bundle",
       entry: [
@@ -99,7 +99,6 @@ const fhirScenarios = {
     },
   },
   allergyObservation: {
-    label: "Alergia + observação",
     bundle: {
       resourceType: "Bundle",
       entry: [
@@ -120,7 +119,7 @@ const fhirScenarios = {
       ],
     },
   },
-} satisfies Record<string, { label: string; bundle: Record<string, unknown> }>;
+} satisfies Record<string, { bundle: Record<string, unknown> }>;
 
 const fhirDemo = JSON.stringify(fhirScenarios.medication.bundle, null, 2);
 
@@ -128,20 +127,21 @@ const csvDemo = "record_type,value\nmedication,Novalgina\ncondition,renal\n";
 
 export default function ClinicalImports() {
   const { can } = useAuth();
+  const { t } = useTranslation();
   const canReview = can("reconciliation.review");
   const canExport = can("report.read");
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mode, setMode] = useState<"json" | "fhir" | "csv">("json");
   const [sourceSystem, setSourceSystem] = useState("hospital_teste");
-  const [purpose, setPurpose] = useState("Importação clínica assistida");
-  const [authorizedBy, setAuthorizedBy] = useState("Paciente/representante autorizado");
+  const [purpose, setPurpose] = useState(() => t("importsPage.defaultPurpose"));
+  const [authorizedBy, setAuthorizedBy] = useState(() => t("importsPage.defaultAuthorizedBy"));
   const [consentConfirmed, setConsentConfirmed] = useState(false);
   const [body, setBody] = useState(jsonDemo);
   const [showPayloadEditor, setShowPayloadEditor] = useState(false);
   const [fhirScenario, setFhirScenario] = useState<keyof typeof fhirScenarios>("medication");
-  const [rejectReason, setRejectReason] = useState("Rejeitado em revisão humana.");
-  const [itemJustification, setItemJustification] = useState("Revisão granular registrada.");
+  const [rejectReason, setRejectReason] = useState(() => t("importsPage.defaultRejectReason"));
+  const [itemJustification, setItemJustification] = useState(() => t("importsPage.defaultItemJustification"));
   const { data: imports = [], isLoading } = useQuery({
     queryKey: ["clinical-imports"],
     queryFn: fetchClinicalImports,
@@ -286,22 +286,21 @@ export default function ClinicalImports() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold text-ink">Importações Clínicas</h1>
+        <h1 className="text-3xl font-bold text-ink">{t("importsPage.title")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          Importação clínica assistida com consentimento, auditoria e revisão humana obrigatória.
+          {t("importsPage.description")}
         </p>
       </header>
 
       <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-900">
-        Este recurso usa dados de exemplo. Integrações reais exigem autorização, contrato,
-        segurança, governança e conformidade com LGPD.
+        {t("importsPage.notice")}
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ocean" />
-            <h2 className="text-lg font-bold text-ink">Nova importação</h2>
+            <h2 className="text-lg font-bold text-ink">{t("importsPage.new")}</h2>
           </div>
           <div className="mt-4 grid gap-3">
             <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1">
@@ -320,15 +319,15 @@ export default function ClinicalImports() {
               ))}
             </div>
             <label className="grid gap-1.5">
-              <span className="label">Origem dos dados</span>
+              <span className="label">{t("importsPage.source")}</span>
               <input className="field" value={sourceSystem} onChange={(event) => setSourceSystem(event.target.value)} />
             </label>
             <label className="grid gap-1.5">
-              <span className="label">Finalidade</span>
+              <span className="label">{t("importsPage.purpose")}</span>
               <input className="field" value={purpose} onChange={(event) => setPurpose(event.target.value)} />
             </label>
             <label className="grid gap-1.5">
-              <span className="label">Autorizado por</span>
+              <span className="label">{t("importsPage.authorizedBy")}</span>
               <input className="field" value={authorizedBy} onChange={(event) => setAuthorizedBy(event.target.value)} />
             </label>
             <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold text-slate-700">
@@ -338,11 +337,11 @@ export default function ClinicalImports() {
                 onChange={(event) => setConsentConfirmed(event.target.checked)}
                 type="checkbox"
               />
-              Confirmo que há autorização do paciente ou base legal aplicável para importar estes dados.
+              {t("importsPage.consent")}
             </label>
             {mode === "fhir" ? (
               <label className="grid gap-1.5">
-                <span className="label">Exemplo FHIR de teste</span>
+                <span className="label">{t("importsPage.fhirExample")}</span>
                 <select
                   className="field"
                   value={fhirScenario}
@@ -350,9 +349,9 @@ export default function ClinicalImports() {
                     changeFhirScenario(event.target.value as keyof typeof fhirScenarios)
                   }
                 >
-                  {Object.entries(fhirScenarios).map(([key, scenario]) => (
+                  {Object.keys(fhirScenarios).map((key) => (
                     <option key={key} value={key}>
-                      {scenario.label}
+                      {t(`importsPage.scenarios.${key}`)}
                     </option>
                   ))}
                 </select>
@@ -368,7 +367,7 @@ export default function ClinicalImports() {
               ) : (
                 <ChevronDown aria-hidden="true" className="h-4 w-4" />
               )}
-              {showPayloadEditor ? "Ocultar payload" : "Editar payload"}
+              {showPayloadEditor ? t("importsPage.hidePayload") : t("importsPage.editPayload")}
             </button>
             {showPayloadEditor ? (
               <label className="grid gap-1.5">
@@ -384,15 +383,15 @@ export default function ClinicalImports() {
               className="btn-primary w-fit"
               disabled={importMutation.isPending}
               onClick={() => importMutation.mutate()}
-              title="Importar"
+              title={t("importsPage.import")}
               type="button"
             >
               <Upload aria-hidden="true" className="h-4 w-4" />
-              {importMutation.isPending ? "Importando..." : "Importar"}
+              {importMutation.isPending ? t("importsPage.importing") : t("importsPage.import")}
             </button>
             {importMutation.isError ? (
               <p className="text-sm font-semibold text-danger">
-                Não foi possível importar. Revise consentimento e payload.
+                {t("importsPage.importError")}
               </p>
             ) : null}
           </div>
@@ -401,9 +400,9 @@ export default function ClinicalImports() {
         <div className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <DatabaseZap aria-hidden="true" className="h-5 w-5 text-ocean" />
-            <h2 className="text-lg font-bold text-ink">Lotes importados</h2>
+            <h2 className="text-lg font-bold text-ink">{t("importsPage.batches")}</h2>
           </div>
-          {isLoading ? <LoadingState label="Carregando importacoes" /> : null}
+          {isLoading ? <LoadingState label={t("importsPage.loading")} /> : null}
           <div className="mt-4 grid gap-3">
             {imports.map((item) => (
               <button
@@ -427,7 +426,7 @@ export default function ClinicalImports() {
               </button>
             ))}
             {!imports.length && !isLoading ? (
-              <p className="text-sm text-slate-500">Nenhuma importação registrada.</p>
+              <p className="text-sm text-slate-500">{t("importsPage.empty")}</p>
             ) : null}
           </div>
         </div>
@@ -461,7 +460,7 @@ export default function ClinicalImports() {
       <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
         <div className="flex items-center gap-3">
           <FlaskConical aria-hidden="true" className="h-5 w-5 text-ocean" />
-          <h2 className="text-lg font-bold text-ink">Integração externa / CDS API</h2>
+          <h2 className="text-lg font-bold text-ink">{t("importsPage.cdsTitle")}</h2>
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
@@ -469,17 +468,17 @@ export default function ClinicalImports() {
               POST /api/cds/prescription-check
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Endpoint educacional com persist=false, regras determinísticas e cards estilo CDS.
+              {t("importsPage.cdsDescription")}
             </p>
             <button
               className="btn-secondary mt-4"
               disabled={cdsMutation.isPending}
               onClick={() => cdsMutation.mutate()}
-              title="Testar CDS"
+              title={t("importsPage.testCds")}
               type="button"
             >
               <FileJson aria-hidden="true" className="h-4 w-4" />
-              {cdsMutation.isPending ? "Testando..." : "Testar CDS demo"}
+              {cdsMutation.isPending ? t("importsPage.testing") : t("importsPage.testCdsDemo")}
             </button>
           </div>
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
@@ -500,7 +499,7 @@ export default function ClinicalImports() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Resultado CDS aparece aqui após teste.</p>
+              <p className="text-sm text-slate-500">{t("importsPage.cdsEmpty")}</p>
             )}
           </div>
         </div>
@@ -552,13 +551,17 @@ function ImportDetail({
   setItemJustification: (value: string) => void;
   setRejectReason: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-ink">Detalhes da importação #{batch.id}</h2>
+          <h2 className="text-lg font-bold text-ink">{t("importsPage.detailTitle", { id: batch.id })}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Consentimento #{batch.consent_id ?? "-"} - {batch.records.length} registros
+            {t("importsPage.detailSummary", {
+              consent: batch.consent_id ?? "-",
+              count: batch.records.length,
+            })}
           </p>
         </div>
         <StatusPill status={batch.status} />
@@ -572,15 +575,15 @@ function ImportDetail({
             type="button"
           >
             <FileJson aria-hidden="true" className="h-4 w-4" />
-            {isGeneratingReport ? "Gerando..." : "Baixar relatório de reconciliação"}
+            {isGeneratingReport ? t("common.generating") : t("importsPage.downloadReport")}
           </button>
           <button className="btn-secondary" disabled={isExporting} onClick={onExportJson} type="button">
             <FileJson aria-hidden="true" className="h-4 w-4" />
-            Exportar JSON
+            {t("common.exportJson")}
           </button>
           <button className="btn-secondary" disabled={isExporting} onClick={onExportCsv} type="button">
             <Download aria-hidden="true" className="h-4 w-4" />
-            Exportar CSV
+            {t("common.exportCsv")}
           </button>
         </div>
       ) : null}
@@ -595,11 +598,11 @@ function ImportDetail({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-ink">{labelRecordType(record.record_type)}</h3>
               <span className="rounded-lg bg-surface px-3 py-1 text-xs font-semibold text-slate-600">
-                confiança {Math.round(record.confidence * 100)}%
+                {t("importsPage.confidence", { value: Math.round(record.confidence * 100) })}
               </span>
             </div>
             <div className="mt-3">
-              <TechnicalDetails label="Payload mapeado" copyValue={JSON.stringify(record.mapped_payload, null, 2)}>
+              <TechnicalDetails label={t("importsPage.mappedPayload")} copyValue={JSON.stringify(record.mapped_payload, null, 2)}>
                 <pre className="max-h-52 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
                   {JSON.stringify(record.mapped_payload, null, 2)}
                 </pre>
@@ -625,11 +628,11 @@ function ImportDetail({
             className="btn-primary"
             disabled={isAccepting}
             onClick={onAccept}
-            title="Aceitar importação"
+            title={t("importsPage.acceptImport")}
             type="button"
           >
             <Check aria-hidden="true" className="h-4 w-4" />
-            Aceitar
+            {t("importsPage.accept")}
           </button>
           <input
             className="field sm:max-w-md"
@@ -640,11 +643,11 @@ function ImportDetail({
             className="btn-secondary"
             disabled={isRejecting}
             onClick={onReject}
-            title="Rejeitar importação"
+            title={t("importsPage.rejectImport")}
             type="button"
           >
             <X aria-hidden="true" className="h-4 w-4" />
-            Rejeitar
+            {t("importsPage.reject")}
           </button>
         </div>
       ) : null}
@@ -669,12 +672,13 @@ function ReconciliationPanel({
   onRejectItem: (item: ClinicalReconciliationItem) => void;
   setItemJustification: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   const hasConflicts = (reconciliation.summary.conflicts ?? 0) > 0;
   return (
     <section className="mt-5 rounded-lg border border-slate-200 bg-surface p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h3 className="text-base font-bold text-ink">Reconciliação granular</h3>
+          <h3 className="text-base font-bold text-ink">{t("importsPage.reconciliation")}</h3>
           <p className="mt-1 text-sm leading-6 text-slate-600">
             {reconciliation.educational_notice}
           </p>
@@ -684,17 +688,17 @@ function ReconciliationPanel({
             className="btn-secondary"
             disabled={hasConflicts}
             onClick={onAcceptSafe}
-            title={hasConflicts ? "Resolva conflitos individualmente antes do aceite em lote" : "Aceitar itens seguros"}
+            title={t(hasConflicts ? "importsPage.resolveConflicts" : "importsPage.acceptSafe")}
             type="button"
           >
             <Check aria-hidden="true" className="h-4 w-4" />
-            {hasConflicts ? "Conflitos exigem revisão" : "Aceitar sem conflito"}
+            {hasConflicts ? t("importsPage.conflictsNeedReview") : t("importsPage.acceptWithoutConflict")}
           </button>
         ) : null}
       </div>
       {canReview ? (
         <label className="mt-4 grid gap-1.5">
-          <span className="label">Justificativa para decisão granular</span>
+          <span className="label">{t("importsPage.itemJustification")}</span>
           <input
             className="field"
             value={itemJustification}
@@ -717,12 +721,12 @@ function ReconciliationPanel({
           <table className="w-full min-w-[980px] text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500">
               <tr>
-                <th className="px-4 py-3">Item</th>
-                <th className="px-4 py-3">Atual</th>
-                <th className="px-4 py-3">Importado</th>
-                <th className="px-4 py-3">Badge</th>
-                <th className="px-4 py-3">Sugestão</th>
-                <th className="px-4 py-3 text-right">Revisão</th>
+                <th className="px-4 py-3">{t("importsPage.item")}</th>
+                <th className="px-4 py-3">{t("importsPage.current")}</th>
+                <th className="px-4 py-3">{t("importsPage.imported")}</th>
+                <th className="px-4 py-3">{t("importsPage.badge")}</th>
+                <th className="px-4 py-3">{t("importsPage.suggestion")}</th>
+                <th className="px-4 py-3 text-right">{t("importsPage.review")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -731,7 +735,8 @@ function ReconciliationPanel({
                   <td className="px-4 py-3">
                     <p className="font-semibold text-ink">{item.field_path}</p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {labelRecordType(item.record_type)} - confiança {Math.round(item.confidence * 100)}%
+                      {labelRecordType(item.record_type)} -{" "}
+                      {t("importsPage.confidence", { value: Math.round(item.confidence * 100) })}
                     </p>
                   </td>
                   <td className="px-4 py-3">
@@ -753,7 +758,7 @@ function ReconciliationPanel({
                           type="button"
                         >
                           <Check aria-hidden="true" className="h-4 w-4" />
-                          Aceitar
+                          {t("importsPage.accept")}
                         </button>
                         <button
                           className="btn-secondary"
@@ -761,12 +766,12 @@ function ReconciliationPanel({
                           type="button"
                         >
                           <X aria-hidden="true" className="h-4 w-4" />
-                          Rejeitar
+                          {t("importsPage.reject")}
                         </button>
                       </div>
                     ) : (
                       <span className="font-semibold text-slate-600">
-                        {item.decision ?? "-"}
+                        {item.decision ? formatStatus(item.decision) : "-"}
                       </span>
                     )}
                   </td>
@@ -782,10 +787,23 @@ function ReconciliationPanel({
 
 function JsonValue({ value }: { value: unknown }) {
   return (
-    <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
-      {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
-    </pre>
+    <div className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
+      {readableValue(value)}
+    </div>
   );
+}
+
+// Mostra o dado importado como texto; o payload completo continua em t("importsPage.mappedPayload").
+function readableValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "-";
+  if (typeof value === "boolean") return i18n.t(value ? "common.yes" : "common.no");
+  if (Array.isArray(value)) return value.map(readableValue).join(", ") || "-";
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, entry]) => `${humanizeTechnicalValue(key)}: ${readableValue(entry)}`)
+      .join("\n");
+  }
+  return String(value);
 }
 
 function ReconciliationBadge({ badge, conflict }: { badge: string; conflict: boolean }) {
@@ -804,75 +822,29 @@ function ReconciliationBadge({ badge, conflict }: { badge: string; conflict: boo
 }
 
 function labelBadge(badge: string) {
-  const labels: Record<string, string> = {
-    aceito: "Aceito",
-    conflito: "Conflito",
-    duplicado: "Duplicado",
-    fonte_externa: "Fonte externa",
-    fonte_pendente: "Fonte pendente",
-    novo: "Novo",
-    possivel_match: "Possível correspondência",
-    rejeitado: "Rejeitado",
-    revisao_necessaria: "Revisão necessária",
-  };
-  return labels[badge] ?? badge;
+  return translateCode("importsPage.badges", badge);
 }
 
 function labelSuggestion(suggestion: string) {
-  const labels: Record<string, string> = {
-    accept_new_data: "Aceitar dado novo após revisão",
-    keep_current: "Manter dado atual",
-    review_manually: "Revisar manualmente",
-  };
-  return labels[suggestion] ?? suggestion;
+  return translateCode("importsPage.suggestions", suggestion);
 }
 
 function labelSummaryKey(key: string) {
-  const labels: Record<string, string> = {
-    accepted: "Aceitos",
-    conflicts: "Conflitos",
-    duplicates: "Duplicados",
-    new: "Novos",
-    rejected: "Rejeitados",
-    requires_manual_review: "Revisão manual",
-    total: "Total",
-  };
-  return labels[key] ?? key;
+  return translateCode("importsPage.summary", key);
 }
 
 function labelSourceType(sourceType: string) {
-  const labels: Record<string, string> = {
-    csv: "CSV",
-    fhir_bundle: "FHIR Bundle",
-    generic_json: "JSON genérico",
-  };
-  return labels[sourceType] ?? sourceType;
+  return translateCode("importsPage.sourceTypes", sourceType);
 }
 
 function labelRecordType(recordType: string) {
-  const labels: Record<string, string> = {
-    allergy: "Alergia",
-    condition: "Condição",
-    current_medication: "Medicamento atual",
-    document: "Documento",
-    functional_profile: "Perfil funcional",
-    medication_request: "Solicitação de medicamento",
-    observation: "Observação",
-    patient: "Paciente",
-  };
-  return labels[recordType] ?? recordType;
+  return translateCode("importsPage.recordTypes", recordType);
 }
 
 function StatusPill({ status }: { status: ClinicalImportBatch["status"] }) {
-  const label = {
-    pending_review: "Pendente",
-    accepted: "Aceita",
-    rejected: "Rejeitada",
-    failed: "Falhou",
-  }[status];
   return (
     <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-      {label}
+      {translateCode("importsPage.batchStatuses", status)}
     </span>
   );
 }

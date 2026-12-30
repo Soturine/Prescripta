@@ -56,7 +56,8 @@ import type {
   PrescriptionExplanationPayload,
 } from "../types/prescription";
 import type { DecisionEvidenceItem, DecisionTimelineItem, ReportPreview } from "../types/report";
-import { formatStatus } from "../utils/formatters";
+import { formatClinicalValue } from "../utils/clinicalVocabulary";
+import { formatAdverseEffect, formatStatus } from "../utils/formatters";
 
 export default function PrescriptionCheck() {
   const queryClient = useQueryClient();
@@ -314,7 +315,7 @@ export default function PrescriptionCheck() {
               {explanationMutation.data ? (
                 <span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">
                   {explanationMutation.data.used_fallback
-                    ? "Fallback determinístico"
+                    ? t("prescriptionCheckPage.deterministicFallback")
                     : t("prescription.configuredProvider")}
                 </span>
               ) : null}
@@ -339,13 +340,13 @@ export default function PrescriptionCheck() {
                   className="btn-secondary"
                   disabled={technicalReportMutation.isPending}
                   onClick={() => technicalReportMutation.mutate()}
-                  title="Baixar relatório técnico"
+                  title={t("prescriptionCheckPage.downloadTechnical")}
                   type="button"
                 >
                   <Download aria-hidden="true" className="h-4 w-4" />
                   {technicalReportMutation.isPending
-                    ? "Gerando..."
-                    : "Baixar relatório técnico"}
+                    ? t("common.generating")
+                    : t("prescriptionCheckPage.downloadTechnical")}
                 </button>
               ) : null}
               {canGenerateGuidance ? (
@@ -353,13 +354,13 @@ export default function PrescriptionCheck() {
                   className="btn-secondary"
                   disabled={patientGuidanceMutation.isPending}
                   onClick={() => patientGuidanceMutation.mutate()}
-                  title="Baixar orientação ao paciente"
+                  title={t("prescriptionCheckPage.downloadGuidance")}
                   type="button"
                 >
                   <FileText aria-hidden="true" className="h-4 w-4" />
                   {patientGuidanceMutation.isPending
-                    ? "Gerando..."
-                    : "Baixar orientação ao paciente"}
+                    ? t("common.generating")
+                    : t("prescriptionCheckPage.downloadGuidance")}
                 </button>
               ) : null}
               {canExport ? (
@@ -367,18 +368,18 @@ export default function PrescriptionCheck() {
                   className="btn-secondary"
                   disabled={exportJsonMutation.isPending}
                   onClick={() => exportJsonMutation.mutate()}
-                  title="Exportar JSON"
+                  title={t("common.exportJson")}
                   type="button"
                 >
                   <FileJson aria-hidden="true" className="h-4 w-4" />
-                  Exportar JSON
+                  {t("common.exportJson")}
                 </button>
               ) : null}
               {[technicalReportMutation, patientGuidanceMutation, exportJsonMutation].some(
                 (mutation) => mutation.isError,
               ) ? (
                 <span className="text-sm font-semibold text-danger">
-                  Não foi possível gerar o arquivo solicitado.
+                  {t("prescriptionCheckPage.fileError")}
                 </span>
               ) : null}
             </div>
@@ -418,11 +419,11 @@ export default function PrescriptionCheck() {
 
           {isTechnicalMode ? (
           <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
-            <h2 className="text-lg font-bold text-ink">Compatibilidade paciente–medicação</h2>
+            <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.compatibility")}</h2>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <CompatibilityBadge level={checkMutation.data.compatibility.level} />
               <span className="text-sm font-semibold text-slate-600">
-                Score demonstrativo: {checkMutation.data.compatibility.score}
+                {t("prescriptionCheckPage.demoScore", { score: checkMutation.data.compatibility.score })}
               </span>
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -467,7 +468,7 @@ export default function PrescriptionCheck() {
                   <FileText aria-hidden="true" className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Explicação assistida</h2>
+                  <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.explanation")}</h2>
                   <p className="mt-1 text-sm leading-6 text-slate-600">
                     {explanationMutation.data.simple_explanation}
                   </p>
@@ -476,14 +477,14 @@ export default function PrescriptionCheck() {
 
               <div className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
                 <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                  <h3 className="text-sm font-bold text-ink">Resumo técnico</h3>
+                  <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.technicalSummary")}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
                     {explanationMutation.data.technical_summary}
                   </p>
                 </div>
 
                 <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                  <h3 className="text-sm font-bold text-ink">Perguntas de revisão</h3>
+                  <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.reviewQuestions")}</h3>
                   <ul className="mt-2 grid gap-2 text-sm leading-6 text-slate-600">
                     {explanationMutation.data.review_questions.map((question) => (
                       <li key={question}>{question}</li>
@@ -497,7 +498,7 @@ export default function PrescriptionCheck() {
               </p>
               {explanationMutation.data.missing_patient_data.length ? (
                 <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-                  <h3 className="text-sm font-bold text-ink">Dados ainda faltantes</h3>
+                  <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.stillMissing")}</h3>
                   <p className="mt-2 text-sm text-slate-600">
                     {explanationMutation.data.missing_patient_data.join(", ")}
                   </p>
@@ -505,7 +506,7 @@ export default function PrescriptionCheck() {
               ) : null}
               {explanationMutation.data.how_to_explain_to_patient ? (
                 <div className="mt-4 rounded-lg border border-cyan-100 bg-cyan-50 p-4">
-                  <h3 className="text-sm font-bold text-ink">Como explicar ao paciente</h3>
+                  <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.howToExplain")}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-700">
                     {explanationMutation.data.how_to_explain_to_patient}
                   </p>
@@ -517,21 +518,21 @@ export default function PrescriptionCheck() {
       ) : null}
 
       <Modal
-        description="O achado original e sua severidade permanecem imutáveis. A solicitação exige segundo revisor independente."
+        description={t("prescriptionCheckPage.overrideDescription")}
         onClose={() => setOverrideOpen(false)}
         open={overrideOpen}
-        title="Solicitar override clínico"
+        title={t("prescriptionCheckPage.overrideTitle")}
       >
         <label className="grid gap-1.5">
-          <span className="label">Justificativa clínica detalhada</span>
+          <span className="label">{t("prescriptionCheckPage.overrideReason")}</span>
           <textarea className="field min-h-32 resize-y" maxLength={2000} minLength={10} onChange={(event) => setOverrideReason(event.target.value)} value={overrideReason} />
-          <span className="field-hint">Mínimo de 10 caracteres. Não inclua identificadores desnecessários.</span>
+          <span className="field-hint">{t("prescriptionCheckPage.overrideHint")}</span>
         </label>
-        {overrideMutation.isError ? <p className="field-error mt-3" role="alert">A policy recusou a solicitação ou já existe um override para esta decisão.</p> : null}
-        {overrideMutation.isSuccess ? <p className="mt-3 text-sm font-bold text-emerald-700" role="status">Solicitação registrada para segundo revisor.</p> : null}
+        {overrideMutation.isError ? <p className="field-error mt-3" role="alert">{t("prescriptionCheckPage.overrideError")}</p> : null}
+        {overrideMutation.isSuccess ? <p className="mt-3 text-sm font-bold text-emerald-700" role="status">{t("prescriptionCheckPage.overrideSuccess")}</p> : null}
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button className="btn-secondary" onClick={() => setOverrideOpen(false)} type="button">Cancelar</button>
-          <button className="btn-primary" disabled={overrideReason.trim().length < 10 || overrideMutation.isPending || overrideMutation.isSuccess} onClick={() => overrideMutation.mutate()} type="button">{overrideMutation.isPending ? "Registrando…" : overrideMutation.isSuccess ? "Solicitação registrada" : "Registrar solicitação"}</button>
+          <button className="btn-secondary" onClick={() => setOverrideOpen(false)} type="button">{t("common.cancel")}</button>
+          <button className="btn-primary" disabled={overrideReason.trim().length < 10 || overrideMutation.isPending || overrideMutation.isSuccess} onClick={() => overrideMutation.mutate()} type="button">{overrideMutation.isPending ? t("prescriptionCheckPage.recording") : overrideMutation.isSuccess ? t("prescriptionCheckPage.requestRecorded") : t("prescriptionCheckPage.recordRequest")}</button>
         </div>
       </Modal>
     </div>
@@ -616,26 +617,27 @@ function ClinicalIntelligenceCards({
   return (
     <div className="grid gap-4 xl:grid-cols-3">
       <section className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-ink">Dose Intelligence</h2>
+        <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.dose")}</h2>
         <p className="mt-2 text-sm text-slate-600">{t(`prescription.doseStatus.${dose.status}`, { defaultValue: formatStatus(dose.status) })}</p>
         <p className="mt-1 text-sm text-slate-600">
-          Faixa calculada: {dose.calculated_dose ?? "dados insuficientes"} {dose.calculated_unit}
+          {t("prescriptionCheckPage.calculatedRange")}: {dose.calculated_dose ?? t("prescriptionCheckPage.insufficientData")}{" "}
+          {dose.calculated_unit}
         </p>
         <p className="mt-3 text-xs leading-5 text-slate-500">{dose.educational_notice}</p>
         {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(dose, null, 2)}</pre> : null}
       </section>
       <section className="rounded-lg border border-violet-100 bg-surface p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-ink">Segurança psicotrópica</h2>
-        <p className="mt-2 text-sm text-slate-600">{psychotropic.length} sinal(is) para revisão.</p>
+        <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.psychotropic")}</h2>
+        <p className="mt-2 text-sm text-slate-600">{t("prescriptionCheckPage.signals", { count: psychotropic.length })}</p>
         <ul className="mt-3 grid gap-2 text-sm text-slate-700">
           {psychotropic.slice(0, 4).map((signal) => <li key={signal.code}>{signal.title}</li>)}
         </ul>
         {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(psychotropic, null, 2)}</pre> : null}
       </section>
       <section className="rounded-lg border border-amber-100 bg-surface p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-ink">Política de prescrição</h2>
+        <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.policy")}</h2>
         <p className="mt-2 text-sm font-semibold text-slate-700">{t(`prescription.policyStatus.${policy.status}`, { defaultValue: formatStatus(policy.status) })}</p>
-        <p className="mt-2 text-sm text-slate-600">Requer revisão: {policy.requires_human_review ? "Sim" : "Não"}</p>
+        <p className="mt-2 text-sm text-slate-600">{t("prescriptionCheckPage.requiresReview")}: {policy.requires_human_review ? t("common.yes") : t("common.no")}</p>
         {policy.warnings.map((warning) => <p className="mt-2 text-xs text-amber-900" key={warning}>{warning}</p>)}
         {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(policy, null, 2)}</pre> : null}
       </section>
@@ -656,19 +658,19 @@ function PatientDataConsideredCard({
   patientBundle: { reviewed_documents?: Array<Record<string, unknown>>; timeline?: Array<Record<string, unknown>> };
   technical: boolean;
 }) {
+  const { t } = useTranslation();
   const considered = clinicalView.patient_data_considered ?? [];
   return (
     <section className="rounded-lg border border-cyan-100 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-ink">Dados do paciente considerados</h2>
+          <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.dataConsidered")}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            Peso, idade, altura, alergias, medicamentos, condições e histórico revisado entram como
-            contexto quando há regra cadastrada.
+            {t("prescriptionCheckPage.dataConsideredBody")}
           </p>
         </div>
         <span className="w-fit rounded-lg bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-900">
-          {technical ? "detalhes técnicos visíveis" : "visão clínica"}
+          {technical ? t("prescriptionCheckPage.technicalVisible") : t("prescriptionCheckPage.clinicalView")}
         </span>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -678,16 +680,16 @@ function PatientDataConsideredCard({
               <p className="text-xs font-bold text-slate-500">
                 {item.label}
               </p>
-              <p className="mt-1 text-sm font-semibold text-ink">{item.value}</p>
+              <p className="mt-1 text-sm font-semibold text-ink">{formatClinicalValue(item.value)}</p>
             </div>
           ))
         ) : (
-          <p className="text-sm text-slate-600">Nenhum dado contextual disponível.</p>
+          <p className="text-sm text-slate-600">{t("prescriptionCheckPage.noContextData")}</p>
         )}
       </div>
       {clinicalView.missing_data.length ? (
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <h3 className="text-sm font-bold text-amber-950">Dados faltantes</h3>
+          <h3 className="text-sm font-bold text-amber-950">{t("prescriptionCheckPage.missingData")}</h3>
           <p className="mt-2 text-sm leading-6 text-amber-950">
             {clinicalView.missing_data.join(", ")}
           </p>
@@ -696,16 +698,16 @@ function PatientDataConsideredCard({
       {technical ? (
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-            <h3 className="text-sm font-bold text-ink">Bundle do paciente</h3>
+            <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.patientRecord")}</h3>
             <p className="mt-2 text-sm text-slate-600">
-              Documentos revisados: {patientBundle.reviewed_documents?.length ?? 0}
+              {t("documents.reviewedDocuments")}: {patientBundle.reviewed_documents?.length ?? 0}
             </p>
             <p className="mt-1 text-sm text-slate-600">
-              Eventos na linha do tempo: {patientBundle.timeline?.length ?? 0}
+              {t("prescriptionCheckPage.timelineEvents")}: {patientBundle.timeline?.length ?? 0}
             </p>
           </div>
           <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-            <h3 className="text-sm font-bold text-ink">Alertas relevantes</h3>
+            <h3 className="text-sm font-bold text-ink">{t("prescriptionCheckPage.relevantAlerts")}</h3>
             <div className="mt-2 grid gap-2 text-sm text-slate-600">
               {clinicalView.relevant_alerts.length
                 ? clinicalView.relevant_alerts.slice(0, 4).map((alert) => (
@@ -713,7 +715,7 @@ function PatientDataConsideredCard({
                       {alert.title}: {alert.recommendation}
                     </p>
                   ))
-                : "Sem alertas relevantes."}
+                : t("prescriptionCheckPage.noRelevantAlerts")}
             </div>
           </div>
         </div>
@@ -729,8 +731,9 @@ function ReportSummaryCard({
   preview: ReportPreview | null;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation();
   if (isLoading) {
-    return <LoadingState label="Preparando resumo do relatório" />;
+    return <LoadingState label={t("prescriptionCheckPage.preparingReport")} />;
   }
   if (!preview) {
     return null;
@@ -741,15 +744,15 @@ function ReportSummaryCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ocean" />
-            <h2 className="text-lg font-bold text-ink">Resumo do relatório</h2>
+            <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.reportSummary")}</h2>
             <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
               {preview.narrative_metadata.fallback_used
-                ? "Fallback determinístico"
-                : "Narrativa por IA"}
+                ? t("prescriptionCheckPage.deterministicFallback")
+                : t("prescriptionCheckPage.aiNarrative")}
             </span>
             {preview.report_mode === "anonymized" ? (
               <span className="rounded-lg bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800">
-                Dados anonimizados
+                {t("prescriptionCheckPage.anonymizedData")}
               </span>
             ) : null}
           </div>
@@ -758,24 +761,25 @@ function ReportSummaryCard({
           </p>
         </div>
         <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-          <p>Provider: {preview.narrative_metadata.provider}</p>
-          <p>Modelo: {preview.narrative_metadata.model ?? "determinístico"}</p>
-          <p>Confiança: {Math.round(preview.narrative.confidence * 100)}%</p>
+          <p>{t("aiSettings.provider")}: {preview.narrative_metadata.provider}</p>
+          <p>{t("prescriptionCheckPage.model")}: {preview.narrative_metadata.model ?? t("prescriptionCheckPage.deterministic")}</p>
+          <p>{t("prescriptionCheckPage.confidence")}: {Math.round(preview.narrative.confidence * 100)}%</p>
         </div>
       </div>
       <p className="mt-4 break-all rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-600">
-        EvidenceBundle {preview.evidence_bundle_hash}
+        {t("reportsPage.evidenceHash", { hash: preview.evidence_bundle_hash })}
       </p>
     </section>
   );
 }
 
 function DecisionEvidenceCard({ evidence }: { evidence: DecisionEvidenceItem[] }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <ShieldCheck aria-hidden="true" className="h-5 w-5 text-ocean" />
-        <h2 className="text-lg font-bold text-ink">Evidências da decisão</h2>
+        <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.evidence")}</h2>
       </div>
       <div className="mt-4 grid gap-3">
         {evidence.length ? (
@@ -786,17 +790,17 @@ function DecisionEvidenceCard({ evidence }: { evidence: DecisionEvidenceItem[] }
                 {item.severity ? <RiskBadge level={item.severity as never} /> : null}
                 <SourceBadge
                   jurisdiction={item.jurisdiction ?? "BR"}
-                  source={item.evidence_type ?? item.source_name ?? "fonte"}
-                  status={item.validation_status ?? "interno"}
+                  source={item.evidence_type ?? item.source_name ?? "registered_source"}
+                  status={item.validation_status ?? "internal"}
                 />
               </div>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                {item.evidence_summary ?? item.source_name ?? "Fonte registrada no bundle."}
+                {item.evidence_summary ?? item.source_name ?? t("prescriptionCheckPage.evidenceFallback")}
               </p>
             </article>
           ))
         ) : (
-          <p className="text-sm text-slate-600">Nenhuma evidência adicional registrada.</p>
+          <p className="text-sm text-slate-600">{t("prescriptionCheckPage.noEvidence")}</p>
         )}
       </div>
     </section>
@@ -804,11 +808,12 @@ function DecisionEvidenceCard({ evidence }: { evidence: DecisionEvidenceItem[] }
 }
 
 function DecisionTimelineCard({ timeline }: { timeline: DecisionTimelineItem[] }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <History aria-hidden="true" className="h-5 w-5 text-ocean" />
-        <h2 className="text-lg font-bold text-ink">Linha do tempo da decisão</h2>
+        <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.timeline")}</h2>
       </div>
       <ol className="mt-4 grid gap-3">
         {timeline.length ? (
@@ -824,7 +829,7 @@ function DecisionTimelineCard({ timeline }: { timeline: DecisionTimelineItem[] }
             </li>
           ))
         ) : (
-          <li className="text-sm text-slate-600">Sem eventos de timeline.</li>
+          <li className="text-sm text-slate-600">{t("prescriptionCheckPage.noTimeline")}</li>
         )}
       </ol>
     </section>
@@ -836,6 +841,7 @@ function PatientCounselingCard({
 }: {
   counseling: PatientCounselingResponse | null;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
@@ -843,16 +849,16 @@ function PatientCounselingCard({
           <ListChecks aria-hidden="true" className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-ink">Orientações ao paciente</h2>
+          <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.counseling")}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            {counseling?.educational_notice ?? "Resumo prático não disponível."}
+            {counseling?.educational_notice ?? t("prescriptionCheckPage.counselingUnavailable")}
           </p>
         </div>
       </div>
       <ul className="mt-4 grid gap-2 text-sm leading-6 text-slate-700">
         {(counseling?.orientation_points.length
           ? counseling.orientation_points
-          : ["Gerar ou revisar resumo prático para este medicamento."]
+          : [t("prescriptionCheckPage.counselingEmpty")]
         ).map((item) => (
           <li className="rounded-lg bg-slate-50 px-3 py-2" key={item}>
             {item}
@@ -863,6 +869,13 @@ function PatientCounselingCard({
   );
 }
 
+// O valor persistido na API é sempre em português; só o rótulo acompanha o idioma.
+const CONTEXTUAL_ANSWERS = [
+  { value: "Sim", labelKey: "common.yes" },
+  { value: "Não", labelKey: "common.no" },
+  { value: "Não informado", labelKey: "common.notReported" },
+] as const;
+
 function FunctionalContextCard({
   context,
   onAnswer,
@@ -870,6 +883,7 @@ function FunctionalContextCard({
   context: FunctionalContextSummary | null;
   onAnswer: (answer: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
@@ -877,9 +891,9 @@ function FunctionalContextCard({
           <Route aria-hidden="true" className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-ink">Contexto funcional</h2>
+          <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.functionalContext")}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            {context?.profile_known ? "Perfil funcional cadastrado." : "Dados funcionais desconhecidos."}
+            {context?.profile_known ? t("prescriptionCheckPage.functionalKnown") : t("prescriptionCheckPage.functionalUnknown")}
           </p>
         </div>
       </div>
@@ -901,14 +915,14 @@ function FunctionalContextCard({
                 {context.question.question}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {["Sim", "Não", "Não informado"].map((answer) => (
+                {CONTEXTUAL_ANSWERS.map(({ value, labelKey }) => (
                   <button
                     className="btn-secondary bg-surface"
-                    key={answer}
-                    onClick={() => onAnswer(answer)}
+                    key={value}
+                    onClick={() => onAnswer(value)}
                     type="button"
                   >
-                    {answer}
+                    {t(labelKey)}
                   </button>
                 ))}
               </div>
@@ -921,6 +935,7 @@ function FunctionalContextCard({
 }
 
 function MissingDataCard({ mode }: { mode: MissingDataMode | null }) {
+  const { t } = useTranslation();
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex items-start gap-3">
@@ -928,9 +943,9 @@ function MissingDataCard({ mode }: { mode: MissingDataMode | null }) {
           <AlertTriangle aria-hidden="true" className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-ink">Dados faltantes</h2>
+          <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.missingData")}</h2>
           <p className="mt-1 text-sm leading-6 text-slate-600">
-            {mode?.message ?? "Histórico clínico não avaliado."}
+            {mode?.message ?? t("prescriptionCheckPage.historyNotAssessed")}
           </p>
         </div>
       </div>
@@ -946,7 +961,7 @@ function MissingDataCard({ mode }: { mode: MissingDataMode | null }) {
           ))}
         </div>
       ) : (
-        <p className="mt-4 text-sm font-semibold text-slate-600">Sem faltas principais.</p>
+        <p className="mt-4 text-sm font-semibold text-slate-600">{t("prescriptionCheckPage.noMainGaps")}</p>
       )}
       {mode ? (
         <p className="mt-4 text-sm leading-6 text-slate-600">{mode.limitation_summary}</p>
@@ -960,10 +975,11 @@ function PracticalSafetySummaryCard({
 }: {
   counseling: PatientCounselingResponse | null;
 }) {
+  const { t } = useTranslation();
   const summary = counseling?.summary;
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-ink">Resumo prático de segurança</h2>
+      <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.practicalSummary")}</h2>
       {summary ? (
         <div className="mt-4 grid gap-3">
           <p className="text-sm leading-6 text-slate-600">{summary.professional_summary}</p>
@@ -974,19 +990,19 @@ function PracticalSafetySummaryCard({
               status={summary.validation_status}
             />
             <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-              {summary.requires_review ? "pendente de revisão" : "revisado"}
+              {summary.requires_review ? t("prescriptionCheckPage.pendingReview") : t("prescriptionCheckPage.reviewed")}
             </span>
             <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-              fonte: {summary.source_name}
+              {t("prescriptionCheckPage.source", { name: summary.source_name })}
             </span>
           </div>
           <div className="grid gap-2 text-sm text-slate-700">
-            <p>Efeitos: {summary.main_adverse_effects.join(", ") || "-"}</p>
-            <p>Alertas: {summary.red_flags.join(", ") || "-"}</p>
+            <p>{t("prescriptionCheckPage.effects")}: {summary.main_adverse_effects.map(formatAdverseEffect).join(", ") || "-"}</p>
+            <p>{t("prescriptionCheckPage.redFlags")}: {summary.red_flags.map(formatAdverseEffect).join(", ") || "-"}</p>
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-slate-600">Resumo prático ainda não gerado.</p>
+        <p className="mt-4 text-sm text-slate-600">{t("prescriptionCheckPage.practicalEmpty")}</p>
       )}
     </section>
   );

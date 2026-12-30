@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, FileJson, FileText, RotateCw, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
+import TechnicalDetails from "../components/ui/TechnicalDetails";
 import {
   downloadAuditReport,
   downloadPatientGuidanceReport,
@@ -18,9 +20,10 @@ import {
   fetchReports,
 } from "../services/api";
 import type { DecisionEvidenceItem, DecisionTimelineItem, GeneratedReport } from "../types/report";
-import { formatDateTime } from "../utils/formatters";
+import { formatDateTime, translateCode } from "../utils/formatters";
 
 export default function Reports() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const { data: reports = [], isLoading } = useQuery({
@@ -74,17 +77,17 @@ export default function Reports() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold text-ink">Relatórios</h1>
+        <h1 className="text-3xl font-bold text-ink">{t("reportsPage.title")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          Histórico auditável de relatórios gerados, hashes, versões de template e uso de IA.
+          {t("reportsPage.description")}
         </p>
       </header>
 
-      {isLoading ? <LoadingState label="Carregando relatórios" /> : null}
+      {isLoading ? <LoadingState label={t("reportsPage.loading")} /> : null}
       {!isLoading && reports.length === 0 ? (
         <EmptyState
-          title="Nenhum relatório gerado"
-          description="Gere um PDF ou exportação a partir da checagem, importação ou auditoria."
+          title={t("reportsPage.empty")}
+          description={t("reportsPage.emptyBody")}
         />
       ) : null}
 
@@ -119,8 +122,7 @@ export default function Reports() {
       <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-900">
         <div className="flex gap-3">
           <ShieldCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
-          Relatórios registram metadados, hash e provedor/modelo quando usados. API keys e
-          segredos nunca são exportados.
+          {t("reportsPage.notice")}
         </div>
       </section>
     </div>
@@ -136,6 +138,7 @@ function ReportListItem({
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       className={[
@@ -148,13 +151,13 @@ function ReportListItem({
       <div className="flex flex-wrap items-center gap-2">
         <FileText aria-hidden="true" className="h-5 w-5 text-ocean" />
         <h2 className="text-base font-bold text-ink">
-          #{report.id} {labelForReport(report.report_type)}
+          #{report.id} {translateCode("reportsPage.types", report.report_type)}
         </h2>
-        <ReportBadge label={labelStatus(report.status)} />
-        {report.anonymized ? <ReportBadge label="Anonimizado" tone="cyan" /> : null}
+        <ReportBadge label={translateCode("reportsPage.status", report.status)} />
+        {report.anonymized ? <ReportBadge label={t("reportsPage.anonymized")} tone="cyan" /> : null}
       </div>
       <p className="mt-2 text-sm text-slate-600">
-        {formatDateTime(report.generated_at)} · {labelTarget(report.target_type)} #
+        {formatDateTime(report.generated_at)}, {translateCode("reportsPage.targets", report.target_type)} #
         {report.target_id}
       </p>
       <p className="mt-2 truncate font-mono text-xs text-slate-500">
@@ -183,13 +186,14 @@ function ReportDetail({
   onExportJson: () => void;
   onRegenerate: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <article className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-ink">{labelForReport(report.report_type)}</h2>
+          <h2 className="text-lg font-bold text-ink">{translateCode("reportsPage.types", report.report_type)}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            {previewTitle ?? `${labelTarget(report.target_type)} #${report.target_id}`}
+            {previewTitle ?? `${translateCode("reportsPage.targets", report.target_type)} #${report.target_id}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -199,31 +203,31 @@ function ReportDetail({
           </button>
           <button className="btn-primary" disabled={isRegenerating} onClick={onRegenerate} type="button">
             <RotateCw aria-hidden="true" className="h-4 w-4" />
-            {isRegenerating ? "Gerando..." : "Regenerar PDF"}
+            {isRegenerating ? t("common.generating") : t("reportsPage.regenerate")}
           </button>
           <Link className="btn-secondary" to={`/audit?text=${encodeURIComponent(report.evidence_bundle_hash)}`}>
             <Eye aria-hidden="true" className="h-4 w-4" />
-            Auditoria
+            {t("prescription.audit")}
           </Link>
         </div>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <ReportMeta label="Template" value={report.template_version} />
-        <ReportMeta label="Prescripta" value={report.prescripta_version} />
-        <ReportMeta label="IA" value={`${report.ai_provider ?? "fallback"} / ${report.ai_model ?? "determinístico"}`} />
-        <ReportMeta label="Prompt" value={report.ai_prompt_version ?? "-"} />
-        <ReportMeta label="Hash do arquivo" value={report.file_hash ?? "-"} />
-        <ReportMeta label="Fallback" value={report.fallback_used ? "sim" : "não"} />
+        <ReportMeta label={t("reportsPage.template")} value={report.template_version} />
+        <ReportMeta label={t("reportsPage.appVersion")} value={report.prescripta_version} />
+        <ReportMeta label={t("reportsPage.ai")} value={`${report.ai_provider ?? "fallback"} / ${report.ai_model ?? t("reportsPage.deterministic")}`} />
+        <ReportMeta label={t("reportsPage.prompt")} value={report.ai_prompt_version ?? "-"} />
+        <ReportMeta label={t("reportsPage.fileHash")} value={report.file_hash ?? "-"} />
+        <ReportMeta label={t("reportsPage.fallback")} value={report.fallback_used ? t("common.yes") : t("common.no")} />
       </div>
 
       <p className="mt-4 break-all rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-600">
-        EvidenceBundle {report.evidence_bundle_hash}
+        {t("reportsPage.evidenceHash", { hash: report.evidence_bundle_hash })}
       </p>
 
       {timeline.length ? (
         <section className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
-          <h3 className="text-sm font-bold text-ink">Timeline da decisão</h3>
+          <h3 className="text-sm font-bold text-ink">{t("reportsPage.timeline")}</h3>
           <ol className="mt-3 grid gap-2">
             {timeline.map((item) => (
               <li className="text-sm text-slate-700" key={`${item.order}-${item.title}`}>
@@ -236,11 +240,11 @@ function ReportDetail({
 
       {evidence.length ? (
         <section className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
-          <h3 className="text-sm font-bold text-ink">Evidências</h3>
+          <h3 className="text-sm font-bold text-ink">{t("reportsPage.evidence")}</h3>
           <div className="mt-3 grid gap-2">
             {evidence.map((item, index) => (
               <p className="text-sm leading-6 text-slate-700" key={`${item.source_id}-${index}`}>
-                <span className="font-bold">{item.source_id ?? item.code ?? "fonte"}</span>:{" "}
+                <span className="font-bold">{item.source_id ?? item.code ?? t("reportsPage.source")}</span>:{" "}
                 {item.evidence_summary ?? item.source_name ?? "-"}
               </p>
             ))}
@@ -248,9 +252,13 @@ function ReportDetail({
         </section>
       ) : null}
 
-      <pre className="mt-4 max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">
-        {JSON.stringify(report.metadata_json, null, 2)}
-      </pre>
+      <div className="mt-4">
+        <TechnicalDetails copyValue={JSON.stringify(report.metadata_json, null, 2)}>
+          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">
+            {JSON.stringify(report.metadata_json, null, 2)}
+          </pre>
+        </TechnicalDetails>
+      </div>
     </article>
   );
 }
@@ -262,35 +270,6 @@ function ReportMeta({ label, value }: { label: string; value: string }) {
       <p className="mt-1 break-words text-sm font-semibold text-ink">{value}</p>
     </div>
   );
-}
-
-function labelForReport(reportType: string) {
-  const labels: Record<string, string> = {
-    audit: "Relatório de Auditoria",
-    patient_guidance: "Orientações ao Paciente",
-    prescription_analysis: "Relatório Técnico de Prescrição",
-    prescription_technical: "Relatório Técnico de Prescrição",
-    protocol_run_report: "Relatório de Protocolo",
-    reconciliation: "Relatório de Reconciliação Clínica",
-  };
-  return labels[reportType] ?? reportType;
-}
-
-function labelTarget(targetType: string) {
-  const labels: Record<string, string> = {
-    audit_events: "Auditoria filtrada",
-    clinical_import: "Importação clínica",
-    prescription_audit: "Checagem de prescrição",
-    protocol_run: "Execução de protocolo",
-  };
-  return labels[targetType] ?? targetType;
-}
-
-function labelStatus(status: string) {
-  const labels: Record<string, string> = {
-    generated: "Gerado",
-  };
-  return labels[status] ?? status;
 }
 
 function ReportBadge({
