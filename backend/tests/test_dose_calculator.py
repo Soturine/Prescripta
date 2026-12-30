@@ -59,6 +59,7 @@ def test_blocks_when_daily_dose_exceeds_maximum() -> None:
 
 
 def test_daily_maximum_is_the_last_accepted_dose() -> None:
+    assert check_max_daily_dose(_medication(), _daily(20)) == []
     assert check_max_daily_dose(_medication(), _daily(50, 2)) == []
     [alert] = check_max_daily_dose(_medication(), _daily(100.01))
     assert alert.code == "MAX_DAILY_DOSE_EXCEEDED"
