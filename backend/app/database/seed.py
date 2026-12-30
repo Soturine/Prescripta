@@ -1322,102 +1322,105 @@ def _seed_specialties(db: Session) -> None:
             db.add(SpecialtyModel(code=code, name=name, demo_only=True))
 
 
+# Contas públicas do ambiente local. `GET /auth/demo-accounts` só as devolve com seed local ligado.
+DEMO_USERS: tuple[tuple[str, str, str, UserRole, str | None], ...] = (
+    ("Admin Prescripta", "admin@prescripta.local", "Admin@12345", UserRole.ADMIN, None),
+    (
+        "Médico geral demo",
+        "medico@prescripta.local",
+        "Medico@12345",
+        UserRole.MEDICO,
+        "general_practice",
+    ),
+    (
+        "Anestesiologia demo",
+        "anestesia@prescripta.local",
+        "Anestesia@12345",
+        UserRole.MEDICO,
+        "anesthesiology",
+    ),
+    (
+        "Psiquiatria demo",
+        "psiquiatria@prescripta.local",
+        "Psiquiatria@12345",
+        UserRole.MEDICO,
+        "psychiatry",
+    ),
+    (
+        "Neurologia demo",
+        "neurologia@prescripta.local",
+        "Neurologia@12345",
+        UserRole.MEDICO,
+        "neurology",
+    ),
+    (
+        "Oncologia demo",
+        "oncologia@prescripta.local",
+        "Oncologia@12345",
+        UserRole.MEDICO,
+        "oncology",
+    ),
+    (
+        "Enfermagem demonstração",
+        "enfermagem@prescripta.local",
+        "Enfermagem@12345",
+        UserRole.ENFERMAGEM,
+        None,
+    ),
+    (
+        "Auditor demonstração",
+        "auditor@prescripta.local",
+        "Auditor@12345",
+        UserRole.AUDITOR,
+        None,
+    ),
+    (
+        "Farmácia clínica demonstração",
+        "farmacia@prescripta.local",
+        "Farmacia@12345",
+        UserRole.FARMACEUTICO,
+        None,
+    ),
+    (
+        "Psicologia demonstração",
+        "psicologia@prescripta.local",
+        "Psicologia@12345",
+        UserRole.PSICOLOGO,
+        None,
+    ),
+    (
+        "Segurança clínica demonstração",
+        "safety@prescripta.local",
+        "Safety@12345",
+        UserRole.CLINICAL_SAFETY_OFFICER,
+        None,
+    ),
+    (
+        "Pesquisa RWE demonstração",
+        "pesquisa@prescripta.local",
+        "Pesquisa@12345",
+        UserRole.PESQUISADOR,
+        None,
+    ),
+    (
+        "Revisão RWE demonstração",
+        "revisao.pesquisa@prescripta.local",
+        "RevisaoPesquisa@12345",
+        UserRole.PESQUISADOR,
+        None,
+    ),
+    (
+        "Recepção demonstração",
+        "recepcao@prescripta.local",
+        "Recepcao@12345",
+        UserRole.RECEPCAO,
+        None,
+    ),
+)
+
+
 def _seed_users(db: Session) -> None:
-    specs = [
-        ("Admin Prescripta", "admin@prescripta.local", "Admin@12345", UserRole.ADMIN, None),
-        (
-            "Médico geral demo",
-            "medico@prescripta.local",
-            "Medico@12345",
-            UserRole.MEDICO,
-            "general_practice",
-        ),
-        (
-            "Anestesiologia demo",
-            "anestesia@prescripta.local",
-            "Anestesia@12345",
-            UserRole.MEDICO,
-            "anesthesiology",
-        ),
-        (
-            "Psiquiatria demo",
-            "psiquiatria@prescripta.local",
-            "Psiquiatria@12345",
-            UserRole.MEDICO,
-            "psychiatry",
-        ),
-        (
-            "Neurologia demo",
-            "neurologia@prescripta.local",
-            "Neurologia@12345",
-            UserRole.MEDICO,
-            "neurology",
-        ),
-        (
-            "Oncologia demo",
-            "oncologia@prescripta.local",
-            "Oncologia@12345",
-            UserRole.MEDICO,
-            "oncology",
-        ),
-        (
-            "Enfermagem demonstração",
-            "enfermagem@prescripta.local",
-            "Enfermagem@12345",
-            UserRole.ENFERMAGEM,
-            None,
-        ),
-        (
-            "Auditor demonstração",
-            "auditor@prescripta.local",
-            "Auditor@12345",
-            UserRole.AUDITOR,
-            None,
-        ),
-        (
-            "Farmácia clínica demonstração",
-            "farmacia@prescripta.local",
-            "Farmacia@12345",
-            UserRole.FARMACEUTICO,
-            None,
-        ),
-        (
-            "Psicologia demonstração",
-            "psicologia@prescripta.local",
-            "Psicologia@12345",
-            UserRole.PSICOLOGO,
-            None,
-        ),
-        (
-            "Segurança clínica demonstração",
-            "safety@prescripta.local",
-            "Safety@12345",
-            UserRole.CLINICAL_SAFETY_OFFICER,
-            None,
-        ),
-        (
-            "Pesquisa RWE demonstração",
-            "pesquisa@prescripta.local",
-            "Pesquisa@12345",
-            UserRole.PESQUISADOR,
-            None,
-        ),
-        (
-            "Revisão RWE demonstração",
-            "revisao.pesquisa@prescripta.local",
-            "RevisaoPesquisa@12345",
-            UserRole.PESQUISADOR,
-            None,
-        ),
-        (
-            "Recepção demonstração",
-            "recepcao@prescripta.local",
-            "Recepcao@12345",
-            UserRole.RECEPCAO,
-            None,
-        ),
-    ]
-    for name, email, password, role, specialty in specs:
+    for name, email, password, role, specialty in DEMO_USERS:
         profession = ROLE_PROFESSION[role]
         capabilities = sorted(
             allowed_capabilities(

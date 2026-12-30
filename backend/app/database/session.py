@@ -1,7 +1,8 @@
 from collections.abc import Generator
+from functools import lru_cache
 from pathlib import Path
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Connection, create_engine, text
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.core.config import is_local_environment, settings
@@ -59,15 +60,25 @@ def init_db() -> None:
         _ensure_sqlite_v04_columns()
 
 
-def _verify_migration_head() -> None:
+@lru_cache
+def expected_revision() -> str | None:
     from alembic.config import Config
-    from alembic.runtime.migration import MigrationContext
     from alembic.script import ScriptDirectory
 
     config = Config(str(Path(__file__).parents[2] / "alembic.ini"))
-    expected = ScriptDirectory.from_config(config).get_current_head()
+    return ScriptDirectory.from_config(config).get_current_head()
+
+
+def current_revision(connection: Connection) -> str | None:
+    from alembic.runtime.migration import MigrationContext
+
+    return MigrationContext.configure(connection).get_current_revision()
+
+
+def _verify_migration_head() -> None:
+    expected = expected_revision()
     with engine.connect() as connection:
-        current = MigrationContext.configure(connection).get_current_revision()
+        current = current_revision(connection)
     if current != expected:
         raise RuntimeError(
             f"Schema não migrado: revisão atual={current!r}, revisão esperada={expected!r}."
@@ -101,6 +112,8 @@ def _ensure_sqlite_v04_columns() -> None:
             "institution_id": "VARCHAR(100) NOT NULL DEFAULT 'demo'",
             "mfa_enabled": "BOOLEAN NOT NULL DEFAULT 0",
             "mfa_secret_encrypted": "VARCHAR(512)",
+            "mfa_last_counter": "BIGINT",
+            "session_version": "INTEGER NOT NULL DEFAULT 1",
             "profession": "VARCHAR(40) NOT NULL DEFAULT 'administration'",
             "capabilities": "JSON NOT NULL DEFAULT '[]'",
             "capability_policy_version": "VARCHAR(40) NOT NULL DEFAULT 'explicit-v1'",

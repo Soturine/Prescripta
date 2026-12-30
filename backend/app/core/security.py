@@ -25,7 +25,16 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
 
 
-def create_access_token(subject: str, expires_delta: timedelta | None = None) -> str:
+_ABSENT_USER_HASH = password_hash.hash(uuid4().hex)
+
+
+def burn_password_check(password: str) -> None:
+    password_hash.verify(password, _ABSENT_USER_HASH)
+
+
+def create_access_token(
+    subject: str, expires_delta: timedelta | None = None, *, session_version: int = 1
+) -> str:
     expires_at = datetime.now(UTC) + (
         expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
     )
@@ -35,6 +44,8 @@ def create_access_token(subject: str, expires_delta: timedelta | None = None) ->
         "iat": datetime.now(UTC),
         # Identificador da sessão: permite revogar este token no logout (PRE-05).
         "jti": uuid4().hex,
+        # Aumentar o número na conta encerra todas as sessões abertas antes.
+        "sv": session_version,
     }
     return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
 
@@ -62,18 +73,24 @@ def encrypt_mfa_secret(secret: str) -> str:
 
 
 def verify_totp(code: str | None, encrypted_secret: str | None) -> bool:
+    return matching_totp_counter(code, encrypted_secret) is not None
+
+
+def matching_totp_counter(code: str | None, encrypted_secret: str | None) -> int | None:
+    """Janela de 30 s que gerou o código; permite recusar o mesmo código duas vezes."""
+
     if not code or not encrypted_secret:
-        return False
+        return None
     try:
         secret = _sensitive_fernet().decrypt(encrypted_secret.encode("ascii")).decode("ascii")
         key = base64.b32decode(secret.upper(), casefold=True)
     except Exception:
-        return False
+        return None
     counter = int(time.time() // 30)
     for offset in (-1, 0, 1):
         digest = hmac.new(key, struct.pack(">Q", counter + offset), hashlib.sha1).digest()
         index = digest[-1] & 0x0F
         value = (struct.unpack(">I", digest[index : index + 4])[0] & 0x7FFFFFFF) % 1_000_000
         if hmac.compare_digest(f"{value:06d}", code):
-            return True
-    return False
+            return counter + offset
+    return None

@@ -2,9 +2,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.routes import (
@@ -37,12 +38,19 @@ from app.api.routes import (
     settings as settings_routes,
 )
 from app.core.auth import require_capabilities
-from app.core.config import settings, validate_runtime_settings
+from app.core.config import is_local_environment, settings, validate_runtime_settings
 from app.core.observability import SafeObservabilityMiddleware, metrics_snapshot
 from app.core.version import APP_VERSION
 from app.database.models import UserModel
 from app.database.seed import seed_demo_data
-from app.database.session import SessionLocal, get_db, init_db
+from app.database.session import (
+    SessionLocal,
+    current_revision,
+    engine,
+    expected_revision,
+    get_db,
+    init_db,
+)
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 
@@ -111,6 +119,25 @@ app.include_router(settings_routes.router, prefix=settings.api_prefix)
 @app.get(f"{settings.api_prefix}/health", tags=["health"])
 def health() -> dict[str, object]:
     return {"status": "ok"}
+
+
+@app.get("/ready", tags=["health"], responses={503: {"description": "Banco ou schema"}})
+@app.get(f"{settings.api_prefix}/ready", tags=["health"], responses={503: {}})
+def ready(response: Response) -> dict[str, str]:
+    """Pode receber tráfego? Sem autenticação e sem detalhes: só responde sim ou não."""
+
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+            revision = current_revision(connection)
+        # Banco local criado pelos modelos não tem revisão registrada.
+        unversioned = revision is None and is_local_environment(settings.environment)
+        usable = unversioned or revision == expected_revision()
+    except SQLAlchemyError:
+        usable = False
+    if not usable:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return {"status": "ready" if usable else "unavailable"}
 
 
 @app.get(f"{settings.api_prefix}/metrics", tags=["health"])

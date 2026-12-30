@@ -16,6 +16,7 @@ from app.schemas.user_schema import (
     UserRoleUpdate,
     UserStatusUpdate,
 )
+from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.capability_policy import (
     InvalidProfessionalProfile,
@@ -29,14 +30,28 @@ AdminUser = Annotated[
 ]
 
 
+def _managed_user(db: Session, user_id: int, admin: UserModel) -> UserModel:
+    """Conta de outra instituição responde como inexistente."""
+
+    user = UserRepository(db).get(user_id)
+    if user is None or user.institution_id != admin.institution_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
+    return user
+
+
 @router.get("", response_model=list[UserRead])
-def list_users(db: DbSession, _current_user: AdminUser) -> list[UserRead]:
-    return UserRepository(db).list()
+def list_users(db: DbSession, current_user: AdminUser) -> list[UserRead]:
+    return UserRepository(db).list(current_user.institution_id)
 
 
 @router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def create_user(payload: UserCreate, db: DbSession, current_user: AdminUser) -> UserRead:
     repository = UserRepository(db)
+    if payload.institution_id not in {None, current_user.institution_id}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Contas só podem ser criadas na própria instituição.",
+        )
     if repository.get_by_email(payload.email) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -74,7 +89,7 @@ def create_user(payload: UserCreate, db: DbSession, current_user: AdminUser) -> 
         crm_uf=payload.crm_uf.upper() if payload.crm_uf else None,
         rqe_demo=payload.rqe_demo,
         credential_verification_status="demo_unverified",
-        institution_id=payload.institution_id,
+        institution_id=current_user.institution_id,
     )
     AuditService(db).record_action(
         user=current_user,
@@ -94,10 +109,10 @@ def update_user_status(
     current_user: AdminUser,
 ) -> UserRead:
     repository = UserRepository(db)
-    user = repository.get(user_id)
-    if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
+    user = _managed_user(db, user_id, current_user)
     updated = repository.set_status(user, payload.is_active)
+    if not updated.is_active:
+        AccountSecurityService(db).end_sessions(updated)
     AuditService(db).record_action(
         user=current_user,
         action="user.status_update",
@@ -115,9 +130,7 @@ def update_user_clinical_profile(
     db: DbSession,
     current_user: AdminUser,
 ) -> UserRead:
-    user = UserRepository(db).get(user_id)
-    if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
+    user = _managed_user(db, user_id, current_user)
     values = payload.model_dump(exclude_unset=True)
     profession = values.get("profession", user.profession)
     capabilities = values.get("capabilities", list(user.capabilities or []))
@@ -158,15 +171,12 @@ def update_user_role(
     db: DbSession,
     current_user: AdminUser,
 ) -> UserRead:
-    repository = UserRepository(db)
-    user = repository.get(user_id)
-    if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usuário não encontrado.")
+    user = _managed_user(db, user_id, current_user)
     user.role = payload.role.value
     user.profession = ROLE_PROFESSION[payload.role].value
     user.capabilities = []
     user.capability_policy_version = "explicit-v1"
-    db.flush()
+    AccountSecurityService(db).end_sessions(user)
     db.refresh(user)
     updated = user
     AuditService(db).record_action(
@@ -177,3 +187,16 @@ def update_user_role(
         details={"email": updated.email, "role": updated.role},
     )
     return updated
+
+
+@router.post("/{user_id}/mfa/reset", status_code=status.HTTP_204_NO_CONTENT)
+def reset_user_mfa(user_id: int, db: DbSession, current_user: AdminUser) -> None:
+    """Para quem perdeu o aparelho e os códigos. A própria conta usa o fluxo com senha e código."""
+
+    user = _managed_user(db, user_id, current_user)
+    if user.id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Outra pessoa da administração precisa redefinir o seu segundo fator.",
+        )
+    AccountSecurityService(db).disable(user, actor=current_user)

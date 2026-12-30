@@ -10,8 +10,14 @@ class UserRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def list(self) -> list[UserModel]:
-        return list(self.db.scalars(select(UserModel).order_by(UserModel.name)))
+    def list(self, institution_id: str) -> list[UserModel]:
+        return list(
+            self.db.scalars(
+                select(UserModel)
+                .where(UserModel.institution_id == institution_id)
+                .order_by(UserModel.name)
+            )
+        )
 
     def get(self, user_id: int) -> UserModel | None:
         return self.db.get(UserModel, user_id)

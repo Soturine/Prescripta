@@ -53,7 +53,12 @@ class UserCreate(BaseModel):
     crm_uf: str | None = Field(default=None, min_length=2, max_length=2)
     rqe_demo: str | None = Field(default=None, max_length=40)
     credential_verification_status: str = "demo_unverified"
-    institution_id: str = Field(default="demo", min_length=1, max_length=100)
+    institution_id: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=100,
+        description="Opcional; só a instituição de quem cria é aceita.",
+    )
 
 
 class UserClinicalProfileUpdate(BaseModel):

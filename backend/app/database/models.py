@@ -3,6 +3,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 from sqlalchemy import (
+    BigInteger,
     Date,
     DateTime,
     Float,
@@ -673,6 +674,10 @@ class UserModel(Base):
     institution_id: Mapped[str] = mapped_column(String(100), default="demo", nullable=False)
     mfa_enabled: Mapped[bool] = mapped_column(default=False, nullable=False)
     mfa_secret_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    mfa_last_counter: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    session_version: Mapped[int] = mapped_column(
+        Integer, default=1, server_default="1", nullable=False
+    )
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     specialty_code: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
     specialty_codes: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
@@ -693,6 +698,16 @@ class UserModel(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
+
+
+class MfaRecoveryCodeModel(Base):
+    __tablename__ = "mfa_recovery_codes"
+    __table_args__ = (UniqueConstraint("user_id", "code_sha256"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class RevokedAccessTokenModel(Base):

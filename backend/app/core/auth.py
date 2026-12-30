@@ -53,6 +53,12 @@ def get_current_user(
             detail="Token invalido.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if payload.get("sv", 1) != user.session_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sessão encerrada.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
