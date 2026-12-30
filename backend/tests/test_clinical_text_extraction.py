@@ -1,0 +1,94 @@
+"""Extração com escopo: negação, tempo, família, alergia e unidades. Textos sintéticos."""
+
+from __future__ import annotations
+
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from app.services.clinical_text_extraction import (
+    build_proposal,
+    extract_candidates,
+    fold,
+    ground_external_items,
+    segment,
+)
+
+
+def _proposal(text: str) -> dict:
+    return build_proposal(text, extract_candidates(text))[0]
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "expected"),
+    [
+        ("Paciente usa sertralina.", "medications", ["sertralina"]),
+        ("Nega uso de sertralina.", "medications", []),
+        ("Não usa diazepam.", "medications", []),
+        ("Nega diazepam, mas usa sertralina.", "medications", ["sertralina"]),
+        ("Suspendeu fluoxetina; em uso de sertralina.", "medications", ["sertralina"]),
+        ("Suspendeu fluoxetina; em uso de sertralina.", "past_medications", ["fluoxetina"]),
+        ("Fluoxetina suspensa em 2024.", "past_medications", ["fluoxetina"]),
+        ("Alergia: dipirona.", "medications", []),
+        ("Alergia: dipirona.", "allergies", ["dipirona"]),
+        ("Alérgica a dipirona e penicilina.", "allergies", ["dipirona", "penicilina"]),
+        ("Nega alergia a dipirona.", "allergies", []),
+        ("Alergias: nega.", "allergies", []),
+        ("Mãe com diabetes.", "conditions", []),
+        ("História familiar de epilepsia. Tem asma.", "conditions", ["asma"]),
+        ("Suspeita de epilepsia.", "conditions", []),
+        ("Paciente não gestante.", "reproductive_factors", []),
+        ("Uso de carbonato de lítio.", "medications", ["carbonato de litio"]),
+        ("Creatinina 1,2 mg/dL", "lab_results", ["Creatinina 1,2 mg/dL"]),
+        ("Potássio: 5.1 mEq/L", "lab_results", ["Potássio: 5.1 mEq/L"]),
+        ("TSH <0,5 µUI/mL", "lab_results", ["TSH <0,5 µUI/mL"]),
+    ],
+)
+def test_assertion_scope(text: str, field: str, expected: list[str]) -> None:
+    assert _proposal(text).get(field, []) == expected
+
+
+def test_negated_candidates_remain_visible_with_source() -> None:
+    text = "Página um.\fNega uso de sertralina."
+    candidate = next(c for c in extract_candidates(text) if c.category == "medications")
+    assert (candidate.assertion, candidate.page) == ("negated", 2)
+    assert text[candidate.start : candidate.end] == "sertralina"
+    assert "Nega uso de sertralina" in candidate.excerpt
+
+
+def test_vocabulary_comes_from_the_catalog_and_respects_word_boundaries() -> None:
+    found = extract_candidates("Usa Fictamina. Refere fictaminose.", ["Fictamina"])
+    assert [c.value for c in found if c.category == "medications"] == ["fictamina"]
+
+
+@settings(max_examples=150, deadline=None)
+@given(st.text(max_size=400))
+def test_offsets_always_point_into_the_original(text: str) -> None:
+    assert len(fold(text)) == len(text)
+    for candidate in extract_candidates(text):
+        assert 0 <= candidate.start < candidate.end <= len(text)
+
+
+@settings(max_examples=100, deadline=None)
+@given(st.text(alphabet="abc \n", max_size=600), st.integers(20, 60))
+def test_segmentation_never_drops_text(text: str, size: int) -> None:
+    overlap = 5
+    parts = segment(text, size=size, overlap=overlap)
+    assert all(part in text for part in parts)
+    position = 0
+    for part in parts:
+        start = text.index(part, max(0, position - overlap - 1))
+        assert start <= position
+        position = max(position, start + len(part))
+    assert position == len(text)
+
+
+def test_ai_items_need_support_in_the_source() -> None:
+    text = "Nega sertralina. Usa diazepam."
+    grounded, rejected = ground_external_items(
+        text,
+        {"medications": ["Diazepam", "sertralina", "varfarina"]},
+        extract_candidates(text),
+    )
+    assert grounded["medications"] == ["Diazepam"]
+    assert rejected == {"not_in_source": 1, "contradicts_negation": 1}

@@ -8,6 +8,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -16,7 +17,7 @@ from sqlalchemy import (
     inspect,
 )
 from sqlalchemy.dialects.sqlite import JSON
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
 from app.domain.document_review import rejected_entities
@@ -1114,6 +1115,28 @@ class PatientClinicalDocumentModel(Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     file_hash: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     storage_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    file: Mapped["PatientDocumentFileModel | None"] = relationship(lazy="selectin", uselist=False)
+
+
+class PatientDocumentFileModel(Base):
+    """Bytes originais do arquivo enviado. Nunca são alterados nem substituídos pelo texto."""
+
+    __tablename__ = "patient_document_files"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("patient_clinical_documents.id"), nullable=False, unique=True
+    )
+    institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    media_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    byte_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    pages_total: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_manifest: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
 
 
 class PatientDocumentExtractionModel(Base):
@@ -1130,6 +1153,9 @@ class PatientDocumentExtractionModel(Base):
     # NULL = ainda não revisado; {} = revisado e nada aceito. Só esta coluna alimenta o contexto.
     accepted_entities: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     review_justification: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Candidatos com trecho, página e asserção; inclui os negados, que não são propostos.
+    candidates: Mapped[list[dict] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    coverage: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     confidence: Mapped[float] = mapped_column(Float, default=0, nullable=False)
     validation_status: Mapped[str] = mapped_column(
         String(40), default="pending_review", nullable=False, index=True

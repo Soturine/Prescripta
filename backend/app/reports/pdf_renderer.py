@@ -2,6 +2,29 @@ from __future__ import annotations
 
 import textwrap
 
+# Símbolos fora do WinAnsi que mudam o sentido clínico recebem equivalente textual explícito.
+_REPLACEMENTS = str.maketrans(
+    {
+        "≥": ">=",
+        "≤": "<=",
+        "≠": "!=",
+        "≈": "~",
+        "→": "->",
+        "←": "<-",
+        "−": "-",
+        "μ": "µ",
+        "–": "-",
+        "—": "-",
+        "•": "*",
+        "“": '"',
+        "”": '"',
+        "‘": "'",
+        "’": "'",
+        "\u202f": " ",
+        "\u2009": " ",
+    }
+)
+
 
 class SimplePDFRenderer:
     def render(self, lines: list[str]) -> bytes:
@@ -11,7 +34,10 @@ class SimplePDFRenderer:
         content_ids: list[int] = []
         objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
         objects.append(b"")
-        objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+        # Sem /Encoding o leitor usa StandardEncoding e troca acentos e "µ" por outros sinais.
+        objects.append(
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
+        )
         next_id = 4
         for page_lines in pages:
             page_id = next_id
@@ -62,23 +88,19 @@ class SimplePDFRenderer:
 
     def _escape(self, value: str) -> str:
         safe = self._sanitize_text(value)
-        safe.encode("cp1252")
         return safe.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
     def _sanitize_text(self, value: str) -> str:
-        return value.translate(
-            str.maketrans(
-                {
-                    "–": "-",
-                    "—": "-",
-                    "•": "*",
-                    "“": '"',
-                    "”": '"',
-                    "‘": "'",
-                    "’": "'",
-                }
-            )
-        )
+        """Só devolve o que a fonte representa; o resto fica visível, nunca some nem vira outro."""
+
+        result = []
+        for char in value.translate(_REPLACEMENTS):
+            try:
+                char.encode("cp1252")
+                result.append(char if char.isprintable() else " ")
+            except UnicodeEncodeError:
+                result.append(f"[U+{ord(char):04X}]")
+        return "".join(result)
 
     def _build_pdf(self, objects: list[bytes]) -> bytes:
         output = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")

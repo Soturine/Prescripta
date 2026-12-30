@@ -115,6 +115,8 @@ def _ensure_sqlite_v04_columns() -> None:
         "patient_document_extractions": {
             "accepted_entities": "JSON",
             "review_justification": "TEXT",
+            "candidates": "JSON",
+            "coverage": "JSON",
         },
         "patient_access_grants": {
             "institution_id": "VARCHAR(100) NOT NULL DEFAULT 'demo'",

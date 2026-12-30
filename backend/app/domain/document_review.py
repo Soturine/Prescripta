@@ -15,6 +15,7 @@ class ReviewConflictError(ValueError):
 
 ENTITY_LIST_FIELDS = (
     "medications",
+    "past_medications",
     "allergies",
     "conditions",
     "observations",

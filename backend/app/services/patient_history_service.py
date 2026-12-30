@@ -12,9 +12,11 @@ from sqlalchemy.orm import Session
 from app.database.models import (
     ClinicalImportBatchModel,
     EmergencyProtocolRunModel,
+    MedicationModel,
     PatientClinicalDocumentModel,
     PatientClinicalTimelineEventModel,
     PatientDocumentExtractionModel,
+    PatientDocumentFileModel,
     PatientMedicationHistoryModel,
     PatientModel,
     UserModel,
@@ -24,14 +26,29 @@ from app.domain.document_review import (
     rejected_entities,
     select_accepted_entities,
 )
-from app.schemas.patient_history_schema import PatientClinicalDocumentCreate
+from app.schemas.patient_history_schema import (
+    PatientClinicalDocumentCreate,
+    PatientClinicalDocumentUpload,
+)
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
-from app.services.normalizer import merge_terms, normalize_text
+from app.services.canonical_json import canonical_sha256, json_compatible
+from app.services.clinical_document_ingestion import ingest_pdf, page_coverage
+from app.services.clinical_text_extraction import (
+    PROPOSED_LIMIT,
+    as_records,
+    build_proposal,
+    extract_candidates,
+    fold,
+    ground_external_items,
+    segment,
+)
+from app.services.normalizer import merge_terms
 
 
 class ClinicalDocumentExtractionPayload(BaseModel):
     medications: list[str] = Field(default_factory=list)
+    past_medications: list[str] = Field(default_factory=list)
     allergies: list[str] = Field(default_factory=list)
     conditions: list[str] = Field(default_factory=list)
     observations: list[str] = Field(default_factory=list)
@@ -44,6 +61,7 @@ class ClinicalDocumentExtractionPayload(BaseModel):
 
     @field_validator(
         "medications",
+        "past_medications",
         "allergies",
         "conditions",
         "observations",
@@ -61,9 +79,10 @@ class ClinicalDocumentExtractionPayload(BaseModel):
         clean: list[str] = []
         for item in value:
             text = str(item or "").strip()
-            if text and "<" not in text and ">" not in text:
+            # Rejeita marcação, não o sinal de "menor que" de um resultado ("TSH <0,5").
+            if text and not re.search(r"<\s*[a-zA-Z/!]", text):
                 clean.append(text[:180])
-        return clean[:20]
+        return clean[:PROPOSED_LIMIT]
 
 
 class DuplicateClinicalDocumentError(ValueError):
@@ -81,16 +100,74 @@ class PatientHistoryService:
         user: UserModel,
     ) -> PatientClinicalDocumentModel:
         raw_text = payload.raw_text or ""
-        file_hash = hashlib.sha256(
+        # O hash antigo dependia da ordem das chaves; continua sendo consultado para não duplicar
+        # documentos já gravados.
+        legacy_hash = hashlib.sha256(
             (raw_text + repr(payload.structured_payload)).encode("utf-8")
         ).hexdigest()
+        file_hash = canonical_sha256(
+            {"v": 2, "text": raw_text, "structured": json_compatible(payload.structured_payload)}
+        )
+        return self._store_document(
+            patient, payload, user, raw_text=raw_text, hashes=(file_hash, legacy_hash)
+        )
+
+    def upload_document(
+        self,
+        patient: PatientModel,
+        payload: PatientClinicalDocumentUpload,
+        user: UserModel,
+    ) -> PatientClinicalDocumentModel:
+        ingested = ingest_pdf(payload.content_base64)
+        document = self._store_document(
+            patient,
+            PatientClinicalDocumentCreate(
+                document_type=payload.document_type,
+                title=payload.title,
+                source_type="pdf_upload",
+                source_system=payload.source_system,
+                document_date=payload.document_date,
+            ),
+            user,
+            raw_text=ingested.text,
+            hashes=(ingested.sha256,),
+        )
+        document.file = PatientDocumentFileModel(
+            document_id=document.id,
+            institution_id=patient.institution_id,
+            media_type="application/pdf",
+            byte_size=len(ingested.content),
+            sha256=ingested.sha256,
+            pages_total=ingested.pages_total,
+            page_manifest=ingested.page_manifest,
+            content=ingested.content,
+        )
+        self.db.flush()
+        return document
+
+    def _store_document(
+        self,
+        patient: PatientModel,
+        payload: PatientClinicalDocumentCreate,
+        user: UserModel,
+        *,
+        raw_text: str,
+        hashes: tuple[str, ...],
+    ) -> PatientClinicalDocumentModel:
+        # Serializa envios simultâneos do mesmo arquivo para o mesmo paciente.
+        self.db.refresh(patient, with_for_update=True)
+        file_hash = hashes[0]
         duplicate = self.db.scalar(
-            select(PatientClinicalDocumentModel).where(
+            select(PatientClinicalDocumentModel.id).where(
                 PatientClinicalDocumentModel.patient_id == patient.id,
-                PatientClinicalDocumentModel.file_hash == file_hash,
+                PatientClinicalDocumentModel.file_hash.in_(hashes),
                 PatientClinicalDocumentModel.document_type == payload.document_type,
-                PatientClinicalDocumentModel.document_date == payload.document_date,
-                PatientClinicalDocumentModel.source_system == payload.source_system,
+                PatientClinicalDocumentModel.document_date == payload.document_date
+                if payload.document_date is not None
+                else PatientClinicalDocumentModel.document_date.is_(None),
+                PatientClinicalDocumentModel.source_system == payload.source_system
+                if payload.source_system is not None
+                else PatientClinicalDocumentModel.source_system.is_(None),
             )
         )
         if duplicate is not None:
@@ -158,29 +235,55 @@ class PatientHistoryService:
         provider = "fallback"
         model = "deterministic"
         confidence = 0.42
+        text = self._source_text(document)
+        candidates = extract_candidates(text, self._medication_vocabulary())
+        entities, selection = build_proposal(text, candidates)
+        coverage: dict[str, Any] = {
+            "characters_total": len(text),
+            "candidates_total": len(candidates),
+            **selection,
+        }
+        if document.file is not None:
+            coverage["pages"] = page_coverage(
+                document.file.pages_total, document.file.page_manifest
+            )
         try:
             config = AISettingsService(self.db).runtime_config()
             if not config.enable_external_calls or config.provider == "fallback":
                 raise AIConfigurationError("IA externa desabilitada.")
-            raw = AISettingsService(self.db).complete_json(
-                system_instructions=_document_extraction_prompt(),
-                payload={
-                    "document_type": document.document_type,
-                    "source_type": document.source_type,
-                    "text_minimized": self._minimize_text(document.raw_text, patient),
-                    "structured_payload": document.structured_payload,
-                    "allowed_status": "pending_review",
-                },
-                purpose="clinical_document_extraction",
-                data_classification="sensitive",
-                config=config,
-            )
-            parsed = ClinicalDocumentExtractionPayload.model_validate(raw)
+            segments = segment(text)
+            merged: dict[str, Any] = {}
+            for index, part in enumerate(segments, start=1):
+                raw = AISettingsService(self.db).complete_json(
+                    system_instructions=_document_extraction_prompt(),
+                    payload={
+                        "document_type": document.document_type,
+                        "source_type": document.source_type,
+                        "segment": f"{index}/{len(segments)}",
+                        "text_minimized": self._minimize_text(part, patient),
+                        "allowed_status": "pending_review",
+                    },
+                    purpose="clinical_document_extraction",
+                    data_classification="sensitive",
+                    config=config,
+                )
+                parsed = ClinicalDocumentExtractionPayload.model_validate(raw).model_dump()
+                for key, value in parsed.items():
+                    if isinstance(value, list):
+                        merged[key] = [*merged.get(key, []), *value]
+            grounded, rejected = ground_external_items(text, merged, candidates)
+            for key, value in grounded.items():
+                entities[key] = _unique([*entities.get(key, []), *value])[:PROPOSED_LIMIT]
+            coverage["ai"] = {"segments": len(segments), "rejected_items": rejected}
             provider = config.provider
             model = config.model or "configured"
             confidence = 0.68
         except (AIConfigurationError, ValidationError, ValueError):
-            parsed = self._fallback_extract(document)
+            # Tudo ou nada: resultado parcial de IA não se mistura à proposta determinística.
+            pass
+        extracted = ClinicalDocumentExtractionPayload(
+            **entities, pregnancy_or_lactation=bool(entities.get("reproductive_factors")) or None
+        ).model_dump()
 
         # Uma proposta nova torna obsoletas as pendentes; o que já foi aceito permanece.
         for stale in self.db.scalars(
@@ -198,12 +301,14 @@ class PatientHistoryService:
             document_id=document.id,
             provider=provider,
             model=model,
-            extracted_entities=parsed.model_dump(),
+            extracted_entities=extracted,
+            candidates=as_records(candidates),
+            coverage=coverage,
             confidence=confidence,
             validation_status="pending_review",
             review_status="pending_review",
         )
-        document.extracted_entities = parsed.model_dump()
+        document.extracted_entities = extracted
         document.confidence = confidence
         document.validation_status = "pending_review"
         document.review_status = "pending_review"
@@ -525,82 +630,41 @@ class PatientHistoryService:
             "missing_data": missing,
             "limitations": [
                 "Documentos extraídos por IA/fallback entram como pendentes até revisão humana.",
-                "OCR de imagem não está implementado; usar texto colado ou cadastro estruturado.",
+                "Páginas digitalizadas são sinalizadas e exigem leitura humana; não há OCR.",
                 "O bundle é minimizado para IA e não envia identificadores por padrão.",
             ],
         }
 
-    def _fallback_extract(
-        self,
-        document: PatientClinicalDocumentModel,
-    ) -> ClinicalDocumentExtractionPayload:
-        text = normalize_text(
-            " ".join(
-                [
-                    document.raw_text or "",
-                    " ".join(str(value) for value in (document.structured_payload or {}).values()),
-                ]
+    @staticmethod
+    def _source_text(document: PatientClinicalDocumentModel) -> str:
+        """Texto completo analisado; campos estruturados entram como linhas `chave: valor`."""
+
+        lines = [document.raw_text or ""]
+
+        def walk(value: Any, label: str) -> None:
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    walk(child, str(key))
+            elif isinstance(value, list):
+                for child in value:
+                    walk(child, label)
+            elif value is not None:
+                lines.append(f"{label}: {value}")
+
+        walk(document.structured_payload or {}, "")
+        return "\n".join(line for line in lines if line)
+
+    def _medication_vocabulary(self) -> list[str]:
+        terms: set[str] = set()
+        for brand, ingredient, aliases in self.db.execute(
+            select(
+                MedicationModel.brand_name,
+                MedicationModel.active_ingredient,
+                MedicationModel.commercial_aliases,
             )
-        )
-        medications = _matches(
-            text,
-            [
-                "sertralina",
-                "fluoxetina",
-                "paroxetina",
-                "escitalopram",
-                "litio",
-                "carbonato de litio",
-                "diazepam",
-                "clonazepam",
-                "ibuprofeno",
-                "nimesulida",
-                "dipirona",
-                "metamizol",
-                "novalgina",
-            ],
-        )
-        allergies = _terms_after(text, ["alergia", "alergico", "alergica"])
-        conditions = _matches(
-            text,
-            [
-                "doenca renal cronica",
-                "insuficiencia renal",
-                "hepatopatia",
-                "insuficiencia cardiaca",
-                "diabetes",
-                "hipertensao",
-                "asma",
-                "epilepsia",
-                "convulsao",
-            ],
-        )
-        mental = _matches(
-            text,
-            [
-                "depressao",
-                "transtorno bipolar",
-                "mania",
-                "hipomania",
-                "risco suicida",
-                "ansiedade",
-                "uso alcool",
-                "uso substancias",
-            ],
-        )
-        reproductive = _matches(text, ["gestante", "lactante", "gravidez", "tentando engravidar"])
-        return ClinicalDocumentExtractionPayload(
-            medications=medications,
-            allergies=allergies,
-            conditions=conditions,
-            observations=_extract_observations(document.raw_text),
-            lab_results=_extract_labs(document.raw_text),
-            adverse_reactions=_terms_after(text, ["reacao adversa", "evento adverso"]),
-            mental_health_factors=mental,
-            reproductive_factors=reproductive,
-            pregnancy_or_lactation=bool(reproductive) or None,
-            notes=["Extração determinística simples; revisar manualmente."],
-        )
+        ):
+            terms.update(term for term in (brand, ingredient, *(aliases or [])) if term)
+        return sorted(terms)
 
     def _apply_entities(
         self,
@@ -640,18 +704,21 @@ class PatientHistoryService:
                 )
             )
         )
-        for medication_name in entities.get("medications") or []:
-            name = medication_name[:180]
-            if name in known:
-                continue
-            self.db.add(
-                PatientMedicationHistoryModel(
-                    patient_id=patient.id,
-                    medication_name=name,
-                    source_document_id=document_id,
-                    validation_status="reviewed",
+        for field, status in (("medications", "current"), ("past_medications", "historical")):
+            for medication_name in entities.get(field) or []:
+                name = medication_name[:180]
+                if name in known:
+                    continue
+                known.add(name)
+                self.db.add(
+                    PatientMedicationHistoryModel(
+                        patient_id=patient.id,
+                        medication_name=name,
+                        status=status,
+                        source_document_id=document_id,
+                        validation_status="reviewed",
+                    )
                 )
-            )
 
     def _timeline(
         self,
@@ -697,7 +764,7 @@ class PatientHistoryService:
             merged = result.setdefault(extraction.document_id, {})
             for key, value in (extraction.accepted_entities or {}).items():
                 merged[key] = (
-                    merge_terms(merged.get(key), value) if isinstance(value, list) else value
+                    _unique([*merged.get(key, []), *value]) if isinstance(value, list) else value
                 )
         return result
 
@@ -745,8 +812,7 @@ class PatientHistoryService:
         return missing
 
     def _minimize_text(self, text: str, patient: PatientModel) -> str:
-        minimized = text[:12000]
-        minimized = re.sub(r"[\w.\-+]+@[\w.\-]+", "[email]", minimized)
+        minimized = re.sub(r"[\w.\-+]+@[\w.\-]+", "[email]", text)
         minimized = re.sub(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b", "[documento]", minimized)
         minimized = re.sub(
             r"\b(?:\+?55\s?)?\(?\d{2}\)?\s?\d{4,5}-?\d{4}\b",
@@ -766,45 +832,15 @@ def _document_extraction_prompt() -> str:
     return (
         "Extraia entidades clínicas de texto minimizado para JSON. "
         "Não diagnostique, não valide automaticamente, não invente dados ausentes. "
-        "Use apenas campos: medications, allergies, conditions, observations, lab_results, "
+        "Use apenas campos: medications (uso atual), past_medications (uso encerrado), "
+        "allergies, conditions, observations, lab_results, "
         "adverse_reactions, mental_health_factors, reproductive_factors, "
         "pregnancy_or_lactation, notes. "
         "Tudo deve ficar pendente de revisão humana."
     )
 
 
-def _matches(text: str, candidates: list[str]) -> list[str]:
-    found = []
-    for candidate in candidates:
-        if normalize_text(candidate) in text:
-            found.append(candidate)
-    return sorted(set(found))
+def _unique(values: list[str]) -> list[str]:
+    """Remove repetição sem alterar o texto: valor e unidade de exame precisam ficar intactos."""
 
-
-def _terms_after(text: str, markers: list[str]) -> list[str]:
-    found = []
-    for marker in markers:
-        normalized = normalize_text(marker)
-        index = text.find(normalized)
-        if index >= 0:
-            snippet = text[index + len(normalized) : index + len(normalized) + 80]
-            tokens = [token for token in re.split(r"[,.;\n]", snippet) if token.strip()]
-            if tokens:
-                found.append(tokens[0].strip(" :-")[:80])
-    return sorted(set(item for item in found if item))
-
-
-def _extract_labs(text: str) -> list[str]:
-    patterns = [
-        r"\b(creatinina|glicemia|tgo|tgp|sodio|potassio)\s*[:=]?\s*([\d,.]+)",
-    ]
-    found = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, text or "", flags=re.I):
-            found.append(f"{match.group(1)} {match.group(2)}")
-    return found[:12]
-
-
-def _extract_observations(text: str) -> list[str]:
-    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
-    return [line[:180] for line in lines[:6]]
+    return list({" ".join(fold(value).split()): value for value in reversed(values)}.values())[::-1]

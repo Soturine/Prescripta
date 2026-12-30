@@ -31,6 +31,26 @@ class PatientClinicalDocumentCreate(BaseModel):
         return value
 
 
+class PatientClinicalDocumentUpload(BaseModel):
+    """Arquivo em base64 para manter título e conteúdo no corpo, fora de URL e log de acesso."""
+
+    document_type: str = Field(default="clinical_note", max_length=80)
+    title: str = Field(min_length=2, max_length=180)
+    source_system: str | None = Field(default=None, max_length=120)
+    document_date: datetime | None = None
+    content_base64: str = Field(min_length=8, max_length=14_000_000)
+
+
+class PatientDocumentFileRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    media_type: str
+    byte_size: int
+    sha256: str
+    pages_total: int
+    page_manifest: list[dict[str, Any]]
+
+
 class PatientClinicalDocumentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -54,6 +74,7 @@ class PatientClinicalDocumentRead(BaseModel):
     reviewed_at: datetime | None
     file_hash: str | None
     storage_path: str | None
+    file: PatientDocumentFileRead | None = None
 
 
 class PatientDocumentExtractionRead(BaseModel):
@@ -72,6 +93,13 @@ class PatientDocumentExtractionRead(BaseModel):
         default_factory=dict, description="Itens propostos e não aceitos na revisão."
     )
     review_justification: str | None = None
+    candidates: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Trecho, página e asserção de cada menção; inclui as negadas, não propostas.",
+    )
+    coverage: dict[str, Any] | None = Field(
+        default=None, description="O que foi lido e o que ficou de fora da extração."
+    )
     confidence: float
     validation_status: str
     review_status: str

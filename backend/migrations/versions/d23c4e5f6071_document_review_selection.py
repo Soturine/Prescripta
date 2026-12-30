@@ -1,4 +1,4 @@
-"""Persist the human selection of each document review (RE-A02).
+"""Persist document review selection, extraction provenance and original files (RE-A02).
 
 Revision ID: d23c4e5f6071
 Revises: c12b3d4e5f60
@@ -40,6 +40,28 @@ def upgrade() -> None:
     with op.batch_alter_table("patient_document_extractions") as batch:
         batch.add_column(sa.Column("accepted_entities", sa.JSON(), nullable=True))
         batch.add_column(sa.Column("review_justification", sa.Text(), nullable=True))
+        batch.add_column(sa.Column("candidates", sa.JSON(), nullable=True))
+        batch.add_column(sa.Column("coverage", sa.JSON(), nullable=True))
+    op.create_table(
+        "patient_document_files",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("document_id", sa.Integer(), nullable=False),
+        sa.Column("institution_id", sa.String(length=100), nullable=False),
+        sa.Column("media_type", sa.String(length=80), nullable=False),
+        sa.Column("byte_size", sa.Integer(), nullable=False),
+        sa.Column("sha256", sa.String(length=64), nullable=False),
+        sa.Column("pages_total", sa.Integer(), nullable=False),
+        sa.Column("page_manifest", sa.JSON(), nullable=False),
+        sa.Column("content", sa.LargeBinary(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.ForeignKeyConstraint(["document_id"], ["patient_clinical_documents.id"]),
+        sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint("document_id"),
+    )
+    op.create_index(
+        "ix_patient_document_files_institution_id", "patient_document_files", ["institution_id"]
+    )
+    op.create_index("ix_patient_document_files_sha256", "patient_document_files", ["sha256"])
     connection = op.get_bind()
     applied: dict[tuple[int, int], dict] = {}
     for patient_id, payload in connection.execute(
@@ -68,6 +90,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    op.drop_table("patient_document_files")
     with op.batch_alter_table("patient_document_extractions") as batch:
+        batch.drop_column("coverage")
+        batch.drop_column("candidates")
         batch.drop_column("review_justification")
         batch.drop_column("accepted_entities")

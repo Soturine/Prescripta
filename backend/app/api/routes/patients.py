@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
@@ -18,6 +18,7 @@ from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
     PatientClinicalDocumentRead,
+    PatientClinicalDocumentUpload,
     PatientDocumentExtractionRead,
     PatientDocumentReviewRequest,
     PatientKnowledgeBundleRead,
@@ -35,6 +36,7 @@ from app.schemas.patient_schema import (
     QuickTriageRequest,
 )
 from app.services.audit_service import AuditService
+from app.services.clinical_document_ingestion import DocumentIngestionError
 from app.services.clinical_profile import (
     clinical_profile_badge,
     normalize_patient_payload,
@@ -364,6 +366,67 @@ def create_patient_document(
         return PatientHistoryService(db).create_document(patient, payload, current_user)
     except DuplicateClinicalDocumentError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.post(
+    "/{patient_id}/documents/upload",
+    response_model=PatientClinicalDocumentRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def upload_patient_document(
+    patient_id: int,
+    payload: PatientClinicalDocumentUpload,
+    db: DbSession,
+    current_user: PatientManager,
+) -> PatientClinicalDocumentRead:
+    patient = PatientRepository(db).get(patient_id, capability="patient.write")
+    if patient is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
+        )
+    try:
+        return PatientHistoryService(db).upload_document(patient, payload, current_user)
+    except DocumentIngestionError as exc:
+        code = (
+            status.HTTP_413_CONTENT_TOO_LARGE
+            if exc.code == "size"
+            else status.HTTP_422_UNPROCESSABLE_CONTENT
+        )
+        raise HTTPException(status_code=code, detail=str(exc)) from exc
+    except DuplicateClinicalDocumentError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.get("/{patient_id}/documents/{document_id}/file", response_class=Response)
+def download_patient_document(
+    patient_id: int,
+    document_id: int,
+    db: DbSession,
+    current_user: PatientReader,
+) -> Response:
+    patient = PatientRepository(db).get(patient_id)
+    document = db.get(PatientClinicalDocumentModel, document_id) if patient else None
+    if document is None or document.patient_id != patient_id or document.file is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Arquivo não encontrado.")
+    AuditService(db).record_action(
+        user=current_user,
+        action="patient.document.downloaded",
+        resource_type="patient_document",
+        resource_id=str(document.id),
+        status="success",
+        details={"patient_id": patient_id, "sha256": document.file.sha256},
+    )
+    return Response(
+        content=document.file.content,
+        media_type=document.file.media_type,
+        headers={
+            # Nome neutro: o título pode conter informação clínica.
+            "Content-Disposition": f'attachment; filename="documento-{document.id}.pdf"',
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox; default-src 'none'",
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.post(
