@@ -14,11 +14,9 @@ module = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(module)
 
 
-def test_current_file_matches_parsed_entries(capsys) -> None:
-    assert module.main([str(ROOT / ".trivyignore.yaml"), "--today", "2026-11-08"]) == 0
-    entries = json.loads(capsys.readouterr().out)
-    assert {item["id"] for item in entries} == {"CVE-2026-85091", "CVE-2026-76844"}
-    assert "CVE-2026-14456" not in {item["id"] for item in entries}
+def test_current_file_has_no_active_exceptions(capsys) -> None:
+    assert module.main([str(ROOT / ".trivyignore.yaml"), "--today", "2026-12-30"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
 
 
 def test_expired_exception_blocks_release(tmp_path, capsys) -> None:

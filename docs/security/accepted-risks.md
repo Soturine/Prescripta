@@ -1,11 +1,25 @@
 # Riscos temporariamente aceitos
 
-Os gates de Python, npm e imagens falham diante de vulnerabilidade HIGH/CRITICAL, exceto pela
-entrada estreita, versionada e temporária abaixo.
+Os gates de Python, npm e imagens falham diante de vulnerabilidade HIGH/CRITICAL. **Não há exceção
+ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
 
-| ID | Componente e escopo | Justificativa e compensação | Owner | Expira |
-|---|---|---|---|---|
-| CVE-2026-85091, CVE-2026-76844 | somente `zlib1g@1:1.3.dfsg+really1.3.1-1+b1` da base `gcr.io/distroless/cc-debian13:nonroot@sha256:08476c24…` (PURL exato em `.trivyignore.yaml`) | Debian corrigiu em `+deb13u1` (DSA-6613-1), mas o digest distroless mais recente consultado em 2026-11-08 ainda traz `+b1`. Ambos os defeitos estão na API `gz*` (`gzwrite`/`gzprintf`); CPython usa a API de stream (`deflate`/`inflate`) e `gzip` é Python puro, então o caminho não é alcançado pelo backend. Compensação: varredura semanal do Container (nova) faz a exceção expirar e falhar o gate. Remover ao trocar o digest. | mantenedor do repositório | 2026-11-22 |
+### Pendente de decisão do mantenedor: CVE-2026-146838 (glibc)
+
+- Componente: `libc6 2.41-12+deb13u6`, na base distroless Debian 13 do backend. É o único achado
+  HIGH/CRITICAL restante nas duas imagens.
+- Defeito: estouro de buffer em `wcrtomb`/`wcsrtombs` quando o locale usa a codificação CP1255, que o
+  advisory associa apenas a `yi_US`. Vetor local, complexidade alta (CVSS 7.4, Red Hat).
+- Situação: corrigido em Debian forky/sid; no trixie está como `no-dsa` (minor issue), sem pacote.
+- Exposição aqui: a imagem não define locale nem traz `locale-archive`, mas os módulos `gconv` estão
+  presentes. Isso reduz a exposição e não a elimina.
+- Efeito: o gate de Container continua vermelho e **bloqueia a release** até haver pacote corrigido,
+  troca de base ou aceite explícito, com PURL exato e prazo.
+
+### Encerrado: CVE-2026-85091 e CVE-2026-76844 (zlib)
+
+As exceções **venceram em 2026-11-22** e foram removidas em 2026-12-30, não renovadas. A base
+distroless atual já não apresenta os dois achados no Trivy. No mesmo ciclo o frontend passou a usar
+`nginx:1.30.7-alpine-slim` com versões mínimas de busybox e OpenSSL (29 achados → 0).
 
 ### Encerrado: CVE-2026-14456 (OpenSSL QUIC listener)
 

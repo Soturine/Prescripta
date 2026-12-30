@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.11
-FROM node:24.17.0-trixie-slim@sha256:9022946fb57e6fb6a2503931470deba4b49db02bfc8f587f93007fd33ef54415 AS build
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS build
 
 ENV NPM_CONFIG_FETCH_RETRIES=4 \
     NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=10000 \
@@ -20,7 +20,14 @@ ARG VITE_API_URL=http://localhost:8000/api
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
-FROM nginx:1.30.6-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+# `alpine-slim` não traz os módulos xslt/image/geoip nem libxml2, que este site estático não usa.
+FROM nginx:1.30.7-alpine-slim@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55
+
+# A imagem oficial fica atrás dos pacotes corrigidos do Alpine. As versões mínimas fazem o build
+# falhar, em vez de publicar silenciosamente uma imagem vulnerável.
+RUN apk add --no-cache --upgrade \
+    'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
+    'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0'
 
 COPY frontend/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build --chown=nginx:nginx /app/dist /usr/share/nginx/html
