@@ -21,10 +21,9 @@ se sabe sobre um paciente fictício e responde se há um bloqueio, se alguém pr
 para responder. Em todos os casos, mostra por quê.
 
 <p align="center">
-  <img src="docs/assets/readme/demo.gif" width="700" alt="Um laudo fictício é anexado, a alergia a ibuprofeno é aceita e a prescrição de ibuprofeno é bloqueada">
+  <img src="docs/assets/readme/demo.gif" width="566" alt="Um laudo fictício é anexado, a alergia a ibuprofeno é aceita e a prescrição de ibuprofeno é bloqueada">
 </p>
 
-> [!WARNING]
 > **Não use com pacientes.** O Prescripta não é dispositivo médico, não tem validação clínica nem
 > regulatória e não emite receita válida. Use somente dados fictícios.
 

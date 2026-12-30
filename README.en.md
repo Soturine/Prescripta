@@ -21,7 +21,7 @@ known about a fictional patient and answers whether it is blocked, needs review 
 It always shows why.
 
 <p align="center">
-  <img src="docs/assets/readme/demo.gif" width="700" alt="A fictional letter is attached, the ibuprofen allergy is accepted and the ibuprofen prescription is blocked">
+  <img src="docs/assets/readme/demo.gif" width="566" alt="A fictional letter is attached, the ibuprofen allergy is accepted and the ibuprofen prescription is blocked">
 </p>
 
 > [!WARNING]

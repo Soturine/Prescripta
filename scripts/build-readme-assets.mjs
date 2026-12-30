@@ -48,7 +48,7 @@ for (const [source, name, crop] of [
 const cuts = [[21.5, 25.5], [28, 36], [43, 53]];
 const trims = cuts.map(([a, b], i) => `[0:v]trim=${a}:${b},setpts=PTS-STARTPTS[v${i}]`).join(";");
 ffmpeg("-i", path.join(current, "overview.mp4"), "-filter_complex",
-  `${trims};${cuts.map((_, i) => `[v${i}]`).join("")}concat=n=${cuts.length}:v=1,crop=700:600:276:64,fps=8,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
+  `${trims};${cuts.map((_, i) => `[v${i}]`).join("")}concat=n=${cuts.length}:v=1,crop=566:560:276:64,fps=8,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
   "-loop", "0", path.join(out, "demo.gif"));
 
 const assets = [];
