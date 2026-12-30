@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import String, and_, cast, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -12,6 +12,7 @@ from app.database.models import (
     EmergencyProtocolRunModel,
     EmergencyProtocolRunReportModel,
     GeneratedReportModel,
+    PatientModel,
     PrescriptionAuditModel,
     UserModel,
 )
@@ -60,15 +61,10 @@ class ReportService:
         stmt = stmt.order_by(
             GeneratedReportModel.generated_at.desc(), GeneratedReportModel.id.desc()
         )
-        reports = list(self.db.scalars(stmt))
         current_user = self.db.info.get("current_user")
-        if current_user is None:
-            return reports
-        return [
-            report
-            for report in reports
-            if self._can_access_generated_report(report, current_user)
-        ]
+        if current_user is not None:
+            stmt = stmt.where(self._readable_reports(current_user))
+        return list(self.db.scalars(stmt))
 
     def get_report(self, report_id: int) -> GeneratedReportModel | None:
         report = self.db.get(GeneratedReportModel, report_id)
@@ -776,6 +772,29 @@ class ReportService:
         audit = self.db.get(PrescriptionAuditModel, audit_id)
         return bool(
             audit and audit.patient_id and access.can_access_patient(user, audit.patient_id)
+        )
+
+    def _readable_reports(self, user: UserModel):
+        """A regra de `_can_access_generated_report` como filtro da listagem."""
+
+        about_patients = select(cast(PrescriptionAuditModel.id, String)).join(
+            PatientModel, PatientModel.id == PrescriptionAuditModel.patient_id
+        )
+        readable = and_(
+            GeneratedReportModel.target_type == "prescription_audit",
+            GeneratedReportModel.target_id.in_(
+                about_patients.where(ObjectAuthorizationService(self.db).patient_scope(user))
+            ),
+        )
+        if user.role not in {"admin", "auditor"}:
+            return readable
+        colleagues = select(UserModel.id).where(UserModel.institution_id == user.institution_id)
+        return or_(
+            readable,
+            and_(
+                GeneratedReportModel.target_type != "prescription_audit",
+                GeneratedReportModel.generated_by_user_id.in_(colleagues),
+            ),
         )
 
     def _batch_or_error(self, import_id: int) -> ClinicalImportBatchModel:

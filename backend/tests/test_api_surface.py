@@ -11,12 +11,13 @@ from io import BytesIO
 import pytest
 from fastapi.testclient import TestClient
 from pypdf import PdfReader
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 
 from app.database.models import (
     AuditEventModel,
     ClinicalImportBatchModel,
     EmergencyProtocolRunModel,
+    GeneratedReportModel,
     PatientModel,
     PrescriptionAuditModel,
     UserModel,
@@ -24,6 +25,7 @@ from app.database.models import (
 from app.database.seed import DEMO_USERS, seed_demo_data
 from app.domain.user import UserRole
 from app.main import app
+from app.reports.service import ReportService
 
 SPEC = app.openapi()
 OPERATIONS = [
@@ -262,3 +264,33 @@ def test_protocol_run_refuses_a_patient_outside_the_relationship(
     assert busy_institution not in answer.text
     db_session.expire_all()
     assert db_session.scalar(select(func.count(EmergencyProtocolRunModel.id))) == before
+
+
+@pytest.mark.parametrize("email", [item[1] for item in DEMO_USERS])
+def test_report_list_applies_the_same_rule_as_each_report(
+    busy_institution: str, db_session, email: str
+) -> None:
+    for index, target in enumerate(("prescription_audit", "protocol_run", "prescription_audit")):
+        db_session.add(
+            GeneratedReportModel(
+                report_type="amostra",
+                target_type=target,
+                target_id=str(index + 1),
+                generated_by_user_id=index + 1,
+                template_version="1",
+                prescripta_version="1",
+                evidence_bundle_hash="0",
+            )
+        )
+    db_session.commit()
+    user = db_session.scalar(select(UserModel).where(UserModel.email == email))
+    db_session.info["current_user"] = user
+    service = ReportService(db_session)
+    every = db_session.scalars(select(GeneratedReportModel)).all()
+    allowed = {item.id for item in every if service._can_access_generated_report(item, user)}
+    statements: list[str] = []
+    bind = db_session.get_bind()
+    event.listen(bind, "before_cursor_execute", lambda *call: statements.append(call[2]))
+    listed = {item.id for item in service.list_reports()}
+    assert listed == allowed
+    assert len(statements) <= 1
