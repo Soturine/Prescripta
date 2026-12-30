@@ -87,17 +87,13 @@
     "signIn": "Entrar",
     "email": "E-mail",
     "password": "Senha",
-    "mfa": "Código MFA (quando habilitado)",
+    "mfa": "Código de verificação",
     "emailRequired": "Informe o e-mail.",
     "passwordRequired": "Informe a senha.",
-    "mfaFormat": "Use seis dígitos.",
+    "mfaFormat": "Use os seis dígitos ou um código de recuperação completo.",
     "invalid": "E-mail ou senha inválidos, ou usuário inativo.",
     "demoCredentials": "Perfis demonstrativos",
     "profileHint": "Escolha um perfil para preencher as credenciais e conhecer seu escopo.",
-    "admin": "Administração",
-    "doctor": "Médico",
-    "nursing": "Enfermagem",
-    "auditor": "Auditoria",
     "band": {
       "blocked": "Bloqueado",
       "blockedDetail": "Uma regra com fonte impede seguir.",
@@ -105,7 +101,10 @@
       "reviewDetail": "Um profissional precisa decidir antes.",
       "insufficient": "Dados insuficientes",
       "insufficientDetail": "Falta informação; o sistema se abstém."
-    }
+    },
+    "mfaHint": "Seis dígitos do aplicativo autenticador ou um código de recuperação.",
+    "mfaInvalid": "Código incorreto, vencido ou já usado. Gere outro no aplicativo.",
+    "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo."
   },
   "dashboard": {
     "loading": "Carregando visão geral",
@@ -1561,7 +1560,9 @@
     "templateCount_one": "Template: {{count}} capacidade",
     "templateCount_other": "Template: {{count}} capacidades",
     "capabilitiesOf": "Capacidades de {{name}}",
-    "user": "usuário"
+    "user": "usuário",
+    "resetMfa": "Redefinir segundo fator",
+    "confirmMfaReset": "Redefinir o segundo fator de {{name}}? As sessões abertas dessa conta serão encerradas e o login voltará a pedir só a senha."
   },
   "aiSettings": {
     "title": "Configurações de IA",
@@ -2376,5 +2377,38 @@
     "sentTitle": "Pedido enviado",
     "sentBody": "O horário fica reservado enquanto a unidade avalia. Você pode fechar esta página.",
     "notMedical": "Ambiente de demonstração. Não escreva sintomas nem use em emergências."
+  },
+  "account": {
+    "title": "Segurança da conta",
+    "description": "Segundo fator e sessões abertas desta conta.",
+    "mfaTitle": "Segundo fator",
+    "mfaOff": "Com o segundo fator, entrar exige a senha e um código do aplicativo autenticador. Ativar encerra as outras sessões.",
+    "mfaOn_one": "Ativo. Resta {{count}} código de recuperação.",
+    "mfaOn_other": "Ativo. Restam {{count}} códigos de recuperação.",
+    "currentPassword": "Senha atual",
+    "enable": "Ativar segundo fator",
+    "enrollHint": "No aplicativo autenticador, adicione uma conta e digite a chave abaixo. Depois informe o código que aparecer.",
+    "secret": "Chave de configuração",
+    "openApp": "Abrir no aplicativo autenticador deste aparelho",
+    "appCode": "Código de seis dígitos",
+    "anyCode": "Código do aplicativo ou de recuperação",
+    "confirm": "Confirmar código",
+    "renew": "Gerar novos códigos de recuperação",
+    "disable": "Desativar segundo fator",
+    "recoveryTitle": "Guarde os códigos de recuperação",
+    "recoveryBody": "Cada código entra uma única vez quando você estiver sem o aparelho. Eles não serão mostrados de novo e substituem os anteriores.",
+    "recoverySaved": "Já guardei os códigos",
+    "sessionsTitle": "Outras sessões",
+    "sessionsBody": "Se você entrou em outro computador ou perdeu um aparelho, encerre o acesso dele. Esta sessão continua aberta.",
+    "endOthers": "Encerrar outras sessões",
+    "endedOthers": "Outras sessões encerradas.",
+    "loadError": "Não foi possível carregar o segundo fator",
+    "error": {
+      "reauthentication_failed": "Senha ou código incorreto.",
+      "mfa_invalid": "Código incorreto, vencido ou já usado.",
+      "mfa_state": "O segundo fator já mudou em outra janela. Recarregue a página.",
+      "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
+      "unknown": "Não foi possível concluir. Tente de novo."
+    }
   }
 }

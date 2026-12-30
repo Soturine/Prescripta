@@ -1,4 +1,4 @@
-import { ChevronRight, CircleHelp, LogOut, Menu, MoreHorizontal, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronRight, CircleHelp, KeyRound, LogOut, Menu, MoreHorizontal, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -78,7 +78,7 @@ export default function Layout() {
                 <li className="hidden font-semibold text-slate-500 sm:block">Prescripta</li>
                 <li className="hidden sm:block"><ChevronRight aria-hidden="true" className="h-4 w-4 text-slate-300" /></li>
                 <li aria-current="page" className="truncate font-bold text-ink">
-                  {route ? t(route.labelKey) : t("shell.workspaceFallback")}
+                  {route ? t(route.labelKey) : location.pathname === "/account/security" ? t("account.title") : t("shell.workspaceFallback")}
                 </li>
               </ol>
             </nav>
@@ -105,6 +105,7 @@ export default function Layout() {
                 </div>
                 <div className="my-3 flex items-center gap-2 px-2 text-xs font-semibold text-emerald-800"><ShieldCheck aria-hidden="true" className="h-4 w-4" />{t("shell.protectedSession")}</div>
                 <div className="mb-3"><ThemeSelector /></div>
+                <Link className="btn-secondary mb-2 w-full" to="/account/security"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("account.title")}</Link>
                 <button className="btn-secondary w-full" onClick={logout} type="button"><LogOut aria-hidden="true" className="h-4 w-4" />{t("shell.logout")}</button>
               </div>
             </details>

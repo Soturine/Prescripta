@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 
 import type { AuditPage, DashboardSummary } from "../types/audit";
 import type { CareTeamMembership, PatientAccessGrant } from "../types/access";
@@ -129,6 +129,7 @@ import type {
   UserCreatePayload,
   UserRole,
 } from "../types/user";
+import { sessionEpoch } from "./session";
 
 const baseURL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 export const api = axios.create({
@@ -139,10 +140,24 @@ export const api = axios.create({
   },
 });
 
+// Cada pedido leva a época da sessão em que nasceu.
+const requestEpochs = new WeakMap<object, number>();
+
+api.interceptors.request.use((config) => {
+  requestEpochs.set(config, sessionEpoch());
+  return config;
+});
+
+/** Só encerra a sessão quando o 401 é da sessão atual; senha errada no login não é expiração. */
+export function isSessionExpiry(status: number | undefined, url: string | undefined, epoch: number | undefined) {
+  return status === 401 && url !== "/auth/login" && epoch === sessionEpoch();
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const { config } = error;
+    if (isSessionExpiry(error.response?.status, config?.url, config && requestEpochs.get(config))) {
       clearAuthToken();
       window.dispatchEvent(new Event("prescripta:auth-expired"));
     }
@@ -174,7 +189,7 @@ export async function fetchDashboard() {
 }
 
 export async function fetchApiHealth() {
-  const response = await api.get<ApiHealth>("/health");
+  const response = await api.get<ApiHealth>("/readiness");
   return response.data;
 }
 
@@ -664,7 +679,7 @@ export async function downloadPrescriptionTechnicalReport(
   auditId: number,
   anonymized = false,
 ) {
-  return downloadFromApi(
+  return issueReport(
     `/reports/prescriptions/${auditId}/pdf`,
     `prescripta-relatorio-tecnico-${auditId}.pdf`,
     { mode: anonymized ? "anonymized" : "complete_internal" },
@@ -672,7 +687,7 @@ export async function downloadPrescriptionTechnicalReport(
 }
 
 export async function downloadPatientGuidanceReport(auditId: number) {
-  return downloadFromApi(
+  return issueReport(
     `/reports/prescriptions/${auditId}/patient-guidance.pdf`,
     `prescripta-orientacoes-paciente-${auditId}.pdf`,
   );
@@ -682,7 +697,7 @@ export async function downloadReconciliationReport(
   importId: number,
   anonymized = false,
 ) {
-  return downloadFromApi(
+  return issueReport(
     `/reports/imports/${importId}/reconciliation.pdf`,
     `prescripta-reconciliacao-${importId}.pdf`,
     { anonymized },
@@ -690,7 +705,7 @@ export async function downloadReconciliationReport(
 }
 
 export async function downloadAuditReport(filters: AuditFilters = {}) {
-  return downloadFromApi(
+  return issueReport(
     "/reports/audit-events/pdf",
     "prescripta-auditoria.pdf",
     filters,
@@ -701,15 +716,15 @@ export async function downloadProtocolReportPdf(
   id: string,
   runId?: number | null,
 ) {
+  if (runId) return downloadProtocolRunReportPdf(runId);
   return downloadFromApi(
     `/protocols/${id}/report.pdf`,
     `prescripta-protocolo-${id}.pdf`,
-    runId ? { run_id: runId } : undefined,
   );
 }
 
 export async function downloadProtocolRunReportPdf(runId: number) {
-  return downloadFromApi(
+  return issueReport(
     `/protocols/runs/${runId}/report.pdf`,
     `prescripta-protocolo-run-${runId}.pdf`,
   );
@@ -1414,12 +1429,20 @@ export async function resolvePharmacyIntervention(
   return response.data;
 }
 
+/** Emitir um relatório registra a emissão e pode usar IA: é POST, nunca leitura. */
+async function issueReport(url: string, fallbackFilename: string, params?: Record<string, unknown>) {
+  saveResponse(await api.post<Blob>(url, null, { params, responseType: "blob" }), fallbackFilename);
+}
+
 async function downloadFromApi(
   url: string,
   fallbackFilename: string,
   params?: Record<string, unknown>,
 ) {
-  const response = await api.get<Blob>(url, { params, responseType: "blob" });
+  saveResponse(await api.get<Blob>(url, { params, responseType: "blob" }), fallbackFilename);
+}
+
+function saveResponse(response: AxiosResponse<Blob>, fallbackFilename: string) {
   const disposition = response.headers["content-disposition"];
   const filename = filenameFromDisposition(disposition) ?? fallbackFilename;
   const contentType = response.headers["content-type"];

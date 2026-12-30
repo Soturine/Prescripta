@@ -87,17 +87,13 @@
     "signIn": "Sign in",
     "email": "Email",
     "password": "Password",
-    "mfa": "MFA code (when enabled)",
+    "mfa": "Verification code",
     "emailRequired": "Enter your email.",
     "passwordRequired": "Enter your password.",
-    "mfaFormat": "Use six digits.",
+    "mfaFormat": "Use the six digits or a full recovery code.",
     "invalid": "Invalid email or password, or inactive user.",
     "demoCredentials": "Demo profiles",
     "profileHint": "Choose a profile to fill in its credentials and learn its scope.",
-    "admin": "Administration",
-    "doctor": "Physician",
-    "nursing": "Nursing",
-    "auditor": "Audit",
     "band": {
       "blocked": "Blocked",
       "blockedDetail": "A sourced rule prevents going further.",
@@ -105,7 +101,10 @@
       "reviewDetail": "A professional must decide first.",
       "insufficient": "Not enough data",
       "insufficientDetail": "Information is missing, so the system abstains."
-    }
+    },
+    "mfaHint": "Six digits from your authenticator app, or a recovery code.",
+    "mfaInvalid": "Wrong, expired or already used code. Generate a new one in the app.",
+    "locked": "Too many attempts. Wait 15 minutes and try again."
   },
   "dashboard": {
     "loading": "Loading overview",
@@ -1561,7 +1560,9 @@
     "templateCount_one": "Template: {{count}} capability",
     "templateCount_other": "Template: {{count}} capabilities",
     "capabilitiesOf": "Capabilities of {{name}}",
-    "user": "user"
+    "user": "user",
+    "resetMfa": "Reset second factor",
+    "confirmMfaReset": "Reset the second factor for {{name}}? Open sessions for that account will end and sign-in will ask only for the password."
   },
   "aiSettings": {
     "title": "AI settings",
@@ -2376,5 +2377,38 @@
     "sentTitle": "Request sent",
     "sentBody": "The time is held while the clinic reviews it. You can close this page.",
     "notMedical": "Demonstration environment. Do not enter symptoms or use it for emergencies."
+  },
+  "account": {
+    "title": "Account security",
+    "description": "Second factor and open sessions for this account.",
+    "mfaTitle": "Second factor",
+    "mfaOff": "With a second factor, signing in requires the password and a code from your authenticator app. Turning it on ends your other sessions.",
+    "mfaOn_one": "On. {{count}} recovery code left.",
+    "mfaOn_other": "On. {{count}} recovery codes left.",
+    "currentPassword": "Current password",
+    "enable": "Turn on second factor",
+    "enrollHint": "In your authenticator app, add an account and type the key below. Then enter the code it shows.",
+    "secret": "Setup key",
+    "openApp": "Open in this device's authenticator app",
+    "appCode": "Six-digit code",
+    "anyCode": "App code or recovery code",
+    "confirm": "Confirm code",
+    "renew": "Generate new recovery codes",
+    "disable": "Turn off second factor",
+    "recoveryTitle": "Save your recovery codes",
+    "recoveryBody": "Each code works once when you are without your device. They will not be shown again and replace the previous ones.",
+    "recoverySaved": "I have saved the codes",
+    "sessionsTitle": "Other sessions",
+    "sessionsBody": "If you signed in on another computer or lost a device, end its access. This session stays open.",
+    "endOthers": "End other sessions",
+    "endedOthers": "Other sessions ended.",
+    "loadError": "The second factor could not be loaded",
+    "error": {
+      "reauthentication_failed": "Wrong password or code.",
+      "mfa_invalid": "Wrong, expired or already used code.",
+      "mfa_state": "The second factor already changed in another window. Reload the page.",
+      "locked": "Too many attempts. Wait 15 minutes and try again.",
+      "unknown": "That could not be completed. Try again."
+    }
   }
 }

@@ -15,6 +15,7 @@ import {
   login as loginRequest,
   logoutSession,
 } from "../services/api";
+import { sessionEpoch, startSessionEpoch } from "../services/session";
 import type { Capability, User, UserRole } from "../types/user";
 
 type AuthContextValue = {
@@ -42,16 +43,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  // Cada login/logout abre uma nova "época". Respostas iniciadas numa época anterior (ex.: o
-  // fetchMe lento do carregamento da página) não podem derrubar uma sessão criada depois.
-  const sessionEpoch = useRef(0);
   // Login aguarda o logout em voo: senão o Set-Cookie de remoção do logout pode chegar depois
   // do cookie novo do login e apagá-lo.
   const pendingLogout = useRef<Promise<unknown>>(Promise.resolve());
   const channel = useRef<BroadcastChannel | null>(null);
 
   const clearLocalSession = useCallback(() => {
-    sessionEpoch.current += 1;
+    startSessionEpoch();
     clearAuthToken();
     setToken(null);
     setUser(null);
@@ -69,6 +67,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (opened) {
       opened.onmessage = (event: MessageEvent) => {
         if (event.data === "logout") clearLocalSession();
+        // Outra aba entrou: o cookie é compartilhado, então esta aba passa a ser daquela conta.
+        if (event.data === "login") {
+          startSessionEpoch();
+          const epoch = sessionEpoch();
+          fetchMe()
+            .then((current) => {
+              if (sessionEpoch() !== epoch) return;
+              setUser(current);
+              setToken("cookie-session");
+            })
+            .catch(() => undefined);
+        }
       };
     }
     return () => {
@@ -88,8 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let isMounted = true;
-    const startedEpoch = sessionEpoch.current;
-    const isCurrent = () => isMounted && sessionEpoch.current === startedEpoch;
+    const startedEpoch = sessionEpoch();
+    const isCurrent = () => isMounted && sessionEpoch() === startedEpoch;
     fetchMe()
       .then((currentUser) => {
         if (!isCurrent()) {
@@ -121,13 +131,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(token && user),
       isLoading,
       async login(email: string, password: string, mfaCode?: string) {
-        sessionEpoch.current += 1;
+        startSessionEpoch();
         await pendingLogout.current;
         const response = await loginRequest({ email, password, mfa_code: mfaCode || undefined });
+        startSessionEpoch();
         clearAuthToken();
         setToken("cookie-session");
         setUser(response.user);
         setIsLoading(false);
+        channel.current?.postMessage("login");
       },
       logout,
       canAccess(roles: UserRole[]) {

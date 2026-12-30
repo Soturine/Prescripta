@@ -102,10 +102,12 @@ describe("cliente HTTP", () => {
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createObjectURL });
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeObjectURL });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-    vi.mocked(client.api.get).mockResolvedValue({
+    const file = {
       data: new Uint8Array([1, 2]),
       headers: { "content-disposition": 'attachment; filename="relatorio-seguro.pdf"', "content-type": "application/pdf" },
-    } as never);
+    } as never;
+    vi.mocked(client.api.get).mockResolvedValue(file);
+    vi.mocked(client.api.post).mockClear().mockResolvedValue(file);
 
     await Promise.all([
       client.downloadPrescriptionTechnicalReport(1), client.downloadPrescriptionTechnicalReport(1, true),
@@ -119,6 +121,13 @@ describe("cliente HTTP", () => {
     ]);
     expect(click).toHaveBeenCalledTimes(18);
     expect(createObjectURL).toHaveBeenCalledTimes(18);
+    // Emitir relatório é POST; exportar e ler continuam GET.
+    expect(vi.mocked(client.api.post).mock.calls.map(([url]) => url)).toEqual([
+      "/reports/prescriptions/1/pdf", "/reports/prescriptions/1/pdf",
+      "/reports/prescriptions/1/patient-guidance.pdf", "/reports/imports/2/reconciliation.pdf",
+      "/reports/imports/2/reconciliation.pdf", "/reports/audit-events/pdf",
+      "/protocols/runs/3/report.pdf", "/protocols/runs/3/report.pdf",
+    ]);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:demo");
 
     vi.mocked(client.api.get).mockResolvedValue({ data: new Uint8Array(), headers: {} } as never);

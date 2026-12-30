@@ -12,6 +12,8 @@ import Modal from "../components/ui/Modal";
 import StatusPanel from "../components/ui/StatusPanel";
 import { PROFESSIONAL_TEMPLATES } from "../config/professionalProfiles";
 import { currentLocale } from "../i18n";
+import { useAuth } from "../context/AuthContext";
+import { resetUserMfa } from "../services/account";
 import { createUser, fetchUsers, updateUserClinicalProfile, updateUserRole, updateUserStatus } from "../services/api";
 import type { Capability, User, UserCreatePayload, UserRole } from "../types/user";
 import { formatCapability, formatDateTime, formatRole } from "../utils/formatters";
@@ -38,13 +40,13 @@ function initialUser(role: UserRole = "medico"): UserCreatePayload {
     rqe_demo: null,
     institutional_policy: {},
     sensitive_data_segments: role === "psicologo" ? ["psychology"] : [],
-    institution_id: "demo",
   };
 }
 
 export default function Users() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { user: currentUser } = useAuth();
   const [form, setForm] = useState<UserCreatePayload>(() => initialUser());
   const [createOpen, setCreateOpen] = useState(false);
   const [profileUser, setProfileUser] = useState<User | null>(null);
@@ -84,6 +86,8 @@ export default function Users() {
     onSuccess: refresh,
   });
 
+  const mfaMutation = useMutation({ mutationFn: resetUserMfa, onSuccess: refresh });
+
   const filteredUsers = useMemo(() => {
     const term = search.trim().toLocaleLowerCase(currentLocale());
     return users.filter((user) => !term || `${user.name} ${user.email} ${formatRole(user.role)}`.toLocaleLowerCase(currentLocale()).includes(term));
@@ -117,6 +121,10 @@ export default function Users() {
     if (confirmed) await roleMutation.mutateAsync({ user, role });
   }
 
+  function resetMfa(target: User) {
+    if (window.confirm(t("usersPage.confirmMfaReset", { name: target.name }))) mfaMutation.mutate(target.id);
+  }
+
   return (
     <div className="grid gap-6 lg:gap-8">
       <PageHeader title={t("usersPage.title")} description={t("usersPage.description")} actions={<button className="btn-primary" onClick={() => setCreateOpen(true)} type="button"><Plus aria-hidden="true" className="h-4 w-4" />{t("usersPage.new")}</button>} />
@@ -145,7 +153,7 @@ export default function Users() {
                 </div>
                 <label className="grid gap-1.5"><span className="label">{t("usersPage.globalRole")}</span><select className="field" disabled={roleMutation.isPending} onChange={(event) => void changeRole(user, event.target.value as UserRole)} value={user.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></label>
                 <div><p className="label">{t("usersPage.professionalProfile")}</p><p className="mt-1 text-sm font-bold text-slate-700">{t(`profileDescriptions.${user.role}`)}</p><p className="mt-1 text-xs text-slate-500">{t("usersPage.createdAt", { date: formatDateTime(user.created_at) })}</p></div>
-                <div className="flex flex-wrap gap-2 lg:justify-end"><button className="btn-secondary" onClick={() => openProfile(user)} type="button"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("usersPage.capabilities")}</button><button className="btn-secondary" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: user.id, is_active: !user.is_active })} type="button"><Save aria-hidden="true" className="h-4 w-4" />{user.is_active ? t("usersPage.deactivate") : t("usersPage.activate")}</button></div>
+                <div className="flex flex-wrap gap-2 lg:justify-end"><button className="btn-secondary" onClick={() => openProfile(user)} type="button"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("usersPage.capabilities")}</button><button className="btn-secondary" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: user.id, is_active: !user.is_active })} type="button"><Save aria-hidden="true" className="h-4 w-4" />{user.is_active ? t("usersPage.deactivate") : t("usersPage.activate")}</button>{user.mfa_enabled && user.id !== currentUser?.id ? <button className="btn-secondary" disabled={mfaMutation.isPending} onClick={() => resetMfa(user)} type="button">{t("usersPage.resetMfa")}</button> : null}</div>
               </div>
             </article>
           ))}

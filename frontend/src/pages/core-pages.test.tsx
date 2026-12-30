@@ -1,3 +1,4 @@
+import { AxiosError } from "axios";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -8,6 +9,7 @@ import type { Patient } from "../types/patient";
 import type { User } from "../types/user";
 import AccessDenied from "./AccessDenied";
 import Dashboard from "./Dashboard";
+import { fetchDemoAccounts } from "../services/account";
 import Login from "./Login";
 import Patients from "./Patients";
 import Users from "./Users";
@@ -25,6 +27,11 @@ const apiMocks = vi.hoisted(() => ({
 }));
 const authMock = vi.hoisted(() => vi.fn());
 
+vi.mock("../services/account", async (original) => ({
+  ...(await original<typeof import("../services/account")>()),
+  fetchDemoAccounts: vi.fn(),
+  resetUserMfa: vi.fn(),
+}));
 vi.mock("../services/api", () => apiMocks);
 vi.mock("../context/AuthContext", () => ({ useAuth: authMock }));
 
@@ -237,11 +244,18 @@ describe("perfis profissionais", () => {
 });
 
 describe("login e expiração", () => {
+  beforeEach(() => {
+    vi.mocked(fetchDemoAccounts).mockResolvedValue([
+      { email: "medico@prescripta.local", password: "Medico@12345", role: "medico" },
+    ]);
+  });
+
   it("preenche credencial demo e informa falha sem navegar", async () => {
     const login = vi.fn().mockRejectedValue(new Error("inválido"));
     authMock.mockReturnValue({ isAuthenticated: false, login });
     renderPage(<Routes><Route path="/login" element={<Login />} /></Routes>, "/login");
-    fireEvent.click(screen.getByRole("button", { name: /^Médico/ }));
+    expect(screen.getByLabelText("E-mail")).toHaveValue("");
+    fireEvent.click(await screen.findByRole("button", { name: /medico@/ }));
     expect(screen.getByLabelText("E-mail")).toHaveValue("medico@prescripta.local");
     fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
     expect(await screen.findByText(/E-mail ou senha inválidos/)).toBeVisible();
@@ -251,7 +265,33 @@ describe("login e expiração", () => {
     const login = vi.fn().mockResolvedValue(undefined);
     authMock.mockReturnValue({ isAuthenticated: false, login });
     renderPage(<Routes><Route path="/login" element={<Login />} /><Route path="/patients" element={<p>Destino autorizado</p>} /></Routes>, { pathname: "/login", state: { from: { pathname: "/patients" } } } as never);
+    fireEvent.click(await screen.findByRole("button", { name: /medico@/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
     expect(await screen.findByText("Destino autorizado")).toBeVisible();
+  });
+
+  it("fora do ambiente local não mostra contas nem senha", async () => {
+    vi.mocked(fetchDemoAccounts).mockResolvedValue([]);
+    authMock.mockReturnValue({ isAuthenticated: false, login: vi.fn() });
+    renderPage(<Login />);
+    await waitFor(() => expect(fetchDemoAccounts).toHaveBeenCalled());
+    expect(screen.queryByText("Perfis demonstrativos")).toBeNull();
+    expect(screen.getByLabelText("Senha")).toHaveValue("");
+  });
+
+  it("pede o segundo fator só quando o servidor exige", async () => {
+    const refusal = (code: string) => new AxiosError("401", undefined, undefined, undefined, { status: 401, data: { detail: { code } } } as never);
+    const login = vi.fn().mockRejectedValueOnce(refusal("mfa_required")).mockRejectedValueOnce(refusal("mfa_invalid")).mockResolvedValue(undefined);
+    authMock.mockReturnValue({ isAuthenticated: false, login });
+    renderPage(<Login />);
+    expect(screen.queryByLabelText(/Código de verificação/)).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /medico@/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
+    const code = await screen.findByLabelText(/Código de verificação/);
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.change(code, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/já usado/);
+    expect(login).toHaveBeenLastCalledWith("medico@prescripta.local", "Medico@12345", "123456");
   });
 });

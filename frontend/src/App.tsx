@@ -9,6 +9,7 @@ import { APP_ROUTES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes
 import { useAuth } from "./context/AuthContext";
 
 const AccessDenied = lazy(() => import("./pages/AccessDenied"));
+const AccountSecurity = lazy(() => import("./pages/AccountSecurity"));
 const AISettings = lazy(() => import("./pages/AISettings"));
 const Audit = lazy(() => import("./pages/Audit"));
 const ClinicalImports = lazy(() => import("./pages/ClinicalImports"));
@@ -38,16 +39,19 @@ function Home() {
 
 export default function App() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   return (
     <Suspense fallback={<LoadingState label={t("common.loadingScreen")} />}>
       <Routes>
         <Route path="login" element={<Login />} />
         <Route path="booking" element={<PublicBooking />} />
         <Route element={<ProtectedRoute />}>
-          <Route element={<Layout />}>
+          {/* Trocar de conta remonta a área: filtros e formulários não passam de uma pessoa a outra. */}
+          <Route element={<Layout key={user?.id} />}>
             <Route index element={<Home />} />
             <Route path="access-denied" element={<AccessDenied />} />
             <Route path="help" element={<Help />} />
+            <Route path="account/security" element={<AccountSecurity />} />
 
             <Route element={<ProtectedRoute capabilities={[...SCHEDULE_CAPABILITIES]} requireAnyCapability />}>
               <Route path="schedule" element={<Schedule />} />
