@@ -129,38 +129,27 @@ class AuditRepository:
                     _icontains(details_text, text),
                 )
             )
+        # O id desempata eventos do mesmo instante; sem ele a paginação repete ou pula linhas.
         order = (
-            AuditEventModel.created_at.asc()
+            (AuditEventModel.created_at.asc(), AuditEventModel.id.asc())
             if sort.lower() == "asc"
-            else AuditEventModel.created_at.desc()
+            else (AuditEventModel.created_at.desc(), AuditEventModel.id.desc())
         )
         total = self.db.scalar(select(func.count()).select_from(statement.subquery())) or 0
-        statement = statement.order_by(order).offset((page - 1) * page_size).limit(page_size)
+        statement = statement.order_by(*order).offset((page - 1) * page_size).limit(page_size)
         items = list(self.db.scalars(statement))
         return (items, total) if include_total else items
 
     def list_all_filtered(
         self,
         *,
-        batch_size: int = 500,
         max_items: int = 10_000,
         **filters: Any,
     ) -> tuple[list[AuditEventModel], dict[str, int | bool]]:
-        events: list[AuditEventModel] = []
-        page = 1
-        total = 0
-        while len(events) < max_items:
-            remaining = max_items - len(events)
-            items, total = self.list_filtered(
-                **filters,
-                page=page,
-                page_size=min(batch_size, remaining),
-                include_total=True,
-            )
-            events.extend(items)
-            if not items or len(events) >= total:
-                break
-            page += 1
+        # Uma única leitura: páginas sucessivas repetiriam linhas quando chegam eventos novos.
+        events, total = self.list_filtered(
+            **filters, page=1, page_size=max_items, include_total=True
+        )
         return events, {
             "total_available": total,
             "returned": len(events),

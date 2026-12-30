@@ -34,16 +34,22 @@ RESERVED_AI_OUTPUT_FIELDS = {
 }
 
 
+def prompt_version_for(report_type: str) -> str:
+    return PROMPT_VERSIONS.get(report_type, "report_generic_v0.8.1")
+
+
 class AIReportComposer:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def compose(self, bundle: ReportEvidenceBundle) -> ReportNarrativeComposition:
+    def compose(
+        self, bundle: ReportEvidenceBundle, *, allow_external: bool = False
+    ) -> ReportNarrativeComposition:
         ai_service = AISettingsService(self.db)
         config = ai_service.runtime_config()
-        prompt_version = PROMPT_VERSIONS.get(bundle.report_type, "report_generic_v0.8.1")
+        prompt_version = prompt_version_for(bundle.report_type)
         start = time.perf_counter()
-        if bundle.ai_context.allow_external_ai:
+        if allow_external and bundle.ai_context.allow_external_ai:
             try:
                 raw = ai_service.complete_json(
                     system_instructions=prompt_for_report_type(bundle.report_type),
@@ -92,7 +98,11 @@ class AIReportComposer:
 
         fallback = self._fallback_narrative(
             bundle,
-            warning="Chamadas externas de IA desabilitadas ou provider fallback ativo.",
+            warning=(
+                "Pre-visualizacao sem IA; a narrativa externa so e composta ao emitir o relatorio."
+                if bundle.ai_context.allow_external_ai
+                else "Chamadas externas de IA desabilitadas ou provider fallback ativo."
+            ),
         )
         return ReportNarrativeComposition(
             narrative=fallback,

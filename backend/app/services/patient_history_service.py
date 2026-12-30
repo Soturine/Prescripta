@@ -45,6 +45,9 @@ from app.services.clinical_text_extraction import (
 )
 from app.services.normalizer import merge_terms
 
+# Recorte enviado ao contexto; o total fora dele é declarado em `omitted`.
+MAX_DOCUMENTS, MAX_HISTORY, MAX_EVENTS = 12, 20, 10
+
 
 class ClinicalDocumentExtractionPayload(BaseModel):
     medications: list[str] = Field(default_factory=list)
@@ -518,7 +521,7 @@ class PatientHistoryService:
                 "source_type": doc.source_type,
                 "source_system": doc.source_system,
             }
-            for doc in reviewed_docs[:12]
+            for doc in reviewed_docs[:MAX_DOCUMENTS]
         ]
         imports = list(
             self.db.scalars(
@@ -545,6 +548,22 @@ class PatientHistoryService:
             )
         )
         missing = self._missing_data(patient, reviewed_docs)
+        timeline = [
+            event
+            for event in self.timeline(patient.id)
+            if event["event_type"] != "document_uploaded"
+        ]
+        omitted = {
+            name: len(rows) - limit
+            for name, rows, limit in (
+                ("reviewed_documents", reviewed_docs, MAX_DOCUMENTS),
+                ("medication_history", medication_history, MAX_HISTORY),
+                ("timeline", timeline, MAX_HISTORY),
+                ("imports", imports, MAX_EVENTS),
+                ("protocol_runs", protocol_runs, MAX_EVENTS),
+            )
+            if len(rows) > limit
+        }
         return {
             "patient_id": patient.id,
             "patient_reference": (
@@ -578,7 +597,7 @@ class PatientHistoryService:
             "reviewed_entities": reviewed_entities,
             "reviewed_extractions": [
                 {"document_id": doc.id, "entities": accepted_by_document[doc.id]}
-                for doc in reviewed_docs[:12]
+                for doc in reviewed_docs[:MAX_DOCUMENTS]
             ],
             "medication_history": [
                 {
@@ -589,15 +608,13 @@ class PatientHistoryService:
                     "validation_status": item.validation_status,
                     "source_document_id": item.source_document_id,
                 }
-                for item in medication_history[:20]
+                for item in medication_history[:MAX_HISTORY]
             ],
             # O texto do documento só entra no contexto pela revisão; o evento de anexo pode
             # carregar trecho bruto ainda pendente ou rejeitado.
-            "timeline": [
-                event
-                for event in self.timeline(patient.id)
-                if event["event_type"] != "document_uploaded"
-            ][:20],
+            "timeline": timeline[:MAX_HISTORY],
+            # O recorte mais recente vai no contexto; quem lê precisa saber que há mais.
+            "omitted": omitted,
             "imported_context": [
                 {
                     "id": batch.id,
@@ -606,7 +623,7 @@ class PatientHistoryService:
                     "status": batch.status,
                     "imported_at": batch.imported_at.isoformat(),
                 }
-                for batch in imports[:10]
+                for batch in imports[:MAX_EVENTS]
             ],
             "imports": [
                 {
@@ -616,7 +633,7 @@ class PatientHistoryService:
                     "status": batch.status,
                     "imported_at": batch.imported_at.isoformat(),
                 }
-                for batch in imports[:10]
+                for batch in imports[:MAX_EVENTS]
             ],
             "protocol_context": [
                 {
@@ -627,7 +644,7 @@ class PatientHistoryService:
                     "created_at": run.created_at.isoformat(),
                     "flags": list(run.triage_flags or []),
                 }
-                for run in protocol_runs[:10]
+                for run in protocol_runs[:MAX_EVENTS]
             ],
             "protocol_runs": [
                 {
@@ -638,13 +655,18 @@ class PatientHistoryService:
                     "created_at": run.created_at.isoformat(),
                     "flags": list(run.triage_flags or []),
                 }
-                for run in protocol_runs[:10]
+                for run in protocol_runs[:MAX_EVENTS]
             ],
             "missing_data": missing,
             "limitations": [
                 "Documentos extraídos por IA/fallback entram como pendentes até revisão humana.",
                 "Páginas digitalizadas são sinalizadas e exigem leitura humana; não há OCR.",
                 "O bundle é minimizado para IA e não envia identificadores por padrão.",
+                *(
+                    ["Contexto parcial: há registros mais antigos fora do recorte (`omitted`)."]
+                    if omitted
+                    else []
+                ),
             ],
         }
 

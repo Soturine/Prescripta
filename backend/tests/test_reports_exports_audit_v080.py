@@ -66,8 +66,8 @@ def test_prescription_reports_exports_and_generated_report_history(
     audit_id = _checked_prescription(client, headers)
 
     preview = client.get(f"/api/reports/prescriptions/{audit_id}/preview", headers=headers)
-    technical_pdf = client.get(f"/api/reports/prescriptions/{audit_id}/pdf", headers=headers)
-    patient_pdf = client.get(
+    technical_pdf = client.post(f"/api/reports/prescriptions/{audit_id}/pdf", headers=headers)
+    patient_pdf = client.post(
         f"/api/reports/prescriptions/{audit_id}/patient-guidance.pdf",
         headers=headers,
     )
@@ -193,8 +193,9 @@ def test_ai_report_composer_rejects_invalid_source_and_uses_fallback(
         "app.services.ai_settings.AISettingsService.complete_json",
         fake_complete_json,
     )
-    preview = client.get(f"/api/reports/prescriptions/{audit_id}/preview", headers=headers)
+    issued = client.post(f"/api/reports/prescriptions/{audit_id}/pdf", headers=headers)
+    report = client.get("/api/reports", headers=headers).json()[0]
 
-    assert preview.status_code == 200
-    assert preview.json()["narrative_metadata"]["fallback_used"] is True
-    assert preview.json()["narrative_metadata"]["status"] == "fallback_after_ai_error"
+    assert issued.status_code == 200
+    assert report["fallback_used"] is True
+    assert report["metadata_json"]["narrative_status"] == "fallback_after_ai_error"

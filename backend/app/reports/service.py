@@ -15,7 +15,7 @@ from app.database.models import (
     PrescriptionAuditModel,
     UserModel,
 )
-from app.reports.ai_report_composer import AIReportComposer
+from app.reports.ai_report_composer import AIReportComposer, prompt_version_for
 from app.reports.audit import decision_timeline, evidence_view
 from app.reports.csv_exporter import export_csv_bytes
 from app.reports.evidence_bundle import ReportEvidenceBundleBuilder
@@ -32,6 +32,7 @@ from app.reports.schemas import (
     ReportPreview,
 )
 from app.reports.templates import REPORT_TITLES
+from app.services.ai_settings import AISettingsService
 from app.services.audit_service import AuditService
 from app.services.object_authorization import ObjectAuthorizationService
 
@@ -56,7 +57,9 @@ class ReportService:
             stmt = stmt.where(GeneratedReportModel.report_type == report_type)
         if target_type:
             stmt = stmt.where(GeneratedReportModel.target_type == target_type)
-        stmt = stmt.order_by(GeneratedReportModel.generated_at.desc())
+        stmt = stmt.order_by(
+            GeneratedReportModel.generated_at.desc(), GeneratedReportModel.id.desc()
+        )
         reports = list(self.db.scalars(stmt))
         current_user = self.db.info.get("current_user")
         if current_user is None:
@@ -138,56 +141,48 @@ class ReportService:
             anonymized=should_anonymize,
         )
 
+    # `issue=False` atende o GET: renderiza sem chamar IA e sem registrar relatório novo. Só o POST,
+    # que é um pedido explícito, compõe narrativa externa e grava o relatório emitido.
+
     def generate_prescription_pdf(
         self,
         audit_id: int,
         *,
         user: UserModel,
         mode: ReportMode = "complete_internal",
-    ) -> tuple[bytes, GeneratedReportModel]:
-        preview = self.prescription_preview(audit_id, mode=mode)
-        pdf = self._pdf_from_preview(preview)
-        report = self._persist_generated_report(
+        issue: bool = True,
+    ) -> tuple[bytes, GeneratedReportModel | None]:
+        bundle = self.prescription_bundle(audit_id, mode=mode)
+        return self._issue_pdf(
+            title=REPORT_TITLES["prescription_analysis"],
+            bundle=bundle,
             report_type="prescription_technical",
             target_type="prescription_audit",
             target_id=str(audit_id),
             user=user,
-            preview=preview,
-            file_bytes=pdf,
             anonymized=mode == "anonymized",
+            issue=issue,
         )
-        self._record_action(
-            user=user,
-            action="report.pdf_downloaded",
-            report=report,
-            details={"report_kind": "prescription_technical"},
-        )
-        return pdf, report
 
     def generate_patient_guidance_pdf(
-        self,
-        audit_id: int,
-        *,
-        user: UserModel,
-    ) -> tuple[bytes, GeneratedReportModel]:
-        preview = self.patient_guidance_preview(audit_id)
-        pdf = self._pdf_from_preview(preview)
-        report = self._persist_generated_report(
+        self, audit_id: int, *, user: UserModel, issue: bool = True
+    ) -> tuple[bytes, GeneratedReportModel | None]:
+        bundle = self.prescription_bundle(
+            audit_id,
+            mode="patient_friendly",
+            report_type="patient_guidance",
+            anonymized=True,
+        )
+        return self._issue_pdf(
+            title=REPORT_TITLES["patient_guidance"],
+            bundle=bundle,
             report_type="patient_guidance",
             target_type="prescription_audit",
             target_id=str(audit_id),
             user=user,
-            preview=preview,
-            file_bytes=pdf,
             anonymized=True,
+            issue=issue,
         )
-        self._record_action(
-            user=user,
-            action="report.pdf_downloaded",
-            report=report,
-            details={"report_kind": "patient_guidance"},
-        )
-        return pdf, report
 
     def generate_reconciliation_pdf(
         self,
@@ -195,25 +190,19 @@ class ReportService:
         *,
         user: UserModel,
         anonymized: bool = False,
-    ) -> tuple[bytes, GeneratedReportModel]:
-        preview = self.reconciliation_preview(import_id, anonymized=anonymized)
-        pdf = self._pdf_from_preview(preview)
-        report = self._persist_generated_report(
+        issue: bool = True,
+    ) -> tuple[bytes, GeneratedReportModel | None]:
+        batch = self._batch_or_error(import_id)
+        return self._issue_pdf(
+            title=REPORT_TITLES["reconciliation"],
+            bundle=self.builder.reconciliation_bundle(batch, anonymized=anonymized),
             report_type="reconciliation",
             target_type="clinical_import",
             target_id=str(import_id),
             user=user,
-            preview=preview,
-            file_bytes=pdf,
             anonymized=anonymized,
+            issue=issue,
         )
-        self._record_action(
-            user=user,
-            action="report.pdf_downloaded",
-            report=report,
-            details={"report_kind": "reconciliation"},
-        )
-        return pdf, report
 
     def generate_audit_pdf(
         self,
@@ -222,76 +211,123 @@ class ReportService:
         filters: dict[str, Any],
         manifest: dict[str, Any] | None = None,
         user: UserModel,
-    ) -> tuple[bytes, GeneratedReportModel]:
-        preview = self.audit_preview(events, filters=filters, manifest=manifest)
-        pdf = self._pdf_from_preview(preview)
-        report = self._persist_generated_report(
+        issue: bool = True,
+    ) -> tuple[bytes, GeneratedReportModel | None]:
+        return self._issue_pdf(
+            title=REPORT_TITLES["audit"],
+            bundle=self.builder.audit_bundle(events, filters=filters, manifest=manifest),
             report_type="audit",
             target_type="audit_events",
             target_id="filtered",
             user=user,
-            preview=preview,
-            file_bytes=pdf,
             anonymized=False,
+            issue=issue,
         )
-        self._record_action(
-            user=user,
-            action="report.pdf_downloaded",
-            report=report,
-            details={"report_kind": "audit"},
-        )
-        return pdf, report
 
     def generate_protocol_run_pdf(
-        self,
-        run_id: int,
-        *,
-        user: UserModel,
-    ) -> tuple[bytes, GeneratedReportModel]:
+        self, run_id: int, *, user: UserModel, issue: bool = True
+    ) -> tuple[bytes, GeneratedReportModel | None]:
         run = self._protocol_run_or_error(run_id)
-        preview = self.protocol_run_preview(run_id)
-        pdf = self._pdf_from_preview(preview)
-        report = self._persist_generated_report(
+        details = {
+            "report_kind": "protocol_run_report",
+            "run_id": run.id,
+            "protocol_id": run.protocol_id,
+            "protocol_version": run.protocol_version,
+            "patient_id": run.patient_id,
+        }
+        pdf, report = self._issue_pdf(
+            title=f"Relatório de Protocolo - {run.protocol_title}",
+            bundle=self.builder.protocol_run_bundle(run),
             report_type="protocol_run_report",
             target_type="protocol_run",
             target_id=str(run_id),
             user=user,
-            preview=preview,
-            file_bytes=pdf,
             anonymized=False,
+            issue=issue,
+            download_action="protocol.report_downloaded",
+            details=details,
         )
-        self.db.add(
-            EmergencyProtocolRunReportModel(
-                run_id=run.id,
-                generated_report_id=report.id,
-                report_type="protocol_run_report",
+        if report is not None and not self._linked_to_run(run.id, report.id):
+            self.db.add(
+                EmergencyProtocolRunReportModel(
+                    run_id=run.id,
+                    generated_report_id=report.id,
+                    report_type="protocol_run_report",
+                )
             )
+            self.db.flush()
+            self._record_action(
+                user=user, action="protocol.report_generated", report=report, details=details
+            )
+        return pdf, report
+
+    def _linked_to_run(self, run_id: int, report_id: int) -> bool:
+        return (
+            self.db.scalar(
+                select(EmergencyProtocolRunReportModel.id).where(
+                    EmergencyProtocolRunReportModel.run_id == run_id,
+                    EmergencyProtocolRunReportModel.generated_report_id == report_id,
+                )
+            )
+            is not None
         )
-        self.db.flush()
-        self._record_action(
+
+    def _issue_pdf(
+        self,
+        *,
+        title: str,
+        bundle: ReportEvidenceBundle,
+        report_type: str,
+        target_type: str,
+        target_id: str,
+        user: UserModel,
+        anonymized: bool,
+        issue: bool,
+        download_action: str = "report.pdf_downloaded",
+        details: dict[str, Any] | None = None,
+    ) -> tuple[bytes, GeneratedReportModel | None]:
+        preview = self._preview(title=title, bundle=bundle, allow_generation=issue)
+        pdf = self._pdf_from_preview(preview)
+        details = details or {"report_kind": report_type}
+        if not issue:
+            AuditService(self.db).record_action(
+                user=user,
+                action=download_action,
+                resource_type="report",
+                resource_id=None,
+                details={
+                    **details,
+                    "target_type": target_type,
+                    "target_id": target_id,
+                    "evidence_bundle_hash": preview.evidence_bundle_hash,
+                    "issued": False,
+                },
+            )
+            return pdf, None
+        file_hash = hashlib.sha256(pdf).hexdigest()
+        # Mesmo conteúdo pedido de novo pela mesma pessoa é o mesmo relatório, não outro registro.
+        report = self.db.scalar(
+            select(GeneratedReportModel)
+            .where(
+                GeneratedReportModel.report_type == report_type,
+                GeneratedReportModel.target_type == target_type,
+                GeneratedReportModel.target_id == target_id,
+                GeneratedReportModel.generated_by_user_id == user.id,
+                GeneratedReportModel.evidence_bundle_hash == preview.evidence_bundle_hash,
+                GeneratedReportModel.file_hash == file_hash,
+            )
+            .order_by(GeneratedReportModel.id.desc())
+            .limit(1)
+        ) or self._persist_generated_report(
+            report_type=report_type,
+            target_type=target_type,
+            target_id=target_id,
             user=user,
-            action="protocol.report_generated",
-            report=report,
-            details={
-                "report_kind": "protocol_run_report",
-                "run_id": run.id,
-                "protocol_id": run.protocol_id,
-                "protocol_version": run.protocol_version,
-                "patient_id": run.patient_id,
-            },
+            preview=preview,
+            file_hash=file_hash,
+            anonymized=anonymized,
         )
-        self._record_action(
-            user=user,
-            action="protocol.report_downloaded",
-            report=report,
-            details={
-                "report_kind": "protocol_run_report",
-                "run_id": run.id,
-                "protocol_id": run.protocol_id,
-                "protocol_version": run.protocol_version,
-                "patient_id": run.patient_id,
-            },
-        )
+        self._record_action(user=user, action=download_action, report=report, details=details)
         return pdf, report
 
     def export_prescription_json(
@@ -493,8 +529,13 @@ class ReportService:
         )
         return content
 
-    def _preview(self, *, title: str, bundle: ReportEvidenceBundle) -> ReportPreview:
-        narrative = AIReportComposer(self.db).compose(bundle)
+    def _preview(
+        self, *, title: str, bundle: ReportEvidenceBundle, allow_generation: bool = False
+    ) -> ReportPreview:
+        composer = AIReportComposer(self.db)
+        narrative = self._issued_narrative(bundle) or composer.compose(
+            bundle, allow_external=allow_generation
+        )
         timeline = decision_timeline(bundle)
         evidence = evidence_view(bundle)
         html = render_report_html(
@@ -516,6 +557,30 @@ class ReportService:
             evidence=evidence,
             html=html,
         )
+
+    def _issued_narrative(
+        self, bundle: ReportEvidenceBundle
+    ) -> ReportNarrativeComposition | None:
+        """Narrativa de IA já emitida para exatamente esta evidência, prompt, provider e modelo.
+
+        Evita pagar outra chamada e receber um texto diferente do que a pessoa já leu.
+        """
+
+        config = AISettingsService(self.db).runtime_config()
+        metadata = self.db.scalar(
+            select(GeneratedReportModel.metadata_json)
+            .where(
+                GeneratedReportModel.evidence_bundle_hash == bundle.hash(),
+                GeneratedReportModel.ai_used.is_(True),
+                GeneratedReportModel.ai_prompt_version == prompt_version_for(bundle.report_type),
+                GeneratedReportModel.ai_provider == config.provider,
+                GeneratedReportModel.ai_model == config.model,
+            )
+            .order_by(GeneratedReportModel.id.desc())
+            .limit(1)
+        )
+        stored = (metadata or {}).get("narrative_composition")
+        return ReportNarrativeComposition.model_validate(stored) if stored else None
 
     def _pdf_from_preview(self, preview: ReportPreview) -> bytes:
         bundle = ReportEvidenceBundle.model_validate(preview.evidence_bundle)
@@ -540,7 +605,7 @@ class ReportService:
         target_id: str,
         user: UserModel,
         preview: ReportPreview,
-        file_bytes: bytes,
+        file_hash: str,
         anonymized: bool,
     ) -> GeneratedReportModel:
         report = GeneratedReportModel(
@@ -557,7 +622,7 @@ class ReportService:
             ai_used=bool(preview.narrative_metadata.get("ai_used")),
             fallback_used=bool(preview.narrative_metadata.get("fallback_used")),
             anonymized=anonymized,
-            file_hash=hashlib.sha256(file_bytes).hexdigest(),
+            file_hash=file_hash,
             status="generated",
             metadata_json={
                 "title": preview.title,
@@ -565,6 +630,12 @@ class ReportService:
                 "narrative_status": preview.narrative_metadata.get("status"),
                 "response_time_ms": preview.narrative_metadata.get("response_time_ms"),
                 "error_summary": preview.narrative_metadata.get("error_summary"),
+                "narrative_composition": {
+                    "narrative": preview.narrative.model_dump(mode="json"),
+                    **preview.narrative_metadata,
+                }
+                if preview.narrative_metadata.get("ai_used")
+                else None,
             },
         )
         self.db.add(report)

@@ -7,7 +7,9 @@ from typing import Any
 
 
 def export_csv_bytes(rows: list[dict[str, Any]]) -> bytes:
-    normalized = [_flatten(row) for row in rows]
+    normalized = [
+        {_neutral(key): _neutral(item) for key, item in _flatten(row).items()} for row in rows
+    ]
     fieldnames = sorted({key for row in normalized for key in row}) or ["empty"]
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
@@ -15,6 +17,20 @@ def export_csv_bytes(rows: list[dict[str, Any]]) -> bytes:
     for row in normalized:
         writer.writerow(row)
     return output.getvalue().encode("utf-8-sig")
+
+
+FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r", "\n")
+
+
+def _neutral(value: Any) -> Any:
+    """Impede que Excel/LibreOffice executem texto do banco como fórmula (OWASP CSV Injection).
+
+    Só afeta texto: números continuam números, inclusive negativos.
+    """
+
+    if isinstance(value, str) and value.lstrip(" ").startswith(FORMULA_STARTS):
+        return f"'{value}"
+    return value
 
 
 def _flatten(value: dict[str, Any], prefix: str = "") -> dict[str, Any]:

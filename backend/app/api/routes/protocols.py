@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability, require_capabilities
@@ -55,19 +55,23 @@ def list_protocols(
 
 
 @router.get("/runs/{run_id}/report.pdf")
+@router.post("/runs/{run_id}/report.pdf")
 def protocol_run_report_pdf(
+    request: Request,
     run_id: int,
     db: DbSession,
     current_user: ProtocolRunner,
 ) -> Response:
     try:
-        content, report = ReportService(db).generate_protocol_run_pdf(run_id, user=current_user)
+        content, report = ReportService(db).generate_protocol_run_pdf(
+            run_id, issue=request.method == "POST", user=current_user
+        )
     except ReportNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return _download(
         content,
         "application/pdf",
-        f"prescripta-protocolo-run-{run_id}-{report.id}.pdf",
+        f"prescripta-protocolo-run-{run_id}{f'-{report.id}' if report else ''}.pdf",
     )
 
 
@@ -208,14 +212,13 @@ def protocol_report_pdf(
     try:
         preview = EmergencyProtocolService(db).report(protocol_id, run_id=run_id)
         if run_id is not None:
-            content, report = ReportService(db).generate_protocol_run_pdf(
-                run_id,
-                user=current_user,
+            content, _report = ReportService(db).generate_protocol_run_pdf(
+                run_id, issue=False, user=current_user
             )
             return _download(
                 content,
                 "application/pdf",
-                f"prescripta-protocolo-{protocol_id}-{report.id}.pdf",
+                f"prescripta-protocolo-{protocol_id}-run-{run_id}.pdf",
             )
     except ProtocolNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

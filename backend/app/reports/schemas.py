@@ -194,6 +194,12 @@ class GeneratedReportRead(BaseModel):
     status: str
     metadata_json: dict
 
+    @field_validator("metadata_json")
+    @classmethod
+    def _without_narrative(cls, value: dict) -> dict:
+        # O texto pertence ao relatório; a listagem de emissões mostra só a procedência.
+        return {key: item for key, item in value.items() if key != "narrative_composition"}
+
 
 class ReportPreview(BaseModel):
     title: str

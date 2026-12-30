@@ -101,7 +101,7 @@ def test_audit_bulk_read_declares_truncation_manifest(db_session) -> None:
     db_session.commit()
 
     events, manifest = AuditRepository(db_session).list_all_filtered(
-        batch_size=2, max_items=5
+        max_items=5
     )
 
     assert len(events) == 5

@@ -52,7 +52,7 @@ def test_protocol_run_generates_report_and_uses_patient_context(
     assert body["patient_context_summary"]["weight_kg"] == 56
     assert any("alergias" in flag.lower() for flag in body["triage_flags"])
 
-    pdf = client.get(f"/api/protocols/runs/{body['run_id']}/report.pdf", headers=headers)
+    pdf = client.post(f"/api/protocols/runs/{body['run_id']}/report.pdf", headers=headers)
     reports = client.get("/api/reports", headers=headers, params={"target_type": "protocol_run"})
     audit = client.get(
         "/api/audit",

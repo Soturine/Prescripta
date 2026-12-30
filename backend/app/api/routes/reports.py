@@ -3,11 +3,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
-from app.database.models import UserModel
+from app.database.models import GeneratedReportModel, UserModel
 from app.database.session import get_db
 from app.domain.user import Capability
 from app.reports.audit import decision_timeline, evidence_view
@@ -33,6 +33,14 @@ AuditReportManager = Annotated[
 ]
 
 
+READ_ONLY_PDF = "PDF sem IA e sem registrar emissão"
+ISSUED_PDF = "Emite o relatório: narrativa de IA quando habilitada e registro com hash"
+
+
+def _filename(name: str, report: GeneratedReportModel | None) -> str:
+    return f"{name}-{report.id}.pdf" if report else f"{name}-previa.pdf"
+
+
 @router.get("", response_model=list[GeneratedReportRead])
 def list_reports(
     db: DbSession,
@@ -56,8 +64,10 @@ def prescription_report_preview(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
-@router.get("/prescriptions/{audit_id}/pdf")
+@router.get("/prescriptions/{audit_id}/pdf", summary=READ_ONLY_PDF)
+@router.post("/prescriptions/{audit_id}/pdf", summary=ISSUED_PDF)
 def prescription_report_pdf(
+    request: Request,
     audit_id: int,
     db: DbSession,
     current_user: ReportManager,
@@ -66,16 +76,19 @@ def prescription_report_pdf(
     try:
         content, report = ReportService(db).generate_prescription_pdf(
             audit_id,
+            issue=request.method == "POST",
             user=current_user,
             mode=mode,
         )
     except ReportNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return _pdf_response(content, f"prescripta-relatorio-tecnico-{report.id}.pdf")
+    return _pdf_response(content, _filename("prescripta-relatorio-tecnico", report))
 
 
-@router.get("/prescriptions/{audit_id}/patient-guidance.pdf")
+@router.get("/prescriptions/{audit_id}/patient-guidance.pdf", summary=READ_ONLY_PDF)
+@router.post("/prescriptions/{audit_id}/patient-guidance.pdf", summary=ISSUED_PDF)
 def patient_guidance_pdf(
+    request: Request,
     audit_id: int,
     db: DbSession,
     current_user: PatientGuidanceManager,
@@ -83,11 +96,12 @@ def patient_guidance_pdf(
     try:
         content, report = ReportService(db).generate_patient_guidance_pdf(
             audit_id,
+            issue=request.method == "POST",
             user=current_user,
         )
     except ReportNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return _pdf_response(content, f"prescripta-orientacoes-paciente-{report.id}.pdf")
+    return _pdf_response(content, _filename("prescripta-orientacoes-paciente", report))
 
 
 @router.get("/prescriptions/{audit_id}/timeline")
@@ -120,21 +134,27 @@ def protocol_run_report_preview(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
-@router.get("/protocol-runs/{run_id}/pdf")
+@router.get("/protocol-runs/{run_id}/pdf", summary=READ_ONLY_PDF)
+@router.post("/protocol-runs/{run_id}/pdf", summary=ISSUED_PDF)
 def protocol_run_report_pdf(
+    request: Request,
     run_id: int,
     db: DbSession,
     current_user: ReportManager,
 ) -> Response:
     try:
-        content, report = ReportService(db).generate_protocol_run_pdf(run_id, user=current_user)
+        content, report = ReportService(db).generate_protocol_run_pdf(
+            run_id, issue=request.method == "POST", user=current_user
+        )
     except ReportNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return _pdf_response(content, f"prescripta-protocolo-{run_id}-relatorio-{report.id}.pdf")
+    return _pdf_response(content, _filename("prescripta-protocolo", report))
 
 
-@router.get("/imports/{import_id}/reconciliation.pdf")
+@router.get("/imports/{import_id}/reconciliation.pdf", summary=READ_ONLY_PDF)
+@router.post("/imports/{import_id}/reconciliation.pdf", summary=ISSUED_PDF)
 def reconciliation_report_pdf(
+    request: Request,
     import_id: int,
     db: DbSession,
     current_user: ReportManager,
@@ -143,16 +163,19 @@ def reconciliation_report_pdf(
     try:
         content, report = ReportService(db).generate_reconciliation_pdf(
             import_id,
+            issue=request.method == "POST",
             user=current_user,
             anonymized=anonymized,
         )
     except ReportNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return _pdf_response(content, f"prescripta-reconciliacao-{report.id}.pdf")
+    return _pdf_response(content, _filename("prescripta-reconciliacao", report))
 
 
-@router.get("/audit-events/pdf")
+@router.get("/audit-events/pdf", summary=READ_ONLY_PDF)
+@router.post("/audit-events/pdf", summary=ISSUED_PDF)
 def audit_report_pdf(
+    request: Request,
     db: DbSession,
     current_user: AuditReportManager,
     user: str | None = None,
@@ -201,9 +224,10 @@ def audit_report_pdf(
         events,
         filters=filters,
         manifest=manifest,
+        issue=request.method == "POST",
         user=current_user,
     )
-    return _pdf_response(content, f"prescripta-auditoria-{report.id}.pdf")
+    return _pdf_response(content, _filename("prescripta-auditoria", report))
 
 
 @router.get("/{report_id}", response_model=GeneratedReportRead)

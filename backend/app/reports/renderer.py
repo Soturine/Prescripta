@@ -237,4 +237,5 @@ def _timeline_section(timeline: list[dict[str, Any]]) -> str:
 def _short_json(value: Any) -> str:
     if value is None:
         return "-"
-    return str(value)[:500]
+    text = str(value)
+    return text if len(text) <= 500 else f"{text[:500]}... (cortado: {len(text)} caracteres)"
