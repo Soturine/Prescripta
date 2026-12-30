@@ -20,9 +20,9 @@ Documentos vivos atualizados: [matriz de capacidades](../../product/capability-m
 
 ## Verificações
 
-Código testado: `bc70267`. Depois dele só mudaram uma linha de teste, a documentação e os números do
-site. A CI repete os mesmos passos no commit publicado. O commit e o estado de cada execução
-estão no [manifesto](RUN_MANIFEST.json).
+Backend, interface e navegador foram testados no `5a6ef25`; depois dele só mudaram documentação e números
+do site. As ferramentas, a cobertura e os containers foram medidos em commits próximos, indicados no
+[manifesto](RUN_MANIFEST.json). A CI repete os mesmos passos no commit publicado.
 
 | Verificação | 1.1.0 | 1.2.0 |
 | --- | --- | --- |
@@ -39,9 +39,8 @@ estão no [manifesto](RUN_MANIFEST.json).
 | Backup e restauração com a agenda | não executado | passou, com dados e travas iguais |
 | Instalação a partir de um clone limpo | não executado | passou em Windows e Linux |
 
-Pulados: no SQLite, os dez testes que exigem PostgreSQL, todos executados na rodada PostgreSQL. Nela, três precisam
-de um banco já migrado e rodaram em separado. No
-navegador, dois testes de celular e movimento reduzido em projetos onde não se aplicam.
+Pulados: no SQLite, os dez testes que exigem PostgreSQL, todos executados na rodada PostgreSQL. Nela, três
+precisam de um banco já migrado e rodaram em separado. No navegador, dois testes de celular e movimento reduzido em projetos onde não se aplicam.
 
 ## Controles negativos
 

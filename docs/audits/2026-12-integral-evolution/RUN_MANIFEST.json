@@ -122,22 +122,21 @@
    "id": "SQLITE-FULL",
    "tool": "pytest",
    "provenance": "execução direta",
-   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "target": "5a6ef258b06098c97c1c930c8dfeea943dd6d2b8",
    "command": "pytest -q, em cinco partes",
    "exit_code": 0,
    "passed": 597,
    "failed": 0,
    "skipped": 10,
    "skip_reason": "testes que exigem PostgreSQL; executados em PG-FULL",
-   "original_sha256": "c2e629d2e76a757df9b9d22f3b31dda6a605ebaeda74ae7fae67ec44076b1b66",
-   "local_changes": true,
-   "local_changes_note": "só documentação e números do site"
+   "original_sha256": "c6d74fcde64524afc0c4b802b081519caa05c9be2bea1d858ccb47de52d6773f",
+   "local_changes": false
   },
   {
    "id": "PG-FULL",
    "tool": "pytest",
    "provenance": "execução direta",
-   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "target": "5a6ef258b06098c97c1c930c8dfeea943dd6d2b8",
    "command": "pytest -q, em cinco partes; os três de banco migrado em separado",
    "environment_variables": [
     "PRESCRIPTA_TEST_DATABASE_URL",
@@ -147,9 +146,8 @@
    "passed": 607,
    "failed": 0,
    "skipped": 0,
-   "original_sha256": "f679881e2e77ea1d133ccf8b8bdc95a6a9fb76159dbaf5a924e01844dc1c84c5",
-   "local_changes": true,
-   "local_changes_note": "só documentação e números do site"
+   "original_sha256": "dd1b4b12bd11a01e1e2a5956d7ef7494929a28086977704f3cb163cbbf363b5e",
+   "local_changes": false
   },
   {
    "id": "PG-CI",
@@ -176,16 +174,15 @@
    "id": "E2E",
    "tool": "playwright",
    "provenance": "execução direta",
-   "target": "bc70267aef8308372aa1c099dcdfd12b9100a879",
+   "target": "5a6ef258b06098c97c1c930c8dfeea943dd6d2b8",
    "command": "playwright test",
    "exit_code": 0,
    "passed": 44,
    "failed": 0,
    "skipped": 2,
    "skip_reason": "menu móvel e movimento reduzido só valem nos projetos próprios",
-   "local_changes": true,
-   "local_changes_note": "só documentação e números do site",
-   "original_sha256": "cf4efb45505f5dc2756ef6198d7fd785ab91005c5f221b3f675178264b3effec"
+   "local_changes": false,
+   "original_sha256": "1f0ff3031ac2bfef9a756efb8043c0fbd0c813b33c5b49c4dc9d52b61905958e"
   },
   {
    "id": "SMOKE",
@@ -197,6 +194,18 @@
    "note": "inclui queda e volta do banco e a recusa dos conversores CP1255 e CP1258",
    "local_changes": true,
    "local_changes_note": "documentação do contrato da API"
+  },
+  {
+   "id": "CI-PR83",
+   "tool": "GitHub Actions",
+   "provenance": "CI",
+   "target": "4fdff7d43a50e97a3760b5e7cf5c72c64d0e5a8d",
+   "url": "https://github.com/Soturine/Prescripta/pull/83",
+   "results": {
+    "CI": "passou",
+    "Security": "passou; CodeQL abriu um alerta, corrigido em 5a6ef25 (EVO-27)",
+    "Container": "falhou só por CVE-2026-146838 (EVO-20)"
+   }
   }
  ],
  "negative_controls": [

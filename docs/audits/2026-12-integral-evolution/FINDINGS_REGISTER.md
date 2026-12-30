@@ -54,6 +54,7 @@ falha na versão anterior e passa na atual. Os testes citados ficam em `backend/
 | EVO-24 | média | Corrigido | A CI rodava no PostgreSQL só sete arquivos de teste, sem a agenda nem as revisões simultâneas, e a documentação dizia que rodava tudo. Agora roda a suíte inteira. | `.github/workflows/ci.yml`, 607 testes |
 | EVO-25 | média | Corrigido | O valor do limite por peso e a dose exatamente igual ao limite não eram testados. A regra estava certa, mas um erro na conta passaria. | `test_dose_calculator.py`, mutação |
 | EVO-26 | baixa | Corrigido | Rótulos sem acento no relatório impresso, nos protocolos rápidos e no vocabulário. | `8bd9d14` |
+| EVO-27 | baixa | Corrigido | Os códigos de recuperação do segundo fator eram guardados com hash rápido e sem sal. São aleatórios, com 80 bits, então o risco era pequeno. Agora usam scrypt com sal por usuário. Achado do CodeQL no PR. | `5a6ef25`, `test_account_security.py` |
 
 ## Residuais da auditoria de novembro
 
