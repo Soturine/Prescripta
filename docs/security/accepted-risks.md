@@ -15,7 +15,7 @@ ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
 - Alternativas testadas em 2026-12-30: a base Wolfi passa no Trivy, mas traz a glibc 2.44, que o
   [advisory](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD)
   lista como afetada; o verde seria falso. Alpine não usa glibc, mas o scikit-learn 1.10.0 não tem pacote
-  pronto para musl e precisaria ser compilado a cada build.
+  pronto para musl e precisaria ser compilado a cada build (8 minutos medidos).
 - Efeito: o Trivy ainda acusa o pacote, o gate de Container continua vermelho e **bloqueia a release** até haver pacote corrigido,
   troca de base ou aceite explícito, com PURL exato e prazo.
 

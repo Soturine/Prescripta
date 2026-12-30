@@ -156,7 +156,8 @@ def _clauses(folded: str) -> list[tuple[int, int]]:
         spans.append((start, match.start()))
         start = match.end()
     spans.append((start, len(folded)))
-    return [(a, b) for a, b in spans if folded[a:b].strip()]
+    # Texto só com pontuação não tem frase; o trecho inteiro serve de contexto.
+    return [(a, b) for a, b in spans if folded[a:b].strip()] or [(0, len(folded))]
 
 
 def _clause_of(clauses: list[tuple[int, int]], position: int) -> tuple[int, int]:
@@ -342,12 +343,12 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
 
 
 def _add_unrecognized_lines(text: str, found: list[Candidate], add) -> None:
-    """Linha sem termo reconhecido vira observação literal. Título de seção não diz nada sozinho."""
+    """Linha sem termo reconhecido vira observação literal, exceto título e pontuação solta."""
 
     covered = [(item.start, item.end) for item in found]
     for match in re.finditer(r"[^\n\f]+", text):
         line = match.group().strip()
-        if not line or line.endswith(":"):
+        if line.endswith(":") or not any(char.isalnum() for char in line):
             continue
         if any(start < match.end() and stop > match.start() for start, stop in covered):
             continue

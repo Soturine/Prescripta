@@ -85,7 +85,12 @@ def test_vocabulary_comes_from_the_catalog_and_respects_word_boundaries() -> Non
     assert [c.value for c in found if c.category == "medications"] == ["fictamina"]
 
 
-@settings(max_examples=150, deadline=None)
+@pytest.mark.parametrize("text", ["!", "- - -\n***", ".;\n\f!", "mas", "porém\n!"])
+def test_text_without_a_sentence_does_not_break_the_extraction(text: str) -> None:
+    assert all(item.value.strip(" !.-*") for item in extract_candidates(text))
+
+
+@settings(max_examples=600, deadline=None)
 @given(st.text(max_size=400))
 def test_offsets_always_point_into_the_original(text: str) -> None:
     assert len(fold(text)) == len(text)
