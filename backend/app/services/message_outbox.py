@@ -48,7 +48,7 @@ from app.domain.messaging import (
     retry_at,
 )
 from app.domain.organization import Module
-from app.domain.portal import PortalError, Relation, Scope, as_utc
+from app.domain.portal import PortalError, Relation, Scope, as_utc, link_is_active
 from app.schemas.portal_schema import PortalPreferencesWrite
 from app.services.audit_service import AuditService
 from app.services.message_channels import (
@@ -137,6 +137,12 @@ class MessageOutbox:
         self.institution_id = institution_id
         self.user = user
 
+    def is_open(self) -> bool:
+        """Sem o portal, o aviso mandaria a pessoa a uma porta fechada."""
+
+        institution = self.db.get(InstitutionModel, self.institution_id)
+        return institution is not None and Module.PORTAL in modules_of(institution)
+
     # Entrada ------------------------------------------------------------------------------
 
     def notify(
@@ -151,6 +157,8 @@ class MessageOutbox:
     ) -> int:
         """Põe na caixa um aviso para cada pessoa com vínculo e canal ligado."""
 
+        if not self.is_open():
+            return 0
         now = datetime.now(UTC)
         accounts = self.db.scalars(
             select(PortalAccountModel)
@@ -182,6 +190,8 @@ class MessageOutbox:
     ) -> int:
         """Resposta ao que uma pessoa enviou: só ela recebe."""
 
+        if not self.is_open():
+            return 0
         expires_at = datetime.now(UTC) + KEEP_TRYING_FOR
         return sum(
             self._put(
@@ -193,6 +203,21 @@ class MessageOutbox:
                 expires_at=expires_at,
             )
             for channel in self._open_channels(account)
+        )
+
+    def withdraw(self, kind: MessageKind, fact: str) -> None:
+        """O fato deixou de valer antes do envio. `fact` é o começo da chave: tudo o que há dele."""
+
+        self.db.execute(
+            update(OutboundMessageModel)
+            .where(
+                OutboundMessageModel.institution_id == self.institution_id,
+                OutboundMessageModel.status == MessageStatus.PENDING.value,
+                OutboundMessageModel.idempotency_key.startswith(
+                    f"{kind}:{fact}:", autoescape=True
+                ),
+            )
+            .values(status=MessageStatus.CANCELLED.value, problem="no_longer_needed")
         )
 
     def _open_channels(self, account: PortalAccountModel) -> list[Channel]:
@@ -257,6 +282,8 @@ class MessageOutbox:
         """Passa os lembretes vencidos para a caixa e tenta tudo o que já pode sair."""
 
         counts = Counter(sent=0, cancelled=0, postponed=0, failed=0, without_contact=0)
+        if not self.is_open():
+            return dict(counts)
         self._release_reminders(datetime.now(UTC), counts)
         # Depois dos lembretes: o que acabou de entrar na caixa já pode sair nesta passada.
         now = datetime.now(UTC)
@@ -325,10 +352,11 @@ class MessageOutbox:
                 message.due_at = allowed
                 return "postponed"
         message.attempts += 1
+        key = message.idempotency_key + (f":{message.round}" if message.round else "")
         try:
             # Só o endereço novo da senha se perde aqui: uma nova tentativa gera outro.
             reference = adapter_for(channel).send(
-                Outgoing(channel, address, self._text(message, kind), message.idempotency_key)
+                Outgoing(channel, address, self._text(message, kind), key)
             )
         except InvalidAddress:
             message.status, message.problem = MessageStatus.DEAD.value, "invalid_address"
@@ -437,8 +465,11 @@ class MessageOutbox:
             raise PortalError("not_found", "Mensagem não encontrada ou que não falhou.")
         if message.problem == "invalid_address":
             raise PortalError(
-                "address_must_change", "O endereço não existe. A pessoa precisa trocá-lo no portal."
+                "address_must_change", "O endereço não existe. Ele precisa ser trocado antes."
             )
+        # O canal não repete uma chave que já aceitou. Se ele nem respondeu, a chave fica: a
+        # primeira tentativa pode ter saído.
+        message.round += message.problem == "not_delivered"
         message.status, message.attempts = MessageStatus.PENDING.value, 0
         message.problem, message.due_at = None, datetime.now(UTC)
         message.expires_at = max(
@@ -510,11 +541,13 @@ def record_receipt(db: Session, event_id: str, reference: str, status: str) -> b
         return False
     db.refresh(message, with_for_update={"of": OutboundMessageModel})
     # Avisos podem chegar fora de ordem: o que foi entregue não volta a falhar.
-    if message.status != MessageStatus.SENT:
+    undelivered = message.status == MessageStatus.DEAD and message.problem == "not_delivered"
+    if message.status != MessageStatus.SENT and not (undelivered and status == "delivered"):
         return True
     now = datetime.now(UTC)
     if status == "delivered":
         message.status, message.delivered_at = MessageStatus.DELIVERED.value, now
+        message.problem = None
         return True
     message.status = MessageStatus.DEAD.value
     message.problem = "invalid_address" if status == "invalid_address" else "not_delivered"
@@ -583,10 +616,13 @@ class PasswordReset:
             select(PortalLinkModel).where(
                 PortalLinkModel.id == link_id,
                 PortalLinkModel.institution_id == user.institution_id,
-                PortalLinkModel.revoked_at.is_(None),
             )
         )
-        if link is None or link.account.blocked_at is not None:
+        if (
+            link is None
+            or link.account.blocked_at is not None
+            or not link_is_active(link.valid_until, link.revoked_at, datetime.now(UTC))
+        ):
             raise PortalError("access_not_found", "Acesso não encontrado ou já encerrado.")
         token = self.issue(link.account, user)
         audit_portal(
@@ -623,8 +659,9 @@ class PasswordReset:
             raise invalid
         account.hashed_password = hash_password(password)
         account.password_changed_at = now
-        account.password_changed_by_clinic = reset.created_by_user_id is not None
-        self._close(account.id, now)
+        if reset.created_by_user_id is not None:
+            account.password_reset_by_clinic_at = now
+        self.cancel(account)
         self.db.execute(
             update(PortalSessionModel)
             .where(
@@ -639,7 +676,15 @@ class PasswordReset:
             "portal_account",
             account.id,
             account=account,
-            by_staff=account.password_changed_by_clinic,
+            by_staff=reset.created_by_user_id is not None,
+        )
+
+    def cancel(self, account: PortalAccountModel) -> None:
+        """A senha mudou: nenhum endereço pedido ou entregue antes continua valendo."""
+
+        self._close(account.id, datetime.now(UTC))
+        MessageOutbox(self.db, account.institution_id).withdraw(
+            MessageKind.PASSWORD_RESET, str(account.id)
         )
 
     def _close(self, account_id: int, now: datetime) -> None:

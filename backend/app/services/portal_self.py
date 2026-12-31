@@ -19,7 +19,8 @@ from app.domain.clinic import RESCHEDULABLE, AppointmentStatus, zone
 from app.domain.portal import OPEN_REQUESTS, PortalError, Scope, as_utc
 from app.schemas.clinic_schema import AppointmentTransition
 from app.schemas.portal_schema import PortalBooking
-from app.services.clinic_service import ClinicService
+from app.services.clinic_service import MAX_SLOTS, ClinicService
+from app.services.message_outbox import PasswordReset
 from app.services.portal_access import active_links, audit_portal, link_to, portal_settings
 
 HISTORY = timedelta(days=730)
@@ -38,6 +39,7 @@ class PortalSelf:
         institution = self.db.get_one(InstitutionModel, self.institution_id)
         settings = portal_settings(self.db, self.institution_id)
         return {
+            "account_id": self.account.id,
             "name": self.account.name,
             "email": self.account.email,
             "locale": self.account.locale,
@@ -47,7 +49,7 @@ class PortalSelf:
             "contact": settings.contact,
             "cancel_notice_hours": settings.cancel_notice_hours,
             "password_changed_at": self.account.password_changed_at,
-            "password_changed_by_clinic": self.account.password_changed_by_clinic,
+            "password_reset_by_clinic_at": self.account.password_reset_by_clinic_at,
             "people": [
                 {
                     "patient_id": link.patient_id,
@@ -92,7 +94,7 @@ class PortalSelf:
             raise PortalError("same_password", "Escolha uma senha diferente da atual.")
         self.account.hashed_password = hash_password(new_password)
         self.account.password_changed_at = datetime.now(UTC)
-        self.account.password_changed_by_clinic = False
+        PasswordReset(self.db).cancel(self.account)
         self.db.execute(
             update(PortalSessionModel)
             .where(
@@ -127,6 +129,7 @@ class PortalSelf:
         now = datetime.now(UTC)
         days = record.encounter.follow_up_days if record.encounter else None
         future = as_utc(record.starts_at) > now
+        here = record.status in {AppointmentStatus.CHECKED_IN, AppointmentStatus.IN_PROGRESS}
         return {
             "id": record.id,
             "status": record.status,
@@ -139,6 +142,7 @@ class PortalSelf:
             "practitioner_name": record.practitioner.name,
             "can_confirm": future and record.status == AppointmentStatus.SCHEDULED,
             "can_cancel": record.status in RESCHEDULABLE and self._may_cancel(record, now),
+            "is_over": as_utc(record.ends_at) <= now and not here,
             "return_suggested_on": (
                 as_utc(record.starts_at).astimezone(tz).date() + timedelta(days=days)
                 if days
@@ -194,6 +198,16 @@ class PortalSelf:
             date_from=date_from,
             days=SLOT_DAYS,
         )
+        location = self.db.get_one(ClinicLocationModel, location_id)
+        next_from = date_from + timedelta(days=SLOT_DAYS)
+        if len(found) >= MAX_SLOTS:
+            # O último dia pode ter ficado pela metade: a próxima página começa por ele.
+            tz = zone(location.timezone)
+            last = as_utc(found[-1]["starts_at"]).astimezone(tz).date()
+            whole = [
+                slot for slot in found if as_utc(slot["starts_at"]).astimezone(tz).date() < last
+            ]
+            found, next_from = (whole, last) if whole else (found, last + timedelta(days=1))
         service = self.db.get_one(ClinicServiceModel, service_id)
         needed = timedelta(minutes=service.duration_minutes + service.buffer_minutes)
         # Oferecer uma hora em que a própria pessoa está ocupada seria oferecer uma recusa.
@@ -210,7 +224,8 @@ class PortalSelf:
             )
         ]
         return {
-            "timezone": self.db.get_one(ClinicLocationModel, location_id).timezone,
+            "timezone": location.timezone,
+            "next_from": next_from,
             "slots": [
                 {
                     "starts_at": slot["starts_at"],
@@ -237,6 +252,8 @@ class PortalSelf:
                 ClinicAppointmentModel.institution_id == self.institution_id,
                 ClinicAppointmentModel.patient_id == patient_id,
                 ClinicAppointmentModel.status == AppointmentStatus.REQUESTED.value,
+                # O que passou sem resposta não volta: contar prenderia a pessoa para sempre.
+                ClinicAppointmentModel.starts_at > datetime.now(UTC),
             )
         )
         if (waiting or 0) > OPEN_REQUESTS:
@@ -255,10 +272,11 @@ class PortalSelf:
         now = datetime.now(UTC)
         if action == "confirm" and as_utc(record.starts_at) <= now:
             raise PortalError("in_the_past", "Este horário já passou.")
-        if (
-            action == "cancel"
-            and record.status in RESCHEDULABLE
-            and not self._may_cancel(record, now)
+        # Depois da chegada, quem desiste avisa na recepção: a fila já conta com a pessoa.
+        arrived = record.status == AppointmentStatus.CHECKED_IN
+        if action == "cancel" and (
+            arrived
+            or (record.status in RESCHEDULABLE and not self._may_cancel(record, now))
         ):
             raise PortalError(
                 "too_late", "O prazo para cancelar por aqui já passou. Fale com a clínica."

@@ -261,6 +261,11 @@ def list_appointments(
         )
 
 
+@router.get("/appointments/requested", response_model=list[AppointmentRead])
+def list_requested_appointments(service: Manager) -> Any:
+    return service.requested()
+
+
 @router.post(
     "/appointments", response_model=AppointmentRead, status_code=status.HTTP_201_CREATED
 )

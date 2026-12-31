@@ -1706,7 +1706,6 @@ def _seed_portal(db: Session) -> None:
     db.flush()
     PortalDesk(db, admin).publish_term(
         PortalTermPublish(
-            key="aviso-de-privacidade",
             kind=TermKind.NOTICE,
             title="Como cuidamos dos seus dados",
             purpose="Explicar o que o portal mostra e quem vê",

@@ -89,6 +89,7 @@ def upgrade() -> None:
         sa.Column("idempotency_key", sa.String(160), nullable=False),
         sa.Column("status", sa.String(20), nullable=False),
         sa.Column("attempts", sa.Integer(), nullable=False),
+        sa.Column("round", sa.Integer(), nullable=False),
         _moment("due_at"),
         _moment("expires_at"),
         sa.Column("problem", sa.String(40), nullable=True),
@@ -133,14 +134,7 @@ def upgrade() -> None:
         batch.add_column(sa.Column("sender_name", sa.String(60), nullable=True))
     with op.batch_alter_table("portal_accounts") as batch:
         batch.add_column(_moment("password_changed_at", nullable=True))
-        batch.add_column(
-            sa.Column(
-                "password_changed_by_clinic",
-                sa.Boolean(),
-                server_default=sa.false(),
-                nullable=False,
-            )
-        )
+        batch.add_column(_moment("password_reset_by_clinic_at", nullable=True))
     with op.batch_alter_table("clinic_reminders") as batch:
         batch.alter_column("sent_at", new_column_name="released_at")
         batch.drop_column("body")
@@ -161,7 +155,7 @@ def downgrade() -> None:
         batch.add_column(sa.Column("body", sa.String(300), nullable=True))
         batch.alter_column("released_at", new_column_name="sent_at")
     with op.batch_alter_table("portal_accounts") as batch:
-        batch.drop_column("password_changed_by_clinic")
+        batch.drop_column("password_reset_by_clinic_at")
         batch.drop_column("password_changed_at")
     with op.batch_alter_table("portal_settings") as batch:
         batch.drop_column("sender_name")

@@ -299,6 +299,11 @@ class PortalEntry:
         """Quem aceita tem o código, sabe a data de nascimento e, se já houver conta, a senha."""
 
         invitation = self.invitation(payload.token, lock=True)
+        clinic = self.db.get_one(InstitutionModel, invitation.institution_id)
+        if access_to(clinic) is not Access.FULL:
+            raise PortalError(
+                "organization_read_only", "A clínica não está abrindo acessos novos agora."
+            )
         now = datetime.now(UTC)
         patient = self.db.get_one(PatientModel, invitation.patient_id)
         if patient.birth_date != payload.birth_date:

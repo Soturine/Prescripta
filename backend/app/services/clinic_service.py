@@ -379,6 +379,22 @@ class ClinicService:
             )
         )
 
+    def requested(self) -> list[ClinicAppointmentModel]:
+        """Tudo o que ainda espera resposta, em qualquer unidade e data."""
+
+        return list(
+            self.db.scalars(
+                select(ClinicAppointmentModel)
+                .where(
+                    ClinicAppointmentModel.institution_id == self.institution_id,
+                    ClinicAppointmentModel.status == AppointmentStatus.REQUESTED.value,
+                    ClinicAppointmentModel.starts_at > datetime.now(UTC),
+                )
+                .order_by(ClinicAppointmentModel.starts_at, ClinicAppointmentModel.id)
+                .limit(200)
+            )
+        )
+
     def events(self, appointment_id: int) -> list[ClinicAppointmentEventModel]:
         self.appointment(appointment_id)
         return list(
@@ -1116,6 +1132,10 @@ class ClinicService:
             )
         ):
             reminder.status = "cancelled"
+        # O que já estava na caixa, à espera do fim do silêncio, sairia além do lembrete novo.
+        MessageOutbox(self.db, self.institution_id).withdraw(
+            MessageKind.APPOINTMENT_REMINDER, str(appointment_id)
+        )
 
     def _event(
         self,

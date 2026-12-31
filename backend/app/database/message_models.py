@@ -65,6 +65,8 @@ class OutboundMessageModel(Base):
     idempotency_key: Mapped[str] = mapped_column(String(160), nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
     attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # Sobe quando o canal aceitou, não entregou e alguém mandou de novo: sem isto, ele ignoraria.
+    round: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     # Por que parou: um código, nunca o texto do fornecedor.

@@ -17749,6 +17749,10 @@
             "title": "Id",
             "type": "integer"
           },
+          "is_over": {
+            "title": "Is Over",
+            "type": "boolean"
+          },
           "location_name": {
             "title": "Location Name",
             "type": "string"
@@ -17803,9 +17807,43 @@
           "practitioner_name",
           "can_confirm",
           "can_cancel",
+          "is_over",
           "return_suggested_on"
         ],
         "title": "PortalAppointmentRead",
+        "type": "object"
+      },
+      "PortalAudience": {
+        "description": "Antes de liberar: quem lerá hoje e, para um registro, o que não sai.",
+        "properties": {
+          "others": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Others",
+            "type": "array"
+          },
+          "patient": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Patient",
+            "type": "array"
+          },
+          "withheld_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Withheld Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "patient",
+          "others",
+          "withheld_fields"
+        ],
+        "title": "PortalAudience",
         "type": "object"
       },
       "PortalBooking": {
@@ -18075,6 +18113,10 @@
       },
       "PortalMe": {
         "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
           "cancel_notice_hours": {
             "title": "Cancel Notice Hours",
             "type": "integer"
@@ -18122,9 +18164,17 @@
             ],
             "title": "Password Changed At"
           },
-          "password_changed_by_clinic": {
-            "title": "Password Changed By Clinic",
-            "type": "boolean"
+          "password_reset_by_clinic_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password Reset By Clinic At"
           },
           "pending_notices": {
             "title": "Pending Notices",
@@ -18147,6 +18197,7 @@
           }
         },
         "required": [
+          "account_id",
           "name",
           "email",
           "locale",
@@ -18156,7 +18207,7 @@
           "contact",
           "cancel_notice_hours",
           "password_changed_at",
-          "password_changed_by_clinic",
+          "password_reset_by_clinic_at",
           "read_only",
           "pending_notices",
           "people"
@@ -18575,6 +18626,43 @@
           "email"
         ],
         "title": "PortalProfile",
+        "type": "object"
+      },
+      "PortalReleased": {
+        "description": "Para quem cuida dos acessos retirar algo sem ler. O título pode ter conteúdo clínico.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ShareKind"
+          },
+          "shared_by_name": {
+            "title": "Shared By Name",
+            "type": "string"
+          },
+          "viewers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Viewers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "shared_by_name",
+          "created_at",
+          "viewers"
+        ],
+        "title": "PortalReleased",
         "type": "object"
       },
       "PortalReleasedAddendum": {
@@ -19104,6 +19192,17 @@
             ],
             "title": "Record Id"
           },
+          "replaces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces"
+          },
           "text": {
             "anyOf": [
               {
@@ -19298,6 +19397,10 @@
             "title": "Outdated",
             "type": "boolean"
           },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "integer"
+          },
           "record": {
             "anyOf": [
               {
@@ -19347,7 +19450,8 @@
           "shared_by_name",
           "created_at",
           "valid_until",
-          "opened"
+          "opened",
+          "patient_id"
         ],
         "title": "PortalSharedContent",
         "type": "object"
@@ -19429,6 +19533,11 @@
       },
       "PortalSlotsRead": {
         "properties": {
+          "next_from": {
+            "format": "date",
+            "title": "Next From",
+            "type": "string"
+          },
           "slots": {
             "items": {
               "$ref": "#/components/schemas/PortalSlotRead"
@@ -19443,9 +19552,34 @@
         },
         "required": [
           "timezone",
-          "slots"
+          "slots",
+          "next_from"
         ],
         "title": "PortalSlotsRead",
+        "type": "object"
+      },
+      "PortalTermAnswer": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "accepted",
+          "created_at"
+        ],
+        "title": "PortalTermAnswer",
         "type": "object"
       },
       "PortalTermDecision": {
@@ -19471,13 +19605,6 @@
             "title": "Body",
             "type": "string"
           },
-          "key": {
-            "maxLength": 40,
-            "minLength": 2,
-            "pattern": "^[a-z0-9_-]+$",
-            "title": "Key",
-            "type": "string"
-          },
           "kind": {
             "$ref": "#/components/schemas/TermKind"
           },
@@ -19487,6 +19614,17 @@
             "title": "Purpose",
             "type": "string"
           },
+          "replaces": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces"
+          },
           "title": {
             "maxLength": 180,
             "minLength": 2,
@@ -19495,7 +19633,6 @@
           }
         },
         "required": [
-          "key",
           "kind",
           "title",
           "purpose",
@@ -19540,13 +19677,6 @@
             "title": "Id",
             "type": "integer"
           },
-          "key": {
-            "maxLength": 40,
-            "minLength": 2,
-            "pattern": "^[a-z0-9_-]+$",
-            "title": "Key",
-            "type": "string"
-          },
           "kind": {
             "$ref": "#/components/schemas/TermKind"
           },
@@ -19573,7 +19703,6 @@
           }
         },
         "required": [
-          "key",
           "kind",
           "title",
           "purpose",
@@ -19605,13 +19734,6 @@
           "id": {
             "title": "Id",
             "type": "integer"
-          },
-          "key": {
-            "maxLength": 40,
-            "minLength": 2,
-            "pattern": "^[a-z0-9_-]+$",
-            "title": "Key",
-            "type": "string"
           },
           "kind": {
             "$ref": "#/components/schemas/TermKind"
@@ -19651,7 +19773,6 @@
           }
         },
         "required": [
-          "key",
           "kind",
           "title",
           "purpose",
@@ -29570,6 +29691,64 @@
           }
         ],
         "summary": "Book Appointment",
+        "tags": [
+          "clinic-operations"
+        ]
+      }
+    },
+    "/api/clinic/appointments/requested": {
+      "get": {
+        "operationId": "list_requested_appointments_api_clinic_appointments_requested_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentRead"
+                  },
+                  "title": "Response List Requested Appointments Api Clinic Appointments Requested Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Requested Appointments",
         "tags": [
           "clinic-operations"
         ]
@@ -40134,6 +40313,152 @@
         ]
       }
     },
+    "/api/portal-admin/patients/{patient_id}/audience": {
+      "get": {
+        "operationId": "preview_release_api_portal_admin_patients__patient_id__audience_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "record_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Record Id"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAudience"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Release",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/portal-admin/patients/{patient_id}/released": {
+      "get": {
+        "operationId": "list_released_api_portal_admin_patients__patient_id__released_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalReleased"
+                  },
+                  "title": "Response List Released Api Portal Admin Patients  Patient Id  Released Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Released",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
     "/api/portal-admin/patients/{patient_id}/shares": {
       "get": {
         "operationId": "list_shares_api_portal_admin_patients__patient_id__shares_get",
@@ -40831,6 +41156,73 @@
         ]
       }
     },
+    "/api/portal-admin/terms/{term_id}/decisions": {
+      "get": {
+        "operationId": "list_term_answers_api_portal_admin_terms__term_id__decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalTermAnswer"
+                  },
+                  "title": "Response List Term Answers Api Portal Admin Terms  Term Id  Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Term Answers",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
     "/api/portal-admin/uploads": {
       "get": {
         "operationId": "list_waiting_uploads_api_portal_admin_uploads_get",
@@ -41105,6 +41497,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -41157,6 +41565,22 @@
         "operationId": "logout_api_portal_account_logout_post",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -41198,6 +41622,22 @@
       "post": {
         "operationId": "change_password_api_portal_account_password_post",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
           {
             "in": "cookie",
             "name": "prescripta_portal",
@@ -41251,6 +41691,22 @@
         "operationId": "my_preferences_api_portal_account_preferences_get",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -41297,6 +41753,22 @@
       "put": {
         "operationId": "change_preferences_api_portal_account_preferences_put",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
           {
             "in": "cookie",
             "name": "prescripta_portal",
@@ -41356,6 +41828,22 @@
       "get": {
         "operationId": "list_sessions_api_portal_account_sessions_get",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
           {
             "in": "cookie",
             "name": "prescripta_portal",
@@ -41419,6 +41907,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -41460,6 +41964,22 @@
       "get": {
         "operationId": "my_terms_api_portal_account_terms_get",
         "parameters": [
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
           {
             "in": "cookie",
             "name": "prescripta_portal",
@@ -41520,6 +42040,22 @@
             "schema": {
               "title": "Term Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -41595,6 +42131,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -41656,6 +42208,22 @@
               ],
               "title": "Action",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -41853,6 +42421,22 @@
         "operationId": "me_api_portal_me_get",
         "parameters": [
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -41979,6 +42563,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -42036,6 +42636,22 @@
             "schema": {
               "title": "Patient Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -42107,6 +42723,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -42162,6 +42794,22 @@
             "schema": {
               "title": "Patient Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -42223,6 +42871,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -42280,6 +42944,22 @@
             "schema": {
               "title": "Patient Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -42348,6 +43028,22 @@
             "schema": {
               "title": "Patient Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -42441,6 +43137,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -42496,6 +43208,22 @@
             "schema": {
               "title": "Patient Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -42556,6 +43284,22 @@
             "schema": {
               "title": "Patient Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {
@@ -42627,6 +43371,22 @@
             }
           },
           {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
+            }
+          },
+          {
             "in": "cookie",
             "name": "prescripta_portal",
             "required": false,
@@ -42692,6 +43452,22 @@
               "maxLength": 100,
               "title": "Code",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Portal-Account",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Portal-Account"
             }
           },
           {

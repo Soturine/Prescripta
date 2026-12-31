@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import io
 import json
+import secrets
 import zipfile
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -55,6 +56,7 @@ from app.domain.user import Capability
 from app.schemas.clinical_record_schema import RecordClass, RecordForm
 from app.schemas.patient_history_schema import PatientClinicalDocumentUpload
 from app.schemas.portal_schema import (
+    PortalAudience,
     PortalRequestAnswer,
     PortalRequestCreate,
     PortalShareCreate,
@@ -174,6 +176,8 @@ class PortalSharing:
     def share(self, payload: PortalShareCreate) -> PortalShareModel:
         self._patient(payload.patient_id)
         now = datetime.now(UTC)
+        if payload.replaces is not None:
+            self.revoke(payload.replaces, of_patient=payload.patient_id)
         valid_until = end_of(payload.valid_until, self.user.institution)
         if valid_until is not None and valid_until <= now:
             raise PortalError("end_in_the_past", "Escolha uma data a partir de hoje.")
@@ -217,7 +221,37 @@ class PortalSharing:
         )
         return share
 
-    def revoke(self, share_id: int) -> None:
+    def audience(self, patient_id: int, record_id: int | None) -> PortalAudience:
+        self._patient(patient_id)
+        links = [link for link in self._links(patient_id) if Scope.DOCUMENTS in link.scopes]
+        record = self._record(record_id, patient_id) if record_id is not None else None
+        return PortalAudience(
+            patient=[item.account.name for item in links if item.relation == Relation.SELF],
+            others=[item.account.name for item in links if item.relation != Relation.SELF],
+            withheld_fields=withheld_labels(record) if record else [],
+        )
+
+    def released(self, patient_id: int) -> list[dict[str, Any]]:
+        """Para quem administra o portal: o suficiente para retirar, sem título nem conteúdo."""
+
+        found = self.db.scalars(
+            select(PortalShareModel)
+            .where(
+                PortalShareModel.patient_id == patient_id,
+                PortalShareModel.institution_id == self.institution_id,
+                _open_share(datetime.now(UTC)),
+            )
+            .order_by(PortalShareModel.id.desc())
+        )
+        names = ("id", "kind", "shared_by_name", "created_at")
+        return [
+            {name: getattr(share, name) for name in names} | {"viewers": self._viewers(share)}
+            for share in found
+        ]
+
+    def revoke(self, share_id: int, *, of_patient: int | None = None) -> None:
+        """Quem liberou e quem cuida dos acessos retiram mesmo sem abrir mais o prontuário."""
+
         share = self.db.scalar(
             select(PortalShareModel)
             .where(
@@ -227,9 +261,14 @@ class PortalSharing:
             )
             .with_for_update()
         )
-        if share is None:
+        if share is None or of_patient not in (None, share.patient_id):
             raise _not_found()
-        self._patient(share.patient_id)
+        manages = Capability.PORTAL_MANAGE in (self.user.capabilities or [])
+        if not manages and share.shared_by_user_id != self.user.id:
+            self._patient(share.patient_id)
+        MessageOutbox(self.db, self.institution_id).withdraw(
+            MessageKind.CONTENT_RELEASED, str(share.id)
+        )
         share.revoked_at, share.revoked_by_user_id = datetime.now(UTC), self.user.id
         self._audit("portal.share.revoked", "portal_share", share)
 
@@ -371,20 +410,25 @@ class PortalSharing:
             self.user, Capability.RECORD_READ
         )
 
-    def _viewers(self, share: PortalShareModel) -> list[str]:
+    def _links(self, patient_id: int) -> list[PortalLinkModel]:
         now = datetime.now(UTC)
-        links = self.db.scalars(
-            select(PortalLinkModel)
-            .where(
-                PortalLinkModel.patient_id == share.patient_id,
-                PortalLinkModel.revoked_at.is_(None),
-                or_(PortalLinkModel.valid_until.is_(None), PortalLinkModel.valid_until > now),
+        return list(
+            self.db.scalars(
+                select(PortalLinkModel)
+                .where(
+                    PortalLinkModel.patient_id == patient_id,
+                    PortalLinkModel.institution_id == self.institution_id,
+                    PortalLinkModel.revoked_at.is_(None),
+                    or_(PortalLinkModel.valid_until.is_(None), PortalLinkModel.valid_until > now),
+                )
+                .order_by(PortalLinkModel.id)
             )
-            .order_by(PortalLinkModel.id)
         )
+
+    def _viewers(self, share: PortalShareModel) -> list[str]:
         return [
             link.account.name
-            for link in links
+            for link in self._links(share.patient_id)
             if Scope.DOCUMENTS in link.scopes and _reaches(share, link)
         ]
 
@@ -501,7 +545,7 @@ class PortalDesk:
         found = self.db.scalars(
             select(PortalTermModel)
             .where(PortalTermModel.institution_id == self.institution_id)
-            .order_by(PortalTermModel.key, PortalTermModel.version.desc())
+            .order_by(PortalTermModel.id.desc())
         ).all()
         latest = _latest_decisions(self.db, (term.id for term in found))
         return [
@@ -518,33 +562,53 @@ class PortalDesk:
         # Trava o cadastro: duas publicações ao mesmo tempo não ficam as duas em vigor.
         OrganizationService(self.db, self.institution_id).get(lock=True)
         now = datetime.now(UTC)
-        versions = self.db.scalars(
-            select(PortalTermModel)
-            .where(
-                PortalTermModel.institution_id == self.institution_id,
-                PortalTermModel.key == payload.key,
-            )
-            .order_by(PortalTermModel.version)
-        ).all()
-        if versions and versions[-1].kind != payload.kind:
-            raise PortalError("kind_is_fixed", "Um aviso não vira consentimento. Crie outro termo.")
-        for older in versions:
-            older.retired_at = older.retired_at or now
+        older = self.db.get(PortalTermModel, payload.replaces) if payload.replaces else None
+        if payload.replaces is not None:
+            if older is None or older.institution_id != self.institution_id or older.retired_at:
+                raise PortalError(
+                    "term_changed", "Outra versão já foi publicada. Leia a atual antes de trocar."
+                )
+            if older.kind != payload.kind:
+                raise PortalError(
+                    "kind_is_fixed", "Um aviso não vira consentimento. Crie outro termo."
+                )
+            older.retired_at = now
         term = PortalTermModel(
             institution_id=self.institution_id,
-            version=len(versions) + 1,
+            key=older.key if older else secrets.token_hex(16),
+            version=older.version + 1 if older else 1,
             published_by_user_id=self.user.id,
             published_at=now,
-            **payload.model_dump(mode="json"),
+            **payload.model_dump(mode="json", exclude={"replaces"}),
         )
         self.db.add(term)
         self.db.flush()
         self._audit_term("portal.term.published", term)
         return term
 
-    def retire_term(self, term_id: int) -> None:
+    def answers(self, term_id: int) -> list[dict[str, Any]]:
+        """O que cada pessoa respondeu por último, da resposta mais nova para a mais antiga."""
+
+        self._term_of_mine(term_id)
+        latest = sorted(_latest_decisions(self.db, (term_id,)), key=lambda item: -item.id)[:500]
+        return [
+            {
+                "name": self.db.get_one(PortalAccountModel, item.account_id).name,
+                "accepted": item.accepted,
+                "created_at": item.created_at,
+            }
+            for item in latest
+        ]
+
+    def _term_of_mine(self, term_id: int) -> PortalTermModel:
         term = self.db.get(PortalTermModel, term_id)
-        if term is None or term.institution_id != self.institution_id or term.retired_at:
+        if term is None or term.institution_id != self.institution_id:
+            raise _not_found()
+        return term
+
+    def retire_term(self, term_id: int) -> None:
+        term = self._term_of_mine(term_id)
+        if term.retired_at:
             raise _not_found()
         term.retired_at = datetime.now(UTC)
         self._audit_term("portal.term.retired", term)
@@ -582,7 +646,7 @@ def describe_request(item: PortalRequestModel) -> dict[str, Any]:
 
 
 def _term(term: PortalTermModel) -> dict[str, Any]:
-    names = ("id", "key", "version", "kind", "title", "purpose", "body", "published_at")
+    names = ("id", "version", "kind", "title", "purpose", "body", "published_at")
     return {name: getattr(term, name) for name in names}
 
 
@@ -621,7 +685,7 @@ class PortalContent:
                 PortalTermModel.institution_id == self.institution_id,
                 PortalTermModel.retired_at.is_(None),
             )
-            .order_by(PortalTermModel.kind.desc(), PortalTermModel.key)
+            .order_by(PortalTermModel.kind.desc(), PortalTermModel.id)
         ).all()
         latest = {
             item.term_id: item
@@ -690,6 +754,7 @@ class PortalContent:
         return {
             **self._item(share),
             "text": share.text if document is None else (None if has_file else document.raw_text),
+            "patient_id": share.patient_id,
             "record": released_record(record, released_at) if record else None,
             "outdated": bool(record and newer_addenda(record, released_at)),
             "download_code": download_code(share.id, session.id) if has_file else None,
@@ -756,9 +821,11 @@ class PortalContent:
             ingested = ingest_pdf(payload.content_base64)
         except DocumentIngestionError as exc:
             raise PortalError(f"file_{exc.code}", str(exc)) from exc
-        self._hold(patient_id)
         size = -(-len(ingested.content) // 1_000_000)
+        # Organização antes do paciente, como no envio pela equipe. Na ordem inversa, os dois
+        # esperariam um pelo outro.
         OrganizationService(self.db, self.institution_id).reserve(Limit.DOCUMENT_STORAGE_MB, size)
+        self._hold(patient_id)
         waiting = [
             item for item in self._own(PortalUploadModel, patient_id) if item.status == "waiting"
         ]

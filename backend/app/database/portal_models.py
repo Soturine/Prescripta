@@ -66,8 +66,11 @@ class PortalAccountModel(Base):
     password_changed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    # A pessoa precisa saber quando a troca saiu de um endereço gerado pela equipe.
-    password_changed_by_clinic: Mapped[bool] = mapped_column(default=False, nullable=False)
+    # A última troca por endereço gerado pela equipe. Não some quando a senha muda de novo: quem
+    # tivesse usado o endereço no lugar da pessoa poderia apagar o rastro assim.
+    password_reset_by_clinic_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class PortalLinkModel(Base):

@@ -119,7 +119,8 @@ def test_a_person_enters_by_invitation_and_sees_only_the_own_schedule(portal: Po
     assert [item["status"] for item in mine.json()] == ["scheduled"]
     assert set(mine.json()[0]) == {
         "id", "status", "version", "starts_at", "ends_at", "timezone", "location_name",
-        "service_name", "practitioner_name", "can_confirm", "can_cancel", "return_suggested_on",
+        "service_name", "practitioner_name", "can_confirm", "can_cancel", "is_over",
+        "return_suggested_on",
     }  # fmt: skip
     for other in ("second_patient", "foreign_patient"):
         assert portal.appointments(person, other).status_code == 404
@@ -463,6 +464,36 @@ def test_cancelling_respects_the_notice_the_clinic_asks_for(portal: Portal) -> N
     assert person.get("/api/portal/me").json()["contact"] == "Balcão da unidade"
 
 
+def test_after_arrival_leaving_the_queue_is_with_reception(portal: Portal) -> None:
+    from test_clinic_operations import _move_to_today
+
+    record = portal.clinic.book(9).json()
+    _move_to_today(portal.db, record["id"])
+    arrived = portal.clinic.act(record, "check_in").json()
+    person = portal.enter()
+    refused = person.post(
+        f"/api/portal/appointments/{record['id']}/cancel",
+        json={"expected_version": arrived["version"]},
+    )
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (409, "too_late")
+
+
+def test_a_stopped_clinic_can_still_end_an_access_but_not_open_one(portal: Portal) -> None:
+    person = portal.enter(**portal.for_another())
+    waiting = portal.invite()
+    link = portal.db.scalar(select(PortalLinkModel)).id
+    portal.db.get_one(InstitutionModel, "demo").status = "suspended"
+    portal.db.commit()
+    client, headers = portal.clinic.client, portal.clinic.headers["reception"]
+    assert portal.appointments(person).status_code == 200
+    ended = client.delete(f"/api/portal-admin/links/{link}", headers=headers)
+    assert ended.status_code == 204, ended.text
+    assert portal.appointments(person).status_code == 404
+    _person, answer = portal.accept(waiting)
+    assert answer.json()["detail"]["code"] == "organization_read_only"
+    assert portal.invite(email="bia@portal.test").status_code == 403
+
+
 def test_requests_have_a_ceiling(concurrent_database, portal: Portal) -> None:
     portal.offer()
     person = portal.enter()
@@ -471,6 +502,83 @@ def test_requests_have_a_ceiling(concurrent_database, portal: Portal) -> None:
     assert refused.json()["detail"]["code"] == "too_many_requests"
     # A recusa não deixa o horário preso.
     assert portal.clinic.book(11).status_code == 201
+
+
+def test_a_request_nobody_answered_in_time_is_over_and_frees_the_ceiling(portal: Portal) -> None:
+    portal.offer()
+    person = portal.enter()
+    asked = [portal.ask(person, 8 + number).json() for number in range(3)]
+    for item in asked:
+        record = portal.db.get_one(ClinicAppointmentModel, item["id"])
+        length = record.ends_at - record.starts_at
+        record.starts_at = record.starts_at - timedelta(days=30)
+        record.ends_at = record.occupied_until = record.starts_at + length
+    portal.db.commit()
+    again = portal.ask(person, 9)
+    assert again.status_code == 201, again.text
+    assert [item["is_over"] for item in portal.appointments(person).json()] == [
+        False, True, True, True,
+    ]  # fmt: skip
+
+
+def test_free_times_continue_from_where_the_list_was_cut(
+    portal: Portal, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    portal.offer()
+    person = portal.enter()
+    ids = portal.clinic.ids
+    path = f"/api/portal/patients/{ids['patient']}/slots"
+    asked = {"service_id": ids["service"], "location_id": ids["location"]}
+
+    def pages(start: str) -> list[str]:
+        """Todas as páginas até passar das duas primeiras semanas."""
+
+        found: list[str] = []
+        day, end = start, str(date.fromisoformat(start) + timedelta(days=14))
+        while day < end:
+            page = person.get(path, params=asked | {"date_from": day}).json()
+            assert page["next_from"] > day
+            found += [item["starts_at"] for item in page["slots"]]
+            day = page["next_from"]
+        return [item for item in found if item[:10] < end]
+
+    today = str(datetime.now(SP).date())
+    whole = pages(today)
+    per_day = max(sum(item[:10] == day for item in whole) for day in {s[:10] for s in whole})
+    monkeypatch.setattr("app.services.clinic_service.MAX_SLOTS", per_day + 3)
+    monkeypatch.setattr("app.services.portal_self.MAX_SLOTS", per_day + 3)
+    assert pages(today) == whole
+
+
+def test_an_open_tab_never_acts_for_the_account_that_replaced_it(portal: Portal) -> None:
+    person = portal.enter()
+    first = person.get("/api/portal/me").json()["account_id"]
+    _other, answer = portal.accept(portal.invite(**portal.for_another()))
+    person.cookies.set("prescripta_portal", _other.cookies["prescripta_portal"])
+    assert answer.status_code == 204
+    refused = person.get(
+        "/api/portal/account/preferences", headers={"X-Portal-Account": str(first)}
+    )
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (409, "account_changed")
+    now = person.get("/api/portal/me").json()["account_id"]
+    assert now != first
+    kept = person.get("/api/portal/account/preferences", headers={"X-Portal-Account": str(now)})
+    assert kept.status_code == 200
+
+
+def test_reception_finds_every_waiting_request_in_one_list(portal: Portal) -> None:
+    portal.offer()
+    person = portal.enter()
+    portal.clinic.book(14)
+    late, early = portal.ask(person, 11).json(), portal.ask(person, 9).json()
+    client, headers = portal.clinic.client, portal.clinic.headers
+    path = "/api/clinic/appointments/requested"
+    waiting = client.get(path, headers=headers["reception"])
+    assert [item["id"] for item in waiting.json()] == [early["id"], late["id"]]
+    assert client.get(path, headers=headers["doctor"]).status_code == 403
+    portal.clinic.act(early, "approve")
+    left = client.get(path, headers=headers["reception"]).json()
+    assert [item["id"] for item in left] == [late["id"]]
 
 
 def test_a_suggested_return_shows_as_a_date_and_books_nothing(

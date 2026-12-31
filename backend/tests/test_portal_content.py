@@ -11,13 +11,14 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from test_clinical_document_ingestion import TABLE, _b64, make_pdf
 from test_clinical_records import World, world  # noqa: F401  (fixture)
 
 from app.database.models import (
     AuditEventModel,
     InstitutionModel,
+    PatientAccessGrantModel,
     PatientClinicalDocumentModel,
     PatientModel,
 )
@@ -33,7 +34,6 @@ from app.services import portal_content
 PDF = make_pdf([{"text": TABLE}])
 PASSWORD = "senha-de-paciente"
 NOTICE = {
-    "key": "privacidade",
     "kind": "notice",
     "title": "Aviso de privacidade",
     "purpose": "Explicar como a clínica usa os seus dados",
@@ -419,6 +419,54 @@ def test_requests_have_a_ceiling_and_go_only_to_the_team(desk: Desk) -> None:
         assert refused["detail"]["code"] == "unknown_person"
 
 
+def test_before_releasing_staff_see_who_will_read_and_what_stays_out(desk: Desk) -> None:
+    path = f"/patients/{desk.world.patient_id}/audience"
+    nobody = desk.staff("doctor", "GET", path)
+    assert nobody == {"patient": [], "others": [], "withheld_fields": []}
+    desk.enter()
+    desk.representative()
+    desk.representative("lia", scopes=["appointments"])
+    seen = desk.staff("doctor", "GET", path)
+    assert (seen["patient"], seen["others"]) == (["Ana Fictícia"], ["Rui Fictícia"])
+    desk.staff("reception", "GET", path, expect=403)
+
+
+def test_a_newer_release_takes_the_place_of_the_old_one(desk: Desk) -> None:
+    person = desk.enter()
+    old = desk.guidance()
+    new = desk.guidance(replaces=old["id"])
+    assert [item["id"] for item in desk.listed(person)] == [new["id"]]
+    desk.guidance(replaces=old["id"], expect=404)
+    assert person.get(f"/api/portal/shares/{new['id']}").json()["patient_id"] == (
+        desk.world.patient_id
+    )
+
+
+def test_a_wrong_release_can_be_withdrawn_after_the_care_ends(desk: Desk) -> None:
+    person = desk.enter()
+    mine, theirs = desk.guidance()["id"], desk.guidance()["id"]
+    desk.world.db.execute(delete(PatientAccessGrantModel))
+    desk.world.db.commit()
+    desk.staff("doctor", "GET", f"/patients/{desk.world.patient_id}/shares", expect=404)
+    desk.staff("doctor", "DELETE", f"/shares/{mine}", expect=204)
+    # Quem cuida dos acessos acha e retira sem ler: o título pode dizer demais.
+    (left,) = desk.staff("reception", "GET", f"/patients/{desk.world.patient_id}/released")
+    assert (left["id"], left["viewers"]) == (theirs, ["Ana Fictícia"])
+    assert "title" not in left
+    desk.staff("reception", "DELETE", f"/shares/{theirs}", expect=204)
+    assert desk.listed(person) == []
+
+
+def test_a_waiting_file_leaves_with_the_organization_copy(desk: Desk) -> None:
+    from app.services.organization_archive import export_bytes
+
+    assert desk.send(desk.enter()).status_code == 201
+    content, _manifest = export_bytes(desk.world.db, "demo")
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        assert archive.read("files/portal-upload-1.pdf") == PDF
+        assert "content" not in archive.read("data/portal_uploads.jsonl").decode()
+
+
 # Termos ------------------------------------------------------------------------------------------
 
 
@@ -443,7 +491,11 @@ def test_the_notice_comes_before_the_data_and_a_new_text_asks_again(desk: Desk) 
     assert person.post(decide, json={"accepted": True}).json()[0]["accepted"] is True
     assert len(desk.listed(person)) == 1
 
-    desk.staff("admin", "POST", "/terms", NOTICE | {"body": NOTICE["body"] * 2}, expect=201)
+    newer = NOTICE | {"body": NOTICE["body"] * 2, "replaces": term["id"]}
+    desk.staff("admin", "POST", "/terms", newer, expect=201)
+    # Quem publica a partir de um texto já trocado não apaga o que não leu.
+    behind = desk.staff("admin", "POST", "/terms", newer, expect=409)
+    assert behind["detail"]["code"] == "term_changed"
     assert person.get(f"{patient}/shares").status_code == 403
     assert person.post(decide, json={"accepted": True}).json()["detail"]["code"] == "term_changed"
     listed = desk.staff("admin", "GET", "/terms")
@@ -454,7 +506,7 @@ def test_the_notice_comes_before_the_data_and_a_new_text_asks_again(desk: Desk) 
 
 def test_consent_can_be_refused_and_taken_back(desk: Desk) -> None:
     person = desk.enter()
-    consent = NOTICE | {"key": "imagem", "kind": "consent", "title": "Uso de imagem"}
+    consent = NOTICE | {"kind": "consent", "title": "Uso de imagem"}
     (term,) = desk.staff("admin", "POST", "/terms", consent, expect=201)
     assert person.get("/api/portal/me").json()["pending_notices"] == 0
     decide = f"/api/portal/account/terms/{term['id']}"
@@ -462,11 +514,22 @@ def test_consent_can_be_refused_and_taken_back(desk: Desk) -> None:
         assert person.post(decide, json={"accepted": choice}).json()[0]["accepted"] is choice
         (now,) = desk.staff("admin", "GET", "/terms")
         assert (now["accepted"], now["declined"]) == counted
+        (answer,) = desk.staff("reception", "GET", f"/terms/{term['id']}/decisions")
+        assert (answer["name"], answer["accepted"]) == ("Ana Fictícia", choice)
     assert desk.listed(person) == []
-    changed = desk.staff("admin", "POST", "/terms", consent | {"kind": "notice"}, expect=409)
+    other = consent | {"kind": "notice", "replaces": term["id"]}
+    changed = desk.staff("admin", "POST", "/terms", other, expect=409)
     assert changed["detail"]["code"] == "kind_is_fixed"
     desk.staff("admin", "DELETE", f"/terms/{term['id']}", expect=204)
     assert person.get("/api/portal/account/terms").json() == []
+
+
+def test_a_text_with_the_same_title_never_replaces_another_by_accident(desk: Desk) -> None:
+    title = "Termo de consentimento para uso de imagem"
+    for _ in range(2):
+        desk.staff("admin", "POST", "/terms", NOTICE | {"title": title}, expect=201)
+    listed = desk.staff("admin", "GET", "/terms")
+    assert [(item["version"], item["retired_at"]) for item in listed] == [(1, None), (1, None)]
 
 
 # Cópia dos dados ---------------------------------------------------------------------------------

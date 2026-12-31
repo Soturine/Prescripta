@@ -119,6 +119,8 @@ class PortalPersonRead(BaseModel):
 
 
 class PortalMe(BaseModel):
+    # Vai de volta em `X-Portal-Account`: uma aba antiga não age pela conta que entrou depois.
+    account_id: int
     name: str
     email: str
     locale: str
@@ -128,7 +130,7 @@ class PortalMe(BaseModel):
     contact: str | None
     cancel_notice_hours: int
     password_changed_at: UtcDatetime | None
-    password_changed_by_clinic: bool
+    password_reset_by_clinic_at: UtcDatetime | None
     read_only: bool
     # Avisos publicados que esta conta ainda não leu. Com algum aberto, os dados não abrem.
     pending_notices: int
@@ -155,6 +157,8 @@ class PortalAppointmentRead(BaseModel):
     practitioner_name: str
     can_confirm: bool
     can_cancel: bool
+    # Já passou, com ou sem resposta da clínica.
+    is_over: bool
     # Sugestão registrada pelo profissional ao encerrar; ninguém marcou nada.
     return_suggested_on: date | None
 
@@ -188,6 +192,8 @@ class PortalSlotRead(BaseModel):
 class PortalSlotsRead(BaseModel):
     timezone: str
     slots: list[PortalSlotRead]
+    # De onde continuar. A lista tem limite, e parar no meio esconderia horários.
+    next_from: date
 
 
 class PortalBooking(StrictModel):
@@ -212,6 +218,8 @@ class PortalShareCreate(StrictModel):
     title: Title | None = None
     with_representatives: bool = False
     valid_until: ScheduleDate | None = None
+    # Liberação que esta substitui, como a de um registro que ganhou complemento.
+    replaces: int | None = None
 
     @model_validator(mode="after")
     def one_thing(self) -> PortalShareCreate:
@@ -240,6 +248,24 @@ class PortalShareRead(BaseModel):
     withheld_fields: list[str]
     # Complementos escritos depois da liberação: não aparecem até liberar de novo.
     newer_addenda: int
+
+
+class PortalAudience(BaseModel):
+    """Antes de liberar: quem lerá hoje e, para um registro, o que não sai."""
+
+    patient: list[str]
+    others: list[str]
+    withheld_fields: list[str]
+
+
+class PortalReleased(BaseModel):
+    """Para quem cuida dos acessos retirar algo sem ler. O título pode ter conteúdo clínico."""
+
+    id: int
+    kind: ShareKind
+    shared_by_name: str
+    created_at: UtcDatetime
+    viewers: list[str]
 
 
 class PortalReleasedAddendum(BaseModel):
@@ -272,6 +298,7 @@ class PortalSharedItem(BaseModel):
 
 
 class PortalSharedContent(PortalSharedItem):
+    patient_id: int
     text: str | None = None
     record: PortalReleasedRecord | None = None
     # Só quando há arquivo: código que vale poucos minutos, nesta sessão.
@@ -357,15 +384,19 @@ class PortalRequestAnswer(StrictModel):
 # Termos ------------------------------------------------------------------------------------------
 
 
-class PortalTermPublish(StrictModel):
-    key: str = Field(min_length=2, max_length=40, pattern=r"^[a-z0-9_-]+$")
+class PortalTermText(StrictModel):
     kind: TermKind
     title: Title
     purpose: str = Field(min_length=3, max_length=300)
     body: str = Field(min_length=20, max_length=20_000)
 
 
-class PortalTermRead(PortalTermPublish):
+class PortalTermPublish(PortalTermText):
+    # A versão em vigor que esta substitui. Sem ela, é um texto novo, mesmo com título igual.
+    replaces: int | None = None
+
+
+class PortalTermRead(PortalTermText):
     id: int
     version: int
     published_at: UtcDatetime
@@ -373,13 +404,19 @@ class PortalTermRead(PortalTermPublish):
     decided_at: UtcDatetime | None = None
 
 
-class PortalTermReview(PortalTermPublish):
+class PortalTermReview(PortalTermText):
     id: int
     version: int
     published_at: UtcDatetime
     retired_at: UtcDatetime | None
     accepted: int
     declined: int
+
+
+class PortalTermAnswer(BaseModel):
+    name: str
+    accepted: bool
+    created_at: UtcDatetime
 
 
 class PortalTermDecision(StrictModel):

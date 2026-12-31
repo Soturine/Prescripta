@@ -190,8 +190,9 @@ def test_the_reminder_follows_what_happened_to_the_visit(
     )
     assert done.status_code == 200, done.text
     _due(portal)
-    assert _dispatch(portal) == {"cancelled": 1}
-    assert _messages(portal)[-1].problem == "appointment_changed"
+    assert _dispatch(portal) == {}
+    last = _messages(portal)[-1]
+    assert (last.status, last.problem) == ("cancelled", "no_longer_needed")
     # Quem cancelou foi a própria pessoa: não recebe aviso do que ela mesma fez.
     assert [item.kind for item in _messages(portal)].count("appointment_changed") == 1
 
@@ -214,6 +215,59 @@ def test_what_changed_after_queueing_is_checked_again(
     assert _dispatch(portal)["cancelled"] >= 1
     assert _messages(portal)[0].problem == change
     assert not sent.recent
+
+
+def test_a_moved_visit_brings_one_reminder_with_the_new_time(portal: Portal, sent) -> None:
+    person = portal.enter()
+    hour = datetime.now(SP).hour
+    _want(person, by_email=True, quiet_start=hour, quiet_end=(hour + 2) % 24)
+    record = portal.clinic.book(9).json()
+    for reminder in portal.db.scalars(select(ClinicReminderModel)):
+        reminder.due_at = datetime.now(UTC) - timedelta(minutes=1)
+    portal.db.commit()
+    assert _dispatch(portal) == {"postponed": 1}
+    moved = portal.clinic.client.post(
+        f"/api/clinic/appointments/{record['id']}/reschedule",
+        headers=portal.clinic.headers["reception"],
+        json={
+            "expected_version": record["version"],
+            "starts_at": portal.clinic.at(11),
+            "reason_code": "clinic_unavailable",
+        },
+    )
+    assert moved.status_code == 200, moved.text
+    _want(person, by_email=True)
+    _due(portal)
+    _dispatch(portal)
+    reminders = [message.text for message in sent.recent if message.text.startswith("Lembrete")]
+    assert len(reminders) == 1 and "11:00" in reminders[0]
+
+
+def test_nobody_is_told_of_what_was_withdrawn(portal: Portal, sent) -> None:
+    _want(portal.enter(), by_email=True)
+    _start_a_visit(portal.clinic, portal.db, 9)
+    headers = portal.clinic.headers["doctor"]
+    body = {"patient_id": portal.clinic.ids["patient"], "title": "Preparo", "text": "Jejum"}
+    client = portal.clinic.client
+    share = client.post("/api/portal-admin/shares", headers=headers, json=body).json()["id"]
+    assert (
+        client.delete(f"/api/portal-admin/shares/{share}", headers=headers).status_code == 204
+    )
+    assert _dispatch(portal) == {} and not sent.recent
+
+
+def test_without_the_portal_nothing_points_to_it(portal: Portal, sent) -> None:
+    _want(portal.enter(), by_email=True)
+    _cancelled_by_the_clinic(portal, 9)
+    clinic_row = portal.db.get_one(InstitutionModel, "demo")
+    clinic_row.module_overrides = {"portal": False}
+    portal.db.commit()
+    assert _dispatch(portal) == {} and not sent.recent
+    _cancelled_by_the_clinic(portal, 10)
+    assert len(_messages(portal)) == 1
+    portal.db.get_one(InstitutionModel, "demo").module_overrides = {}
+    portal.db.commit()
+    assert _dispatch(portal) == {"sent": 1}
 
 
 def test_only_who_the_release_reaches_is_told(portal: Portal) -> None:
@@ -376,6 +430,25 @@ def test_a_receipt_reports_what_was_not_delivered(portal: Portal, receipts) -> N
     assert portal.db.scalar(select(PortalPreferenceModel)).email_failed_at is not None
 
 
+def test_a_late_delivery_wins_over_a_failure(portal: Portal, receipts) -> None:
+    receipts("failed")
+    assert _messages(portal)[0].status == "dead"
+    receipts("delivered", "evt-2")
+    assert (_messages(portal)[0].status, _messages(portal)[0].problem) == ("delivered", None)
+
+
+def test_trying_again_after_a_failed_delivery_really_sends(portal: Portal, receipts, sent) -> None:
+    receipts("failed")
+    again = portal.clinic.client.post(
+        f"/api/portal-admin/messages/{_messages(portal)[0].id}/retry",
+        headers=portal.clinic.headers["reception"],
+    )
+    assert again.status_code == 204
+    assert _dispatch(portal) == {"sent": 1}
+    # O canal ignora chave repetida: só uma chave nova chega de novo à pessoa.
+    assert len({message.key for message in sent.recent}) == len(sent.recent) == 2
+
+
 def test_only_who_has_the_secret_and_the_right_time_is_heard(
     portal: Portal, receipts, monkeypatch
 ) -> None:
@@ -471,10 +544,31 @@ def test_a_newer_link_and_time_close_the_older_one(portal: Portal) -> None:
     body = {"institution_id": "demo", "email": "ana@portal.test", "password": "outra-senha-boa"}
     assert person.post("/api/portal/login", json=body).status_code == 204
     me = person.get("/api/portal/me").json()
-    assert me["password_changed_by_clinic"] is True and me["password_changed_at"]
+    assert me["password_reset_by_clinic_at"] and me["password_changed_at"]
     changed = {"password": "outra-senha-boa", "new_password": "minha-propria-senha"}
     assert person.post("/api/portal/account/password", json=changed).status_code == 204
-    assert person.get("/api/portal/me").json()["password_changed_by_clinic"] is False
+    # Trocar de novo não apaga o aviso: poderia ser quem usou o endereço no lugar da pessoa.
+    kept = person.get("/api/portal/me").json()["password_reset_by_clinic_at"]
+    assert kept == me["password_reset_by_clinic_at"]
+
+
+def test_changing_the_password_closes_every_link_made_before(portal: Portal, sent) -> None:
+    person = portal.enter()
+    link = portal.db.scalar(select(PortalLinkModel))
+    path = f"/api/portal-admin/links/{link.id}/password"
+    headers = portal.clinic.headers["reception"]
+    token = portal.clinic.client.post(path, headers=headers).json()["token"]
+    assert _forgot("ana@portal.test") == 204
+    changed = {"password": PASSWORD, "new_password": "minha-propria-senha"}
+    assert person.post("/api/portal/account/password", json=changed).status_code == 204
+    assert _reset(token).status_code == 404
+    assert _dispatch(portal) == {} and not sent.recent
+    # Acesso vencido não ganha senha nova.
+    portal.db.refresh(link)
+    link.relation, link.basis = "authorized", "Autorização conferida"
+    link.valid_until = datetime.now(UTC) - timedelta(days=1)
+    portal.db.commit()
+    assert portal.clinic.client.post(path, headers=headers).status_code == 404
 
 
 # Agenda do telefone ------------------------------------------------------------------------------

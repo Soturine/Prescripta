@@ -9,7 +9,17 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    Cookie,
+    Depends,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.api.routes.clinic import clinic_errors
@@ -34,6 +44,7 @@ from app.schemas.portal_schema import (
     PortalAccept,
     PortalAccessRead,
     PortalAppointmentRead,
+    PortalAudience,
     PortalBooking,
     PortalBookingOptions,
     PortalChange,
@@ -51,6 +62,7 @@ from app.schemas.portal_schema import (
     PortalPreferencesRead,
     PortalPreferencesWrite,
     PortalProfile,
+    PortalReleased,
     PortalRequestAnswer,
     PortalRequestAssign,
     PortalRequestCreate,
@@ -64,6 +76,7 @@ from app.schemas.portal_schema import (
     PortalSharedItem,
     PortalShareRead,
     PortalSlotsRead,
+    PortalTermAnswer,
     PortalTermDecision,
     PortalTermPublish,
     PortalTermRead,
@@ -169,6 +182,18 @@ def list_shares(patient_id: int, db: DbSession, user: Sharer) -> list[dict[str, 
     return PortalSharing(db, user).shares(patient_id)
 
 
+@router.get("/patients/{patient_id}/audience", response_model=PortalAudience)
+def preview_release(
+    patient_id: int, db: DbSession, user: Sharer, record_id: int | None = None
+) -> PortalAudience:
+    return PortalSharing(db, user).audience(patient_id, record_id)
+
+
+@router.get("/patients/{patient_id}/released", response_model=list[PortalReleased])
+def list_released(patient_id: int, db: DbSession, user: Manager) -> list[dict[str, object]]:
+    return PortalSharing(db, user).released(patient_id)
+
+
 @router.post("/shares", response_model=PortalShareRead, status_code=status.HTTP_201_CREATED)
 def share(payload: PortalShareCreate, db: DbSession, user: Sharer) -> dict[str, object]:
     service = PortalSharing(db, user)
@@ -176,7 +201,7 @@ def share(payload: PortalShareCreate, db: DbSession, user: Sharer) -> dict[str, 
 
 
 @router.delete("/shares/{share_id}", status_code=status.HTTP_204_NO_CONTENT)
-def revoke_share(share_id: int, db: DbSession, user: Sharer) -> None:
+def revoke_share(share_id: int, db: DbSession, user: Answerer) -> None:
     PortalSharing(db, user).revoke(share_id)
 
 
@@ -243,6 +268,11 @@ def publish_term(
     desk = PortalDesk(db, user)
     desk.publish_term(payload)
     return desk.terms()
+
+
+@router.get("/terms/{term_id}/decisions", response_model=list[PortalTermAnswer])
+def list_term_answers(term_id: int, db: DbSession, user: Manager) -> list[dict[str, object]]:
+    return PortalDesk(db, user).answers(term_id)
 
 
 @router.delete("/terms/{term_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -385,6 +415,7 @@ def portal_caller(
     request: Request,
     db: DbSession,
     token: Annotated[str | None, Cookie(alias=COOKIE)] = None,
+    expected: Annotated[int | None, Header(alias="X-Portal-Account")] = None,
 ) -> PortalCaller:
     found = PortalEntry(db).resume(token) if token else None
     if found is None:
@@ -393,6 +424,12 @@ def portal_caller(
             detail={"code": "portal_session_ended", "message": "Entre de novo para continuar."},
         )
     caller = PortalCaller(*found)
+    # Outra pessoa entrou neste navegador: a aba que ficou aberta não lê nem escreve por ela.
+    if expected is not None and expected != caller.account.id:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={"code": "account_changed", "message": "Outra conta entrou neste aparelho."},
+        )
     changes = request.method not in {"GET", "HEAD", "OPTIONS"}
     # Mesmo com a organização em modo de leitura, a pessoa cuida da própria conta.
     if (

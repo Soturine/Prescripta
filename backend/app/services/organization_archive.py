@@ -38,7 +38,8 @@ OMITTED = {
     "provider_ref_sha256",
     "event_sha256",
 }
-FILES = ("patient_document_files", "content")
+# Arquivos saem à parte, como PDF. O enviado pelo paciente só existe enquanto espera conferência.
+FILES = {"patient_document_files": "document-file", "portal_uploads": "portal-upload"}
 # Colunas com o que foi escrito. Em registro restrito, a linha sai sem elas.
 WRITTEN = {
     "clinical_records": ("answers", "absences"),
@@ -65,8 +66,8 @@ def _restricted(institution_id: str) -> Select[tuple[int]]:
 
 def _rows(db: Session, table: Table, institution_id: str) -> Iterator[dict[str, Any]]:
     columns = [column for column in table.columns if column.name not in OMITTED]
-    if table.name == FILES[0]:
-        columns = [column for column in columns if column.name != FILES[1]]
+    if table.name in FILES:
+        columns = [column for column in columns if column.name != "content"]
     key = list(table.primary_key.columns)
     statement = select(*columns).where(belongs_to(table, institution_id)).order_by(*key)
     hidden = WRITTEN.get(table.name, ())
@@ -106,12 +107,15 @@ def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[st
                     for row in _rows(db, table, institution_id)
                 ),
             )
-        files = TABLES[FILES[0]]
-        for file_id in db.scalars(
-            select(files.c.id).where(belongs_to(files, institution_id)).order_by(files.c.id)
-        ).all():
-            content = db.scalar(select(files.c.content).where(files.c.id == file_id))
-            add(f"files/document-file-{file_id}.pdf", iter((content,)))
+        for table_name, label in FILES.items():
+            files = TABLES[table_name]
+            for file_id in db.scalars(
+                select(files.c.id)
+                .where(belongs_to(files, institution_id), files.c.content.is_not(None))
+                .order_by(files.c.id)
+            ).all():
+                content = db.scalar(select(files.c.content).where(files.c.id == file_id))
+                add(f"files/{label}-{file_id}.pdf", iter((content,)))
         manifest = {
             "format": FORMAT,
             "application_version": APP_VERSION,
