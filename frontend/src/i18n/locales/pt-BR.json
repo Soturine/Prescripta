@@ -1813,7 +1813,9 @@
     "capabilitiesOf": "Permissões de {{name}}",
     "user": "usuário",
     "resetMfa": "Redefinir segundo fator",
-    "confirmMfaReset": "Redefinir o segundo fator de {{name}}? As sessões abertas dessa conta serão encerradas e o login voltará a pedir só a senha."
+    "confirmMfaReset": "Redefinir o segundo fator de {{name}}? As sessões abertas dessa conta serão encerradas e o login voltará a pedir só a senha.",
+    "frontDesk": "Também cuida da recepção",
+    "frontDeskBody": "Para consultório pequeno, em que quem atende também marca, recebe e convida para o portal. Quem marca vê a agenda de toda a equipe."
   },
   "aiSettings": {
     "title": "Configurações de IA",
@@ -4515,5 +4517,9 @@
       "invalid": "Confira os campos e tente de novo.",
       "unknown": "Não foi possível concluir. Comece de novo."
     }
+  },
+  "portugueseText": {
+    "title": "Textos em português",
+    "body": "As explicações das regras e os relatórios são escritos em português."
   }
 }

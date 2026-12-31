@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { selectLocale } from "../i18n";
 import ForeignCatalogNotice from "./ForeignCatalogNotice";
 import IdentifierDialog from "./IdentifierDialog";
+import PortugueseTextNotice from "./PortugueseTextNotice";
 
 const calls = vi.hoisted(() => ({ create: vi.fn(), countries: vi.fn(), organization: {} as Record<string, unknown> }));
 vi.mock("../services/api", async (original) => ({ ...(await original<object>()), createPatientIdentifier: calls.create }));
@@ -27,6 +28,13 @@ describe("country of the organization", () => {
     calls.organization = { country: "BR", has_local_catalog: true };
     rerender(<ForeignCatalogNotice />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("says which texts stay in Portuguese, except to who reads Portuguese", async () => {
+    const { container } = render(<PortugueseTextNotice />);
+    expect(container).toBeEmptyDOMElement();
+    await act(() => selectLocale("es-ES"));
+    expect(screen.getByText("Textos en portugués")).toBeVisible();
   });
 
   it("offers the documents of that country only and explains a refusal", async () => {

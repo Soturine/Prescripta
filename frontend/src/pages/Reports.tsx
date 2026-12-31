@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
+import PortugueseTextNotice from "../components/PortugueseTextNotice";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import {
   downloadAuditReport,
@@ -94,6 +95,7 @@ export default function Reports() {
           {t("reportsPage.description")}
         </p>
       </header>
+      <PortugueseTextNotice />
 
       {isLoading ? <LoadingState label={t("reportsPage.loading")} /> : null}
       {!isLoading && reports.length === 0 ? (

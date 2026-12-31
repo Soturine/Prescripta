@@ -1813,7 +1813,9 @@
     "capabilitiesOf": "Permisos de {{name}}",
     "user": "usuario",
     "resetMfa": "Restablecer segundo factor",
-    "confirmMfaReset": "¿Restablecer el segundo factor de {{name}}? Las sesiones abiertas de esa cuenta se cerrarán y el inicio de sesión volverá a pedir solo la contraseña."
+    "confirmMfaReset": "¿Restablecer el segundo factor de {{name}}? Las sesiones abiertas de esa cuenta se cerrarán y el inicio de sesión volverá a pedir solo la contraseña.",
+    "frontDesk": "También atiende la recepción",
+    "frontDeskBody": "Para una consulta pequeña, en la que quien atiende también da las citas, cobra e invita al portal. Quien da las citas ve la agenda de todo el equipo."
   },
   "aiSettings": {
     "title": "Configuración de IA",
@@ -4515,5 +4517,9 @@
       "invalid": "Revise los campos e inténtelo de nuevo.",
       "unknown": "No se ha podido completar. Empiece de nuevo."
     }
+  },
+  "portugueseText": {
+    "title": "Textos en portugués",
+    "body": "Las explicaciones de las reglas y los informes se escriben en portugués. Los códigos, las dosis y las unidades son los mismos."
   }
 }

@@ -1813,7 +1813,9 @@
     "capabilitiesOf": "Permissions of {{name}}",
     "user": "user",
     "resetMfa": "Reset second factor",
-    "confirmMfaReset": "Reset the second factor for {{name}}? Open sessions for that account will end and sign-in will ask only for the password."
+    "confirmMfaReset": "Reset the second factor for {{name}}? Open sessions for that account will end and sign-in will ask only for the password.",
+    "frontDesk": "Also runs the front desk",
+    "frontDeskBody": "For a small practice, where the professional also books, takes payments and invites patients to the portal. Whoever books sees the schedule of the whole team."
   },
   "aiSettings": {
     "title": "AI settings",
@@ -4515,5 +4517,9 @@
       "invalid": "Check the fields and try again.",
       "unknown": "It could not be completed. Start again."
     }
+  },
+  "portugueseText": {
+    "title": "Texts in Portuguese",
+    "body": "The explanations of the rules and the reports are written in Portuguese. Codes, doses and units are the same."
   }
 }

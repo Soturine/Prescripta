@@ -134,6 +134,15 @@ describe("financeiro", () => {
     expect(keys[2]).not.toBe(keys[1]);
   });
 
+  it("só oferece Pix quando o livro é em reais", async () => {
+    server.routes["GET /finance/settings"] = { ...(server.routes["GET /finance/settings"] as object), currency: "EUR" };
+    show(DESK, "charges");
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir cobrança 12, de Ana Fictícia" }));
+    const method = await screen.findByLabelText("Forma de pagamento");
+    expect(method).toHaveValue("cash");
+    expect(screen.queryByRole("option", { name: "Pix" })).toBeNull();
+  });
+
   it("deixa correções só para quem administra e pede o motivo", async () => {
     const paid = { ...charge, left: 0, state: "paid" as const, entries: [charge.entries[0], entry(2, "receipt", 15000, { method: "pix", receipt_number: 3, refundable: 15000 })] };
     server.routes["GET /finance/charges/5"] = paid;

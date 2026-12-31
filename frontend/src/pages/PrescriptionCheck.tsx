@@ -25,6 +25,7 @@ import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
 import MedicationOrganProcessingCard from "../components/MedicationOrganProcessingCard";
 import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
+import PortugueseTextNotice from "../components/PortugueseTextNotice";
 import PageHeader from "../components/PageHeader";
 import PatientRiskFactorsCard from "../components/PatientRiskFactorsCard";
 import PrescriptionForm from "../components/PrescriptionForm";
@@ -206,6 +207,7 @@ export default function PrescriptionCheck() {
         description={t("prescription.description")}
       />
       <ForeignCatalogNotice />
+      <PortugueseTextNotice />
 
       <section className="surface-card p-4 sm:p-6">
         {isLoading ? <LoadingState label={t("prescription.loading")} /> : null}

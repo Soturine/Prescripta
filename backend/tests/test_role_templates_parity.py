@@ -9,14 +9,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from app.domain.user import ROLE_PROFESSION, capability_values
+from app.domain.user import OPTIONAL_CAPABILITIES, ROLE_PROFESSION, capability_values
 
 PATH = Path(__file__).resolve().parents[2] / "frontend" / "src" / "config" / "roleTemplates.json"
 
 
 def _expected() -> dict[str, dict[str, object]]:
     return {
-        role.value: {"profession": profession.value, "capabilities": capability_values(profession)}
+        role.value: {
+            "profession": profession.value,
+            "capabilities": capability_values(profession),
+            "optional": [item.value for item in OPTIONAL_CAPABILITIES.get(profession, ())],
+        }
         for role, profession in ROLE_PROFESSION.items()
     }
 

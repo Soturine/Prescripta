@@ -52,7 +52,8 @@
       "finance.manage",
       "subscription.manage",
       "stock.manage"
-    ]
+    ],
+    "optional": []
   },
   "medico": {
     "profession": "medicine",
@@ -77,6 +78,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "enfermagem": {
@@ -101,6 +108,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "farmaceutico": {
@@ -125,7 +138,8 @@
       "record.read",
       "record.write",
       "portal.share"
-    ]
+    ],
+    "optional": []
   },
   "psicologo": {
     "profession": "psychology",
@@ -143,6 +157,12 @@
       "record.write",
       "portal.share",
       "record.restricted"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "auditor": {
@@ -159,7 +179,8 @@
       "terminology.read",
       "evidence.read",
       "data_quality.read"
-    ]
+    ],
+    "optional": []
   },
   "pesquisador": {
     "profession": "research",
@@ -192,7 +213,8 @@
       "data_quality.run",
       "data_quality.acknowledge",
       "ai.status.view"
-    ]
+    ],
+    "optional": []
   },
   "clinical_safety_officer": {
     "profession": "clinical_safety",
@@ -221,7 +243,8 @@
       "data_quality.acknowledge",
       "ai.status.view",
       "system.health.view"
-    ]
+    ],
+    "optional": []
   },
   "recepcao": {
     "profession": "reception",
@@ -230,7 +253,8 @@
       "schedule.manage",
       "portal.manage",
       "finance.receive"
-    ]
+    ],
+    "optional": []
   },
   "fisioterapeuta": {
     "profession": "physiotherapy",
@@ -247,6 +271,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "fonoaudiologo": {
@@ -264,6 +294,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "nutricionista": {
@@ -281,6 +317,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "dentista": {
@@ -298,6 +340,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "profissional_saude": {
@@ -315,6 +363,12 @@
       "record.read",
       "record.write",
       "portal.share"
+    ],
+    "optional": [
+      "schedule.read_unit",
+      "schedule.manage",
+      "portal.manage",
+      "finance.receive"
     ]
   }
 }
