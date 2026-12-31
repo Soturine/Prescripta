@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-31
+
 ### Added
 
 - A public demo runs the interface and the original Python API inside the browser, with no server and no external

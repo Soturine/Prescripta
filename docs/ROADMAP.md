@@ -93,6 +93,11 @@ demonstrativa enquanto não existir validação independente.
 - entregue: importador da lista DCB e um único contrato de API no Git;
 - entregue: listas paginadas e leitura mais rápida de documentos longos.
 
+## v1.3.1 — Demonstração no navegador
+
+- entregue: demonstração pública que roda a interface e a API do projeto em uma aba, sem servidor;
+- entregue: importador que lê a planilha da DCB como a Anvisa a publica.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.

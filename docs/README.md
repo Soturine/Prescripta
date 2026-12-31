@@ -1,6 +1,6 @@
 # Documentação do Prescripta
 
-Documentação atual do Prescripta 1.3.0. Guias atuais descrevem o `main`; notas e auditorias
+Documentação atual do Prescripta 1.3.1. Guias atuais descrevem o `main`; notas e auditorias
 versionadas preservam a realidade de cada release. O sistema é demonstrativo, sintético e não deve
 ser usado em atendimento real.
 
