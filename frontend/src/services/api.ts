@@ -396,6 +396,16 @@ export async function extractPatientDocument(id: number, documentId: number) {
   return response.data;
 }
 
+/** A leitura de imagem roda no servidor e pode levar perto de um minuto. */
+export async function readPatientDocumentScans(id: number, documentId: number) {
+  const response = await api.post<PatientClinicalDocument>(
+    `/patients/${id}/documents/${documentId}/read-scans`,
+    undefined,
+    { timeout: 90_000 },
+  );
+  return response.data;
+}
+
 export async function reviewPatientDocumentExtraction(
   id: number,
   extractionId: number,

@@ -124,6 +124,13 @@ for (const file of globSync("frontend/src/**/*.{ts,tsx}", { cwd: root })) {
     }
   }
 }
+// Ação de auditoria sem rótulo chega à tela com o código em inglês.
+for (const file of globSync("backend/app/**/*.py", { cwd: root })) {
+  for (const [, action] of readFileSync(resolve(root, file), "utf8").matchAll(/\baction="([a-z_]+\.[a-z_.]+)"/g)) {
+    const key = `auditActions.${action.replaceAll(".", "_")}`;
+    if (!known.has(key)) unknown.push(`${file}: ${key}`);
+  }
+}
 if (unknown.length) throw new Error(`Unknown catalog keys:\n${unknown.join("\n")}`);
 
 console.log(`i18n catalogs OK: ${referenceKeys.length} aligned keys, placeholders and migrated surfaces checked.`);

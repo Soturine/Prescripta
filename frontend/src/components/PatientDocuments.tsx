@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { Download, FileText, FileUp } from "lucide-react";
+import { Download, FileText, FileUp, ScanText } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +10,7 @@ import {
   extractPatientDocument,
   fetchPatientDocumentExtraction,
   fetchPatientDocuments,
+  readPatientDocumentScans,
   reviewPatientDocumentExtraction,
   uploadPatientDocument,
 } from "../services/api";
@@ -77,8 +78,15 @@ function toEntities(items: Item[]): Record<string, unknown> {
   return entities;
 }
 
+/** O motor lê "1,2" como "12" sem demonstrar dúvida; por isso número de imagem se confere um a um. */
+function needsOwnCheck({ value, candidate }: Item): boolean {
+  return Boolean(candidate?.from_image && (candidate.uncertain || /\d/.test(value)));
+}
+
 function errorKey(error: unknown): string {
   const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  if (status === 429) return "documents.error.scansBusy";
+  if (status === 503) return "documents.error.scansFailed";
   if (status === 413) return "documents.error.tooLarge";
   if (status === 422) return "documents.error.invalid";
   return "documents.error.generic";
@@ -116,6 +124,14 @@ export default function PatientDocuments({ patientId, canManage }: { patientId: 
       if (extraction) setOpenId(documentId);
     },
   });
+  const readScans = useMutation({
+    mutationFn: async (documentId: number) => {
+      await readPatientDocumentScans(patientId, documentId);
+      return extractPatientDocument(patientId, documentId);
+    },
+    onSuccess: (_extraction, documentId) => setOpenId(documentId),
+    onSettled: refresh,
+  });
   const download = useMutation({
     mutationFn: (documentId: number) => downloadPatientDocument(patientId, documentId),
   });
@@ -131,6 +147,9 @@ export default function PatientDocuments({ patientId, canManage }: { patientId: 
       {isError || extract.isError || download.isError ? (
         <p className="mt-4 text-sm font-semibold text-danger" role="alert">{t("documents.error.generic")}</p>
       ) : null}
+      {readScans.isError ? (
+        <p className="mt-4 text-sm font-semibold text-danger" role="alert">{t(errorKey(readScans.error))}</p>
+      ) : null}
 
       <ul className="mt-6 divide-y divide-slate-200 border-t border-slate-200">
         {documents.map((document) => (
@@ -141,11 +160,13 @@ export default function PatientDocuments({ patientId, canManage }: { patientId: 
               extracting={extract.isPending && extract.variables === document.id}
               onDownload={() => download.mutate(document.id)}
               onExtract={() => extract.mutate(document.id)}
+              onReadScans={() => readScans.mutate(document.id)}
               onToggle={() => setOpenId(openId === document.id ? null : document.id)}
               open={openId === document.id}
+              readingScans={readScans.isPending && readScans.variables === document.id}
             />
             {openId === document.id ? (
-              <ExtractionReview canManage={canManage} documentId={document.id} patientId={patientId} />
+              <ExtractionReview canManage={canManage} documentId={document.id} documents={documents} patientId={patientId} />
             ) : null}
           </li>
         ))}
@@ -248,17 +269,20 @@ function AttachForm({ patientId, onAttached }: { patientId: number; onAttached: 
   );
 }
 
-function DocumentRow({ document, open, extracting, canManage, onToggle, onExtract, onDownload }: {
+function DocumentRow({ document, open, extracting, readingScans, canManage, onToggle, onExtract, onReadScans, onDownload }: {
   document: PatientClinicalDocument;
   open: boolean;
   extracting: boolean;
+  readingScans: boolean;
   canManage: boolean;
   onToggle: () => void;
   onExtract: () => void;
+  onReadScans: () => void;
   onDownload: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const extracted = Object.keys(document.extracted_entities ?? {}).length > 0;
+  const scans = document.scans?.pending.length ?? 0;
   const pending = document.review_status === "pending_review";
   const status = extracted ? document.review_status : "pending";
   const tone = !extracted ? "neutral" : pending ? "warning" : document.review_status === "rejected" ? "neutral" : "success";
@@ -274,14 +298,23 @@ function DocumentRow({ document, open, extracting, canManage, onToggle, onExtrac
             <span>{new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(document.uploaded_at))}</span>
             {document.file ? <span>{t("documents.pages", { count: document.file.pages_total })}</span> : null}
           </p>
+          {scans && !document.scans?.available ? (
+            <p className="mt-1 max-w-[60ch] text-sm font-semibold text-amber-900">{t("documents.scans.unavailable", { count: scans })}</p>
+          ) : null}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {document.file ? (
           <button className="btn-secondary" onClick={onDownload} type="button"><Download aria-hidden="true" className="h-4 w-4" />{t("documents.download")}</button>
         ) : null}
+        {canManage && scans && document.scans?.available ? (
+          <button className="btn-secondary" disabled={readingScans || extracting} onClick={onReadScans} type="button">
+            <ScanText aria-hidden="true" className="h-4 w-4" />
+            {t(readingScans ? "documents.scans.reading" : "documents.scans.read", { count: scans })}
+          </button>
+        ) : null}
         {canManage ? (
-          <button className={extracted ? "btn-secondary" : "btn-primary"} disabled={extracting} onClick={onExtract} type="button">
+          <button className={extracted ? "btn-secondary" : "btn-primary"} disabled={extracting || readingScans} onClick={onExtract} type="button">
             {t(extracting ? "documents.extracting" : extracted ? "documents.extractAgain" : "documents.extract")}
           </button>
         ) : null}
@@ -295,7 +328,12 @@ function DocumentRow({ document, open, extracting, canManage, onToggle, onExtrac
   );
 }
 
-function ExtractionReview({ patientId, documentId, canManage }: { patientId: number; documentId: number; canManage: boolean }) {
+function ExtractionReview({ patientId, documentId, documents, canManage }: {
+  patientId: number;
+  documentId: number;
+  documents: PatientClinicalDocument[];
+  canManage: boolean;
+}) {
   const { t } = useTranslation();
   const { data: extraction, isLoading, isError } = useQuery({
     queryKey: ["patients", patientId, "documents", documentId, "extraction"],
@@ -306,6 +344,7 @@ function ExtractionReview({ patientId, documentId, canManage }: { patientId: num
 
   return (
     <div className="mt-4 rounded-lg border border-slate-200 p-4 sm:p-5">
+      <CheckNotice coverage={extraction.coverage} documents={documents} />
       <CoverageNotice coverage={extraction.coverage} />
       <p className="text-sm text-slate-600">
         {t("documents.review.source")}: {extraction.provider === "fallback" ? t("documents.review.deterministic") : t("documents.review.ai", { provider: extraction.provider })}
@@ -315,6 +354,40 @@ function ExtractionReview({ patientId, documentId, canManage }: { patientId: num
         : <ReviewOutcome extraction={extraction} />}
       <NotProposed candidates={extraction.candidates ?? []} />
     </div>
+  );
+}
+
+function CheckNotice({ coverage, documents }: { coverage: ExtractionCoverage | null; documents: PatientClinicalDocument[] }) {
+  const { t } = useTranslation();
+  const { identity, conflicts = [], same_text_as: same = [], pages } = coverage ?? {};
+  const list = (numbers?: number[]) => (numbers?.length ? numbers.join(", ") : null);
+  const image = list(pages?.pages_from_image);
+  const columns = list(pages?.pages_in_columns);
+  const twins = documents.filter((document) => same.includes(document.id)).map((document) => document.title);
+  return (
+    <>
+      {identity?.status === "mismatch" ? (
+        <div className="mb-4">
+          <StatusPanel title={t("documents.check.otherName")} tone="danger">
+            {t("documents.check.otherNameDetail", { name: identity.stated })}
+          </StatusPanel>
+        </div>
+      ) : null}
+      {conflicts.length || twins.length || image || columns ? (
+        <div className="mb-4">
+          <StatusPanel title={t("documents.check.title")} tone="warning">
+            <ul className="grid gap-1">
+              {conflicts.map((conflict) => (
+                <li key={itemKey(conflict.category, conflict.value)}>{t(`documents.check.conflict.${conflict.with}`, { value: conflict.value })}</li>
+              ))}
+              {twins.length ? <li>{t("documents.check.sameText", { titles: twins.join(", ") })}</li> : null}
+              {image ? <li>{t("documents.check.fromImage", { pages: image })}</li> : null}
+              {columns ? <li>{t("documents.check.columns", { pages: columns })}</li> : null}
+            </ul>
+          </StatusPanel>
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -328,6 +401,7 @@ function CoverageNotice({ coverage }: { coverage: ExtractionCoverage | null }) {
       <StatusPanel title={t("documents.coverage.title")} tone="warning">
         <ul className="grid gap-1">
           {pages?.pages_needing_ocr.length ? <li>{t("documents.coverage.ocr", { pages: pages.pages_needing_ocr.join(", ") })}</li> : null}
+          {pages?.pages_unreadable?.length ? <li>{t("documents.coverage.unreadable", { pages: pages.pages_unreadable.join(", ") })}</li> : null}
           {pages?.pages_failed.length ? <li>{t("documents.coverage.failed", { pages: pages.pages_failed.join(", ") })}</li> : null}
           {pages?.pages_truncated.length ? <li>{t("documents.coverage.truncated", { pages: pages.pages_truncated.join(", ") })}</li> : null}
           {pages?.pages_not_read ? <li>{t("documents.coverage.notRead", { count: pages.pages_not_read })}</li> : null}
@@ -388,14 +462,15 @@ function ReviewForm({ extraction, patientId }: { extraction: PatientDocumentExtr
       <p className="mt-1 max-w-[68ch] text-sm leading-6 text-slate-600">{t("documents.review.instruction")}</p>
       {groupByCategory(items).map(([category, group]) => {
         const label = t(`documents.category.${category}`);
-        const all = group.every((item) => selected.has(item.key));
+        const bulk = group.filter((item) => !needsOwnCheck(item));
+        const all = bulk.every((item) => selected.has(item.key));
         return (
           <fieldset className="mt-5" key={category}>
             <legend className="text-sm font-bold text-ink">{label}</legend>
-            {group.length > 1 ? (
+            {bulk.length > 1 ? (
               <label className="mt-1 flex min-h-9 w-fit items-center gap-2 text-sm text-slate-600">
-                <input checked={all} className="h-4 w-4 accent-ocean" onChange={(event) => toggle(group.map((item) => item.key), event.target.checked)} type="checkbox" />
-                {t("documents.review.selectGroup", { group: label.toLocaleLowerCase() })}
+                <input checked={all} className="h-4 w-4 accent-ocean" onChange={(event) => toggle(bulk.map((item) => item.key), event.target.checked)} type="checkbox" />
+                {t(bulk.length < group.length ? "documents.review.selectRest" : "documents.review.selectGroup", { group: label.toLocaleLowerCase() })}
               </label>
             ) : null}
             <ul className="mt-1 divide-y divide-slate-200 border-y border-slate-200">
@@ -406,6 +481,11 @@ function ReviewForm({ extraction, patientId }: { extraction: PatientDocumentExtr
                     <span className="min-w-0">
                       <span className="block font-semibold text-ink">{item.category === PREGNANCY ? t("documents.pregnancyValue") : item.value}</span>
                       <Excerpt candidate={item.candidate} />
+                      {needsOwnCheck(item) ? (
+                        <span className="mt-1 block text-sm font-semibold text-amber-900">
+                          {t(item.candidate?.uncertain ? "documents.review.uncertainReading" : "documents.review.numberFromImage")}
+                        </span>
+                      ) : null}
                     </span>
                   </label>
                 </li>

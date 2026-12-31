@@ -166,6 +166,8 @@ export type PatientClinicalDocument = {
     sha256: string;
     pages_total: number;
   } | null;
+  /** Páginas digitalizadas à espera de leitura e se este servidor consegue lê-las. */
+  scans?: { pending: number[]; available: boolean };
 };
 
 export type PatientDocumentUploadPayload = {
@@ -179,9 +181,15 @@ export type ExtractionCandidate = {
   assertion: "affirmed" | "negated" | "family" | "historical" | "uncertain";
   page: number;
   excerpt: string;
+  /** Extrações antigas não têm estes dois campos. */
+  from_image?: boolean;
+  uncertain?: boolean;
 };
 
 export type ExtractionCoverage = {
+  identity?: { status: "match" | "mismatch" | "not_stated"; stated: string | null };
+  conflicts?: { category: string; value: string; with: "document" | "chart" }[];
+  same_text_as?: number[];
   omitted_over_limit?: number | Record<string, number>;
   pages?: {
     pages_total: number;
@@ -189,6 +197,9 @@ export type ExtractionCoverage = {
     pages_failed: number[];
     pages_truncated: number[];
     pages_not_read: number;
+    pages_from_image?: number[];
+    pages_unreadable?: number[];
+    pages_in_columns?: number[];
     complete: boolean;
   };
 };
