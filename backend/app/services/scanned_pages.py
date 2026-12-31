@@ -21,6 +21,9 @@ PAGES_PER_REQUEST = 30
 UNREADABLE_BELOW = 55
 UNCERTAIN_BELOW = 80
 _MAX_WORDS = 5000
+# Sujeira lida com nota alta. Solta entre duas colunas, juntaria uma à outra. "+" e "-" respondem
+# exame e ficam.
+_SPECKS = "|¦!'\"`´.,:;_~^/\\"
 _WORKER = Path(__file__).with_name("ocr_worker.py")
 # Cada leitura ocupa um núcleo por segundos; mais que isto deixaria a API sem resposta.
 _slots = threading.BoundedSemaphore(2)
@@ -134,6 +137,17 @@ def _run(content: bytes, pages: list[int]) -> bytes:
     return output
 
 
+def _touches_text(speck: Word, words: list[Word]) -> bool:
+    """Pontuação de verdade fica encostada em uma palavra da mesma linha."""
+
+    return any(
+        word.text.strip(_SPECKS)
+        and min(word.bottom, speck.bottom) > max(word.top, speck.top)
+        and max(word.left - speck.right, speck.left - word.right) < word.bottom - word.top
+        for word in words
+    )
+
+
 def _page(result: dict) -> ScannedPage:
     if result.get("failed"):
         return ScannedPage("", "unreadable")
@@ -147,6 +161,7 @@ def _page(result: dict) -> ScannedPage:
         for word in words
         if any(map(str.isalnum, word.text)) or word.confidence >= UNCERTAIN_BELOW
     ]
+    words = [word for word in words if word.text.strip(_SPECKS) or _touches_text(word, words)]
     letters = [word.confidence for word in words if any(map(str.isalnum, word.text))]
     confidence = round(fmean(letters)) if letters else 0
     dpi = result.get("dpi")

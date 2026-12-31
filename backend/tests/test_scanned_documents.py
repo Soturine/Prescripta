@@ -264,6 +264,37 @@ def _items(words: list[list]) -> dict[str, bool]:
     return {record["value"]: record["uncertain"] for record in records}
 
 
+COLUMNS = [
+    ("Consulta de rotina, volta em", "Consulta de rotina. Não toma"),
+    ("caso de dúvida com os exames.", "ibuprofeno; por outro lado, usa"),
+    ("Traz os exames mais antigos", "paracetamol quando sente dor"),
+    ("na próxima consulta marcada.", "e volta em caso de dúvida."),
+]
+
+
+@pytest.mark.parametrize(
+    "speck", [None, (1300, 35, 1310, 48), (520, 5, 526, 20), (510, 65, 524, 80)]
+)
+def test_a_speck_does_not_join_two_columns(speck: tuple[int, ...] | None) -> None:
+    words = [
+        [text, 95, x + 15 * at, 30 * row, x + 15 * (at + len(text)), 30 * row + 20, 2 * row + side]
+        for row, pair in enumerate(COLUMNS)
+        for side, (x, line) in enumerate(zip((0, 600), pair, strict=True))
+        for at, text in ((match.start(), match.group()) for match in re.finditer(r"\S+", line))
+    ]
+    if speck:
+        words.append(["|", 95, *speck, 99])
+    page = scanned_pages._page({"number": 1, "words": words, "dpi": 200})
+    assert page.columns == 2
+    assert "Não toma\nibuprofeno" in page.text
+
+
+def test_a_sign_that_answers_an_exam_is_kept() -> None:
+    words = [["Nitrito", 95, 0, 0, 105, 20, 0], ["+", 95, 400, 0, 412, 20, 0]]
+    page = scanned_pages._page({"number": 1, "words": words, "dpi": 200})
+    assert page.text.split() == ["Nitrito", "+"]
+
+
 def test_doubt_about_the_word_that_denies_reaches_the_item() -> None:
     rest = [(word, 96) for word in "alergia a penicilina".split()]
     assert _items(_words(("Mega", 41), *rest)) == {"penicilina": True}

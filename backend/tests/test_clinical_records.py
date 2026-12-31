@@ -622,6 +622,8 @@ def test_custody_moves_when_the_keeper_can_no_longer_read(world: World) -> None:
     origin, target = world.users["psychologist"], world.users["colleague"]
     origin.capabilities = [item for item in origin.capabilities if item != "record.restricted"]
     world.db.commit()
+    # Continua com a guarda no papel, mas já não abre o que guarda.
+    world.call("psychologist", "GET", f"/records/{record['id']}", expect=404)
     assert world.call("admin", "GET", "/records/custody")[0]["active"] is False
     move = {"from_user_id": origin.id, "to_user_id": target.id, "reason": "Mudou de função"}
     assert world.call("admin", "POST", "/records/custody/transfer", move) == {"moved": 1}
