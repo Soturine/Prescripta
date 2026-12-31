@@ -1,0 +1,3 @@
+@import "../src/index.css";
+/* As telas ficam fora desta pasta: sem isto o Tailwind não gera as classes delas. */
+@source "../src";
