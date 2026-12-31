@@ -16,6 +16,7 @@ from app.domain.clinical_state import ABSENT_CODES, present_condition
 from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
 from app.repositories.patient_repository import PatientRepository
+from app.schemas.care_timeline_schema import CareTimeline
 from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
     PatientClinicalDocumentRead,
@@ -37,6 +38,7 @@ from app.schemas.patient_schema import (
     QuickTriageRequest,
 )
 from app.services.audit_service import AuditService
+from app.services.care_timeline_service import CareTimelineService
 from app.services.clinical_document_ingestion import DocumentIngestionError
 from app.services.clinical_profile import (
     ContradictoryAbsenceError,
@@ -530,9 +532,26 @@ def review_patient_document_extraction(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
+@router.get("/{patient_id}/care-timeline", response_model=CareTimeline)
+def care_timeline(
+    patient_id: int,
+    db: DbSession,
+    current_user: PatientReader,
+    limit: int = Query(default=30, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> dict:
+    if PatientRepository(db).get(patient_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
+        )
+    return CareTimelineService(db, current_user).read(patient_id, limit=limit, offset=offset)
+
+
 @router.get(
     "/{patient_id}/timeline",
     response_model=list[dict],
+    deprecated=True,
+    description="Só os eventos clínicos gravados. Prefira `/care-timeline`, com todas as fontes.",
 )
 def patient_timeline(
     patient_id: int,

@@ -5,6 +5,7 @@
   "reviewed_changes": {
     "added_constraint:/components/schemas/PatientCreate/properties/weight_kg/anyOf": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
     "added_constraint:/components/schemas/PatientRead/properties/weight_kg/anyOf": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
+    "added_constraint:/paths/~1api~1patients~1{patient_id}~1timeline/get/deprecated": "A rota continua igual. `/care-timeline` reúne todas as fontes e é a recomendada.",
     "enum_added:/components/schemas/Profession/enum/dentistry": "Profissões novas que atendem e registram. As que existiam não mudaram.",
     "enum_added:/components/schemas/Profession/enum/nutrition": "Profissões novas que atendem e registram. As que existiam não mudaram.",
     "enum_added:/components/schemas/Profession/enum/other_health": "Profissões novas que atendem e registram. As que existiam não mudaram.",
@@ -15,6 +16,7 @@
     "enum_added:/components/schemas/UserRole/enum/fonoaudiologo": "Profissões novas que atendem e registram. As que existiam não mudaram.",
     "enum_added:/components/schemas/UserRole/enum/nutricionista": "Profissões novas que atendem e registram. As que existiam não mudaram.",
     "enum_added:/components/schemas/UserRole/enum/profissional_saude": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "new_required:/components/schemas/AppointmentRead/required/series": "Campo novo só na resposta. Vale nulo em horário avulso; quem não conhece o campo pode ignorá-lo.",
     "no_longer_required:/components/schemas/PatientCreate/required/weight_kg": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
     "no_longer_required:/components/schemas/PatientRead/required/weight_kg": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
     "removed:/components/schemas/PatientCreate/properties/weight_kg/exclusiveMinimum": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",

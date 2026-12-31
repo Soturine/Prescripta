@@ -38,6 +38,8 @@ POST,/api/clinic/appointments,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,na
 POST,/api/clinic/appointments/{appointment_id}/encounter,nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/clinic/appointments/{appointment_id}/events,nao,sim,sim,nao,sim,nao,nao,nao,sim,sim,sim,sim,sim,sim
 POST,/api/clinic/appointments/{appointment_id}/reschedule,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/clinic/appointments/{appointment_id}/series/cancel,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/clinic/appointments/{appointment_id}/series/move,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 POST,/api/clinic/appointments/{appointment_id}/transition,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 POST,/api/clinic/availabilities,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 DELETE,/api/clinic/availabilities/{record_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
@@ -53,6 +55,8 @@ POST,/api/clinic/patients,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,na
 POST,/api/clinic/reminders/dispatch,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/clinic/resources,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 DELETE,/api/clinic/resources/{record_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/clinic/series,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/clinic/series/preview,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 POST,/api/clinic/services,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 DELETE,/api/clinic/services/{record_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/clinic/setup,sim,sim,sim,nao,sim,nao,nao,nao,sim,sim,sim,sim,sim,sim
@@ -134,6 +138,7 @@ GET,/api/patients,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 POST,/api/patients,nao,sim,nao,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id},nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 PUT,/api/patients/{patient_id},nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
+GET,/api/patients/{patient_id}/care-timeline,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/clinical-context,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 POST,/api/patients/{patient_id}/document-extractions/{extraction_id}/review,nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/documents,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
