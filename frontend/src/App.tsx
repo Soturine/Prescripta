@@ -5,7 +5,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import LoadingState from "./components/LoadingState";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { APP_ROUTES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes";
+import { APP_ROUTES, PORTAL_CAPABILITIES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes";
 import { useAuth } from "./context/AuthContext";
 
 const AccessDenied = lazy(() => import("./pages/AccessDenied"));
@@ -22,6 +22,7 @@ const Medications = lazy(() => import("./pages/Medications"));
 const Organization = lazy(() => import("./pages/Organization"));
 const PatientDetails = lazy(() => import("./pages/PatientDetails"));
 const PatientRecords = lazy(() => import("./pages/PatientRecords"));
+const PatientPortal = lazy(() => import("./pages/PatientPortal"));
 const Patients = lazy(() => import("./pages/Patients"));
 const Pharmacy = lazy(() => import("./pages/Pharmacy"));
 const Platform = lazy(() => import("./pages/Platform"));
@@ -65,6 +66,9 @@ export default function App() {
               <Route path="schedule" element={<Schedule />} />
             </Route>
 
+            <Route element={<ProtectedRoute capabilities={[...PORTAL_CAPABILITIES]} requireAnyCapability />}>
+              <Route path="patient-portal" element={<PatientPortal />} />
+            </Route>
             <Route element={<ProtectedRoute capabilities={["patient.read"]} />}>
               <Route path="patients" element={<Patients />} />
               <Route path="patients/:patientId" element={<PatientDetails />} />

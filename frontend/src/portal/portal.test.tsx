@@ -1,30 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import PortalApp from "./PortalApp";
 import { photosToPdf } from "./photoPdf";
+import { refuse, sent, server, startServer, type Call } from "../test/httpServer";
 import type { Me, PortalAppointment } from "./types";
 
-type Call = { method: string; path: string; body: Record<string, unknown> | null; params: Record<string, unknown> };
-type Reply = unknown | ((call: Call) => unknown);
-class Refusal {
-  constructor(readonly status: number, readonly code: string) {}
-}
-
-const server = vi.hoisted(() => ({ answer: null as unknown }));
-// O cliente do portal é o de verdade; só o transporte é trocado.
-vi.mock("axios", async (original) => {
-  const actual = await original<typeof import("axios")>();
-  actual.default.defaults.adapter = (config) => (server.answer as (config: InternalAxiosRequestConfig) => Promise<AxiosResponse>)(config);
-  return actual;
-});
-
-let routes: Record<string, Reply>;
-let calls: Call[];
-
-const refuse = (status: number, code: string) => new Refusal(status, code);
-const sent = (path: string) => calls.filter((call) => `${call.method} ${call.path}` === path);
+vi.mock("axios", async (original) => (await import("../test/httpServer")).fakeTransport(original));
 
 const me: Me = {
   name: "Ana Fictícia", email: "ana@portal.test", locale: "pt-BR", institution_id: "clinica", institution_name: "Clínica Teste",
@@ -47,9 +29,8 @@ function open(path: string) {
 }
 
 beforeEach(() => {
-  calls = [];
   vi.stubGlobal("scrollTo", vi.fn());
-  routes = {
+  startServer({
     "GET /me": me,
     "GET /demo-accounts": [],
     "GET /patients/1/appointments": [visit],
@@ -60,35 +41,20 @@ beforeEach(() => {
     "GET /patients/2/profile": { name: "Beto Fictício", birth_date: null, phone: null, email: null },
     "GET /patients/1/shares": [],
     "GET /patients/1/uploads": [],
-  };
-  server.answer = async (config: InternalAxiosRequestConfig) => {
-    const call: Call = {
-      method: config.method!.toUpperCase(), path: config.url!, params: config.params ?? {},
-      body: typeof config.data === "string" ? JSON.parse(config.data) : null,
-    };
-    calls.push(call);
-    const route = routes[`${call.method} ${call.path}`];
-    let data = route === undefined ? refuse(404, "not_found") : typeof route === "function" ? route(call) : route;
-    const refused = data instanceof Refusal ? data : null;
-    if (refused) data = { detail: { code: refused.code, message: "texto do servidor" } };
-    if (config.responseType === "blob") data = new Blob([refused ? JSON.stringify(data) : "conteudo"]);
-    const response = { data, status: refused?.status ?? 200, statusText: "", headers: {}, config } as AxiosResponse;
-    if (refused) throw new AxiosError("recusado", undefined, config, undefined, response);
-    return response;
-  };
+  });
 });
 
 describe("entrada no portal", () => {
   it("entra, lê o aviso e só então chega aos dados", async () => {
     let inside: Me | null = null;
-    routes["GET /me"] = () => inside ?? refuse(401, "portal_session_ended");
-    routes["POST /login"] = ({ body }: Call) => {
+    server.routes["GET /me"] = () => inside ?? refuse(401, "portal_session_ended");
+    server.routes["POST /login"] = ({ body }: Call) => {
       if (body?.password !== "senha-certa") return refuse(401, "portal_login_failed");
       inside = { ...me, pending_notices: 1 };
     };
     const notice = { id: 3, key: "aviso", kind: "notice", title: "Como cuidamos dos dados", purpose: "Explicar", body: "Texto do aviso", version: 1, published_at: "2026-12-01T00:00:00Z", accepted: null, decided_at: null };
-    routes["GET /account/terms"] = [notice];
-    routes["POST /account/terms/3"] = () => { inside = me; return [{ ...notice, accepted: true }]; };
+    server.routes["GET /account/terms"] = [notice];
+    server.routes["POST /account/terms/3"] = () => { inside = me; return [{ ...notice, accepted: true }]; };
 
     open("/portal/clinica");
     fireEvent.change(await screen.findByLabelText("E-mail"), { target: { value: "ana@portal.test" } });
@@ -112,8 +78,8 @@ describe("entrada no portal", () => {
 
   it("aceita o convite com o código que só existe no fragmento do endereço", async () => {
     const token = "t".repeat(43);
-    routes["POST /invitations/preview"] = { institution_id: "clinica", institution_name: "Clínica Teste", name: "Caio", email: "caio@portal.test", relation: "legal_representative", has_account: false };
-    routes["POST /invitations/accept"] = ({ body }: Call) => (body?.birth_date === "2019-05-06" ? undefined : refuse(403, "birth_date_mismatch"));
+    server.routes["POST /invitations/preview"] = { institution_id: "clinica", institution_name: "Clínica Teste", name: "Caio", email: "caio@portal.test", relation: "legal_representative", has_account: false };
+    server.routes["POST /invitations/accept"] = ({ body }: Call) => (body?.birth_date === "2019-05-06" ? undefined : refuse(403, "birth_date_mismatch"));
     open(`/portal/clinica/convite#${token}`);
     const birth = await screen.findByLabelText("Data de nascimento do paciente");
     fireEvent.change(birth, { target: { value: "2019-05-07" } });
@@ -130,7 +96,7 @@ describe("entrada no portal", () => {
   it("some com os dados quando a entrada acaba no meio do uso", async () => {
     open("/portal/clinica");
     expect(await screen.findByText("Terça-feira, 5 de janeiro")).toBeTruthy();
-    routes["GET /patients/1/requests"] = refuse(401, "portal_session_ended");
+    server.routes["GET /patients/1/requests"] = refuse(401, "portal_session_ended");
     fireEvent.click(screen.getByRole("link", { name: "Pedidos" }));
     expect(await screen.findByText(/Sua entrada terminou/)).toBeTruthy();
     expect(screen.queryByText("Ana Fictícia")).toBeNull();
@@ -150,7 +116,7 @@ describe("de quem são os dados", () => {
   });
 
   it("não leva o que foi escrito para uma pessoa ao pedido de outra", async () => {
-    routes["POST /patients/2/requests"] = {};
+    server.routes["POST /patients/2/requests"] = {};
     open("/portal/clinica/pedidos");
     fireEvent.change(await screen.findByLabelText("Explique o pedido"), { target: { value: "Só sobre mim" } });
     fireEvent.change(screen.getByLabelText("De quem são os dados"), { target: { value: "2" } });
@@ -160,7 +126,7 @@ describe("de quem são os dados", () => {
 
 describe("horários", () => {
   it("mostra a hora do lugar e pergunta antes de liberar o horário", async () => {
-    routes["POST /appointments/8/cancel"] = { ...visit, status: "cancelled" };
+    server.routes["POST /appointments/8/cancel"] = { ...visit, status: "cancelled" };
     open("/portal/clinica");
     const card = await screen.findByRole("article");
     // Meia-noite em UTC são nove da manhã em Tóquio.
@@ -177,9 +143,9 @@ describe("horários", () => {
       { starts_at: "2027-01-05T00:00:00Z", practitioner_id: 7, practitioner_name: "Dra. Lia" },
       { starts_at: "2027-01-05T00:00:00Z", practitioner_id: 9, practitioner_name: "Dr. Noé" },
     ];
-    routes["GET /patients/1/booking-options"] = { services: [{ id: 4, name: "Consulta", duration_minutes: 30 }], locations: [{ id: 5, name: "Unidade Norte" }] };
-    routes["GET /patients/1/slots"] = { timezone: "Asia/Tokyo", slots };
-    routes["POST /patients/1/appointments"] = refuse(409, "slot_taken");
+    server.routes["GET /patients/1/booking-options"] = { services: [{ id: 4, name: "Consulta", duration_minutes: 30 }], locations: [{ id: 5, name: "Unidade Norte" }] };
+    server.routes["GET /patients/1/slots"] = { timezone: "Asia/Tokyo", slots };
+    server.routes["POST /patients/1/appointments"] = refuse(409, "slot_taken");
     open("/portal/clinica/marcar");
     fireEvent.change(await screen.findByLabelText("Com quem?"), { target: { value: "9" } });
     expect(screen.queryByRole("button", { name: /Dra\. Lia/ })).toBeNull();
@@ -200,11 +166,11 @@ describe("documentos", () => {
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     let opened = 0;
-    routes["GET /shares/6"] = () => ({
+    server.routes["GET /shares/6"] = () => ({
       id: 6, kind: "document", title: "Laudo", shared_by_name: "Dra. Lia", created_at: "2026-12-30T12:00:00Z", valid_until: null,
       opened: true, text: null, record: null, outdated: true, download_code: `codigo-${(opened += 1)}`,
     });
-    routes["GET /shares/6/file"] = ({ params }: Call) => (params.code === "codigo-2" ? "ok" : refuse(410, "download_expired"));
+    server.routes["GET /shares/6/file"] = ({ params }: Call) => (params.code === "codigo-2" ? "ok" : refuse(410, "download_expired"));
     open("/portal/clinica/documentos/6");
     fireEvent.click(await screen.findByRole("button", { name: "Baixar o arquivo" }));
     await waitFor(() => expect(createObjectURL).toHaveBeenCalledOnce());
@@ -215,7 +181,7 @@ describe("documentos", () => {
   });
 
   it("recusa PDF junto com foto e manda um PDF com o nome dado", async () => {
-    routes["POST /patients/1/uploads"] = {};
+    server.routes["POST /patients/1/uploads"] = {};
     open("/portal/clinica/documentos");
     const pdf = new File(["%PDF-"], "exame.pdf", { type: "application/pdf" });
     const photo = new File(["x"], "foto.jpg", { type: "image/jpeg" });
@@ -249,10 +215,10 @@ describe("documentos", () => {
 describe("conta", () => {
   it("manda o telefone sem enfeites e só liga o canal escolhido", async () => {
     const current = { by_email: false, by_sms: false, by_whatsapp: false, phone: null, timezone: "America/Sao_Paulo", quiet_start: 21, quiet_end: 8, email_failed_at: null, phone_failed_at: null };
-    routes["GET /account/preferences"] = current;
-    routes["GET /account/sessions"] = [{ id: 1, device: "Chrome, Android", created_at: "2026-12-31T12:00:00Z", expires_at: "2026-12-31T16:00:00Z", current: true }];
-    routes["GET /account/terms"] = [];
-    routes["PUT /account/preferences"] = ({ body }: Call) => ({ ...current, ...body });
+    server.routes["GET /account/preferences"] = current;
+    server.routes["GET /account/sessions"] = [{ id: 1, device: "Chrome, Android", created_at: "2026-12-31T12:00:00Z", expires_at: "2026-12-31T16:00:00Z", current: true }];
+    server.routes["GET /account/terms"] = [];
+    server.routes["PUT /account/preferences"] = ({ body }: Call) => ({ ...current, ...body });
     open("/portal/clinica/conta");
     fireEvent.click(await screen.findByLabelText("SMS"));
     fireEvent.change(screen.getByLabelText("Telefone com código do país"), { target: { value: "+55 (11) 90000-0000" } });

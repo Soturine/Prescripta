@@ -11,6 +11,7 @@ import FunctionalProfileCard from "../components/FunctionalProfileCard";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PatientDocuments from "../components/PatientDocuments";
+import Releases from "../components/portal/Releases";
 import PatientTimeline from "../components/PatientTimeline";
 import PatientForm from "../components/PatientForm";
 import QuickTriageForm from "../components/QuickTriageForm";
@@ -258,6 +259,8 @@ export default function PatientDetails() {
       </section>
 
       <PatientTimeline patientId={patientId} />
+
+      <Releases patientId={patientId} />
 
       <div className="scroll-mt-28 grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,.8fr)]" id="documents">
         <PatientDocuments canManage={canManagePatient} patientId={patientId} />

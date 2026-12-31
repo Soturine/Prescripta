@@ -136,7 +136,7 @@ export async function removeSetupItem(resource: SetupResource, id: number) {
 }
 
 export async function dispatchReminders() {
-  return (await api.post<{ sent: number; cancelled: number }>("/clinic/reminders/dispatch")).data;
+  return (await api.post<Record<"sent" | "cancelled" | "postponed" | "failed" | "without_contact", number>>("/clinic/reminders/dispatch")).data;
 }
 
 export async function createInvite(payload: {

@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldCheck,
   Siren,
+  Smartphone,
   Users,
 } from "lucide-react";
 
@@ -32,6 +33,9 @@ export const SCHEDULE_CAPABILITIES = [
   "schedule.manage",
   "schedule.configure",
 ] as const satisfies readonly Capability[];
+
+/** A recepção cuida dos acessos; quem atende libera conteúdo e confere o que chega. */
+export const PORTAL_CAPABILITIES = ["portal.manage", "portal.share"] as const satisfies readonly Capability[];
 
 export type AppRoute = {
   to: string;
@@ -50,6 +54,7 @@ export const APP_ROUTES: readonly AppRoute[] = [
   { to: "/", labelKey: "nav.overview", shortLabelKey: "nav.overviewShort", icon: LayoutDashboard, section: "workspace", capability: "dashboard.view" },
   { to: "/schedule", labelKey: "nav.schedule", icon: CalendarDays, section: "clinical", capability: SCHEDULE_CAPABILITIES, module: "scheduling" },
   { to: "/patients", labelKey: "nav.patients", icon: Users, section: "clinical", capability: "patient.read", module: "records" },
+  { to: "/patient-portal", labelKey: "nav.patientPortal", icon: Smartphone, section: "clinical", capability: PORTAL_CAPABILITIES, module: "portal" },
   { to: "/records", labelKey: "nav.records", icon: NotebookPen, section: "clinical", capability: "record.read", module: "records" },
   { to: "/medications", labelKey: "nav.medications", icon: Pill, section: "clinical", capability: "medication.read", module: "medication_safety" },
   { to: "/prescription-check", labelKey: "nav.prescriptionCheck", icon: ClipboardCheck, section: "clinical", capability: "prescription.check", module: "medication_safety" },

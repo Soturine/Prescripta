@@ -23,6 +23,7 @@ import type {
 } from "../types/patient";
 import { readAsBase64 } from "../utils/readAsBase64";
 import LoadingState from "./LoadingState";
+import ReleaseButton from "./portal/ReleaseButton";
 import Badge from "./ui/Badge";
 import StatusPanel from "./ui/StatusPanel";
 
@@ -149,6 +150,7 @@ export default function PatientDocuments({ patientId, canManage }: { patientId: 
             <DocumentRow
               canManage={canManage}
               document={document}
+              patientId={patientId}
               extracting={extract.isPending && extract.variables === document.id}
               onDownload={() => download.mutate(document.id)}
               onExtract={() => extract.mutate(document.id)}
@@ -261,12 +263,13 @@ function AttachForm({ patientId, onAttached }: { patientId: number; onAttached: 
   );
 }
 
-function DocumentRow({ document, open, extracting, readingScans, canManage, onToggle, onExtract, onReadScans, onDownload }: {
+function DocumentRow({ document, patientId, open, extracting, readingScans, canManage, onToggle, onExtract, onReadScans, onDownload }: {
   document: PatientClinicalDocument;
   open: boolean;
   extracting: boolean;
   readingScans: boolean;
   canManage: boolean;
+  patientId: number;
   onToggle: () => void;
   onExtract: () => void;
   onReadScans: () => void;
@@ -299,6 +302,7 @@ function DocumentRow({ document, open, extracting, readingScans, canManage, onTo
         {document.file ? (
           <button className="btn-secondary" onClick={onDownload} type="button"><Download aria-hidden="true" className="h-4 w-4" />{t("documents.download")}</button>
         ) : null}
+        <ReleaseButton documentId={document.id} patientId={patientId} title={document.title} />
         {canManage && scans && document.scans?.available ? (
           <button className="btn-secondary" disabled={readingScans || extracting} onClick={onReadScans} type="button">
             <ScanText aria-hidden="true" className="h-4 w-4" />

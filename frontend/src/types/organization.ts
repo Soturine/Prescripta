@@ -7,7 +7,8 @@ export type Module =
   | "pharmacy"
   | "evidence"
   | "research"
-  | "ai";
+  | "ai"
+  | "portal";
 
 export const MODULES: readonly Module[] = [
   "scheduling",
@@ -17,6 +18,7 @@ export const MODULES: readonly Module[] = [
   "evidence",
   "research",
   "ai",
+  "portal",
 ];
 
 export const LIMITS = ["users", "patients", "document_storage_mb"] as const;

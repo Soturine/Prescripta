@@ -28,7 +28,7 @@ vi.mock("../services/clinic", async (original) => {
 
 const setup: ClinicSetup = {
   locations: [{ id: 1, name: "Unidade Norte", timezone: "Asia/Tokyo" }],
-  services: [{ id: 2, name: "Consulta", duration_minutes: 30, buffer_minutes: 10 }],
+  services: [{ id: 2, name: "Consulta", duration_minutes: 30, buffer_minutes: 10, portal_bookable: false }],
   resources: [],
   practitioners: [{ id: 7, name: "Dra. Lia" }],
   availabilities: [6].map((weekday) => ({
@@ -353,7 +353,7 @@ describe("agenda", () => {
 
   it("cadastra bloqueio no fuso da unidade e avisa quantos compromissos ele atinge", async () => {
     vi.mocked(clinic.createSetupItem).mockResolvedValue({ affected_appointments: 2 });
-    vi.mocked(clinic.dispatchReminders).mockResolvedValue({ sent: 1, cancelled: 3 });
+    vi.mocked(clinic.dispatchReminders).mockResolvedValue({ sent: 1, cancelled: 3, postponed: 1, failed: 0, without_contact: 4 });
     show(["schedule.configure"], "/schedule");
     fireEvent.click(await screen.findByRole("tab", { name: "Configuração" }));
     const form = screen.getByRole("form", { name: /Bloqueios em Unidade Norte/ });
@@ -376,7 +376,7 @@ describe("agenda", () => {
     fireEvent.click(screen.getByRole("button", { name: /Remover\s*Dra. Lia, domingo/ }));
     await waitFor(() => expect(clinic.removeSetupItem).toHaveBeenCalledWith("availabilities", 6));
     fireEvent.click(screen.getByRole("button", { name: "Processar lembretes vencidos" }));
-    expect(await screen.findByText(/1 enviados ao canal simulado, 3 descartados/)).toBeVisible();
+    expect(await screen.findByText(/1 enviados ao canal simulado, 1 adiados, 0 com falha, 3 descartados, 4 sem canal/)).toBeVisible();
   });
 });
 

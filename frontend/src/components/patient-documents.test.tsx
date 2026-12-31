@@ -13,6 +13,8 @@ const api = vi.hoisted(() => ({
   uploadPatientDocument: vi.fn(),
 }));
 vi.mock("../services/api", () => api);
+// Sem portal neste arquivo: liberar conteúdo tem teste próprio.
+vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ user: null, can: () => false }) }));
 
 const document = {
   id: 2, title: "Laudo fictício", uploaded_at: "2026-12-01T12:00:00Z", review_status: "pending_review",
