@@ -68,7 +68,7 @@
   "file": "backend/app/domain/clinical_state.py",
   "sabotage": "return ClinicalState.PRESENT if described else ClinicalState.CONFIRMED_ABSENT",
   "detected": true,
-  "failures": 5,
+  "failures": 6,
   "first_failure": "tests/test_clinical_unknown_states.py::test_a_caution_that_needs_an_unanswered_question_is_never_favorable[pregnancy_or_lactation-gesta\\xe7\\xe3o"
  },
  {
@@ -133,15 +133,15 @@
   "file": "backend/app/services/narrative_guard.py",
   "sabotage": "if False:",
   "detected": true,
-  "failures": 9,
+  "failures": 18,
   "first_failure": "tests/test_ai_provider_contract.py::test_a_narrative_cannot_bring_a_dose_or_a_decision[explicacao]"
  },
  {
   "control": "NC-21 registro descartado na origem",
   "file": "backend/app/integrations/mapping/assertion.py",
-  "sabotage": "return text",
+  "sabotage": "if False:",
   "detected": true,
-  "failures": 1,
+  "failures": 8,
   "first_failure": "tests/test_import_assertions.py::test_refuted_and_stopped_records_never_become_current"
  },
  {

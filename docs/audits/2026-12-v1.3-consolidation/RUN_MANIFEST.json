@@ -51,10 +51,11 @@
    "id": "NEG",
    "tool": "pytest em cópia descartável",
    "class": "AGENT_LED_METHOD",
-   "target": "6fa9284",
+   "target": "95d92c3",
    "controls": 22,
    "detected_first_pass": 20,
    "detected_after_new_tests": 22,
+   "note": "a primeira passada foi antes dos testes novos; a lista completa foi repetida em 95d92c3",
    "details": "negative-controls.json"
   },
   {
@@ -93,6 +94,13 @@
    "target": "7dede79",
    "findings": 10,
    "fixed_in": "2dadf83"
+  },
+  {
+   "id": "UPGRADE",
+   "tool": "python -m app.cli.database",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "95d92c3",
+   "result": "banco PostgreSQL criado, povoado e usado pela v1.2.1, atualizado e aberto duas vezes pelo usuário comum; relatório da decisão antiga continua legível"
   }
  ]
 }
