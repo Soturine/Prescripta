@@ -72,6 +72,13 @@ def finish_denied_request(db: Session) -> bool:
         for item in pending
     )
     if only_denials and not db.dirty and not db.deleted:
+        # Grava em outra transação: no SQLite, dois pedidos que já leram e agora vão gravar travam
+        # um ao outro, e um deles responderia erro 500 no lugar da recusa.
+        for item in pending:
+            db.expunge(item)
+        db.rollback()
+        reserve_sqlite_writer(db, "POST")
+        db.add_all(pending)
         db.commit()
         db.info.pop("authorization_denials", None)
         return True

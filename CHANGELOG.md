@@ -58,6 +58,7 @@
 - Extra spaces, common in justified text, turned "previous use of carbamazepine" into a medication in use.
 - "Adverse reaction: nausea with metformin" also proposed metformin as a medication in use. The text does not say so.
 - The patient timeline followed the order of typing. An old exam imported today looked like the latest news.
+- On local SQLite, two refused requests at the same time could answer an internal error and lose the audit of the refusal.
 - The patient page asked for the history of care even without permission to read it, and showed the refusal as an empty
   history.
 

@@ -40,7 +40,8 @@ lista fechou em 39 de 39.
 ### O que nenhuma ferramenta mostrou
 
 A suíte completa reprovou uma das correções da revisão: o serviço passou a encerrar a transação do pedido, o que o
-projeto proíbe. A rota assumiu esse papel. Rodar só os testes próximos da mudança não teria mostrado.
+projeto proíbe. A rota assumiu esse papel. As jornadas completas no navegador mostraram o REC-22, que dependia de dois
+pedidos ao mesmo tempo. Rodar só os testes próximos da mudança não teria mostrado nenhum dos dois.
 
 ## v1.4.0
 

@@ -32,7 +32,7 @@ Os testes e os controles não tinham feito essas perguntas. SAAS-17 apareceu ao 
 ## v1.5.0
 
 Os achados vêm de duas revisões independentes, uma dos registros e da agenda e outra da leitura de documentos, do percurso
-das jornadas no navegador e, no REC-21, da medição da leitura.
+das jornadas no navegador (REC-22, entre outros) e, no REC-21, da medição da leitura.
 
 | ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
 | --- | --- | --- | --- | --- |
@@ -57,6 +57,7 @@ das jornadas no navegador e, no REC-21, da medição da leitura.
 | REC-19 | baixa | Desta onda | Perder o horário para outra pessoa no último instante, ao mover uma série, respondia erro interno. | `test_a_place_taken_at_the_last_instant_refuses_the_move_by_name` |
 | REC-20 | baixa | Desta onda | Duas leituras ao mesmo tempo podiam passar da memória do contêiner. | Pico com ruído caiu de 413 para 221 MB, e o limite do contêiner subiu para 1 GB |
 | REC-21 | alta | Desta onda | Um cisco na folha, lido como "\|", juntava duas colunas e separava a negação do remédio. | `test_a_speck_does_not_join_two_columns` |
+| REC-22 | baixa | Existente antes | Só no SQLite: duas consultas negadas ao mesmo tempo travavam uma à outra. Uma respondia erro 500, e a negação não ficava na auditoria. | `test_two_denials_at_the_same_time_are_both_answered_and_recorded` |
 
 Dois erros eram dos próprios testes e só apareceram no PostgreSQL ou com conexões separadas: duas consultas no mesmo
 horário e um banco em memória que confirma a transação antes da hora.
