@@ -48,6 +48,11 @@ def test_limits_can_be_changed_or_removed_for_one_organization() -> None:
     assert effective_limits("practice", None) == {
         "users": 5, "patients": 500, "document_storage_mb": 500
     }
+    assert effective_limits("clinic", None) == {
+        "users": 40,
+        "patients": 10_000,
+        "document_storage_mb": 10_000,
+    }
     # Zero é um limite; `None` é a ausência dele.
     changed = effective_limits("practice", {"users": 0, "patients": None, "salas": 3})
     assert changed == {"users": 0, "document_storage_mb": 500}
@@ -69,6 +74,7 @@ def test_limits_can_be_changed_or_removed_for_one_organization() -> None:
         ("archived", None, Access.CLOSED),
         ("purged", None, Access.CLOSED),
         ("inventado", None, Access.CLOSED),
+        ("", None, Access.CLOSED),
     ],
 )
 def test_access_by_status(status, trial, expected) -> None:
