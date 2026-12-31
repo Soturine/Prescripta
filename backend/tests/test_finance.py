@@ -7,7 +7,7 @@ import io
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -54,7 +54,8 @@ class Money:
         """Atendimento já concluído."""
 
         starts = datetime.now(SP).replace(hour=hour, minute=0, second=0, microsecond=0)
-        starts -= timedelta(days=days_ago)
+        # A agenda grava em UTC, e o SQLite devolve sem o fuso.
+        starts = (starts - timedelta(days=days_ago)).astimezone(UTC)
         ids = self.clinic.ids
         values = {
             "institution_id": "demo",
@@ -350,7 +351,8 @@ def test_a_package_that_covered_the_day_of_the_visit_is_offered_after_it_expires
     package = _package(money, expires_on=day(0))
     money.db.get(FinancePackageModel, package["id"]).expires_on = TODAY - timedelta(days=1)
     money.db.commit()
-    money.visit(days_ago=3)
+    # Às 23h em São Paulo já é o dia seguinte em UTC. Vale o dia da unidade.
+    money.visit(days_ago=1, hour=23)
     money.visit(days_ago=0, hour=0)
     found = money.ok("GET", f"billable?since={day(-5)}&until={day(0)}")
     assert [item["package_id"] for item in found] == [package["id"], None]

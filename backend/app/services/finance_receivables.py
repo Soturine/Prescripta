@@ -19,7 +19,7 @@ from app.database.finance_models import (
     FinancePriceModel,
 )
 from app.database.models import UserModel
-from app.domain.clinic import AppointmentStatus
+from app.domain.clinic import AppointmentStatus, as_utc
 from app.domain.finance import (
     Account,
     EntryKind,
@@ -60,7 +60,7 @@ _NOT_CHARGEABLE = frozenset({AppointmentStatus.REQUESTED, AppointmentStatus.CANC
 
 
 def local_day(appointment: ClinicAppointmentModel) -> date:
-    return appointment.starts_at.astimezone(ZoneInfo(appointment.location.timezone)).date()
+    return as_utc(appointment.starts_at).astimezone(ZoneInfo(appointment.location.timezone)).date()
 
 
 class Receivables:
