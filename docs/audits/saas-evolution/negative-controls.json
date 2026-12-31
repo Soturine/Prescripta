@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 77,
- "detected": 77,
+ "controls": 133,
+ "detected": 133,
  "items": [
   {
    "id": "NC-01",
@@ -468,6 +468,342 @@
    "broken": "resposta \"não\" depois do termo é ignorada",
    "file": "backend/app/services/clinical_text_extraction.py",
    "detected_by": "tests/test_clinical_corpus.py::test_what_the_document_does_not_state_is_not_proposed[Alergia a penicilina: n\\xe3o-allergies]"
+  },
+  {
+   "id": "NC-78",
+   "broken": "vínculo alcança qualquer paciente da clínica",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_a_person_enters_by_invitation_and_sees_only_the_own_schedule"
+  },
+  {
+   "id": "NC-79",
+   "broken": "recorte do vínculo é ignorado",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_access_of_another_person_has_a_scope_and_an_end"
+  },
+  {
+   "id": "NC-80",
+   "broken": "vínculo encerrado continua valendo",
+   "file": "backend/app/domain/portal.py",
+   "detected_by": "tests/test_portal.py::test_ending_the_access_takes_effect_at_once"
+  },
+  {
+   "id": "NC-81",
+   "broken": "vínculo vencido continua valendo",
+   "file": "backend/app/domain/portal.py",
+   "detected_by": "tests/test_portal.py::test_access_of_another_person_has_a_scope_and_an_end"
+  },
+  {
+   "id": "NC-82",
+   "broken": "responsável entra sem base escrita",
+   "file": "backend/app/domain/portal.py",
+   "detected_by": "tests/test_portal.py::test_being_family_does_not_open_a_chart[change0-basis_required]"
+  },
+  {
+   "id": "NC-83",
+   "broken": "acesso de outra pessoa sem limite de um ano",
+   "file": "backend/app/domain/portal.py",
+   "detected_by": "tests/test_portal.py::test_being_family_does_not_open_a_chart[change2-end_required]"
+  },
+  {
+   "id": "NC-84",
+   "broken": "convite vale mais de uma vez",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_an_invitation_works_once_and_a_new_one_replaces_it"
+  },
+  {
+   "id": "NC-85",
+   "broken": "convite cancelado é aceito",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_an_invitation_works_once_and_a_new_one_replaces_it"
+  },
+  {
+   "id": "NC-86",
+   "broken": "convite vencido é aceito",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_time_ends_an_invitation_and_a_session"
+  },
+  {
+   "id": "NC-87",
+   "broken": "convite aceito sem a data de nascimento",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_the_invitation_alone_is_not_enough"
+  },
+  {
+   "id": "NC-88",
+   "broken": "tentativas sem fim na data de nascimento",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_the_invitation_alone_is_not_enough"
+  },
+  {
+   "id": "NC-89",
+   "broken": "convite toma a conta de quem já existe",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_an_existing_account_needs_its_password_to_gain_another_patient"
+  },
+  {
+   "id": "NC-90",
+   "broken": "clínica suspensa abre acesso novo",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_a_stopped_clinic_can_still_end_an_access_but_not_open_one"
+  },
+  {
+   "id": "NC-91",
+   "broken": "clínica suspensa não consegue encerrar acesso",
+   "file": "backend/app/core/auth.py",
+   "detected_by": "tests/test_portal.py::test_a_stopped_clinic_can_still_end_an_access_but_not_open_one"
+  },
+  {
+   "id": "NC-92",
+   "broken": "sessão encerrada continua aberta",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_changing_the_password_ends_the_other_devices"
+  },
+  {
+   "id": "NC-93",
+   "broken": "sessão vencida continua aberta",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_time_ends_an_invitation_and_a_session"
+  },
+  {
+   "id": "NC-94",
+   "broken": "portal abre com o módulo desligado",
+   "file": "backend/app/services/portal_access.py",
+   "detected_by": "tests/test_portal.py::test_the_clinic_decides_if_the_portal_is_open"
+  },
+  {
+   "id": "NC-95",
+   "broken": "aba antiga age pela conta que entrou depois",
+   "file": "backend/app/api/routes/portal.py",
+   "detected_by": "tests/test_portal.py::test_an_open_tab_never_acts_for_the_account_that_replaced_it"
+  },
+  {
+   "id": "NC-96",
+   "broken": "dados abrem antes do aviso",
+   "file": "backend/app/api/routes/portal.py",
+   "detected_by": "tests/test_portal_content.py::test_the_notice_comes_before_the_data_and_a_new_text_asks_again"
+  },
+  {
+   "id": "NC-97",
+   "broken": "pessoa pede serviço que a clínica não oferece",
+   "file": "backend/app/services/portal_self.py",
+   "detected_by": "tests/test_portal.py::test_a_request_waits_for_the_clinic_and_the_person_confirms"
+  },
+  {
+   "id": "NC-98",
+   "broken": "pedidos sem limite",
+   "file": "backend/app/services/portal_self.py",
+   "detected_by": "tests/test_portal.py::test_requests_have_a_ceiling"
+  },
+  {
+   "id": "NC-99",
+   "broken": "cancelamento fora do prazo da clínica",
+   "file": "backend/app/services/portal_self.py",
+   "detected_by": "tests/test_portal.py::test_cancelling_respects_the_notice_the_clinic_asks_for"
+  },
+  {
+   "id": "NC-100",
+   "broken": "cancela depois de registrada a chegada",
+   "file": "backend/app/services/portal_self.py",
+   "detected_by": "tests/test_portal.py::test_after_arrival_leaving_the_queue_is_with_reception"
+  },
+  {
+   "id": "NC-101",
+   "broken": "trocar a senha mantém os outros aparelhos",
+   "file": "backend/app/services/portal_self.py",
+   "detected_by": "tests/test_portal.py::test_changing_the_password_ends_the_other_devices"
+  },
+  {
+   "id": "NC-102",
+   "broken": "conteúdo só do paciente chega ao responsável",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_a_representative_sees_only_what_was_released_to_representatives"
+  },
+  {
+   "id": "NC-103",
+   "broken": "liberação retirada continua abrindo",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_ending_or_expiring_a_release_closes_it_at_once"
+  },
+  {
+   "id": "NC-104",
+   "broken": "liberação vencida continua abrindo",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_ending_or_expiring_a_release_closes_it_at_once"
+  },
+  {
+   "id": "NC-105",
+   "broken": "campo reservado sai no portal",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_a_released_record_leaves_the_reserved_field_behind"
+  },
+  {
+   "id": "NC-106",
+   "broken": "complemento posterior aparece sem liberação",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_what_is_written_later_is_not_released_along"
+  },
+  {
+   "id": "NC-107",
+   "broken": "registro restrito é liberado",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_drafts_restricted_and_changed_records_never_leave"
+  },
+  {
+   "id": "NC-108",
+   "broken": "rascunho é liberado",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_drafts_restricted_and_changed_records_never_leave"
+  },
+  {
+   "id": "NC-109",
+   "broken": "registro alterado depois da assinatura é liberado",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_drafts_restricted_and_changed_records_never_leave"
+  },
+  {
+   "id": "NC-110",
+   "broken": "código de arquivo vale em outra sessão",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_a_copied_file_address_does_not_open_elsewhere"
+  },
+  {
+   "id": "NC-111",
+   "broken": "recepção não consegue retirar uma liberação errada",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_a_wrong_release_can_be_withdrawn_after_the_care_ends"
+  },
+  {
+   "id": "NC-112",
+   "broken": "qualquer pessoa da equipe retira liberação alheia",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_a_wrong_release_can_be_withdrawn_after_the_care_ends"
+  },
+  {
+   "id": "NC-113",
+   "broken": "quem não atende guarda arquivo no prontuário",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_an_upload_becomes_a_document_only_when_accepted"
+  },
+  {
+   "id": "NC-114",
+   "broken": "mesmo arquivo é enviado duas vezes",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_uploads_are_checked_and_limited"
+  },
+  {
+   "id": "NC-115",
+   "broken": "envios sem limite",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_uploads_are_checked_and_limited"
+  },
+  {
+   "id": "NC-116",
+   "broken": "responsável vê o que o paciente enviou",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_uploads_are_checked_and_limited"
+  },
+  {
+   "id": "NC-117",
+   "broken": "pedido de outra pessoa da equipe fica à vista",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_a_person_answers_each_request_and_nothing_changes_alone"
+  },
+  {
+   "id": "NC-118",
+   "broken": "cópia dos dados sai sem a senha",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_the_copy_has_only_what_the_account_already_sees"
+  },
+  {
+   "id": "NC-119",
+   "broken": "cópia dos dados passa do recorte",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_portal_content.py::test_the_copy_has_only_what_the_account_already_sees"
+  },
+  {
+   "id": "NC-120",
+   "broken": "aviso sai para canal desligado depois",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_what_changed_after_queueing_is_checked_again[turned_off]"
+  },
+  {
+   "id": "NC-121",
+   "broken": "aviso sai depois do fim do acesso",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_what_changed_after_queueing_is_checked_again[access_ended]"
+  },
+  {
+   "id": "NC-122",
+   "broken": "aviso de conteúdo só do paciente vai ao responsável",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_only_who_the_release_reaches_is_told"
+  },
+  {
+   "id": "NC-123",
+   "broken": "mensagem sai no horário de silêncio",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_the_reminder_follows_what_happened_to_the_visit"
+  },
+  {
+   "id": "NC-124",
+   "broken": "o mesmo fato vira duas mensagens",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_the_same_fact_registered_twice_is_one_message"
+  },
+  {
+   "id": "NC-125",
+   "broken": "tentativas sem fim",
+   "file": "backend/app/domain/messaging.py",
+   "detected_by": "tests/test_messages.py::test_an_unavailable_channel_is_tried_again_and_then_waits_for_someone"
+  },
+  {
+   "id": "NC-126",
+   "broken": "confirmação de entrega sem assinatura",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_only_who_has_the_secret_and_the_right_time_is_heard"
+  },
+  {
+   "id": "NC-127",
+   "broken": "confirmação antiga é aceita",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_only_who_has_the_secret_and_the_right_time_is_heard"
+  },
+  {
+   "id": "NC-128",
+   "broken": "falha atrasada desfaz uma entrega",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_a_signed_receipt_marks_delivery_once"
+  },
+  {
+   "id": "NC-129",
+   "broken": "link de senha vale mais de uma vez",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_a_forgotten_password_is_replaced_by_a_link_that_works_once"
+  },
+  {
+   "id": "NC-130",
+   "broken": "senha nova mantém a sessão de quem a perdeu",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_a_forgotten_password_is_replaced_by_a_link_that_works_once"
+  },
+  {
+   "id": "NC-131",
+   "broken": "link antigo troca a senha escolhida depois",
+   "file": "backend/app/services/portal_self.py",
+   "detected_by": "tests/test_messages.py::test_changing_the_password_closes_every_link_made_before"
+  },
+  {
+   "id": "NC-132",
+   "broken": "aviso sai de uma clínica sem o portal",
+   "file": "backend/app/services/message_outbox.py",
+   "detected_by": "tests/test_messages.py::test_without_the_portal_nothing_points_to_it"
+  },
+  {
+   "id": "NC-133",
+   "broken": "aviso de algo já retirado",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_messages.py::test_nobody_is_told_of_what_was_withdrawn"
   }
  ]
 }

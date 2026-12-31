@@ -25,8 +25,8 @@ para responder. Em todos os casos, mostra por quê.
 </p>
 
 <p align="center">
-  <a href="https://soturine.github.io/Prescripta/demo/"><b>Abra a demonstração</b></a>: entre como médico, farmácia
-  ou recepção e mexa à vontade, sem instalar nada.<br>São cerca de 20 MB na primeira vez, e o que você fizer some ao recarregar.
+  <a href="https://soturine.github.io/Prescripta/demo/"><b>Abra a demonstração</b></a>: entre como médico, farmácia,
+  recepção ou paciente e mexa à vontade, sem instalar nada.<br>São cerca de 20 MB na primeira vez, e o que você fizer some ao recarregar.
 </p>
 
 > **Não use com pacientes.** O Prescripta não é dispositivo médico, não tem validação clínica nem
@@ -78,7 +78,7 @@ Todos os nomes abaixo são inventados.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
 
-As [32 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
+As [35 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
 [vídeo de um minuto com legendas](docs/assets/current/overview.mp4). Tudo sai do sistema real, por
 [script](docs/assets/README.md).
 
@@ -92,13 +92,14 @@ As [32 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Concorrência tratada no banco | [Disputas reais entre conexões](backend/tests/test_cds_idempotency_concurrency_pg.py) e a [trava contra reserva dupla](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Segurança e privacidade | [Autorização por objeto](backend/app/services/object_authorization.py) e [modelo de ameaça](docs/security/threat-model.md) |
 | Várias clínicas no mesmo banco | [Uma política de linha em cada tabela com dono](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [testada tabela por tabela](backend/tests/test_row_level_security.py) |
+| Portal do paciente sem atalho para o prontuário | [Só aparece o que alguém liberou](docs/architecture/decisions.md#adr-040--só-aparece-o-que-alguém-liberou), com [tentativas de acesso trocado](backend/tests/test_portal_content.py) |
 | Leitura de documentos medida | [Acertos e erros por tipo de página](docs/validation/document-reading.md), do PDF limpo ao digitalizado sujo |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 1.200 testes no backend, 203 na interface e 64 no navegador, repetidos pela
+São mais de 1.300 testes no backend, 237 na interface e 71 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
@@ -117,6 +118,7 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | --- | --- |
 | [Agenda](docs/user-guide/schedule.md) | Marcar, remarcar, registrar chegada e falta, lista de espera e séries que se repetem. O banco impede duas reservas no mesmo horário. |
 | [Registros de atendimento](docs/user-guide/records.md) | O formulário de cada profissão, com assinatura que não deixa o texto mudar. O registro restrito da psicologia só abre para quem o guarda. |
+| [Portal do paciente](docs/user-guide/patient-portal.md) | Convidar quem entra, liberar cada documento e responder pedidos. O paciente tem [endereço e conta próprios](docs/user-guide/portal-for-patients.md). |
 | [Pacientes](docs/user-guide/patients.md) | Perfil, linha do tempo e equipe. Só abre para quem tem vínculo. |
 | [Laudos e documentos](docs/user-guide/clinical-documents.md) | Ler PDF, texto ou página digitalizada e aceitar item por item, com o trecho de origem. |
 | Medicamentos | Catálogo por princípio ativo, marcas, políticas de dose e fila de curadoria. |
@@ -190,6 +192,8 @@ banco demonstrativo.
 | Auditoria | `auditor@prescripta.local`<br>`Auditor@12345` | Eventos |
 | Administração | `admin@prescripta.local`<br>`Admin@12345` | Acessos e IA |
 
+A paciente fictícia entra em `/portal/demo`, com `ana@portal.local` e `Portal@12345`.
+
 O menu muda conforme o perfil, e o servidor confere cada acesso. Siga a
 [jornada inicial](docs/product/first-run-user-journey.md).
 
@@ -224,7 +228,7 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 - Não cobre todos os medicamentos: o catálogo tem poucas dezenas de substâncias.
 - Não é um servidor FHIR nem implementa CDS Hooks ou SMART App Launch. O adaptador OMOP CDM 5.4 é parcial.
 - Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
-- Não cobra, não fatura convênio e não envia mensagens reais.
+- Não cobra e não fatura convênio. Os avisos ao paciente são simulados: nenhuma mensagem sai.
 
 As [limitações conhecidas](docs/product/known-limitations.md) trazem a lista completa. O enquadramento
 regulatório está nas [referências externas](docs/benchmark/external-references-2026-12.md).

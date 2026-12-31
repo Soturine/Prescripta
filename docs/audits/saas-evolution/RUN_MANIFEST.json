@@ -6,7 +6,8 @@
   "Os originais ficam fora do repositório porque contêm caminhos locais.",
   "<PRESCRIPTA> e <PY> substituem caminhos locais.",
   "A suíte dividida roda os mesmos arquivos em quatro processos. A CI repete em processo único.",
-  "As execuções da v1.4.0 apontam para os commits do PR #108. Eles foram refeitos em outro ramo, com uma única diferença: a linha do teste descrita em SAAS-18. rebuilt_commits liga cada commit antigo ao novo."
+  "As execuções da v1.4.0 apontam para os commits do PR #108. Eles foram refeitos em outro ramo, com uma única diferença: a linha do teste descrita em SAAS-18. rebuilt_commits liga cada commit antigo ao novo.",
+  "Os commits da v1.6.0 foram refeitos antes do primeiro envio, porque a varredura de segredos acusou um texto de teste. A única diferença é essa linha de test_messages.py, repetido depois nos dois bancos."
  ],
  "tools": {
   "assertiva": {
@@ -197,6 +198,92 @@
    "tool": "tests.reading_report",
    "class": "DIRECT_TOOL_FALLBACK",
    "details": "../../validation/document-reading-results.json"
+  },
+  {
+   "id": "V16-SQLITE",
+   "tool": "pytest com SQLite",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "7e12fd7",
+   "passed": 1323,
+   "failed": 1,
+   "skipped": 30,
+   "failure": "lista de liberados de outra organização, corrigida em e7ecd99 e repetida"
+  },
+  {
+   "id": "V16-PG",
+   "tool": "pytest com PostgreSQL",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "f559203",
+   "passed": 1377,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "id": "V16-UI",
+   "tool": "vitest",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "7e12fd7",
+   "passed": 237,
+   "failed": 0
+  },
+  {
+   "id": "V16-E2E",
+   "tool": "Playwright com axe",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "b538dde",
+   "passed": 71,
+   "failed": 0,
+   "skipped": 2
+  },
+  {
+   "id": "V16-AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "sha": "1f90288",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.5.0"
+  },
+  {
+   "id": "V16-CR-PORTAL",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "module": "backend/app/domain/portal.py",
+   "planned": 123,
+   "detected_first": 57,
+   "detected": 62,
+   "survived_in_annotations": 44,
+   "survived_configured_limits": 14,
+   "survived_without_effect": 3
+  },
+  {
+   "id": "V16-DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "duplication": 121,
+    "complexity": 89,
+    "unreferenced": 18,
+    "ci_nonblocking": 2,
+    "optional_artifact": 1
+   }
+  },
+  {
+   "id": "V16-NEG",
+   "tool": "pytest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "e7ecd99",
+   "controls": 56,
+   "detected_first": 52,
+   "detected": 56,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "V16-REVIEW",
+   "tool": "duas revisões independentes por outros agentes",
+   "class": "AGENT_LED_METHOD",
+   "target": "1d17afd",
+   "critical": 2,
+   "important": 17
   }
  ],
  "rebuilt_commits": {

@@ -13,7 +13,7 @@ o ponto de retomada.
 | [Manifesto](RUN_MANIFEST.json) | Comandos, versões e resultados |
 | [Comparação com outros produtos](../../benchmark/saas-platform-landscape.md) | O que foi aproveitado como ideia |
 
-As decisões estão nas ADR 028 a 037 em [decisões](../../architecture/decisions.md).
+As decisões estão nas ADR 028 a 041 em [decisões](../../architecture/decisions.md).
 
 ## v1.4.0: pedido e entrega
 
@@ -62,6 +62,25 @@ As decisões estão nas ADR 028 a 037 em [decisões](../../architecture/decision
 | IA para ler documentos | Não ampliada | Texto de imagem nunca vai a provedor externo |
 | Consultório de psicologia sem medicamentos | Entregue | `frontend/e2e/practice-journey.spec.ts` |
 | Clínica com várias profissões dividindo sala | Entregue | Mesmo arquivo |
+
+## v1.6.0: pedido e entrega
+
+| Pedido | Situação | Onde está |
+| --- | --- | --- |
+| Portal separado da área da equipe | Entregue | ADR 038. `/portal/<organização>`, com conta, sessão e endereço próprios |
+| Convite, senha, aparelhos conectados | Entregue | Uso único, sete dias e data de nascimento. Sem segundo fator |
+| Responsável e pessoa autorizada | Entregue | ADR 039. Base escrita, recorte e prazo de até um ano. Parentesco sozinho não abre nada |
+| Agenda, pedido de horário e retorno | Entregue | Recepção responde em **Agenda → Pedidos** |
+| Documentos liberados | Entregue | ADR 040. Documento, registro assinado ou orientação, um de cada vez |
+| Envio de arquivo com conferência | Entregue | Nada entra no prontuário antes de alguém abrir e guardar |
+| Termos com versão, ciência e autorização | Entregue | Não é assinatura com validade legal |
+| Integração com assinatura externa | Não existe | Exige fornecedor validado |
+| Correção, exclusão e cópia dos dados | Entregue | Cada pedido tem responsável e resposta. Nada é apagado sozinho |
+| Mensagens com escolha, silêncio, nova tentativa e confirmação assinada | Entregue em canal simulado | ADR 041 e [mensagens](../../operations/messages.md) |
+| E-mail, SMS ou WhatsApp reais | Não ligado | Exige contrato, credencial e prova de posse do endereço |
+| Calendário | Entregue como arquivo | O paciente salva o horário no telefone. Não há sincronização |
+| Fluxo completo, com tentativa de acesso trocado | Entregue | `frontend/e2e/patient-portal.spec.ts` e `test_portal_content.py` |
+| Portal na demonstração do navegador | Entregue | Mesma aba e mesmo banco |
 
 ## O que esta evidência não prova
 

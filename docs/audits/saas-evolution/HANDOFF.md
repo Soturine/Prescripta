@@ -1,6 +1,6 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, com a v1.5.0 pronta para publicar. A próxima onda é a v1.6.0. Para quem for continuar o trabalho, pessoa ou agente.
+Atualizado em 2026-12-31, com a v1.6.0 pronta para publicar. A próxima onda é a v1.7.0. Para quem for continuar o trabalho, pessoa ou agente.
 
 ## Estado
 
@@ -8,7 +8,7 @@ Atualizado em 2026-12-31, com a v1.5.0 pronta para publicar. A próxima onda é 
 | --- | --- |
 | v1.4.0: várias organizações na mesma instalação | Concluída. [Pedido e entrega](README.md) |
 | v1.5.0: prontuário por profissão e agenda avançada | Concluída. [Pedido e entrega](README.md) |
-| v1.6.0: portal do paciente e comunicação | Não começou |
+| v1.6.0: portal do paciente e comunicação | Concluída. [Pedido e entrega](README.md) |
 | v1.7.0: financeiro e cobrança simulada | Não começou |
 | v1.8.0: espanhol e interoperabilidade | Não começou |
 | v1.9.0: celular, PWA e extensões | Não começou |
@@ -42,10 +42,22 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
 - Teste que grava em bloco e recusa no meio precisa de `concurrent_database`: o SQLite em memória da suíte confirma a
   transação antes da hora.
 
-## O que começar na v1.6.0
+## Como o portal funciona
 
-Portal do paciente, comunicação e participação. Já existem o convite para escolher horário, o pedido público desligado por
-padrão, os lembretes em canal simulado e o registro de consentimento. O paciente ainda não tem conta.
+- `portal_accounts` é a pessoa e `portal_links` é o acesso dela a um paciente, com tipo, recorte e prazo. A sessão é outra
+  tabela e outro cookie. Nada do portal usa `current_user`.
+- Toda leitura passa por `portal_access.py`, que confere o vínculo a cada pedido. O portal nunca lê o prontuário direto:
+  lê o que está em `portal_shares`.
+- A interface manda a conta esperada em `X-Portal-Account`. Conta diferente responde 409, por causa de abas abertas.
+- Mensagem nova entra pela caixa de saída (`message_outbox.py`), com texto neutro nos dois idiomas. O canal é trocado em
+  `message_channels.py`. O que falta para um canal real está em [mensagens](../../operations/messages.md).
+- Na demonstração do navegador, equipe e portal dividem o mesmo banco na mesma aba.
+
+## O que começar na v1.7.0
+
+Financeiro da clínica e cobrança do sistema, os dois simulados. Já existem planos e limites sem preço (ADR 030), serviços
+da agenda e atendimentos encerrados. Não há valor, recebimento nem convênio. Nenhum dinheiro real, cartão ou preço
+inventado.
 
 ## Pendências que dependem de alguém
 

@@ -3,6 +3,41 @@
 **Nativo** quer dizer que a própria ferramenta rodou e gerou o resultado. **Conduzido** quer dizer que um agente aplicou
 o método dela.
 
+## v1.6.0
+
+| Ferramenta | Versão | Uso | Classe | Resultado |
+| --- | --- | --- | --- | --- |
+| Assertiva | 1.10.0 (`1f90288`) | Auditoria estática das mudanças desde a v1.5.0 | `NATIVE_EXECUTED` | Um sinal em teste novo, verdadeiro: a recusa de convite só conferia o código HTTP. Corrigido |
+| Cosmic Ray | 8.10.0 | 123 trocas nas regras de acesso do portal | `DIRECT_TOOL_FALLBACK` | Resultado abaixo |
+| Derivanta Engine | 0.1.0 (`809de3c`) | `inspect --maintainability` | `NATIVE_EXECUTED` | 231 sinais. Um verdadeiro: a regra de quem alcança um paciente estava escrita em dois arquivos. Agora está em um |
+| Derivanta (framework) | `4858964` | Controles negativos e duas revisões independentes | `AGENT_LED_METHOD` | 56 proteções novas, todas vigiadas ao final; as revisões acharam POR-01 a POR-21 |
+| VozNativa, functional-test-designer, functional-test-executor, product-backlog-designer | | Sem pergunta que ajudassem a responder nesta onda | `NOT_APPLICABLE` | |
+
+### Defeito achado na Assertiva
+
+Ao comparar com uma versão que tinha outras capturas de tela, a Assertiva leu as imagens como texto e mostrou um erro por
+arquivo. No Linux, a mesma chamada interromperia a auditoria. A correção, com teste, está em
+[Assertiva #118](https://github.com/Soturine/Assertiva/pull/118). O resultado desta auditoria não mudou por causa disso.
+
+### Mutação das regras de acesso
+
+| Situação das 123 trocas | Quantas |
+| --- | ---: |
+| Percebidas na primeira passada | 57 |
+| Percebidas depois de casos novos | 62 |
+| Em anotação de tipo, que o Python não executa neste arquivo | 44 |
+| Em prazos e limites configurados, como 7 dias ou 3 pedidos | 14 |
+| Sem efeito possível no resultado | 3 |
+
+Faltava conferir um prazo que já passou. Os 14 valores são escolhas do produto: um teste que os repetisse só copiaria o
+número.
+
+### Controles negativos
+
+Quatro das 56 proteções foram quebradas sem que nenhum teste reclamasse: convite vencido (NC-86), sessão vencida (NC-93),
+retirada por quem não tem relação com o paciente (NC-112) e o mesmo aviso registrado duas vezes (NC-124). As proteções já
+funcionavam. Faltava o teste, e agora existe.
+
 ## v1.5.0
 
 | Ferramenta | Versão | Uso | Classe | Resultado |

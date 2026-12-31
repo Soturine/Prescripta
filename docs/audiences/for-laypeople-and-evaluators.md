@@ -31,6 +31,11 @@ curadoria; Checagem apresenta alertas; Relatórios documenta; Auditoria reconstr
 `pending_review` ou `demo_unverified` significam que algo ainda não foi validado — não que esteja
 errado ou aprovado.
 
+## Se você é o paciente
+
+O paciente tem um endereço próprio, o [portal](../user-guide/portal-for-patients.md). Ali pede horário, lê só o que um
+profissional liberou, manda exames e faz pedidos sobre os próprios dados. Na demonstração, use **Ver como paciente**.
+
 ## Exemplo
 
 Se uma pessoa fictícia usa tramadol e o teste adiciona sertralina, pode aparecer “risco

@@ -10,6 +10,8 @@
 | O fluxo funciona para uma pessoa? | E2E com duas clínicas fictícias, em tela larga e em 320 px, com axe |
 | A leitura de documentos acerta quanto? | Corpus sintético em oito condições de página, com o erro que passaria em bloco contado à parte |
 | O que foi digitado se perde? | Teste de queda de rede, sessão vencida e duas janelas |
+| O paciente alcança o que não foi liberado? | Troca de identificadores, códigos e sessões pela API, por pessoa de fora, responsável e conta com acesso encerrado |
+| Uma mensagem sai duas vezes ou na hora errada? | Relógio controlado, falha do canal, repetição da confirmação e assinatura adulterada |
 | Os testes percebem um erro? | Cada proteção é quebrada em cópia descartável. Quebra não percebida vira teste |
 
 Um teste passa a valer depois de falhar pelo motivo certo. O PostgreSQL roda a suíte inteira com o usuário comum da
