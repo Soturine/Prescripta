@@ -136,7 +136,9 @@ def test_the_return_belongs_to_who_left(doctor, chart, db_session, how) -> None:
 )
 def test_a_server_that_points_elsewhere_is_refused(doctor, chart, changes) -> None:
     chart.changes = changes
-    assert _start(doctor, chart)[0].status_code == 502
+    refused = _start(doctor, chart)[0]
+    why = "PKCE" if "code_challenge_methods_supported" in changes else "outro endereço"
+    assert (refused.status_code, why in refused.text) == (502, True)
 
 
 @pytest.mark.parametrize("how", ["code", "no_patient", "another_patient", "mixed", "first_page"])

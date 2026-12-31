@@ -1,6 +1,6 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, com a v1.7.0 pronta para publicar. A próxima onda é a v1.8.0. Para quem for continuar o trabalho, pessoa ou agente.
+Atualizado em 2026-12-31, com a v1.7.0 publicada e a v1.8.0 em validação no ramo `feat/international`. Para quem for continuar o trabalho, pessoa ou agente.
 
 ## Estado
 
@@ -10,7 +10,7 @@ Atualizado em 2026-12-31, com a v1.7.0 pronta para publicar. A próxima onda é 
 | v1.5.0: prontuário por profissão e agenda avançada | Concluída. [Pedido e entrega](README.md) |
 | v1.6.0: portal do paciente e comunicação | Concluída. [Pedido e entrega](README.md) |
 | v1.7.0: financeiro, assinatura simulada e estoque | Concluída. [Pedido e entrega](README.md) |
-| v1.8.0: espanhol e interoperabilidade | Não começou |
+| v1.8.0: outros países, outros sistemas e implantação | Código pronto, em validação. [Pedido e entrega](README.md) |
 | v1.9.0: celular, PWA e extensões | Não começou |
 | v2.0.0: consolidação | Não começou |
 
@@ -65,10 +65,25 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
 - A sessão do banco vem de `DbSession`, em `backend/app/database/session.py`. Não declare outra: a gravação precisa
   terminar antes da resposta.
 
-## O que começar na v1.8.0
+## Como países, conexões e implantação funcionam
 
-Espanhol e interoperabilidade. O texto da interface e das mensagens já sai de catálogos. Moeda, fuso e idioma já são da
-organização. FHIR, CDS Hooks e OMOP existem em parte e sem alegar conformidade. Reler o mandato antes de começar.
+- `country.py` guarda os perfis. Perfil mudado sobe `PROFILES_VERSION`. O país não escolhe idioma sozinho nem torna documento
+  obrigatório.
+- Regra de outro país entra em `coverage.not_evaluated` como `source_jurisdiction`. É isso que impede resultado favorável.
+- Conexão nova passa por `connection_with(escopo, módulo)`. Escopo novo entra em `NEEDS`, com a permissão da pessoa. Nenhuma
+  rota de conexão usa `current_user`.
+- `scripts/simulate_ehr.py` e `scripts/smart_sandbox.py` são o outro lado nos testes. Mudou o contrato? Rode os dois. Para o
+  validador oficial da HL7, use `simulate_ehr.py --save` e a versão 7.0.11.
+- A transferência leva toda tabela com dono, menos `LEFT_BEHIND`, e o que está em `CATALOG`. Tabela nova já entra. Campo novo da
+  organização que não valha em outra instalação precisa ser limpo em `receive`.
+- `scripts/staging.sh drill` cria e apaga o próprio ambiente. Precisa de Docker e leva cerca de quatro minutos.
+- Na CI, passo com `| tee` precisa de `shell: bash` escrito. Sem isso, a falha do primeiro comando se perde.
+
+## O que começar na v1.9.0
+
+Celular e extensões: instalação como aplicativo sem guardar dado de saúde no aparelho, decisão sobre aplicativo nativo, avisos
+assinados para outros sistemas e jornada de recepção e paciente no telefone. As conexões da v1.8.0 são a base das extensões.
+Reler o mandato antes de começar.
 
 ## Pendências que dependem de alguém
 

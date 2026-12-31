@@ -577,15 +577,18 @@ def test_two_orders_in_the_same_call_are_checked_against_each_other(outside, ord
 @pytest.mark.parametrize("key", ["patient", "weight"])
 def test_missing_essentials_ask_for_the_data(outside, order, key) -> None:
     del order["prefetch"][key]
-    assert _send(outside, order).status_code == 412
+    asked = _send(outside, order)
+    assert (asked.status_code, f"prefetch.{key}" in asked.text) == (412, True)
 
 
 def test_data_of_another_patient_is_refused(outside, order) -> None:
     other = copy.deepcopy(order)
     other["prefetch"]["allergies"]["entry"][0]["resource"]["patient"]["reference"] = "Patient/ext-2"
-    assert _send(outside, other).status_code == 400
+    refused = _send(outside, other)
+    assert (refused.status_code, "de outro paciente" in refused.text) == (400, True)
     order["prefetch"]["patient"]["id"] = "ext-2"
-    assert _send(outside, order).status_code == 400
+    refused = _send(outside, order)
+    assert (refused.status_code, "não é o do contexto" in refused.text) == (400, True)
 
 
 @pytest.mark.parametrize("how", ["missing", "empty", "first_page", "unclear"])
@@ -616,7 +619,8 @@ def test_wrong_types_are_refused_not_crashed(outside, order, path) -> None:
     wrong = {"resourceType": kind, "subject": {"reference": "Patient/ext-1"}, "code": "x",
              "medicationCodeableConcept": ["x"]}  # fmt: skip
     target[path[-1]] = [{"resource": wrong}]
-    assert _send(outside, order).status_code == 400
+    refused = _send(outside, order)
+    assert (refused.status_code, "fora do formato" in refused.text) == (400, True)
 
 
 def test_feedback_keeps_the_outcome_and_not_the_comment(outside, order) -> None:

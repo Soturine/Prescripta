@@ -145,27 +145,11 @@ class SmartLaunch:
         resources = [self._read(f"Patient/{patient}", token)]
         if (resources[0].get("resourceType"), resources[0].get("id")) != ("Patient", patient):
             raise SmartProblem("server_refused", "O outro prontuário respondeu outro paciente.")
-        notices = []
-        for kind, label in KINDS.items():
-            page = self._read(kind, token, patient=patient)
-            if page.get("resourceType") != "Bundle":
-                raise SmartProblem("server_refused", f"O outro prontuário não enviou {label}.")
-            if any(link.get("relation") == "next" for link in page.get("link") or []):
-                # Metade de uma lista de alergias parece uma lista inteira.
-                raise SmartProblem("too_many", "Há registros demais para trazer de uma vez.")
-            for entry in page.get("entry") or []:
-                resource = entry.get("resource") or {}
-                if resource.get("resourceType") == kind:
-                    self._about(resource, patient)
-                    resources.append(resource)
-                elif resource.get("resourceType") == "OperationOutcome":
-                    notices += [
-                        f"Aviso do outro prontuário sobre {label}: {text[:200]}"
-                        for issue in resource.get("issue") or []
-                        if (text := str(issue.get("diagnostics") or issue.get("code") or ""))
-                    ]
-            if resources[-1]["resourceType"] != kind:
-                notices.append(f"Não veio nada sobre {label}. Isso não quer dizer que não há.")
+        notices: list[str] = []
+        for kind in KINDS:
+            items, said = self._list(kind, patient, token)
+            resources += items
+            notices += said
         bundle = {
             "resourceType": "Bundle",
             "type": "collection",
@@ -175,6 +159,32 @@ class SmartLaunch:
             return Found(bundle, FhirBundleImporter().import_bundle(bundle), notices)
         except ValueError as exc:
             raise SmartProblem("server_refused", f"A resposta não pôde ser lida: {exc}") from exc
+
+    def _list(self, kind: str, patient: str, token: str) -> tuple[list[dict[str, Any]], list[str]]:
+        """Os registros de um tipo e o que faltou, para o silêncio não parecer um "não tem"."""
+
+        label = KINDS[kind]
+        page = self._read(kind, token, patient=patient)
+        if page.get("resourceType") != "Bundle":
+            raise SmartProblem("server_refused", f"O outro prontuário não enviou {label}.")
+        if any(link.get("relation") == "next" for link in page.get("link") or []):
+            # Metade de uma lista de alergias parece uma lista inteira.
+            raise SmartProblem("too_many", "Há registros demais para trazer de uma vez.")
+        items, notices = [], []
+        for entry in page.get("entry") or []:
+            resource = entry.get("resource") or {}
+            if resource.get("resourceType") == kind:
+                self._about(resource, patient)
+                items.append(resource)
+            elif resource.get("resourceType") == "OperationOutcome":
+                notices += [
+                    f"Aviso do outro prontuário sobre {label}: {text[:200]}"
+                    for issue in resource.get("issue") or []
+                    if (text := str(issue.get("diagnostics") or issue.get("code") or ""))
+                ]
+        if not items:
+            notices.append(f"Não veio nada sobre {label}. Isso não quer dizer que não há.")
+        return items, notices
 
     @staticmethod
     def _about(resource: dict[str, Any], patient: str) -> None:
