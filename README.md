@@ -87,7 +87,7 @@ As [26 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Concorrência tratada no banco | [Disputas reais entre conexões](backend/tests/test_cds_idempotency_concurrency_pg.py) e a [trava contra reserva dupla](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Segurança e privacidade | [Autorização por objeto](backend/app/services/object_authorization.py) e [modelo de ameaça](docs/security/threat-model.md) |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Desempenho medido | [Lista de 500 relatórios: de 1.506 para 3 consultas](docs/performance/v1.2.0-http-benchmark.md) |
+| Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 

@@ -91,7 +91,7 @@ The [26 full images](docs/assets/current/) include dark theme, English and mobil
 | Concurrency handled in the database | [Real contention between connections](backend/tests/test_cds_idempotency_concurrency_pg.py) and the [double-booking constraint](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Security and privacy | [Object-level authorization](backend/app/services/object_authorization.py) and [threat model](docs/security/threat-model.md) |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Measured performance | [List of 500 reports: from 1,506 to 3 queries](docs/performance/v1.2.0-http-benchmark.md) |
+| Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
 | Tests proven to fail | [Protections broken on purpose](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
