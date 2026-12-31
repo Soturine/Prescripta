@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from sqlalchemy import JSON, MetaData, create_engine, inspect
@@ -104,4 +104,5 @@ def _filler(column, now: datetime):
     if isinstance(column.type, JSON):
         return {}
     kind = column.type.python_type
-    return {str: "x", int: 0, float: 0.0, bool: False, datetime: now}[kind]
+    values = {str: "x", int: 0, float: 0.0, bool: False, datetime: now, date: now.date()}
+    return values[kind]

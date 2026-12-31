@@ -6,13 +6,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
-from app.database import (  # noqa: F401
-    clinic_models,
-    message_models,
-    models,
-    portal_models,
-    record_models,
-)
+from app.database import tenant_tables  # noqa: F401  (registra todas as tabelas)
 from app.database.session import Base
 
 config = context.config

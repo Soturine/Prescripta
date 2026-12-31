@@ -16,6 +16,7 @@ from app.api.routes import (
     ai_tasks,
     audit,
     auth,
+    billing,
     cds,
     clinic,
     clinical_protocols,
@@ -24,6 +25,7 @@ from app.api.routes import (
     data_quality,
     evidence,
     exports,
+    finance,
     integrations,
     medication_catalog,
     medications,
@@ -39,6 +41,7 @@ from app.api.routes import (
     reports,
     research,
     research_agents,
+    stock,
     terminology,
     users,
 )
@@ -60,8 +63,11 @@ from app.database.session import (
     init_db,
 )
 from app.database.tenancy import bypasses_row_security
+from app.domain.billing import BillingError
+from app.domain.finance import FinanceError
 from app.domain.organization import Module, OrganizationError
 from app.domain.portal import PortalError
+from app.domain.stock import StockError
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.clinical_record_service import RecordError
@@ -204,6 +210,66 @@ def portal_rule(_request: Request, exc: PortalError) -> JSONResponse:
     )
 
 
+_FINANCE_ERRORS = {
+    **dict.fromkeys(
+        ("not_found", "patient_not_found", "service_not_found", "appointment_not_found",
+         "practitioner_not_found"),
+        status.HTTP_404_NOT_FOUND,
+    ),
+    "price_change_forbidden": status.HTTP_403_FORBIDDEN,
+    **dict.fromkeys(
+        ("invalid_amount", "invalid_quantity", "invalid_percent", "invalid_period",
+         "discount_above_total", "card_data", "due_before_issue", "payer_required",
+         "line_incomplete", "line_differs", "another_patient", "reason_required", "future_date",
+         "before_original", "already_expired", "statement_format", "statement_columns",
+         "statement_date", "statement_amount", "day_not_over"),
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ),
+}  # fmt: skip
+
+
+@app.exception_handler(FinanceError)
+def finance_rule(_request: Request, exc: FinanceError) -> JSONResponse:
+    where = {"line": exc.line} if exc.line else {}
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc), **where}},
+        status_code=_FINANCE_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
+_BILLING_ERRORS = {
+    "price_not_found": status.HTTP_404_NOT_FOUND,
+    "checkout_not_found": status.HTTP_404_NOT_FOUND,
+    "subscription_not_found": status.HTTP_404_NOT_FOUND,
+    "payment_declined": status.HTTP_402_PAYMENT_REQUIRED,
+    "notice_format": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "unknown_plan": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "another_currency": status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+@app.exception_handler(BillingError)
+def billing_rule(_request: Request, exc: BillingError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_BILLING_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
+_STOCK_ERRORS = {
+    "not_found": status.HTTP_404_NOT_FOUND,
+    "already_expired": status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+@app.exception_handler(StockError)
+def stock_rule(_request: Request, exc: StockError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_STOCK_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
 # Módulo de cada grupo de rotas. Sem módulo, a rota faz parte do núcleo e não se desliga.
 _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (auth.router, None),
@@ -233,12 +299,18 @@ _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (clinic.router, Module.SCHEDULING),
     (clinic.public_router, None),
     (portal.router, Module.PORTAL),
+    (finance.router, Module.FINANCE),
+    (stock.router, Module.STOCK),
     (messages.router, None),
     # Quem entra aqui não é usuário da clínica: a própria sessão confere o módulo.
     (portal.self_router, None),
     (settings_routes.router, None),
     (organization.router, None),
     (platform.router, None),
+    # Contratar não depende do que já foi contratado.
+    (billing.router, None),
+    (billing.webhook_router, None),
+    (billing.platform_router, None),
 )
 for router, module in _ROUTERS:
     app.include_router(

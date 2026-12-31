@@ -538,6 +538,7 @@ def test_reception_reaches_only_administrative_data(
         Capability.SCHEDULE_READ_UNIT.value,
         Capability.SCHEDULE_MANAGE.value,
         Capability.PORTAL_MANAGE.value,
+        Capability.FINANCE_RECEIVE.value,
     }
     headers = clinic.headers["reception"]
     found = clinic.client.get("/api/clinic/patients", headers=headers, params={"q": "fictic"})

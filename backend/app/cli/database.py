@@ -19,6 +19,8 @@ from app.database.session import engine
 
 RUNTIME_ROLE = "prescripta_app"
 READ_ONLY = ("alembic_version",)
+# A aplicação só acrescenta. Corrigir é lançar de novo.
+APPEND_ONLY = ("finance_entries", "finance_postings", "stock_movements")
 
 
 def ensure_runtime_role(owner: Engine, password: str, role: str = RUNTIME_ROLE) -> None:
@@ -44,13 +46,17 @@ def ensure_runtime_role(owner: Engine, password: str, role: str = RUNTIME_ROLE) 
             "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}",
         ):
             raw.execute(sql.SQL(statement).format(name))
-        for table in READ_ONLY:
-            if raw.execute("SELECT to_regclass(%s)", (table,)).fetchone()[0]:
-                raw.execute(
-                    sql.SQL("REVOKE INSERT, UPDATE, DELETE ON {} FROM {}").format(
-                        sql.Identifier(table), name
+        for tables, denied in (
+            (READ_ONLY, "INSERT, UPDATE, DELETE"),
+            (APPEND_ONLY, "UPDATE, DELETE"),
+        ):
+            for table in tables:
+                if raw.execute("SELECT to_regclass(%s)", (table,)).fetchone()[0]:
+                    raw.execute(
+                        sql.SQL("REVOKE {} ON {} FROM {}").format(
+                            sql.SQL(denied), sql.Identifier(table), name
+                        )
                     )
-                )
 
 
 def main() -> int:

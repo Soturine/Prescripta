@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
+from app.database.billing_models import BillingPriceModel
 from app.database.clinic_models import (
     ClinicAppointmentEventModel,
     ClinicAppointmentModel,
@@ -15,6 +16,7 @@ from app.database.clinic_models import (
     ClinicSeriesModel,
     ClinicServiceModel,
 )
+from app.database.finance_models import FinancePriceModel
 from app.database.models import (
     ActiveIngredientModel,
     ClinicalVocabularyModel,
@@ -41,15 +43,27 @@ from app.database.portal_models import (
     PortalSettingsModel,
 )
 from app.database.record_models import ClinicalRecordModel, RecordTemplateModel
+from app.database.stock_models import StockItemModel
 from app.database.tenancy import act_for_institution, acting_for, declare
+from app.domain.billing import Interval
+from app.domain.finance import Method
 from app.domain.portal import ALL_SCOPES, Relation, TermKind
 from app.domain.user import ROLE_PROFESSION, UserRole
+from app.schemas.billing_schema import BillingPriceCreate
 from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolCreate,
     InstitutionalClinicalProtocolVersionCreate,
     ProtocolVersionReviewRequest,
 )
 from app.schemas.clinical_record_schema import RecordCreate, RecordDraft
+from app.schemas.finance_schema import (
+    BillCreate,
+    ChargeCreate,
+    ChargeLineWrite,
+    PayoutRuleWrite,
+    PriceWrite,
+    Settlement,
+)
 from app.schemas.pharmacy_schema import PharmacyInterventionCreate
 from app.schemas.portal_schema import PortalShareCreate, PortalTermPublish
 from app.schemas.research_schema import (
@@ -65,11 +79,15 @@ from app.schemas.research_schema import (
     ResearchStudyCreate,
     StudyProtocolVersionCreate,
 )
+from app.schemas.stock_schema import StockEntry, StockItemWrite
+from app.services.billing_providers import provider_name
 from app.services.capability_policy import allowed_capabilities
 from app.services.clinical_profile import normalize_patient_payload
 from app.services.clinical_record_service import ClinicalRecordService
 from app.services.controlled_vocabulary import VOCABULARY
 from app.services.data_quality_service import DataQualityService
+from app.services.finance_payables import Payables
+from app.services.finance_receivables import Receivables
 from app.services.institutional_protocol_service import (
     InstitutionalClinicalProtocolService,
 )
@@ -80,6 +98,8 @@ from app.services.portal_access import login_digest
 from app.services.portal_content import PortalDesk, PortalSharing
 from app.services.research_analysis_service import ResearchAnalysisService
 from app.services.research_service import ResearchService
+from app.services.stock_service import StockService
+from app.services.subscription_service import SubscriptionPlatform
 
 DEMO_INSTITUTION = "demo"
 SECOND_INSTITUTION = "espaco-escuta"
@@ -126,6 +146,8 @@ def seed_demo_data(db: Session) -> None:
     _seed_records(db)
     _seed_portal(db)
     _seed_second_clinic(db)
+    _seed_money(db)
+    _seed_plan_prices(db)
     declare(db, platform=None, login_email=None)
     db.commit()
 
@@ -1877,6 +1899,132 @@ def _seed_clinic(db: Session) -> None:
                 to_status=status,
                 details={"origin": "demo_seed"},
                 actor_user_id=reception.id,
+            )
+        )
+
+
+def _seed_money(db: Session) -> None:
+    """Balcão com valores de exemplo: uma conta quitada, uma vencida e uma por cobrar."""
+
+    if db.scalar(
+        select(FinancePriceModel.id)
+        .where(FinancePriceModel.institution_id == DEMO_INSTITUTION)
+        .limit(1)
+    ) or db.scalar(
+        select(StockItemModel.id).where(StockItemModel.institution_id == DEMO_INSTITUTION).limit(1)
+    ):
+        return
+    admin, doctor, psychologist, reception = (
+        db.scalar(
+            select(UserModel).where(
+                UserModel.institution_id == DEMO_INSTITUTION,
+                UserModel.email == f"{name}@prescripta.local",
+            )
+        )
+        for name in ("admin", "medico", "psicologia", "recepcao")
+    )
+    services = {
+        item.name: item
+        for item in db.scalars(
+            select(ClinicServiceModel).where(ClinicServiceModel.institution_id == DEMO_INSTITUTION)
+        )
+    }
+    location = db.scalar(
+        select(ClinicLocationModel).where(ClinicLocationModel.institution_id == DEMO_INSTITUTION)
+    )
+    patients = list(db.scalars(select(PatientModel).order_by(PatientModel.id).limit(2)))
+    if (
+        None in (admin, doctor, psychologist, reception, location)
+        or not {"Consulta", "Retorno"} <= services.keys()
+        or len(patients) < 2
+    ):
+        return
+    tz = ZoneInfo(location.timezone)
+    today = datetime.now(tz).date()
+    visited = today - timedelta(days=14)
+    desk = Receivables(db, admin)
+    for name, amount in (("Consulta", 15_000), ("Retorno", 8_000)):
+        desk.set_price(
+            PriceWrite(
+                service_id=services[name].id, amount=amount, valid_from=today - timedelta(days=60)
+            )
+        )
+    visits = []
+    for patient, practitioner, name, clock in (
+        (patients[0], psychologist, "Consulta", time(9)),
+        (patients[1], doctor, "Consulta", time(10)),
+        (patients[0], doctor, "Retorno", time(11)),
+    ):
+        starts_at = datetime.combine(visited, clock, tzinfo=tz).astimezone(UTC)
+        ends_at = starts_at + timedelta(minutes=services[name].duration_minutes)
+        visit = ClinicAppointmentModel(
+            institution_id=DEMO_INSTITUTION, patient_id=patient.id,
+            practitioner_id=practitioner.id, location_id=location.id,
+            service_id=services[name].id, starts_at=starts_at, ends_at=ends_at,
+            occupied_until=ends_at, status="completed", created_by_user_id=reception.id,
+        )  # fmt: skip
+        db.add(visit)
+        db.flush()
+        db.add(
+            ClinicAppointmentEventModel(
+                appointment_id=visit.id, action="create", to_status="completed",
+                details={"origin": "demo_seed"}, actor_user_id=reception.id,
+            )  # fmt: skip
+        )
+        visits.append(visit)
+    for visit, paid in zip(visits[:2], (15_000, 5_000), strict=True):
+        charge = desk.create(
+            ChargeCreate(
+                patient_id=visit.patient_id, issued_on=visited,
+                due_on=today - timedelta(days=7), lines=[ChargeLineWrite(appointment_id=visit.id)],
+            ),  # fmt: skip
+            None,
+        )
+        desk.receive(
+            charge.id, Settlement(amount=paid, method=Method.PIX, occurred_on=visited), None
+        )
+    bills = Payables(db, admin)
+    bills.set_rule(
+        PayoutRuleWrite(
+            practitioner_id=psychologist.id, percent=Decimal(60),
+            valid_from=today - timedelta(days=60),
+        )  # fmt: skip
+    )
+    bills.create(
+        BillCreate(
+            payee_name="Imobiliária fictícia", category="rent", amount=120_000,
+            due_on=today + timedelta(days=5),
+        ),  # fmt: skip
+        None,
+    )
+    stock = StockService(db, admin)
+    for sku, name, unit, minimum, lot, quantity in (
+        ("LUVA-M", "Luva de procedimento M", "caixas", 10, "EX-101", 4),
+        ("GAZE-10", "Gaze 10 cm", "pacotes", 20, "EX-202", 60),
+        ("PAPEL-MACA", "Papel para maca", "rolos", 5, "EX-303", 12),
+    ):
+        item = stock.save(StockItemWrite(sku=sku, name=name, unit=unit, minimum=minimum))
+        stock.enter(
+            item.id,
+            StockEntry(lot=lot, expires_on=today + timedelta(days=400), quantity=quantity),
+            None,
+        )
+
+
+def _seed_plan_prices(db: Session) -> None:
+    """Valores inventados, só onde o pagamento é simulado. O projeto não define preço real."""
+
+    if provider_name() != "simulated" or db.scalar(select(BillingPriceModel.id).limit(1)):
+        return
+    platform = SubscriptionPlatform(db, None)
+    for plan, interval, amount, trial in (
+        ("practice", Interval.MONTH, 1_000, 14),
+        ("clinic", Interval.MONTH, 3_000, 14),
+        ("clinic", Interval.YEAR, 30_000, 0),
+    ):
+        platform.add_price(
+            BillingPriceCreate(
+                plan=plan, interval=interval, currency="BRL", amount=amount, trial_days=trial
             )
         )
 

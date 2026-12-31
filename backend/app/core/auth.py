@@ -26,6 +26,8 @@ WRITABLE_WHEN_READ_ONLY = (
     f"{settings.api_prefix}/auth/",
     f"{settings.api_prefix}/organization/export",
     f"{settings.api_prefix}/organization/deletion",
+    # Regularizar a assinatura é o que devolve a gravação.
+    f"{settings.api_prefix}/subscription/",
 )
 
 

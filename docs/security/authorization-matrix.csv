@@ -35,6 +35,7 @@ POST,/api/auth/mfa/recovery-codes,propria conta,propria conta,propria conta,prop
 POST,/api/auth/password,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/sessions/end-others,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/switch,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
+POST,/api/billing/webhooks/{provider},so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor
 POST,/api/cds/prescription-check,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/clinic/appointments,nao,sim,sim,nao,sim,nao,nao,nao,sim,sim,sim,sim,sim,sim
 POST,/api/clinic/appointments,nao,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
@@ -95,6 +96,49 @@ GET,/api/exports/imports/{import_id}.json,nao,sim,sim,sim,nao,sim,nao,sim,nao,na
 GET,/api/exports/prescriptions/{audit_id}.csv,nao,sim,sim,sim,nao,sim,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/exports/prescriptions/{audit_id}.json,nao,sim,sim,sim,nao,sim,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/exports/reports/{report_id}.json,nao,sim,sim,sim,nao,sim,nao,sim,nao,nao,nao,nao,nao,nao
+GET,/api/finance/billable,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+GET,/api/finance/bills,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/bills,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/bills/{bill_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/bills/{bill_id}/cancel,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/bills/{bill_id}/payments,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/charges,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/charges,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+GET,/api/finance/charges/{charge_id},sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/charges/{charge_id}/adjustments,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/charges/{charge_id}/cancel,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/charges/{charge_id}/credit,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/charges/{charge_id}/receipts,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+GET,/api/finance/closings,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/closings,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/closings/reopen,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/entries/{entry_id}/receipt,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/entries/{entry_id}/refunds,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/entries/{entry_id}/undo,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/exports,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/packages,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/packages,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/packages/{package_id}/close,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/packages/{package_id}/uses,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+DELETE,/api/finance/packages/{package_id}/uses/{use_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/patients/{patient_id},sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/patients/{patient_id}/credit,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/patients/{patient_id}/credit/returns,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/payout-rules,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/payout-rules,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/payouts,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/payouts/preview,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/prices,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/finance/prices,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/problems,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/report,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/settings,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+PUT,/api/finance/settings,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/statement,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/statement,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/statement/{line_id}/ignore,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/statement/{line_id}/match,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/finance/statement/{line_id}/reopen,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/health,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/integrations/csv/import,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/integrations/fhir/import-bundle,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
@@ -123,7 +167,7 @@ PUT,/api/medications/{medication_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/medications/{medication_id}/counseling-summary,sim,sim,sim,sim,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/medications/{medication_id}/counseling-summary/generate,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/medications/{medication_id}/counseling-summary/review,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
-POST,/api/messages/receipts,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal
+POST,/api/messages/receipts,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor,so o fornecedor
 GET,/api/metrics,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/omop/compatibility,sim,nao,nao,nao,nao,nao,sim,sim,nao,nao,nao,nao,nao,nao
 POST,/api/omop/exports,sim,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao
@@ -175,6 +219,13 @@ POST,/api/pharmacy/interventions/{intervention_id}/resolve,nao,nao,nao,sim,nao,n
 POST,/api/pharmacy/reconciliation-items/{item_id}/decision,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/pharmacy/reconciliations,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/pharmacy/reconciliations/{reconciliation_id},nao,sim,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/platform/billing/events,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/platform/billing/prices,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/platform/billing/prices,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/platform/billing/prices/{price_id}/retire,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/platform/billing/reconcile,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/platform/billing/simulator/{institution_id}/advance,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/platform/billing/subscriptions,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/platform/organizations,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/platform/organizations,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/platform/organizations/{institution_id}/admin-invitation,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
@@ -336,6 +387,22 @@ GET,/api/settings/ai/models,sim,sim,sim,sim,nao,sim,sim,sim,nao,nao,nao,nao,nao,
 GET,/api/settings/ai/providers,sim,sim,sim,sim,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao
 POST,/api/settings/ai/select-model,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/settings/ai/test,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/stock/items,sim,nao,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/stock/items,sim,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+PUT,/api/stock/items/{item_id},sim,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/stock/items/{item_id}/counts,sim,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/stock/items/{item_id}/discards,sim,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/stock/items/{item_id}/entries,sim,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/stock/items/{item_id}/exits,sim,nao,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/stock/movements,sim,nao,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/stock/movements/{movement_id}/undo,sim,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/subscription,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/cancel,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/change,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/checkouts,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/resume,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/subscription/simulator/{reference},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/simulator/{reference},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/terminology/concepts,sim,nao,nao,nao,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao
 GET,/api/terminology/drift,sim,nao,nao,nao,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao
 GET,/api/terminology/mappings,sim,nao,nao,nao,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao

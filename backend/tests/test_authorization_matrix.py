@@ -92,11 +92,11 @@ def _matrix(client: TestClient, db: Session) -> str:
         if path.startswith(OWN_ACCOUNT):
             writer.writerow([method, path, *("propria conta" for _ in people)])
             continue
-        if path.startswith(PATIENT_ONLY) or (method, path) == SIGNED:
+        if path.startswith(PATIENT_ONLY) or (method, path) in SIGNED:
             for headers in people.values():
                 answer = client.request(method, _filled(path), headers=headers)
                 assert answer.status_code == 401, (method, path)
-            who = "so o canal" if (method, path) == SIGNED else "so paciente"
+            who = "so o fornecedor" if (method, path) in SIGNED else "so paciente"
             writer.writerow([method, path, *(who for _ in people)])
             continue
         # Identificador malformado e corpo vazio: a capacidade é conferida antes dos dois, e a
@@ -339,9 +339,26 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "location_id": s["location"],
         "practitioner_id": s["doctor"],
     },
+    ("POST", "/api/finance/patients/{patient_id}/credit"): lambda s: {
+        "amount": 1,
+        "method": "pix",
+    },
+    ("POST", "/api/finance/charges"): lambda s: {
+        "patient_id": s["patient"],
+        "due_on": "2099-01-01",
+        "lines": [{"description": "Item ficticio", "unit_amount": 1}],
+    },
+    ("POST", "/api/finance/packages"): lambda s: {
+        "patient_id": s["patient"],
+        "service_id": s["service"],
+        "sessions": 2,
+        "unit_amount": 1,
+        "due_on": "2099-01-01",
+    },
 }
-# Exige horário livre; `test_clinic_operations` e `test_clinic_series` cobrem com a agenda montada.
+# Exige horário livre ou crédito; os testes da agenda e do financeiro cobrem com isso montado.
 ELSEWHERE = {
+    ("POST", "/api/finance/patients/{patient_id}/credit/returns"),
     ("POST", "/api/clinic/appointments"),
     ("POST", "/api/clinic/series"),
     ("POST", "/api/clinic/series/preview"),
@@ -385,10 +402,10 @@ def _ids(db: Session, scene: dict, path: str) -> str:
 
 
 def _clinical_rows(db: Session) -> dict[str, Any]:
-    """Tudo menos a trilha de auditoria, que precisa registrar a recusa."""
+    """Tudo menos a trilha, que registra a recusa, e a linha vazia que serve de trava do livro."""
 
     db.expire_all()
-    ignored = {"audit_events", "login_throttles"}
+    ignored = {"audit_events", "login_throttles", "finance_settings"}
     return {
         table.name: sorted(map(repr, db.execute(sa.select(table)).all()))
         for table in Base.metadata.sorted_tables
@@ -429,6 +446,10 @@ def test_only_the_right_relationship_writes_about_a_patient(
     assert refused == [], "\n".join(map(str, refused))
 
 
+# Cadastro, acesso e dinheiro são da instituição e não mostram nada clínico.
+ADMINISTRATIVE = ("/api/access/", "/api/portal-admin/", "/api/finance/")
+
+
 def test_only_a_current_relationship_reads_a_patient(client: TestClient, scene) -> None:
     # Só existem depois de um envio, ou pedem um estudo; a recusa a quem é de fora vale mesmo assim.
     without_content = {"/file", "/extraction", "/psychological-context", "/patient-journey/"}
@@ -441,7 +462,7 @@ def test_only_a_current_relationship_reads_a_patient(client: TestClient, scene) 
     opened, refused = [], []
     for path, query in reads:
         target = _filled(path, str(scene["patient"]))
-        managed_by_institution = path.startswith(("/api/access/", "/api/portal-admin/"))
+        managed_by_institution = path.startswith(ADMINISTRATIVE)
         for name, headers in scene["people"].items():
             status = client.get(target, headers=headers, params=query).status_code
             if name == "ligado":

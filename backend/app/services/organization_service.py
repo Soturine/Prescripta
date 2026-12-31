@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import hash_password, verify_password
+from app.database.billing_models import BillingSubscriptionModel
 from app.database.models import (
     IdentityModel,
     InstitutionInvitationModel,
@@ -23,6 +24,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.tenancy import act_for_institution, acting_for, declare
+from app.domain.billing import LIVE
 from app.domain.organization import (
     PLANS,
     TRANSITIONS,
@@ -65,7 +67,12 @@ def digest(token: str) -> str:
 
 
 def access_to(institution: InstitutionModel) -> Access:
-    return access_for(institution.status, institution.trial_ends_on, datetime.now(UTC).date())
+    return access_for(
+        institution.status,
+        datetime.now(UTC).date(),
+        institution.trial_ends_on,
+        institution.subscribed_until,
+    )
 
 
 def modules_of(institution: InstitutionModel) -> frozenset[Module]:
@@ -299,6 +306,8 @@ class OrganizationService:
             raise OrganizationError(
                 "invalid_transition", "Mudança de estado não permitida a partir do estado atual."
             )
+        if target in {OrganizationStatus.DELETION_REQUESTED, OrganizationStatus.ARCHIVED}:
+            self._refuse_with_subscription(institution.id)
         now = datetime.now(UTC)
         institution.status_before_deletion = (
             current.value if target is OrganizationStatus.DELETION_REQUESTED else None
@@ -317,6 +326,21 @@ class OrganizationService:
         )
         self.db.flush()
         return institution
+
+    def _refuse_with_subscription(self, institution_id: str) -> None:
+        """Sair não pode deixar uma cobrança correndo no fornecedor."""
+
+        running = self.db.scalar(
+            select(BillingSubscriptionModel.id).where(
+                BillingSubscriptionModel.institution_id == institution_id,
+                BillingSubscriptionModel.status.in_(LIVE),
+                BillingSubscriptionModel.cancelling.is_(False),
+            )
+        )
+        if running is not None:
+            raise OrganizationError(
+                "subscription_running", "Cancele a assinatura antes de encerrar a organização."
+            )
 
     def cancel_deletion(self, actor: UserModel) -> InstitutionModel:
         institution = self.get(lock=True)

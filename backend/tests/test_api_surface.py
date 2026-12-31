@@ -53,8 +53,8 @@ PUBLIC = {
     ("POST", "/api/portal/password/forgotten"),
     ("POST", "/api/portal/password/reset"),
 }
-# Pede a assinatura do canal de mensagens; `test_messages` cobre quem é ouvido.
-SIGNED = ("POST", "/api/messages/receipts")
+# Pedem a assinatura do fornecedor; `test_messages` e `test_subscriptions` cobrem quem é ouvido.
+SIGNED = {("POST", "/api/messages/receipts"), ("POST", "/api/billing/webhooks/{provider}")}
 # Pedem a sessão do paciente, que é outra: nenhuma conta da clínica entra.
 PATIENT_ONLY = "/api/portal/"
 
