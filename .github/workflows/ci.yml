@@ -143,6 +143,37 @@ jobs:
         working-directory: .
         run: python scripts/build_site.py && node scripts/check-site-browser.mjs
 
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Libraries compared with the backend
+        run: python ../scripts/update_demo_lock.py --check
+      - name: Install dependencies
+        run: npm install --global npm@11.18.0 && python ../scripts/check_install_scripts.py && npm ci
+      - name: Build the browser demo
+        run: npm run demo:build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Demo in three browsers
+        run: npm run demo:test
+      - name: Site with the demo
+        run: python ../scripts/build_site.py ../_site --with-demo
+
   postgres:
     runs-on: ubuntu-latest
     services:
@@ -185,7 +216,7 @@ jobs:
           python -m pytest -q -rs
 
   smoke:
-    needs: [repository-quality, backend, frontend, frontend-visual, postgres]
+    needs: [repository-quality, backend, frontend, frontend-visual, demo, postgres]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -202,7 +233,7 @@ jobs:
         run: python -m pytest tests/test_product_readiness_v081.py tests/test_auth_api.py --maxfail=1
 
   release-readiness:
-    needs: [repository-quality, backend, frontend, frontend-visual, postgres, smoke]
+    needs: [repository-quality, backend, frontend, frontend-visual, demo, postgres, smoke]
     if: always()
     runs-on: ubuntu-latest
     steps:
