@@ -251,6 +251,28 @@ def test_accepting_a_second_reading_adds_to_what_was_accepted(client, headers) -
     assert bundle["reviewed_entities"]["medications"] == ["sertralina", "diazepam"]
 
 
+def test_accepting_a_document_keeps_the_vocabulary_codes(client, headers) -> None:
+    patient_id = _patient(client, headers)
+    url = f"/api/patients/{patient_id}"
+    stored = {
+        "mental_health_factors": ["transtorno_bipolar"],
+        "reproductive_gynecologic_factors": ["uso_anticoncepcional_hormonal"],
+    }
+    assert client.put(url, headers=headers, json=stored).status_code == 200
+    extraction = _extraction(client, headers, patient_id)
+    answer = _review(
+        client,
+        headers,
+        patient_id,
+        extraction["id"],
+        decision="accept",
+        accepted_entities={"medications": ["sertralina"]},
+    )
+    assert answer.status_code == 200, answer.text
+    after = client.get(url, headers=headers).json()
+    assert {field: after[field] for field in stored} == stored
+
+
 @pytest.mark.skipif(
     not os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "").startswith("postgresql"),
     reason="Concorrência real exige PostgreSQL (PRESCRIPTA_TEST_DATABASE_URL).",

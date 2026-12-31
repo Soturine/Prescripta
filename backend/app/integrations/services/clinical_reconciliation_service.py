@@ -25,7 +25,7 @@ from app.schemas.integration_schema import (
 )
 from app.services.audit_service import AuditService
 from app.services.clinical_profile import refresh_profile
-from app.services.controlled_vocabulary import category_for_patient_field
+from app.services.controlled_vocabulary import category_for_patient_field, merge_factors
 from app.services.normalizer import merge_terms, normalize_text
 from app.services.patient_functional_profile import PatientFunctionalProfileService
 from app.services.patient_identifier_service import (
@@ -749,7 +749,7 @@ class ClinicalReconciliationService:
             code = imported.get("mapped_code") if isinstance(imported, dict) else None
             value = code or self._imported_term(imported)
             current = getattr(patient, item.field_path, [])
-            setattr(patient, item.field_path, merge_terms(current, [value]))
+            setattr(patient, item.field_path, merge_factors(item.field_path, current, [value]))
         elif item.field_path == "comorbidities":
             value = self._imported_term(imported)
             patient.comorbidities = merge_terms(patient.comorbidities, [value])

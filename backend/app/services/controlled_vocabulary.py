@@ -223,6 +223,11 @@ CATEGORY_FIELD_MAP = {
     "gastrointestinal_history": "gastrointestinal",
 }
 
+FACTOR_CATEGORY = {
+    "mental_health_factors": "mental_health",
+    "reproductive_gynecologic_factors": "reproductive_gynecologic",
+}
+
 
 def entries_for_category(category: str) -> list[VocabularyEntry]:
     return [entry for entry in VOCABULARY if entry.category == category]
@@ -264,6 +269,12 @@ def normalize_clinical_terms(category: str, values: list[str] | None) -> list[st
         seen.add(code)
         normalized_terms.append(code)
     return normalized_terms
+
+
+def merge_factors(field: str, existing: list[str] | None, incoming: list[str]) -> list[str]:
+    """Soma fatores sem trocar o código guardado por texto solto, que perde o rótulo na tela."""
+
+    return normalize_clinical_terms(FACTOR_CATEGORY[field], [*(existing or []), *incoming])
 
 
 def _kept_text(value: str) -> str | None:

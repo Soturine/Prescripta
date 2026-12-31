@@ -47,6 +47,7 @@ from app.services.clinical_text_extraction import (
     ground_external_items,
     segment,
 )
+from app.services.controlled_vocabulary import merge_factors
 from app.services.normalizer import merge_terms
 
 # Recorte enviado ao contexto; o total fora dele é declarado em `omitted`.
@@ -729,11 +730,13 @@ class PatientHistoryService:
             patient.adverse_reactions,
             list(entities.get("adverse_reactions") or []),
         )
-        patient.mental_health_factors = merge_terms(
+        patient.mental_health_factors = merge_factors(
+            "mental_health_factors",
             patient.mental_health_factors,
             list(entities.get("mental_health_factors") or []),
         )
-        patient.reproductive_gynecologic_factors = merge_terms(
+        patient.reproductive_gynecologic_factors = merge_factors(
+            "reproductive_gynecologic_factors",
             patient.reproductive_gynecologic_factors,
             list(entities.get("reproductive_factors") or []),
         )

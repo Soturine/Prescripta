@@ -135,7 +135,7 @@ def test_patient_document_extraction_review_and_knowledge_bundle(
     assert len(bundle.json()["reviewed_documents"]) == 1
     assert "sertralina" in bundle.json()["reviewed_entities"]["medications"]
     assert "sertralina" in patient.json()["current_medications"]
-    assert "transtorno bipolar" in " ".join(patient.json()["mental_health_factors"]).lower()
+    assert "transtorno_bipolar" in " ".join(patient.json()["mental_health_factors"]).lower()
 
 
 def test_weight_age_height_bundle_and_psychotropic_rules_are_used(
