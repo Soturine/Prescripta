@@ -57,6 +57,22 @@ describe("PatientForm", () => {
     expect(screen.getByLabelText("Nome")).toHaveValue("");
   });
 
+  it.each([
+    ["pt-BR", "Altura cm", "Idade", "Informe 1 ou mais.", "Informe 130 ou menos."],
+    ["en-US", "Height cm", "Age", "Enter 1 or more.", "Enter 130 or less."],
+  ])("explica cada campo recusado no idioma da tela (%s)", async (locale, height, age, low, high) => {
+    await i18n.changeLanguage(locale);
+    const onSubmit = vi.fn();
+    render(<PatientForm initialPatient={{ ...patient, birth_date: null }} submitLabel="Salvar" onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText(height), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText(age), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByText(low)).toBeVisible();
+    expect(screen.getByLabelText(height)).toHaveAccessibleDescription(low);
+    expect(screen.getByLabelText(age)).toHaveAccessibleDescription(high);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("salvar sem mexer preserva o que estava registrado", async () => {
     const onSubmit = vi.fn();
     render(<PatientForm initialPatient={patient} submitLabel="Salvar" onSubmit={onSubmit} />);

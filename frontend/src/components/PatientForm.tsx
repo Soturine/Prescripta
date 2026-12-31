@@ -164,7 +164,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
   }
 
   return (
-    <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
+    <form className="grid gap-4" noValidate onSubmit={handleSubmit(submit)}>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField error={errors.name?.message} label={t("patientForm.name")}>
           <input className="field" {...register("name")} />
@@ -196,8 +196,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
           />
         </FormField>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientForm.heightCm")}</span>
+        <FormField error={errors.height_cm?.message} label={t("patientForm.heightCm")}>
           <input
             className="field"
             min="0"
@@ -207,7 +206,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
               setValueAs: (value) => (value === "" ? undefined : Number(value)),
             })}
           />
-        </label>
+        </FormField>
 
         <label className="grid gap-1.5">
           <span className="label">{t("patientForm.dosingSex")}</span>
@@ -271,7 +270,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
           <span className="label">{t("patientForm.neuropsychiatric")}</span>
           <input
             className="field"
-            placeholder="uso_isrs, epilepsia_convulsoes"
+            placeholder={t("common.catalogTermExample", { terms: "uso de ISRS, epilepsia" })}
             {...register("mental_health_factors")}
           />
         </label>
@@ -280,7 +279,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
           <span className="label">{t("patientForm.reproductive")}</span>
           <input
             className="field"
-            placeholder="uso_anticoncepcional_hormonal, gestante"
+            placeholder={t("common.catalogTermExample", { terms: "anticoncepcional hormonal, gestante" })}
             {...register("reproductive_gynecologic_factors")}
           />
         </label>

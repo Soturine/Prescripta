@@ -2479,5 +2479,16 @@
     "none_comorbidities": "Sem comorbidades conhecidas",
     "none_current_medications": "Não usa medicamentos",
     "none_adverse_reactions": "Sem reações anteriores conhecidas"
+  },
+  "validation": {
+    "required": "Preencha este campo.",
+    "number": "Informe um número.",
+    "above": "Informe um valor maior que {{limit}}.",
+    "atLeast": "Informe {{limit}} ou mais.",
+    "atMost": "Informe {{limit}} ou menos.",
+    "tooLong": "Use até {{limit}} caracteres.",
+    "tooShort": "Use ao menos {{limit}} caracteres.",
+    "integer": "Informe um número inteiro.",
+    "invalid": "Confira este valor."
   }
 }

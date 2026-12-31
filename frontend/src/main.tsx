@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import i18n from "./i18n";
+import "./i18n/validation";
 import "./index.css";
 import { queryClient } from "./services/session";
 import { applyTheme, watchTheme } from "./theme";

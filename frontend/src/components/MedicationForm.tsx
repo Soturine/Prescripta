@@ -258,7 +258,7 @@ export default function MedicationForm({
   }
 
   return (
-    <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
+    <form className="grid gap-4" noValidate onSubmit={handleSubmit(submit)}>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField error={errors.brand_name?.message} label={t("medicationForm.brand")}>
           <input className="field" placeholder="Novalgina Demo" {...register("brand_name")} />
@@ -314,8 +314,7 @@ export default function MedicationForm({
           {t("medicationForm.doseByWeight")}
         </label>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("medicationForm.doseMgKg")}</span>
+        <FormField error={errors.dose_mg_per_kg?.message} label={t("medicationForm.doseMgKg")}>
           <input
             className="field"
             min="0"
@@ -325,10 +324,9 @@ export default function MedicationForm({
               setValueAs: (value) => (value === "" ? undefined : Number(value)),
             })}
           />
-        </label>
+        </FormField>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("medicationForm.maxDuration")}</span>
+        <FormField error={errors.max_duration_days?.message} label={t("medicationForm.maxDuration")}>
           <input
             className="field"
             min="1"
@@ -337,10 +335,9 @@ export default function MedicationForm({
               setValueAs: (value) => (value === "" ? undefined : Number(value)),
             })}
           />
-        </label>
+        </FormField>
 
-        <label className="grid gap-1.5">
-          <span className="label">{t("medicationForm.maxCumulative")}</span>
+        <FormField error={errors.max_cumulative_dose_mg?.message} label={t("medicationForm.maxCumulative")}>
           <input
             className="field"
             min="0"
@@ -350,7 +347,7 @@ export default function MedicationForm({
               setValueAs: (value) => (value === "" ? undefined : Number(value)),
             })}
           />
-        </label>
+        </FormField>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -522,7 +519,7 @@ export default function MedicationForm({
         />
         <TagInput
           label={t("medicationForm.reproductive")}
-          placeholder={t("common.catalogTermExample", { terms: "uso_anticoncepcional_hormonal, gestante" })}
+          placeholder={t("common.catalogTermExample", { terms: "anticoncepcional hormonal, gestante" })}
           {...register("reproductive_cautions")}
         />
         <TagInput label={t("medicationForm.organs")} placeholder="renal, gastrointestinal" {...register("organs_involved")} />

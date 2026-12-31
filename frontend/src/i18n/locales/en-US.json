@@ -2479,5 +2479,16 @@
     "none_comorbidities": "No known comorbidities",
     "none_current_medications": "Takes no medications",
     "none_adverse_reactions": "No known previous reactions"
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "number": "Enter a number.",
+    "above": "Enter a value above {{limit}}.",
+    "atLeast": "Enter {{limit}} or more.",
+    "atMost": "Enter {{limit}} or less.",
+    "tooLong": "Use up to {{limit}} characters.",
+    "tooShort": "Use at least {{limit}} characters.",
+    "integer": "Enter a whole number.",
+    "invalid": "Check this value."
   }
 }
