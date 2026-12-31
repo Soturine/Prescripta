@@ -11,7 +11,7 @@ from app.database.models import (
     PatientPsychologicalContextModel,
     UserModel,
 )
-from app.database.session import get_db
+from app.database.session import get_db, reserve_sqlite_writer
 from app.domain.clinical_state import ABSENT_CODES, present_condition
 from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
@@ -37,6 +37,7 @@ from app.schemas.patient_schema import (
     PatientUpdate,
     QuickTriageRequest,
 )
+from app.services import scanned_pages
 from app.services.audit_service import AuditService
 from app.services.care_timeline_service import CareTimelineService
 from app.services.clinical_document_ingestion import DocumentIngestionError
@@ -486,8 +487,15 @@ def read_scanned_pages(
     document = db.get(PatientClinicalDocumentModel, document_id) if patient else None
     if document is None or document.patient_id != patient_id:
         raise HTTPException(status_code=404, detail="Documento não encontrado.")
+    service = PatientHistoryService(db)
+    pending = service.unread_scans(document)
+    if not pending:
+        return document
+    content = document.file.content
+    # A leitura leva segundos: encerra a transação para não segurar as gravações dos outros.
+    db.commit()
     try:
-        return PatientHistoryService(db).read_scans(document, current_user)
+        pages = scanned_pages.read(content, pending)
     except ScanError as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS
@@ -495,6 +503,8 @@ def read_scanned_pages(
             else status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={"code": exc.code, "message": str(exc)},
         ) from exc
+    reserve_sqlite_writer(db, "POST")
+    return service.save_scans(document, pages, current_user)
 
 
 @router.post(

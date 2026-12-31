@@ -21,7 +21,6 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
-from app.database.session import reserve_sqlite_writer
 from app.domain.clinical_state import REQUIRED_CONTEXT, clinical_states, missing_labels
 from app.domain.document_review import (
     ReviewConflictError,
@@ -237,20 +236,20 @@ class PatientHistoryService:
         )
         return document
 
-    def read_scans(
-        self, document: PatientClinicalDocumentModel, user: UserModel
+    @staticmethod
+    def unread_scans(document: PatientClinicalDocumentModel) -> list[int]:
+        manifest = document.file.page_manifest if document.file else []
+        return [page["number"] for page in manifest if page["status"] == "needs_ocr"]
+
+    def save_scans(
+        self,
+        document: PatientClinicalDocumentModel,
+        pages: dict[int, scanned_pages.ScannedPage],
+        user: UserModel,
     ) -> PatientClinicalDocumentModel:
+        """Grava o que foi lido. O documento pode ter mudado durante a leitura: confere de novo."""
+
         file = document.file
-        manifest = file.page_manifest if file else []
-        pending = [page["number"] for page in manifest if page["status"] == "needs_ocr"]
-        if not pending:
-            return document
-        content = file.content
-        # A leitura leva segundos: encerra a transação para não segurar as gravações dos outros. A
-        # gravação confere o estado de novo.
-        self.db.commit()
-        pages = scanned_pages.read(content, pending)
-        reserve_sqlite_writer(self.db, "POST")
         self.db.refresh(document, with_for_update=True)
         self.db.refresh(file, attribute_names=["page_manifest"])
         texts = document.raw_text.split(PAGE_BREAK)
@@ -278,7 +277,7 @@ class PatientHistoryService:
                 "patient_id": document.patient_id,
                 "engine": "tesseract",
                 "pages": {str(number): page.status for number, page in sorted(pages.items())},
-                "pages_left": len(set(pending) - set(pages)),
+                "pages_left": len(self.unread_scans(document)),
             },
         )
         return document
