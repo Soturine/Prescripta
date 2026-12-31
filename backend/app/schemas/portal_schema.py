@@ -98,6 +98,13 @@ class PortalLogin(StrictModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+class PortalDemoAccount(BaseModel):
+    institution_id: str
+    name: str
+    email: str
+    password: str
+
+
 class PortalPasswordChange(StrictModel):
     password: str = Field(min_length=1, max_length=200)
     new_password: NewPassword

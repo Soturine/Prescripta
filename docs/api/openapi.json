@@ -17877,6 +17877,34 @@
         "title": "PortalChange",
         "type": "object"
       },
+      "PortalDemoAccount": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "institution_id": {
+            "title": "Institution Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "institution_id",
+          "name",
+          "email",
+          "password"
+        ],
+        "title": "PortalDemoAccount",
+        "type": "object"
+      },
       "PortalExport": {
         "additionalProperties": false,
         "properties": {
@@ -41663,6 +41691,32 @@
           }
         },
         "summary": "Change Appointment",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/portal/demo-accounts": {
+      "get": {
+        "description": "Pessoa fictícia do seed local. Vazio em qualquer outro ambiente.",
+        "operationId": "demo_accounts_api_portal_demo_accounts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalDemoAccount"
+                  },
+                  "title": "Response Demo Accounts Api Portal Demo Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Accounts",
         "tags": [
           "portal"
         ]

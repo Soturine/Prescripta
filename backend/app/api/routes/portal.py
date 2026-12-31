@@ -23,6 +23,7 @@ from app.database.portal_models import (
     PortalSettingsModel,
     PortalUploadModel,
 )
+from app.database.seed import DEMO_INSTITUTION, PORTAL_ACCOUNT
 from app.database.session import get_db
 from app.domain.messaging import MessageStatus
 from app.domain.organization import Access
@@ -36,6 +37,7 @@ from app.schemas.portal_schema import (
     PortalBooking,
     PortalBookingOptions,
     PortalChange,
+    PortalDemoAccount,
     PortalExport,
     PortalInvitationPreview,
     PortalInvite,
@@ -292,6 +294,20 @@ def _open(db: Session, request: Request, response: Response, account: PortalAcco
         max_age=int(SESSION_VALID_FOR.total_seconds()),
         path=COOKIE_PATH,
     )
+
+
+@self_router.get("/demo-accounts", response_model=list[PortalDemoAccount])
+def demo_accounts() -> list[PortalDemoAccount]:
+    """Pessoa fictícia do seed local. Vazio em qualquer outro ambiente."""
+
+    if not (settings.auto_seed and is_local_environment(settings.environment)):
+        return []
+    name, email, password = PORTAL_ACCOUNT
+    return [
+        PortalDemoAccount(
+            institution_id=DEMO_INSTITUTION, name=name, email=email, password=password
+        )
+    ]
 
 
 @self_router.post("/invitations/preview", response_model=PortalInvitationPreview)

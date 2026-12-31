@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -35,8 +35,14 @@ from app.database.models import (
     SpecialtyModel,
     UserModel,
 )
+from app.database.portal_models import (
+    PortalAccountModel,
+    PortalLinkModel,
+    PortalSettingsModel,
+)
 from app.database.record_models import ClinicalRecordModel, RecordTemplateModel
 from app.database.tenancy import act_for_institution, acting_for, declare
+from app.domain.portal import ALL_SCOPES, Relation, TermKind
 from app.domain.user import ROLE_PROFESSION, UserRole
 from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolCreate,
@@ -45,6 +51,7 @@ from app.schemas.clinical_protocol_schema import (
 )
 from app.schemas.clinical_record_schema import RecordCreate, RecordDraft
 from app.schemas.pharmacy_schema import PharmacyInterventionCreate
+from app.schemas.portal_schema import PortalShareCreate, PortalTermPublish
 from app.schemas.research_schema import (
     AnalysisPlanCreate,
     CohortDefinitionCreate,
@@ -69,11 +76,15 @@ from app.services.institutional_protocol_service import (
 from app.services.normalizer import normalize_text
 from app.services.patient_identifier_service import hash_identifier, mask_identifier
 from app.services.pharmacy_workflow_service import PharmacyWorkflowService
+from app.services.portal_access import login_digest
+from app.services.portal_content import PortalDesk, PortalSharing
 from app.services.research_analysis_service import ResearchAnalysisService
 from app.services.research_service import ResearchService
 
 DEMO_INSTITUTION = "demo"
 SECOND_INSTITUTION = "espaco-escuta"
+# Pessoa fictícia que entra no portal da clínica de demonstração.
+PORTAL_ACCOUNT = ("Ana Exemplo", "ana@portal.local", "Portal@12345")
 SECOND_CLINIC_ADMIN = (
     "Administração Espaço Escuta",
     "admin.escuta@prescripta.local",
@@ -113,6 +124,7 @@ def seed_demo_data(db: Session) -> None:
     _seed_v088_workflows(db)
     _seed_clinic(db)
     _seed_records(db)
+    _seed_portal(db)
     _seed_second_clinic(db)
     declare(db, platform=None, login_email=None)
     db.commit()
@@ -1630,6 +1642,99 @@ def _seed_records(db: Session) -> None:
         ),
     )
     service.sign(record.id, record.version)
+
+
+def _seed_portal(db: Session) -> None:
+    """Uma conta que cuida dos próprios dados e acompanha outra pessoa."""
+
+    if db.scalar(select(PortalAccountModel.id).limit(1)):
+        return
+    admin = _demo_user(db, "admin@prescripta.local")
+    reception = _demo_user(db, "recepcao@prescripta.local")
+    author = _demo_user(db, "fisioterapia@prescripta.local")
+    patients = db.scalars(
+        select(PatientModel)
+        .where(PatientModel.institution_id == DEMO_INSTITUTION)
+        .order_by(PatientModel.id)
+        .limit(2)
+    ).all()
+    if None in (admin, reception, author) or len(patients) < 2:
+        return
+    now = datetime.now(UTC)
+    for patient in patients:
+        if patient.birth_date is None and patient.age is not None:
+            patient.birth_date = date(now.year - patient.age, 1, 1)
+    for service in db.scalars(
+        select(ClinicServiceModel).where(ClinicServiceModel.institution_id == DEMO_INSTITUTION)
+    ):
+        service.portal_bookable = True
+    db.add(
+        PortalSettingsModel(
+            institution_id=DEMO_INSTITUTION,
+            cancel_notice_hours=24,
+            contact="Recepção fictícia, segunda a sexta, das 8h às 18h.",
+        )
+    )
+    name, email, password = PORTAL_ACCOUNT
+    account = PortalAccountModel(
+        institution_id=DEMO_INSTITUTION,
+        login_sha256=login_digest(DEMO_INSTITUTION, email),
+        email=email,
+        name=name,
+        hashed_password=hash_password(password),
+        locale="pt-BR",
+    )
+    own, other = patients
+    db.add(account)
+    db.flush()
+    for patient, relation, basis, valid_until in (
+        (own, Relation.SELF, None, None),
+        (other, Relation.AUTHORIZED, "Autorização fictícia assinada", now + timedelta(days=90)),
+    ):
+        db.add(
+            PortalLinkModel(
+                institution_id=DEMO_INSTITUTION,
+                account_id=account.id,
+                patient_id=patient.id,
+                relation=relation.value,
+                scopes=sorted(ALL_SCOPES),
+                basis=basis,
+                valid_until=valid_until,
+                created_by_user_id=reception.id,
+            )
+        )
+    db.flush()
+    PortalDesk(db, admin).publish_term(
+        PortalTermPublish(
+            key="aviso-de-privacidade",
+            kind=TermKind.NOTICE,
+            title="Como cuidamos dos seus dados",
+            purpose="Explicar o que o portal mostra e quem vê",
+            body=(
+                "Texto fictício, só para demonstração. O portal mostra os seus horários e o que a "
+                "clínica liberou para você. O que você envia é lido por uma pessoa da equipe antes "
+                "de entrar no prontuário. Você pode pedir correção, cópia ou exclusão dos dados a "
+                "qualquer momento, e uma pessoa responde."
+            ),
+        )
+    )
+    sharing = PortalSharing(db, author)
+    record = db.scalar(
+        select(ClinicalRecordModel).where(
+            ClinicalRecordModel.patient_id == own.id,
+            ClinicalRecordModel.author_user_id == author.id,
+            ClinicalRecordModel.status == "signed",
+        )
+    )
+    if record is not None:
+        sharing.share(PortalShareCreate(patient_id=own.id, record_id=record.id))
+    sharing.share(
+        PortalShareCreate(
+            patient_id=own.id,
+            title="Para a próxima sessão",
+            text="Orientação fictícia: venha com roupa confortável e traga os exames que tiver.",
+        )
+    )
 
 
 def _seed_demo_patient_access(db: Session) -> None:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import io
 import json
 import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -541,3 +541,26 @@ def test_the_organization_copy_carries_no_portal_password(desk: Desk) -> None:
     (account,) = archive.read("data/portal_accounts.jsonl").decode().splitlines()
     assert "ana@portal.test" in account
     assert {"hashed_password", "login_sha256"}.isdisjoint(json.loads(account))
+
+
+def test_the_demonstration_opens_with_the_published_account(
+    db_session, monkeypatch
+) -> None:
+    from app.api.routes import portal as routes
+    from app.database.seed import seed_demo_data
+
+    seed_demo_data(db_session)
+    monkeypatch.setattr(routes, "settings", replace(routes.settings, auto_seed=True))
+    person = TestClient(app)
+    account = person.get("/api/portal/demo-accounts").json()
+    entered = {key: value for key, value in account[0].items() if key != "name"}
+    assert person.post("/api/portal/login", json=entered).status_code == 204
+    me = person.get("/api/portal/me").json()
+    assert [item["relation"] for item in me["people"]] == ["self", "authorized"]
+    assert me["pending_notices"] == 1
+    (term,) = person.get("/api/portal/account/terms").json()
+    person.post(f"/api/portal/account/terms/{term['id']}", json={"accepted": True})
+    shares = person.get(f"/api/portal/patients/{me['people'][0]['patient_id']}/shares").json()
+    assert {item["kind"] for item in shares} == {"guidance", "record"}
+    monkeypatch.setattr(routes, "settings", replace(routes.settings, auto_seed=False))
+    assert person.get("/api/portal/demo-accounts").json() == []

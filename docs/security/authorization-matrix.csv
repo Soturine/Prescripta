@@ -213,6 +213,7 @@ GET,/api/portal/account/terms,so paciente,so paciente,so paciente,so paciente,so
 POST,/api/portal/account/terms/{term_id},so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 GET,/api/portal/appointments/{appointment_id}/calendar,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/appointments/{appointment_id}/{action},so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
+GET,/api/portal/demo-accounts,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/portal/invitations/accept,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/portal/invitations/preview,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/portal/login,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica

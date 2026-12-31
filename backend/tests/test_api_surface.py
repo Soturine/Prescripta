@@ -48,6 +48,7 @@ PUBLIC = {
     ("POST", "/api/public/booking/request"),
     ("POST", "/api/portal/invitations/preview"),
     ("POST", "/api/portal/invitations/accept"),
+    ("GET", "/api/portal/demo-accounts"),
     ("POST", "/api/portal/login"),
     ("POST", "/api/portal/password/forgotten"),
     ("POST", "/api/portal/password/reset"),
