@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import i18n from "../i18n";
 import type { Patient } from "../types/patient";
 import PatientDetails from "./PatientDetails";
 
@@ -11,7 +10,7 @@ const apiMocks = vi.hoisted(() => ({
   createPatientAccessGrant: vi.fn(), createPatientDocument: vi.fn(), extractPatientDocument: vi.fn(), uploadPatientDocument: vi.fn(), downloadPatientDocument: vi.fn(), fetchPatientDocumentExtraction: vi.fn(),
   fetchPatient: vi.fn(), fetchPatientAccessGrants: vi.fn(), fetchPatientCareTeam: vi.fn(),
   fetchPatientClinicalContext: vi.fn(), fetchPatientDocuments: vi.fn(), fetchPatientFunctionalProfile: vi.fn(),
-  fetchPatientKnowledgeBundle: vi.fn(), fetchPatientPsychologicalContext: vi.fn(), fetchPatientTimeline: vi.fn(),
+  fetchPatientKnowledgeBundle: vi.fn(), fetchPatientPsychologicalContext: vi.fn(), fetchCareTimeline: vi.fn(),
   quickTriagePatient: vi.fn(), reviewPatientDocumentExtraction: vi.fn(), revokePatientAccessGrant: vi.fn(),
   updatePatient: vi.fn(), updatePatientFunctionalProfile: vi.fn(), updatePatientPsychologicalContext: vi.fn(),
 }));
@@ -35,6 +34,12 @@ function renderPage() {
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/patients/7"]}><Routes><Route path="/patients/:patientId" element={<PatientDetails />} /></Routes></MemoryRouter></QueryClientProvider>);
 }
 
+const event = {
+  kind: "clinical_event", source: { kind: "clinical_event", id: 1, system: null }, title: "Exame fictício", summary: null,
+  occurred_at: "2026-07-29T12:00:00Z", precision: "instant", status: "pending_review", author: null, visit_id: null,
+  restricted: false, addenda: 0, follow_up_days: null,
+};
+
 beforeEach(() => {
   authMock.mockReturnValue({ can: () => true });
   apiMocks.fetchPatient.mockResolvedValue(patient);
@@ -47,7 +52,7 @@ beforeEach(() => {
     last_reviewed_at: null, created_at: null, updated_at: null, unknown_fields: ["operates_machinery"], educational_notice: "Demo",
   });
   apiMocks.fetchPatientDocuments.mockResolvedValue([{ id: 2, patient_id: 7, document_type: "clinical_note", title: "Laudo fictício", summary: "Resumo", source_type: "manual_text", source_system: "prescripta", document_date: null, uploaded_at: "2026-07-29", raw_text: "Texto", structured_payload: {}, extracted_entities: { allergy: "demo" }, confidence: 0.9, validation_status: "pending", review_status: "pending_review", file_hash: null, storage_path: null }]);
-  apiMocks.fetchPatientTimeline.mockResolvedValue([{ id: 1, title: "Cadastro", event_type: "patient.created" }]);
+  apiMocks.fetchCareTimeline.mockResolvedValue({ items: [event], total: 1, not_shown: [] });
   apiMocks.fetchPatientKnowledgeBundle.mockResolvedValue({ reviewed_documents: [{}], reviewed_extractions: [{}], medication_history: [], missing_data: ["creatinina"] });
   apiMocks.fetchPatientPsychologicalContext.mockResolvedValue({ id: 4, patient_id: 7, purpose: "treatment", medication_safety_factors: ["adesão"], confidential_notes: "Nota confidencial fictícia", consent_status: "recorded", policy_reference: "POL-DEMO", updated_by_user_id: 3, created_at: "2026-01-01", updated_at: "2026-07-29" });
   apiMocks.fetchPatientAccessGrants.mockResolvedValue([{ id: 5, patient_id: 7, user_id: 2, institution_id: "demo", capability: "patient.read", purpose: "treatment", reason: "Equipe assistencial", starts_at: "2026-01-01", expires_at: null, revoked_at: null, status: "active", care_episode_id: null }]);
@@ -66,14 +71,40 @@ beforeEach(() => {
 });
 
 describe("workspace do paciente", () => {
-  it("não pede nem mostra como vazio o histórico que a pessoa não pode ler", async () => {
-    apiMocks.fetchPatientTimeline.mockClear();
-    authMock.mockReturnValue({ can: (capability: string) => capability !== "patient.timeline.read" });
+  it("diz o que o perfil não lê e quando a data do fato é desconhecida", async () => {
+    apiMocks.fetchCareTimeline.mockResolvedValue({
+      items: [
+        { ...event, kind: "record", source: { kind: "record", id: 31, system: null }, title: "Evolução", status: "signed", restricted: true, author: "Psi Fictícia" },
+        { ...event, title: "Laudo antigo", kind: "document", precision: "day", occurred_at: "2020-05-04T00:00:00Z", source: { kind: "document", id: 2, system: "prescripta" } },
+        { ...event, precision: "recorded" },
+      ],
+      total: 3,
+      not_shown: ["clinical_event", "protocol"],
+    });
     renderPage();
-    expect(await screen.findByRole("link", { name: "Registros de atendimento" })).toHaveAttribute("href", "/patients/7/records");
-    expect(await screen.findByText("Laudo fictício")).toBeVisible();
-    expect(apiMocks.fetchPatientTimeline).not.toHaveBeenCalled();
-    expect(screen.queryByText(i18n.t("documents.timelineEmpty"))).toBeNull();
+    const list = await screen.findByRole("list", { name: /do mais recente ao mais antigo/ });
+    expect(within(list).getByRole("link", { name: "Evolução" })).toHaveAttribute("href", "/records/31");
+    expect(within(list).getByText("Registro restrito")).toBeVisible();
+    expect(within(list).getByText("04/05/2020")).toBeVisible();
+    expect(within(list).getByText(/^Data do fato desconhecida/)).toBeVisible();
+    expect(screen.getByText("Seu perfil não inclui: eventos clínicos importados e protocolos.")).toBeVisible();
+  });
+
+  it("separa falha de histórico vazio e busca o resto sem repetir itens", async () => {
+    apiMocks.fetchCareTimeline.mockRejectedValue(new Error("rede"));
+    const { unmount } = renderPage();
+    expect(await screen.findByText("Não foi possível carregar a linha do tempo.")).toBeVisible();
+    expect(screen.queryByText("Nenhum evento registrado ainda.")).toBeNull();
+    unmount();
+
+    const second = { ...event, title: "Segundo", source: { ...event.source, id: 2 } };
+    apiMocks.fetchCareTimeline.mockImplementation(async (_id: number, { offset }: { offset: number }) => ({
+      items: offset ? [event, second] : [event], total: 2, not_shown: [],
+    }));
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Mostrar mais (1)" }));
+    expect(await screen.findByText("Segundo")).toBeVisible();
+    expect(screen.getAllByText("Exame fictício")).toHaveLength(1);
   });
 
   it("segmenta perfil, documentos, contexto sensível e vínculo", async () => {

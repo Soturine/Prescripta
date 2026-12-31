@@ -58,6 +58,14 @@ test("fisioterapia escreve, assina e acrescenta; a medicina lê e não altera", 
   await expect(page.getByText("Adendo fictício.")).toBeVisible();
   await page.getByText("Acrescentar ou corrigir").click();
   await expect(page.getByLabel("Tipo").getByRole("option", { name: "Correção" })).toHaveCount(0);
+
+  // O registro chega à linha do tempo sem cópia: o item aponta para ele.
+  await page.goto("/patients");
+  await page.locator("a[href^='/patients/']").first().click();
+  const timeline = page.getByRole("list", { name: /do mais recente ao mais antigo/ });
+  await expect(timeline.locator(`a[href='${address}']`)).toBeVisible();
+  await expectAccessible(page);
+  await shot(page, "linha-do-tempo");
 });
 
 test("o registro restrito da psicologia só existe para quem o escreveu", async ({ page }) => {

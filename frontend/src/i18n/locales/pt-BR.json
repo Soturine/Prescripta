@@ -218,7 +218,10 @@
     "completed_experimental_synthetic": "Concluído com dados sintéticos experimentais",
     "planned": "Planejado",
     "draft_needs_review": "Rascunho aguardando revisão",
-    "executed": "Executado"
+    "executed": "Executado",
+    "reviewed": "Revisado",
+    "recorded": "Registrado",
+    "superseded": "Substituído"
   },
   "risk": {
     "baixo": "Baixo",
@@ -988,7 +991,6 @@
     "functional": "Perfil funcional",
     "psychology": "Contexto psicológico",
     "access": "Equipe e acesso",
-    "activity": "Atividade",
     "edit": "Editar cadastro",
     "listLabel": "Pacientes autorizados",
     "pagination": "Paginação de pacientes",
@@ -1219,9 +1221,7 @@
     "reviewedDocuments": "Documentos revisados",
     "reviewedExtractions": "Extrações revisadas",
     "medicationHistory": "Medicamentos no histórico",
-    "missing": "Dados que faltam",
-    "timeline": "Linha do tempo",
-    "timelineEmpty": "Nenhum evento registrado ainda."
+    "missing": "Dados que faltam"
   },
   "validationStatus": {
     "demo": "Demonstrativo",
@@ -1394,7 +1394,10 @@
     "clinical_record_discarded": "Descartou rascunho de registro",
     "clinical_record_addendum": "Acrescentou adendo ao registro",
     "clinical_record_correction": "Corrigiu registro assinado",
-    "clinical_record_custody_transferred": "Transferiu guarda de registro restrito"
+    "clinical_record_custody_transferred": "Transferiu guarda de registro restrito",
+    "clinic_series_created": "Marcou série de horários",
+    "clinic_series_moved": "Remarcou datas de uma série",
+    "clinic_series_cancelled": "Cancelou datas de uma série"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -2458,7 +2461,44 @@
       "idempotency_key_reused": "Este pedido mudou. Tente de novo.",
       "stale_version": "Alguém alterou este compromisso agora há pouco. Os dados foram atualizados; confira e repita.",
       "outside_availability": "O profissional não atende nesta unidade neste horário.",
-      "duplicate_patient": "Já existe alguém com este nome e esta data de nascimento. Procure na lista."
+      "duplicate_patient": "Já existe alguém com este nome e esta data de nascimento. Procure na lista.",
+      "blocked": "Há feriado, férias ou bloqueio neste horário.",
+      "nonexistent_time": "Esta hora não existe nesse dia, por causa do horário de verão.",
+      "series_conflict": "Nada foi mudado, porque algumas datas não cabem.",
+      "unknown_date": "Uma das datas puladas não faz parte da série.",
+      "empty_series": "Não sobrou nenhuma data para marcar.",
+      "not_a_series": "Este compromisso não faz parte de uma série."
+    },
+    "series": {
+      "title": "Série",
+      "repeat": "Repetir",
+      "never": "Não repetir",
+      "every_one": "Toda semana",
+      "every_other": "A cada {{count}} semanas",
+      "count": "Quantidade de datas",
+      "countLimit": "Escolha de 2 a {{max}} datas.",
+      "dates": "Datas da série",
+      "skip": "Pular",
+      "skipDate": "Pular {{date}}",
+      "pending_one": "{{count}} data não cabe. Pule essa data ou escolha outro horário.",
+      "pending_other": "{{count}} datas não cabem. Pule essas datas ou escolha outro horário.",
+      "submit_one": "Marcar {{count}} horário",
+      "submit_other": "Marcar {{count}} horários",
+      "done_one": "{{count}} horário marcado: {{name}}.",
+      "done_other": "{{count}} horários marcados: {{name}}.",
+      "position": "Data {{position}} de {{total}}",
+      "detached": "Remarcada à parte. Não acompanha mudanças da série.",
+      "scope": "Aplicar a",
+      "onlyThis": "Só esta data",
+      "thisAndNext": "Esta e as próximas",
+      "moveHint": "As próximas mudam no mesmo número de dias, com a mesma hora. Se uma não couber, nada muda.",
+      "cancelHint": "Inclui as datas remarcadas à parte. O que já aconteceu continua registrado.",
+      "moved_one": "{{count}} data remarcada.",
+      "moved_other": "{{count}} datas remarcadas.",
+      "cancelled_one": "{{count}} data cancelada.",
+      "cancelled_other": "{{count}} datas canceladas.",
+      "kept_one": "{{count}} ficou como estava, por já ter começado, passado ou sido remarcada à parte.",
+      "kept_other": "{{count}} ficaram como estavam, por já terem começado, passado ou sido remarcadas à parte."
     }
   },
   "publicBooking": {
@@ -2948,5 +2988,36 @@
     "noKeeper": "Não há outra pessoa da psicologia em atividade para receber os registros.",
     "transfer": "Transferir guarda",
     "loadError": "Não foi possível carregar os modelos."
+  },
+  "careTimeline": {
+    "title": "Linha do tempo",
+    "hint": "Cada item vem da sua própria área. A linha do tempo não guarda cópia.",
+    "empty": "Nenhum evento registrado ainda.",
+    "more": "Mostrar mais ({{count}})",
+    "list": "Eventos do paciente, do mais recente ao mais antigo",
+    "recorded": "Data do fato desconhecida. Registrado em {{date}}",
+    "followUp_one": "Retorno sugerido em {{count}} dia",
+    "followUp_other": "Retorno sugerido em {{count}} dias",
+    "source": "Origem: {{system}}",
+    "notShown": "Seu perfil não inclui: {{kinds}}.",
+    "loadError": "Não foi possível carregar a linha do tempo.",
+    "kinds": {
+      "visit": "Atendimento",
+      "appointment": "Horário marcado",
+      "record": "Registro",
+      "document": "Documento",
+      "clinical_event": "Evento clínico",
+      "prescription_check": "Checagem de prescrição",
+      "protocol": "Protocolo"
+    },
+    "hiddenKinds": {
+      "clinical_event": "eventos clínicos importados",
+      "prescription_check": "checagens de prescrição",
+      "protocol": "protocolos",
+      "visit": "atendimentos",
+      "appointment": "horários marcados",
+      "record": "registros",
+      "document": "documentos"
+    }
   }
 }

@@ -220,15 +220,15 @@ export default function Agenda({ setup, location }: { setup: ClinicSetup; locati
         </button>
       ) : null}
 
-      {shown ? <AppointmentDialog appointment={shown} key={shown.id} onChange={setSelected} onClose={() => setSelected(null)} setup={setup} /> : null}
+      {shown ? <AppointmentDialog appointment={shown} key={shown.id} onChange={setSelected} onClose={() => setSelected(null)} onSeriesChange={(text) => { setSelected(null); setNotice(text); }} setup={setup} /> : null}
       {booking ? (
         <BookingDialog
           initialDay={day}
           location={location}
-          onBooked={(appointment) => {
+          onBooked={(appointment, total) => {
             const start = localTime(appointment.starts_at, zone);
             setBooking(false);
-            setNotice(t("schedule.booking.done", { name: appointment.patient.name, day: formatDay(start.day, locale, { dateStyle: "short" }), time: formatClock(appointment.starts_at, zone, locale) }));
+            setNotice(total > 1 ? t("schedule.series.done", { count: total, name: appointment.patient.name }) : t("schedule.booking.done", { name: appointment.patient.name, day: formatDay(start.day, locale, { dateStyle: "short" }), time: formatClock(appointment.starts_at, zone, locale) }));
             update({ date: start.day });
           }}
           onClose={() => setBooking(false)}

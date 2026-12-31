@@ -22,6 +22,7 @@ import type {
   MedicationCatalogSearchResult,
 } from "../types/catalog";
 import type { ApiHealth } from "../types/health";
+import type { CareTimeline } from "../types/careTimeline";
 import type {
   AdverseEffectTaxonomyEntry,
   Medication,
@@ -407,11 +408,8 @@ export async function reviewPatientDocumentExtraction(
   return response.data;
 }
 
-export async function fetchPatientTimeline(id: number) {
-  const response = await api.get<Array<Record<string, unknown>>>(
-    `/patients/${id}/timeline`,
-  );
-  return response.data;
+export async function fetchCareTimeline(id: number, params: { limit: number; offset: number }) {
+  return (await api.get<CareTimeline>(`/patients/${id}/care-timeline`, { params })).data;
 }
 
 export async function fetchPatientKnowledgeBundle(id: number) {

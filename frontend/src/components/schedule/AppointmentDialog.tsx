@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { currentLocale } from "../../i18n";
 import {
+  changeSeries,
   clinicErrorMessage,
   fetchAppointmentEvents,
   finishEncounter,
@@ -41,11 +42,13 @@ export default function AppointmentDialog({
   setup,
   onChange,
   onClose,
+  onSeriesChange,
 }: {
   appointment: Appointment;
   setup: ClinicSetup;
   onChange: (appointment: Appointment) => void;
   onClose: () => void;
+  onSeriesChange: (summary: string) => void;
 }) {
   const { t } = useTranslation();
   const { can, user } = useAuth();
@@ -56,6 +59,7 @@ export default function AppointmentDialog({
   const [reason, setReason] = useState<ReasonCode | "">("");
   const [slot, setSlot] = useState<ChosenSlot | null>(null);
   const [followUp, setFollowUp] = useState("");
+  const [rest, setRest] = useState(false);
   const { day } = localTime(appointment.starts_at, zone);
   const now = useNow();
   const isPast = new Date(appointment.starts_at).getTime() <= now;
@@ -76,6 +80,21 @@ export default function AppointmentDialog({
     },
     onError: () => queryClient.invalidateQueries({ queryKey: ["clinic"] }),
   });
+
+  const bulk = useMutation({
+    mutationFn: (payload: Parameters<typeof changeSeries>[2]) => changeSeries(appointment, mode === "cancel" ? "cancel" : "move", payload),
+    onSuccess: async (result) => {
+      await queryClient.invalidateQueries({ queryKey: ["clinic"] });
+      onSeriesChange(
+        [
+          t(mode === "cancel" ? "schedule.series.cancelled" : "schedule.series.moved", { count: result.changed }),
+          result.kept.length ? t("schedule.series.kept", { count: result.kept.length }) : "",
+        ].join(" ").trim(),
+      );
+    },
+  });
+  const failure = change.error ?? bulk.error;
+  const busy = change.isPending || bulk.isPending;
 
   const manages = can("schedule.manage");
   const conducts = can("encounter.conduct") && user?.id === appointment.practitioner.id;
@@ -107,6 +126,17 @@ export default function AppointmentDialog({
           <dd>{[appointment.location.name, appointment.resource?.name].filter(Boolean).join(", ")}</dd>
           <dt className="text-slate-600">{t("schedule.reminder")}</dt>
           <dd>{t(appointment.reminder_opt_in ? "schedule.reminderOn" : "schedule.reminderOff")}</dd>
+          {appointment.series ? (
+            <>
+              <dt className="text-slate-600">{t("schedule.series.title")}</dt>
+              <dd>
+                {t("schedule.series.position", { position: appointment.series.position, total: appointment.series.count })}
+                {", "}
+                {t("schedule.series.every", { count: appointment.series.every_weeks }).toLocaleLowerCase(locale)}
+                {appointment.series.detached ? <span className="block text-slate-600">{t("schedule.series.detached")}</span> : null}
+              </dd>
+            </>
+          ) : null}
           {appointment.encounter?.follow_up_days ? (
             <>
               <dt className="text-slate-600">{t("schedule.followUp")}</dt>
@@ -115,7 +145,7 @@ export default function AppointmentDialog({
           ) : null}
         </dl>
 
-        {change.isError ? <p className="field-error" role="alert">{clinicErrorMessage(change.error)}</p> : null}
+        {failure ? <p className="field-error" role="alert">{clinicErrorMessage(failure)}</p> : null}
         {mode === "view" ? (
           <div className="flex flex-wrap gap-2">
             {direct.map((action, index) => (
@@ -196,6 +226,13 @@ export default function AppointmentDialog({
             onSubmit={(event) => {
               event.preventDefault();
               if (!reason) return;
+              change.reset();
+              bulk.reset();
+              if (rest && appointment.series) {
+                if (mode === "cancel") bulk.mutate({ reason_code: reason });
+                else if (slot) bulk.mutate({ reason_code: reason, starts_at: slot.startsAt, practitioner_id: slot.practitionerId });
+                return;
+              }
               if (mode === "cancel") change.mutate(() => transitionAppointment(appointment, "cancel", reason));
               else if (slot) {
                 change.mutate(() =>
@@ -224,6 +261,20 @@ export default function AppointmentDialog({
                 />
               </>
             ) : null}
+            {appointment.series && MOVABLE.includes(appointment.status) ? (
+              <fieldset>
+                <legend className="label mb-1">{t("schedule.series.scope")}</legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                  {[false, true].map((all) => (
+                    <label className="flex min-h-9 items-center gap-2" key={String(all)}>
+                      <input checked={rest === all} name="series-scope" onChange={() => setRest(all)} type="radio" />
+                      {t(all ? "schedule.series.thisAndNext" : "schedule.series.onlyThis")}
+                    </label>
+                  ))}
+                </div>
+                {rest ? <p className="field-hint mt-1">{t(mode === "cancel" ? "schedule.series.cancelHint" : "schedule.series.moveHint")}</p> : null}
+              </fieldset>
+            ) : null}
             <label className="grid gap-1">
               <span className="label">{t("schedule.detail.reason")}</span>
               <select className="field" onChange={(event) => setReason(event.target.value as ReasonCode)} required value={reason}>
@@ -235,7 +286,7 @@ export default function AppointmentDialog({
             <div className="flex flex-wrap gap-2">
               <button
                 className={mode === "cancel" ? "btn-danger" : "btn-primary"}
-                disabled={!reason || (mode === "reschedule" && !slot) || change.isPending}
+                disabled={!reason || (mode === "reschedule" && !slot) || busy}
                 type="submit"
               >
                 {t(mode === "cancel" ? "schedule.actions.confirmCancel" : "schedule.actions.confirmReschedule")}

@@ -80,7 +80,16 @@ export type Appointment = {
     finished_at: string | null;
     follow_up_days: number | null;
   } | null;
+  series: { id: number; every_weeks: number; count: number; position: number; detached: boolean } | null;
 };
+
+export type SeriesPlan = Omit<BookingPayload, "fit_in" | "waitlist_id"> & {
+  every_weeks: number;
+  count: number;
+  skip_dates: string[];
+};
+export type SeriesDate = { date: string; starts_at: string | null; problem: string | null };
+export type SeriesChange = { changed: number; kept: number[] };
 
 export type AppointmentEvent = {
   id: number;

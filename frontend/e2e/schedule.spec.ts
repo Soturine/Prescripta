@@ -50,6 +50,56 @@ test("recepção marca, registra chegada, e o prontuário só abre durante o ate
   await expect(detail.getByText("30 dias")).toBeVisible();
 });
 
+test("recepção marca uma série, vê o que não cabe e encerra o que falta", async ({ page }) => {
+  await login(page, "recepcao");
+  // Segundas-feiras distantes, livres no seed. Cada unidade atende de segunda a sexta.
+  const monday = (weeks: number) => {
+    const day = new Date(`${localNow(0).day}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + ((8 - day.getUTCDay()) % 7) + 7 * weeks);
+    return day.toISOString().slice(0, 10);
+  };
+  const booking = page.getByRole("dialog", { name: "Marcar horário" });
+  const start = async (patient: string, from: string, count: number) => {
+    await page.getByRole("button", { name: "Marcar horário" }).click();
+    await booking.getByRole("searchbox", { name: "Paciente" }).fill(patient);
+    await booking.locator("li").getByRole("button").first().click();
+    await booking.getByLabel("Serviço").selectOption({ index: 1 });
+    await booking.getByLabel("Profissional").selectOption({ label: "Médico geral demo" });
+    await booking.getByLabel("A partir de").fill(from);
+    await booking.locator(".slot-chip").filter({ hasText: "08:00" }).first().click();
+    await booking.getByLabel("Repetir").selectOption({ label: "Toda semana" });
+    await booking.getByLabel("Quantidade de datas").fill(String(count));
+  };
+
+  await start("Ana Exemplo", monday(6), 3);
+  await booking.getByRole("button", { name: "Marcar 3 horários" }).click();
+  await expect(page.getByText(/^3 horários marcados:/)).toBeVisible();
+
+  // A segunda série começa uma semana antes e encontra a primeira no caminho.
+  await start("Carlos", monday(5), 2);
+  await expect(booking.getByText("O profissional já está ocupado neste horário. Escolha outro.")).toBeVisible();
+  await expect(booking.getByRole("button", { name: "Marcar horário" })).toBeDisabled();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  if (process.env.SERIES_SHOTS) {
+    await booking.getByLabel("Quantidade de datas").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SERIES_SHOTS}/series.png` });
+  }
+  await booking.getByRole("checkbox", { name: /^Pular / }).last().check();
+  await booking.getByRole("button", { name: "Marcar 1 horário" }).click();
+  await expect(page.getByText(/^Horário marcado:|^1 horário marcado:/)).toBeVisible();
+
+  await page.getByLabel("Ir para a data").fill(monday(6));
+  await page.locator(".appointment-block").first().click();
+  const detail = page.getByRole("dialog");
+  await expect(detail.getByText(/Data 1 de 3, toda semana/)).toBeVisible();
+  await detail.getByRole("button", { name: "Cancelar horário" }).click();
+  await detail.getByLabel("Esta e as próximas").check();
+  await detail.getByLabel(/Motivo administrativo/).selectOption({ index: 1 });
+  if (process.env.SERIES_SHOTS) await page.screenshot({ path: `${process.env.SERIES_SHOTS}/cancel.png` });
+  await detail.getByRole("button", { name: "Cancelar horário" }).click();
+  await expect(page.getByText("3 datas canceladas.")).toBeVisible();
+});
+
 test("recepção não alcança telas clínicas pelo endereço", async ({ page }) => {
   await login(page, "recepcao");
   for (const path of ["/patients", "/patients/1", "/reports", "/users"]) {

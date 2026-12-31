@@ -10,6 +10,7 @@ import FunctionalProfileCard from "../components/FunctionalProfileCard";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PatientDocuments from "../components/PatientDocuments";
+import PatientTimeline from "../components/PatientTimeline";
 import PatientForm from "../components/PatientForm";
 import QuickTriageForm from "../components/QuickTriageForm";
 import Badge from "../components/ui/Badge";
@@ -25,7 +26,6 @@ import {
   fetchPatientFunctionalProfile,
   fetchPatientKnowledgeBundle,
   fetchPatientPsychologicalContext,
-  fetchPatientTimeline,
   revokePatientAccessGrant,
   quickTriagePatient,
   updatePatientPsychologicalContext,
@@ -50,7 +50,6 @@ export default function PatientDetails() {
   const canManagePatient = can("patient.write");
   const canReadPsychology = can("patient.sensitive_psychology.read");
   const canWritePsychology = can("psychology.context.write");
-  const canReadTimeline = can("patient.timeline.read");
   const canManageAccess = can("access.manage");
   const queryClient = useQueryClient();
   const params = useParams();
@@ -69,11 +68,6 @@ export default function PatientDetails() {
     queryKey: ["patients", patientId, "functional-profile"],
     queryFn: () => fetchPatientFunctionalProfile(patientId),
     enabled: Number.isFinite(patientId),
-  });
-  const { data: timeline = [] } = useQuery({
-    queryKey: ["patients", patientId, "timeline"],
-    queryFn: () => fetchPatientTimeline(patientId),
-    enabled: Number.isFinite(patientId) && canReadTimeline,
   });
   const { data: knowledgeBundle } = useQuery({
     queryKey: ["patients", patientId, "knowledge-bundle"],
@@ -194,11 +188,11 @@ export default function PatientDetails() {
         <div className="flex min-w-max gap-1">
           {[
             ["#profile", t("patients.profile")],
+            ["#activity", t("careTimeline.title")],
             ["#documents", t("patients.documents")],
             ["#functional", t("patients.functional")],
             ["#psychology", t("patients.psychology")],
             ["#access", t("patients.access")],
-            ["#activity", t("patients.activity")],
           ].map(([href, label]) => (
             <a className="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-ink" href={href} key={href}>
               {label}
@@ -261,9 +255,11 @@ export default function PatientDetails() {
         )}
       </section>
 
+      <PatientTimeline patientId={patientId} />
+
       <div className="scroll-mt-28 grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,.8fr)]" id="documents">
         <PatientDocuments canManage={canManagePatient} patientId={patientId} />
-        <aside className="scroll-mt-28 grid gap-4" id="activity">
+        <aside className="grid gap-4">
           <section className="surface-card p-5">
             <h2 className="text-lg font-bold text-ink">{t("documents.history")}</h2>
             <dl className="mt-3 divide-y divide-slate-200 text-sm">
@@ -283,20 +279,6 @@ export default function PatientDetails() {
               </div>
             </dl>
           </section>
-          {canReadTimeline ? (
-            <section className="surface-card p-5">
-              <h2 className="text-lg font-bold text-ink">{t("documents.timeline")}</h2>
-              <ol className="mt-3 grid gap-3 border-l-2 border-slate-200 pl-4 text-sm">
-                {timeline.slice(0, 8).map((event, index) => (
-                  <li key={`${event.id ?? index}-${event.title}`}>
-                    <p className="font-semibold text-ink">{String(event.title ?? "-")}</p>
-                    {event.summary ? <p className="mt-0.5 text-slate-600">{String(event.summary)}</p> : null}
-                  </li>
-                ))}
-              </ol>
-              {!timeline.length ? <p className="text-sm text-slate-600">{t("documents.timelineEmpty")}</p> : null}
-            </section>
-          ) : null}
         </aside>
       </div>
 

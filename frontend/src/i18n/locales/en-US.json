@@ -218,7 +218,10 @@
     "completed_experimental_synthetic": "Completed with experimental synthetic data",
     "planned": "Planned",
     "draft_needs_review": "Draft awaiting review",
-    "executed": "Executed"
+    "executed": "Executed",
+    "reviewed": "Reviewed",
+    "recorded": "Recorded",
+    "superseded": "Superseded"
   },
   "risk": {
     "baixo": "Low",
@@ -988,7 +991,6 @@
     "functional": "Functional profile",
     "psychology": "Psychological context",
     "access": "Care team and access",
-    "activity": "Activity",
     "edit": "Edit record",
     "listLabel": "Authorized patients",
     "pagination": "Patient pagination",
@@ -1219,9 +1221,7 @@
     "reviewedDocuments": "Reviewed documents",
     "reviewedExtractions": "Reviewed extractions",
     "medicationHistory": "Medications in history",
-    "missing": "Missing data",
-    "timeline": "Timeline",
-    "timelineEmpty": "No events recorded yet."
+    "missing": "Missing data"
   },
   "validationStatus": {
     "demo": "Demonstration",
@@ -1394,7 +1394,10 @@
     "clinical_record_discarded": "Discarded record draft",
     "clinical_record_addendum": "Added addendum to record",
     "clinical_record_correction": "Corrected signed record",
-    "clinical_record_custody_transferred": "Transferred custody of restricted record"
+    "clinical_record_custody_transferred": "Transferred custody of restricted record",
+    "clinic_series_created": "Booked appointment series",
+    "clinic_series_moved": "Moved dates of a series",
+    "clinic_series_cancelled": "Cancelled dates of a series"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -2458,7 +2461,44 @@
       "idempotency_key_reused": "This request has changed. Try again.",
       "stale_version": "Someone just changed this appointment. The details are now up to date; review and try again.",
       "outside_availability": "The practitioner is not available here at this time.",
-      "duplicate_patient": "Someone with this name and birth date already exists. Look for them in the list."
+      "duplicate_patient": "Someone with this name and birth date already exists. Look for them in the list.",
+      "blocked": "There is a holiday, time off or block at this time.",
+      "nonexistent_time": "This time does not exist on that day because of daylight saving.",
+      "series_conflict": "Nothing changed, because some dates do not fit.",
+      "unknown_date": "One of the skipped dates is not part of the series.",
+      "empty_series": "There is no date left to book.",
+      "not_a_series": "This appointment is not part of a series."
+    },
+    "series": {
+      "title": "Series",
+      "repeat": "Repeat",
+      "never": "Do not repeat",
+      "every_one": "Every week",
+      "every_other": "Every {{count}} weeks",
+      "count": "Number of dates",
+      "countLimit": "Choose 2 to {{max}} dates.",
+      "dates": "Series dates",
+      "skip": "Skip",
+      "skipDate": "Skip {{date}}",
+      "pending_one": "{{count}} date does not fit. Skip it or choose another time.",
+      "pending_other": "{{count}} dates do not fit. Skip them or choose another time.",
+      "submit_one": "Book {{count}} appointment",
+      "submit_other": "Book {{count}} appointments",
+      "done_one": "{{count}} appointment booked: {{name}}.",
+      "done_other": "{{count}} appointments booked: {{name}}.",
+      "position": "Date {{position}} of {{total}}",
+      "detached": "Moved on its own. It does not follow changes to the series.",
+      "scope": "Apply to",
+      "onlyThis": "This date only",
+      "thisAndNext": "This and the next ones",
+      "moveHint": "The next ones move by the same number of days, at the same time. If one does not fit, nothing changes.",
+      "cancelHint": "Includes dates moved on their own. What already happened stays on record.",
+      "moved_one": "{{count}} date moved.",
+      "moved_other": "{{count}} dates moved.",
+      "cancelled_one": "{{count}} date cancelled.",
+      "cancelled_other": "{{count}} dates cancelled.",
+      "kept_one": "{{count}} stayed as it was, because it had started, passed or been moved on its own.",
+      "kept_other": "{{count}} stayed as they were, because they had started, passed or been moved on their own."
     }
   },
   "publicBooking": {
@@ -2948,5 +2988,36 @@
     "noKeeper": "There is no other active psychology professional to receive these records.",
     "transfer": "Transfer custody",
     "loadError": "The templates could not be loaded."
+  },
+  "careTimeline": {
+    "title": "Timeline",
+    "hint": "Each item comes from its own area. The timeline keeps no copy.",
+    "empty": "No events recorded yet.",
+    "more": "Show more ({{count}})",
+    "list": "Patient events, most recent first",
+    "recorded": "Date of the event unknown. Recorded on {{date}}",
+    "followUp_one": "Return suggested in {{count}} day",
+    "followUp_other": "Return suggested in {{count}} days",
+    "source": "Source: {{system}}",
+    "notShown": "Your role does not include: {{kinds}}.",
+    "loadError": "The timeline could not be loaded.",
+    "kinds": {
+      "visit": "Visit",
+      "appointment": "Appointment",
+      "record": "Record",
+      "document": "Document",
+      "clinical_event": "Clinical event",
+      "prescription_check": "Prescription check",
+      "protocol": "Protocol"
+    },
+    "hiddenKinds": {
+      "clinical_event": "imported clinical events",
+      "prescription_check": "prescription checks",
+      "protocol": "protocols",
+      "visit": "visits",
+      "appointment": "appointments",
+      "record": "records",
+      "document": "documents"
+    }
   }
 }
