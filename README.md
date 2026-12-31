@@ -78,7 +78,7 @@ Todos os nomes abaixo são inventados.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
 
-As [26 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
+As [29 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
 [vídeo de um minuto com legendas](docs/assets/current/overview.mp4). Tudo sai do sistema real, por
 [script](docs/assets/README.md).
 
@@ -91,12 +91,13 @@ As [26 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Regra de negócio fora da rota e da tela | [Orquestrador](backend/app/services/clinical_decision_orchestrator.py) e [decisões de arquitetura](docs/architecture/decisions.md) |
 | Concorrência tratada no banco | [Disputas reais entre conexões](backend/tests/test_cds_idempotency_concurrency_pg.py) e a [trava contra reserva dupla](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Segurança e privacidade | [Autorização por objeto](backend/app/services/object_authorization.py) e [modelo de ameaça](docs/security/threat-model.md) |
+| Várias clínicas no mesmo banco | [Uma política de linha em cada tabela com dono](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [testada tabela por tabela](backend/tests/test_row_level_security.py) |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
-| Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
+| Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 850 testes no backend, 151 na interface e 48 no navegador, repetidos pela
+São mais de 970 testes no backend, 166 na interface e 51 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
@@ -131,6 +132,8 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | Relatórios | PDF, JSON e CSV gerados do registro da decisão, com código de verificação. |
 | [Auditoria](docs/user-guide/audit.md) | Eventos com filtros, perfil e recurso. |
 | [IA assistiva](docs/user-guide/ai-assistant.md) | Provedor, modelo e chave, configurados só pela administração. |
+| [Organização](docs/user-guide/organization.md) | Convites, módulos e limites de cada clínica. Quem trabalha em duas troca pelo menu, e os dados não se misturam. |
+| [Plataforma](docs/operations/organizations.md) | Para quem mantém a instalação: criar e suspender clínicas, sem ver pacientes. |
 | [Segurança da conta](docs/user-guide/account-security.md) | Segundo fator, códigos de recuperação e outras sessões. |
 
 </details>

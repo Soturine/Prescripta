@@ -16,6 +16,21 @@ instrução, então tentativas em paralelo contam todas. O mesmo limite vale par
 | Ativar ou desativar o segundo fator | Encerra as outras sessões |
 | Conta desativada pela administração | A próxima requisição é recusada |
 
+Uma pessoa pode ter vínculo com mais de uma organização. Trocar pelo menu confere o vínculo no servidor, encerra a
+sessão atual e abre outra, com o papel e as permissões daquele vínculo. Ser desativado em uma não afeta as outras.
+
+## Entrar em uma organização
+
+A administração cria um convite e envia o endereço por um canal seguro. O código fica no fragmento do endereço, que
+não chega ao servidor nem a registros de acesso. Quem já tem conta confirma a própria senha e o segundo fator; quem
+não tem cria a senha. Senha errada conta para o bloqueio da conta. O convite vale 7 dias e uma vez.
+
+A pessoa troca a própria senha em `POST /api/auth/password`, com a senha atual e o segundo fator quando ativo. A troca
+encerra as outras sessões em todas as organizações. Conta com senha escolhida por quem a criou só aceita convite de
+outra organização junto com uma senha nova.
+
+O sistema não envia e-mail nem confirma a posse dele. A pessoa que recebe o endereço é a que entra.
+
 Tokens sem `jti`, emitidos antes da 1.1.0, são recusados. Tokens da 1.1.0 continuam válidos até
 vencer.
 
@@ -32,7 +47,7 @@ código já usado não serve de novo. O segredo fica cifrado e os códigos de re
 hash lento (scrypt) com sal por usuário.
 
 A administração pode remover o segundo fator de outra conta da mesma instituição, para quem perdeu o
-aparelho. Não pode fazer isso com a própria conta.
+aparelho. Não pode fazer isso com a própria conta nem com a de quem também trabalha em outra organização.
 
 Senha, token, segredo e chave de API não aparecem em auditoria nem em respostas de leitura. Não há
 SSO/OIDC, recuperação de senha por e-mail nem chaves de acesso (*passkeys*).
@@ -84,11 +99,15 @@ necessidade de revisão institucional.
 perfil. Ela é gerada pela própria aplicação, e um teste falha quando o comportamento muda sem o arquivo
 mudar. Para atualizar, em `backend`: `python -m tests.test_authorization_matrix`.
 
-No PostgreSQL, 18 tabelas com dados de paciente também têm políticas de linha. Alcance e limites estão no
-[ADR 023](../architecture/decisions.md).
+No PostgreSQL, toda tabela que pertence a uma organização ou a uma pessoa também tem política de linha. Alcance e
+limites estão no [ADR 029](../architecture/decisions.md).
 
-A chave e o modelo de IA valem para toda a instalação. Só a administração da instituição operadora
-(`PRESCRIPTA_PLATFORM_INSTITUTION_ID`) pode mudá-los.
+A chave e o modelo de IA, o catálogo de medicamentos e o console da plataforma valem para toda a instalação. Só a
+administração da instituição operadora (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`) pode mudá-los. Ela não ganha acesso a
+prontuário de outra organização.
+
+O plano da organização é outra checagem: módulo desligado responde `403` com o código `module_disabled`, mesmo para
+quem tem a permissão.
 
 ## Segmentos sensíveis
 

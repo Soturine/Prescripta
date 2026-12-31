@@ -3,14 +3,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, String, and_, cast, func, or_, select
+from sqlalchemy import Select, String, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
     AuditEventModel,
     PatientModel,
     PrescriptionAuditModel,
-    UserModel,
 )
 from app.services.canonical_json import json_compatible
 
@@ -30,24 +29,17 @@ class AuditRepository:
     def _visible(self) -> Select[tuple[AuditEventModel]]:
         """Eventos da instituição de quem consulta.
 
-        O evento pertence à instituição do autor. Sem autor (login negado, pedido público), vale a
-        instituição gravada em `details`; sem nenhuma das duas ele só tem um identificador em hash.
+        Sem instituição (login negado de e-mail que não existe) ele só tem um identificador em hash.
         """
 
         statement = select(AuditEventModel)
         user = self.db.info.get("current_user")
         if user is None:
             return statement
-        stated = AuditEventModel.details["institution_id"].as_string()
         return statement.where(
             or_(
-                AuditEventModel.user_id.in_(
-                    select(UserModel.id).where(UserModel.institution_id == user.institution_id)
-                ),
-                and_(
-                    AuditEventModel.user_id.is_(None),
-                    or_(stated.is_(None), stated == user.institution_id),
-                ),
+                AuditEventModel.institution_id == user.institution_id,
+                AuditEventModel.institution_id.is_(None),
             )
         )
 

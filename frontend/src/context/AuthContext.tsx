@@ -15,15 +15,23 @@ import {
   login as loginRequest,
   logoutSession,
 } from "../services/api";
+import { acceptInvitation, type Confirmation, switchOrganization } from "../services/organization";
 import { sessionEpoch, startSessionEpoch } from "../services/session";
-import type { Capability, User, UserRole } from "../types/user";
+import type { LoginResponse } from "../types/auth";
+import type { SessionUser } from "../types/organization";
+import type { Capability, UserRole } from "../types/user";
 
 type AuthContextValue = {
-  user: User | null;
+  user: SessionUser | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string, mfaCode?: string) => Promise<void>;
+  /** Entra em outra organização da mesma pessoa; a sessão anterior é encerrada no servidor. */
+  enterOrganization: (institutionId: string) => Promise<void>;
+  joinOrganization: (payload: Confirmation & { token: string }) => Promise<void>;
+  /** Depois de mudar o cadastro da organização, a tela inteira passa a usar o novo. */
+  refresh: () => Promise<void>;
   logout: () => void;
   canAccess: (roles: UserRole[]) => boolean;
   can: (...capabilities: Capability[]) => boolean;
@@ -41,7 +49,7 @@ function openAuthChannel(): BroadcastChannel | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   // Login aguarda o logout em voo: senão o Set-Cookie de remoção do logout pode chegar depois
   // do cookie novo do login e apagá-lo.
@@ -124,22 +132,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [logout]);
 
+  const open = useCallback(async (request: () => Promise<LoginResponse>) => {
+    startSessionEpoch();
+    await pendingLogout.current;
+    const response = await request();
+    startSessionEpoch();
+    clearAuthToken();
+    setToken("cookie-session");
+    setUser(response.user);
+    setIsLoading(false);
+    channel.current?.postMessage("login");
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       token,
       isAuthenticated: Boolean(token && user),
       isLoading,
-      async login(email: string, password: string, mfaCode?: string) {
-        startSessionEpoch();
-        await pendingLogout.current;
-        const response = await loginRequest({ email, password, mfa_code: mfaCode || undefined });
-        startSessionEpoch();
-        clearAuthToken();
-        setToken("cookie-session");
-        setUser(response.user);
-        setIsLoading(false);
-        channel.current?.postMessage("login");
+      login: (email, password, mfaCode) =>
+        open(() => loginRequest({ email, password, mfa_code: mfaCode || undefined })),
+      enterOrganization: (institutionId) => open(() => switchOrganization(institutionId)),
+      joinOrganization: (payload) => open(() => acceptInvitation(payload)),
+      async refresh() {
+        const epoch = sessionEpoch();
+        const current = await fetchMe();
+        if (sessionEpoch() === epoch) setUser(current);
       },
       logout,
       canAccess(roles: UserRole[]) {
@@ -154,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return Boolean(user && capabilities.some((capability) => available.has(capability)));
       },
     }),
-    [isLoading, logout, token, user],
+    [isLoading, logout, open, token, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

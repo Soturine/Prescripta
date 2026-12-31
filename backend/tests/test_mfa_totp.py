@@ -62,8 +62,8 @@ def test_totp_fails_closed_on_corrupted_secret() -> None:
 
 def test_login_with_mfa_enabled(client: TestClient, create_test_user, db_session, monkeypatch):
     user = create_test_user(email="mfa@example.test", password="Admin@12345", role=UserRole.MEDICO)
-    user.mfa_enabled = True
-    user.mfa_secret_encrypted = encrypt_mfa_secret(RFC_SECRET)
+    user.identity.mfa_enabled = True
+    user.identity.mfa_secret_encrypted = encrypt_mfa_secret(RFC_SECRET)
     db_session.commit()
     monkeypatch.setattr(security.time, "time", lambda: 59)
     body = {"email": "mfa@example.test", "password": "Admin@12345"}

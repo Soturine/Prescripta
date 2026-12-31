@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
-from app.core.config import settings
 from app.database.models import UserModel
 from app.database.session import get_db
 from app.domain.user import Capability
@@ -22,6 +21,7 @@ from app.schemas.ai_settings_schema import (
     AISettingsRead,
 )
 from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.organization_service import operates_platform
 
 router = APIRouter(prefix="/settings/ai", tags=["ai-settings"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -32,11 +32,8 @@ AISettingsReader = Annotated[
 
 
 def _operates_platform(user: UserModel) -> bool:
-    platform = settings.platform_institution_id.strip()
-    return (
-        bool(platform)
-        and user.institution_id == platform
-        and Capability.AI_SETTINGS_MANAGE.value in (user.capabilities or [])
+    return operates_platform(user.institution_id) and Capability.AI_SETTINGS_MANAGE.value in (
+        user.capabilities or []
     )
 
 

@@ -13,7 +13,7 @@ import Schedule from "./Schedule";
 const auth = vi.hoisted(() => ({ capabilities: [] as string[] }));
 vi.mock("../context/AuthContext", () => ({
   useAuth: () => ({
-    user: { id: 7 },
+    user: { id: 7, organization: { timezone: "America/Manaus" } },
     can: (...wanted: string[]) => wanted.every((item) => auth.capabilities.includes(item)),
     canAny: (...wanted: string[]) => wanted.some((item) => auth.capabilities.includes(item)),
   }),
@@ -137,6 +137,8 @@ describe("agenda", () => {
     expect(screen.queryByRole("tab", { name: "Compromissos" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "Configuração" }));
     expect(screen.getByRole("button", { name: /Remover\s*Dra. Lia, domingo, das 08:00 às 12:00/ })).toBeEnabled();
+    // Unidade nova começa no fuso da organização, não em um fixo.
+    expect(screen.getByLabelText(/^Fuso/)).toHaveValue("America/Manaus");
   });
 
   it("alterna dia, semana e lista e deixa cancelados só na lista", async () => {

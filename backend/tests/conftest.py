@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.cli.database import ensure_runtime_role
 from app.core.security import hash_password
-from app.database.models import UserModel
+from app.database.models import IdentityModel, InstitutionModel, UserModel
 from app.database.session import (
     Base,
     build_engine,
@@ -71,11 +71,17 @@ app.dependency_overrides[get_db] = override_get_db
 
 # As políticas também só existem na migração; o harness usa as dela, sem cópia.
 _VERSIONS = Path(__file__).parents[1] / "migrations" / "versions"
-_spec = importlib.util.spec_from_file_location(
-    "row_security", _VERSIONS / "c78d9e0f1a23_institution_row_security.py"
-)
-row_security = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(row_security)
+
+
+def _migration(name: str):
+    spec = importlib.util.spec_from_file_location(name, _VERSIONS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+row_security = _migration("c78d9e0f1a23_institution_row_security")
+tenant_security = _migration("e90f1a2b3c45_organizations_and_identities")
 
 # Views criadas por migração Alembic (não por `create_all`). No modo PostgreSQL o harness as recria
 # para não haver falso vermelho/verde por schema incompleto (NEW-05). Mantido igual à migração
@@ -93,31 +99,54 @@ MIGRATION_VIEWS = {
 
 @pytest.fixture(scope="session", autouse=True)
 def _postgres_schema() -> Generator[None, None, None]:
-    """No PostgreSQL o schema é criado uma vez; cada teste recebe tabelas vazias por TRUNCATE."""
+    """No PostgreSQL o schema é criado uma vez; cada teste recebe tabelas vazias."""
 
     if engine.dialect.name == "postgresql":
         with engine.begin() as connection:
             for name in MIGRATION_VIEWS:
                 connection.exec_driver_sql(f"DROP VIEW IF EXISTS {name}")
+            # Uma política que consulta outra tabela impede que ela seja apagada.
+            for policy, table in connection.exec_driver_sql(
+                "SELECT policyname, tablename FROM pg_policies WHERE schemaname = 'public'"
+            ).all():
+                connection.exec_driver_sql(f"DROP POLICY {policy} ON {table}")
         Base.metadata.drop_all(bind=engine)
         Base.metadata.create_all(bind=engine)
         with engine.begin() as connection:
             for ddl in MIGRATION_VIEWS.values():
                 connection.exec_driver_sql(ddl)
-            for statement in row_security.protect():
+            for statement in (*row_security.protect(), *tenant_security.protect()):
                 connection.exec_driver_sql(statement)
         ensure_runtime_role(engine, RUNTIME_PASSWORD, RUNTIME_ROLE)
     yield
 
 
+# TRUNCATE recria os arquivos de cada tabela e custava mais do que os próprios testes. Com poucas
+# linhas, apagar é mais rápido; `replica` dispensa a ordem das chaves estrangeiras e só vale nesta
+# transação. `%%` porque o driver lê `%` como parâmetro.
+_EMPTY_DATABASE = """
+DO $$
+DECLARE item record;
+BEGIN
+  SET LOCAL session_replication_role = replica;
+  FOR item IN SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('DELETE FROM public.%%I', item.name);
+  END LOOP;
+  FOR item IN SELECT sequencename AS name FROM pg_sequences
+      WHERE schemaname = 'public' AND last_value IS NOT NULL LOOP
+    EXECUTE format('ALTER SEQUENCE public.%%I RESTART', item.name);
+  END LOOP;
+END $$
+"""
+
+
 @pytest.fixture(autouse=True)
 def reset_database(_postgres_schema: None) -> Generator[None, None, None]:
     if engine.dialect.name == "postgresql":
-        tables = ", ".join(f'"{table.name}"' for table in Base.metadata.sorted_tables)
         with engine.begin() as connection:
             # Falha rápido se um teste anterior deixou transação aberta, em vez de travar.
             connection.exec_driver_sql("SET LOCAL lock_timeout = '15s'")
-            connection.exec_driver_sql(f"TRUNCATE {tables} RESTART IDENTITY CASCADE")
+            connection.exec_driver_sql(_EMPTY_DATABASE)
     else:
         Base.metadata.drop_all(bind=engine)
         Base.metadata.create_all(bind=engine)
@@ -157,6 +186,18 @@ def db_session() -> Generator[Session, None, None]:
         db.close()
 
 
+def new_member(db: Session, email: str, institution_id: str = "demo", **values) -> UserModel:
+    """Vínculo com identidade própria; cria a organização de teste se ainda não existir."""
+
+    if db.get(InstitutionModel, institution_id) is None:
+        db.add(InstitutionModel(id=institution_id, name=institution_id))
+        db.flush()
+    values.setdefault("identity", IdentityModel(email=email, hashed_password="sem-login"))
+    member = UserModel(email=email, institution_id=institution_id, **values)
+    db.add(member)
+    return member
+
+
 @pytest.fixture
 def create_test_user(db_session: Session) -> Callable[..., UserModel]:
     def factory(
@@ -185,6 +226,9 @@ def create_test_user(db_session: Session) -> Callable[..., UserModel]:
                     Capability.RECONCILIATION_REVIEW.value,
                 }
             )
+        if db_session.get(InstitutionModel, institution_id) is None:
+            db_session.add(InstitutionModel(id=institution_id, name=institution_id))
+            db_session.flush()
         user = UserRepository(db_session).create(
             name=name,
             email=email,
@@ -194,6 +238,7 @@ def create_test_user(db_session: Session) -> Callable[..., UserModel]:
             capabilities=capabilities,
             is_active=is_active,
             institution_id=institution_id,
+            set_by_other=False,
         )
         db_session.commit()
         return user

@@ -16,6 +16,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     event,
+    false,
     inspect,
     text,
 )
@@ -565,6 +566,7 @@ class ConsentRecordModel(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     patient_id: Mapped[int | None] = mapped_column(ForeignKey("patients.id"), nullable=True)
+    institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     authorized_by: Mapped[str] = mapped_column(String(160), nullable=False)
     purpose: Mapped[str] = mapped_column(String(240), nullable=False)
     source_system: Mapped[str] = mapped_column(String(120), nullable=False)
@@ -707,13 +709,74 @@ class SpecialtyModel(Base):
     )
 
 
+class InstitutionModel(Base):
+    """Organização que usa o sistema. O `id` é o mesmo texto gravado em `institution_id`.
+
+    Plano e módulos dizem o que a organização contratou; não dão acesso a ninguém. Quem pode ver ou
+    fazer algo continua definido pelas capacidades do vínculo e pela relação de atendimento.
+    """
+
+    __tablename__ = "institutions"
+
+    id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), default="multiprofessional", nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="active", nullable=False, index=True)
+    status_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Desistir da exclusão volta para cá: pedir e desfazer não pode encerrar uma suspensão.
+    status_before_deletion: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    status_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    trial_ends_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    purge_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    timezone: Mapped[str] = mapped_column(String(64), default="America/Sao_Paulo", nullable=False)
+    locale: Mapped[str] = mapped_column(String(10), default="pt-BR", nullable=False)
+    plan: Mapped[str] = mapped_column(String(40), default="complete", nullable=False)
+    module_overrides: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    limit_overrides: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+
+class IdentityModel(Base):
+    """A pessoa que entra no sistema: e-mail, senha, segundo fator e sessões.
+
+    Uma identidade pode ter vínculo com várias organizações. Papel, capacidades e autoria ficam no
+    vínculo (`users`), nunca aqui.
+    """
+
+    __tablename__ = "identities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(220), nullable=False, unique=True)
+    hashed_password: Mapped[str] = mapped_column(String(512), nullable=False)
+    # Senha escolhida por quem criou a conta não pode abrir outra organização.
+    password_set_by_other: Mapped[bool] = mapped_column(
+        default=False, server_default=false(), nullable=False
+    )
+    mfa_enabled: Mapped[bool] = mapped_column(default=False, nullable=False)
+    mfa_secret_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    mfa_last_counter: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    session_version: Mapped[int] = mapped_column(
+        Integer, default=1, server_default="1", nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+
 class UserModel(Base):
+    """Vínculo de uma identidade com uma organização, com papel e capacidades próprios."""
+
     __tablename__ = "users"
+    __table_args__ = (UniqueConstraint("identity_id", "institution_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    identity_id: Mapped[int] = mapped_column(ForeignKey("identities.id"), nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
-    email: Mapped[str] = mapped_column(String(220), nullable=False, unique=True, index=True)
-    hashed_password: Mapped[str] = mapped_column(String(512), nullable=False)
+    email: Mapped[str] = mapped_column(String(220), nullable=False, index=True)
     role: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
     profession: Mapped[str] = mapped_column(
         String(40), default="administration", nullable=False, index=True
@@ -722,10 +785,10 @@ class UserModel(Base):
     capability_policy_version: Mapped[str] = mapped_column(
         String(40), default="explicit-v1", nullable=False
     )
-    institution_id: Mapped[str] = mapped_column(String(100), default="demo", nullable=False)
-    mfa_enabled: Mapped[bool] = mapped_column(default=False, nullable=False)
-    mfa_secret_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    mfa_last_counter: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    institution_id: Mapped[str] = mapped_column(
+        ForeignKey("institutions.id"), default="demo", nullable=False, index=True
+    )
+    # Encerra as sessões só deste vínculo; a versão da identidade encerra todas.
     session_version: Mapped[int] = mapped_column(
         Integer, default=1, server_default="1", nullable=False
     )
@@ -750,13 +813,48 @@ class UserModel(Base):
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
 
+    identity: Mapped[IdentityModel] = relationship(lazy="joined", innerjoin=True)
+    institution: Mapped[InstitutionModel] = relationship()
+
+    @property
+    def mfa_enabled(self) -> bool:
+        return self.identity.mfa_enabled
+
+
+class InstitutionInvitationModel(Base):
+    """Convite de uso único. O código só aparece na criação; aqui fica o hash dele."""
+
+    __tablename__ = "institution_invitations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    institution_id: Mapped[str] = mapped_column(
+        ForeignKey("institutions.id"), nullable=False, index=True
+    )
+    token_sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    email: Mapped[str] = mapped_column(String(220), nullable=False)
+    role: Mapped[str] = mapped_column(String(40), nullable=False)
+    capabilities: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    specialty_codes: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    # Nulo quando o convite do primeiro administrador parte de quem opera a plataforma.
+    created_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    accepted_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
 
 class MfaRecoveryCodeModel(Base):
     __tablename__ = "mfa_recovery_codes"
-    __table_args__ = (UniqueConstraint("user_id", "code_hash"),)
+    __table_args__ = (UniqueConstraint("identity_id", "code_hash"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    identity_id: Mapped[int] = mapped_column(
+        ForeignKey("identities.id", ondelete="CASCADE"), index=True
+    )
     code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -986,6 +1084,8 @@ class AuditEventModel(Base):
     __tablename__ = "audit_events"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    # Preenchida na gravação com a organização da sessão. Nula só em evento sem dono conhecido.
+    institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     user_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
     user_email: Mapped[str | None] = mapped_column(String(220), nullable=True)
@@ -1005,6 +1105,8 @@ class GeneratedReportModel(Base):
     __tablename__ = "generated_reports"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    # Preenchida na gravação com a organização da sessão. Nula só em evento sem dono conhecido.
+    institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     report_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     target_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     target_id: Mapped[str] = mapped_column(String(80), nullable=False, index=True)

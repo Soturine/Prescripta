@@ -84,6 +84,11 @@ class Capability(StrEnum):
     ACCESS_MANAGE = "access.manage"
     BREAK_GLASS_INVOKE = "break_glass.invoke"
     USER_MANAGE = "user.manage"
+    ORGANIZATION_MANAGE = "organization.manage"
+    # Leva o prontuário inteiro da organização: nova senha a cada uso, e cada uso na auditoria.
+    ORGANIZATION_EXPORT = "organization.export"
+    # Só tem efeito para quem é da organização operadora.
+    PLATFORM_MANAGE = "platform.manage"
     AI_STATUS_VIEW = "ai.status.view"
     AI_SETTINGS_MANAGE = "ai.settings.manage"
     SYSTEM_HEALTH_VIEW = "system.health.view"
@@ -111,6 +116,9 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
     Profession.ADMINISTRATION: (
         Capability.DASHBOARD_VIEW,
         Capability.USER_MANAGE,
+        Capability.ORGANIZATION_MANAGE,
+        Capability.ORGANIZATION_EXPORT,
+        Capability.PLATFORM_MANAGE,
         Capability.ACCESS_MANAGE,
         Capability.CLINICAL_PROTOCOL_READ,
         Capability.CLINICAL_PROTOCOL_MANAGE,

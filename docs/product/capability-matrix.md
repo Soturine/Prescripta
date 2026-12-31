@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.3.1.
+Estado do código na versão 1.4.0.
 
 **Como ler o estado**
 
@@ -71,8 +71,11 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Capacidades, vínculo e isolamento por instituição | Disponível | Na aplicação | `test_authorization_matrix.py`, `test_api_surface.py` |
-| Segunda barreira entre instituições no banco | Parcial | 18 tabelas, só no PostgreSQL | `test_row_level_security.py`, ADR 023 |
+| Capacidades, vínculo e isolamento por organização | Disponível | Na aplicação | `test_authorization_matrix.py`, `test_api_surface.py` |
+| Segunda barreira entre organizações no banco | Disponível | Só no PostgreSQL | `test_row_level_security.py`, `test_tenant_tables.py`, ADR 029 |
+| Várias organizações, convites e troca de vínculo | Disponível | Sem envio de e-mail | `test_organizations.py`, E2E `organizations.spec.ts`, ADR 028 |
+| Módulos e limites por organização | Disponível | Planos de exemplo, sem preço | `test_organizations.py`, ADR 030 |
+| Console da plataforma, exportação e exclusão | Disponível | Sem acesso de suporte; exclusão só por linha de comando | `test_organizations.py`, ADR 031 |
 | Segundo fator, recuperação e encerramento de sessões | Disponível | Sem SSO nem passkeys | `test_account_security.py` |
 | Auditoria, relatórios PDF, JSON e CSV | Disponível | Sem assinatura externa nem WORM | `test_report_emission.py` |
 | Português e inglês, tema claro e escuro | Disponível | Documentação canônica em português | `i18n.test.tsx` |

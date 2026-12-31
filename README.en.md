@@ -82,7 +82,7 @@ The interface also works in English; these captures are in Portuguese.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
 
-The [26 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
+The [29 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
 [one-minute captioned video](docs/assets/current/overview.mp4). All of it comes from the real system, through a
 [script](docs/assets/README.md).
 
@@ -95,12 +95,13 @@ The [26 full images](docs/assets/current/) include dark theme, English and mobil
 | Business rules outside routes and screens | [Orchestrator](backend/app/services/clinical_decision_orchestrator.py) and [architecture decisions](docs/architecture/decisions.md) |
 | Concurrency handled in the database | [Real contention between connections](backend/tests/test_cds_idempotency_concurrency_pg.py) and the [double-booking constraint](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Security and privacy | [Object-level authorization](backend/app/services/object_authorization.py) and [threat model](docs/security/threat-model.md) |
+| Several clinics in one database | [A row policy on every owned table](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [tested table by table](backend/tests/test_row_level_security.py) |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
-| Tests proven to fail | [Protections broken on purpose](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
+| Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 850 backend tests, 151 interface tests and 48 browser tests, repeated by
+There are more than 970 backend tests, 166 interface tests and 51 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
@@ -135,6 +136,8 @@ The real state of each feature, with its limit and the test that covers it, is i
 | Reports | PDF, JSON and CSV built from the decision record, with a verification code. |
 | [Audit](docs/user-guide/audit.md) | Events with filters, role and resource. |
 | [Assistive AI](docs/user-guide/ai-assistant.md) | Provider, model and key, set by administrators only. |
+| [Organization](docs/user-guide/organization.md) | Invitations, modules and limits of each clinic. People who work at two clinics switch from the menu, and the data never mixes. |
+| [Platform](docs/operations/organizations.md) | For whoever runs the installation: create and suspend clinics without seeing patients. |
 | [Account security](docs/user-guide/account-security.md) | Second factor, recovery codes and other sessions. |
 
 </details>

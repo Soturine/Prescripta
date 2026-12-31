@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import PageHeader from "../components/PageHeader";
 import StatusPanel from "../components/ui/StatusPanel";
+import { useCanOpen } from "../hooks/useCanOpen";
 
 const guides = [
   ["nav.patients", "/patients", "patients.md"],
@@ -11,10 +12,12 @@ const guides = [
   ["nav.pharmacy", "/pharmacy", "pharmacy.md"],
   ["nav.research", "/research", "research/README.md"],
   ["nav.audit", "/audit", "audit.md"],
+  ["nav.organization", "/organization", "organization.md"],
 ] as const;
 
 export default function Help() {
   const { t } = useTranslation();
+  const canOpen = useCanOpen();
 
   return (
     <div className="grid gap-6">
@@ -47,7 +50,7 @@ export default function Help() {
             <div className="subtle-panel flex min-h-32 flex-col justify-between p-4" key={route}>
               <h3 className="font-bold text-ink">{t(labelKey)}</h3>
               <div className="mt-4 flex flex-wrap gap-3 text-sm font-bold">
-                <Link className="text-ocean hover:underline" to={route}>{t("common.aboutPage")}</Link>
+                {canOpen(route) ? <Link className="text-ocean hover:underline" to={route}>{t("common.aboutPage")}</Link> : null}
                 <a className="inline-flex items-center gap-1 text-slate-600 hover:text-ocean" href={`https://github.com/Soturine/Prescripta/blob/main/docs/user-guide/${guide}`} rel="noreferrer" target="_blank">
                   {t("help.openGuide")}<ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>

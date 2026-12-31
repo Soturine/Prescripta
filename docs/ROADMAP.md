@@ -98,6 +98,13 @@ demonstrativa enquanto não existir validação independente.
 - entregue: demonstração pública que roda a interface e a API do projeto em uma aba, sem servidor;
 - entregue: importador que lê a planilha da DCB como a Anvisa a publica.
 
+## v1.4.0 — Várias clínicas na mesma instalação
+
+- entregue: organização, pessoa e vínculo separados, convites e troca de organização;
+- entregue: módulos e limites por organização, conferidos na API;
+- entregue: políticas de linha em toda tabela com dono;
+- entregue: console da plataforma sem dado clínico, exportação, exclusão com prazo e linha de comando.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
@@ -111,15 +118,15 @@ Em ordem de valor. Nenhum tem data.
 
 ## Caminho para operar com vários clientes
 
-O isolamento por instituição já existe, mas não basta. Antes de hospedar clientes seria preciso:
+A versão 1.4.0 trouxe isolamento, convites, ciclo de vida e módulos por organização. Antes de hospedar clientes ainda
+seria preciso:
 
 | Tema | Falta |
 | --- | --- |
-| Isolamento | Estender as políticas de linha às tabelas que ficaram fora do piloto, ou um banco por cliente |
-| Identidade | OIDC, convite de usuários e recuperação de acesso |
-| Ciclo de vida | Criação, exportação e exclusão dos dados de um cliente; retenção |
-| Operação | Cotas, alertas, metas de recuperação medidas e resposta a incidentes |
-| Comercial | Direitos por plano separados da permissão clínica |
+| Identidade | OIDC, envio de convite por e-mail e recuperação de senha |
+| Ciclo de vida | Prazo de guarda por profissão e exclusão que alcance as cópias de segurança |
+| Operação | Alertas, metas de recuperação medidas em ambiente real e resposta a incidentes |
+| Comercial | Cobrança e contrato |
 
 Validação clínica, enquadramento regulatório, sistema de qualidade, LGPD institucional, teste de
 invasão e conformidade oficial de interoperabilidade são programas externos ao código.

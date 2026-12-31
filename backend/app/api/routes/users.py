@@ -7,6 +7,7 @@ from app.core.auth import require_capabilities
 from app.core.security import hash_password
 from app.database.models import UserModel
 from app.database.session import get_db
+from app.domain.organization import Limit
 from app.domain.user import ROLE_PROFESSION, Capability
 from app.repositories.user_repository import UserRepository
 from app.schemas.user_schema import (
@@ -22,6 +23,7 @@ from app.services.capability_policy import (
     InvalidProfessionalProfile,
     validate_professional_profile,
 )
+from app.services.organization_service import OrganizationService
 
 router = APIRouter(prefix="/users", tags=["users"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -52,11 +54,13 @@ def create_user(payload: UserCreate, db: DbSession, current_user: AdminUser) -> 
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Contas só podem ser criadas na própria instituição.",
         )
-    if repository.get_by_email(payload.email) is not None:
+    if repository.identity(payload.email) is not None:
+        # A senha é da pessoa: quem administra uma organização não a define por cima da existente.
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="E-mail já cadastrado.",
+            detail="E-mail já cadastrado. Envie um convite para vincular esta pessoa.",
         )
+    OrganizationService(db, current_user.institution_id).reserve(Limit.USERS)
     profession = payload.profession or ROLE_PROFESSION[payload.role]
     try:
         validate_professional_profile(
@@ -110,9 +114,14 @@ def update_user_status(
 ) -> UserRead:
     repository = UserRepository(db)
     user = _managed_user(db, user_id, current_user)
+    organization = OrganizationService(db, current_user.institution_id)
+    if payload.is_active and not user.is_active:
+        organization.reserve(Limit.USERS)
+    elif not payload.is_active:
+        organization.keep_an_administrator(user)
     updated = repository.set_status(user, payload.is_active)
     if not updated.is_active:
-        AccountSecurityService(db).end_sessions(updated)
+        AccountSecurityService(db).end_membership_sessions(updated)
     AuditService(db).record_action(
         user=current_user,
         action="user.status_update",
@@ -146,6 +155,8 @@ def update_user_clinical_profile(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
+    if Capability.USER_MANAGE not in capabilities:
+        OrganizationService(db, current_user.institution_id).keep_an_administrator(user)
     for field, value in values.items():
         setattr(user, field, value.value if hasattr(value, "value") else value)
     user.credential_verification_status = "demo_unverified"
@@ -172,11 +183,13 @@ def update_user_role(
     current_user: AdminUser,
 ) -> UserRead:
     user = _managed_user(db, user_id, current_user)
+    # Trocar o papel zera as permissões, mesmo quando o novo papel também é de administração.
+    OrganizationService(db, current_user.institution_id).keep_an_administrator(user)
     user.role = payload.role.value
     user.profession = ROLE_PROFESSION[payload.role].value
     user.capabilities = []
     user.capability_policy_version = "explicit-v1"
-    AccountSecurityService(db).end_sessions(user)
+    AccountSecurityService(db).end_membership_sessions(user)
     db.refresh(user)
     updated = user
     AuditService(db).record_action(
@@ -198,5 +211,11 @@ def reset_user_mfa(user_id: int, db: DbSession, current_user: AdminUser) -> None
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Outra pessoa da administração precisa redefinir o seu segundo fator.",
+        )
+    if len(UserRepository(db).memberships(user.identity)) > 1:
+        # Retirar aqui também desprotegeria a conta nas outras organizações.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Esta pessoa entra em outras organizações. Peça a quem mantém o servidor.",
         )
     AccountSecurityService(db).disable(user, actor=current_user)

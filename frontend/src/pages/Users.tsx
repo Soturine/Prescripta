@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
+import Invitations from "../components/Invitations";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import Badge from "../components/ui/Badge";
@@ -14,6 +15,7 @@ import { PROFESSIONAL_TEMPLATES } from "../config/professionalProfiles";
 import { currentLocale } from "../i18n";
 import { useAuth } from "../context/AuthContext";
 import { resetUserMfa } from "../services/account";
+import { organizationErrorMessage } from "../services/organization";
 import { createUser, fetchUsers, updateUserClinicalProfile, updateUserRole, updateUserStatus } from "../services/api";
 import type { Capability, User, UserCreatePayload, UserRole } from "../types/user";
 import { formatCapability, formatDateTime, formatRole } from "../utils/formatters";
@@ -131,6 +133,8 @@ export default function Users() {
 
       <StatusPanel title={t("usersPage.leastPrivilege")} tone="info">{t("usersPage.leastPrivilegeBody")}</StatusPanel>
 
+      <Invitations />
+
       <section className="surface-card p-4 sm:p-5">
         <label className="grid gap-1.5">
           <span className="label">{t("usersPage.search")}</span>
@@ -138,6 +142,8 @@ export default function Users() {
         </label>
       </section>
 
+      {roleMutation.isError ? <p className="field-error" role="alert">{organizationErrorMessage(roleMutation.error)}</p> : null}
+      {statusMutation.isError ? <p className="field-error" role="alert">{organizationErrorMessage(statusMutation.error)}</p> : null}
       {isLoading ? <LoadingState label={t("usersPage.loading")} /> : null}
       {error ? <StatusPanel actions={<button className="btn-secondary" onClick={() => void refetch()} type="button">{t("common.tryAgain")}</button>} title={t("usersPage.loadError")} tone="danger" /> : null}
       {!isLoading && !error && filteredUsers.length === 0 ? <EmptyState title={t("usersPage.empty")} /> : null}
@@ -151,7 +157,7 @@ export default function Users() {
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><UserCog aria-hidden="true" className="h-5 w-5" /></span>
                   <div className="min-w-0"><h2 className="truncate font-bold text-ink">{user.name}</h2><p className="truncate text-xs text-slate-500">{user.email}</p><div className="mt-2 flex flex-wrap gap-2"><Badge tone={user.is_active ? "success" : "neutral"}>{user.is_active ? t("status.active") : t("status.inactive")}</Badge><Badge>{t("usersPage.capabilityCount", { count: user.capabilities.length })}</Badge></div></div>
                 </div>
-                <label className="grid gap-1.5"><span className="label">{t("usersPage.globalRole")}</span><select className="field" disabled={roleMutation.isPending} onChange={(event) => void changeRole(user, event.target.value as UserRole)} value={user.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></label>
+                <label className="grid gap-1.5"><span className="label">{t("usersPage.globalRole")}</span><select aria-label={t("usersPage.roleOf", { name: user.name })} className="field" disabled={roleMutation.isPending} onChange={(event) => void changeRole(user, event.target.value as UserRole)} value={user.role}>{roles.map((role) => <option key={role} value={role}>{formatRole(role)}</option>)}</select></label>
                 <div><p className="label">{t("usersPage.professionalProfile")}</p><p className="mt-1 text-sm font-bold text-slate-700">{t(`profileDescriptions.${user.role}`)}</p><p className="mt-1 text-xs text-slate-500">{t("usersPage.createdAt", { date: formatDateTime(user.created_at) })}</p></div>
                 <div className="flex flex-wrap gap-2 lg:justify-end"><button className="btn-secondary" onClick={() => openProfile(user)} type="button"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("usersPage.capabilities")}</button><button className="btn-secondary" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: user.id, is_active: !user.is_active })} type="button"><Save aria-hidden="true" className="h-4 w-4" />{user.is_active ? t("usersPage.deactivate") : t("usersPage.activate")}</button>{user.mfa_enabled && user.id !== currentUser?.id ? <button className="btn-secondary" disabled={mfaMutation.isPending} onClick={() => resetMfa(user)} type="button">{t("usersPage.resetMfa")}</button> : null}</div>
               </div>
@@ -171,7 +177,7 @@ export default function Users() {
             <Field label={t("usersPage.region")}><input className="field" maxLength={20} onChange={(event) => setForm((value) => ({ ...value, credential_region: event.target.value.toUpperCase() || null }))} value={form.credential_region ?? ""} /></Field>
           </div>
           <div className="subtle-panel p-4"><p className="text-sm font-bold text-ink">{t("usersPage.templateCount", { count: form.capabilities?.length ?? 0 })}</p><p className="mt-1 text-xs leading-5 text-slate-600">{t(`profileDescriptions.${form.role}`)}</p></div>
-          {createMutation.isError ? <p className="field-error" role="alert">{t("usersPage.createError")}</p> : null}
+          {createMutation.isError ? <p className="field-error" role="alert">{organizationErrorMessage(createMutation.error, t("usersPage.createError"))}</p> : null}
           <button className="btn-primary justify-self-end" disabled={createMutation.isPending} type="submit"><Plus aria-hidden="true" className="h-4 w-4" />{createMutation.isPending ? t("usersPage.creating") : t("usersPage.create")}</button>
         </form>
       </Modal>
@@ -185,7 +191,7 @@ export default function Users() {
               ))}
             </div>
             {isMedicalProfile ? <div className="mt-4"><Field label={t("usersPage.specialties")}><input className="field" onChange={(event) => setSpecialties(event.target.value)} value={specialties} /></Field></div> : null}
-            {profileMutation.isError ? <p className="field-error mt-3" role="alert">{t("usersPage.profileError")}</p> : null}
+            {profileMutation.isError ? <p className="field-error mt-3" role="alert">{organizationErrorMessage(profileMutation.error, t("usersPage.profileError"))}</p> : null}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button className="btn-secondary" onClick={() => setProfileUser(null)} type="button">{t("common.cancel")}</button><button className="btn-primary" disabled={profileMutation.isPending} onClick={() => profileMutation.mutate({ user: profileUser, capabilities: profileCapabilities, specialty_codes: specialties.split(",").map((item) => item.trim()).filter(Boolean) })} type="button"><ShieldCheck aria-hidden="true" className="h-4 w-4" />{t("usersPage.save")}</button></div>
           </div>
         ) : null}

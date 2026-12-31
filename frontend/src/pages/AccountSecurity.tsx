@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
+import PasswordForm from "../components/PasswordForm";
 import StatusPanel from "../components/ui/StatusPanel";
 import {
   authErrorCode,
@@ -137,6 +138,8 @@ export default function AccountSecurity() {
           </form>
         ) : null}
       </section>
+
+      <PasswordForm needsCode={status.data?.enabled ?? false} />
 
       <section className="surface-card grid gap-4 p-5">
         <h2 className="text-lg font-bold">{t("account.sessionsTitle")}</h2>

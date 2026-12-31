@@ -31,6 +31,11 @@ export async function disableMfa(password: string, code: string) {
   rotateSession();
 }
 
+export async function changePassword(password: string, new_password: string, code?: string) {
+  await api.post("/auth/password", { password, new_password, ...(code ? { code } : {}) });
+  rotateSession();
+}
+
 export async function endOtherSessions() {
   await api.post("/auth/sessions/end-others");
   rotateSession();

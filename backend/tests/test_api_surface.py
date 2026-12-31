@@ -42,6 +42,8 @@ PUBLIC = {
     ("POST", "/api/auth/login"),
     ("POST", "/api/auth/logout"),
     ("GET", "/api/auth/demo-accounts"),
+    ("POST", "/api/auth/invitations/preview"),
+    ("POST", "/api/auth/invitations/accept"),
     ("POST", "/api/public/booking/slots"),
     ("POST", "/api/public/booking/request"),
 }
@@ -121,9 +123,11 @@ def test_another_institution_reads_nothing_about_a_patient(
 ) -> None:
     doctor = next(item for item in DEMO_USERS if item[1] == "medico@prescripta.local")
     outsider = create_test_user(
-        email="fora@example.test", password="Senha@12345", role=doctor[3]
+        email="fora@example.test",
+        password="Senha@12345",
+        role=doctor[3],
+        institution_id="outra-instituicao",
     )
-    outsider.institution_id = "outra-instituicao"
     outsider.capabilities = sorted(
         db_session.scalar(select(UserModel).where(UserModel.email == doctor[1])).capabilities
     )

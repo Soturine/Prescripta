@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.user import UserRole
-from app.schemas.user_schema import UserRead
+from app.schemas.organization_schema import SessionUserRead
 
 
 class LoginRequest(BaseModel):
@@ -18,7 +18,7 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    user: UserRead
+    user: SessionUserRead
 
 
 class PasswordConfirmation(BaseModel):
@@ -35,6 +35,13 @@ class MfaCode(BaseModel):
 
 class PasswordAndCode(PasswordConfirmation):
     code: str = Field(min_length=6, max_length=24)
+
+
+class PasswordChange(PasswordConfirmation):
+    new_password: str = Field(min_length=8, max_length=128)
+    code: str | None = Field(
+        default=None, min_length=6, max_length=24, description="Exigido com segundo fator ativo."
+    )
 
 
 class MfaStatus(BaseModel):

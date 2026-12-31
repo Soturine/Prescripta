@@ -14,6 +14,8 @@ from app.core.security import (
 from app.database.models import UserModel
 from app.database.seed import DEMO_USERS
 from app.database.session import get_db
+from app.database.tenancy import act_for_institution
+from app.domain.organization import Access, OrganizationError
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth_schema import (
     DemoAccount,
@@ -22,14 +24,29 @@ from app.schemas.auth_schema import (
     MfaEnrollment,
     MfaStatus,
     PasswordAndCode,
+    PasswordChange,
     PasswordConfirmation,
     RecoveryCodes,
     TokenResponse,
+)
+from app.schemas.organization_schema import (
+    InvitationAccept,
+    InvitationPreview,
+    InvitationToken,
+    MembershipRead,
+    OrganizationSwitch,
+    SessionUserRead,
 )
 from app.schemas.user_schema import UserRead
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.auth_throttle import LoginThrottle
+from app.services.organization_service import (
+    InvitationAcceptance,
+    OrganizationService,
+    access_to,
+    describe,
+)
 from app.services.session_revocation import SessionRevocationService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -46,7 +63,11 @@ def _reject_if_locked(throttle: LoginThrottle, email: str) -> None:
 
 
 def _open_session(response: Response, user: UserModel) -> str:
-    token = create_access_token(str(user.id), session_version=user.session_version)
+    token = create_access_token(
+        str(user.id),
+        session_version=user.session_version,
+        identity_version=user.identity.session_version,
+    )
     response.set_cookie(
         key="prescripta_session",
         value=token,
@@ -59,16 +80,39 @@ def _open_session(response: Response, user: UserModel) -> str:
     return token
 
 
+def _usable(user: UserModel) -> bool:
+    return user.is_active and access_to(user.institution) is not Access.CLOSED
+
+
+def session_user(user: UserModel) -> SessionUserRead:
+    person = UserRead.model_validate(user).model_dump()
+    return SessionUserRead(**person, organization=describe(user.institution))
+
+
+def _enter(db: Session, response: Response, user: UserModel) -> TokenResponse:
+    act_for_institution(db, user.institution_id)
+    LoginThrottle(db).success(user.email, user_id=user.id, user_role=user.role)
+    return TokenResponse(
+        access_token=_open_session(response, user),
+        user=session_user(user),
+    )
+
+
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: DbSession, response: Response) -> TokenResponse:
     throttle = LoginThrottle(db)
     _reject_if_locked(throttle, payload.email)
-    user = UserRepository(db).get_by_email(payload.email)
-    if user is None:
+    repository = UserRepository(db)
+    identity = repository.identity(payload.email)
+    if identity is None:
         # Mesmo custo de uma senha errada: a duração não revela quais e-mails existem.
         burn_password_check(payload.password)
-    if user is None or not verify_password(payload.password, user.hashed_password):
-        throttle.failure(payload.email, reason="invalid_credentials")
+    memberships = repository.memberships(identity) if identity else []
+    # A tentativa aparece na auditoria de uma organização da conta, sem revelar as outras.
+    home = memberships[0].institution_id if memberships else None
+    if identity is None or not verify_password(payload.password, identity.hashed_password):
+        act_for_institution(db, home or "")
+        throttle.failure(payload.email, reason="invalid_credentials", institution_id=home)
         # A tentativa negada é a operação inteira deste command e precisa ser
         # durável antes que o HTTPException encerre a dependency generator.
         db.commit()
@@ -77,14 +121,18 @@ def login(payload: LoginRequest, db: DbSession, response: Response) -> TokenResp
             detail="E-mail ou senha inválidos.",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    if not user.is_active:
+    user = next(filter(_usable, memberships), None)
+    if user is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Usuário inativo.",
         )
-    if user.mfa_enabled and not AccountSecurityService(db).accept_code(user, payload.mfa_code):
+    act_for_institution(db, user.institution_id)
+    if identity.mfa_enabled and not AccountSecurityService(db).accept_code(user, payload.mfa_code):
         if payload.mfa_code:
-            throttle.failure(payload.email, reason="invalid_mfa")
+            throttle.failure(
+                payload.email, reason="invalid_mfa", institution_id=user.institution_id
+            )
             db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -93,12 +141,94 @@ def login(payload: LoginRequest, db: DbSession, response: Response) -> TokenResp
                 "message": "Informe o código do aplicativo autenticador.",
             },
         )
+    return _enter(db, response, user)
 
-    throttle.success(payload.email, user_id=user.id, user_role=user.role)
-    return TokenResponse(
-        access_token=_open_session(response, user),
-        user=UserRead.model_validate(user),
+
+# Organizações da pessoa ------------------------------------------------------------------------
+
+
+@router.get("/memberships", response_model=list[MembershipRead])
+def list_memberships(current_user: CurrentUser, db: DbSession) -> list[MembershipRead]:
+    return [
+        MembershipRead(
+            institution_id=member.institution_id,
+            institution_name=member.institution.name,
+            role=member.role,
+            current=member.id == current_user.id,
+        )
+        for member in UserRepository(db).memberships(current_user.identity)
+        if _usable(member)
+    ]
+
+
+@router.post("/switch", response_model=TokenResponse)
+def switch_organization(
+    payload: OrganizationSwitch,
+    current_user: CurrentUser,
+    db: DbSession,
+    response: Response,
+    credentials: BearerToken,
+    session_cookie: Annotated[str | None, Cookie(alias="prescripta_session")] = None,
+) -> TokenResponse:
+    """Abre uma sessão no outro vínculo da mesma pessoa e encerra a atual."""
+
+    target = next(
+        (
+            member
+            for member in UserRepository(db).memberships(current_user.identity)
+            if member.institution_id == payload.institution_id and _usable(member)
+        ),
+        None,
     )
+    if target is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Organização não encontrada."
+        )
+    AuditService(db).record_action(
+        user=current_user,
+        action="auth.organization_left",
+        resource_type="authentication",
+        resource_id=str(current_user.id),
+        details={},
+    )
+    _revoke(db, session_cookie, credentials.credentials if credentials else None)
+    db.flush()
+    return _enter(db, response, target)
+
+
+@router.post("/invitations/preview", response_model=InvitationPreview)
+def preview_invitation(payload: InvitationToken, db: DbSession) -> InvitationPreview:
+    invitation = InvitationAcceptance(db).open(payload.token)
+    institution = OrganizationService(db, invitation.institution_id).get()
+    return InvitationPreview(
+        institution_name=institution.name,
+        name=invitation.name,
+        email=invitation.email,
+        role=invitation.role,
+        expires_at=invitation.expires_at,
+    )
+
+
+@router.post("/invitations/accept", response_model=TokenResponse)
+def accept_invitation(
+    payload: InvitationAccept, db: DbSession, response: Response
+) -> TokenResponse:
+    acceptance, throttle = InvitationAcceptance(db), LoginThrottle(db)
+    invitation = acceptance.open(payload.token)
+    email, institution_id = invitation.email, invitation.institution_id
+    _reject_if_locked(throttle, email)
+    try:
+        member = acceptance.accept(
+            payload.token, payload.password, payload.mfa_code, payload.new_password
+        )
+    except OrganizationError as exc:
+        if exc.code in {"wrong_password", "mfa_invalid"}:
+            throttle.failure(
+                email, reason=f"invitation_{exc.code}", institution_id=institution_id
+            )
+            db.commit()
+        raise
+    return _enter(db, response, member)
 
 
 @router.get("/demo-accounts", response_model=list[DemoAccount])
@@ -114,6 +244,20 @@ def demo_accounts() -> list[DemoAccount]:
     ]
 
 
+def _revoke(db: Session, *tokens: str | None) -> None:
+    """Revoga no servidor cada token apresentado, até o próprio `exp`.
+
+    Apagar o cookie sozinho deixaria válido um JWT copiado. Token ausente ou inválido é ignorado.
+    """
+
+    revocation = SessionRevocationService(db)
+    for token in set(tokens) - {None}:
+        try:
+            revocation.revoke(decode_access_token(token))
+        except ValueError:
+            continue
+
+
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
     response: Response,
@@ -121,41 +265,33 @@ def logout(
     credentials: BearerToken,
     session_cookie: Annotated[str | None, Cookie(alias="prescripta_session")] = None,
 ) -> Response:
-    # Revoga no servidor cada token apresentado (cookie e/ou Bearer) até o próprio `exp`;
-    # apagar o cookie sozinho deixava o JWT copiado válido. Token ausente/inválido: idempotente.
-    revocation = SessionRevocationService(db)
-    for token in {
-        session_cookie,
-        credentials.credentials if credentials is not None else None,
-    } - {None}:
-        try:
-            revocation.revoke(decode_access_token(token))
-        except ValueError:
-            continue
+    _revoke(db, session_cookie, credentials.credentials if credentials is not None else None)
     response.delete_cookie("prescripta_session", path="/", httponly=True, samesite="lax")
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
 
-@router.get("/me", response_model=UserRead)
-def me(current_user: CurrentUser) -> UserRead:
-    return UserRead.model_validate(current_user)
+@router.get("/me", response_model=SessionUserRead)
+def me(current_user: CurrentUser) -> SessionUserRead:
+    return session_user(current_user)
 
 
 # Segundo fator e sessões. Falha aqui responde 403/422, nunca 401: a sessão continua válida e o
 # navegador não deve encerrá-la por causa de um código digitado errado.
 
 
-def _confirm_identity(
+def confirm_identity(
     db: Session, user: UserModel, password: str, code: str | None = None, *, need_code: bool = False
 ) -> None:
     throttle = LoginThrottle(db)
     _reject_if_locked(throttle, user.email)
-    accepted = verify_password(password, user.hashed_password) and (
+    accepted = verify_password(password, user.identity.hashed_password) and (
         not need_code or AccountSecurityService(db).accept_code(user, code)
     )
     if not accepted:
-        throttle.failure(user.email, reason="invalid_reauthentication")
+        throttle.failure(
+            user.email, reason="invalid_reauthentication", institution_id=user.institution_id
+        )
         db.commit()
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -184,7 +320,7 @@ def start_mfa_enrollment(
     payload: PasswordConfirmation, current_user: CurrentUser, db: DbSession, response: Response
 ) -> MfaEnrollment:
     _require_mfa(current_user, False)
-    _confirm_identity(db, current_user, payload.password)
+    confirm_identity(db, current_user, payload.password)
     secret, uri = AccountSecurityService(db).start_enrollment(current_user)
     response.headers["Cache-Control"] = "no-store"
     return MfaEnrollment(secret=secret, otpauth_uri=uri)
@@ -198,7 +334,11 @@ def confirm_mfa_enrollment(
     service, throttle = AccountSecurityService(db), LoginThrottle(db)
     _reject_if_locked(throttle, current_user.email)
     if not service.accept_code(current_user, payload.code, recovery=False):
-        throttle.failure(current_user.email, reason="invalid_mfa_enrollment")
+        throttle.failure(
+            current_user.email,
+            reason="invalid_mfa_enrollment",
+            institution_id=current_user.institution_id,
+        )
         db.commit()
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -216,7 +356,7 @@ def renew_recovery_codes(
     payload: PasswordAndCode, current_user: CurrentUser, db: DbSession, response: Response
 ) -> RecoveryCodes:
     _require_mfa(current_user, True)
-    _confirm_identity(db, current_user, payload.password, payload.code, need_code=True)
+    confirm_identity(db, current_user, payload.password, payload.code, need_code=True)
     codes = AccountSecurityService(db).issue_recovery_codes(current_user)
     AuditService(db).record_action(
         user=current_user,
@@ -234,8 +374,19 @@ def disable_mfa(
     payload: PasswordAndCode, current_user: CurrentUser, db: DbSession, response: Response
 ) -> None:
     _require_mfa(current_user, True)
-    _confirm_identity(db, current_user, payload.password, payload.code, need_code=True)
+    confirm_identity(db, current_user, payload.password, payload.code, need_code=True)
     AccountSecurityService(db).disable(current_user, actor=current_user)
+    _open_session(response, current_user)
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    payload: PasswordChange, current_user: CurrentUser, db: DbSession, response: Response
+) -> None:
+    confirm_identity(
+        db, current_user, payload.password, payload.code, need_code=current_user.mfa_enabled
+    )
+    AccountSecurityService(db).change_password(current_user, payload.new_password)
     _open_session(response, current_user)
 
 

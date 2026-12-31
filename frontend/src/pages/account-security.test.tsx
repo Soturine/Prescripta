@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import * as account from "../services/account";
@@ -7,6 +7,7 @@ import AccountSecurity from "./AccountSecurity";
 
 vi.mock("../services/account", async (original) => ({
   ...(await original<typeof account>()),
+  changePassword: vi.fn(),
   confirmMfaEnrollment: vi.fn(),
   disableMfa: vi.fn(),
   endOtherSessions: vi.fn(),
@@ -50,4 +51,23 @@ it("explica a recusa ao desativar e encerra outras sessões", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir");
   fireEvent.click(screen.getByRole("button", { name: "Encerrar outras sessões" }));
   await waitFor(() => expect(screen.getByText("Outras sessões encerradas.")).toBeVisible());
+});
+
+it("troca a senha, recusa repetição diferente e só pede código a quem tem segundo fator", async () => {
+  vi.mocked(account.fetchMfaStatus).mockResolvedValue({ enabled: false, recovery_codes_remaining: 0 });
+  vi.mocked(account.changePassword).mockResolvedValue();
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Trocar senha" }));
+  const form = within(screen.getByRole("button", { name: "Salvar senha nova" }).closest("form")!);
+  const type = (label: string, value: string) => fireEvent.change(form.getByLabelText(label), { target: { value } });
+  type("Senha atual", "Recebida@123");
+  type("Senha nova", "Propria@123");
+  type("Repita a senha nova", "Outra@12345");
+  expect(form.getByRole("alert")).toHaveTextContent("não são iguais");
+  expect(form.getByRole("button", { name: "Salvar senha nova" })).toBeDisabled();
+  expect(form.queryByLabelText("Código do aplicativo ou de recuperação")).toBeNull();
+  type("Repita a senha nova", "Propria@123");
+  fireEvent.click(form.getByRole("button", { name: "Salvar senha nova" }));
+  expect(await screen.findByText(/Senha trocada/)).toBeVisible();
+  expect(account.changePassword).toHaveBeenCalledWith("Recebida@123", "Propria@123", undefined);
 });

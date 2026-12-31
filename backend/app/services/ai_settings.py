@@ -22,8 +22,11 @@ from app.database.models import (
     AIProviderRuntimeStateModel,
     AIProviderSettingsModel,
     AuditEventModel,
+    InstitutionModel,
     UserModel,
 )
+from app.database.tenancy import declared
+from app.domain.organization import Module, effective_modules
 from app.schemas.ai_settings_schema import (
     AIConnectionTestRequest,
     AIConnectionTestResponse,
@@ -549,6 +552,8 @@ class AISettingsService:
             external_calls = bool(row.enable_external_calls)
         else:
             external_calls = self.settings.ai_enable_external_calls
+        if enable_external_calls is None and not self._organization_has_ai():
+            external_calls = False
         return ActiveAIConfig(
             provider=provider,
             model=model,
@@ -566,6 +571,15 @@ class AISettingsService:
                 else self.settings.ai_use_json_mode
             ),
         )
+
+    def _organization_has_ai(self) -> bool:
+        """Sem o módulo, nenhum texto da organização vai a um modelo: vale o fallback local."""
+
+        institution_id = declared(self.db, "institution_id")
+        institution = institution_id and self.db.get(InstitutionModel, institution_id)
+        if not institution:
+            return True
+        return Module.AI in effective_modules(institution.plan, institution.module_overrides)
 
     def complete_json(
         self,

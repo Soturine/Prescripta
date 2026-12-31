@@ -12,6 +12,7 @@ from collections.abc import Generator
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from conftest import new_member
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
@@ -50,16 +51,15 @@ def scoped_session(request: pytest.FixtureRequest) -> Generator[Session, None, N
 
 
 def _user(db: Session, email: str, capabilities: list[str]) -> UserModel:
-    user = UserModel(
+    user = new_member(
+        db,
+        email,
         name="Scope Test",
-        email=email,
-        hashed_password="not-a-real-hash",
         role="medico",
         profession="medicina",
         capabilities=capabilities,
         institution_id=INSTITUTION,
     )
-    db.add(user)
     db.flush()
     return user
 

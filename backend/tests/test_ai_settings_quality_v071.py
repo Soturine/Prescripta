@@ -442,11 +442,11 @@ def test_only_the_operating_institution_changes_the_shared_ai_settings(
 def test_empty_platform_institution_blocks_every_change(
     client: TestClient, create_test_user, auth_headers, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from app.api.routes import settings as settings_route
+    from app.services import organization_service
 
     create_test_user(email="operadora@test.local")
     monkeypatch.setattr(
-        settings_route, "settings", SimpleNamespace(platform_institution_id=" ")
+        organization_service, "settings", SimpleNamespace(platform_institution_id=" ")
     )
     response = client.post(
         "/api/settings/ai/select-model",

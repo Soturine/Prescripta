@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
+import { findRoute, organizationHas } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
 import type { Capability, UserRole } from "../types/user";
 import LoadingState from "./LoadingState";
@@ -17,7 +18,8 @@ export default function ProtectedRoute({
   requireAnyCapability = false,
 }: ProtectedRouteProps) {
   const { t } = useTranslation();
-  const { can, canAccess, canAny, isAuthenticated, isLoading } = useAuth();
+  const { can, canAccess, canAny, isAuthenticated, isLoading, user } = useAuth();
+  const route = findRoute(useLocation().pathname);
 
   if (isLoading) {
     return <LoadingState label={t("accessDenied.validating")} />;
@@ -35,6 +37,10 @@ export default function ProtectedRoute({
     capabilities?.length &&
     !(requireAnyCapability ? canAny(...capabilities) : can(...capabilities))
   ) {
+    return <Navigate replace to="/access-denied" />;
+  }
+
+  if (route && !organizationHas(route, user?.organization)) {
     return <Navigate replace to="/access-denied" />;
   }
 

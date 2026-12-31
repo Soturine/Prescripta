@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Each existing institution becomes an active organization on the full plan, named
+  after its identifier. Accounts, passwords, second factors, recovery codes and open sessions keep working.
+- Only the operating institution (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`) can change the shared medication catalog.
+  Before, an administrator of any institution could change maximum doses for everyone.
+- `POST /api/users` answers 409 when the e-mail already has an account in another organization. Send an invitation.
+- Going back to 1.3.1 works while nobody belongs to two organizations. See `docs/operations/organizations.md`.
+
+### Added
+
+- One installation can serve several clinics. A person signs in once and can belong to more than one organization,
+  with separate roles and permissions, and switch between them without a second account.
+- Single-use invitations, valid for seven days. People who already have an account confirm their own password and
+  second factor. The system does not send e-mail.
+- Each organization has modules and limits, checked by the API separately from personal permissions. Lowering a plan
+  never deletes or hides records. The plans are examples without prices.
+- People can change their own password, which ends their other sessions. A password chosen by whoever created the
+  account has to be replaced before it opens a second organization.
+- A platform console shows name, plan, state and counts of each organization, never patients or staff.
+- Administrators can export everything as a ZIP with checksums and request deletion, which waits 30 days and can be
+  undone. The final deletion only runs from the command line.
+- `python -m app.cli.organization` creates the first organization of a new installation, exports, deletes, resets a
+  lost second factor and invites an administrator when nobody can sign in.
+
+### Security
+
+- On PostgreSQL, every table that belongs to an organization or a person now has a row policy, up from 18 tables. The
+  aggregate research view no longer bypasses them.
+- An organization can no longer lose its last administrator.
+- The restore drill compares every table and every row policy. A copy that lost the policies now fails.
+
 ## [1.3.1] - 2026-12-31
 
 ### Added

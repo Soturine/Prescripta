@@ -1,6 +1,6 @@
 # Documentação do Prescripta
 
-Documentação atual do Prescripta 1.3.1. Guias atuais descrevem o `main`; notas e auditorias
+Documentação atual do Prescripta 1.4.0. Guias atuais descrevem o `main`; notas e auditorias
 versionadas preservam a realidade de cada release. O sistema é demonstrativo, sintético e não deve
 ser usado em atendimento real.
 
@@ -33,7 +33,8 @@ ser usado em atendimento real.
 - [Matriz de capacidades](product/capability-matrix.md): o que existe, o que é parcial e o que não existe
 - [Agenda e atendimento](product/clinic-operations.md) e
   [histórico e documentos](product/patient-history-and-documents.md)
-- [Referências externas](benchmark/external-references-2026-12.md)
+- [Referências externas](benchmark/external-references-2026-12.md) e
+  [plataformas para clínicas](benchmark/saas-platform-landscape.md)
 - [Estado atual](product/current-project-status.md)
 - [Limitações conhecidas](product/known-limitations.md)
 - [Roadmap](ROADMAP.md)
@@ -67,6 +68,7 @@ ser usado em atendimento real.
 ## Operar e auditar
 
 - [Operações e runbooks](operations/README.md)
+- [Operar várias organizações](operations/organizations.md)
 - [Backup e restauração](operations/backup-and-restore.md)
 - [Segurança](security/threat-model.md), [papéis](security/authentication-and-roles.md) e
   [riscos aceitos](security/accepted-risks.md)

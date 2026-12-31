@@ -2,10 +2,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database.models import PatientAccessGrantModel, PatientModel
+from app.domain.organization import Limit
 from app.schemas.patient_schema import PatientCreate, PatientUpdate, age_on_date
 from app.services.clinical_profile import clinical_profile_badge, normalize_patient_payload
 from app.services.normalizer import normalize_text
 from app.services.object_authorization import ObjectAuthorizationService
+from app.services.organization_service import OrganizationService
 
 
 class PatientRepository:
@@ -93,6 +95,7 @@ class PatientRepository:
         if current_user is not None:
             values["institution_id"] = current_user.institution_id
             values["created_by_user_id"] = current_user.id
+            OrganizationService(self.db, current_user.institution_id).reserve(Limit.PATIENTS)
         patient = PatientModel(**values)
         self.db.add(patient)
         self.db.flush()

@@ -19,6 +19,7 @@ def test_cross_institution_access_is_denied_and_audited(
         role=UserRole.MEDICO,
         institution_id="org-b",
     )
+    create_test_user(email="operator@demo.local", password="Admin@12345")
     owner_headers = auth_headers("owner@orga.local", "Admin@12345")
     outsider_headers = auth_headers("outsider@orgb.local", "Admin@12345")
     patient = client.post(
@@ -35,7 +36,7 @@ def test_cross_institution_access_is_denied_and_audited(
     ).json()
     medication = client.post(
         "/api/medications",
-        headers=owner_headers,
+        headers=auth_headers("operator@demo.local", "Admin@12345"),
         json={
             "brand_name": "Escopo Demo",
             "active_ingredient": "escopo demo",

@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import { formatRole, translateCode } from "../utils/formatters";
 import LanguageSelector from "./LanguageSelector";
 import Sidebar from "./Sidebar";
+import OrganizationSwitcher from "./OrganizationSwitcher";
 import ThemeSelector from "./ThemeSelector";
 import Badge from "./ui/Badge";
 
@@ -23,7 +24,7 @@ export default function Layout() {
   const [collapsed, setCollapsed] = useState(
     () => window.localStorage.getItem(SIDEBAR_PREFERENCE) === "true",
   );
-  const visibleRoutes = APP_ROUTES.filter((item) => routeAllowed(item, canAny));
+  const visibleRoutes = APP_ROUTES.filter((item) => routeAllowed(item, canAny, user?.organization));
   const mobileRoutes = visibleRoutes
     .filter((item) => ["/", "/schedule", "/patients", "/prescription-check"].includes(item.to))
     .slice(0, 3);
@@ -94,7 +95,7 @@ export default function Layout() {
                 <span className="sr-only">{t("shell.userMenu")}</span>
                 <span className="hidden max-w-44 sm:block">
                   <span className="block truncate text-xs font-bold text-ink">{user?.name}</span>
-                  <span className="block truncate text-xs text-slate-500">{formatRole(user?.role)}</span>
+                  <span className="block truncate text-xs text-slate-500">{user?.organization?.name ?? formatRole(user?.role)}</span>
                 </span>
               </summary>
               <div className="absolute right-0 mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-surface p-3 shadow-xl">
@@ -105,6 +106,7 @@ export default function Layout() {
                 </div>
                 <div className="my-3 flex items-center gap-2 px-2 text-xs font-semibold text-emerald-800"><ShieldCheck aria-hidden="true" className="h-4 w-4" />{t("shell.protectedSession")}</div>
                 <div className="mb-3"><ThemeSelector /></div>
+                <OrganizationSwitcher />
                 <Link className="btn-secondary mb-2 w-full" to="/account/security"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("account.title")}</Link>
                 <button className="btn-secondary w-full" onClick={logout} type="button"><LogOut aria-hidden="true" className="h-4 w-4" />{t("shell.logout")}</button>
               </div>
@@ -115,6 +117,7 @@ export default function Layout() {
         <main className="min-h-[calc(100vh-4rem)] px-4 py-6 pb-24 outline-none sm:px-6 lg:px-10 lg:py-8" id="main-content" tabIndex={-1}>
           <div className="page-enter mx-auto w-full max-w-[86rem]" key={location.pathname}>
             {!online ? <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950" role="status">{t("shell.offlineWarning")}</div> : null}
+            {user?.organization?.access === "read_only" ? <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950" role="status">{t(user.organization.status === "deletion_requested" ? "organization.deletionBanner" : "organization.readOnlyBanner")}</div> : null}
             <Outlet />
           </div>
         </main>

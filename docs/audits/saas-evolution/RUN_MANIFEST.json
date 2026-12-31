@@ -1,0 +1,135 @@
+{
+ "manifest_version": 2,
+ "date": "2026-12-31",
+ "environment": "Windows 10, Python 3.12, Node 24, PostgreSQL 18.7 em container",
+ "notes": [
+  "Os originais ficam fora do repositório porque contêm caminhos locais.",
+  "<PRESCRIPTA> e <PY> substituem caminhos locais.",
+  "A suíte dividida roda os mesmos arquivos em quatro processos. A CI repete em processo único.",
+  "As execuções apontam para os commits do PR #108. Eles foram refeitos em outro ramo, com uma única diferença: a linha do teste descrita em SAAS-18. rebuilt_commits liga cada commit antigo ao novo."
+ ],
+ "tools": {
+  "assertiva": {
+   "version": "1.10.0",
+   "sha": "80fdc5d67a1878a81bed0d84bb1be0f4bea27a4c"
+  },
+  "derivanta_engine": {
+   "version": "0.1.0",
+   "sha": "809de3c833fb39f3d212a08b093d99b904dd0061"
+  },
+  "derivanta_framework": {
+   "sha": "48589646aa131b809042674741b3bc2e55e4f4d9"
+  },
+  "cosmic_ray": {
+   "version": "8.10.0"
+  }
+ },
+ "runs": [
+  {
+   "id": "PG-FULL",
+   "tool": "pytest com PostgreSQL",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1b32c36",
+   "passed": 980,
+   "failed": 0,
+   "skipped": 3
+  },
+  {
+   "id": "UI-FULL",
+   "tool": "vitest",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "924e50f",
+   "passed": 166,
+   "failed": 0
+  },
+  {
+   "id": "AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "target": "6f60090",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.3.1"
+  },
+  {
+   "id": "AS-MUTATION",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "target": "f4cf201",
+   "command": "assertiva audit <PRESCRIPTA> --execute --python <PY> --timeout-s 900 --mutate backend/app/domain/organization.py --mutate-tests backend/tests/test_organization_rules.py --mutation-budget time=15m,workers=3",
+   "completion": "PARTIAL",
+   "planned": 106,
+   "executed": 83,
+   "killed": 36,
+   "survived": 47,
+   "suite": "BLOCKED: limite de 900 s",
+   "original_sha256": "7e705882730f98f4fe4f31ad680ababea1bd85025ec43c94b8c98c670d2050aa"
+  },
+  {
+   "id": "CR-DIRECT",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "358565d",
+   "command": "cosmic-ray exec, com pytest --noconftest backend/tests/test_organization_rules.py",
+   "planned": 106,
+   "detected": 49,
+   "survived_in_annotations": 55,
+   "survived_without_effect": 2
+  },
+  {
+   "id": "DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "target": "6f60090",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "duplication": 107,
+    "complexity": 79,
+    "unreferenced": 16,
+    "ci_nonblocking": 2,
+    "optional_artifact": 1
+   }
+  },
+  {
+   "id": "NEG",
+   "tool": "pytest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "6f60090 (1 a 29) e 358565d (30 a 38)",
+   "controls": 38,
+   "detected": 38,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "REVIEW",
+   "tool": "revisão independente por outro agente",
+   "class": "AGENT_LED_METHOD",
+   "target": "d597bbe",
+   "findings": 6,
+   "reproduced": 5
+  },
+  {
+   "id": "RESTORE",
+   "tool": "scripts/postgres-backup-restore.sh",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1e55a95",
+   "tables": 110,
+   "rows": 487,
+   "policies": 127,
+   "negative_control": "cópia sem políticas recusada"
+  }
+ ],
+ "rebuilt_commits": {
+  "d26c07c": "fa004b3",
+  "1e55a95": "3de07ac",
+  "3c8702f": "e4ee24f",
+  "ef77138": "21943f8",
+  "6f60090": "d03c44d",
+  "abc2b69": "fd4699f",
+  "f4cf201": "61fcd3f",
+  "7bb5f98": "9ca45d4",
+  "d597bbe": "63f7680",
+  "924e50f": "286eee5",
+  "358565d": "c8c2180",
+  "5907816": "19e3ff0",
+  "9f026de": "f1cfa5d",
+  "a1cac3e": "b0a3944"
+ }
+}
