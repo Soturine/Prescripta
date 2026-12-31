@@ -94,6 +94,7 @@ def test_the_list_of_countries_says_nobody_reviewed_it(clinic_admin) -> None:  #
         ("NIE", "Y1234567X", True),
         ("NIE", "Z1234567R", True),
         ("NIE", "X1234567X", False),
+        ("NIE", "X1234567A", False),
         ("NIE", "12345678Z", False),
         ("CPF", "529.982.247-25", True),
         ("CPF", "529.982.247-24", False),
@@ -101,6 +102,9 @@ def test_the_list_of_countries_says_nobody_reviewed_it(clinic_admin) -> None:  #
         ("CPF", "111.111.111-11", False),
         ("CPF", "5299822472", False),
         ("CNS", "700000000000005", True),
+        ("CNS", "123456789012003", True),
+        ("CNS", "298765432109007", True),
+        ("CNS", "800000000012350", False),
         ("CNS", "700000000000006", False),
         ("CNS", "300000000000000", False),
         ("CNS", "٧00000000000005", False),
@@ -110,6 +114,10 @@ def test_the_list_of_countries_says_nobody_reviewed_it(clinic_admin) -> None:  #
 )
 def test_the_check_digit_of_each_document(kind: str, value: str, good: bool) -> None:
     assert is_well_formed(kind, value) is good
+
+
+def test_the_catalog_is_local_only_in_brazil() -> None:
+    assert [item for item in PROFILES if PROFILES[item].has_local_catalog] == [Country.BR]
 
 
 def test_document_names_are_understood_in_any_case() -> None:

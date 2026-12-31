@@ -165,6 +165,7 @@ ensaio de implantação, no contrato da API e nas telas.
 | INT-21 | baixa | Existente antes | Pix era oferecido em clínica que trabalha em euro. | `finance.test.tsx` |
 | INT-22 | baixa | Desta onda | O alerta de entrada recusada observava uma rota que não existe nas medidas. | `alerts.test.yml`, com `promtool` |
 | INT-23 | média | Desta onda | A mesma lista DCB nas duas instalações era vista como diferente, e a transferência era recusada. | `test_the_same_dcb_list_on_both_sides_is_not_a_difference` |
+| INT-24 | média | Publicado antes | Na revisão de importações, o motivo da recusa não tinha nome para leitor de tela. Em 30 pontos do sistema, uma área com rolagem não recebia o teclado. Só aparecia com um lote esperando revisão, e nenhum teste abria a tela assim. | `connections.spec.ts` passa o axe na tela com lote; a regra de lint `scroll-requires-focus` cobre as próximas telas |
 
 ## Aceitos e documentados
 

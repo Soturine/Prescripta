@@ -19,6 +19,7 @@ completa de defeitos, com o teste de cada um, em [achados](FINDINGS.md).
 | INT-11 e INT-13 | Importação: erro em envio repetido e nome do paciente perdido | v1.8.0 |
 | INT-18 | Um cliente podia encher a memória do servidor com métodos inventados | v1.8.0 |
 | INT-19 | Quem trabalha sozinho não conseguia marcar a própria sessão | v1.8.0 |
+| INT-24 | Partes da tela com rolagem não recebiam o teclado, e um campo não tinha nome para leitor de tela | v1.8.0 |
 
 ## Lacunas do pedido que foram preenchidas
 

@@ -77,8 +77,12 @@ def test_a_plain_order_is_read_whole() -> None:
     ("code", "why", "change"),
     [
         (412, "prefetch.patient", {"patient": None}),
-        (412, "prefetch.patient", {"patient": {"resourceType": "Group", "id": "p1"}}),
+        (412, "prefetch.patient", {"patient": {"resourceType": "Group", "id": "p1",
+                                             "birthDate": "1980-12-31"}}),
+        (412, "prefetch.patient", {"patient": {"resourceType": "Person", "id": "p1",
+                                             "birthDate": "1980-12-31"}}),
         (400, "contexto", {"patient": {"resourceType": "Patient", "id": "p2"}}),
+        (400, "contexto", {"patient": {"resourceType": "Patient", "id": "p0"}}),
         (412, "nascimento", {"patient": {"resourceType": "Patient", "id": "p1"}}),
         (412, "nascimento", {"patient": {"resourceType": "Patient", "id": "p1",
                                          "birthDate": "1980"}}),
@@ -87,10 +91,16 @@ def test_a_plain_order_is_read_whole() -> None:
         (412, "peso", {"weight": None}),
         (412, "peso", {"weight": many(weight(status="preliminary"))}),
         (412, "peso", {"weight": many(weight(0))}),
+        (412, "peso", {"weight": many(weight(-70))}),
         (412, "peso", {"weight": many(weight(401))}),
         (412, "peso", {"weight": many(weight("70"))}),
         (412, "peso", {"weight": many(weight(valueQuantity={"value": 154, "code": "[lb_av]"}))}),
+        (412, "peso", {"weight": many(weight(valueQuantity={"value": 7, "unit": "stone"}))}),
         (412, "peso", {"weight": many(weight(code={"coding": [{"code": "8302-2"}]}))}),
+        (412, "peso", {"weight": many(weight(code={"coding": [{"code": "29463-6"}]}))}),
+        (412, "nascimento", {"patient": {"resourceType": "Patient", "id": "p1",
+                                         "birthDate": "1895-12-31"}}),
+        (400, "fora do formato", {"weight": many(weight(code="29463-7"))}),
         (400, "outro paciente", {"weight": many(weight(subject={"reference": "Patient/p2"}))}),
         (400, "outro paciente", {"allergies": many(allergy("x", patient=None))}),
         (412, "nada é buscado", {"context": {"patientId": ""}}),
@@ -121,6 +131,9 @@ def test_the_limits_themselves_are_accepted() -> None:
     assert read(weight=many(weight(400))).orders[0].check.patient.weight_kg == 400
     newborn = {"resourceType": "Patient", "id": "p1", "birthDate": "2026-12-31"}
     assert read(patient=newborn).orders[0].check.patient.age == 0
+    oldest = {"resourceType": "Patient", "id": "p1", "birthDate": "1896-12-31"}
+    assert read(patient=oldest).orders[0].check.patient.age == 130
+    assert read(weight=many(weight(0.6))).orders[0].check.patient.weight_kg == 0.6
     # O primeiro peso não serve, o segundo sim.
     assert read(weight=many(weight(0), weight(61.5))).orders[0].check.patient.weight_kg == 61.5
 
@@ -135,9 +148,15 @@ none_known = allergy("x", code=NOTHING | {"text": "No known allergy"})
         (None, None, []),
         (many(), None, []),
         ({"resourceType": "OperationOutcome"}, None, []),
+        (many(allergy("Penicilina"), resourceType="Bag"), None, []),
+        (many(allergy("Penicilina"), resourceType="List"), None, []),
         (many(allergy("Penicilina"), link=[{"relation": "next"}]), None, []),
         (many(allergy("Penicilina"), link=[{"relation": "self"}]), ["Penicilina"], []),
+        (many(allergy("Penicilina"), link=[{"relation": "last"}]), ["Penicilina"], []),
         (many(*[allergy("Penicilina")] * 201), None, []),
+        (many(allergy("Penicilina"), *[{"resourceType": "Provenance"}] * 199),
+         ["Penicilina"], []),
+        (many(allergy("Penicilina"), "texto solto", {"resourceType": "Aaa"}), ["Penicilina"], []),
         (many(none_known), [], []),
         (many(none_known, allergy("Penicilina")), ["Penicilina"], []),
         (many(allergy("Penicilina", clinicalStatus={"coding": [{"code": "resolved"}]})), None, []),
@@ -166,9 +185,12 @@ def _changed(where: tuple[str, ...], value: Any) -> Json:
         (("asNeededBoolean",), True, "não são interpretadas"),
         (("doseAndRate",), [], "única"),
         (("doseAndRate",), [{"doseRange": {}}], "única"),
+        (("doseAndRate",), [{"doseQuantity": {"value": 1, "code": "mg"}}] * 2, "única"),
+        (("doseAndRate",), [{"doseQuantity": {"value": -1, "code": "mg"}}], "mg"),
         (("doseAndRate",), [{"doseQuantity": {"value": 1, "code": "mg"}, "rateRatio": {}}],
          "única"),
         (("doseAndRate",), [{"doseQuantity": {"value": 1, "code": "g"}}], "mg"),
+        (("doseAndRate",), [{"doseQuantity": {"value": 1, "unit": "tablet"}}], "mg"),
         (("doseAndRate",), [{"doseQuantity": {"value": 0, "code": "mg"}}], "mg"),
         (("doseAndRate",), [{"doseQuantity": {"value": 1, "code": "mg", "comparator": "<"}}], "mg"),
         (("timing",), {"code": {"text": "BID"}}, "horário"),
@@ -178,8 +200,10 @@ def _changed(where: tuple[str, ...], value: Any) -> Json:
         (("timing", "repeat"), {"frequency": 1, "period": 7, "periodUnit": "h"}, "por dia"),
         (("timing", "repeat"), {"frequency": 1, "period": 2, "periodUnit": "d"}, "por dia"),
         (("timing", "repeat"), {"frequency": 1, "period": 1, "periodUnit": "wk"}, "por dia"),
+        (("timing", "repeat"), {"frequency": 1, "period": 1, "periodUnit": "a"}, "por dia"),
         (("route",), {}, "via"),
         (("timing", "repeat", "boundsDuration"), {"value": 1, "code": "wk"}, "duração"),
+        (("timing", "repeat", "boundsDuration"), {"value": 1, "code": "a"}, "duração"),
         (("timing", "repeat", "boundsDuration"), {"value": 1.5, "code": "d"}, "duração"),
     ],
 )  # fmt: skip
@@ -187,6 +211,25 @@ def test_a_dose_that_is_not_plain_says_why(where: tuple[str, ...], value: Any, w
     (order,) = read(_changed(where, value)).orders
     assert order.check is None
     assert why in order.problem
+
+
+@pytest.mark.parametrize(
+    ("where", "value", "expected"),
+    [
+        (("doseAndRate",), [{"doseQuantity": {"value": 0.5, "code": "mg"}}], {"dose_mg": 0.5}),
+        (("timing", "repeat"), {"frequency": 2, "period": 1, "periodUnit": "d"},
+         {"frequency_per_day": 2}),
+        (("timing", "repeat"), {"frequency": 1, "period": 1, "periodUnit": "h"},
+         {"frequency_per_day": 24}),
+        (("timing", "repeat"), {"period": 24, "periodUnit": "h"}, {"frequency_per_day": 1}),
+        (("timing", "repeat"), {"frequency": 2, "period": 12, "periodUnit": "h"},
+         {"frequency_per_day": 4}),
+        (("timing", "repeat", "boundsDuration"), {"value": 7, "code": "d"}, {"duration_days": 7}),
+    ],
+)  # fmt: skip
+def test_a_plain_dose_keeps_its_numbers(where: tuple[str, ...], value: Any, expected: Json) -> None:
+    dose = read(_changed(where, value)).orders[0].check.medication_request.model_dump()
+    assert {name: dose[name] for name in expected} == expected
 
 
 @pytest.mark.parametrize(
@@ -209,6 +252,8 @@ def test_the_name_may_come_only_in_the_coding() -> None:
     assert read(coded).orders[0].problem == "O pedido não diz o nome do medicamento."
     coded = draft(medicationCodeableConcept={"coding": [{"display": " Ficticina "}]})
     assert read(coded).orders[0].text == "Ficticina"
+    long = draft(medicationCodeableConcept={"text": "f" * 200})
+    assert read(long).orders[0].text == "f" * 120
 
 
 def test_other_orders_count_and_a_forbidden_one_does_not() -> None:
@@ -217,3 +262,8 @@ def test_other_orders_count_and_a_forbidden_one_does_not() -> None:
     first, second, third = read(*names).orders
     assert (first.check.other_orders, second.check.other_orders) == (["b2"], ["a1"])
     assert third.check is None
+
+
+def test_the_same_order_twice_counts_twice() -> None:
+    first, second = read(draft(), draft()).orders
+    assert first.check.other_orders == second.check.other_orders == ["ficticina"]
