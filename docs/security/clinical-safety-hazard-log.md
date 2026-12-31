@@ -36,6 +36,10 @@ Nenhum item foi avaliado por comitê clínico externo.
 | H-29 | registro descartado ou encerrado na origem entra como atual pela importação | catastrófica | leitura do estado declarado, fora do aceite em lote; `test_import_assertions.py` | origem que não declara o estado |
 | H-30 | importação grava no cadastro de paciente de outra instituição | catastrófica | mesma instituição e vínculo exigidos, política de linha no PostgreSQL; `test_authorization_matrix.py`, `test_row_level_security.py` | SQLite só tem a barreira da aplicação |
 | H-31 | texto de IA cortado ou com quantidade inventada é lido como conclusão | catastrófica | resposta incompleta descartada, quantidade conferida com as evidências; `test_ai_provider_contract.py` | número por extenso não é reconhecido |
+| H-32 | paciente conta sintoma grave no portal e espera resposta | catastrófica | o portal diz em toda tela que ninguém acompanha o tempo todo e para onde ir; nenhum campo pede sintoma | quem não lê o aviso |
+| H-33 | paciente lê um registro que já foi corrigido | maior | a leitura avisa que existe complemento posterior e a equipe vê o mesmo aviso; `test_portal_content.py` | depende de alguém liberar de novo |
+| H-34 | exame enviado entra no prontuário da pessoa errada | maior | espera conferência humana, com o nome do paciente e de quem enviou; o aceite exige abrir o arquivo na tela | quem confere pode errar |
+| H-35 | lembrete não sai e a pessoa falta | moderada | nova tentativa, lista do que não saiu e aviso de canal simulado na tela | sem o comando de envio rodando, nada sai |
 
 ## Critério de liberação
 

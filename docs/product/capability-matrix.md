@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.5.0.
+Estado do código na versão 1.6.0.
 
 **Como ler o estado**
 
@@ -49,9 +49,20 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Marcação, remarcação, chegada, falta, espera e bloqueio | Disponível | Sem calendário externo | `test_clinic_operations.py` nos dois bancos |
 | Séries de horários | Disponível | Repetição semanal, até 60 datas em dois anos | `test_clinic_series.py` nos dois bancos, E2E `schedule.spec.ts` |
 | Atendimento com acesso temporário ao prontuário | Disponível | Até 12 horas | E2E `schedule.spec.ts` |
-| Lembretes | Parcial | Canal simulado | `test_clinic_operations.py` |
-| Pedido de horário pelo paciente | Desligada | Limite por endereço de origem | [agenda](clinic-operations.md) |
+| Convite avulso para pedir horário, sem conta | Desligada | Limite por endereço de origem | [agenda](clinic-operations.md) |
 | Cobrança, convênio, telemedicina | Fora do escopo | Sem previsão | ADR 013 |
+
+## Portal do paciente
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Conta do paciente separada da equipe, com aparelhos e troca de senha | Disponível | Sem segundo fator; posse do e-mail não confirmada | `test_portal.py`, E2E `patient-portal.spec.ts`, ADR 038 |
+| Responsável e pessoa autorizada, com base, recorte e prazo | Disponível | O sistema não confere documento nem calcula maioridade | `test_portal.py`, ADR 039 |
+| Pedido, confirmação e cancelamento de horário | Disponível | A recepção aprova | `test_portal.py`, E2E `patient-portal.spec.ts` |
+| Documento, registro e orientação liberados um a um | Disponível | Retirar não apaga cópia baixada | `test_portal_content.py`, ADR 040 |
+| Arquivo ou foto enviados pelo paciente, com conferência | Disponível | Sem antivírus | `test_portal_content.py`, E2E `patient-portal.spec.ts` |
+| Pedidos sobre dados, termos versionados e cópia dos dados | Disponível | Não é assinatura legal; texto depende de revisão jurídica | `test_portal_content.py` |
+| Avisos por e-mail, SMS e WhatsApp | Parcial | Canal simulado; nada sai do sistema | `test_messages.py`, ADR 041 |
 
 ## Evidência e IA
 

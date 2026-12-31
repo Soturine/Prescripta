@@ -12,6 +12,9 @@ Entrar com qualquer um dos perfis de demonstração, cadastrar, anexar um laudo 
 prescrição e baixar relatórios. Tudo fica na memória da aba e some ao recarregar. Só o idioma e o tema
 escolhidos ficam salvos no navegador.
 
+**Ver como paciente**, no alto da página, abre o [portal](../user-guide/portal-for-patients.md) com o mesmo banco. Dá para
+pedir um horário como paciente, voltar e aprovar como recepção. As duas entradas continuam valendo.
+
 ## O que é diferente da instalação
 
 | Ponto | Na demonstração |
@@ -19,6 +22,7 @@ escolhidos ficam salvos no navegador.
 | Banco | SQLite na memória, com os pacientes fictícios do projeto |
 | IA externa | Desligada; ninguém consegue gravar chave ou trocar de provedor |
 | Comparações estatísticas da Pesquisa | Indisponíveis: as bibliotecas são pesadas demais para a página |
+| Endereços de convite | Só funcionam na mesma aba: outra aba é outro banco |
 | Leitura de PDF | O mesmo leitor, isolado pela aba em vez de um processo separado |
 | Criptografia de campos | Sem sigilo, porque só há dado fictício na memória da própria pessoa |
 | Senhas | Públicas, com custo de verificação reduzido para abrir mais rápido |

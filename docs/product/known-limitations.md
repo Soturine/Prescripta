@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.5.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.6.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -46,9 +46,23 @@ clínico.
 - As comparações estatísticas da Pesquisa não funcionam nela. O resto usa a API do projeto, com as diferenças
   descritas em [demonstração no navegador](browser-demo.md).
 
+## Portal do paciente e mensagens
+
+- Nenhuma mensagem real sai do sistema. O único canal é um simulador.
+- A posse do e-mail e do telefone não é confirmada. O portal não oferece segundo fator.
+- O sistema não confere documento de responsável, não calcula maioridade e não encerra o acesso no aniversário de 18
+  anos. O prazo do vínculo, de até um ano, é a única proteção automática.
+- Retirar um documento não apaga cópias já baixadas.
+- "Novo" e "aberto pela primeira vez" valem para a liberação, não para cada pessoa. Se o responsável abre antes, o paciente
+  não vê mais a marca de novo.
+- O e-mail do acesso não pode ser trocado. Para corrigir, a recepção encerra o acesso e convida de novo.
+- Ciência e autorização no portal não são assinatura com validade legal. Os textos são da clínica.
+- Pedido de exclusão é respondido por uma pessoa. Nada é apagado sozinho.
+- Foto em HEIC só é aceita quando o próprio navegador sabe abri-la.
+
 ## Agenda
 
-- Lembretes usam um canal simulado. A repetição é só semanal e não há calendário externo.
+- A repetição é só semanal e não há calendário externo.
 - O pedido público de horário limita tentativas pelo endereço de origem. Atrás de um proxy, o limite
   passa a ser coletivo. Está desligado por padrão.
 

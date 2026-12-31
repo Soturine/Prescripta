@@ -10,6 +10,7 @@ mobile nativo, infraestrutura cloud e segurança física estão fora do escopo v
 
 - contas, papéis, instituição, sessão e segredo MFA;
 - contexto clínico, documentos, consentimentos e grants de paciente;
+- contas, vínculos e sessões do portal, conteúdo liberado e caixa de mensagens;
 - catálogo, rulesets, fontes, decisões, overrides e snapshots;
 - estudos, protocolos, concept sets, definições de coorte, attrition e runs;
 - credenciais de IA, prompts, respostas externas e logs;
@@ -60,6 +61,14 @@ API ── policy + autorização por objeto ── PostgreSQL
 | dupla reserva ou corrida na agenda | restrição de exclusão no PostgreSQL, escritor único no SQLite, chave de idempotência | SQLite aceita um escritor por vez |
 | recepção alcança dado clínico | perfil sem capacidade clínica, diretório com campos mínimos, testes por endereço direto | exportar a agenda por captura de tela não é evitável |
 | abuso do pedido público de horário | desligado por padrão, convite de uso único com validade, resposta única para convite inválido, código fora da URL enviada ao servidor | limite por endereço de origem vira coletivo atrás de proxy |
+| sessão do paciente alcança rota da equipe, ou o contrário | contas, cookies e rotas separados; cada lado só aceita a própria sessão; teste nos dois sentidos (ADR 038) | nenhum conhecido |
+| paciente troca identificadores para ler outra pessoa | todo pedido passa pelo vínculo ativo com o paciente; resposta única para inexistente e não autorizado; política por linha no PostgreSQL | SQLite só tem a barreira da aplicação |
+| acesso de responsável sobrevive ao motivo dele | base escrita, recorte e prazo de até 366 dias; encerrar vale no pedido seguinte (ADR 039) | o sistema não sabe que a guarda mudou |
+| convite ou link de senha desviado ou reaproveitado | código aleatório guardado só como resumo, no fragmento do endereço, uso único, prazo e data de nascimento com limite de tentativas | quem tem o link e sabe a data de nascimento entra |
+| adivinhar quem é paciente pela tela de senha | mesma resposta para conta que existe e que não existe; bloqueio por tentativa | medição de tempo com muitas amostras não foi avaliada |
+| conteúdo sai do prontuário sem querer | portal só lê liberações; campo reservado e complemento posterior ficam fora; registro restrito é recusado (ADR 040) | quem libera pode escolher o item errado |
+| mensagem revela que a pessoa é paciente | texto neutro, sem serviço, profissional, paciente ou conteúdo; nome do remetente definido pela clínica | o nome que a clínica escolhe pode revelar a especialidade |
+| confirmação de entrega falsa ou repetida | HMAC do corpo com horário, evento único, recusa sem segredo configurado (ADR 041) | segredo compartilhado com o fornecedor |
 | dado de uma sessão aparece na seguinte | cache do navegador descartado na troca de sessão e entre abas | extensões do navegador estão fora do controle |
 | indisponibilidade/DoS | paginação, limites de payload, timeout/retry/circuit breaker compartilhado | quotas por tenant, fila e testes de carga distribuída pendem |
 | segredo/default em produção | startup falha com segredo demo, SQLite, auto-seed, CORS local ou criptografia ausente | deployment precisa fornecer secret manager, TLS e observabilidade |
