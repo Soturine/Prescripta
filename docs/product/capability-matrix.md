@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.4.0.
+Estado do código na versão 1.5.0.
 
 **Como ler o estado**
 
@@ -34,7 +34,8 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Laudo em PDF ou texto, revisão por item | Disponível | Sem OCR; tabelas simples | `test_clinical_document_ingestion.py`, E2E `documents.spec.ts` |
+| Laudo em PDF ou texto, revisão por item | Disponível | Regras em português, inglês e espanhol | `test_clinical_document_ingestion.py`, E2E `documents.spec.ts` |
+| Leitura local de página digitalizada, colunas e tabelas | Disponível | Texto impresso; sem letra de mão. Medida só em páginas sintéticas | `test_scanned_documents.py`, `reading_report.py`, E2E `documents.spec.ts` |
 | Registro de atendimento por profissão, com assinatura lógica, adendo e correção | Disponível | Modelos prontos sem revisão de especialista; sem certificado digital | `test_record_form.py`, `test_clinical_records.py`, E2E `records.spec.ts`, ADR 032 |
 | Registro restrito da psicologia | Disponível | Quem controla o dono do banco ainda lê | `test_clinical_records.py` |
 | Perfil funcional | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |

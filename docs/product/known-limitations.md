@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.4.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.5.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -27,8 +27,9 @@ clínico.
 
 ## Documentos
 
-- Sem OCR, sem antivírus e sem reconstrução de tabelas complexas.
-- A extração por regras reconhece frases comuns em português e inglês e pode deixar itens de fora. Os
+- Sem antivírus, sem leitura de letra de mão e sem tabelas com células mescladas.
+- A leitura de imagem pode trocar letras e perder vírgulas sem perceber. Item com número é conferido um a um.
+- A extração por regras reconhece frases comuns em português, inglês e espanhol e pode deixar itens de fora. Os
   números de acerto vêm de um conjunto sintético escrito pela própria equipe, não de documentos reais.
 
 ## Inteligência artificial

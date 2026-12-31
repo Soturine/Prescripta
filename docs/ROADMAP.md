@@ -105,6 +105,13 @@ demonstrativa enquanto não existir validação independente.
 - entregue: políticas de linha em toda tabela com dono;
 - entregue: console da plataforma sem dado clínico, exportação, exclusão com prazo e linha de comando.
 
+## v1.5.0 — Registro por profissão, séries e documento digitalizado
+
+- entregue: formulários por profissão com versão, assinatura, adendo e registro restrito da psicologia;
+- entregue: séries de horários, linha do tempo única e acompanhamento entre atendimentos;
+- entregue: leitura local de página digitalizada, em três idiomas, com acertos medidos;
+- entregue: jornadas completas de consultório de psicologia e de clínica com várias profissões.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
@@ -112,9 +119,8 @@ Em ordem de valor. Nenhum tem data.
 1. **Catálogo brasileiro.** O importador já lê a planilha oficial da DCB. Falta revisar os dez nomes do
    catálogo que diferem dela. Identidade oficial não cria regra clínica.
 2. **Revisão por especialistas** das regras de idade, dose e psicotrópicos.
-3. **OCR local e tabelas** em processo isolado, medido com laudos sintéticos.
-4. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
-5. **CDS Hooks 2.0.1** com cliente simulado.
+3. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
+4. **CDS Hooks 2.0.1** com cliente simulado.
 
 ## Caminho para operar com vários clientes
 
