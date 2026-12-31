@@ -229,6 +229,28 @@ def test_reextraction_keeps_accepted_facts_and_supersedes_old_proposal(client, h
         assert bundle["reviewed_entities"]["medications"] == ["sertralina"]
 
 
+def test_accepting_a_second_reading_adds_to_what_was_accepted(client, headers) -> None:
+    patient_id = _patient(client, headers)
+    first = _extraction(client, headers, patient_id)
+    url = f"/api/patients/{patient_id}/documents/{first['document_id']}/extract"
+
+    def accept(extraction_id: int, name: str) -> None:
+        answer = _review(
+            client,
+            headers,
+            patient_id,
+            extraction_id,
+            decision="accept",
+            accepted_entities={"medications": [name]},
+        )
+        assert answer.status_code == 200, answer.text
+
+    accept(first["id"], "sertralina")
+    accept(client.post(url, headers=headers).json()["id"], "diazepam")
+    _, bundle = _state(client, headers, patient_id)
+    assert bundle["reviewed_entities"]["medications"] == ["sertralina", "diazepam"]
+
+
 @pytest.mark.skipif(
     not os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "").startswith("postgresql"),
     reason="Concorrência real exige PostgreSQL (PRESCRIPTA_TEST_DATABASE_URL).",
