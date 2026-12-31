@@ -1,24 +1,36 @@
-# Estrategia de Consulta Anvisa/DCB
+# Lista DCB e consulta à Anvisa
 
-Prescripta v0.5.0 cria a arquitetura de consulta, mas não implementa importação automatica completa.
+A Denominação Comum Brasileira (DCB) é o nome oficial de cada substância no Brasil. O Prescripta a usa
+para reconhecer que dois nomes tratam da mesma substância.
 
-## Fluxo alvo
+## Importar a lista oficial
 
-1. Usuário digita princípio ativo ou nome comercial.
-2. Sistema procura no catálogo local.
-3. Se não encontrar, gera link assistido para Anvisa/Bulario e referencia DCB.
-4. Se dados forem criados a partir da consulta, entram como `pending_review`.
-5. Revisor humano valida antes de mudar para `curated` ou `validated`.
+A Anvisa publica a lista em planilha, na página da
+[DCB](https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/dcb). A atualização mais recente encontrada em
+30/12/2026 é a da [Instrução Normativa 462/2026](https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-publica-lista-atualizada-das-denominacoes-comuns-brasileiras-1).
+O download é manual: o projeto não automatiza o acesso ao site. Salve a planilha como CSV antes de importar.
 
-## Endpoint atual
+```bash
+cd backend
+python -m app.cli.dcb import --help
+python -m app.cli.dcb status
+```
 
-`GET /api/medication-sources/anvisa/search?q=dipirona`
+O comando mostra o que entra, sai e muda de nome antes de qualquer efeito, guarda o SHA-256 do arquivo e
+só passa a usar a lista depois da ativação. A versão anterior pode ser reativada.
 
-Retorna `local_match` quando encontra no catálogo local ou `assisted_lookup` quando deve abrir consulta oficial.
+## Consulta assistida
+
+1. A pessoa digita o princípio ativo ou o nome comercial.
+2. O sistema procura no catálogo local.
+3. Sem resultado, oferece o endereço da consulta oficial.
+4. O que for cadastrado a partir dela entra como `pending_review` e espera revisão humana.
+
+`GET /api/medication-sources/anvisa/search?q=dipirona` devolve `local_match` ou `assisted_lookup`.
 
 ## Limites
 
-- Sem scraping agressivo.
-- Sem promessa de API publica universal.
-- Sem uso de openFDA/DailyMed como fonte primaria para BR.
-- Cache demonstrativo e registros pendentes de revisão.
+- Sem raspagem de páginas e sem API que a Anvisa não oferece.
+- openFDA e DailyMed não são fonte primária para o Brasil.
+- O importador foi testado com listas sintéticas no mesmo formato, não com o arquivo oficial.
+- A DCB não informa dose, interação nem contraindicação.

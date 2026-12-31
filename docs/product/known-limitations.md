@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.2.1. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.3.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -18,13 +18,24 @@ clínico.
 ## Segurança de medicamentos
 
 - O catálogo tem poucas dezenas de substâncias. Substância fora dele gera dados insuficientes.
-- `hypertension` e `diabetes` são campos de sim ou não: "não informado" aparece como "não".
+- "Penicilina", "sulfa", "insulina" e "anti-inflamatórios" escritos sozinhos ficam sem correspondência:
+  definir a que substâncias eles se aplicam depende de fonte e revisão clínica.
+- O importador da lista DCB foi testado com arquivos sintéticos, não com o arquivo oficial da Anvisa.
 - O efeito da idade no risco agregado (ADR 010) espera revisão de especialista.
 
 ## Documentos
 
 - Sem OCR, sem antivírus e sem reconstrução de tabelas complexas.
-- A extração por regras reconhece frases comuns em português e pode deixar itens de fora.
+- A extração por regras reconhece frases comuns em português e inglês e pode deixar itens de fora. Os
+  números de acerto vêm de um conjunto sintético escrito pela própria equipe, não de documentos reais.
+
+## Inteligência artificial
+
+- Nenhum provedor real foi testado nesta versão: faltam credenciais autorizadas. Os testes simulam as
+  respostas na camada de rede.
+- A conferência do texto da IA barra números e liberações sem apoio nas evidências. Ela não reconhece
+  quantidade escrita por extenso.
+- Modelos da OpenAI que só aceitam `max_completion_tokens` não são atendidos.
 
 ## Agenda
 
@@ -43,8 +54,10 @@ clínico.
 
 ## Operação
 
-- O isolamento entre instituições é feito pela aplicação, sem Row-Level Security (ADR 019).
-- A lista de relatórios não é paginada.
+- A barreira entre instituições no banco cobre 18 tabelas e só existe no PostgreSQL com o usuário comum
+  (ADR 023). No SQLite e nas demais tabelas, o isolamento é só da aplicação.
+- O hash da decisão revela alteração acidental ou parcial. Quem controla o banco pode trocar o registro e
+  recalcular o hash.
 - Os números de desempenho valem para uma máquina e um conjunto sintético. Não são SLA.
 - A imagem do backend tem cerca de 640 MB, quase tudo das bibliotecas numéricas da pesquisa.
 - Dependências sem correção disponível ficam em [riscos aceitos](../security/accepted-risks.md).

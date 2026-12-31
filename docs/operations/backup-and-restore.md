@@ -29,6 +29,10 @@ alembic current
 alembic check
 ```
 
+O dump não leva usuários nem permissões. Antes de ligar a aplicação ao banco restaurado, rode
+`python -m app.cli.database` com `PRESCRIPTA_RUNTIME_DATABASE_PASSWORD` definida: ele recria o usuário
+`prescripta_app` e as permissões. Confira `row_security: active` em `/api/readiness`.
+
 Execute smoke tests de autenticação, contagens, integridade de snapshot/hash e relatórios. Na v0.8.7,
 valide também o head `b87a224c617e`, grants, care teams, care episodes, break-glass ativos/revogados e
 campos numéricos dimensionais. Usuário do mesmo tenant sem relação deve continuar sem paciente. Destrua o

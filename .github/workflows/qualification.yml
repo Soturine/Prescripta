@@ -67,7 +67,7 @@ jobs:
             --env PRESCRIPTA_BACKUP_SOURCE_URL \
             --env PRESCRIPTA_RESTORE_TARGET_URL \
             --volume "$PWD/scripts/postgres-backup-restore.sh:/usr/local/bin/postgres-backup-restore.sh:ro" \
-            postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8 \
+            "$(docker compose config --images postgres)" \
             bash /usr/local/bin/postgres-backup-restore.sh | tee recovery-evidence.json
       - name: Bounded synthetic benchmarks
         run: |

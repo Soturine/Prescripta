@@ -77,20 +77,14 @@ desempate por nome e id; no máximo quatro candidatos, buscados no catálogo int
 
 ## ADR 012 — O orquestrador é a única autoridade de decisão
 
-Contexto: `RiskEngine.evaluate` devolve `status`, `recommendation` e `human_review_required` além de
-alertas e nível de risco. Na auditoria 2026-11 (NEW-25) a busca de consumidores mostrou que nenhuma
-rota, relatório ou auditoria usa esses campos: o único chamador é o `ClinicalDecisionOrchestrator`,
-que lê alertas, resumo de dose, compatibilidade e grafo, e monta o próprio `PrescriptionResult` a
-partir de `DecisionStatus` (cobertura, dose, psicotrópicos e política incluídos). Um mutante que
-liberava risco HIGH no `RiskEngine` sobrevivia à suíte inteira.
+Contexto: `RiskEngine.evaluate` devolvia `status`, `recommendation` e `human_review_required` além dos
+alertas. Ninguém usava esses campos fora do módulo (auditoria 2026-11, NEW-25), e um mutante que
+liberava risco alto ali sobrevivia à suíte inteira. Eram duas respostas para a mesma pergunta.
 
-Decisão: o status do `RiskEngine` é um sinal interno (usado por `_compatibility` e pelos testes do
-módulo), não uma decisão. Toda decisão exibida, persistida ou auditada vem do orquestrador. O
-contrato do `RiskEngine` fica como está nesta versão e o mapeamento nível → status é fixado por teste,
-para não divergir em silêncio.
+Decisão: toda decisão exibida, gravada ou auditada vem do `ClinicalDecisionOrchestrator`. Na 1.3.0 os
+campos sem uso saíram: `RiskEngine.evaluate` devolve só os alertas das regras e o resumo de dose.
 
-Consequências: código novo não deve ler `RiskEngine.evaluate(...).status`; remover esses campos fica
-para uma mudança de contrato com nota de atualização. Revisitar se surgir um segundo consumidor.
+Consequências: não existe um segundo status para divergir. O contrato da API não mudou.
 
 ## ADR 013 — Agenda como porta de entrada, não como ERP
 
@@ -164,7 +158,9 @@ diferentes não é resolvida por palpite.
 
 Consequências: mais checagens terminam em dados insuficientes. É o lado certo para errar.
 
-## ADR 019 — Isolamento por instituição na linha, sem RLS por enquanto
+## ADR 019 — Isolamento por instituição na linha
+
+Estado: a parte sobre *Row-Level Security* foi revista no ADR 023. O escopo por linha na aplicação continua.
 
 Contexto: registros antigos, como execuções de protocolo e eventos de auditoria, não têm coluna de
 instituição. A revisão encontrou leituras entre instituições por esse motivo.
@@ -195,3 +191,74 @@ Decisão: `GET` devolve o conteúdo sem IA e sem gravação. `POST` emite: comp�
 permitido, grava hash e autoria, e repetir o pedido sobre o mesmo conteúdo devolve a emissão já feita.
 
 Consequências: clientes que dependiam do `GET` para registrar emissão precisam usar `POST`.
+
+## ADR 022 — A configuração de IA pertence a quem opera a instalação
+
+Contexto: a chave, o provedor e o modelo de IA valem para a instalação inteira, mas a administração de
+qualquer instituição podia trocá-los. Consultar a lista de modelos também disparava chamada externa a
+partir de um perfil de leitura.
+
+Decisão: só a instituição operadora (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`) grava, apaga, testa ou
+ativa. As demais veem o estado e não veem a chave. Ler a configuração não chama provedor.
+
+Alternativas: uma configuração por instituição exigiria chave, orçamento e auditoria separados. Só vale
+a pena quando houver mais de um operador real.
+
+## ADR 023 — Segunda barreira entre instituições no PostgreSQL
+
+Contexto: um filtro esquecido na aplicação expõe dados de outra instituição. Nesta versão a revisão
+achou um caso real: uma importação podia apontar para o paciente de outra instituição, ler o cadastro
+e gravar nele. O PostgreSQL pode recusar isso sozinho, mas só para um usuário que não seja dono das
+tabelas.
+
+Decisão: piloto em 18 tabelas com dados de paciente. A migração cria políticas que comparam cada linha
+com a instituição declarada na transação. O valor vale só até o fim da transação, então a conexão volta
+limpa ao pool. `python -m app.cli.database` migra como dono e cria o usuário `prescripta_app`, sem posse
+das tabelas, que a API usa. `/api/readiness` mostra se a barreira está ativa, e a aplicação avisa na
+partida quando está conectada como dono.
+
+Limites: a autorização da aplicação continua sendo a primeira barreira. O SQLite não tem políticas. Sete
+tabelas ligadas a paciente ainda não têm: acesso de emergência, atribuições de episódio, participação em
+equipe, convites de agendamento, consentimentos, auditoria de integração e concessões de acesso. Tabelas
+filhas sem coluna de paciente e as visões de pesquisa também ficam de fora. Um teste falha se surgir
+tabela nova de paciente sem política nem justificativa. Quem controla o dono do banco ignora as políticas.
+
+Reverter: conectar a API com o usuário dono desliga a barreira sem migração. `alembic downgrade` remove
+as políticas.
+
+## ADR 024 — "Não informado" é um estado próprio
+
+Contexto: campos sim ou não começavam em "não", e "sem doença renal conhecida" disparava o alerta renal.
+O mesmo dado ausente significava coisas diferentes no motor, no relatório e na tela.
+
+Decisão: cada campo clínico tem um de quatro estados: presente, ausente confirmado, desconhecido ou em
+conflito. `app/domain/clinical_state.py` é a única classificação, usada por regras, contexto, relatório,
+IA, documentos e importação. Ausência só existe quando alguém a confirma. Conflito é tratado como
+presente até ser resolvido.
+
+Na importação, registro descartado, encerrado ou suspenso na origem não entra como dado atual, e "não há
+nenhum" só vale depois que uma pessoa aceita aquele item.
+
+Consequências: `hypertension` e `diabetes` aceitam `null` na API. A migração não adivinha: todo "não"
+antigo nesses dois campos, que era o valor padrão, virou desconhecido e precisa ser perguntado.
+
+## ADR 025 — Um contrato de API no Git, comparado com a última release
+
+Contexto: cada release guardava uma cópia completa do OpenAPI, 39 mil linhas, e o comparador reconhecia
+quatro tipos de quebra.
+
+Decisão: o repositório guarda só o contrato atual. A comparação lê o da última tag, reprova qualquer
+diferença que não seja um acréscimo compatível e exige motivo escrito para cada exceção. O arquivo
+completo de cada versão vai anexado à release. Regras em `docs/api/README.md`.
+
+## ADR 026 — Lista DCB importada pelo operador
+
+Contexto: identificar substância por nome livre falha com sal, grafia e marca. A Anvisa publica a lista
+DCB, sem API, e o acesso automático às páginas foi recusado.
+
+Decisão: o operador baixa a lista, salva como CSV e a importa por `python -m app.cli.dcb`. A importação mostra o que
+entra, sai e muda de nome, guarda o hash do arquivo e só passa a valer quando o operador a ativa. A
+versão anterior pode voltar. Nome sem correspondência única continua sem código, para revisão.
+
+Limites: o importador foi testado com listas sintéticas no mesmo formato, não com o arquivo oficial. A
+DCB identifica a substância; não traz dose, interação nem contraindicação.

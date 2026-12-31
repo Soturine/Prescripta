@@ -69,13 +69,26 @@ cubra objeto, capability e purpose. Relações possíveis:
 - break-glass temporário e explícito.
 
 Estar no mesmo tenant não concede lista nem leitura. Listagens são filtradas no banco; tentativa
-direta sem relação retorna negação sem revelar a existência do objeto. Auditoria, painel, execuções de
-protocolo, importações e relatórios seguem o mesmo limite de instituição. A negação e a operação clínica
+direta sem relação retorna negação sem revelar a existência do objeto. Importações e tarefas de IA
+ligadas a um paciente exigem a mesma relação. Auditoria, painel, execuções de protocolo e relatórios
+seguem o limite de instituição. A negação e a operação clínica
 compartilham os limites transacionais definidos para evitar auditoria órfã.
 
 Break-glass exige capability, purpose, motivo detalhado, duração curta e chave de idempotência. Pode
 ser encerrado, não atravessa tenant e gera eventos de abertura/uso/encerramento. Não remove a
 necessidade de revisão institucional.
+
+## Matriz e segunda barreira
+
+[authorization-matrix.csv](authorization-matrix.csv) lista cada operação da API e o resultado para cada
+perfil. Ela é gerada pela própria aplicação, e um teste falha quando o comportamento muda sem o arquivo
+mudar. Para atualizar, em `backend`: `python -m tests.test_authorization_matrix`.
+
+No PostgreSQL, 18 tabelas com dados de paciente também têm políticas de linha. Alcance e limites estão no
+[ADR 023](../architecture/decisions.md).
+
+A chave e o modelo de IA valem para toda a instalação. Só a administração da instituição operadora
+(`PRESCRIPTA_PLATFORM_INSTITUTION_ID`) pode mudá-los.
 
 ## Segmentos sensíveis
 
