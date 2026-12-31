@@ -85,17 +85,24 @@ demonstrativa enquanto não existir validação independente.
 - entregue: logotipo e README legível no celular, com explicação para quem não é da área;
 - entregue: Node 26 LTS e dependências atualizadas, sem mudança em regra clínica, API ou banco.
 
+## v1.3.0 — Consolidação
+
+- entregue: "não informado" separado de "não" em regras, relatórios, documentos, importação e telas;
+- entregue: matriz de autorização gerada e testada, e segunda barreira entre instituições no PostgreSQL;
+- entregue: IA que descarta resposta cortada ou com número sem apoio;
+- entregue: importador da lista DCB e um único contrato de API no Git;
+- entregue: listas paginadas e leitura mais rápida de documentos longos.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
 
-1. **Catálogo brasileiro.** Importar a lista DCB em lote, com versão, hash e fila de curadoria.
-   Identidade oficial não cria regra clínica.
+1. **Catálogo brasileiro.** Importar a lista DCB oficial com o importador já pronto e curar as
+   diferenças. Identidade oficial não cria regra clínica.
 2. **Revisão por especialistas** das regras de idade, dose e psicotrópicos.
 3. **OCR local e tabelas** em processo isolado, medido com laudos sintéticos.
-4. **Estado "não informado"** para hipertensão e diabetes.
-5. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
-6. **CDS Hooks 2.0.1** com cliente simulado.
+4. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
+5. **CDS Hooks 2.0.1** com cliente simulado.
 
 ## Caminho para operar com vários clientes
 
@@ -103,7 +110,7 @@ O isolamento por instituição já existe, mas não basta. Antes de hospedar cli
 
 | Tema | Falta |
 | --- | --- |
-| Isolamento | Segunda barreira no banco: Row-Level Security com papel próprio, ou um banco por cliente |
+| Isolamento | Estender as políticas de linha às tabelas que ficaram fora do piloto, ou um banco por cliente |
 | Identidade | OIDC, convite de usuários e recuperação de acesso |
 | Ciclo de vida | Criação, exportação e exclusão dos dados de um cliente; retenção |
 | Operação | Cotas, alertas, metas de recuperação medidas e resposta a incidentes |

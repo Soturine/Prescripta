@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.2.1.
+Estado do código na versão 1.3.0.
 
 **Como ler o estado**
 
@@ -20,6 +20,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
 | Checagem com cobertura e abstenção | Disponível | Regras e catálogo demonstrativos | `test_risk_engine.py`, `test_clinical_decision_orchestrator.py` |
+| Presente, ausente, desconhecido e em conflito | Disponível | Dado que ninguém informou continua desconhecido | `test_clinical_unknown_states.py`, ADR 024 |
 | Reconhecimento de marca, sal, combinação e classe | Disponível | Lista de nomes curada à mão | `test_clinical_terms.py` |
 | Dose com unidade, concentração, taxa e intervalo | Disponível | Tetos não aprovados clinicamente | `test_dose_dimensions_v087.py`, com testes de propriedade |
 | Psicotrópicos e fatores reprodutivos | Disponível | Regras pendentes de revisão por especialista | `test_clinical_decision_orchestrator.py` |
@@ -27,7 +28,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Override com segundo revisor | Disponível | Não vale para bloqueio crítico | E2E `clinical-dose.spec.ts` |
 | Farmácia clínica e reconciliação por item | Disponível | Sem integração de dispensação | `test_professional_workflows_v088.py` |
 | Protocolos rápidos | Disponível | Educacionais | `test_emergency_protocols_v082.py` |
-| Catálogo oficial DCB/Anvisa em lote | Planejada | A lista oficial não foi importada | [referências externas](../benchmark/external-references-2026-12.md) |
+| Importação da lista DCB pelo operador | Parcial | Testada com listas sintéticas; a oficial não foi obtida | `test_dcb_registry.py`, [como importar](../data/anvisa-dcb-import-strategy.md) |
 
 ## Prontuário sintético
 
@@ -35,7 +36,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | --- | --- | --- | --- |
 | Laudo em PDF ou texto, revisão por item | Disponível | Sem OCR; tabelas simples | `test_clinical_document_ingestion.py`, E2E `documents.spec.ts` |
 | Perfil funcional e linha do tempo | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
-| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos; sem servidor FHIR | `test_fhir_interoperability_v010.py` |
+| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos; sem servidor FHIR | `test_fhir_interoperability_v010.py`, `test_import_assertions.py` |
 
 ## Agenda e atendimento
 
@@ -54,7 +55,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Fontes versionadas, trechos e vínculos | Disponível | Conteúdo demonstrativo | `test_professional_workflows_v088.py` |
 | Busca educacional | Disponível | Busca por palavras, sem vetores | `test_knowledge_index_v086.py` |
 | Metadados PubMed, Crossref e OpenAlex | Disponível | Chamada externa opcional | `test_evidence_agent_v093.py` |
-| Explicação e narrativa por IA | Desligada | Contexto de paciente só com provedor local | ADR 017 |
+| Explicação e narrativa por IA | Desligada | Contexto de paciente só com provedor local; provedores reais não testados | `test_ai_provider_contract.py`, ADR 017 |
 | Agentes de evidência | Experimental | Só propõem; orçamento e ferramentas fixos | `test_evidence_agent_v093.py` |
 
 ## Pesquisa e RWE
@@ -70,10 +71,11 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Capacidades, vínculo e isolamento por instituição | Disponível | Sem Row-Level Security | `test_api_surface.py` |
+| Capacidades, vínculo e isolamento por instituição | Disponível | Na aplicação | `test_authorization_matrix.py`, `test_api_surface.py` |
+| Segunda barreira entre instituições no banco | Parcial | 18 tabelas, só no PostgreSQL | `test_row_level_security.py`, ADR 023 |
 | Segundo fator, recuperação e encerramento de sessões | Disponível | Sem SSO nem passkeys | `test_account_security.py` |
 | Auditoria, relatórios PDF, JSON e CSV | Disponível | Sem assinatura externa nem WORM | `test_report_emission.py` |
 | Português e inglês, tema claro e escuro | Disponível | Documentação canônica em português | `i18n.test.tsx` |
 | CDS por REST | Parcial | Não é CDS Hooks | `test_cds_contract_hardening.py` |
-| Operação com vários clientes | Planejada | Convite, cota, exportação e RLS pendentes | ADR 019 |
+| Operação com vários clientes | Planejada | Convite, cota e exportação pendentes; barreira no banco parcial | ADR 023 |
 | Integração hospitalar, RNDS e receita eletrônica | Externa | Exige contrato, credencial e validação | [limitações](known-limitations.md) |

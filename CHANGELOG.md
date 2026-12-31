@@ -2,9 +2,56 @@
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- `hypertension` and `diabetes` accept `null`, which means "not reported". The migration turns every stored `false`
+  in these two fields into `null`, because `false` was the default nobody had confirmed. Ask again.
+- `PatientRead` has a new field, `clinical_states`. Lists of reports and imports return 100 items by default, with the
+  total in `X-Total-Count`.
+- The Compose migration step now runs `python -m app.cli.database`, which also creates the database user the API
+  connects as. Other PostgreSQL installations keep working as before and get a startup warning until they adopt it;
+  see `docs/operations/docker.md`.
+- Only the operating institution can change the shared AI key and model (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`).
+
+### Clinical safety
+
+- "Not reported", "confirmed absent" and "conflicting" are separate states in rules, reports, AI, documents, imports
+  and screens. "No known kidney disease" no longer raises kidney alerts, and an empty answer no longer counts as "no".
+- Printed reports list the missing data and what the person denied, use words instead of internal codes, and write
+  numbers the Brazilian way. A blocked prescription no longer prints dose and frequency in the patient guidance.
+- Imports read what the source states: refuted, ended or stopped records do not become current data, and "no known
+  allergies" counts only after a person accepts that item. Bulk acceptance skips them.
+- Labels from the clinical vocabulary are read as themselves. "Cirrhosis" sent as text in Portuguese used to become
+  only "liver function to review", with a lower weight.
+- Substances are matched against the official Brazilian list (DCB) once the operator imports it. "Varfarina 5 mg" is
+  recognized, and different inorganic salts are no longer confused.
+
+### Security
+
+- An import could point to a patient of another institution, read the current record and write to it. It now requires
+  the same institution and the care relationship, as do AI tasks about a patient. This also affected 1.2.1.
+- PostgreSQL row-level policies on 18 tables refuse another institution even if a query forgets the filter.
+- An authorization matrix with 248 operations and nine profiles is generated from the running API and tested.
+- AI answers that are cut, filtered or refused are discarded. Text with a quantity or a clearance that is not in the
+  evidence is replaced by the local text.
+- Counselling summaries belong to one source text, provider and model, and a review applies to the summary on screen.
+
+### Fixed
+
+- After a second start, two medications were saved with empty lists as `null` and the whole medication list failed.
+  The migration repairs affected databases.
+- The three FHIR examples on the import screen were refused by the API, and a valid R4 `AllergyIntolerance` too.
+- A failed decision on an imported item now shows a message.
+- Provider timeouts and odd replies no longer cause error 500 in protocols, documents and the catalog.
+- Reading long documents no longer slows down with the square of the text (20 s to 1.3 s in the test case).
+- The website asked for Node.js 22; it now takes the minimum from the project.
+
 ### Changed
 
+- One OpenAPI contract in Git, compared with the last released tag. The full file goes with each release.
+- `RiskEngine` returns alerts and dose only; the orchestrator is the single source of status and risk.
 - Form validation moved to `@hookform/resolvers` 7. The breaking changes affect adapters the project does not use.
+- nginx 1.30.9 and PostgreSQL 17.12. Dependabot now watches the base images.
 
 ## [1.2.1] - 2026-12-30
 
