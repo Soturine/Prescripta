@@ -17,10 +17,10 @@ type SidebarProps = {
 const sections = ["workspace", "clinical", "evidence", "research", "governance", "help"] as const;
 
 export default function Sidebar({ collapsed, mobileOpen, onCollapsedChange, onMobileOpenChange }: SidebarProps) {
-  const { canAny } = useAuth();
+  const { canAny, user } = useAuth();
   const { t } = useTranslation();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const visibleLinks = APP_ROUTES.filter((item) => routeAllowed(item, canAny));
+  const visibleLinks = APP_ROUTES.filter((item) => routeAllowed(item, canAny, user?.organization));
 
   useEffect(() => {
     if (!mobileOpen) return;

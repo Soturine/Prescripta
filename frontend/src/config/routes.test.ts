@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PROFESSIONAL_TEMPLATES } from "./professionalProfiles";
-import { APP_ROUTES, routeAllowed } from "./routes";
+import { MODULES, type Organization } from "../types/organization";
+import { APP_ROUTES, findRoute, routeAllowed } from "./routes";
+
+const organization = { modules: [...MODULES], operates_platform: false } as unknown as Organization;
 
 describe("metadados centrais da interface", () => {
   it("protege administração de usuários pela capacidade explícita", () => {
@@ -12,12 +15,23 @@ describe("metadados centrais da interface", () => {
     const areas = (role: keyof typeof PROFESSIONAL_TEMPLATES) => {
       const owned = PROFESSIONAL_TEMPLATES[role].capabilities;
       return APP_ROUTES.filter(
-        (route) => route.capability && routeAllowed(route, (...wanted) => wanted.some((item) => owned.includes(item))),
+        (route) => route.capability && routeAllowed(route, (...wanted) => wanted.some((item) => owned.includes(item)), organization),
       ).map((route) => route.to);
     };
     for (const role of Object.keys(PROFESSIONAL_TEMPLATES) as (keyof typeof PROFESSIONAL_TEMPLATES)[]) {
       expect(areas(role), role).not.toHaveLength(0);
     }
     expect(areas("recepcao")).toEqual(["/schedule"]);
+  });
+
+  it("esconde o que o plano não inclui e reserva o console a quem opera a instalação", () => {
+    const allowed = (to: string, current: Partial<Organization>) =>
+      routeAllowed(findRoute(to)!, () => true, { ...organization, ...current });
+    expect(allowed("/medications", {})).toBe(true);
+    expect(allowed("/medications", { modules: ["records", "scheduling"] })).toBe(false);
+    expect(allowed("/patients", { modules: ["records", "scheduling"] })).toBe(true);
+    expect(allowed("/platform", {})).toBe(false);
+    expect(allowed("/platform", { operates_platform: true })).toBe(true);
+    expect(routeAllowed(findRoute("/patients")!, () => true, undefined)).toBe(false);
   });
 });

@@ -129,6 +129,7 @@ import type {
   UserCreatePayload,
   UserRole,
 } from "../types/user";
+import type { SessionUser } from "../types/organization";
 import { sessionEpoch } from "./session";
 
 const LOOPBACK_HOSTS = ["localhost", "127.0.0.1"];
@@ -197,7 +198,7 @@ export async function logoutSession() {
 }
 
 export async function fetchMe() {
-  const response = await api.get<User>("/auth/me");
+  const response = await api.get<SessionUser>("/auth/me");
   return response.data;
 }
 
@@ -1465,7 +1466,7 @@ async function downloadFromApi(
   saveResponse(await api.get<Blob>(url, { params, responseType: "blob" }), fallbackFilename);
 }
 
-function saveResponse(response: AxiosResponse<Blob>, fallbackFilename: string) {
+export function saveResponse(response: AxiosResponse<Blob>, fallbackFilename: string) {
   const disposition = response.headers["content-disposition"];
   const filename = filenameFromDisposition(disposition) ?? fallbackFilename;
   const contentType = response.headers["content-type"];

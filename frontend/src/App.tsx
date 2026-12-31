@@ -16,11 +16,14 @@ const ClinicalImports = lazy(() => import("./pages/ClinicalImports"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Evidence = lazy(() => import("./pages/Evidence"));
 const Help = lazy(() => import("./pages/Help"));
+const InvitationPage = lazy(() => import("./pages/InvitationPage"));
 const Login = lazy(() => import("./pages/Login"));
 const Medications = lazy(() => import("./pages/Medications"));
+const Organization = lazy(() => import("./pages/Organization"));
 const PatientDetails = lazy(() => import("./pages/PatientDetails"));
 const Patients = lazy(() => import("./pages/Patients"));
 const Pharmacy = lazy(() => import("./pages/Pharmacy"));
+const Platform = lazy(() => import("./pages/Platform"));
 const PrescriptionCheck = lazy(() => import("./pages/PrescriptionCheck"));
 const Protocols = lazy(() => import("./pages/Protocols"));
 const PublicBooking = lazy(() => import("./pages/PublicBooking"));
@@ -31,9 +34,9 @@ const Users = lazy(() => import("./pages/Users"));
 
 /** Quem não tem painel (recepção) começa na primeira área que pode usar. */
 function Home() {
-  const { can, canAny } = useAuth();
+  const { can, canAny, user } = useAuth();
   if (can("dashboard.view")) return <Dashboard />;
-  const landing = APP_ROUTES.find((route) => route.to !== "/" && route.capability && routeAllowed(route, canAny));
+  const landing = APP_ROUTES.find((route) => route.to !== "/" && route.capability && routeAllowed(route, canAny, user?.organization));
   return <Navigate replace to={landing?.to ?? "/help"} />;
 }
 
@@ -45,6 +48,7 @@ export default function App() {
       <Routes>
         <Route path="login" element={<Login />} />
         <Route path="booking" element={<PublicBooking />} />
+        <Route path="invite" element={<InvitationPage />} />
         <Route element={<ProtectedRoute />}>
           {/* Trocar de conta remonta a área: filtros e formulários não passam de uma pessoa a outra. */}
           <Route element={<Layout key={user?.id} />}>
@@ -95,6 +99,13 @@ export default function App() {
 
             <Route element={<ProtectedRoute capabilities={["user.manage"]} />}>
               <Route path="users" element={<Users />} />
+            </Route>
+
+            <Route element={<ProtectedRoute capabilities={["organization.manage"]} />}>
+              <Route path="organization" element={<Organization />} />
+            </Route>
+            <Route element={<ProtectedRoute capabilities={["platform.manage"]} />}>
+              <Route path="platform" element={<Platform />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

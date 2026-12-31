@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest";
 
 import { fetchMe, login as loginRequest, logoutSession } from "../services/api";
-import type { User } from "../types/user";
+import { testOrganization } from "../test/organization";
+import type { SessionUser } from "../types/organization";
 import { AuthProvider, useAuth } from "./AuthContext";
 
 vi.mock("../services/api", () => ({
@@ -20,7 +21,8 @@ const doctor = {
   profession: "medicine",
   capabilities: ["dashboard.view", "patient.read", "prescription.check"],
   is_active: true,
-} as User;
+  organization: testOrganization,
+} as SessionUser;
 
 function Harness() {
   const auth = useAuth();
@@ -62,7 +64,7 @@ describe("sessão e capacidades", () => {
   it("fetchMe lento do carregamento não derruba um login feito depois (R1)", async () => {
     let rejectInitial: (reason: unknown) => void = () => undefined;
     vi.mocked(fetchMe).mockReturnValue(
-      new Promise<User>((_, reject) => {
+      new Promise<SessionUser>((_, reject) => {
         rejectInitial = reject;
       }),
     );
