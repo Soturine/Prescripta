@@ -33,7 +33,7 @@ ENTITY_LIST_FIELDS = (
 # "Tentando engravidar" ou "anticoncepcional" são fatores reprodutivos, não gestação.
 _PREGNANCY_TERMS = re.compile(
     r"\b(gestante|gravida|gravidez|gestacao|lactante|lactacao|"
-    r"pregnant|pregnancy|breastfeeding|lactating)\b"
+    r"pregnant|pregnancy|breastfeeding|lactating|embarazada|embarazo|lactancia)\b"
 )
 
 

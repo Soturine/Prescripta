@@ -5,7 +5,8 @@ Somente os afirmados, e os medicamentos históricos em campo próprio, viram pro
 Os demais continuam visíveis ao revisor com o motivo. Nada aqui decide risco ou conduta.
 
 A regra de escopo segue a ideia do NegEx (gatilho + janela até um terminador), adaptada ao
-português. Ela é uma heurística de triagem: a revisão humana por item é obrigatória.
+português, ao inglês e ao espanhol. Ela é uma heurística de triagem: a revisão humana por item é
+obrigatória.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ BASE_MEDICATIONS = (
     "metamizol",
     "novalgina",
 )
-# Os laudos chegam em português e em inglês; o valor proposto mantém a palavra do documento.
+# Os laudos chegam em português, inglês e espanhol; o valor proposto mantém a palavra do documento.
 CONDITIONS = (
     "doenca renal cronica",
     "insuficiencia renal",
@@ -52,11 +53,16 @@ CONDITIONS = (
     "asthma",
     "epilepsy",
     "seizures",
+    "enfermedad renal cronica",
+    "enfermedad renal",
+    "enfermedad hepatica",
+    "hipertension",
+    "convulsiones",
 )
 # Siglas só valem em maiúsculas: "has" em inglês é verbo.
 _ABBREVIATIONS = re.compile(
     r"(?<!\w)(?:(?<!PATIENT )(?<!HE )HAS(?!\s+(?:A|AN|THE|NO|HAD|BEEN)\b)|HTN"
-    r"|DM[ -]?[12]?|DRC|IRC|CKD|ICC|CHF|DPOC|COPD)(?!\w)"
+    r"|DM[ -]?[12]?|DRC|IRC|CKD|ICC|CHF|DPOC|COPD|HTA|ERC|EPOC)(?!\w)"
 )
 MENTAL_HEALTH = (
     "depressao",
@@ -76,6 +82,13 @@ MENTAL_HEALTH = (
     "anxiety",
     "alcohol use",
     "substance use",
+    "depresion",
+    "trastorno bipolar",
+    "riesgo suicida",
+    "ideacion suicida",
+    "ansiedad",
+    "consumo de alcohol",
+    "consumo de sustancias",
 )
 REPRODUCTIVE = (
     "gestante",
@@ -86,6 +99,10 @@ REPRODUCTIVE = (
     "pregnancy",
     "breastfeeding",
     "trying to conceive",
+    "embarazada",
+    "embarazo",
+    "lactancia",
+    "buscando embarazo",
 )
 
 _LAB_NAMES = (
@@ -93,7 +110,8 @@ _LAB_NAMES = (
     "glicemia de jejum|glicemia|tgo|tgp|ast|alt|sodio|potassio|inr|tsh|colesterol total|ldl|hdl|"
     "triglicerides|tfg|bilirrubina total|albumina|hemoglobin a1c|hemoglobin|hematocrit|platelets|"
     "creatinine|fasting glucose|glucose|potassium|sodium|egfr|total cholesterol|triglycerides|"
-    "total bilirubin|albumin"
+    "total bilirubin|albumin|hemoglobina (?:glicosilada|glucosilada)|glucosa en ayunas|"
+    "glucemia en ayunas|glucosa|glucemia|potasio|urea"
 )
 _LAB = re.compile(
     rf"\b({_LAB_NAMES})\b(?:\s*\([^)\n]{{0,20}}\))?[ \t]*[:=]?[ \t]*"
@@ -106,12 +124,21 @@ _CLAUSE_END = re.compile(r"[;\n\f]|[.!?](?=\s|$)")
 _SCOPE_BREAK = re.compile(
     r"\b(?:mas|porem|entretanto|contudo|todavia|refere|relata|apresenta|em uso(?: atual)? de|"
     r"usa|utiliza|mantem|iniciou|atualmente|hoje|but|however|reports|takes|taking|currently|"
-    r"now on|patient has|started)\b"
+    r"now on|patient has|started|pero|sin embargo|refieren|presenta|toma|mantiene|recibe|inicio|"
+    r"continua(?: con)?|actualmente|hoy|en tratamiento con|(?:el|la) paciente)\b"
 )
+# "No" é preposição em português; só nega antes de verbo ou termo que é espanhol.
+_SPANISH_NO = (
+    r"no (?:(?:se|le|lo|la|ha|esta|es|era|fue) )*(?:refieren?|presenta|toma(?:ndo|do|ba)?|tomo|"
+    r"usa(?:ndo|do|ba)?|utiliza(?:ndo|do|ba)?|recibe|tiene|tenia|padece|consume|hay|es|esta|"
+    r"embarazada|alergic[oa]|conocid[oa]s?|diabetic[oa]|hipertens[oa]|evidencia|observa|"
+    r"actualmente)"
+)
+_SPANISH_NO_VERB = re.compile(rf"\b{_SPANISH_NO}$")
 # Uma negação que governa o verbo continua valendo depois dele: "não está atualmente usando X".
 _NEGATED_VERB = re.compile(
-    r"\b(?:nao|nunca|nega(?:ndo)?|denie[sd]|denying|not|never|no longer|stopped|without)"
-    r"(?:\s+(?:que|esta|estava|mais|is|has|been|se))*\s*$"
+    r"\b(?:nao|nunca|nega(?:ndo)?|denie[sd]|denying|not|never|no longer|stopped|without|"
+    r"nieg(?:a|an)|negando|sin)(?:\s+(?:que|esta|estava|mais|is|has|been|se))*\s*$"
 )
 # "Não nega alergia" e "não deixou de tomar" afirmam. O trecho sai da conta sem mudar posições.
 _DOUBLE_NEGATION = re.compile(
@@ -119,6 +146,8 @@ _DOUBLE_NEGATION = re.compile(
     r"|(?:deixou|parou)\s+de\s+(?:tomar|usar)|interrompeu|suspendeu)\b"
     r"|\b(?:does|did)\s+not\s+(?:deny|stop(?:\s+taking)?|discontinue)\b"
     r"|\bno\s+doubt\s+(?:that|about)\b"
+    r"|\bno\s+(?:niegan?|nego|(?:dejo|ha\s+dejado)\s+de\s+(?:tomar|usar)|suspendio|interrumpio)\b"
+    r"|\bsin\s+(?:embargo|duda)\b"
 )
 _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -126,7 +155,8 @@ _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"\b(?:(?:historia|historico|antecedentes?) familiar(?:es)?|mae|pai|irmaos?|irmas?|"
             r"avos?|tios?|tias?|familiares|family history|mother|father|brothers?|sisters?|"
-            r"siblings?|parents?|grand(?:mother|father|parents?)|uncles?|aunts?)\b"
+            r"siblings?|parents?|grand(?:mother|father|parents?)|uncles?|aunts?|"
+            r"madre|padres?|herman[oa]s?|abuel[oa]s?|hij[oa]s?)\b"
         ),
     ),
     (
@@ -136,7 +166,8 @@ _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"exclui(?:da|do|u)?|denie[sd]|denying|not|never|without|absence of|negative for|"
             r"ruled out|"
             # "No" sozinho é preposição em português.
-            r"no (?:known|history|evidence|signs?|prior|previous|current|drug|allerg(?:y|ies)))\b"
+            r"no (?:known|history|evidence|signs?|prior|previous|current|drug|allerg(?:y|ies))|"
+            rf"nieg(?:a|an)|nego|sin|ningun[oa]?|{_SPANISH_NO})\b"
         ),
     ),
     (
@@ -145,7 +176,9 @@ _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\b(?:suspen(?:deu|s[oa]s?|did[oa]s?)|interromp(?:eu|ido|ida)|parou|descontinu(?:ou|"
             r"ado|ada)|usou|fez uso|uso previo|previamente|anteriormente|no passado|"
             r"ex-?usuari[oa]|teve|previously|formerly|stopped|discontinued|took|used to|"
-            r"no longer|(?<!has )(?<!have )had|past use)\b"
+            r"no longer|(?<!has )(?<!have )had|past use|"
+            r"suspendi(?:o|eron|d[oa]s?)|interrumpi(?:o|eron|d[oa]s?)|dejo de|ha dejado de|"
+            r"tomaba|usaba|tuvo|en el pasado)\b"
         ),
     ),
     (
@@ -154,18 +187,20 @@ _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\b(?:suspeita|possivel|provavel|a esclarecer|investigar|hipotese|questiona|"
             r"suspect(?:ed|s)?|possible|probable|likely|to be investigated|rule out|unclear|"
             # Tolerar um medicamento não diz que ele está em uso.
-            r"tolera|tolerates?|tolerated)\b"
+            r"tolera|tolerates?|tolerated|"
+            r"sospechas?|posibles?|por confirmar|(?:a|por) descartar)\b"
         ),
     ),
 )
 _POST_NEGATION = re.compile(
-    r"^\s*[:\-]?\s*(?:negad[oa]s?|ausentes?|descartad[oa]s?|nao|denied|absent|ruled out|none)\b"
+    r"^\s*[:\-]?\s*(?:negad[oa]s?|ausentes?|descartad[oa]s?|nao|denied|absent|ruled out|none|"
+    r"no(?=\s*(?:[.,;)]|$)))\b"
 )
 _POST_HISTORICAL = re.compile(
     r"^[^,;.\n]{0,40}\b(?:suspens[oa]|interrompid[oa]|descontinuad[oa]|ate \d{4}|em \d{4}|"
-    r"discontinued|stopped|until \d{4})\b"
+    r"discontinued|stopped|until \d{4}|suspendid[oa]s?|interrumpid[oa]s?|hasta \d{4})\b"
     r"|^[^;.\n]{0,40}\b(?:resolvid[oa]|curad[oa]|na infancia|quando crianca|resolved|"
-    r"in childhood)\b"
+    r"in childhood|resuelt[oa]|en la infancia)\b"
 )
 # Título de seção que vale para as linhas de baixo, até o próximo título.
 _SECTIONS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -181,52 +216,62 @@ _SECTIONS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(?:medicac(?:ao|oes)|medicamentos?|farmacos?|remedios?)(?: (?:em )?uso)? "
             r"(?:suspens[oa]s?|previ[oa]s?|anterior(?:es)?|interrompid[oa]s?)"
             r"|(?:previous|past|prior|former|discontinued|stopped) medications?"
+            r"|(?:medicacion(?:es)?|medicamentos?|farmacos?) "
+            r"(?:suspendid[oa]s?|previ[oa]s?|anterior(?:es)?)"
         ),
     ),
 )
 _ANY_HEADING = re.compile(
     r"(?:historia|historico|antecedentes?|medicac(?:ao|oes)|medicamentos?|alergias?|exames?|"
     r"diagnosticos?|evolucao|conduta|queixa|past medical history|social history|medications?|"
-    r"current medications?|allergies|assessment|plan|labs?)(?: \w+){0,3}"
+    r"current medications?|allergies|assessment|plan|labs?|"
+    r"medicacion(?:es)?|examenes|analitica|evolucion|motivo de consulta)(?: \w+){0,3}"
 )
 _ALLERGY = re.compile(
-    r"\b(?:alergi(?:a|as|co|ca|cos|cas)|hipersensibilidade|intoleranci(?:a|as)|intolerantes?|"
+    r"\b(?:alergi(?:a|as|co|ca|cos|cas)|hipersensibilidade?|intoleranci(?:a|as)|intolerantes?|"
     r"allerg(?:y|ies|ic)|hypersensitivity|intolerance)\b"
-    r"(?:\s*(?:conhecidas?|medicamentosas?))?\s*[:\-]?\s*(?:(?:a|ao|aos|as|à|às|to)\s+)?"
+    r"(?:\s*(?:conhecidas?|conocidas?|medicamentosas?))*\s*[:\-]?\s*"
+    r"(?:(?:a l[ao]s?|al?|ao|aos|as|à|às|to)\s+)?"
 )
 _ADVERSE = re.compile(
-    r"\b(?:reac(?:ao|oes) adversas?|eventos? adversos?|adverse (?:reactions?|events?))\b"
+    r"\b(?:reac(?:ao|oes|cion|ciones) adversas?|eventos? adversos?|"
+    r"adverse (?:reactions?|events?))\b"
     r"\s*[:\-]?\s*(?:to\s+)?"
 )
 _EMPTY_TERM = re.compile(
     r"^(?:negad[oa]s?|nega|nao|nenhuma?|ausentes?|desconhecidas?|sem|conhecidas?|medicamentosas?|"
-    r"none|no|not|denie[sd]|unknown|negative|absent|nkd?a)\b"
+    r"none|no|not|denie[sd]|unknown|negative|absent|nkd?a|niegan?|ningun[oa]?|sin|conocidas?|"
+    r"desconocidas?)\b"
 )
 
 # "Nega tabagismo, alérgica a dipirona": a negação só alcança a alergia que ela governa.
-_NEW_STATEMENT = re.compile(r"[,;]|\b(?:e|and)\b")
-_LIST_PART = re.compile(r"(?:(?!\s+(?:e|and)\s+)[^,/])+")
-_LEADING_AND = re.compile(r"^\s*(?:e|and)\s+")
+_NEW_STATEMENT = re.compile(r"[,;]|\b(?:e|and|y)\b")
+_LIST_PART = re.compile(r"(?:(?!\s+(?:e|and|y)\s+)[^,/])+")
+# "a la penicilina, al naproxeno": a preposição de cada item também não faz parte do nome.
+_LEADING_AND = re.compile(r"^\s*(?:(?:e|and|y)\s+)?(?:(?:a l[ao]s?|al?|aos?|as|to)\s+)?")
 _LIST_ITEM = re.compile(r"^[ \t]*(?:[-*•–·]|\d{1,2}[.)])[ \t]*")
 _SHORT_ITEM = re.compile(r"[^\W\d]+(?:[ ,/-]+[^\W\d]+){0,4}\.?")
 # O que vem depois do nome conta a reação ou a data: "dipirona (urticária)", "dipirona em 2015".
 _ITEM_DETAIL = re.compile(
     r"\s*(?:[:(]|\s[-–]\s|\b(?:em|desde|ha|com|na|no|apos|confirmad[oa]|relatad[oa]|in|since|"
-    r"after|with|causing|confirmed|reported)\b).*$"
+    r"after|with|causing|confirmed|reported|en|hace|con|tras|reportad[oa])\b).*$"
 )
 _HEADING = re.compile(r"[a-z][^:]{0,60}:")
 
 # Linha que acaba assim não terminou de dizer.
 _UNFINISHED = re.compile(
     r"\b(?:ao?s?|as|os|de|da|das|do|dos|com|por|para|em|na|nas|nos|e|ou|que|pela|pelo|foi|esta|"
-    r"the|of|to|and|or|with|has|is|was|for|taking|had)$"
+    r"the|of|to|and|or|with|has|is|was|for|taking|had|al|del|la|las|el|los|en|y|con|su)$"
 )
 _UNFINISHED_NEGATION = re.compile(
-    r"\b(?:nega(?:ndo|m)?|negou|sem|nao|nunca|denie[sd]|denying|no|not|never|without)$"
+    r"\b(?:nega(?:ndo|m)?|negou|niegan?|sem|sin|nao|nunca|denie[sd]|denying|no|not|never|without)$"
 )
 _STARTS_HEADING = re.compile(r"[a-z][^:.;]{0,60}:")
 # "metformina 850 mg": item novo de uma lista sem marcador.
-_DOSED = re.compile(r"[a-z-]+(?: [a-z-]+)? \d+(?:[.,]\d+)? ?(?:mg|mcg|g|ml|ui|gotas|%)")
+_DOSED = re.compile(
+    r"(?!(?:e[nm]|de|d[ao]|com|con|with|of|[aey])\b)[a-z-]+(?: [a-z-]+)? "
+    r"\d+(?:[.,]\d+)? ?(?:mg|mcg|g|ml|ui|gotas|%)"
+)
 
 PROPOSED_LIMIT = 200
 
@@ -367,6 +412,9 @@ def _lines_below(folded: str, start: int) -> Iterator[tuple[int, int, bool]]:
 def _reaction_assertion(folded: str, clause: tuple[int, int], start: int, end: int) -> str:
     """Reação com data ("urticária em 2019") continua valendo: ela não vira coisa do passado."""
 
+    # Aqui o próprio "alérgico" vem depois do "no" espanhol e fica fora do trecho anterior.
+    if re.search(r"\bno $", folded[clause[0] : start]) and folded.startswith("alergic", start):
+        return "negated"
     assertion = _assertion(folded, clause, start, end, ("historical",))
     if assertion != "negated":
         return assertion
@@ -385,8 +433,17 @@ def _assertion(
     before = folded[clause[0] : start]
     breaks = list(_SCOPE_BREAK.finditer(before))
     scoped = before[breaks[-1].start() :] if breaks else before
+    # Em "não toma A, toma B" o segundo verbo começa outra afirmação.
+    governing = breaks[-2:]
+    if len(governing) == 2:
+        between = before[governing[0].end() : governing[1].start()]
+        governing = governing[1:] if re.search(r"[,;]", between) else governing
     # "nao usa X" / "nega que usa X": o gatilho antes do verbo ainda governa o termo.
-    if any(_NEGATED_VERB.search(before[: item.start()]) for item in breaks[-2:]):
+    if any(
+        _NEGATED_VERB.search(before[: item.start()])
+        or _SPANISH_NO_VERB.search(before[: item.end()])
+        for item in governing
+    ):
         return "negated"
     for name, pattern in _TRIGGERS:
         if name in ignored:

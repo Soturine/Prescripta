@@ -61,6 +61,10 @@ def _proposal(text: str) -> dict:
         ("Not pregnant.", "reproductive_factors"),
         ("Patient has a cat and has been well.", "conditions"),
         ("Família no interior; no momento sem queixas.", "conditions"),
+        ("No es alérgico a penicilina.", "allergies"),
+        ("Alergias: ninguna conocida", "allergies"),
+        ("Le suspendieron la fluoxetina.", "medications"),
+        ("Antecedentes: no presenta asma", "conditions"),
     ],
 )
 def test_what_the_document_does_not_state_is_not_proposed(text: str, absent: str) -> None:
@@ -72,6 +76,12 @@ def test_what_the_document_does_not_state_is_not_proposed(text: str, absent: str
     [
         ("No momento usa varfarina.", "medications", ["varfarina"]),
         ("Não nega alergia a dipirona.", "allergies", ["dipirona"]),
+        ("Não toma varfarina, toma heparina.", "medications", ["heparina"]),
+        ("Alérgica a dipirona e à penicilina.", "allergies", ["dipirona", "penicilina"]),
+        ("Retorno no entretanto usa varfarina.", "medications", ["varfarina"]),
+        ("No momento, alérgico a dipirona.", "allergies", ["dipirona"]),
+        ("Hipersensibilidad a morfina y heparina.", "allergies", ["morfina", "heparina"]),
+        ("Sin embargo, es alérgica a la aspirina.", "allergies", ["aspirina"]),
         ("Paciente não deixou de tomar losartana.", "medications", ["losartana"]),
         ("PATIENT HAS ASTHMA", "conditions", ["asthma"]),
         ("Paciente com HAS.", "conditions", ["HAS"]),

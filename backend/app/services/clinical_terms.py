@@ -25,9 +25,10 @@ from app.services.controlled_vocabulary import VOCABULARY
 from app.services.dcb_registry import find_dcb
 from app.services.normalizer import SYNONYMS, normalize_text, without_salt
 
-# Nomes em inglês (INN/USAN) dos princípios ativos do catálogo demonstrativo.
-ENGLISH_NAMES: dict[str, tuple[str, ...]] = {
-    "acido acetilsalicilico": ("aspirin", "acetylsalicylic acid", "aas"),
+# Nomes em inglês (INN/USAN) e, quando diferentes, em espanhol dos princípios ativos do catálogo
+# demonstrativo.
+OTHER_NAMES: dict[str, tuple[str, ...]] = {
+    "acido acetilsalicilico": ("aspirin", "aspirina", "acetylsalicylic acid", "aas"),
     "amitriptilina": ("amitriptyline",),
     "amlodipino": ("amlodipine",),
     "amoxicilina": ("amoxicillin",),
@@ -39,23 +40,27 @@ ENGLISH_NAMES: dict[str, tuple[str, ...]] = {
     "cefalexina": ("cephalexin", "cefalexin"),
     "ceftriaxona": ("ceftriaxone",),
     "celecoxibe": ("celecoxib",),
-    "cetamina": ("ketamine",),
-    "cetoprofeno": ("ketoprofen",),
+    "cetamina": ("ketamine", "ketamina"),
+    "cetoprofeno": ("ketoprofen", "ketoprofeno"),
     "ciprofloxacino": ("ciprofloxacin",),
     "claritromicina": ("clarithromycin",),
     "clavulanato": ("clavulanate", "clavulanic acid", "acido clavulanico"),
     "clindamicina": ("clindamycin",),
     "clozapina": ("clozapine",),
     "codeina": ("codeine",),
-    "contraste iodado": ("iodinated contrast", "iodinated contrast media"),
+    "contraste iodado": (
+        "iodinated contrast",
+        "iodinated contrast media",
+        "contraste yodado",
+    ),
     "dexametasona": ("dexamethasone",),
     "diclofenaco": ("diclofenac",),
-    "dipirona": ("dipyrone", "metamizole"),
+    "dipirona": ("dipyrone", "metamizole", "metamizol"),
     "doxiciclina": ("doxycycline",),
     "enoxaparina": ("enoxaparin",),
     "espironolactona": ("spironolactone",),
     "fenitoina": ("phenytoin",),
-    "fentanil": ("fentanyl",),
+    "fentanil": ("fentanyl", "fentanilo"),
     "fluoxetina": ("fluoxetine",),
     "furosemida": ("furosemide",),
     "glibenclamida": ("glibenclamide", "glyburide"),
@@ -90,7 +95,7 @@ ENGLISH_NAMES: dict[str, tuple[str, ...]] = {
     "rocuronio": ("rocuronium",),
     "salbutamol": ("albuterol",),
     "sertralina": ("sertraline",),
-    "sinvastatina": ("simvastatin",),
+    "sinvastatina": ("simvastatin", "simvastatina"),
     "succinilcolina": ("succinylcholine", "suxamethonium"),
     "sulfametoxazol trimetoprima": (
         "sulfamethoxazole trimethoprim",
@@ -98,10 +103,10 @@ ENGLISH_NAMES: dict[str, tuple[str, ...]] = {
         "co trimoxazole",
     ),
     "sulfametoxazol": ("sulfamethoxazole",),
-    "tansulosina": ("tamsulosin",),
+    "tansulosina": ("tamsulosin", "tamsulosina"),
     "trimetoprima": ("trimethoprim",),
     "valproato": ("valproate", "valproic acid", "acido valproico", "valproato de sodio"),
-    "varfarina": ("warfarin",),
+    "varfarina": ("warfarin", "warfarina"),
     "venlafaxina": ("venlafaxine",),
 }
 CLASS_NAMES: tuple[tuple[str, ...], ...] = (
@@ -195,7 +200,7 @@ class ClinicalTermResolver:
             *(entry.normalized_label for entry in VOCABULARY),
             *(normalize_text(entry.code) for entry in VOCABULARY),
         }
-        for name, others in ENGLISH_NAMES.items():
+        for name, others in OTHER_NAMES.items():
             _group(self._ingredients, [name, *others])
         for names in CLASS_NAMES:
             _group(self._classes, names)

@@ -77,6 +77,13 @@ SYNONYMS = {
     "gastrointestinal bleeding": "gastrointestinal",
     "high blood pressure": "hipertensao",
     "hypertension": "hipertensao",
+    # Documentos em espanhol: o termo aceito na revisão chega às mesmas regras.
+    "enfermedad renal": "renal",
+    "enfermedad renal cronica": "renal",
+    "erc": "renal",
+    "enfermedad hepatica": "hepatico",
+    "hipertension": "hipertensao",
+    "hipertension arterial": "hipertensao",
 }
 
 

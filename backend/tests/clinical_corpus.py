@@ -9,12 +9,12 @@ import textwrap
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from app.services.clinical_terms import ENGLISH_NAMES
+from app.services.clinical_terms import OTHER_NAMES
 from app.services.clinical_text_extraction import build_proposal, extract_candidates, fold
 
 CORPUS = Path(__file__).parent / "fixtures" / "clinical-corpus.json"
 # Equivale ao vocabulário que o serviço monta a partir do catálogo.
-VOCABULARY = sorted({*ENGLISH_NAMES, *(name for names in ENGLISH_NAMES.values() for name in names),
+VOCABULARY = sorted({*OTHER_NAMES, *(name for names in OTHER_NAMES.values() for name in names),
                      "enalapril", "metildopa"})  # fmt: skip
 FIELDS = (
     "allergies", "medications", "past_medications", "conditions", "mental_health_factors",

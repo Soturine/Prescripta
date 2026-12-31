@@ -13,7 +13,7 @@ from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
-from app.services.clinical_terms import ENGLISH_NAMES, ClinicalTermResolver
+from app.services.clinical_terms import OTHER_NAMES, ClinicalTermResolver
 from app.services.normalizer import normalize_text
 
 PATIENT = Patient(id=1, name="P", birth_date=None, age=40, weight_kg=70, height_cm=170)
@@ -151,7 +151,7 @@ def test_known_conditions_are_recognized_in_both_languages(
 
 
 def test_english_names_never_point_to_two_ingredients() -> None:
-    names = [name for group in ENGLISH_NAMES.items() for name in (group[0], *group[1])]
+    names = [name for group in OTHER_NAMES.items() for name in (group[0], *group[1])]
     assert len(names) == len(set(names))
     assert all(normalize_text(name) == name for name in names)
 
