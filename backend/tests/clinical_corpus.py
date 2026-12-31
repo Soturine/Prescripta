@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
+import textwrap
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -24,13 +26,25 @@ def _values(items: list[str]) -> set[str]:
     return {" ".join(fold(item).split()).strip(" .") for item in items}
 
 
-def measure(split: str) -> tuple[dict[str, Counter], list[str]]:
+def wrapped(text: str, width: int | None) -> str:
+    """O mesmo texto com as linhas quebradas por largura, como numa coluna de laudo."""
+
+    if width is None:
+        return text
+    return "".join(
+        "\n".join(textwrap.wrap(line, width, break_long_words=False)) if line.strip() else line
+        for line in re.split(r"([\n\f])", text)
+    )
+
+
+def measure(split: str, width: int | None = None) -> tuple[dict[str, Counter], list[str]]:
     totals: dict[str, Counter] = defaultdict(Counter)
     details = []
     for document in json.loads(CORPUS.read_text(encoding="utf-8"))["documents"]:
         if document["split"] != split:
             continue
-        proposal = build_proposal(extract_candidates(document["text"], VOCABULARY))[0]
+        text = wrapped(document["text"], width)
+        proposal = build_proposal(extract_candidates(text, VOCABULARY))[0]
         for field in FIELDS:
             expected = _values(document["gold"].get(field, []))
             found = _values(proposal.get(field, []))

@@ -216,6 +216,18 @@ _ITEM_DETAIL = re.compile(
 )
 _HEADING = re.compile(r"[a-z][^:]{0,60}:")
 
+# Linha que acaba assim não terminou de dizer.
+_UNFINISHED = re.compile(
+    r"\b(?:ao?s?|as|os|de|da|das|do|dos|com|por|para|em|na|nas|nos|e|ou|que|pela|pelo|foi|esta|"
+    r"the|of|to|and|or|with|has|is|was|for|taking|had)$"
+)
+_UNFINISHED_NEGATION = re.compile(
+    r"\b(?:nega(?:ndo|m)?|negou|sem|nao|nunca|denie[sd]|denying|no|not|never|without)$"
+)
+_STARTS_HEADING = re.compile(r"[a-z][^:.;]{0,60}:")
+# "metformina 850 mg": item novo de uma lista sem marcador.
+_DOSED = re.compile(r"[a-z-]+(?: [a-z-]+)? \d+(?:[.,]\d+)? ?(?:mg|mcg|g|ml|ui|gotas|%)")
+
 PROPOSED_LIMIT = 200
 
 
@@ -256,6 +268,51 @@ def fold(text: str) -> str:
         base = unicodedata.normalize("NFD", char)[0].lower()
         result.append(base if len(base) == 1 else char)
     return "".join(result)
+
+
+def _continues(line: str, following: str, original: str, widest: int) -> bool:
+    """A frase segue na linha de baixo? `original` mantém maiúsculas; os outros vêm sem acento."""
+
+    line, following = line.strip(), following.strip()
+    if not line or not following or line[-1] in ".:;!?":
+        return False
+    if _LIST_ITEM.match(following) or _STARTS_HEADING.match(following):
+        return False
+    if _ANY_HEADING.fullmatch(following):
+        return False
+    last = re.split(r"[.;!?]\s", line)[-1]
+    if _UNFINISHED.search(line):
+        return True
+    # "Alergias: não" responde ao título; "Refere dor. Nega" ainda não disse o quê.
+    if _UNFINISHED_NEGATION.search(line):
+        return ":" not in last
+    return (
+        original.lstrip()[:1].islower()
+        and len(line.split()) >= 3
+        and len(line) + len(following.split()[0]) >= widest
+        and not _SCOPE_BREAK.match(following)
+        and not _DOSED.match(following)
+    )
+
+
+def _join_wrapped(folded: str, text: str) -> str:
+    """Troca por espaço a quebra que só existe pela largura da coluna, sem mudar posições.
+
+    Sem isto, "Nega" no fim de uma linha não alcança a alergia escrita na linha seguinte.
+    """
+
+    pieces = []
+    for block in re.finditer(r"(?:[^\n\f]*\S[^\n\f]*(?:\n|$)?)+|[\s\S]", folded):
+        lines = block.group().split("\n")
+        widest = max(len(line.strip()) for line in lines)
+        position, joined = block.start(), lines[0]
+        for line, following in zip(lines, lines[1:], strict=False):
+            position += len(line) + 1
+            original = text[position : position + len(following)]
+            joined += " " if _continues(line, following, original, widest) else "\n"
+            joined += following
+        pieces.append(joined)
+    return "".join(pieces)
 
 
 def _clauses(folded: str) -> list[tuple[int, int]]:
@@ -371,7 +428,8 @@ def _term_pattern(terms: Iterable[str]) -> re.Pattern[str] | None:
 
 
 def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[Candidate]:
-    folded = _DOUBLE_NEGATION.sub(lambda match: " " * len(match.group()), fold(text))
+    joined = _join_wrapped(fold(text), text)
+    folded = _DOUBLE_NEGATION.sub(lambda match: " " * len(match.group()), joined)
     clauses = _clauses(folded)
     sections = _section_labels(folded)
     section_starts = [start for start, _end, _label in sections]
@@ -438,7 +496,7 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                 start = match.end() + part.end() - len(term)
                 if category == "allergies":
                     term = _ITEM_DETAIL.sub("", term)
-                value = text[start : start + len(term)].strip(" :-")
+                value = " ".join(text[start : start + len(term)].split()).strip(" :-")
                 if not value or _EMPTY_TERM.search(term.strip()):
                     continue
                 add(

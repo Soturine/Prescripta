@@ -21,6 +21,30 @@ def test_corpus_floor(split: str) -> None:
     assert rows["allergies"][:2] == (1.0, 1.0), details
 
 
+@pytest.mark.parametrize("width", [28, 40, 60, 80])
+def test_breaking_lines_does_not_change_what_was_said(width: int) -> None:
+    totals, details = measure("dev", width)
+    rows = summary(totals)
+    assert min(rows["total"][:2]) >= 0.92, details
+    assert rows["allergies"][:2] == (1.0, 1.0), details
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "expected"),
+    [
+        ("Refere dor lombar há dias. Nega\nalergia a penicilina.", "allergies", None),
+        ("Patient reports no pain. Denies\nallergy to penicillin.", "allergies", None),
+        ("Alergia a\ndipirona desde a infância.", "allergies", ["dipirona"]),
+        ("Alergias: nega\nUsa losartana 50 mg", "medications", ["losartana"]),
+        ("Tabagismo: não\nDiabetes: sim", "conditions", ["diabetes"]),
+        ("Mãe com diabetes\nusa losartana 50 mg", "medications", ["losartana"]),
+        ("losartana suspensa em 2020\nmetformina 850 mg à noite", "medications", ["metformina"]),
+    ],
+)
+def test_a_sentence_continues_only_when_the_line_was_cut(text, field, expected) -> None:
+    assert _proposal(text).get(field) == expected
+
+
 def _proposal(text: str) -> dict:
     return build_proposal(extract_candidates(text, VOCABULARY))[0]
 
