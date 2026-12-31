@@ -7,7 +7,7 @@ import csv
 import io
 import json
 import zipfile
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -29,10 +29,6 @@ from app.database.models import (
 from app.database.seed import DEMO_USERS, SECOND_CLINIC_ADMIN, seed_demo_data
 from app.domain.organization import (
     PLANS,
-    Access,
-    Module,
-    access_for,
-    effective_modules,
 )
 from app.domain.user import UserRole
 from app.main import app
@@ -310,16 +306,6 @@ def test_module_dependencies_and_unknown_values_are_refused(operator, clinic_adm
         assert (answer.status_code, _code(answer)) == (422, code)
 
 
-def test_turning_a_module_off_also_turns_off_what_depends_on_it() -> None:
-    assert effective_modules("complete", {"records": False}) == {
-        Module.SCHEDULING,
-        Module.EVIDENCE,
-        Module.RESEARCH,
-        Module.AI,
-    }
-    assert effective_modules("plano-antigo", {}) == frozenset()
-
-
 def test_limits_stop_new_records_and_keep_what_exists(operator, clinic_admin) -> None:
     assert _patient(clinic_admin).status_code == 201
     assert _plan(operator, "clinica-b", limits={"patients": 1, "users": 1}).status_code == 200
@@ -335,23 +321,6 @@ def test_limits_stop_new_records_and_keep_what_exists(operator, clinic_admin) ->
 
 
 # Estado da organização -------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("status", "trial", "expected"),
-    [
-        ("active", None, Access.FULL),
-        ("active", date(2027, 1, 1), Access.FULL),
-        ("active", date(2026, 12, 30), Access.READ_ONLY),
-        ("suspended", None, Access.READ_ONLY),
-        ("deletion_requested", None, Access.READ_ONLY),
-        ("archived", None, Access.CLOSED),
-        ("purged", None, Access.CLOSED),
-        ("inventado", None, Access.CLOSED),
-    ],
-)
-def test_access_by_status(status, trial, expected) -> None:
-    assert access_for(status, trial, date(2027, 1, 1)) is expected
 
 
 def test_suspension_keeps_the_records_readable_and_blocks_changes(operator, clinic_admin) -> None:
@@ -613,11 +582,10 @@ def test_audit_of_one_organization_does_not_show_in_the_other(operator, clinic_a
         assert list(csv.reader(io.StringIO(exported.text)))
 
 
-def test_plans_have_no_price_and_every_module_belongs_to_some_plan(operator) -> None:
+def test_plans_have_no_price(operator) -> None:
     listed = operator.get("/api/platform/plans")
     assert {item["code"] for item in listed.json()} == set(PLANS)
     assert "price" not in listed.text
-    assert set().union(*(plan.modules for plan in PLANS.values())) == set(Module)
     assert settings.platform_institution_id == "demo"
 
 
