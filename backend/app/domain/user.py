@@ -113,6 +113,10 @@ class Capability(StrEnum):
     # Registro documental da psicologia. Vale só para os registros sob a guarda da própria pessoa.
     RECORD_RESTRICTED = "record.restricted"
     RECORD_TEMPLATE_MANAGE = "record_template.manage"
+    # Convida, encerra acesso e responde pedidos do portal. Não lê conteúdo clínico.
+    PORTAL_MANAGE = "portal.manage"
+    # Libera ao paciente algo que a própria pessoa já pode ler.
+    PORTAL_SHARE = "portal.share"
 
 
 ROLE_PROFESSION: dict[UserRole, Profession] = {
@@ -145,6 +149,7 @@ _THERAPY: tuple[Capability, ...] = (
     Capability.ENCOUNTER_CONDUCT,
     Capability.RECORD_READ,
     Capability.RECORD_WRITE,
+    Capability.PORTAL_SHARE,
 )
 
 PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
@@ -196,11 +201,13 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.SCHEDULE_CONFIGURE,
         # Monta o formulário; não lê o que foi escrito nele.
         Capability.RECORD_TEMPLATE_MANAGE,
+        Capability.PORTAL_MANAGE,
     ),
     # Só agenda e identificação administrativa: nenhuma capacidade clínica, de pesquisa ou painel.
     Profession.RECEPTION: (
         Capability.SCHEDULE_READ_UNIT,
         Capability.SCHEDULE_MANAGE,
+        Capability.PORTAL_MANAGE,
     ),
     Profession.MEDICINE: (
         Capability.DASHBOARD_VIEW,
@@ -222,6 +229,7 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.ENCOUNTER_CONDUCT,
         Capability.RECORD_READ,
         Capability.RECORD_WRITE,
+        Capability.PORTAL_SHARE,
     ),
     Profession.NURSING: (
         Capability.DASHBOARD_VIEW,
@@ -241,6 +249,7 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.ENCOUNTER_CONDUCT,
         Capability.RECORD_READ,
         Capability.RECORD_WRITE,
+        Capability.PORTAL_SHARE,
     ),
     Profession.PHARMACY: (
         Capability.DASHBOARD_VIEW,
@@ -260,6 +269,7 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.AI_STATUS_VIEW,
         Capability.RECORD_READ,
         Capability.RECORD_WRITE,
+        Capability.PORTAL_SHARE,
     ),
     Profession.PSYCHOLOGY: (
         Capability.DASHBOARD_VIEW,
@@ -273,6 +283,7 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.PATIENT_WRITE,
         Capability.RECORD_READ,
         Capability.RECORD_WRITE,
+        Capability.PORTAL_SHARE,
         Capability.RECORD_RESTRICTED,
     ),
     Profession.AUDIT: (

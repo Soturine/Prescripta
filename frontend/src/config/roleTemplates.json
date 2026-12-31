@@ -46,7 +46,8 @@
       "ai.settings.manage",
       "system.health.view",
       "schedule.configure",
-      "record_template.manage"
+      "record_template.manage",
+      "portal.manage"
     ]
   },
   "medico": {
@@ -70,7 +71,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "enfermagem": {
@@ -92,7 +94,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "farmaceutico": {
@@ -114,7 +117,8 @@
       "patient.timeline.read",
       "ai.status.view",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "psicologo": {
@@ -131,6 +135,7 @@
       "patient.write",
       "record.read",
       "record.write",
+      "portal.share",
       "record.restricted"
     ]
   },
@@ -216,7 +221,8 @@
     "profession": "reception",
     "capabilities": [
       "schedule.read_unit",
-      "schedule.manage"
+      "schedule.manage",
+      "portal.manage"
     ]
   },
   "fisioterapeuta": {
@@ -232,7 +238,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "fonoaudiologo": {
@@ -248,7 +255,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "nutricionista": {
@@ -264,7 +272,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "dentista": {
@@ -280,7 +289,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   },
   "profissional_saude": {
@@ -296,7 +306,8 @@
       "schedule.read_own",
       "encounter.conduct",
       "record.read",
-      "record.write"
+      "record.write",
+      "portal.share"
     ]
   }
 }

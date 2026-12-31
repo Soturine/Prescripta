@@ -16,7 +16,7 @@ from app.domain.organization import (
     effective_modules,
 )
 
-BASE = {Module.SCHEDULING, Module.RECORDS}
+BASE = {Module.SCHEDULING, Module.RECORDS, Module.PORTAL}
 
 
 @pytest.mark.parametrize(
@@ -27,6 +27,7 @@ BASE = {Module.SCHEDULING, Module.RECORDS}
         ("complete", None, set(Module)),
         ("plano-antigo", {}, set()),
         ("practice", {"evidence": True}, BASE | {Module.EVIDENCE}),
+        # Sem agenda não há portal.
         ("practice", {"scheduling": False}, {Module.RECORDS}),
         ("practice", {"telepatia": True, "ai": True}, BASE | {Module.AI}),
         # Ligar um módulo não liga em silêncio o que ele exige.
@@ -37,7 +38,7 @@ BASE = {Module.SCHEDULING, Module.RECORDS}
          set(Module) - {Module.MEDICATION_SAFETY, Module.PHARMACY}),
         ("complete", {"evidence": False}, set(Module) - {Module.EVIDENCE, Module.RESEARCH}),
         ("complete", {"records": False},
-         {Module.SCHEDULING, Module.EVIDENCE, Module.RESEARCH, Module.AI}),
+         {Module.SCHEDULING, Module.PORTAL, Module.EVIDENCE, Module.RESEARCH, Module.AI}),
     ],
 )
 def test_modules_of_a_plan(plan, overrides, expected) -> None:

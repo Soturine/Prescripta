@@ -69,9 +69,17 @@ def _capabilities(engine: sa.Engine) -> dict[int, list[str]]:
     }
 
 
-def _check_new(engine: sa.Engine) -> None:
+# A v1.6.0 acrescenta o portal ao que cada conta já faz.
+PORTAL = {1: "portal.share", 2: "portal.share", 3: "portal.manage", 4: "portal.manage"}
+
+
+def _check_new(engine: sa.Engine, *, portal: bool = False) -> None:
     held = _capabilities(engine)
-    assert {key: set(value) - set(HELD[key][1]) for key, value in held.items()} == EXPECTED
+    expected = {
+        key: names | ({PORTAL[key]} if portal and key in PORTAL else set())
+        for key, names in EXPECTED.items()
+    }
+    assert {key: set(value) - set(HELD[key][1]) for key, value in held.items()} == expected
     with engine.connect() as connection:
         rows = connection.exec_driver_sql("SELECT name, weight_kg FROM patients").all()
     assert [tuple(row) for row in rows] == [("Pessoa Fictícia", 71.5)]
@@ -83,12 +91,13 @@ def test_records_arrive_and_leave_without_losing_accounts(url: str) -> None:  # 
     _run(url, "upgrade", BEFORE)
     engine = sa.create_engine(url)
     _fill(engine)
-    _run(url, "upgrade", "head")
+    _run(url, "upgrade", "ab2c3d4e5f60")
     _check_new(engine)
     _run(url, "downgrade", BEFORE)
     assert _capabilities(engine) == {key: value for key, (_, value) in HELD.items()}
     assert not sa.inspect(engine).has_table("clinical_records")
     _run(url, "upgrade", "head")
+    _check_new(engine, portal=True)
 
     with engine.begin() as connection:
         connection.exec_driver_sql("UPDATE patients SET weight_kg = NULL")
@@ -108,7 +117,7 @@ def test_the_local_file_receives_the_same_change_once(tmp_path, monkeypatch) -> 
         session_module, "settings", replace(session_module.settings, database_url=address)
     )
     session_module.init_db()
-    _check_new(engine)
+    _check_new(engine, portal=True)
     inspector = sa.inspect(engine)
     columns = {column["name"] for column in inspector.get_columns("clinic_appointments")}
     assert {"series_id", "series_position", "series_detached"} <= columns

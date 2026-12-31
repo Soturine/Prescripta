@@ -184,6 +184,14 @@ class ClinicService:
     def create_service(self, payload: ServiceCreate) -> ClinicServiceModel:
         return self._add_named(ClinicServiceModel(**payload.model_dump()), "clinic_service")
 
+    def offer_in_portal(self, service_id: int, offered: bool) -> ClinicServiceModel:
+        service = self._owned(ClinicServiceModel, service_id)
+        service.portal_bookable = offered
+        self._audit(
+            "clinic.service.portal_changed", "clinic_service", service.id, {"offered": offered}
+        )
+        return service
+
     def create_resource(self, payload: ResourceCreate) -> ClinicResourceModel:
         self._owned(ClinicLocationModel, payload.location_id)
         return self._add_named(ClinicResourceModel(**payload.model_dump()), "clinic_resource")
@@ -820,25 +828,48 @@ class ClinicService:
     def request_from_invite(
         self, invite: ClinicBookingInviteModel, starts_at: datetime
     ) -> ClinicAppointmentModel:
-        service, location = self._bookable(invite.service_id, invite.location_id)
-        self._practitioner(invite.practitioner_id)
-        self._serialize(invite.practitioner_id, invite.patient_id)
+        record = self.request(
+            patient_id=invite.patient_id,
+            service_id=invite.service_id,
+            location_id=invite.location_id,
+            practitioner_id=invite.practitioner_id,
+            starts_at=starts_at,
+            origin="patient_request",
+        )
+        invite.appointment_id = record.id
+        self.db.flush()
+        return record
+
+    def request(
+        self,
+        *,
+        patient_id: int,
+        service_id: int,
+        location_id: int,
+        practitioner_id: int,
+        starts_at: datetime,
+        origin: str,
+    ) -> ClinicAppointmentModel:
+        """Pedido de quem é atendido: segura o horário até a clínica responder."""
+
+        service, location = self._bookable(service_id, location_id)
+        self._practitioner(practitioner_id)
+        self._serialize(practitioner_id, patient_id)
         record = self._reserve(
             ClinicAppointmentModel(
                 institution_id=self.institution_id,
-                patient_id=invite.patient_id,
-                practitioner_id=invite.practitioner_id,
+                patient_id=patient_id,
+                practitioner_id=practitioner_id,
                 location_id=location.id,
                 service_id=service.id,
                 status=AppointmentStatus.REQUESTED.value,
-                origin="patient_request",
+                origin=origin,
             ),
             service,
             location,
             as_utc(starts_at),
             fit_in=False,
         )
-        invite.appointment_id = record.id
         self._event(record, "request", None)
         self.db.flush()
         return record

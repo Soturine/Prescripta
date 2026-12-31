@@ -84,7 +84,16 @@ row_security = _migration("c78d9e0f1a23_institution_row_security")
 tenant_security = _migration("e90f1a2b3c45_organizations_and_identities")
 record_security = _migration("fa1b2c3d4e56_clinical_records")
 series_security = _migration("ab2c3d4e5f60_clinic_series")
-ROW_SECURITY = (row_security, tenant_security, record_security, series_security)
+portal_security = _migration("bc3d4e5f6071_patient_portal")
+portal_content_security = _migration("cd4e5f607182_portal_content")
+ROW_SECURITY = (
+    row_security,
+    tenant_security,
+    record_security,
+    series_security,
+    portal_security,
+    portal_content_security,
+)
 
 # Views criadas por migração Alembic (não por `create_all`). No modo PostgreSQL o harness as recria
 # para não haver falso vermelho/verde por schema incompleto (NEW-05). Mantido igual à migração

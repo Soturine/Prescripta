@@ -94,15 +94,15 @@ class World:
     def signed(self, **extra: Any) -> dict:
         return self.sign(self.fill(self.draft(**extra)))
 
-    def relate(self, who: str) -> None:
+    def relate(self, who: str, capability: str = "patient.read") -> None:
         user = self.users[who]
         self.db.add(
             PatientAccessGrantModel(
                 patient_id=self.patient_id,
                 user_id=user.id,
                 institution_id=user.institution_id,
-                permission="patient.read",
-                capability="patient.read",
+                permission=capability,
+                capability=capability,
                 purpose="treatment",
                 reason="teste",
             )

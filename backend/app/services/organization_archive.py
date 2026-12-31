@@ -33,6 +33,8 @@ OMITTED = {
     "token_sha256",
     "key_hash",
     "request_hash",
+    "hashed_password",
+    "login_sha256",
 }
 FILES = ("patient_document_files", "content")
 # Colunas com o que foi escrito. Em registro restrito, a linha sai sem elas.

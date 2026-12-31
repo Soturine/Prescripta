@@ -46,7 +46,12 @@ PUBLIC = {
     ("POST", "/api/auth/invitations/accept"),
     ("POST", "/api/public/booking/slots"),
     ("POST", "/api/public/booking/request"),
+    ("POST", "/api/portal/invitations/preview"),
+    ("POST", "/api/portal/invitations/accept"),
+    ("POST", "/api/portal/login"),
 }
+# Pedem a sessão do paciente, que é outra: nenhuma conta da clínica entra.
+PATIENT_ONLY = "/api/portal/"
 
 
 def _filled(path: str, value: str = "1") -> str:
@@ -107,7 +112,8 @@ def test_empty_body_is_refused_not_crashed(seeded) -> None:
     _name, email, password, *_rest = DEMO_USERS[0]
     broken = []
     for method, path, _operation in OPERATIONS:
-        if method == "GET" or (method, path) in PUBLIC or path.startswith("/api/auth/"):
+        outside = path.startswith(("/api/auth/", PATIENT_ONLY))
+        if method == "GET" or (method, path) in PUBLIC or outside:
             continue
         # Uma sessão por operação seria lenta; só refaz o login se a anterior a encerrou.
         if browser.get("/api/auth/me").status_code == 401:
@@ -139,7 +145,7 @@ def test_another_institution_reads_nothing_about_a_patient(
     leaked = [
         (path, answer.status_code)
         for method, path, operation in OPERATIONS
-        if method == "GET" and "{patient_id}" in path
+        if method == "GET" and "{patient_id}" in path and not path.startswith(PATIENT_ONLY)
         for answer in [browser.get(_filled(path), params=_required_query(operation))]
         if answer.status_code not in {403, 404}
     ]

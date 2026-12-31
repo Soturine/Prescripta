@@ -70,6 +70,10 @@ class ClinicServiceModel(Base):
     duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
     buffer_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     active: Mapped[bool] = mapped_column(default=True, nullable=False)
+    # A clínica escolhe o que o paciente pode pedir sozinho.
+    portal_bookable: Mapped[bool] = mapped_column(
+        default=False, server_default=false(), nullable=False
+    )
 
 
 class ClinicAvailabilityModel(Base):

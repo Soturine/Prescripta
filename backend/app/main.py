@@ -32,6 +32,7 @@ from app.api.routes import (
     patients,
     pharmacy,
     platform,
+    portal,
     prescriptions,
     protocols,
     reports,
@@ -59,6 +60,7 @@ from app.database.session import (
 )
 from app.database.tenancy import bypasses_row_security
 from app.domain.organization import Module, OrganizationError
+from app.domain.portal import PortalError
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.clinical_record_service import RecordError
@@ -165,6 +167,41 @@ def record_rule(_request: Request, exc: RecordError) -> JSONResponse:
     )
 
 
+_PORTAL_ERRORS = {
+    "not_found": status.HTTP_404_NOT_FOUND,
+    "patient_not_found": status.HTTP_404_NOT_FOUND,
+    "access_not_found": status.HTTP_404_NOT_FOUND,
+    "invitation_invalid": status.HTTP_404_NOT_FOUND,
+    "wrong_password": status.HTTP_403_FORBIDDEN,
+    "birth_date_mismatch": status.HTTP_403_FORBIDDEN,
+    "birth_date_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "same_password": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "self_has_no_limits": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "basis_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "scope_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "end_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "end_in_the_past": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "unknown_person": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "notice_is_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "restricted_never_leaves": status.HTTP_403_FORBIDDEN,
+    "download_expired": status.HTTP_410_GONE,
+    "file_size": status.HTTP_413_CONTENT_TOO_LARGE,
+    **dict.fromkeys(
+        ("file_encoding", "file_type", "file_encrypted", "file_active_content", "file_malformed",
+         "file_timeout"),
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+    ),
+}
+
+
+@app.exception_handler(PortalError)
+def portal_rule(_request: Request, exc: PortalError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_PORTAL_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
 # Módulo de cada grupo de rotas. Sem módulo, a rota faz parte do núcleo e não se desliga.
 _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (auth.router, None),
@@ -193,6 +230,9 @@ _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (integrations.router, Module.RECORDS),
     (clinic.router, Module.SCHEDULING),
     (clinic.public_router, None),
+    (portal.router, Module.PORTAL),
+    # Quem entra aqui não é usuário da clínica: a própria sessão confere o módulo.
+    (portal.self_router, None),
     (settings_routes.router, None),
     (organization.router, None),
     (platform.router, None),

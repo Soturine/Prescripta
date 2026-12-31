@@ -58,6 +58,7 @@ from app.schemas.clinic_schema import (
     SeriesPlan,
     SeriesRead,
     ServiceCreate,
+    ServicePortal,
     ServiceRead,
     SlotRead,
     WaitlistCreate,
@@ -102,7 +103,7 @@ Practitioner = Annotated[
 
 
 @contextmanager
-def _http_errors() -> Generator[None, None, None]:
+def clinic_errors() -> Generator[None, None, None]:
     try:
         yield
     except ClinicNotFoundError as exc:
@@ -129,37 +130,45 @@ def read_setup(service: AnyScheduler) -> dict[str, Any]:
 
 @router.post("/locations", response_model=LocationRead, status_code=status.HTTP_201_CREATED)
 def create_location(payload: LocationCreate, service: Configurator) -> ClinicLocationModel:
-    with _http_errors():
+    with clinic_errors():
         return service.create_location(payload)
 
 
 @router.post("/services", response_model=ServiceRead, status_code=status.HTTP_201_CREATED)
 def create_service(payload: ServiceCreate, service: Configurator) -> ClinicServiceModel:
-    with _http_errors():
+    with clinic_errors():
         return service.create_service(payload)
+
+
+@router.patch("/services/{service_id}", response_model=ServiceRead)
+def offer_service_in_portal(
+    service_id: int, payload: ServicePortal, service: Configurator
+) -> ClinicServiceModel:
+    with clinic_errors():
+        return service.offer_in_portal(service_id, payload.portal_bookable)
 
 
 @router.post("/resources", response_model=ResourceRead, status_code=status.HTTP_201_CREATED)
 def create_resource(payload: ResourceCreate, service: Configurator) -> ClinicResourceModel:
-    with _http_errors():
+    with clinic_errors():
         return service.create_resource(payload)
 
 
 @router.delete("/locations/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deactivate_location(record_id: int, service: Configurator) -> None:
-    with _http_errors():
+    with clinic_errors():
         service.deactivate(ClinicLocationModel, record_id)
 
 
 @router.delete("/services/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deactivate_service(record_id: int, service: Configurator) -> None:
-    with _http_errors():
+    with clinic_errors():
         service.deactivate(ClinicServiceModel, record_id)
 
 
 @router.delete("/resources/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deactivate_resource(record_id: int, service: Configurator) -> None:
-    with _http_errors():
+    with clinic_errors():
         service.deactivate(ClinicResourceModel, record_id)
 
 
@@ -167,13 +176,13 @@ def deactivate_resource(record_id: int, service: Configurator) -> None:
     "/availabilities", response_model=AvailabilityRead, status_code=status.HTTP_201_CREATED
 )
 def create_availability(payload: AvailabilityCreate, service: Configurator) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.create_availability(payload)
 
 
 @router.delete("/availabilities/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_availability(record_id: int, service: Configurator) -> None:
-    with _http_errors():
+    with clinic_errors():
         service.remove_availability(record_id)
 
 
@@ -183,7 +192,7 @@ class BlockCreated(BlockRead):
 
 @router.post("/blocks", response_model=BlockCreated, status_code=status.HTTP_201_CREATED)
 def create_block(payload: BlockCreate, service: Configurator) -> dict[str, Any]:
-    with _http_errors():
+    with clinic_errors():
         record, affected = service.create_block(payload)
     return {
         **BlockRead.model_validate(record).model_dump(),
@@ -193,7 +202,7 @@ def create_block(payload: BlockCreate, service: Configurator) -> dict[str, Any]:
 
 @router.delete("/blocks/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_block(record_id: int, service: Configurator) -> None:
-    with _http_errors():
+    with clinic_errors():
         service.remove_block(record_id)
 
 
@@ -208,7 +217,7 @@ def search_directory(
     "/patients", response_model=DirectoryPatientRead, status_code=status.HTTP_201_CREATED
 )
 def register_patient(payload: PatientRegistration, service: Manager) -> PatientModel:
-    with _http_errors():
+    with clinic_errors():
         return service.register_patient(payload)
 
 
@@ -221,7 +230,7 @@ def list_slots(
     practitioner_id: int | None = None,
     days: Annotated[int, Query(ge=1, le=31)] = 7,
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.slots(
             service_id=service_id,
             location_id=location_id,
@@ -241,7 +250,7 @@ def list_appointments(
     service_id: int | None = None,
     status: AppointmentStatus | None = None,
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.appointments(
             starts_from=starts_from,
             starts_until=starts_until,
@@ -262,7 +271,7 @@ def book_appointment(
         str | None, Header(alias="Idempotency-Key", min_length=8, max_length=160)
     ] = None,
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.book(payload, idempotency_key)
 
 
@@ -270,7 +279,7 @@ def book_appointment(
 def preview_series(payload: SeriesPlan, service: Manager) -> Any:
     """Diz data por data o que impede a série. Não grava nada."""
 
-    with _http_errors():
+    with clinic_errors():
         return ClinicSeries(service).preview(payload)
 
 
@@ -282,19 +291,19 @@ def book_series(
         str | None, Header(alias="Idempotency-Key", min_length=8, max_length=160)
     ] = None,
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return {"appointments": ClinicSeries(service).create(payload, idempotency_key)}
 
 
 @router.post("/appointments/{appointment_id}/series/move", response_model=SeriesChange)
 def move_series(appointment_id: int, payload: SeriesMove, service: Manager) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return ClinicSeries(service).move(appointment_id, payload)
 
 
 @router.post("/appointments/{appointment_id}/series/cancel", response_model=SeriesChange)
 def cancel_series(appointment_id: int, payload: SeriesCancel, service: Manager) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return ClinicSeries(service).cancel(appointment_id, payload)
 
 
@@ -302,7 +311,7 @@ def cancel_series(appointment_id: int, payload: SeriesCancel, service: Manager) 
 def transition_appointment(
     appointment_id: int, payload: AppointmentTransition, service: Manager
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.transition(appointment_id, payload)
 
 
@@ -310,13 +319,13 @@ def transition_appointment(
 def reschedule_appointment(
     appointment_id: int, payload: AppointmentReschedule, service: Manager
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.reschedule(appointment_id, payload)
 
 
 @router.get("/appointments/{appointment_id}/events", response_model=list[AppointmentEventRead])
 def appointment_history(appointment_id: int, service: Reader) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.events(appointment_id)
 
 
@@ -324,7 +333,7 @@ def appointment_history(appointment_id: int, service: Reader) -> Any:
 def start_encounter(
     appointment_id: int, service: Practitioner, expected_version: Annotated[int, Query(ge=1)]
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.start_encounter(appointment_id, expected_version)
 
 
@@ -332,7 +341,7 @@ def start_encounter(
 def finish_encounter(
     encounter_id: int, payload: EncounterFinish, service: Practitioner
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.finish_encounter(encounter_id, payload)
 
 
@@ -343,13 +352,13 @@ def list_waitlist(service: Manager) -> Any:
 
 @router.post("/waitlist", response_model=WaitlistRead, status_code=status.HTTP_201_CREATED)
 def join_waitlist(payload: WaitlistCreate, service: Manager) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return service.join_waitlist(payload)
 
 
 @router.delete("/waitlist/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
 def leave_waitlist(record_id: int, service: Manager) -> None:
-    with _http_errors():
+    with clinic_errors():
         service.leave_waitlist(record_id)
 
 
@@ -366,7 +375,7 @@ def read_metrics(
         ),
     ],
 ) -> Any:
-    with _http_errors():
+    with clinic_errors():
         return ClinicService(db, user, user.institution_id).metrics(
             location_id=location_id, date_from=date_from, date_to=date_to
         )
@@ -390,7 +399,7 @@ def _require_public_booking() -> None:
 def create_invite(payload: InviteCreate, service: Manager) -> dict[str, Any]:
     # Dentro da rota: só quem pode administrar a agenda descobre que o recurso está desligado.
     _require_public_booking()
-    with _http_errors():
+    with clinic_errors():
         token, expires_at = service.invite(payload)
     return {"token": token, "expires_at": expires_at}
 
@@ -407,7 +416,7 @@ def _guarded(db: Session, request: Request) -> Generator[None, None, None]:
             detail="Muitas tentativas. Aguarde antes de tentar novamente.",
             headers={"Retry-After": "900"},
         )
-    with _http_errors():
+    with clinic_errors():
         try:
             yield
         except ClinicNotFoundError:

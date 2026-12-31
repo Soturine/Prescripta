@@ -540,6 +540,7 @@ def test_reception_reaches_only_administrative_data(
     assert set(user.capabilities) == {
         Capability.SCHEDULE_READ_UNIT.value,
         Capability.SCHEDULE_MANAGE.value,
+        Capability.PORTAL_MANAGE.value,
     }
     headers = clinic.headers["reception"]
     found = clinic.client.get("/api/clinic/patients", headers=headers, params={"q": "fictic"})
@@ -560,6 +561,8 @@ def test_reception_reaches_only_administrative_data(
         "research/studies",
         "dashboard",
         "users",
+        f"portal-admin/patients/{patient}/shares",
+        "portal-admin/uploads",
     ):
         status = clinic.client.get(f"/api/{path}", headers=headers).status_code
         assert status in {403, 404}, (path, status)
