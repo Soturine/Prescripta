@@ -62,6 +62,16 @@ copyTree(python, path.join(root, "backend/app"), "/srv/backend/app");
 python.FS.writeFile("/srv/VERSION", bytes(path.join(root, "VERSION")));
 await python.runPythonAsync(`
 import compileall, pathlib, shutil
+licenses = ["Componentes baixados pela demonstração do Prescripta.\\n"
+    "A interface está em interface.md. O Python e o Pyodide vêm de https://github.com/pyodide/pyodide "
+    "(MPL-2.0) e https://github.com/python/cpython (PSF-2.0).\\n"]
+for info in sorted(pathlib.Path("/srv/site").glob("*.dist-info")):
+    texts = [path for path in sorted(info.rglob("*"))
+             if path.is_file() and path.name.upper().startswith(("LICEN", "COPYING", "NOTICE"))]
+    assert texts, f"sem licença: {info.name}"
+    licenses += [f"\\n{'=' * 80}\\n{info.name.removesuffix('.dist-info')}\\n"]
+    licenses += [path.read_text("utf-8", errors="replace") for path in texts]
+pathlib.Path("/tmp/demo.txt").write_text("\\n".join(licenses), "utf-8")
 assert compileall.compile_dir("/srv", quiet=1, legacy=True)
 for source in pathlib.Path("/srv").rglob("*.py"):
     source.unlink()
@@ -71,6 +81,15 @@ shutil.make_archive("/tmp/server", "zip", "/srv")
 mkdirSync(path.join(output, "runtime"), { recursive: true });
 writeFileSync(path.join(output, "runtime/server.zip"), python.FS.readFile("/tmp/server.zip"));
 for (const file of runtime) copyFileSync(file, path.join(output, "runtime", path.basename(file)));
+mkdirSync(path.join(output, "licenses"), { recursive: true });
+writeFileSync(path.join(output, "licenses/demo.txt"), python.FS.readFile("/tmp/demo.txt"));
+
+// A página usa o tamanho no progresso e a versão para não misturar arquivos de duas publicações.
+const measured = ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json", "server.zip"].map((name) => {
+  const data = readFileSync(path.join(output, "runtime", name));
+  return [name, { size: data.length, version: createHash("sha256").update(data).digest("hex").slice(0, 12) }];
+});
+writeFileSync(path.join(output, "runtime/files.json"), JSON.stringify(Object.fromEntries(measured)));
 
 const total = readdirSync(output, { recursive: true })
   .map((name) => statSync(path.join(output, name)))

@@ -1,0 +1,94 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { textPdf } from "./pdf";
+
+const NOTICE = "Demonstração: não digite dados reais.";
+
+/** Falha se a página falar com outro endereço, der erro ou registrar aviso. */
+async function open(page: Page) {
+  const problems: string[] = [];
+  page.on("request", (request) => {
+    if (/^(https?|wss?):/.test(request.url()) && !request.url().startsWith("http://127.0.0.1:5178/Prescripta/demo/")) problems.push(request.url());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
+  await page.goto("./");
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible({ timeout: 75_000 });
+  return problems;
+}
+
+async function enter(page: Page, account: string) {
+  await page.getByRole("button", { name: new RegExp(`${account}@`) }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Olá,/ })).toBeVisible();
+}
+
+const go = (page: Page, route: string) => page.evaluate((hash) => { window.location.hash = hash; }, `#/${route}`);
+
+test("alergia aceita no laudo bloqueia a prescrição, sem servidor", async ({ page }) => {
+  const problems = await open(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((item) => `${item.id}: ${item.nodes.map((node) => node.target).join(", ")}`)).toEqual([]);
+  await enter(page, "medico");
+
+  await go(page, "patients/1");
+  const documents = page.getByRole("region", { name: "Documentos clínicos" });
+  await documents.getByLabel(/Arquivo PDF, até/).setInputFiles({
+    name: "laudo.pdf",
+    mimeType: "application/pdf",
+    buffer: textPdf(["Resumo de consulta ficticio", "Alergias:", "- Ibuprofeno (urticaria em 2019)", "Em uso de sertralina 50 mg pela manha."]),
+  });
+  await documents.getByLabel("Título do documento").fill("Laudo fictício");
+  await documents.getByRole("button", { name: "Anexar documento" }).click();
+  await documents.getByRole("button", { name: "Extrair itens" }).click();
+  await documents.getByRole("checkbox", { name: /^ibuprofeno/i }).check();
+  await documents.getByRole("button", { name: /^Registrar 1 aceitos/ }).click();
+  await expect(documents.getByRole("heading", { name: "Aceitos (1)" })).toBeVisible();
+
+  await go(page, "prescription-check");
+  await page.locator('[name="patient_id"]').selectOption("1");
+  await page.locator('[name="medication_id"]').selectOption({ label: "Ibuvida (ibuprofeno)" });
+  await page.locator('[name="amount"]').fill("400");
+  await page.locator('[name="frequency_per_day"]').fill("2");
+  await page.locator('[name="route"]').selectOption("oral");
+  await page.getByRole("button", { name: "Executar checagem" }).click();
+  await expect(page.getByRole("heading", { name: "Prescrição bloqueada" })).toBeVisible();
+
+  // O aviso continua na tela com a página rolada, e o cabeçalho não o cobre.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const notice = page.getByText(NOTICE);
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  const [bar, header] = await Promise.all([page.getByRole("complementary", { name: "Aviso da demonstração" }).boundingBox(), page.locator("header.sticky").boundingBox()]);
+  expect(header!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar relatório técnico" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+  expect(problems).toEqual([]);
+});
+
+test("ninguém grava chave de IA, e recarregar apaga tudo", async ({ page }) => {
+  const problems = await open(page);
+  await enter(page, "admin");
+  await go(page, "settings/ai");
+  await expect(page.getByRole("heading", { name: "Configurações de IA" })).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Recomeçar" }).click();
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible({ timeout: 75_000 });
+  expect(problems).toEqual([]);
+});
+
+test("o site abre a demonstração em inglês", async ({ page }) => {
+  await page.goto("./?lang=en-US");
+  await expect(page.getByRole("heading", { name: "Preparing the demo" })).toBeVisible();
+  await expect(page).toHaveURL(/\/demo\/$/);
+});
+
+test("falha no download mostra o que fazer", async ({ page }) => {
+  await page.route("**/server.zip*", (route) => route.abort());
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "A demonstração não abriu neste navegador" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+});

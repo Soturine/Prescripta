@@ -9,5 +9,5 @@ export default defineConfig({
   publicDir: "../public",
   plugins: [tailwindcss(), react()],
   worker: { format: "es" },
-  build: { outDir: "../../_demo", emptyOutDir: true },
+  build: { outDir: "../../_demo", emptyOutDir: true, license: { fileName: "licenses/interface.md" } },
 });

@@ -7,7 +7,8 @@ export type DemoRequest = {
 };
 
 export type DemoReply =
-  | { type: "progress"; step: "download" | "start" }
+  | { type: "progress"; step: "download"; percent: number }
+  | { type: "progress"; step: "start" }
   | { type: "ready" }
   | { type: "failed"; message: string }
   | { type: "reply"; id: number; status: number; headers: [string, string][]; body: ArrayBuffer }

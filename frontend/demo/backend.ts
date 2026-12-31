@@ -1,9 +1,9 @@
 import type { DemoReply, DemoRequest } from "./protocol";
 
-export type DemoStep = "download" | "start";
+export type DemoProgress = Extract<DemoReply, { type: "progress" }>;
 
 /** Abre o worker e devolve um `fetch` que fala com ele em vez da rede. */
-export function startBackend(onStep: (step: DemoStep) => void) {
+export function startBackend(onProgress: (progress: DemoProgress) => void) {
   const worker = new Worker(new URL("./backend.worker.ts", import.meta.url), { type: "module" });
   const waiting = new Map<number, { resolve: (response: Response) => void; reject: (error: Error) => void }>();
   let last = 0;
@@ -11,7 +11,7 @@ export function startBackend(onStep: (step: DemoStep) => void) {
   const ready = new Promise<void>((resolve, reject) => {
     worker.onerror = (event) => reject(new Error(event.message));
     worker.onmessage = ({ data }: MessageEvent<DemoReply>) => {
-      if (data.type === "progress") onStep(data.step);
+      if (data.type === "progress") onProgress(data);
       else if (data.type === "ready") resolve();
       else if (data.type === "failed") reject(new Error(data.message));
       else {

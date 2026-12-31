@@ -1,3 +1,21 @@
 @import "../src/index.css";
 /* As telas ficam fora desta pasta: sem isto o Tailwind não gera as classes delas. */
 @source "../src";
+
+/* Abaixo das janelas (z-50) e acima do cabeçalho da aplicação (z-30). */
+.demo-bar { position: sticky; top: 0; z-index: 35; }
+header.sticky { top: var(--demo-bar, 0px); }
+html { scroll-padding-top: calc(var(--demo-bar, 0px) + 5rem); }
+
+@media (min-width: 64rem) {
+  aside[class*="lg:sticky"] { top: var(--demo-bar, 0px); height: calc(100vh - var(--demo-bar, 0px)); }
+}
+
+.demo-progress { --track: #d5dcea; --fill: #143d8d; appearance: none; width: 100%; height: 0.5rem; border: 0; background: var(--track); color: var(--fill); }
+:root[data-theme="dark"] .demo-progress { --track: #33405c; --fill: #9cc0ff; }
+.demo-progress::-webkit-progress-bar { background: var(--track); }
+.demo-progress::-webkit-progress-value { background: var(--fill); }
+.demo-progress::-moz-progress-bar { background: var(--fill); }
+.demo-progress:indeterminate { background: repeating-linear-gradient(90deg, var(--fill) 0 1.5rem, var(--track) 0 2.25rem); }
+.demo-progress:indeterminate::-webkit-progress-bar { background: transparent; }
+.demo-progress:indeterminate::-moz-progress-bar { background: transparent; }
