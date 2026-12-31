@@ -102,7 +102,7 @@ nas [limitações](../../product/known-limitations.md).
 
 Todos foram corrigidos antes de publicar, cada um com um teste que falhava antes. Vêm de duas revisões independentes, uma
 do financeiro e outra da assinatura e do estoque. Nenhuma achou vazamento entre organizações, aviso forjado aceito,
-lançamento desequilibrado nem saldo negativo com pedidos simultâneos. Parte de FIN-11 apareceu antes, olhando as telas.
+lançamento desequilibrado nem saldo negativo com pedidos simultâneos. FIN-15 veio da CI. Parte de FIN-11 apareceu antes, olhando as telas.
 
 | ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
 | --- | --- | --- | --- | --- |
@@ -120,6 +120,7 @@ lançamento desequilibrado nem saldo negativo com pedidos simultâneos. Parte de
 | FIN-12 | baixa | Desta onda | Mais de 500 atendimentos no período: os demais sumiam sem aviso. Serviço gratuito ficava para sempre na lista. | `test_a_period_with_too_many_visits_says_so_instead_of_hiding_some`, `test_a_visit_that_costs_nothing_does_not_wait_to_be_charged` |
 | FIN-13 | baixa | Desta onda | Número de cartão passava no motivo da reabertura e com separadores pouco comuns. | `test_a_closed_period_takes_no_more_entries_and_reopens_with_a_reason`, `test_a_card_number_is_never_kept` |
 | FIN-14 | baixa | Desta onda | Profissional desligado sumia da lista de repasse com valor a receber. Resolver a última linha de uma página mostrava lista vazia. | `test_who_left_the_clinic_still_gets_the_last_payout`; `finance.test.tsx`, "volta para a última página" |
+| FIN-15 | baixa | Desta onda | No SQLite, o dia do atendimento era lido no fuso do computador, e não no da unidade. Perto da meia-noite, o pacote e o preço podiam ser os do dia errado. A CI achou, por rodar em outro fuso. | `test_a_package_that_covered_the_day_of_the_visit_is_offered_after_it_expires` |
 | ASS-01 | alta | Desta onda | Com o fornecedor fora do ar, dava para pagar duas vezes. A segunda assinatura continuava cobrando sem aparecer. | `test_a_page_already_paid_is_found_instead_of_opening_another` |
 | ASS-02 | alta | Desta onda | A conferência não achava a assinatura cujo primeiro aviso se perdeu, embora a documentação dissesse que sim. | `test_the_reconciliation_finds_a_subscription_nobody_was_told_about` |
 | ASS-03 | alta | Desta onda | Dava para contratar ou desfazer o cancelamento depois de pedir a exclusão, e a cobrança seguiria sem organização. | `test_leaving_the_system_needs_the_subscription_cancelled`, `test_asking_to_leave_closes_the_payment_page`, `test_nothing_is_erased_while_a_subscription_would_go_on` |
