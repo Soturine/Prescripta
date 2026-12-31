@@ -29,8 +29,10 @@ test("recepção marca, registra chegada, e o prontuário só abre durante o ate
   await booking.getByLabel("Profissional").last().selectOption({ label: "Médico geral demo" });
   await booking.getByRole("button", { name: "Marcar horário" }).click();
   await expect(page.getByText(/^Horário marcado:/)).toBeVisible();
+  // Perto da meia-noite, os horários do seed também podem cair neste dia.
+  const booked = page.locator(".appointment-block").filter({ hasText: name }).filter({ hasText: start.time });
 
-  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await booked.click();
   const detail = page.getByRole("dialog", { name });
   await detail.getByRole("button", { name: "Registrar chegada" }).click();
   await expect(detail.getByText("Chegou", { exact: true })).toBeVisible();
@@ -39,7 +41,7 @@ test("recepção marca, registra chegada, e o prontuário só abre durante o ate
   await page.context().clearCookies();
   await login(page, "medico");
   await page.goto("/schedule");
-  await page.getByRole("button", { name: new RegExp(name) }).click();
+  await booked.click();
   await detail.getByRole("button", { name: "Iniciar atendimento" }).click();
   await expect(detail.getByRole("link", { name: "Abrir prontuário" })).toBeVisible();
   await detail.getByLabel(/Retorno em quantos dias/).fill("30");
@@ -72,7 +74,9 @@ test("agenda responde ao teclado", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Semana" })).toBeChecked();
   const entry = page.locator(".appointment-block, .agenda-row").first();
-  if (!(await entry.count())) await page.getByRole("button", { name: "Próxima semana" }).press("Enter");
+  // A semana ainda pode estar carregando: contar agora trocaria de semana no meio da resposta.
+  const thisWeek = await entry.waitFor({ timeout: 3_000 }).then(() => true, () => false);
+  if (!thisWeek) await page.getByRole("button", { name: "Próxima semana" }).press("Enter");
   await entry.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();

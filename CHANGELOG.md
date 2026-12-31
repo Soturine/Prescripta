@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Two schedule browser tests no longer depend on the time of day or on how fast the week loads.
+- `recovery-evidence.json` is now plain JSON, without a checksum line before it.
+- Dependabot keeps nginx on the stable line. FastAPI, React Query and the form resolvers got compatible updates.
+
 ## [1.3.0] - 2026-12-31
 
 ### Upgrade notes

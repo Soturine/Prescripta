@@ -12,7 +12,7 @@ started="$(date +%s)"
 pg_dump --format=custom --no-owner --no-acl \
   --file="$dump_file" "$PRESCRIPTA_BACKUP_SOURCE_URL"
 sha256sum "$dump_file" > "$dump_file.sha256"
-sha256sum -c "$dump_file.sha256"
+sha256sum --status -c "$dump_file.sha256"
 pg_restore --exit-on-error --no-owner --no-acl \
   --dbname="$PRESCRIPTA_RESTORE_TARGET_URL" "$dump_file"
 

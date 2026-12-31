@@ -120,6 +120,10 @@ updates:
       - dependency-name: python
         update-types:
           - version-update:semver-minor
+      # No nginx, minor ímpar (1.31) é a linha de desenvolvimento. Ficamos na estável.
+      - dependency-name: nginx
+        update-types:
+          - version-update:semver-minor
   - package-ecosystem: docker-compose
     directories:
       - /
