@@ -90,6 +90,7 @@ def finish_denied_request(db: Session) -> bool:
 def init_db() -> None:
     from app.database import (  # noqa: F401
         clinic_models,
+        message_models,
         models,
         portal_models,
         record_models,
@@ -291,6 +292,7 @@ def _ensure_sqlite_v04_columns() -> None:
         _separate_sqlite_identities(connection)
         _open_sqlite_records(connection)
         _open_sqlite_portal(connection)
+        _open_sqlite_messages(connection)
 
 
 def _separate_sqlite_identities(connection: Connection) -> None:
@@ -403,6 +405,23 @@ def _open_sqlite_portal(connection: Connection) -> None:
         text("ALTER TABLE clinic_services ADD COLUMN portal_bookable BOOLEAN NOT NULL DEFAULT 0")
     )
     _grant_sqlite(connection, _PORTAL_GRANTS)
+
+
+def _open_sqlite_messages(connection: Connection) -> None:
+    """Mesmo efeito da migração de5f60718293. O texto do lembrete deixou de ser guardado."""
+
+    columns = {row[1] for row in connection.execute(text("PRAGMA table_info(clinic_reminders)"))}
+    if "body" not in columns:
+        return
+    for statement in (
+        "ALTER TABLE clinic_reminders ADD COLUMN released_at DATETIME",
+        "UPDATE clinic_reminders SET released_at = sent_at, status = 'released' "
+        "WHERE status = 'sent'",
+        "ALTER TABLE clinic_reminders DROP COLUMN sent_at",
+        "ALTER TABLE clinic_reminders DROP COLUMN channel",
+        "ALTER TABLE clinic_reminders DROP COLUMN body",
+    ):
+        connection.execute(text(statement))
 
 
 def _grant_sqlite(

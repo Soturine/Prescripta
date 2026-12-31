@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.api.routes.clinic import clinic_errors
 from app.core.auth import require_any_capability, require_capabilities
 from app.core.config import is_local_environment, settings
+from app.database.message_models import PortalPreferenceModel
 from app.database.models import PatientModel, UserModel
 from app.database.portal_models import (
     PortalAccountModel,
@@ -23,6 +24,7 @@ from app.database.portal_models import (
     PortalUploadModel,
 )
 from app.database.session import get_db
+from app.domain.messaging import MessageStatus
 from app.domain.organization import Access
 from app.domain.portal import SESSION_VALID_FOR, PortalError
 from app.domain.user import Capability
@@ -40,7 +42,12 @@ from app.schemas.portal_schema import (
     PortalInviteRead,
     PortalLogin,
     PortalMe,
+    PortalMessageRead,
     PortalPasswordChange,
+    PortalPasswordForgotten,
+    PortalPasswordReset,
+    PortalPreferencesRead,
+    PortalPreferencesWrite,
     PortalProfile,
     PortalRequestAnswer,
     PortalRequestAssign,
@@ -67,6 +74,12 @@ from app.schemas.portal_schema import (
     PortalUploadReview,
 )
 from app.services.auth_throttle import LoginThrottle
+from app.services.message_outbox import (
+    MessageOutbox,
+    PasswordReset,
+    preferences,
+    save_preferences,
+)
 from app.services.organization_service import OrganizationService
 from app.services.portal_access import (
     PortalAdministration,
@@ -235,6 +248,25 @@ def retire_term(term_id: int, db: DbSession, user: Administrator) -> None:
     PortalDesk(db, user).retire_term(term_id)
 
 
+@router.post("/links/{link_id}/password", response_model=PortalToken)
+def create_password_link(link_id: int, db: DbSession, user: Manager) -> PortalToken:
+    """Para quem perdeu a senha e não recebe e-mail. A pessoa vê no portal que isto aconteceu."""
+
+    return PortalToken(token=PasswordReset(db).issue_at_the_desk(link_id, user))
+
+
+@router.get("/messages", response_model=list[PortalMessageRead])
+def list_messages(
+    db: DbSession, user: Manager, status: MessageStatus | None = None
+) -> list[dict[str, object]]:
+    return MessageOutbox(db, user.institution_id, user).listed(status)
+
+
+@router.post("/messages/{message_id}/retry", status_code=status.HTTP_204_NO_CONTENT)
+def retry_message(message_id: int, db: DbSession, user: Manager) -> None:
+    MessageOutbox(db, user.institution_id, user).retry(message_id)
+
+
 # Entrada do paciente -----------------------------------------------------------------------------
 
 
@@ -314,6 +346,16 @@ def login(payload: PortalLogin, db: DbSession, request: Request, response: Respo
         )
     throttle.clear(key)
     _open(db, request, response, account)
+
+
+@self_router.post("/password/forgotten", status_code=status.HTTP_204_NO_CONTENT)
+def forgot_password(payload: PortalPasswordForgotten, db: DbSession) -> None:
+    PasswordReset(db).request(payload.institution_id, payload.email)
+
+
+@self_router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(payload: PortalPasswordReset, db: DbSession) -> None:
+    PasswordReset(db).finish(payload.token, payload.new_password)
 
 
 @dataclass(frozen=True)
@@ -431,6 +473,18 @@ def change_password(payload: PortalPasswordChange, caller: Caller, db: DbSession
         )
 
 
+@self_router.get("/account/preferences", response_model=PortalPreferencesRead)
+def my_preferences(caller: Caller, db: DbSession) -> PortalPreferenceModel:
+    return preferences(db, caller.account)
+
+
+@self_router.put("/account/preferences", response_model=PortalPreferencesRead)
+def change_preferences(
+    payload: PortalPreferencesWrite, caller: Caller, db: DbSession
+) -> PortalPreferenceModel:
+    return save_preferences(db, caller.account, payload)
+
+
 @self_router.get("/account/terms", response_model=list[PortalTermRead])
 def my_terms(caller: Caller, db: DbSession) -> list[dict[str, object]]:
     return PortalContent(db, caller.account).terms()
@@ -505,6 +559,19 @@ def book(
 ) -> dict[str, object]:
     with clinic_errors():
         return PortalSelf(db, caller.account).book(patient_id, payload)
+
+
+@self_router.get("/appointments/{appointment_id}/calendar", response_class=Response)
+def appointment_calendar(appointment_id: int, caller: Informed, db: DbSession) -> Response:
+    return Response(
+        content=PortalSelf(db, caller.account).calendar(appointment_id),
+        media_type="text/calendar",
+        headers={
+            "Content-Disposition": 'attachment; filename="compromisso.ics"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @self_router.post("/appointments/{appointment_id}/{action}", response_model=PortalAppointmentRead)

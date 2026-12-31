@@ -122,6 +122,7 @@ PUT,/api/medications/{medication_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/medications/{medication_id}/counseling-summary,sim,sim,sim,sim,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/medications/{medication_id}/counseling-summary/generate,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/medications/{medication_id}/counseling-summary/review,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/messages/receipts,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal,so o canal
 GET,/api/metrics,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/omop/compatibility,sim,nao,nao,nao,nao,nao,sim,sim,nao,nao,nao,nao,nao,nao
 POST,/api/omop/exports,sim,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao
@@ -182,6 +183,9 @@ GET,/api/platform/plans,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/portal-admin/invitations,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 DELETE,/api/portal-admin/invitations/{invitation_id},sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 DELETE,/api/portal-admin/links/{link_id},sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/portal-admin/links/{link_id}/password,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+GET,/api/portal-admin/messages,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
+POST,/api/portal-admin/messages/{message_id}/retry,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 GET,/api/portal-admin/patients/{patient_id}/access,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 GET,/api/portal-admin/patients/{patient_id}/shares,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/portal-admin/requests,sim,sim,sim,sim,sim,nao,nao,nao,sim,sim,sim,sim,sim,sim
@@ -201,15 +205,20 @@ POST,/api/portal-admin/uploads/{upload_id}/reject,nao,sim,sim,sim,sim,nao,nao,na
 POST,/api/portal/account/export/{patient_id},so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/account/logout,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/account/password,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
+GET,/api/portal/account/preferences,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
+PUT,/api/portal/account/preferences,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 GET,/api/portal/account/sessions,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 DELETE,/api/portal/account/sessions/{session_id},so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 GET,/api/portal/account/terms,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/account/terms/{term_id},so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
+GET,/api/portal/appointments/{appointment_id}/calendar,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/appointments/{appointment_id}/{action},so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/invitations/accept,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/portal/invitations/preview,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/portal/login,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 GET,/api/portal/me,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
+POST,/api/portal/password/forgotten,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
+POST,/api/portal/password/reset,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica,publica
 GET,/api/portal/patients/{patient_id}/appointments,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/portal/patients/{patient_id}/appointments,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 GET,/api/portal/patients/{patient_id}/booking-options,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente

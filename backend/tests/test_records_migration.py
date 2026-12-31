@@ -124,6 +124,8 @@ def test_the_local_file_receives_the_same_change_once(tmp_path, monkeypatch) -> 
     assert "uq_clinic_appointment_series" in {
         index["name"] for index in inspector.get_indexes("clinic_appointments")
     }
+    reminder = {column["name"] for column in inspector.get_columns("clinic_reminders")}
+    assert "released_at" in reminder and {"body", "channel", "sent_at"}.isdisjoint(reminder)
     # O que a administração tirar depois continua fora ao abrir de novo.
     with engine.begin() as connection:
         connection.exec_driver_sql("UPDATE users SET capabilities = '[]' WHERE id = 1")

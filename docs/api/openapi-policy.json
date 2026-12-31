@@ -1,30 +1,12 @@
 {
-  "baseline_tag": "v1.4.0",
+  "baseline_tag": "v1.5.0",
   "baseline_path": "docs/api/openapi.json",
-  "baseline_sha256": "061128459fea63ded9fa5d4f27b0a7b7a5b4403028e8769405bf0cdf6e5e5264",
+  "baseline_sha256": "0972be4fb498112564405fa8f4dff0cea7eebd7dfbe2bb8617b7e265655b10a5",
   "reviewed_changes": {
-    "added_constraint:/components/schemas/PatientCreate/properties/weight_kg/anyOf": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
-    "added_constraint:/components/schemas/PatientRead/properties/weight_kg/anyOf": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
-    "added_constraint:/paths/~1api~1patients~1{patient_id}~1timeline/get/deprecated": "A rota continua igual. `/care-timeline` reúne todas as fontes e é a recomendada.",
-    "enum_added:/components/schemas/Profession/enum/dentistry": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/Profession/enum/nutrition": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/Profession/enum/other_health": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/Profession/enum/physiotherapy": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/Profession/enum/speech_therapy": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/UserRole/enum/dentista": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/UserRole/enum/fisioterapeuta": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/UserRole/enum/fonoaudiologo": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/UserRole/enum/nutricionista": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "enum_added:/components/schemas/UserRole/enum/profissional_saude": "Profissões novas que atendem e registram. As que existiam não mudaram.",
-    "new_required:/components/schemas/AppointmentRead/required/series": "Campo novo só na resposta. Vale nulo em horário avulso; quem não conhece o campo pode ignorá-lo.",
-    "new_required:/components/schemas/PatientClinicalDocumentRead/required/scans": "Campo novo só na resposta. Diz quais páginas são imagem e ainda não foram lidas; quem não conhece o campo pode ignorá-lo.",
-    "no_longer_required:/components/schemas/PatientCreate/required/weight_kg": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
-    "no_longer_required:/components/schemas/PatientRead/required/weight_kg": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
-    "removed:/components/schemas/PatientCreate/properties/weight_kg/exclusiveMinimum": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
-    "removed:/components/schemas/PatientCreate/properties/weight_kg/maximum": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
-    "removed:/components/schemas/PatientCreate/properties/weight_kg/type": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
-    "removed:/components/schemas/PatientRead/properties/weight_kg/exclusiveMinimum": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
-    "removed:/components/schemas/PatientRead/properties/weight_kg/maximum": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
-    "removed:/components/schemas/PatientRead/properties/weight_kg/type": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero."
+    "enum_added:/components/schemas/Module/enum/portal": "Módulo novo na lista da organização. Quem só procura os que conhece continua igual.",
+    "new_required:/components/schemas/ReminderDispatchRead/required/failed": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo. `sent` e `cancelled` continuam.",
+    "new_required:/components/schemas/ReminderDispatchRead/required/postponed": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo. `sent` e `cancelled` continuam.",
+    "new_required:/components/schemas/ReminderDispatchRead/required/without_contact": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo. Lembrete combinado com quem não recebe mensagens não conta mais como enviado.",
+    "new_required:/components/schemas/ServiceRead/required/portal_bookable": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo."
   }
 }

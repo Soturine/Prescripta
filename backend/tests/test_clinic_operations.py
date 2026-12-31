@@ -39,7 +39,6 @@ from app.domain.clinic import (
     WeeklyWindow,
     as_utc,
     free_slots,
-    neutral_reminder,
     next_status,
     windows_on,
 )
@@ -110,11 +109,6 @@ def test_final_states_accept_no_action(final: str) -> None:
     for action in ("approve", "confirm", "check_in", "cancel", "no_show"):
         with pytest.raises(SlotConflictError):
             next_status(final, action)
-
-
-def test_reminder_text_reveals_only_time_and_place() -> None:
-    body = neutral_reminder(datetime(2027, 1, 4, 12, tzinfo=UTC), SP, "Unidade Central")
-    assert body == "Você tem um compromisso em 04/01/2027 às 09:00, Unidade Central."
 
 
 # API ------------------------------------------------------------------------------------------
@@ -521,7 +515,10 @@ def test_cancel_needs_reason_keeps_history_and_frees_the_slot(
         )
     ).all()
     assert events == ["create", "cancel"]
-    assert db_session.scalars(select(ClinicReminderModel.status)).all() == ["cancelled"]
+    reminders = db_session.scalars(
+        select(ClinicReminderModel.status).order_by(ClinicReminderModel.id)
+    ).all()
+    assert reminders == ["cancelled", "pending"]
 
 
 def test_replay_with_the_same_key_books_once(clinic: Clinic, db_session: Session) -> None:
@@ -670,27 +667,23 @@ def test_metrics_expose_denominators_and_never_invent_a_rate(
     ).status_code == 403
 
 
-def test_reminders_are_opt_in_neutral_and_sent_once(
+def test_a_promised_reminder_without_contact_tells_the_clinic(
     clinic: Clinic, db_session: Session
 ) -> None:
+    """Quem vai receber está em `test_messages`; aqui, ninguém usa o portal."""
+
     clinic.book(9)
-    record = clinic.book(10, reminder_opt_in=True, patient_id=clinic.ids["second_patient"]).json()
-    reminder = db_session.scalar(select(ClinicReminderModel))
-    assert reminder.appointment_id == record["id"]
-    reminder.due_at = datetime.now(UTC) - timedelta(minutes=1)
+    clinic.book(10, reminder_opt_in=True, patient_id=clinic.ids["second_patient"])
+    for reminder in db_session.scalars(select(ClinicReminderModel)):
+        reminder.due_at = datetime.now(UTC) - timedelta(minutes=1)
     db_session.commit()
 
-    def dispatch() -> dict[str, int]:
+    def dispatch() -> int:
         return clinic.client.post(
             "/api/clinic/reminders/dispatch", headers=clinic.headers["admin"]
-        ).json()
+        ).json()["without_contact"]
 
-    assert dispatch() == {"sent": 1, "cancelled": 0}
-    assert dispatch() == {"sent": 0, "cancelled": 0}
-    db_session.expire_all()
-    body = db_session.scalar(select(ClinicReminderModel.body))
-    for private in ("Bia", "Consulta", "Usuario"):
-        assert private not in body
+    assert (dispatch(), dispatch()) == (1, 0)
 
 
 # Solicitação pelo paciente ----------------------------------------------------------------------

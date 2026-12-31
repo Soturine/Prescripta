@@ -38,6 +38,7 @@ from app.database.portal_models import (
     PortalUploadModel,
 )
 from app.database.record_models import ClinicalRecordModel
+from app.domain.messaging import MessageKind
 from app.domain.organization import Limit, Module
 from app.domain.portal import (
     DOWNLOAD_VALID_FOR,
@@ -63,6 +64,7 @@ from app.schemas.portal_schema import (
 )
 from app.services.clinical_document_ingestion import DocumentIngestionError, ingest_pdf
 from app.services.clinical_record_service import ClinicalRecordService
+from app.services.message_outbox import MessageOutbox
 from app.services.object_authorization import ObjectAuthorizationService
 from app.services.organization_service import OrganizationService, modules_of
 from app.services.patient_history_service import (
@@ -207,6 +209,12 @@ class PortalSharing:
         except IntegrityError as exc:
             raise PortalError("already_shared", "Isto já está liberado no portal.") from exc
         self._audit("portal.share.created", "portal_share", share)
+        MessageOutbox(self.db, self.institution_id).notify(
+            MessageKind.CONTENT_RELEASED,
+            share.patient_id,
+            str(share.id),
+            only_self=not share.with_representatives,
+        )
         return share
 
     def revoke(self, share_id: int) -> None:
@@ -303,6 +311,7 @@ class PortalSharing:
     def _decide(self, upload: PortalUploadModel, status: str) -> None:
         upload.status, upload.content = status, None
         upload.reviewed_at, upload.reviewed_by_user_id = datetime.now(UTC), self.user.id
+        _tell_sender(self.db, upload, "upload")
 
     def _upload(
         self,
@@ -404,6 +413,12 @@ class PortalSharing:
         )
 
 
+def _tell_sender(db: Session, item: PortalUploadModel | PortalRequestModel, what: str) -> None:
+    MessageOutbox(db, item.institution_id).notify_account(
+        MessageKind.CLINIC_ANSWERED, item.account, item.patient_id, f"{what}:{item.id}"
+    )
+
+
 def _reaches(share: PortalShareModel, link: PortalLinkModel) -> bool:
     return share.with_representatives or link.relation == Relation.SELF
 
@@ -452,6 +467,7 @@ class PortalDesk:
         item.outcome, item.answer = payload.outcome.value, payload.answer.strip()
         item.answered_at, item.answered_by = datetime.now(UTC), self.user
         self._audit("portal.request.answered", item, outcome=item.outcome)
+        _tell_sender(self.db, item, "request")
         self.db.flush()
         return item
 

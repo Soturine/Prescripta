@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.messaging import Channel, MessageKind, MessageStatus
 from app.domain.portal import (
     Relation,
     RequestKind,
@@ -14,7 +15,7 @@ from app.domain.portal import (
     TermKind,
 )
 from app.schemas.clinic_schema import ScheduleDate, ScheduleInstant, StrictModel, UtcDatetime
-from app.schemas.organization_schema import Email, Locale, Token
+from app.schemas.organization_schema import Email, Locale, Timezone, Token
 
 PortalEmail = Annotated[Email, AfterValidator(str.casefold)]
 NewPassword = Annotated[str, Field(min_length=8, max_length=128)]
@@ -57,6 +58,7 @@ class PortalAccessRead(BaseModel):
 class PortalSettingsWrite(StrictModel):
     cancel_notice_hours: int = Field(ge=0, le=168)
     contact: str | None = Field(default=None, max_length=300)
+    sender_name: str | None = Field(default=None, max_length=60)
 
 
 class PortalSettingsRead(BaseModel):
@@ -64,6 +66,7 @@ class PortalSettingsRead(BaseModel):
 
     cancel_notice_hours: int
     contact: str | None
+    sender_name: str | None
 
 
 # Lado do paciente --------------------------------------------------------------------------------
@@ -116,6 +119,8 @@ class PortalMe(BaseModel):
     institution_name: str
     contact: str | None
     cancel_notice_hours: int
+    password_changed_at: UtcDatetime | None
+    password_changed_by_clinic: bool
     read_only: bool
     # Avisos publicados que esta conta ainda não leu. Com algum aberto, os dados não abrem.
     pending_notices: int
@@ -386,3 +391,71 @@ class PortalProfile(BaseModel):
 
 class PortalExport(StrictModel):
     password: str = Field(min_length=1, max_length=200)
+
+
+# Mensagens ---------------------------------------------------------------------------------------
+
+Hour = Annotated[int, Field(ge=0, le=23)]
+
+
+class PortalPreferencesWrite(StrictModel):
+    by_email: bool = False
+    by_sms: bool = False
+    by_whatsapp: bool = False
+    # Com código do país: o fornecedor não adivinha.
+    phone: str | None = Field(default=None, pattern=r"^\+[1-9][0-9]{7,14}$")
+    timezone: Timezone
+    quiet_start: Hour
+    quiet_end: Hour
+
+    @model_validator(mode="after")
+    def phone_for_phone_channels(self) -> PortalPreferencesWrite:
+        if (self.by_sms or self.by_whatsapp) and self.phone is None:
+            raise ValueError("Informe o telefone para receber por SMS ou WhatsApp.")
+        return self
+
+
+class PortalPreferencesRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    by_email: bool
+    by_sms: bool
+    by_whatsapp: bool
+    phone: str | None
+    timezone: str
+    quiet_start: int
+    quiet_end: int
+    email_failed_at: UtcDatetime | None
+    phone_failed_at: UtcDatetime | None
+
+
+class PortalPasswordForgotten(StrictModel):
+    institution_id: str = Field(min_length=1, max_length=100)
+    email: PortalEmail
+
+
+class PortalPasswordReset(StrictModel):
+    token: Token
+    new_password: NewPassword
+
+
+class PortalMessageRead(BaseModel):
+    """Para a equipe: o que saiu e o que parou. Sem o texto e sem o endereço."""
+
+    id: int
+    to: str
+    kind: MessageKind
+    channel: Channel
+    status: MessageStatus
+    attempts: int
+    problem: str | None
+    due_at: UtcDatetime
+    created_at: UtcDatetime
+    sent_at: UtcDatetime | None
+    delivered_at: UtcDatetime | None
+
+
+class MessageReceipt(StrictModel):
+    event_id: str = Field(min_length=1, max_length=200)
+    message_ref: str = Field(min_length=1, max_length=200)
+    status: Literal["delivered", "failed", "invalid_address"]

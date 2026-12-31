@@ -50,12 +50,12 @@ from app.domain.clinic import (
     WeeklyWindow,
     as_utc,
     free_slots,
-    neutral_reminder,
     next_status,
     overlaps,
     windows_on,
     zone,
 )
+from app.domain.messaging import MessageKind
 from app.domain.organization import Access, Limit, Module
 from app.domain.user import Capability
 from app.schemas.clinic_schema import (
@@ -74,6 +74,7 @@ from app.schemas.clinic_schema import (
 )
 from app.services.audit_service import AuditService
 from app.services.clinical_access_service import FOLLOW_UP_TEAM
+from app.services.message_outbox import MessageOutbox
 from app.services.normalizer import normalize_text
 from app.services.organization_service import OrganizationService, access_to, modules_of
 
@@ -506,7 +507,11 @@ class ClinicService:
         record.version += 1
         if target in RELEASED:
             self._drop_reminders(record.id)
+        if payload.action == AppointmentAction.APPROVE:
+            self._plan_reminder(record)
         self._event(record, payload.action, previous, reason=payload.reason_code)
+        if payload.action in {AppointmentAction.APPROVE, AppointmentAction.CANCEL}:
+            self._tell(record)
         self.db.flush()
         return record
 
@@ -538,6 +543,7 @@ class ClinicService:
             )
         record.series_detached = record.series_id is not None
         self.moved(record, payload.reason_code, details)
+        self._tell(record)
         self.db.flush()
         self.db.refresh(record)
         return record
@@ -877,40 +883,19 @@ class ClinicService:
     # Lembretes ----------------------------------------------------------------------------
 
     def dispatch_reminders(self) -> dict[str, int]:
-        """Entrega simulada: grava o texto neutro e marca como enviado. Reexecutar não reenvia."""
+        return MessageOutbox(self.db, self.institution_id, self.user).dispatch()
 
-        now = datetime.now(UTC)
-        sent = cancelled = 0
-        for reminder in self.db.scalars(
-            select(ClinicReminderModel)
-            .where(
-                ClinicReminderModel.institution_id == self.institution_id,
-                ClinicReminderModel.status == "pending",
-                ClinicReminderModel.due_at <= now,
+    def _tell(self, record: ClinicAppointmentModel) -> None:
+        """Avisa quem usa o portal, quando a mudança veio da clínica."""
+
+        if self.user is not None and as_utc(record.starts_at) > datetime.now(UTC):
+            self.db.flush()
+            MessageOutbox(self.db, self.institution_id).notify(
+                MessageKind.APPOINTMENT_CHANGED,
+                record.patient_id,
+                f"{record.id}:{record.version}",
+                appointment=record,
             )
-            .order_by(ClinicReminderModel.id)
-            .limit(500)
-            .with_for_update(skip_locked=True)
-        ):
-            record = self.db.get(ClinicAppointmentModel, reminder.appointment_id)
-            if record is None or record.status not in RESCHEDULABLE or (
-                as_utc(record.starts_at) <= now
-            ):
-                reminder.status = "cancelled"
-                cancelled += 1
-                continue
-            reminder.body = neutral_reminder(
-                record.starts_at, zone(record.location.timezone), record.location.name
-            )
-            reminder.status, reminder.sent_at = "sent", now
-            sent += 1
-        self._audit(
-            "clinic.reminders.dispatched",
-            "clinic_reminder",
-            None,
-            {"sent": sent, "cancelled": cancelled, "channel": "mock"},
-        )
-        return {"sent": sent, "cancelled": cancelled}
 
     # Apoio --------------------------------------------------------------------------------
 
@@ -1112,15 +1097,16 @@ class ClinicService:
             )
 
     def _plan_reminder(self, record: ClinicAppointmentModel) -> None:
-        if record.reminder_opt_in:
-            self.db.add(
-                ClinicReminderModel(
-                    appointment_id=record.id,
-                    appointment_version=record.version,
-                    institution_id=self.institution_id,
-                    due_at=as_utc(record.starts_at) - REMINDER_LEAD,
-                )
+        """Fica planejado para todos; na hora, só recebe quem ligou os avisos."""
+
+        self.db.add(
+            ClinicReminderModel(
+                appointment_id=record.id,
+                appointment_version=record.version,
+                institution_id=self.institution_id,
+                due_at=as_utc(record.starts_at) - REMINDER_LEAD,
             )
+        )
 
     def _drop_reminders(self, appointment_id: int) -> None:
         for reminder in self.db.scalars(

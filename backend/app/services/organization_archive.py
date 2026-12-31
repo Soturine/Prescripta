@@ -35,6 +35,8 @@ OMITTED = {
     "request_hash",
     "hashed_password",
     "login_sha256",
+    "provider_ref_sha256",
+    "event_sha256",
 }
 FILES = ("patient_document_files", "content")
 # Colunas com o que foi escrito. Em registro restrito, a linha sai sem elas.

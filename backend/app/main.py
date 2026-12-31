@@ -27,6 +27,7 @@ from app.api.routes import (
     integrations,
     medication_catalog,
     medications,
+    messages,
     omop,
     organization,
     patients,
@@ -182,6 +183,7 @@ _PORTAL_ERRORS = {
     "end_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "end_in_the_past": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "unknown_person": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "reset_invalid": status.HTTP_404_NOT_FOUND,
     "notice_is_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "restricted_never_leaves": status.HTTP_403_FORBIDDEN,
     "download_expired": status.HTTP_410_GONE,
@@ -231,6 +233,7 @@ _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (clinic.router, Module.SCHEDULING),
     (clinic.public_router, None),
     (portal.router, Module.PORTAL),
+    (messages.router, None),
     # Quem entra aqui não é usuário da clínica: a própria sessão confere o módulo.
     (portal.self_router, None),
     (settings_routes.router, None),

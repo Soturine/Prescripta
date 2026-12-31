@@ -60,6 +60,10 @@ class Settings:
     public_booking_enabled: bool = (
         os.getenv("PRESCRIPTA_PUBLIC_BOOKING_ENABLED", "false").lower() == "true"
     )
+    # Endereço que a pessoa abre, no aviso de senha nova. Vazio: a primeira origem do CORS.
+    public_url: str = os.getenv("PRESCRIPTA_PUBLIC_URL", "")
+    # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
+    message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
     # Dados de idioma da leitura de imagem; sem eles, a página digitalizada fica pendente.
     ocr_data_dir: str = os.getenv(
         "PRESCRIPTA_OCR_DATA_DIR", str(Path(__file__).resolve().parents[2] / "ocr-data")
@@ -112,6 +116,13 @@ def validate_runtime_settings(app_settings: Settings) -> None:
         errors.append("CORS curinga não é permitido")
     if app_settings.ai_enable_external_calls and not app_settings.config_encryption_key:
         errors.append("chave de criptografia ausente para credenciais externas")
+    webhook_secret = app_settings.message_webhook_secret
+    if webhook_secret and len(webhook_secret.encode("utf-8")) < MIN_SECRET_KEY_LENGTH:
+        errors.append(
+            f"PRESCRIPTA_MESSAGE_WEBHOOK_SECRET precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
+        )
+    if app_settings.public_url and not app_settings.public_url.startswith("https://"):
+        errors.append("PRESCRIPTA_PUBLIC_URL precisa ser um endereço https")
     if errors:
         raise UnsafeRuntimeConfiguration(
             "Configuração insegura para ambiente não local: " + "; ".join(errors)

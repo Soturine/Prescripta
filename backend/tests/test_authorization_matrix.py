@@ -38,7 +38,14 @@ from app.database.record_models import RecordTemplateModel
 from app.database.seed import seed_demo_data
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
-from tests.test_api_surface import OPERATIONS, PATIENT_ONLY, PUBLIC, _filled, _required_query
+from tests.test_api_surface import (
+    OPERATIONS,
+    PATIENT_ONLY,
+    PUBLIC,
+    SIGNED,
+    _filled,
+    _required_query,
+)
 from tests.test_clinical_document_ingestion import make_pdf
 
 MATRIX = Path(__file__).parents[2] / "docs/security/authorization-matrix.csv"
@@ -85,11 +92,12 @@ def _matrix(client: TestClient, db: Session) -> str:
         if path.startswith(OWN_ACCOUNT):
             writer.writerow([method, path, *("propria conta" for _ in people)])
             continue
-        if path.startswith(PATIENT_ONLY):
+        if path.startswith(PATIENT_ONLY) or (method, path) == SIGNED:
             for headers in people.values():
                 answer = client.request(method, _filled(path), headers=headers)
                 assert answer.status_code == 401, (method, path)
-            writer.writerow([method, path, *("so paciente" for _ in people)])
+            who = "so o canal" if (method, path) == SIGNED else "so paciente"
+            writer.writerow([method, path, *(who for _ in people)])
             continue
         # Identificador malformado e corpo vazio: a capacidade é conferida antes dos dois, e a
         # operação não chega a executar quando tem algum deles.

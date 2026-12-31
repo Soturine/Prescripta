@@ -45,6 +45,8 @@ class PortalSelf:
             "institution_name": institution.name,
             "contact": settings.contact,
             "cancel_notice_hours": settings.cancel_notice_hours,
+            "password_changed_at": self.account.password_changed_at,
+            "password_changed_by_clinic": self.account.password_changed_by_clinic,
             "people": [
                 {
                     "patient_id": link.patient_id,
@@ -88,6 +90,8 @@ class PortalSelf:
         if password == new_password:
             raise PortalError("same_password", "Escolha uma senha diferente da atual.")
         self.account.hashed_password = hash_password(new_password)
+        self.account.password_changed_at = datetime.now(UTC)
+        self.account.password_changed_by_clinic = False
         self.db.execute(
             update(PortalSessionModel)
             .where(
@@ -140,6 +144,35 @@ class PortalSelf:
                 else None
             ),
         }
+
+    def calendar(self, appointment_id: int) -> str:
+        """Arquivo para a agenda do telefone. A agenda pode ser de família: o título é neutro."""
+
+        record = self._appointment(appointment_id)
+        settings = portal_settings(self.db, self.institution_id)
+        english = self.account.locale == "en-US"
+        title = "Appointment" if english else "Compromisso"
+        cancelled = record.status == AppointmentStatus.CANCELLED
+        moments = {
+            "DTSTAMP": datetime.now(UTC),
+            "DTSTART": as_utc(record.starts_at),
+            "DTEND": as_utc(record.ends_at),
+        }
+        lines = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Prescripta//Portal//PT",
+            "BEGIN:VEVENT",
+            f"UID:prescripta-{record.id}@portal.invalid",
+            f"SEQUENCE:{record.version}",
+            *(f"{name}:{value:%Y%m%dT%H%M%SZ}" for name, value in moments.items()),
+            f"SUMMARY:{_ics(settings.sender_name or title)}",
+            f"LOCATION:{_ics(record.location.name)}",
+            f"STATUS:{'CANCELLED' if cancelled else 'CONFIRMED'}",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ]
+        return "\r\n".join([*lines, ""])
 
     def options(self, patient_id: int) -> dict[str, object]:
         link_to(self.db, self.account, patient_id, Scope.APPOINTMENTS)
@@ -198,15 +231,7 @@ class PortalSelf:
     def change(self, appointment_id: int, action: str, expected_version: int) -> dict[str, object]:
         """Só confirma ou cancela. Remarcar é cancelar e pedir outro, ou falar com a clínica."""
 
-        record = self.db.scalar(
-            select(ClinicAppointmentModel).where(
-                ClinicAppointmentModel.id == appointment_id,
-                ClinicAppointmentModel.institution_id == self.institution_id,
-            )
-        )
-        if record is None:
-            raise PortalError("not_found", "Não encontrado.")
-        link_to(self.db, self.account, record.patient_id, Scope.APPOINTMENTS)
+        record = self._appointment(appointment_id)
         now = datetime.now(UTC)
         if action == "confirm" and as_utc(record.starts_at) <= now:
             raise PortalError("in_the_past", "Este horário já passou.")
@@ -228,6 +253,18 @@ class PortalSelf:
         )
         self._audit(f"portal.appointment.{action}", "clinic_appointment", record.id)
         return self.describe(record)
+
+    def _appointment(self, appointment_id: int) -> ClinicAppointmentModel:
+        record = self.db.scalar(
+            select(ClinicAppointmentModel).where(
+                ClinicAppointmentModel.id == appointment_id,
+                ClinicAppointmentModel.institution_id == self.institution_id,
+            )
+        )
+        if record is None:
+            raise PortalError("not_found", "Não encontrado.")
+        link_to(self.db, self.account, record.patient_id, Scope.APPOINTMENTS)
+        return record
 
     def _may_cancel(self, record: ClinicAppointmentModel, now: datetime) -> bool:
         """Pedido sem resposta sai a qualquer momento; horário marcado respeita a antecedência."""
@@ -256,3 +293,10 @@ class PortalSelf:
 
     def _audit(self, action: str, kind: str, resource_id: object, **details: object) -> None:
         audit_portal(self.db, action, kind, resource_id, account=self.account, **details)
+
+
+def _ics(value: str) -> str:
+    """O nome é digitado pela clínica: sem escapar, uma quebra de linha criaria outro campo."""
+
+    clean = " ".join(value.split())
+    return clean.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")

@@ -39,6 +39,8 @@ class PortalSettingsModel(Base):
     )
     cancel_notice_hours: Mapped[int] = mapped_column(Integer, default=24, nullable=False)
     contact: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Como a clínica assina as mensagens. O nome completo pode revelar a especialidade.
+    sender_name: Mapped[str | None] = mapped_column(String(60), nullable=True)
 
 
 class PortalAccountModel(Base):
@@ -61,6 +63,11 @@ class PortalAccountModel(Base):
         DateTime(timezone=True), default=_now, nullable=False
     )
     blocked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    password_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # A pessoa precisa saber quando a troca saiu de um endereço gerado pela equipe.
+    password_changed_by_clinic: Mapped[bool] = mapped_column(default=False, nullable=False)
 
 
 class PortalLinkModel(Base):

@@ -60,7 +60,7 @@ def device_name(user_agent: str) -> str:
 
 def portal_settings(db: Session, institution_id: str) -> PortalSettingsModel:
     return db.get(PortalSettingsModel, institution_id) or PortalSettingsModel(
-        institution_id=institution_id, cancel_notice_hours=24, contact=None
+        institution_id=institution_id, cancel_notice_hours=24, contact=None, sender_name=None
     )
 
 
@@ -214,6 +214,7 @@ class PortalAdministration:
         settings = portal_settings(self.db, self.institution_id)
         settings.cancel_notice_hours = payload.cancel_notice_hours
         settings.contact = (payload.contact or "").strip() or None
+        settings.sender_name = (payload.sender_name or "").strip() or None
         self.db.add(settings)
         self.db.flush()
         self._audit("portal.settings.changed", "portal_settings", self.institution_id)
@@ -363,19 +364,28 @@ class PortalEntry:
             .values(revoked_at=now)
         )
 
-    def login(self, institution_id: str, email: str, password: str) -> PortalAccountModel | None:
+    def find(self, institution_id: str, email: str) -> PortalAccountModel | None:
+        """Acha pelo que a pessoa digitou. Só depois de achar a sessão age pela organização."""
+
         hashed = login_digest(institution_id, email)
         declare(self.db, token_sha256=hashed)
         account = self.db.scalar(
             select(PortalAccountModel).where(PortalAccountModel.login_sha256 == hashed)
         )
+        declare(self.db, token_sha256=None)
+        if account is None:
+            return None
+        act_for_institution(self.db, account.institution_id)
+        return account if self._institution(account.institution_id) is not None else None
+
+    def login(self, institution_id: str, email: str, password: str) -> PortalAccountModel | None:
+        account = self.find(institution_id, email)
         if account is None:
             burn_password_check(password)
             return None
         if not verify_password(password, account.hashed_password) or account.blocked_at:
             return None
-        act_for_institution(self.db, account.institution_id)
-        return account if self._institution(account.institution_id) is not None else None
+        return account
 
     def open_session(self, account: PortalAccountModel, user_agent: str) -> str:
         token = secrets.token_urlsafe(32)

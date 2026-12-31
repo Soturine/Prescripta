@@ -406,3 +406,8 @@ class PublicBookingRead(BaseModel):
 class ReminderDispatchRead(BaseModel):
     sent: int
     cancelled: int
+    # Fora de hora ou canal ocupado: sai na próxima vez.
+    postponed: int
+    failed: int
+    # Lembrete combinado com alguém que não recebe mensagens: a clínica precisa ligar.
+    without_contact: int

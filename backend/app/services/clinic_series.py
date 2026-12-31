@@ -160,6 +160,9 @@ class ClinicSeries:
                 record.series_detached = False
         self._refuse(problems)
         self._audit("clinic.series.moved", anchor, len(moving), payload.reason_code)
+        # Um aviso pela série, não um por encontro.
+        for record in moving[:1]:
+            self.clinic._tell(record)
         self.db.flush()
         return {"changed": len(moving), "kept": sorted(kept)}
 
@@ -180,6 +183,8 @@ class ClinicSeries:
                 details={"series_id": record.series_id},
             )
         self._audit("clinic.series.cancelled", anchor, len(rest), payload.reason_code)
+        for record in rest[:1]:
+            self.clinic._tell(record)
         self.db.flush()
         return {"changed": len(rest), "kept": sorted(kept)}
 

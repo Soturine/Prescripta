@@ -49,7 +49,11 @@ PUBLIC = {
     ("POST", "/api/portal/invitations/preview"),
     ("POST", "/api/portal/invitations/accept"),
     ("POST", "/api/portal/login"),
+    ("POST", "/api/portal/password/forgotten"),
+    ("POST", "/api/portal/password/reset"),
 }
+# Pede a assinatura do canal de mensagens; `test_messages` cobre quem é ouvido.
+SIGNED = ("POST", "/api/messages/receipts")
 # Pedem a sessão do paciente, que é outra: nenhuma conta da clínica entra.
 PATIENT_ONLY = "/api/portal/"
 
