@@ -135,6 +135,8 @@ def test_a_card_number_is_never_kept(text: str) -> None:
     "text",
     [
         None, "", "NSU 004512", "E1234567820261231abcdef", "4111 1111 1111 1112",
+        # A conta fecha, mas o tamanho ou o começo não são de cartão.
+        "400000000002", "40000000000000000002", "1000000000000008",
         # CNPJ inventado que também passa na conta do cartão.
         "30000000979140",
         "30000000984900",
@@ -157,6 +159,7 @@ def test_a_common_reference_is_accepted(text: str | None) -> None:
         ("NSU 12 98 4111 1111 1111 1111", "NSU 12 98 ••••"),
         ("12 3782 822463 10005 77 de 4222222222222", "12 •••• 77 de ••••"),
         ("4111 1111 1111 1111 22", "•••• 22"),
+        ("NSU 12 3056 930902 5904", "NSU 12 ••••"),
         ("4111111111111111 22", "•••• 22"),
         ("4222222222222 e 4111 1111 1111 1111", "•••• e ••••"),
         ("NSU 004512", "NSU 004512"),
