@@ -1653,6 +1653,7 @@
     }
   },
   "reportsPage": {
+    "showMore": "Mostrar mais ({{shown}} de {{total}})",
     "title": "Relatórios",
     "description": "Relatórios emitidos, com autoria, versão do modelo e uso de IA.",
     "loading": "Carregando relatórios",

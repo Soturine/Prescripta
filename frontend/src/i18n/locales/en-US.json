@@ -1653,6 +1653,7 @@
     }
   },
   "reportsPage": {
+    "showMore": "Show more ({{shown}} of {{total}})",
     "title": "Reports",
     "description": "Issued reports, with author, template version and AI use.",
     "loading": "Loading reports",

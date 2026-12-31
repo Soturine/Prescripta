@@ -608,9 +608,14 @@ export async function fetchAuditEvidence(eventId: number) {
 export async function fetchReports(params?: {
   report_type?: string;
   target_type?: string;
+  limit?: number;
+  offset?: number;
 }) {
   const response = await api.get<GeneratedReport[]>("/reports", { params });
-  return response.data;
+  return {
+    items: response.data,
+    total: Number(response.headers?.["x-total-count"] ?? response.data.length),
+  };
 }
 
 export async function fetchReport(id: number) {

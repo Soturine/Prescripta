@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -95,14 +95,27 @@ class IntegrationService:
         self.db.refresh(batch)
         return batch
 
-    def list_batches(self, institution_id: str) -> list[ClinicalImportBatchModel]:
-        return list(
-            self.db.scalars(
-                select(ClinicalImportBatchModel)
-                .where(ClinicalImportBatchModel.institution_id == institution_id)
-                .order_by(ClinicalImportBatchModel.imported_at.desc())
+    @staticmethod
+    def batches_query(institution_id: str) -> Select[tuple[ClinicalImportBatchModel]]:
+        return (
+            select(ClinicalImportBatchModel)
+            .where(ClinicalImportBatchModel.institution_id == institution_id)
+            .order_by(
+                ClinicalImportBatchModel.imported_at.desc(), ClinicalImportBatchModel.id.desc()
             )
         )
+
+    def records_of(self, batch_ids: list[int]) -> dict[int, list[ClinicalSourceRecordModel]]:
+        """Registros de vários lotes em uma consulta só."""
+
+        found: dict[int, list[ClinicalSourceRecordModel]] = {}
+        for record in self.db.scalars(
+            select(ClinicalSourceRecordModel)
+            .where(ClinicalSourceRecordModel.batch_id.in_(batch_ids))
+            .order_by(ClinicalSourceRecordModel.id)
+        ):
+            found.setdefault(record.batch_id, []).append(record)
+        return found
 
     def get_batch(self, batch_id: int, institution_id: str) -> ClinicalImportBatchModel | None:
         return self.db.scalar(

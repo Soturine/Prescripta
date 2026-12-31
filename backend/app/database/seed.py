@@ -855,7 +855,9 @@ def _seed_v07_medications(
                 "reproductive_cautions",
                 "knowledge_source",
             ):
-                setattr(existing, field, getattr(spec, field))
+                # `spec` não foi gravado: o que ele não declara ainda é None, não a lista vazia.
+                value = getattr(spec, field)
+                setattr(existing, field, [] if value is None else value)
 
 
 def _seed_v084_medications(db: Session, ingredients: dict[str, ActiveIngredientModel]) -> None:

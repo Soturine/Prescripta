@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
+from app.api.pagination import PageParams
 from app.core.auth import require_capabilities
 from app.database.models import GeneratedReportModel, UserModel
 from app.database.session import get_db
@@ -45,10 +46,13 @@ def _filename(name: str, report: GeneratedReportModel | None) -> str:
 def list_reports(
     db: DbSession,
     _current_user: ReportReader,
+    page: PageParams,
     report_type: str | None = None,
     target_type: str | None = None,
 ) -> list[GeneratedReportRead]:
-    return ReportService(db).list_reports(report_type=report_type, target_type=target_type)
+    return page.apply(
+        db, ReportService(db).reports_query(report_type=report_type, target_type=target_type)
+    )
 
 
 @router.get("/prescriptions/{audit_id}/preview", response_model=ReportPreview)

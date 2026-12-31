@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from sqlalchemy import String, and_, cast, or_, select
+from sqlalchemy import Select, String, and_, cast, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -47,12 +47,14 @@ class ReportService:
         self.db = db
         self.builder = ReportEvidenceBundleBuilder(db)
 
-    def list_reports(
+    def reports_query(
         self,
         *,
         report_type: str | None = None,
         target_type: str | None = None,
-    ) -> list[GeneratedReportModel]:
+    ) -> Select[tuple[GeneratedReportModel]]:
+        """Relatórios que a pessoa atual pode ler, do mais novo para o mais antigo."""
+
         stmt = select(GeneratedReportModel)
         if report_type:
             stmt = stmt.where(GeneratedReportModel.report_type == report_type)
@@ -64,7 +66,7 @@ class ReportService:
         current_user = self.db.info.get("current_user")
         if current_user is not None:
             stmt = stmt.where(self._readable_reports(current_user))
-        return list(self.db.scalars(stmt))
+        return stmt
 
     def get_report(self, report_id: int) -> GeneratedReportModel | None:
         report = self.db.get(GeneratedReportModel, report_id)

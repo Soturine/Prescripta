@@ -76,7 +76,7 @@ describe("cliente HTTP", () => {
   it("mapeia auditoria, relatórios e protocolos com parâmetros opcionais", async () => {
     const calls = await Promise.all([
       client.fetchAudit(), client.fetchAudit({ action: "prescription.check" }), client.fetchAuditTimeline(3),
-      client.fetchAuditEvidence(3), client.fetchReports(), client.fetchReports({ report_type: "technical" }),
+      client.fetchAuditEvidence(3), 
       client.fetchReport(4), client.fetchPrescriptionReportPreview(5), client.fetchPrescriptionReportPreview(5, true),
       client.fetchPrescriptionTimeline(5), client.fetchPrescriptionEvidence(5), client.fetchProtocols(),
       client.fetchProtocols("emergency"), client.fetchProtocol("demo"), client.runProtocol("demo", payload),
@@ -86,6 +86,13 @@ describe("cliente HTTP", () => {
     expect(calls.every((value) => Object.is(value, marker))).toBe(true);
     expect(client.api.get).toHaveBeenCalledWith("/protocols", { params: { category: "emergency" } });
     expect(client.api.get).toHaveBeenCalledWith("/reports/prescriptions/5/preview", { params: { mode: "anonymized" } });
+  });
+
+  it("devolve os relatórios com o total informado no cabeçalho", async () => {
+    vi.mocked(client.api.get).mockResolvedValueOnce({ data: [{ id: 1 }], headers: { "x-total-count": "240" } });
+    expect(await client.fetchReports({ limit: 1 })).toEqual({ items: [{ id: 1 }], total: 240 });
+    vi.mocked(client.api.get).mockResolvedValueOnce({ data: [{ id: 1 }] });
+    expect(await client.fetchReports()).toEqual({ items: [{ id: 1 }], total: 1 });
   });
 
   it("mapeia IA, integrações, CDS e perfis profissionais", async () => {

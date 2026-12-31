@@ -3,6 +3,9 @@
 Revision ID: b67c8d9e0f12
 Revises: a56b7c8d9e01
 
+Também conserta o catálogo de quem reiniciou uma versão anterior com os dados de demonstração: o
+segundo início gravava `null` em duas listas e a consulta de medicamentos passava a falhar.
+
 Tabelas novas e vazias. Sem lista ativa, o reconhecimento de termos funciona como antes. A volta
 apaga as listas importadas, que podem ser importadas de novo do mesmo arquivo.
 """
@@ -57,6 +60,14 @@ def upgrade() -> None:
     )
     op.create_index("ix_dcb_entries_normalized_name", "dcb_entries", ["normalized_name"])
     op.create_index("ix_dcb_entries_base_name", "dcb_entries", ["base_name"])
+    for field in ("neuropsychiatric_cautions", "reproductive_cautions", "relevant_adverse_effects"):
+        medications = sa.table("medications", sa.column(field, sa.JSON()))
+        column = medications.c[field]
+        op.execute(
+            sa.update(medications)
+            .where(sa.or_(column.is_(sa.null()), sa.cast(column, sa.Text()) == "null"))
+            .values({field: []})
+        )
 
 
 def downgrade() -> None:

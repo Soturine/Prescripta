@@ -5,8 +5,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.api.pagination import PageParams
 from app.core.auth import require_any_capability, require_capabilities
-from app.database.models import ClinicalImportBatchModel, UserModel
+from app.database.models import ClinicalImportBatchModel, ClinicalSourceRecordModel, UserModel
 from app.database.session import get_db
 from app.domain.user import Capability
 from app.integrations.adapters.csv.csv_importer import CsvImporter
@@ -68,7 +69,7 @@ def import_fhir_bundle(
         idempotency_key=payload.idempotency_key,
         source_hash=canonical_sha256(payload.bundle),
     )
-    return _batch_response(db, batch)
+    return _read_batch(db, batch)
 
 
 @router.post("/json/import", response_model=ClinicalImportBatchRead)
@@ -89,7 +90,7 @@ def import_json_payload(
         authorized_by=payload.authorized_by,
         purpose=payload.purpose,
     )
-    return _batch_response(db, batch)
+    return _read_batch(db, batch)
 
 
 @router.post("/csv/import", response_model=ClinicalImportBatchRead)
@@ -110,15 +111,17 @@ def import_csv_payload(
         authorized_by=payload.authorized_by,
         purpose=payload.purpose,
     )
-    return _batch_response(db, batch)
+    return _read_batch(db, batch)
 
 
 @router.get("/imports", response_model=list[ClinicalImportBatchRead])
-def list_imports(db: DbSession, current_user: ImportReader) -> list[ClinicalImportBatchRead]:
+def list_imports(
+    db: DbSession, current_user: ImportReader, page: PageParams
+) -> list[ClinicalImportBatchRead]:
     service = IntegrationService(db)
-    return [
-        _batch_response(db, batch) for batch in service.list_batches(current_user.institution_id)
-    ]
+    batches = page.apply(db, service.batches_query(current_user.institution_id))
+    records = service.records_of([batch.id for batch in batches])
+    return [_batch_response(batch, records.get(batch.id, [])) for batch in batches]
 
 
 @router.get("/imports/{batch_id}", response_model=ClinicalImportBatchRead)
@@ -128,7 +131,7 @@ def get_import(
     current_user: ImportReader,
 ) -> ClinicalImportBatchRead:
     batch = _get_batch_or_404(db, batch_id, current_user)
-    return _batch_response(db, batch)
+    return _read_batch(db, batch)
 
 
 @router.post("/imports/{batch_id}/accept", response_model=ClinicalImportBatchRead)
@@ -140,7 +143,7 @@ def accept_import(
     service = IntegrationService(db)
     batch = _get_batch_or_404(db, batch_id, current_user)
     updated = service.accept_batch(batch, current_user)
-    return _batch_response(db, updated)
+    return _read_batch(db, updated)
 
 
 @router.post("/imports/{batch_id}/reject", response_model=ClinicalImportBatchRead)
@@ -153,7 +156,7 @@ def reject_import(
     service = IntegrationService(db)
     batch = _get_batch_or_404(db, batch_id, current_user)
     updated = service.reject_batch(batch, current_user, reason=payload.reason)
-    return _batch_response(db, updated)
+    return _read_batch(db, updated)
 
 
 @router.get("/imports/{batch_id}/reconciliation", response_model=ClinicalReconciliationRead)
@@ -244,8 +247,13 @@ def _create_import_batch(db: Session, **kwargs) -> ClinicalImportBatchModel:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
-def _batch_response(db: Session, batch: ClinicalImportBatchModel) -> ClinicalImportBatchRead:
-    records = IntegrationService(db).list_records(batch.id)
+def _read_batch(db: Session, batch: ClinicalImportBatchModel) -> ClinicalImportBatchRead:
+    return _batch_response(batch, IntegrationService(db).list_records(batch.id))
+
+
+def _batch_response(
+    batch: ClinicalImportBatchModel, records: list[ClinicalSourceRecordModel]
+) -> ClinicalImportBatchRead:
     return ClinicalImportBatchRead(
         id=batch.id,
         source_system=batch.source_system,

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, FileJson, FileText, RotateCw, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,14 +22,26 @@ import {
 import type { DecisionEvidenceItem, DecisionTimelineItem, GeneratedReport } from "../types/report";
 import { formatDateTime, translateCode } from "../utils/formatters";
 
+const PAGE_SIZE = 50;
+
 export default function Reports() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const { data: reports = [], isLoading } = useQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery({
     queryKey: ["reports"],
-    queryFn: () => fetchReports(),
+    queryFn: ({ pageParam }) => fetchReports({ limit: PAGE_SIZE, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((sum, page) => sum + page.items.length, 0);
+      return last.items.length && loaded < last.total ? loaded : undefined;
+    },
   });
+  const reports = useMemo(() => {
+    // Um relatório emitido entre duas páginas desloca a lista; sem isto o mesmo item se repetiria.
+    const unique = new Map(data?.pages.flatMap((page) => page.items).map((item) => [item.id, item]));
+    return [...unique.values()];
+  }, [data]);
   const selected = useMemo(
     () => reports.find((report) => report.id === selectedId) ?? reports[0] ?? null,
     [reports, selectedId],
@@ -102,6 +114,11 @@ export default function Reports() {
                 report={report}
               />
             ))}
+            {hasNextPage ? (
+              <button className="btn-secondary" disabled={isFetchingNextPage} onClick={() => fetchNextPage()} type="button">
+                {t("reportsPage.showMore", { shown: reports.length, total: data?.pages.at(-1)?.total })}
+              </button>
+            ) : null}
           </div>
 
           {selected ? (

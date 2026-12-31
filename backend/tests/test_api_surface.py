@@ -291,6 +291,6 @@ def test_report_list_applies_the_same_rule_as_each_report(
     statements: list[str] = []
     bind = db_session.get_bind()
     event.listen(bind, "before_cursor_execute", lambda *call: statements.append(call[2]))
-    listed = {item.id for item in service.list_reports()}
+    listed = {item.id for item in db_session.scalars(service.reports_query())}
     assert listed == allowed
     assert len(statements) <= 1

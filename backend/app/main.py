@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.pagination import TOTAL_HEADER
 from app.api.routes import (
     access,
     ai_tasks,
@@ -86,6 +87,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[TOTAL_HEADER],
 )
 app.add_middleware(SafeObservabilityMiddleware)
 

@@ -75,13 +75,13 @@ beforeEach(() => {
   apiMocks.fetchAudit.mockResolvedValue({ items: [auditRecord], page: 1, page_size: 20, total: 1, total_pages: 1, has_next: false, has_previous: false });
   apiMocks.fetchAuditTimeline.mockResolvedValue([{ title: "Checagem persistida", status: "completed" }]);
   apiMocks.fetchAuditEvidence.mockResolvedValue([{ source_id: "anvisa-demo", source_name: "Anvisa" }]);
-  apiMocks.fetchReports.mockResolvedValue([
+  apiMocks.fetchReports.mockResolvedValue({ total: 5, items: [
     report(1, "prescription_technical", "prescription_audit"),
     report(2, "patient_guidance", "prescription_audit"),
     report(3, "reconciliation", "clinical_import"),
     report(4, "protocol_run_report", "protocol_run"),
     report(5, "audit", "audit_events"),
-  ]);
+  ] });
   apiMocks.fetchPrescriptionReportPreview.mockResolvedValue({ title: "Decisão clínica demonstrativa" });
   apiMocks.fetchPrescriptionTimeline.mockResolvedValue([{ order: 1, title: "Contexto", status: "completed" }]);
   apiMocks.fetchPrescriptionEvidence.mockResolvedValue([{ source_id: "rule-demo", evidence_summary: "Regra determinística" }]);
@@ -142,8 +142,19 @@ describe("relatórios auditáveis", () => {
   });
 
   it("distingue ausência de histórico", async () => {
-    apiMocks.fetchReports.mockResolvedValue([]);
+    apiMocks.fetchReports.mockResolvedValue({ total: 0, items: [] });
     renderPage(<Reports />);
     expect(await screen.findByRole("heading", { name: "Nenhum relatório gerado" })).toBeVisible();
+  });
+
+  it("carrega a próxima página sem repetir relatório", async () => {
+    const pages = [[report(3, "audit", "audit_events"), report(2, "audit", "audit_events")], [report(2, "audit", "audit_events"), report(1, "audit", "audit_events")]];
+    apiMocks.fetchReports.mockImplementation(({ offset }) => Promise.resolve({ total: 4, items: pages[offset / 2] }));
+    renderPage(<Reports />);
+    fireEvent.click(await screen.findByRole("button", { name: "Mostrar mais (2 de 4)" }));
+    expect(await screen.findByRole("button", { name: /#1 / })).toBeVisible();
+    expect(screen.getAllByRole("button", { name: /#2 / })).toHaveLength(1);
+    expect(apiMocks.fetchReports).toHaveBeenLastCalledWith({ limit: 50, offset: 2 });
+    expect(screen.queryByRole("button", { name: /Mostrar mais/ })).not.toBeInTheDocument();
   });
 });
