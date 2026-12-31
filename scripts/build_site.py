@@ -25,7 +25,7 @@ GALLERY = {
     "g4": "protocols",
     "g5": "research-workspace",
     "g6": "audit",
-    "g7": "ai-settings",
+    "g7": "organization",
     "g8": "dashboard-en-US",
 }
 

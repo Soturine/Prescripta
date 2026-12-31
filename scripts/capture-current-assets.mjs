@@ -34,6 +34,8 @@ const accounts = {
   farmacia: ["farmacia@prescripta.local", "Farmacia@12345"],
   pesquisa: ["pesquisa@prescripta.local", "Pesquisa@12345"],
   recepcao: ["recepcao@prescripta.local", "Recepcao@12345"],
+  psicologia: ["psicologia@prescripta.local", "Psicologia@12345"],
+  escuta: ["admin.escuta@prescripta.local", "AdminEscuta@12345"],
 };
 // Laudo fictício: uma alergia, um uso atual e uma menção a familiar que não pode virar dado do paciente.
 const LETTER = `<style>body{font:16px/1.6 Georgia,serif;margin:64px}h1{font-size:24px}</style>
@@ -455,10 +457,17 @@ try {
     ["admin", "/settings/ai", "ai-settings"],
     ["admin", "/users", "users"],
     ["admin", "/account/security", "account-security"],
+    ["admin", "/platform", "platform"],
+    ["escuta", "/organization", "organization"],
+    ["psicologia", "/", "organization-switch"],
   ]) {
     await login(page, role);
     await navigate(page, route);
     if (name === "schedule") await openSeededDay(page);
+    if (name === "organization-switch") {
+      await page.locator("details > summary").first().click();
+      await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();
+    }
     await screenshot(page, name);
     if (name !== "research-workspace") continue;
     await page.getByRole("tab", { name: "Análise" }).click();
