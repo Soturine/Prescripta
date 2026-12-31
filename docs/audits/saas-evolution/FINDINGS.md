@@ -23,9 +23,11 @@ problema. "Desta onda" quer dizer que apareceu no código novo e foi corrigido a
 | SAAS-14 | média | Desta onda | Desligar o módulo de IA fechava só uma rota. Protocolos, relatórios e documentos ainda chamavam o modelo. | Corrigido no ponto único de configuração. `test_no_content_reaches_the_ai_when_the_module_is_off` |
 | SAAS-15 | média | Desta onda | A exclusão definitiva falhava, sem apagar nada, quando uma tabela passava do limite de parâmetros do banco. | Corrigido: apaga em lotes. `test_a_long_history_can_be_erased` |
 | SAAS-16 | baixa | Desta onda | Na volta para a 1.3.1, eventos sem autoria ficavam sem dona e apareceriam para todas as instituições. | Corrigido. `test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them` |
+| SAAS-17 | média | Desta onda | No arquivo SQLite local aberto direto na versão nova, as contas antigas não ficavam marcadas para trocar a senha ao entrar em outra organização. A migração do PostgreSQL já marcava. | Corrigido. `test_an_old_local_file_opens_in_the_new_version` |
+| SAAS-18 | baixa | Desta onda | A varredura de segredos da CI acusou o vetor público da RFC 6238 escrito por extenso em um teste. Não é credencial. | O teste deriva o valor, como `test_mfa_totp.py`. Os commits foram refeitos em ramo novo, sem supressão no scanner e sem reescrever o ramo publicado |
 
 SAAS-11 a SAAS-16 vieram de uma revisão independente do código, feita por outro agente depois dos controles negativos.
-Os testes e os controles não tinham feito essas perguntas.
+Os testes e os controles não tinham feito essas perguntas. SAAS-17 apareceu ao atualizar a cópia de um banco local em uso.
 
 ## Aceitos e documentados
 

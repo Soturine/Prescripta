@@ -24,6 +24,11 @@ Atualizado em 2026-12-31, ao fechar a v1.4.0. Para quem for continuar o trabalho
 - A matriz de `docs/security` é gerada. Rota nova exige gerar de novo.
 - O catálogo é comum. Só a organização operadora escreve nele.
 
+## Como repetir a CI do PostgreSQL
+
+A CI define `PRESCRIPTA_DATABASE_URL` e `PRESCRIPTA_TEST_DATABASE_URL`, as duas em PostgreSQL. Só com a segunda, um teste
+que depende do endereço padrão em SQLite passa aqui e reprova lá.
+
 ## Por onde começar a v1.5.0
 
 1. Modelos de registro com versão congelada no documento final. Psicologia separa o prontuário, que a pessoa pode pedir,
