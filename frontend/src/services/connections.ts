@@ -33,3 +33,11 @@ export const requestConnection = async (payload: ConnectionRequest) =>
   (await api.post<{ connection: Connection; token: string }>("/connections", payload)).data;
 export const approveConnection = async (id: number) => (await api.post<Connection>(`/connections/${id}/approve`)).data;
 export const revokeConnection = async (id: number) => { await api.delete(`/connections/${id}`); };
+
+/** SMART App Launch de teste: ir ao outro prontuário, autorizar lá e voltar com os dados para revisão. */
+export type SmartRequest = { issuer: string; launch: string | null; purpose: string; authorized_by: string; consent_confirmed: boolean };
+export const fetchSmartIssuers = async () => (await api.get<string[]>("/integrations/smart/issuers")).data;
+export const startSmart = async (payload: SmartRequest) =>
+  (await api.post<{ authorize_url: string }>("/integrations/smart/start", payload)).data.authorize_url;
+export const finishSmart = async (code: string, state: string) =>
+  (await api.post<{ id: number }>("/integrations/smart/finish", { code, state })).data;

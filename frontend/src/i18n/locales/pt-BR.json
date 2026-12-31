@@ -4496,5 +4496,24 @@
       "invalid": "Confira os campos e tente de novo.",
       "unknown": "Não foi possível concluir. Tente de novo."
     }
+  },
+  "smart": {
+    "title": "Buscar em outro prontuário",
+    "description": "Você entra no outro sistema, escolhe o paciente e autoriza. Os dados voltam para revisão e nada entra no prontuário sozinho. Só para teste, com dados fictícios.",
+    "issuer": "Outro sistema",
+    "go": "Ir ao outro prontuário",
+    "back": "Voltar às importações",
+    "receiving": "Recebendo os dados do outro sistema",
+    "denied": "O outro sistema não autorizou. Nada foi trazido.",
+    "off": "Nenhum sistema de teste foi configurado nesta instalação.",
+    "errors": {
+      "issuer_unknown": "Este sistema não está na lista de teste desta instalação.",
+      "server_refused": "O outro sistema não respondeu como esperado. Nada foi trazido.",
+      "trip_invalid": "A autorização venceu ou começou em outra aba. Comece de novo.",
+      "no_patient": "O outro sistema não disse qual é o paciente.",
+      "too_many": "Há registros demais para trazer de uma vez. Nada foi trazido.",
+      "invalid": "Confira os campos e tente de novo.",
+      "unknown": "Não foi possível concluir. Comece de novo."
+    }
   }
 }

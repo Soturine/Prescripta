@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import LoadingState from "../components/LoadingState";
 import RiskBadge from "../components/RiskBadge";
@@ -36,6 +37,7 @@ import {
   rejectClinicalImport,
   rejectClinicalReconciliationItem,
 } from "../services/api";
+import { fetchSmartIssuers } from "../services/connections";
 import type {
   ClinicalImportBatch,
   ClinicalReconciliation,
@@ -92,6 +94,7 @@ export default function ClinicalImports() {
     queryFn: () => fetchClinicalReconciliation(Number(selected?.id)),
     enabled: Boolean(selected),
   });
+  const issuers = useQuery({ queryKey: ["smart-issuers"], queryFn: fetchSmartIssuers, enabled: canReview });
   const importMutation = useMutation({
     mutationFn: async () => {
       const consent: ImportConsentPayload = {
@@ -225,6 +228,7 @@ export default function ClinicalImports() {
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {t("importsPage.description")}
         </p>
+        {issuers.data?.length ? <Link className="btn-secondary mt-4" to="/connect/smart">{t("smart.title")}</Link> : null}
       </header>
 
       <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-900">

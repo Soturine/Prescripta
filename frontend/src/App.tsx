@@ -39,6 +39,7 @@ const Reports = lazy(() => import("./pages/Reports"));
 const Research = lazy(() => import("./pages/Research"));
 const Schedule = lazy(() => import("./pages/Schedule"));
 const SimulatedCheckout = lazy(() => import("./pages/SimulatedCheckout"));
+const SmartConnect = lazy(() => import("./pages/SmartConnect"));
 const Stock = lazy(() => import("./pages/Stock"));
 const Users = lazy(() => import("./pages/Users"));
 
@@ -105,6 +106,7 @@ export default function App() {
 
             <Route element={<ProtectedRoute capabilities={["reconciliation.review"]} />}>
               <Route path="clinical-imports" element={<ClinicalImports />} />
+              <Route path="connect/smart" element={<SmartConnect />} />
             </Route>
             <Route element={<ProtectedRoute capabilities={["report.read"]} />}>
               <Route path="protocols" element={<Protocols />} />

@@ -4496,5 +4496,24 @@
       "invalid": "Revise los campos e inténtelo de nuevo.",
       "unknown": "No se ha podido completar. Inténtelo de nuevo."
     }
+  },
+  "smart": {
+    "title": "Traer de otra historia clínica",
+    "description": "Usted entra en el otro sistema, elige al paciente y autoriza. Los datos vuelven para su revisión y nada entra solo en la historia clínica. Solo para pruebas, con datos ficticios.",
+    "issuer": "Otro sistema",
+    "go": "Ir al otro sistema",
+    "back": "Volver a las importaciones",
+    "receiving": "Recibiendo los datos del otro sistema",
+    "denied": "El otro sistema no lo ha autorizado. No se ha traído nada.",
+    "off": "No hay ningún sistema de prueba configurado en esta instalación.",
+    "errors": {
+      "issuer_unknown": "Este sistema no está en la lista de prueba de esta instalación.",
+      "server_refused": "El otro sistema no ha respondido como se esperaba. No se ha traído nada.",
+      "trip_invalid": "La autorización ha caducado o empezó en otra pestaña. Empiece de nuevo.",
+      "no_patient": "El otro sistema no ha indicado de qué paciente se trata.",
+      "too_many": "Hay demasiados registros para traerlos de una vez. No se ha traído nada.",
+      "invalid": "Revise los campos e inténtelo de nuevo.",
+      "unknown": "No se ha podido completar. Empiece de nuevo."
+    }
   }
 }

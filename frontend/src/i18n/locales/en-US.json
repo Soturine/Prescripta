@@ -4496,5 +4496,24 @@
       "invalid": "Check the fields and try again.",
       "unknown": "It could not be completed. Try again."
     }
+  },
+  "smart": {
+    "title": "Fetch from another record system",
+    "description": "You sign in to the other system, choose the patient and authorize. The data comes back for review and nothing enters the chart by itself. For testing only, with made-up data.",
+    "issuer": "Other system",
+    "go": "Go to the other system",
+    "back": "Back to imports",
+    "receiving": "Receiving data from the other system",
+    "denied": "The other system did not authorize it. Nothing was fetched.",
+    "off": "No test system is configured in this installation.",
+    "errors": {
+      "issuer_unknown": "This system is not in the test list of this installation.",
+      "server_refused": "The other system did not answer as expected. Nothing was fetched.",
+      "trip_invalid": "The authorization expired or started in another tab. Start again.",
+      "no_patient": "The other system did not say which patient it is.",
+      "too_many": "There are too many records to fetch at once. Nothing was fetched.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Start again."
+    }
   }
 }
