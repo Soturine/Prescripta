@@ -6,6 +6,7 @@ import os
 
 import pytest
 import sqlalchemy as sa
+from conftest import engine, row_security, runtime_engine
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
@@ -13,7 +14,6 @@ from sqlalchemy.orm import Session
 from app.database.models import Base, PatientMedicationHistoryModel, PatientModel
 from app.database.seed import seed_demo_data
 from app.database.tenancy import SETTING, act_for_institution, bypasses_row_security
-from tests.conftest import engine, row_security, runtime_engine
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "").startswith("postgresql"),

@@ -63,6 +63,9 @@ def override_get_db(request: Request) -> Generator[Session, None, None]:
         db.close()
 
 
+if get_db in app.dependency_overrides:
+    # Um segundo carregamento troca o banco da API pelo de um módulo que ninguém prepara.
+    raise RuntimeError("Importe de `conftest`: `tests.conftest` carrega este arquivo de novo.")
 app.dependency_overrides[get_db] = override_get_db
 
 
