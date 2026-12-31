@@ -552,7 +552,8 @@ de fechamento acusa. O resumo mostra a mudança; não a impede.
 
 O arquivo do contador leva valores e contas. Serviço e motivo ficam de fora, porque diriam algo da saúde da pessoa.
 
-Consequência: uma organização trabalha com uma moeda, fixada no primeiro lançamento.
+Consequência: uma organização trabalha com uma moeda, fixada no primeiro lançamento. Antes dele, trocar a moeda apaga os
+preços e as linhas de extrato, porque um valor guardado não sabe a própria moeda.
 
 ## ADR 044 — O estado da assinatura vem de uma pergunta, não de um aviso
 
@@ -560,9 +561,10 @@ Contexto: fornecedores repetem avisos, entregam fora de ordem e às vezes não e
 pagamento pode ser forjada por quem a abre.
 
 Decisão: o aviso assinado só diz que algo mudou. O sistema guarda o identificador, pergunta o estado atual ao fornecedor
-e grava a resposta. Aviso perdido é recuperado por uma conferência que faz a mesma pergunta. Voltar da página de
-pagamento não muda nada. Atraso dá dez dias de uso normal; depois dele, e depois do fim de uma assinatura cancelada, a
-organização continua lendo e exportando tudo. Nenhum caminho apaga dado.
+e grava a resposta. Aviso perdido é recuperado por uma conferência que faz a mesma pergunta, inclusive sobre páginas de
+pagamento ainda abertas: uma delas pode ter sido paga. Voltar da página de pagamento não muda nada. Atraso, ou renovação
+que ninguém confirmou, dá dez dias de uso normal; depois dele, e depois do fim de uma assinatura cancelada, a organização
+continua lendo e exportando tudo. Nenhum caminho apaga dado.
 
 O único fornecedor ligado é um simulador que passa pela mesma porta assinada. Fora do ambiente local, a API recusa
 iniciar com ele, porque simular pagamento seria liberar plano de graça. O projeto não define preço: quem opera cadastra.

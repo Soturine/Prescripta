@@ -20,7 +20,8 @@ separado do de medicamentos: nada daqui entra na checagem de uma prescrição.
 
 O saldo nunca fica negativo. Se duas pessoas retiram ao mesmo tempo, a segunda recebe o aviso do que sobrou.
 
-Um lançamento errado se corrige com **Desfazer**, que acrescenta o movimento contrário. Nada é apagado.
+Um lançamento errado se corrige com **Desfazer**, que acrescenta o movimento contrário. Nada é apagado. Se o erro foi na
+validade do lote, desfaça a entrada e dê entrada de novo, com o mesmo código e a data certa.
 
 ## O que não existe
 

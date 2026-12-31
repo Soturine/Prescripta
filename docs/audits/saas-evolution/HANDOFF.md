@@ -1,6 +1,6 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, com a v1.6.0 pronta para publicar. A próxima onda é a v1.7.0. Para quem for continuar o trabalho, pessoa ou agente.
+Atualizado em 2026-12-31, com a v1.7.0 pronta para publicar. A próxima onda é a v1.8.0. Para quem for continuar o trabalho, pessoa ou agente.
 
 ## Estado
 
@@ -9,7 +9,7 @@ Atualizado em 2026-12-31, com a v1.6.0 pronta para publicar. A próxima onda é 
 | v1.4.0: várias organizações na mesma instalação | Concluída. [Pedido e entrega](README.md) |
 | v1.5.0: prontuário por profissão e agenda avançada | Concluída. [Pedido e entrega](README.md) |
 | v1.6.0: portal do paciente e comunicação | Concluída. [Pedido e entrega](README.md) |
-| v1.7.0: financeiro e cobrança simulada | Não começou |
+| v1.7.0: financeiro, assinatura simulada e estoque | Concluída. [Pedido e entrega](README.md) |
 | v1.8.0: espanhol e interoperabilidade | Não começou |
 | v1.9.0: celular, PWA e extensões | Não começou |
 | v2.0.0: consolidação | Não começou |
@@ -53,11 +53,22 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
   `message_channels.py`. O que falta para um canal real está em [mensagens](../../operations/messages.md).
 - Na demonstração do navegador, equipe e portal dividem o mesmo banco na mesma aba.
 
-## O que começar na v1.7.0
+## Como o dinheiro funciona
 
-Financeiro da clínica e cobrança do sistema, os dois simulados. Já existem planos e limites sem preço (ADR 030), serviços
-da agenda e atendimentos encerrados. Não há valor, recebimento nem convênio. Nenhum dinheiro real, cartão ou preço
-inventado.
+- `finance_ledger.py` é a única porta de lançamento e trava a linha de configuração da organização antes de gravar.
+  Saldo guardado em cobrança ou conta é conferido contra o livro em **Fechamento**.
+- Valor é inteiro na menor unidade. As casas vêm da moeda (`EXPONENTS`). Moeda nova entra ali, no schema e na tela.
+- `subscription_service.py` só muda o plano em `_apply`, a partir de uma consulta ao fornecedor. `catch_up` consulta a
+  assinatura e as páginas abertas; a conferência e o botão da tela usam a mesma função.
+- Um fornecedor real implementa `Provider` em `billing_providers.py`. O que falta está em
+  [assinaturas](../../operations/subscriptions.md).
+- A sessão do banco vem de `DbSession`, em `backend/app/database/session.py`. Não declare outra: a gravação precisa
+  terminar antes da resposta.
+
+## O que começar na v1.8.0
+
+Espanhol e interoperabilidade. O texto da interface e das mensagens já sai de catálogos. Moeda, fuso e idioma já são da
+organização. FHIR, CDS Hooks e OMOP existem em parte e sem alegar conformidade. Reler o mandato antes de começar.
 
 ## Pendências que dependem de alguém
 

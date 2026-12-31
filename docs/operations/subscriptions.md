@@ -31,17 +31,26 @@ não muda quem já assinou por ele.
 | Situação | O que a organização consegue |
 | --- | --- |
 | Período de teste ou em dia | Tudo o que o plano inclui |
+| O período acabou e a renovação não foi confirmada | Tudo, por mais 10 dias. Depois, consultar e exportar |
 | Pagamento atrasado | Tudo, por 10 dias. A tela mostra a data |
 | Depois dos 10 dias | Consultar e exportar |
-| Cancelada | Tudo até o fim do período pago; depois, consultar e exportar |
+| Cancelada em dia | Tudo até o fim do período pago; depois, consultar e exportar |
+| Cancelada com fatura em aberto | A assinatura encerra na hora e a fatura é anulada. Vale só o que resta dos 10 dias |
 
-Trocar para um plano mais caro vale na hora, com a diferença proporcional. Para um mais barato, no próximo período. Em
-nenhum caso há exclusão de dados.
+Trocar para um plano mais caro vale na hora, com a diferença proporcional. Para um mais barato, ou entre mensal e anual,
+vale no próximo período, e até lá dá para desistir em **Continuar no plano atual**. Em nenhum caso há exclusão de dados.
+
+- **Pagar a fatura em aberto** leva à página do fornecedor.
+- **Já paguei, conferir** pergunta ao fornecedor na hora, sem esperar o aviso.
+- Só organização ativa contrata. Suspender, arquivar ou pedir a exclusão fecha a página de pagamento aberta. Com
+  assinatura correndo, a exclusão é recusada até alguém cancelar.
+- Depois que a assinatura acaba, definir o plano em **Plataforma** devolve a gravação. O mesmo vale com a cobrança
+  desligada.
 
 ## Conferência
 
-**Conferir com o fornecedor**, em **Plataforma**, pergunta o estado de todas as assinaturas e corrige o que um aviso
-perdido deixou para trás. A tela também lista os avisos recebidos, quantas vezes cada um se repetiu e o que não foi
+**Conferir com o fornecedor**, em **Plataforma**, pergunta o estado de todas as assinaturas e das páginas de pagamento
+abertas, e corrige o que um aviso perdido deixou para trás. A tela também lista os avisos recebidos, quantas vezes cada um se repetiu e o que não foi
 reconhecido. O conteúdo do aviso não fica guardado.
 
 ## Aviso do fornecedor

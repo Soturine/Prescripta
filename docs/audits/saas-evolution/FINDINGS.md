@@ -98,6 +98,41 @@ organizações nem de registro restrito. Os demais apareceram nos testes complet
 Fica registrado e não corrigido: "novo" e "aberto pela primeira vez" valem para a liberação, não para cada pessoa. Está
 nas [limitações](../../product/known-limitations.md).
 
+## v1.7.0
+
+Todos foram corrigidos antes de publicar, cada um com um teste que falhava antes. Vêm de duas revisões independentes, uma
+do financeiro e outra da assinatura e do estoque. Nenhuma achou vazamento entre organizações, aviso forjado aceito,
+lançamento desequilibrado nem saldo negativo com pedidos simultâneos. Parte de FIN-11 apareceu antes, olhando as telas.
+
+| ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- | --- |
+| FIN-01 | alta | Existente antes | A API respondia que tinha dado certo antes de confirmar a gravação. Se o banco recusasse no fim, ninguém ficava sabendo. Valia para todas as rotas do sistema. | `test_every_route_saves_before_it_answers`, `test_a_save_that_fails_is_not_announced_as_done` |
+| FIN-02 | alta | Desta onda | Uma data como 31/12/9999 no extrato entrava, e a aba de conciliação passava a responder erro. | `test_a_file_with_a_problem_changes_nothing` |
+| FIN-03 | alta | Desta onda | Trocar a moeda depois de cadastrar preços mantinha os números: 150,00 reais viravam 150,00 euros ou 15.000 pesos. | `test_the_currency_is_chosen_before_the_first_entry` |
+| FIN-04 | média | Desta onda | CNPJ na descrição do banco podia ser tomado por cartão, e o extrato inteiro era recusado. | `test_a_common_reference_is_accepted`, `test_a_card_number_written_by_the_bank_is_hidden_and_the_file_still_comes_in` |
+| FIN-05 | média | Desta onda | Extrato em Windows-1252, comum em bancos brasileiros, perdia os acentos e não era reconhecido. | `finance.test.tsx`, "aponta a linha do extrato que não entrou" |
+| FIN-06 | média | Desta onda | Tarifas iguais, no mesmo dia, em duas contas do banco viravam uma só. | `test_each_bank_account_keeps_its_own_lines` |
+| FIN-07 | média | Desta onda | Débito sem sinal, indicado só na coluna de tipo, entrava como recebimento. | `test_a_column_that_says_debit_gives_the_sign` |
+| FIN-08 | média | Desta onda | O pacote que cobria a data do atendimento deixava de ser oferecido depois de vencer. | `test_a_package_that_covered_the_day_of_the_visit_is_offered_after_it_expires` |
+| FIN-09 | média | Desta onda | A recepção podia usar um preço antigo escolhendo uma data de emissão antiga. | `test_the_desk_never_reaches_back_for_an_older_price` |
+| FIN-10 | baixa | Desta onda | Crédito podia ser gasto com data anterior ao depósito. | `test_credit_is_never_spent_before_it_arrived` |
+| FIN-11 | média | Desta onda | Conta ainda em aberto aparecia como despesa paga, e pagamento de conta entrava em "Recebido por". Os nomes agora dizem que o valor já desconta estornos. | `test_finance.py`, relatório |
+| FIN-12 | baixa | Desta onda | Mais de 500 atendimentos no período: os demais sumiam sem aviso. Serviço gratuito ficava para sempre na lista. | `test_a_period_with_too_many_visits_says_so_instead_of_hiding_some`, `test_a_visit_that_costs_nothing_does_not_wait_to_be_charged` |
+| FIN-13 | baixa | Desta onda | Número de cartão passava no motivo da reabertura e com separadores pouco comuns. | `test_a_closed_period_takes_no_more_entries_and_reopens_with_a_reason`, `test_a_card_number_is_never_kept` |
+| FIN-14 | baixa | Desta onda | Profissional desligado sumia da lista de repasse com valor a receber. Resolver a última linha de uma página mostrava lista vazia. | `test_who_left_the_clinic_still_gets_the_last_payout`; `finance.test.tsx`, "volta para a última página" |
+| ASS-01 | alta | Desta onda | Com o fornecedor fora do ar, dava para pagar duas vezes. A segunda assinatura continuava cobrando sem aparecer. | `test_a_page_already_paid_is_found_instead_of_opening_another` |
+| ASS-02 | alta | Desta onda | A conferência não achava a assinatura cujo primeiro aviso se perdeu, embora a documentação dissesse que sim. | `test_the_reconciliation_finds_a_subscription_nobody_was_told_about` |
+| ASS-03 | alta | Desta onda | Dava para contratar ou desfazer o cancelamento depois de pedir a exclusão, e a cobrança seguiria sem organização. | `test_leaving_the_system_needs_the_subscription_cancelled`, `test_asking_to_leave_closes_the_payment_page`, `test_nothing_is_erased_while_a_subscription_would_go_on` |
+| ASS-04 | média | Desta onda | Depois de uma assinatura encerrada, a operação não conseguia devolver a gravação à organização. | `test_after_the_subscription_ends_the_operator_can_agree_a_plan_by_hand` |
+| ASS-05 | média | Desta onda | Quem devia não tinha como pagar nem como recomeçar. | `test_who_owes_can_pay_the_open_invoice`, `test_cancelling_what_is_not_paid_ends_it_and_lets_start_again` |
+| ASS-06 | média | Desta onda | Encerrar por falta de pagamento devolvia a gravação até o fim do ano que não foi pago. | `test_ending_for_lack_of_payment_does_not_give_the_unpaid_period` |
+| ASS-07 | média | Desta onda | Se a renovação nunca fosse avisada, o acesso ficava aberto para sempre. | `test_until_when_the_organization_writes` |
+| ASS-08 | baixa | Desta onda | Não dava para desistir de uma troca marcada, e a pergunta dizia a data errada ao passar de mensal para anual. | `test_a_downgrade_waiting_is_given_up_even_when_the_price_was_retired`; `stock-and-subscription.test.tsx` |
+| EST-01 | média | Desta onda | Validade de lote digitada errado não tinha conserto: era preciso inventar outro código. | `test_a_wrong_expiry_is_corrected_once_the_lot_is_empty` |
+| EST-02 | baixa | Desta onda | Lote zerado sumia da contagem. O teste da tela passava porque a resposta de mentira trazia o que a API não manda. | `test_an_empty_lot_can_be_counted_until_it_expires` |
+| EST-03 | baixa | Desta onda | Item arquivado podia voltar a ter quantidade, fora da lista que todos veem. | `test_an_archived_item_never_gets_quantity_back` |
+| EST-04 | baixa | Desta onda | Depois de uma retirada recusada, a janela mostrava o saldo antigo. | `stock-and-subscription.test.tsx`, "mostra o saldo novo" |
+
 ## Aceitos e documentados
 
 | Tema | Por que fica |

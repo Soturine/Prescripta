@@ -31,6 +31,11 @@
 - The tab strip keeps the open tab in view on narrow screens.
 - Buttons with a longer spoken name now always contain the visible text, so voice control finds them.
 
+### Fixed
+
+- The API now finishes saving before it answers. Until v1.6.0 the answer left first, so a save the database refused at the
+  last moment was reported as done, and an immediate second request could miss what had just been saved.
+
 ## [1.6.0] - 2026-12-31
 
 ### Upgrade notes

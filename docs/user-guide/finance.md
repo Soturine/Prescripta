@@ -20,7 +20,8 @@ Não confunda com a **Assinatura do Prescripta**, em **Organização**: lá est�
 
 ## Antes de começar
 
-1. Em **Preços**, escolha a moeda. Depois do primeiro lançamento ela não muda mais.
+1. Em **Preços**, escolha a moeda. Trocar a moeda apaga os preços e o extrato já trazidos, porque eles eram da moeda
+   anterior. Depois do primeiro lançamento ela não muda mais.
 2. Dê um preço a cada serviço. O preço novo vale a partir da data escolhida e não altera o que já foi cobrado.
 
 ## Cobrar e receber
@@ -32,6 +33,8 @@ Não confunda com a **Assinatura do Prescripta**, em **Organização**: lá est�
 A recepção cobra sempre pelo preço da tabela. Desconto, item avulso e outro valor dependem da administração.
 
 No campo **Referência** cabe o código da transação. Número de cartão é recusado.
+
+Serviço com preço zero não aparece em **A cobrar**.
 
 ## Corrigir um erro
 
@@ -54,12 +57,17 @@ Nada se apaga. Cada correção entra como uma linha nova, com motivo, e a origin
 
 Defina o percentual de cada profissional em **A pagar → Percentuais de repasse**. **Calcular** mostra, atendimento por
 atendimento, o que entra. Só contam atendimentos realizados e pagos por inteiro. Se um pagamento for estornado depois do
-repasse, o valor é descontado no próximo.
+repasse, o valor é descontado no próximo. Quem saiu da clínica continua na lista enquanto houver atendimento registrado.
 
 ## Conferir com o banco
 
 Em **Conciliação**, traga o extrato em CSV com data, valor e descrição. O sistema sugere lançamentos de mesmo valor em
 datas próximas, e uma pessoa confirma. Nada é ligado sozinho. Trazer o mesmo arquivo outra vez não duplica linhas.
+
+- Com mais de uma conta no banco, preencha **Conta do banco** com o mesmo nome todas as vezes.
+- Se o arquivo tem uma coluna que diz débito ou crédito, ela define o sinal do valor. Linha que não dá para entender
+  recusa o arquivo inteiro e diz qual é.
+- Número de cartão que o banco escreveu na descrição aparece como `••••`.
 
 ## Fechar o mês
 
