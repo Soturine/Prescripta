@@ -131,7 +131,7 @@ test("uma clínica assina, muda de plano, cancela e continua lendo e levando os 
 test("o estoque sai pelo lote que vence antes e não deixa tirar mais do que há", async ({ page }) => {
   await login(page, "admin");
   await page.getByRole("link", { name: "Estoque de insumos" }).click();
-  await expect(page.getByText("Abaixo do mínimo")).toBeVisible();
+  await expect(page.getByRole("table").getByText("Abaixo do mínimo")).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("button", { name: "Gaze 10 cm" }).click();
   const item = page.getByRole("dialog", { name: "Gaze 10 cm" });

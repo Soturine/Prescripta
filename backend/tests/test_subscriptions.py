@@ -221,6 +221,20 @@ def test_a_notice_about_an_unknown_subscription_is_kept_with_the_reason(shop: Sh
     assert events[0]["problem"] == "unknown_subscription"
 
 
+def test_a_subscription_that_did_not_start_here_belongs_to_nobody(shop: Shop, monkeypatch) -> None:
+    """A mesma conta no fornecedor pode vender outros produtos."""
+
+    shop.subscribe()
+    view = SimulatedProvider(shop.db).subscription(shop.reference())
+    foreign = replace(view, ref="sub_de_outro_produto", checkout_ref="cs_de_outro_produto")
+    monkeypatch.setattr(SimulatedProvider, "subscription", lambda _self, _ref: foreign)
+    signature, body = SimulatedProvider(shop.db).message(foreign.ref)
+    assert _send({"Stripe-Signature": signature}, body).status_code == 200
+    events = _ok(shop.operator.get("/api/platform/billing/events"))
+    assert events[0]["problem"] == "unknown_checkout"
+    assert shop.db.scalar(select(func.count(BillingSubscriptionModel.id))) == 1
+
+
 def test_when_the_provider_is_down_the_reconciliation_catches_up(shop: Shop, monkeypatch) -> None:
     url = _ok(shop.checkout())["url"]
     real = SimulatedProvider.subscription
