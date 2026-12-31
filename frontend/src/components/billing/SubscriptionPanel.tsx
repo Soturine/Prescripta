@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useKeyed } from "../../hooks/useKeyed";
 import { currentLocale } from "../../i18n";
-import { billingErrorMessage, cancelSubscription, changePlan, fetchSubscription, openCheckout, resumeSubscription } from "../../services/billing";
+import { billingErrorMessage, cancelSubscription, changePlan, fetchSubscription, openCheckout, openInvoicePage, refreshSubscription, resumeSubscription } from "../../services/billing";
 import type { BillingInterval, BillingPrice, PlanOption, Subscription, SubscriptionState } from "../../types/billing";
 import { formatMoney } from "../../utils/money";
 import { formatDay } from "../../utils/zonedTime";
@@ -49,16 +49,23 @@ function Content({ data }: { data: Subscription }) {
     client.setQueryData(["subscription"], fresh);
     await Promise.all([refresh(), client.invalidateQueries({ queryKey: ["organization-plan"] })]);
   };
-  const open = useKeyed(openCheckout, { scope: "subscription", onSuccess: ({ url }) => { if (url.startsWith("/")) void navigate(url); else window.location.assign(url); } });
+  const go = (url: string) => { if (url.startsWith("/")) void navigate(url); else window.location.assign(url); };
+  // Sem endereço, uma página anterior já tinha sido paga: a assinatura já vale.
+  const open = useKeyed(openCheckout, { scope: "subscription", onSuccess: ({ url }) => { if (url) go(url); else void fetchSubscription().then(settle); } });
   const change = useKeyed(changePlan, { scope: "subscription", onSuccess: (fresh) => void settle(fresh) });
   const cancel = useMutation({ mutationFn: cancelSubscription, onSuccess: settle });
   const resume = useMutation({ mutationFn: resumeSubscription, onSuccess: settle });
-  const problem = [open, change, cancel, resume].find((item) => item.isError)?.error;
-  const busy = [open, change, cancel, resume].some((item) => item.isPending);
+  const check = useMutation({ mutationFn: refreshSubscription, onSuccess: settle });
+  const pay = useMutation({ mutationFn: openInvoicePage, onSuccess: ({ url }) => go(url) });
+  const actions = [open, change, cancel, resume, check, pay];
+  const problem = actions.find((item) => item.isError)?.error;
+  const busy = actions.some((item) => item.isPending);
+  const late = live && Boolean(current?.late_since);
   const off = data.provider === "off";
   const choose = (option: PlanOption) => {
     if (!live) return open.mutate(option.id);
-    const question = t("billing.confirmChange", { plan: t(`organization.plans.${option.plan}`), price: price(option, t) });
+    const now = option.interval === current!.price.interval && option.amount > current!.price.amount;
+    const question = t(now ? "billing.confirmNow" : "billing.confirmLater", { date: day(current!.period_end), plan: t(`organization.plans.${option.plan}`), price: price(option, t) });
     if (window.confirm(question)) change.mutate(option.id);
   };
   const intervals = (["month", "year"] as const).filter((one) => data.options.some((option) => option.interval === one));
@@ -70,14 +77,19 @@ function Content({ data }: { data: Subscription }) {
       {data.waiting_checkout && !live ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <p className="font-bold">{t("billing.waiting")}</p>
-          <button className="btn-secondary" onClick={() => { const url = data.waiting_checkout!; if (url.startsWith("/")) void navigate(url); else window.location.assign(url); }} type="button">{t("billing.continue")}</button>
+          <button className="btn-secondary" onClick={() => go(data.waiting_checkout!)} type="button">{t("billing.continue")}</button>
+          <button className="btn-secondary" disabled={busy} onClick={() => check.mutate()} type="button">{t("billing.check")}</button>
         </div>
       ) : null}
       {problem ? <p className="field-error" role="alert">{billingErrorMessage(problem)}</p> : null}
       {live && !off ? (
-        current!.cancelling
-          ? <button className="btn-primary justify-self-start" disabled={busy} onClick={() => resume.mutate()} type="button">{t("billing.resume")}</button>
-          : <button className="btn-secondary justify-self-start" disabled={busy} onClick={() => { if (window.confirm(t("billing.confirmCancel", { date: day(current!.period_end) }))) cancel.mutate(); }} type="button">{t("billing.cancel")}</button>
+        <div className="flex flex-wrap gap-3">
+          {late ? <button className="btn-primary" disabled={busy} onClick={() => pay.mutate()} type="button">{t("billing.payInvoice")}</button> : null}
+          {current!.pending_price ? <button className="btn-secondary" disabled={busy} onClick={() => change.mutate(current!.price.id)} type="button">{t("billing.keepPlan")}</button> : null}
+          {current!.cancelling
+            ? <button className="btn-primary" disabled={busy} onClick={() => resume.mutate()} type="button">{t("billing.resume")}</button>
+            : <button className="btn-secondary" disabled={busy} onClick={() => { if (window.confirm(t(late ? "billing.confirmEnd" : "billing.confirmCancel", { date: day((late && current!.writes_until) || current!.period_end) }))) cancel.mutate(); }} type="button">{t("billing.cancel")}</button>}
+        </div>
       ) : null}
 
       {off ? <p className="text-sm">{t("billing.off")}</p> : data.options.length ? (
@@ -139,7 +151,7 @@ function Current({ current }: { current: SubscriptionState }) {
       <p className="flex flex-wrap items-center gap-3 text-base"><strong>{t(`organization.plans.${current.price.plan}`)}</strong><span className="tabular-number">{price(current.price, t)}</span><Badge tone={TONES[current.status]}>{t(`billing.statuses.${current.status}`)}</Badge></p>
       <p>{t(ended ? "billing.endedOn" : current.cancelling ? "billing.endsOn" : "billing.renewsOn", { date: day(current.period_end) })}</p>
       {current.pending_price ? <p className="font-bold">{t("billing.pending", { plan: t(`organization.plans.${current.pending_price.plan}`), date: day(current.period_end) })}</p> : null}
-      {current.late_since && !ended ? <StatusPanel title={t("billing.late")} tone="warning">{current.writes_until ? t("billing.writesUntil", { date: day(current.writes_until) }) : null}</StatusPanel> : null}
+      {!ended && !current.cancelling && current.writes_until ? <StatusPanel title={t(current.late_since ? "billing.late" : "billing.unconfirmed")} tone="warning">{t("billing.writesUntil", { date: day(current.writes_until) })}</StatusPanel> : null}
     </div>
   );
 }

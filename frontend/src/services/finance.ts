@@ -1,6 +1,6 @@
 import i18n from "../i18n";
 import type {
-  Bill, BillCreate, Billable, Charge, ChargeCreate, ChargeState, ChargeSummary, Closing, Currency, FinanceProblem, FinanceReport,
+  Bill, BillCreate, Billable, Charge, ChargeCreate, ChargeState, ChargeSummary, Closing, Currency, FinancePractitioner, FinanceProblem, FinanceReport,
   FinanceSettings, Movement, PackageCreate, PatientMoney, PayoutCreate, PayoutPreview, PayoutRule, PayoutRuleWrite, Price, PriceWrite,
   Receipt, SessionPackage, Settlement, StatementLine, StatementStatus,
 } from "../types/finance";
@@ -53,12 +53,13 @@ export const fetchBill = (id: number) => data(api.get<Bill>(`${BASE}/bills/${id}
 export const createBill = (payload: BillCreate, key: string) => data(api.post<Bill>(`${BASE}/bills`, payload, keyed(key)));
 export const payBill = (id: number, payload: Settlement, key: string) => data(api.post<Bill>(`${BASE}/bills/${id}/payments`, payload, keyed(key)));
 export const cancelBill = (id: number, reason: string) => data(api.post<Bill>(`${BASE}/bills/${id}/cancel`, { reason }));
+export const fetchPractitioners = () => data(api.get<FinancePractitioner[]>(`${BASE}/practitioners`));
 export const fetchPayoutRules = () => data(api.get<PayoutRule[]>(`${BASE}/payout-rules`));
 export const setPayoutRule = (payload: PayoutRuleWrite) => data(api.post<PayoutRule>(`${BASE}/payout-rules`, payload));
 export const previewPayout = (practitionerId: number, through: string) => data(api.get<PayoutPreview>(`${BASE}/payouts/preview`, { params: { practitioner_id: practitionerId, through } }));
 export const createPayout = (payload: PayoutCreate, key: string) => data(api.post<Bill>(`${BASE}/payouts`, payload, keyed(key)));
 
-export const importStatement = (content: string) => data(api.post<{ added: number; repeated: number }>(`${BASE}/statement`, { content }));
+export const importStatement = (content: string, account: string) => data(api.post<{ added: number; repeated: number }>(`${BASE}/statement`, { content, account }));
 export const fetchStatement = (page: number, status: StatementStatus) => listed<StatementLine>("statement", page, { status });
 export const matchLine = (id: number, entryId: number) => data(api.post<StatementLine>(`${BASE}/statement/${id}/match`, { entry_id: entryId }));
 export const ignoreLine = (id: number, reason: string) => data(api.post<StatementLine>(`${BASE}/statement/${id}/ignore`, { reason }));

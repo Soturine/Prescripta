@@ -36,7 +36,7 @@ export default function Packages() {
       <ul className="divide-y divide-slate-200 border-y border-slate-200 empty:hidden">
         {query.data?.items.map((item) => <Row item={item} key={item.id} onCharge={() => setOpened(item.charge_id)} />)}
       </ul>
-      <Pager onChange={setPage} page={page} total={query.data?.total ?? 0} />
+      <Pager onChange={setPage} page={page} total={query.data?.total} />
       {selling ? <Sale onClose={() => setSelling(false)} onSold={(sold) => { setSelling(false); setOpened(sold.charge_id); }} /> : null}
       {opened ? <ChargeDialog id={opened} onClose={() => setOpened(null)} /> : null}
     </div>

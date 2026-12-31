@@ -59,7 +59,7 @@ export default function Charges() {
           </table>
         </div>
       ) : null}
-      <Pager onChange={setPage} page={page} total={query.data?.total ?? 0} />
+      <Pager onChange={setPage} page={page} total={query.data?.total} />
       {adding ? <NewCharge onClose={() => setAdding(false)} onCreated={(id) => { setAdding(false); setOpened(id); }} /> : null}
       {opened ? <ChargeDialog id={opened} onClose={() => setOpened(null)} /> : null}
     </div>

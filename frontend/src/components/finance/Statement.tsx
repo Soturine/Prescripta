@@ -12,6 +12,16 @@ import Tabs from "../ui/Tabs";
 import { Pager, Problem } from "./fields";
 import { day, useBook } from "./useBook";
 
+/** UTF-8 quando for; senão, Windows-1252, que é como muitos bancos exportam. */
+async function readText(file: File): Promise<string> {
+  const bytes = await file.arrayBuffer();
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 const STATUSES: StatementStatus[] = ["waiting", "matched", "ignored"];
 
 /** Extrato do banco de um lado, livro do outro. A tela sugere; ligar é sempre decisão de alguém. */
@@ -20,20 +30,26 @@ export default function Statement() {
   const client = useQueryClient();
   const [status, setStatus] = useState<StatementStatus>("waiting");
   const [page, setPage] = useState(1);
+  const [account, setAccount] = useState("");
   const query = useQuery({ queryKey: ["finance", "statement", status, page], queryFn: () => fetchStatement(page, status) });
   const bring = useMutation({
-    mutationFn: async (file: File) => importStatement(await file.text()),
+    mutationFn: async (file: File) => importStatement(await readText(file), account.trim()),
     onSettled: () => client.invalidateQueries({ queryKey: ["finance"] }),
   });
   return (
     <div className="grid gap-5">
       <div className="grid gap-3">
-        <FormField hint={t("finance.statement.fileHint")} label={t("finance.statement.file")}>
-          <input
-            accept=".csv,text/csv" className="field max-w-xl" disabled={bring.isPending}
-            onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) bring.mutate(file); }} type="file"
-          />
-        </FormField>
+        <div className="grid max-w-4xl gap-4 sm:grid-cols-2">
+          <FormField hint={t("finance.statement.accountHint")} label={t("finance.statement.account")}>
+            <input autoComplete="off" className="field" disabled={bring.isPending} maxLength={60} onChange={(event) => setAccount(event.target.value)} value={account} />
+          </FormField>
+          <FormField hint={t("finance.statement.fileHint")} label={t("finance.statement.file")}>
+            <input
+              accept=".csv,text/csv" className="field" disabled={bring.isPending}
+              onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) bring.mutate(file); }} type="file"
+            />
+          </FormField>
+        </div>
         <p aria-live="polite" className="text-sm font-bold empty:hidden">{bring.data ? t("finance.statement.imported", bring.data) : null}</p>
         <Problem error={bring.error} />
       </div>
@@ -45,7 +61,7 @@ export default function Statement() {
         <ul className="divide-y divide-slate-200 border-y border-slate-200 empty:hidden">
           {query.data?.items.map((line) => <Line key={line.id} line={line} />)}
         </ul>
-        <Pager onChange={setPage} page={page} total={query.data?.total ?? 0} />
+        <Pager onChange={setPage} page={page} total={query.data?.total} />
       </div>
     </div>
   );
@@ -62,7 +78,7 @@ function Line({ line }: { line: StatementLine }) {
   return (
     <li className="grid gap-3 py-4 text-sm lg:grid-cols-2 lg:gap-8">
       <div className="flex justify-between gap-4">
-        <div className="min-w-0"><p className="break-words font-bold">{line.description}</p><p className="text-slate-600">{day(line.occurred_on)}</p></div>
+        <div className="min-w-0"><p className="break-words font-bold">{line.description}</p><p className="text-slate-600">{line.account ? t("finance.statement.onAccount", { date: day(line.occurred_on), account: line.account }) : day(line.occurred_on)}</p></div>
         <span className={`tabular-number shrink-0 font-bold ${line.amount < 0 ? "text-danger" : ""}`}>{book.money(line.amount)}</span>
       </div>
       <div className="grid content-start gap-2">

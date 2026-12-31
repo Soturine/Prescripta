@@ -152,6 +152,7 @@ export type PayoutPreview = {
   items: PayoutItem[];
   without_rule: number;
 };
+export type FinancePractitioner = { id: number; name: string; active: boolean };
 export type PayoutCreate = { practitioner_id: number; through: string; due_on: string; expected_total: number };
 
 export type StatementStatus = "waiting" | "matched" | "ignored";
@@ -160,6 +161,7 @@ export type StatementLine = {
   occurred_on: string;
   amount: number;
   description: string;
+  account: string;
   status: StatementStatus;
   ignored_reason: string | null;
   entry_id: number | null;

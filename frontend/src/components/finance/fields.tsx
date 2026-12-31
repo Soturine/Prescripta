@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FINANCE_PAGE_SIZE, financeErrorMessage } from "../../services/finance";
@@ -49,9 +49,12 @@ export function PeriodFields({ value, onChange }: { value: Period; onChange: (va
   );
 }
 
-export function Pager({ page, total, onChange }: { page: number; total: number; onChange: (page: number) => void }) {
+/** `total` só existe depois que a lista chega. Se ela encolheu, volta para a última página que existe. */
+export function Pager({ page, total, onChange }: { page: number; total?: number; onChange: (page: number) => void }) {
   const { t } = useTranslation();
-  const pages = Math.ceil(total / FINANCE_PAGE_SIZE);
+  const pages = Math.ceil((total ?? 0) / FINANCE_PAGE_SIZE);
+  const last = total === undefined ? page : Math.max(pages, 1);
+  useEffect(() => { if (page > last) onChange(last); }, [page, last, onChange]);
   if (pages < 2) return null;
   return (
     <nav aria-label={t("finance.pages")} className="flex items-center gap-3 text-sm">

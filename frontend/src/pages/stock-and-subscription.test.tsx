@@ -75,11 +75,52 @@ describe("estoque de insumos", () => {
     expect(sent("POST /stock/items/3/exits")[0].body).toEqual({ quantity: 3, reason: null });
   });
 
+  it("cadastra, filtra e arquiva um item", async () => {
+    auth.capabilities = ["stock.use", "stock.manage"];
+    server.routes["POST /stock/items"] = refuse(409, "sku_exists");
+    server.routes["PUT /stock/items/3"] = refuse(409, "still_in_stock");
+    show(<Stock />);
+    await screen.findByRole("button", { name: "Luva M" });
+    fireEvent.change(screen.getByLabelText("Mostrar"), { target: { value: "low" } });
+    fireEvent.change(screen.getByLabelText("Procurar por nome ou código"), { target: { value: "luva" } });
+    await waitFor(() => expect(sent("GET /stock/items").at(-1)!.params).toEqual({ q: "luva", show: "low" }));
+    fireEvent.click(screen.getByRole("button", { name: "Novo item" }));
+    const adding = screen.getByRole("dialog", { name: "Novo item" });
+    for (const [label, value] of [["Nome", "Gaze"], ["Código", "GAZE"], ["Unidade", "pacotes"], ["Mínimo", "4"]]) fireEvent.change(within(adding).getByLabelText(label), { target: { value } });
+    fireEvent.click(within(adding).getByRole("button", { name: "Salvar item" }));
+    expect((await within(adding).findByRole("alert")).textContent).toBe("Já existe um item com este código.");
+    expect(sent("POST /stock/items")[0].body).toEqual({ name: "Gaze", sku: "GAZE", unit: "pacotes", minimum: 4, archived: false });
+    server.routes["POST /stock/items"] = gloves;
+    fireEvent.click(within(adding).getByRole("button", { name: "Salvar item" }));
+    const dialog = await screen.findByRole("dialog", { name: "Luva M" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: "Cadastro" }));
+    fireEvent.click(within(dialog).getByRole("checkbox"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Salvar item" }));
+    expect((await within(dialog).findByRole("alert")).textContent).toMatch(/Zere o estoque antes de arquivar/);
+    expect(sent("PUT /stock/items/3")[0].body).toMatchObject({ archived: true, minimum: 5 });
+  });
+
+  it("mostra o saldo novo quando a retirada é recusada", async () => {
+    auth.capabilities = ["stock.use"];
+    let left = 2;
+    server.routes["GET /stock/items"] = () => [{ ...gloves, available: left }];
+    server.routes["POST /stock/items/3/exits"] = () => { left = 0; return refuse(409, "not_enough"); };
+    show(<Stock />);
+    fireEvent.click(await screen.findByRole("button", { name: "Luva M" }));
+    const dialog = screen.getByRole("dialog", { name: "Luva M" });
+    fireEvent.change(within(dialog).getByLabelText("Quantidade"), { target: { value: "2" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Registrar retirada" }));
+    expect(await within(dialog).findByText("0 caixa")).toBeVisible();
+  });
+
   it("registra entrada, contagem e correção com motivo", async () => {
     auth.capabilities = ["stock.use", "stock.manage"];
-    server.routes["POST /stock/items/3/entries"] = { ...gloves, available: 12, low: false };
-    server.routes["POST /stock/items/3/counts"] = { ...gloves, available: 1 };
-    server.routes["POST /stock/movements/9/undo"] = { ...gloves, available: 0 };
+    let state = gloves;
+    const becomes = (available: number) => () => (state = { ...gloves, available });
+    server.routes["GET /stock/items"] = () => [state];
+    server.routes["POST /stock/items/3/entries"] = becomes(12);
+    server.routes["POST /stock/items/3/counts"] = becomes(1);
+    server.routes["POST /stock/movements/9/undo"] = becomes(0);
     show(<Stock />);
     fireEvent.click(await screen.findByRole("button", { name: "Luva M" }));
     const dialog = screen.getByRole("dialog", { name: "Luva M" });
@@ -139,6 +180,50 @@ describe("assinatura do Prescripta", () => {
     server.routes["GET /subscription"] = { ...running, subscription: { ...running.subscription!, status: "past_due", late_since: "2026-12-30", writes_until: "2027-01-09" } };
     show(<SubscriptionPanel />);
     expect(await screen.findByText(/normalmente até 9 de janeiro de 2027/)).toBeVisible();
+  });
+
+  it("deixa pagar a fatura em aberto e avisa que cancelar encerra na hora", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("confirm", (question: string) => { asked.push(question); return false; });
+    server.routes["GET /subscription"] = { ...running, subscription: { ...running.subscription!, status: "unpaid", late_since: "2026-12-30", writes_until: "2027-01-09" } };
+    server.routes["POST /subscription/payment"] = { url: "/simulated-checkout/in_1/aberta" };
+    show(<SubscriptionPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar assinatura" }));
+    expect(asked[0]).toMatch(/encerra agora e anula a fatura em aberto/);
+    fireEvent.click(screen.getByRole("button", { name: "Pagar a fatura em aberto" }));
+    expect(await screen.findByText("Página do fornecedor")).toBeVisible();
+  });
+
+  it("diz quando cada troca passa a valer e deixa desistir da que está marcada", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("confirm", (question: string) => { asked.push(question); return false; });
+    server.routes["GET /subscription"] = {
+      ...running, options: [option(1, "practice", 5000), option(4, "complete", 40000), option(5, "clinic", 150000, { interval: "year" })],
+      subscription: { ...running.subscription!, pending_price: option(1, "practice", 5000) },
+    };
+    server.routes["POST /subscription/change"] = running;
+    show(<SubscriptionPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: /400,00 por mês/ }));
+    expect(asked[0]).toMatch(/Vale agora/);
+    fireEvent.click(screen.getByLabelText("Anual"));
+    fireEvent.click(screen.getByRole("button", { name: /1\.500,00 por ano/ }));
+    expect(asked[1]).toMatch(/Vale a partir de 30 de janeiro de 2027/);
+    // O preço atual pode ter saído das opções: ficar nele continua possível.
+    fireEvent.click(screen.getByRole("button", { name: "Continuar no plano atual" }));
+    await waitFor(() => expect(sent("POST /subscription/change")[0].body).toEqual({ price_id: 2 }));
+  });
+
+  it("confere na hora para quem já pagou, e mostra o plano quando já havia pagamento", async () => {
+    let state: Subscription = { ...none, waiting_checkout: "/simulated-checkout/x" };
+    server.routes["GET /subscription"] = () => state;
+    server.routes["POST /subscription/checkouts"] = () => { state = running; return { url: null }; };
+    server.routes["POST /subscription/refresh"] = () => state;
+    show(<SubscriptionPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "Já paguei, conferir" }));
+    await waitFor(() => expect(sent("POST /subscription/refresh")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: /^Assinar: Clínica/ }));
+    expect(await screen.findByText("Renova em 30 de janeiro de 2027")).toBeVisible();
+    expect(auth.refresh).toHaveBeenCalled();
   });
 
   it("não oferece contratação quando ela está desligada", async () => {

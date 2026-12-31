@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { refuse, sent, server, startServer } from "../test/httpServer";
+import { listed, refuse, sent, server, startServer } from "../test/httpServer";
 import type { Charge, Entry } from "../types/finance";
 import type { Capability } from "../types/user";
 import Finance from "./Finance";
@@ -37,6 +37,15 @@ const visit = (id: number, patient: number, name: string, more = {}) => ({
   starts_at: "2026-12-30T13:00:00Z", timezone: "America/Sao_Paulo", price: 15000, package_id: null, ...more,
 });
 const setup = { locations: [], services: [{ id: 2, name: "Sessão" }], resources: [], practitioners: [{ id: 4, name: "Psi Demo" }], availabilities: [], blocks: [], public_booking_enabled: false };
+const pack = {
+  id: 7, patient_id: 9, patient_name: "Ana Fictícia", service_id: 2, service_name: "Sessão", charge_id: 5, charge_state: "open", sessions: 4, used: 1, expires_on: "2027-06-30", closed: false,
+  uses: [{ id: 3, appointment_id: 30, starts_at: "2026-12-30T13:00:00Z", practitioner_name: "Psi Demo" }],
+};
+/** Procura a pessoa pelo nome e escolhe. */
+async function pick() {
+  fireEvent.change(await screen.findByLabelText("Paciente"), { target: { value: "Ana" } });
+  fireEvent.click(await screen.findByRole("button", { name: /^Ana Fictícia/ }));
+}
 const change = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 beforeEach(() => {
@@ -48,6 +57,7 @@ beforeEach(() => {
     "GET /finance/charges/5": charge,
     "GET /finance/packages": [], "GET /finance/prices": [], "GET /finance/bills": [], "GET /finance/payout-rules": [],
     "GET /finance/statement": [], "GET /finance/closings": [], "GET /finance/problems": [],
+    "GET /finance/practitioners": [{ id: 4, name: "Psi Demo", active: true }, { id: 6, name: "Ex Demo", active: false }],
     "GET /clinic/setup": setup,
     "GET /clinic/patients": [{ id: 9, name: "Ana Fictícia", birth_date: "1990-02-03" }],
   });
@@ -145,6 +155,157 @@ describe("financeiro", () => {
     await waitFor(() => expect(sent("POST /finance/entries/2/refunds")[0].body).toEqual({ amount: 4000, reason: "Faltou à sessão" }));
   });
 
+  it("cobra uma empresa por algo fora da tabela, com desconto", async () => {
+    server.routes["POST /finance/charges"] = charge;
+    show(MANAGER, "charges");
+    fireEvent.click(await screen.findByRole("button", { name: "Nova cobrança" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nova cobrança" });
+    const type = (label: string, value: string) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } });
+    const create = within(dialog).getByRole("button", { name: "Criar cobrança" });
+    // Sem saber quem paga, não há cobrança.
+    expect(create).toBeDisabled();
+    type("Quem paga", "Escola Fictícia"); type("Serviço", "other"); type("Descrição do item", "Palestra"); type("Quantidade", "2");
+    type("Preço (BRL)", "300,00"); type("Desconto (opcional) (BRL)", "50.00");
+    fireEvent.click(create);
+    expect(await within(dialog).findByText("Escreva o valor assim: 1234,56")).toBeVisible();
+    expect(sent("POST /finance/charges")).toHaveLength(0);
+    type("Desconto (opcional) (BRL)", "50,00");
+    fireEvent.click(create);
+    expect(await screen.findByRole("dialog", { name: "Cobrança 12" })).toBeVisible();
+    expect(sent("POST /finance/charges")[0].body).toMatchObject({
+      patient_id: null, payer_name: "Escola Fictícia", lines: [{ quantity: 2, description: "Palestra", unit_amount: 30000, discount: 5000 }],
+    });
+  });
+
+  it("no balcão, a cobrança nova usa só serviço e preço da tabela", async () => {
+    server.routes["POST /finance/charges"] = refuse(409, "price_missing");
+    show(DESK, "charges");
+    fireEvent.click(await screen.findByRole("button", { name: "Nova cobrança" }));
+    await screen.findByRole("option", { name: "Sessão" });
+    expect(screen.queryByRole("option", { name: "Outro item" })).toBeNull();
+    expect(screen.queryByLabelText(/Desconto/)).toBeNull();
+    await pick();
+    change("Serviço", "2");
+    fireEvent.click(screen.getByRole("button", { name: "Criar cobrança" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/não tem preço nesta data/);
+    expect(sent("POST /finance/charges")[0].body).toMatchObject({ patient_id: 9, payer_name: null, lines: [{ quantity: 1, service_id: 2 }] });
+  });
+
+  it("recebe adiantado e devolve só o que sobrou, com quem administra", async () => {
+    const held = { patient_id: 9, patient_name: "Ana Fictícia", credit: 8000, open: 15000, entries: [entry(4, "credit_deposit", 8000, { method: "pix" })] };
+    Object.assign(server.routes, { "GET /finance/patients/9": held, "POST /finance/patients/9/credit": held, "POST /finance/patients/9/credit/returns": refuse(409, "no_credit") });
+    const desk = show(DESK, "credit");
+    await pick();
+    expect(await screen.findByText("Crédito recebido")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Devolver crédito" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Receber adiantado" }));
+    change("Valor (BRL)", "80,00"); change("Forma de pagamento", "cash"); change("Referência (opcional)", " caixa 1 ");
+    fireEvent.click(screen.getByRole("button", { name: "Registrar crédito" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Registrar crédito" })).toBeNull());
+    expect(sent("POST /finance/patients/9/credit")[0].body).toMatchObject({ amount: 8000, method: "cash", reference: "caixa 1" });
+    desk.unmount();
+    show(MANAGER, "credit");
+    await pick();
+    fireEvent.click(await screen.findByRole("button", { name: "Devolver crédito" }));
+    // Sugere tudo o que há.
+    expect(screen.getByLabelText("Valor (BRL)")).toHaveValue("80,00");
+    fireEvent.click(screen.getByRole("button", { name: "Registrar devolução" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("O paciente não tinha esse crédito nesta data.");
+  });
+
+  it("vende pacote pelo preço da tabela ou por outro combinado", async () => {
+    server.routes["GET /finance/prices"] = [{ id: 1, service_id: 2, service_name: "Sessão", amount: 15000, valid_from: "2026-01-01" }, { id: 2, service_id: 2, service_name: "Sessão", amount: 99900, valid_from: "2999-01-01" }];
+    server.routes["POST /finance/packages"] = pack;
+    show(MANAGER, "packages");
+    fireEvent.click(await screen.findByRole("button", { name: "Vender pacote" }));
+    await pick();
+    await screen.findByRole("option", { name: "Sessão" });
+    change("Serviço", "2");
+    // O preço que ainda vai valer não aparece.
+    expect(await screen.findByText(/150,00 por sessão na tabela/)).toBeVisible();
+    change("Número de sessões", "4"); change("Preço por sessão (BRL)", "120,00"); change("Validade (opcional)", "2999-12-31");
+    fireEvent.click(screen.getByRole("button", { name: "Vender e gerar cobrança" }));
+    expect(await screen.findByRole("dialog", { name: "Cobrança 12" })).toBeVisible();
+    expect(sent("POST /finance/packages")[0].body).toMatchObject({ patient_id: 9, service_id: 2, sessions: 4, unit_amount: 12000, expires_on: "2999-12-31" });
+  });
+
+  it("devolve sessão e encerra pacote só com quem administra", async () => {
+    server.routes["GET /finance/packages"] = [pack];
+    server.routes["DELETE /finance/packages/7/uses/3"] = pack;
+    server.routes["POST /finance/packages/7/close"] = refuse(409, "cancelled");
+    const desk = show(DESK, "packages");
+    expect(await screen.findByText("1 de 4 sessões usadas")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Devolver sessão" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ver cobrança do pacote de Ana Fictícia" }));
+    expect(await screen.findByRole("dialog", { name: "Cobrança 12" })).toBeVisible();
+    desk.unmount();
+    show(MANAGER, "packages");
+    fireEvent.click(await screen.findByRole("button", { name: "Devolver sessão" }));
+    await waitFor(() => expect(sent("DELETE /finance/packages/7/uses/3")).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Encerrar o pacote de Ana Fictícia" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Isto já foi cancelado.");
+  });
+
+  it("lança uma despesa, paga e cancela com motivo", async () => {
+    const bill = { id: 6, kind: "expense", payee_name: "Imobiliária", category: "rent", description: "Sala 2", total: 200000, left: 200000, state: "open", issued_on: "2026-12-30", due_on: "2027-01-05", entries: [entry(8, "bill", 200000)], items: [] };
+    Object.assign(server.routes, { "GET /finance/bills": [bill], "GET /finance/bills/6": bill, "POST /finance/bills": bill, "POST /finance/bills/6/payments": refuse(409, "above_balance"), "POST /finance/bills/6/cancel": bill });
+    show(MANAGER, "bills");
+    fireEvent.change(await screen.findByLabelText("Mostrar"), { target: { value: "expense" } });
+    await waitFor(() => expect(sent("GET /finance/bills").at(-1)!.params).toMatchObject({ kind: "expense", offset: 0 }));
+    fireEvent.click(screen.getByRole("button", { name: "Nova despesa" }));
+    const dialog = screen.getByRole("dialog", { name: "Nova despesa" });
+    const type = (label: string, value: string) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } });
+    type("Para quem", "Imobiliária"); type("Tipo", "rent"); type("Descrição (opcional)", "Sala 2"); type("Valor (BRL)", "0,00");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lançar despesa" }));
+    expect(await within(dialog).findByText("Escreva o valor assim: 1234,56")).toBeVisible();
+    type("Valor (BRL)", "2000,00");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lançar despesa" }));
+    const opened = await screen.findByRole("dialog", { name: "Conta de Imobiliária" });
+    expect(sent("POST /finance/bills")[0].body).toMatchObject({ payee_name: "Imobiliária", category: "rent", amount: 200000 });
+    fireEvent.click(within(opened).getByRole("button", { name: "Registrar pagamento" }));
+    expect((await within(opened).findByRole("alert")).textContent).toMatch(/passa do que falta/);
+    fireEvent.click(within(opened).getByRole("button", { name: "Cancelar conta" }));
+    fireEvent.change(within(opened).getByLabelText("Motivo"), { target: { value: "Lançada duas vezes" } });
+    fireEvent.click(within(opened).getByRole("button", { name: "Cancelar conta" }));
+    await waitFor(() => expect(sent("POST /finance/bills/6/cancel")[0].body).toEqual({ reason: "Lançada duas vezes" }));
+  });
+
+  it("salva percentual e preço com a data em que passam a valer", async () => {
+    server.routes["POST /finance/payout-rules"] = {};
+    server.routes["POST /finance/prices"] = {};
+    const bills = show(MANAGER, "bills");
+    const section = (await screen.findByText(/^Percentuais de repasse/)).closest("details")!;
+    await within(section).findByRole("option", { name: "Psi Demo" });
+    const type = (label: string, value: string) => fireEvent.change(within(section).getByLabelText(label), { target: { value } });
+    type("Profissional", "4"); type("Percentual para o profissional", "55.5"); type("Vale a partir de", "2027-01-01");
+    fireEvent.click(within(section).getByRole("button", { name: "Salvar percentual" }));
+    await waitFor(() => expect(sent("POST /finance/payout-rules")[0].body).toEqual({ practitioner_id: 4, service_id: null, percent: "55.5", valid_from: "2027-01-01" }));
+    bills.unmount();
+    show(MANAGER, "prices");
+    await screen.findByRole("option", { name: "Sessão" });
+    change("Serviço", "2"); change("Preço (BRL)", "abc");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar preço" }));
+    expect(await screen.findByText("Escreva o valor assim: 1234,56")).toBeVisible();
+    change("Preço (BRL)", "180,00"); change("Vale a partir de", "2027-01-01");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar preço" }));
+    await waitFor(() => expect(sent("POST /finance/prices")[0].body).toEqual({ service_id: 2, amount: 18000, valid_from: "2027-01-01" }));
+  });
+
+  it("fecha o mês depois da pergunta e reabre com motivo", async () => {
+    server.routes["GET /finance/settings"] = { currency: "BRL", closed_through: "2026-11-30", currency_locked: true };
+    server.routes["GET /finance/closings"] = [{ id: 1, through: "2026-11-30", entries: 12, ledger_sha256: "abc123", closed_by_name: "Admin Demo", created_at: "2026-12-01T12:00:00Z", reopened_at: null, reopen_reason: null }];
+    server.routes["POST /finance/closings"] = refuse(409, "ledger_differs");
+    server.routes["POST /finance/closings/reopen"] = {};
+    show(MANAGER, "reports");
+    expect(await screen.findByText(/^Fechado até/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar período" }));
+    expect(await screen.findByText("O livro tem diferenças. Resolva antes de fechar.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Reabrir último período" }));
+    change("Motivo", "Faltou um recibo");
+    fireEvent.click(screen.getByRole("button", { name: "Reabrir último período" }));
+    await waitFor(() => expect(sent("POST /finance/closings/reopen")[0].body).toEqual({ reason: "Faltou um recibo" }));
+  });
+
   it("diz no recibo que não é nota fiscal", async () => {
     server.routes["GET /finance/charges/5"] = { ...charge, entries: [entry(2, "receipt", 15000, { method: "pix", receipt_number: 3, refundable: 15000 })] };
     server.routes["GET /finance/entries/2/receipt"] = {
@@ -170,6 +331,7 @@ describe("financeiro", () => {
     show(MANAGER, "bills");
     const section = (await screen.findByRole("heading", { name: "Repasse de quem atendeu" })).closest("section")!;
     await within(section).findAllByRole("option", { name: "Psi Demo" });
+    expect(within(section).getAllByRole("option", { name: "Ex Demo (não atende mais)" })).toHaveLength(1);
     fireEvent.change(within(section).getAllByLabelText("Profissional")[0], { target: { value: "4" } });
     fireEvent.click(within(section).getByRole("button", { name: "Calcular" }));
     expect(await screen.findByText("O dinheiro deste atendimento voltou ao paciente.")).toBeVisible();
@@ -181,15 +343,20 @@ describe("financeiro", () => {
 
   it("aponta a linha do extrato que não entrou e só liga o que alguém escolhe", async () => {
     server.routes["GET /finance/statement"] = [{
-      id: 8, occurred_on: "2026-12-30", amount: 15000, description: "PIX RECEBIDO", status: "waiting", ignored_reason: null, entry_id: null,
+      id: 8, occurred_on: "2026-12-30", amount: 15000, description: "PIX RECEBIDO", account: "Banco A", status: "waiting", ignored_reason: null, entry_id: null,
       candidates: [{ entry_id: 2, occurred_on: "2026-12-30", kind: "receipt", method: "pix", party: "Ana Fictícia", days_apart: 0 }],
     }];
     server.routes["POST /finance/statement"] = refuse(422, "statement_date");
     server.routes["POST /finance/statement/8/match"] = {};
     show(MANAGER, "statement");
-    const file = Object.assign(new File(["data;valor"], "extrato.csv"), { text: () => Promise.resolve("data;valor") });
+    expect(await screen.findByText(/Banco A/)).toBeVisible();
+    change("Conta do banco (opcional)", "Banco B");
+    // Banco brasileiro costuma exportar em Windows-1252: "descrição" chega como um byte por letra.
+    const bytes = Uint8Array.from("data;valor;descrição", (letter) => letter.charCodeAt(0));
+    const file = Object.assign(new File([bytes], "extrato.csv"), { arrayBuffer: () => Promise.resolve(bytes.buffer) });
     fireEvent.change(await screen.findByLabelText("Extrato do banco"), { target: { files: [file] } });
     expect((await screen.findByRole("alert")).textContent).toMatch(/data não reconhecida. Nada foi importado/);
+    expect(sent("POST /finance/statement")[0].body).toEqual({ content: "data;valor;descrição", account: "Banco B" });
     expect(sent("POST /finance/statement/8/match")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Ligar PIX RECEBIDO ao lançamento de Ana Fictícia" }));
     await waitFor(() => expect(sent("POST /finance/statement/8/match")[0].body).toEqual({ entry_id: 2 }));
@@ -205,6 +372,31 @@ describe("financeiro", () => {
     expect(await screen.findByText("Cobrança 5 com saldo diferente do histórico")).toBeVisible();
     expect(await screen.findByText("dezembro de 2026")).toBeVisible();
     expect(screen.getByText("Itens fora da tabela")).toBeVisible();
+  });
+
+  it("volta para a última página que existe quando a lista encolhe", async () => {
+    const line = (id: number) => ({ id, occurred_on: "2026-12-30", amount: -id, description: `TARIFA ${id}`, account: "", status: "waiting", ignored_reason: null, entry_id: null, candidates: [] });
+    let lines = Array.from({ length: 51 }, (_, index) => line(index + 1));
+    server.routes["GET /finance/statement"] = (call: { params: { offset?: number; limit?: number } }) => listed(lines.slice(call.params.offset ?? 0, (call.params.offset ?? 0) + (call.params.limit ?? 50)), lines.length);
+    server.routes["POST /finance/statement/51/ignore"] = () => { lines = lines.slice(0, 50); return {}; };
+    show(MANAGER, "statement");
+    fireEvent.click(await screen.findByRole("button", { name: "Próxima" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Deixar de lado: TARIFA 51" }));
+    const form = screen.getByRole("form", { name: /TARIFA 51/ });
+    fireEvent.change(within(form).getByLabelText("Motivo"), { target: { value: "Tarifa do banco" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Deixar de lado" }));
+    expect(await screen.findByText("TARIFA 50")).toBeVisible();
+  });
+
+  it("avisa que trocar a moeda apaga os preços e só troca depois do sim", async () => {
+    server.routes["GET /finance/settings"] = { currency: "BRL", closed_through: null, currency_locked: false };
+    server.routes["PUT /finance/settings"] = { currency: "EUR", closed_through: null, currency_locked: false };
+    show(MANAGER, "prices");
+    change(await screen.findByLabelText("Moeda").then(() => "Moeda"), "EUR");
+    expect(sent("PUT /finance/settings")).toHaveLength(0);
+    expect(screen.getByText(/apaga os preços e o extrato já trazido/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Trocar a moeda" }));
+    await waitFor(() => expect(sent("PUT /finance/settings")[0].body).toEqual({ currency: "EUR" }));
   });
 
   it("não deixa trocar a moeda depois do primeiro lançamento", async () => {

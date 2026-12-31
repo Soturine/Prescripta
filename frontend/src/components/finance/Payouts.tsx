@@ -5,17 +5,19 @@ import { useTranslation } from "react-i18next";
 import { useKeyed } from "../../hooks/useKeyed";
 import { currentLocale } from "../../i18n";
 import { fetchClinicSetup } from "../../services/clinic";
-import { createPayout, fetchPayoutRules, previewPayout, setPayoutRule } from "../../services/finance";
+import { createPayout, fetchPayoutRules, fetchPractitioners, previewPayout, setPayoutRule } from "../../services/finance";
 import FormField from "../FormField";
 import { DayField, Problem } from "./fields";
 import PayoutItems from "./PayoutItems";
 import { day, useBook } from "./useBook";
 
+const usePractitioners = () => useQuery({ queryKey: ["finance", "practitioners"], queryFn: fetchPractitioners });
+
 /** Primeiro a conta, depois o repasse. Se algo mudar no meio, o servidor pede para conferir de novo. */
 export default function Payouts({ onCreated }: { onCreated: (billId: number) => void }) {
   const { t } = useTranslation();
   const book = useBook();
-  const setup = useQuery({ queryKey: ["clinic", "setup"], queryFn: fetchClinicSetup });
+  const people = usePractitioners();
   const [form, setForm] = useState({ person: "", through: book.today, due: book.today });
   const [asked, setAsked] = useState<{ person: number; through: string } | null>(null);
   const preview = useQuery({
@@ -37,7 +39,7 @@ export default function Payouts({ onCreated }: { onCreated: (billId: number) => 
           <FormField label={t("finance.payouts.person")}>
             <select className="field" onChange={(event) => change({ person: event.target.value })} required value={form.person}>
               <option value="">{t("finance.choose")}</option>
-              {setup.data?.practitioners.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+              {people.data?.map((person) => <option key={person.id} value={person.id}>{person.active ? person.name : t("finance.payouts.left", { name: person.name })}</option>)}
             </select>
           </FormField>
         </div>
@@ -68,6 +70,7 @@ function Rules() {
   const { t } = useTranslation();
   const client = useQueryClient();
   const book = useBook();
+  const people = usePractitioners();
   const setup = useQuery({ queryKey: ["clinic", "setup"], queryFn: fetchClinicSetup });
   const rules = useQuery({ queryKey: ["finance", "payout-rules"], queryFn: fetchPayoutRules });
   const [form, setForm] = useState({ person: "", service: "", percent: "", from: book.today });
@@ -95,7 +98,7 @@ function Rules() {
           <FormField label={t("finance.payouts.person")}>
             <select className="field" onChange={(event) => change({ person: event.target.value })} required value={form.person}>
               <option value="">{t("finance.choose")}</option>
-              {setup.data?.practitioners.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+              {people.data?.filter((person) => person.active).map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
             </select>
           </FormField>
           <FormField label={t("finance.service")}>

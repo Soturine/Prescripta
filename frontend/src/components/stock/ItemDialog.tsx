@@ -33,10 +33,12 @@ export default function ItemDialog({ id, known, onClose }: { id: number; known?:
   const { t } = useTranslation();
   const { can } = useAuth();
   const manages = can("stock.manage");
-  const [saved, setSaved] = useState<StockItem | undefined>(known);
+  // A resposta de um movimento vale até a lista ser lida de novo.
+  const [saved, setAnswer] = useState<{ item?: StockItem; over?: StockItem }>({ item: known });
+  const setSaved = (item: StockItem) => setAnswer({ item, over: known });
   const [form, setForm] = useState<Form>({ act: "exit", ...EMPTY });
   const move = useKeyed(send(id), { scope: "stock", onSuccess: (item) => { setSaved(item); setForm({ act: form.act, ...EMPTY }); } });
-  const item = saved ?? known;
+  const item = known && saved.over !== known ? known : saved.item;
   if (!item) return null;
   const change = (next: Partial<Form>) => { move.reset(); setForm({ ...form, ...next }); };
   const acts: Act[] = manages ? ["exit", "entry", "discard", "count", "edit"] : ["exit"];

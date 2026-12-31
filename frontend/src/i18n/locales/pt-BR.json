@@ -1570,6 +1570,7 @@
     "finance_payment_posted": "Registrou um pagamento",
     "finance_payment_undone": "Desfez um pagamento",
     "stock_item_saved": "Salvou um item do estoque",
+    "stock_lot_expiry_corrected": "Validade de lote corrigida",
     "stock_entry": "Registrou entrada no estoque",
     "stock_exit": "Registrou retirada do estoque",
     "stock_discard": "Registrou descarte do estoque",
@@ -4042,7 +4043,8 @@
       "rule": "{{name}}, {{service}}, desde {{date}}",
       "anyService": "Qualquer serviço",
       "percent": "Percentual para o profissional",
-      "saveRule": "Salvar percentual"
+      "saveRule": "Salvar percentual",
+      "left": "{{name}} (não atende mais)"
     },
     "statement": {
       "file": "Extrato do banco",
@@ -4067,14 +4069,19 @@
       "ignoreOf": "Deixar de lado: {{line}}",
       "ignoreHint": "Para o que não é da clínica, como uma tarifa ou uma transferência entre contas.",
       "reopen": "Conferir de novo",
-      "reopenOf": "Conferir de novo: {{line}}"
+      "reopenOf": "Conferir de novo: {{line}}",
+      "account": "Conta do banco (opcional)",
+      "accountHint": "Preencha se a clínica tem mais de uma conta, sempre com o mesmo nome.",
+      "onAccount": "{{date}}, {{account}}"
     },
     "prices": {
       "how": "Cada preço vale a partir de uma data. Mudar o preço não muda o que já foi cobrado.",
       "save": "Salvar preço",
       "currency": "Moeda",
       "currencyHint": "Escolha antes de lançar qualquer valor. Depois do primeiro lançamento ela não muda mais.",
-      "currencyLocked": "A moeda não muda mais porque já há lançamentos."
+      "currencyLocked": "A moeda não muda mais porque já há lançamentos.",
+      "currencyClears": "Trocar a moeda apaga os preços e o extrato já trazido, porque os valores deles são da moeda anterior.",
+      "currencyChange": "Trocar a moeda"
     },
     "report": {
       "title": "Relatório",
@@ -4082,8 +4089,8 @@
       "exportHint": "O arquivo traz os lançamentos do período, sem o serviço prestado nem os motivos escritos. Baixar fica registrado na auditoria.",
       "period": "No período",
       "today": "Situação de hoje",
-      "byMonth": "Recebido por mês",
-      "byMethod": "Recebido por forma de pagamento",
+      "byMonth": "Entradas por mês, já sem estornos",
+      "byMethod": "Entradas por forma de pagamento, já sem estornos",
       "byService": "Cobrado por serviço",
       "noService": "Itens fora da tabela",
       "none": "Nada neste período.",
@@ -4170,12 +4177,14 @@
       "package_differs": "O pacote é de outra pessoa ou de outro serviço.",
       "package_expired": "O pacote venceu antes deste atendimento.",
       "package_finished": "Todas as sessões já foram usadas.",
-      "no_credit": "Não há esse crédito disponível.",
+      "no_credit": "O paciente não tinha esse crédito nesta data.",
       "before_original": "O estorno não pode ser antes do pagamento.",
       "statement_format": "O arquivo não foi reconhecido. Ele precisa ser um CSV com as colunas data, valor e descrição.",
       "statement_columns": "Linha {{line}}: o número de colunas não confere. Nada foi importado.",
       "statement_date": "Linha {{line}}: data não reconhecida. Nada foi importado.",
-      "statement_amount": "Linha {{line}}: valor não reconhecido. Nada foi importado."
+      "statement_amount": "Linha {{line}}: valor não reconhecido. Nada foi importado.",
+      "too_many": "São atendimentos demais. Escolha um período menor.",
+      "statement_side": "Linha {{line}}: não dá para saber se é débito ou crédito. Nada foi importado."
     }
   },
   "stock": {
@@ -4302,7 +4311,6 @@
     "choose": "Assinar",
     "change": "Trocar",
     "chooseOf": "{{action}}: {{plan}}, {{price}}",
-    "confirmChange": "Trocar para {{plan}}, {{price}}? Plano mais caro vale na hora, com a diferença proporcional. Plano mais barato vale no próximo período.",
     "nothingLost": "Trocar ou cancelar não apaga nada. A leitura e a exportação dos dados continuam liberadas.",
     "cancel": "Cancelar assinatura",
     "confirmCancel": "Cancelar a assinatura? Ela vale até {{date}}. Depois, a organização continua lendo e exportando, sem criar nada novo.",
@@ -4387,7 +4395,7 @@
       "checkout_closed": "Esta página de pagamento não vale mais. Escolha o plano de novo.",
       "checkout_not_found": "Página de pagamento não encontrada.",
       "payment_declined": "Pagamento recusado (simulado). Nada foi cobrado e nada mudou.",
-      "subscription_ended": "Esta assinatura já terminou.",
+      "subscription_ended": "O período pago já terminou. Assine de novo.",
       "subscription_not_found": "Assinatura não encontrada.",
       "not_subscribed": "Não há assinatura em vigor.",
       "already_subscribed": "Já existe uma assinatura. Troque o plano em vez de assinar de novo.",
@@ -4397,7 +4405,17 @@
       "price_not_found": "Este preço não está mais à venda.",
       "unknown_plan": "Plano desconhecido.",
       "operator_organization": "A organização que opera a instalação não assina.",
-      "idempotency_key_reused": "Este pedido já foi enviado com outros dados. Atualize e tente de novo."
-    }
+      "idempotency_key_reused": "Este pedido já foi enviado com outros dados. Atualize e tente de novo.",
+      "nothing_due": "Não há fatura em aberto.",
+      "organization_not_active": "A organização precisa estar ativa para assinar ou mudar de plano.",
+      "provider_unavailable": "O fornecedor de cobrança não respondeu. Tente de novo em alguns minutos."
+    },
+    "check": "Já paguei, conferir",
+    "payInvoice": "Pagar a fatura em aberto",
+    "keepPlan": "Continuar no plano atual",
+    "confirmNow": "Trocar para {{plan}}, {{price}}? Vale agora, com cobrança da diferença proporcional aos dias que faltam.",
+    "confirmLater": "Trocar para {{plan}}, {{price}}? Vale a partir de {{date}}, quando termina o período já pago.",
+    "confirmEnd": "Cancelar agora? Como o pagamento não passou, a assinatura encerra agora e anula a fatura em aberto. Dá para criar e alterar até {{date}}; depois, só leitura e exportação.",
+    "unconfirmed": "A renovação ainda não foi confirmada"
   }
 }

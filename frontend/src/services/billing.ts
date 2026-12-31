@@ -8,9 +8,11 @@ const data = async <T>(call: Promise<{ data: T }>) => (await call).data;
 const keyed = (key: string) => ({ headers: { "Idempotency-Key": key } });
 
 export const fetchSubscription = () => data(api.get<Subscription>("/subscription"));
-export const openCheckout = (priceId: number, key: string) => data(api.post<{ url: string }>("/subscription/checkouts", { price_id: priceId }, keyed(key)));
+export const openCheckout = (priceId: number, key: string) => data(api.post<{ url: string | null }>("/subscription/checkouts", { price_id: priceId }, keyed(key)));
 export const changePlan = (priceId: number, key: string) => data(api.post<Subscription>("/subscription/change", { price_id: priceId }, keyed(key)));
 export const cancelSubscription = () => data(api.post<Subscription>("/subscription/cancel"));
+export const refreshSubscription = () => data(api.post<Subscription>("/subscription/refresh"));
+export const openInvoicePage = () => data(api.post<{ url: string }>("/subscription/payment"));
 export const resumeSubscription = () => data(api.post<Subscription>("/subscription/resume"));
 export const fetchSimulatedCheckout = (reference: string) => data(api.get<SimulatedCheckout>(`/subscription/simulator/${reference}`));
 export const paySimulatedCheckout = (reference: string, outcome: Outcome) => api.post(`/subscription/simulator/${reference}`, { outcome });

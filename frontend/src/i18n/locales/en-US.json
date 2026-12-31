@@ -1570,6 +1570,7 @@
     "finance_payment_posted": "Recorded a payment made",
     "finance_payment_undone": "Undid a payment",
     "stock_item_saved": "Saved a supply item",
+    "stock_lot_expiry_corrected": "Lot expiry corrected",
     "stock_entry": "Recorded a stock entry",
     "stock_exit": "Recorded a stock exit",
     "stock_discard": "Recorded a stock discard",
@@ -4042,7 +4043,8 @@
       "rule": "{{name}}, {{service}}, since {{date}}",
       "anyService": "Any service",
       "percent": "Percentage for the professional",
-      "saveRule": "Save percentage"
+      "saveRule": "Save percentage",
+      "left": "{{name}} (no longer here)"
     },
     "statement": {
       "file": "Bank statement",
@@ -4067,14 +4069,19 @@
       "ignoreOf": "Set aside: {{line}}",
       "ignoreHint": "For what is not the clinic's, such as a fee or a transfer between accounts.",
       "reopen": "Check again",
-      "reopenOf": "Check again: {{line}}"
+      "reopenOf": "Check again: {{line}}",
+      "account": "Bank account (optional)",
+      "accountHint": "Fill it in if the clinic has more than one account, always with the same name.",
+      "onAccount": "{{date}}, {{account}}"
     },
     "prices": {
       "how": "Each price applies from a date. Changing a price does not change what was already charged.",
       "save": "Save price",
       "currency": "Currency",
       "currencyHint": "Choose it before recording any amount. After the first entry it can no longer change.",
-      "currencyLocked": "The currency can no longer change because there are entries."
+      "currencyLocked": "The currency can no longer change because there are entries.",
+      "currencyClears": "Changing the currency erases the prices and the statement already imported, because their amounts are in the previous currency.",
+      "currencyChange": "Change currency"
     },
     "report": {
       "title": "Report",
@@ -4082,8 +4089,8 @@
       "exportHint": "The file has the entries for the period, without the service provided or the written reasons. The download is recorded in the audit log.",
       "period": "In the period",
       "today": "As of today",
-      "byMonth": "Received by month",
-      "byMethod": "Received by payment method",
+      "byMonth": "Money in by month, net of refunds",
+      "byMethod": "Money in by payment method, net of refunds",
       "byService": "Charged by service",
       "noService": "Items not in the price list",
       "none": "Nothing in this period.",
@@ -4170,12 +4177,14 @@
       "package_differs": "The package is for another person or service.",
       "package_expired": "The package expired before this visit.",
       "package_finished": "All sessions have been used.",
-      "no_credit": "That credit is not available.",
+      "no_credit": "The patient did not have that credit on this date.",
       "before_original": "The refund cannot be before the payment.",
       "statement_format": "The file was not recognised. It must be a CSV with the columns date, amount and description.",
       "statement_columns": "Line {{line}}: the number of columns does not match. Nothing was imported.",
       "statement_date": "Line {{line}}: date not recognised. Nothing was imported.",
-      "statement_amount": "Line {{line}}: amount not recognised. Nothing was imported."
+      "statement_amount": "Line {{line}}: amount not recognised. Nothing was imported.",
+      "too_many": "Too many visits. Choose a shorter period.",
+      "statement_side": "Line {{line}}: cannot tell whether it is a debit or a credit. Nothing was imported."
     }
   },
   "stock": {
@@ -4302,7 +4311,6 @@
     "choose": "Subscribe",
     "change": "Change",
     "chooseOf": "{{action}}: {{plan}}, {{price}}",
-    "confirmChange": "Change to {{plan}}, {{price}}? A more expensive plan applies at once, with a proportional difference. A cheaper one applies in the next period.",
     "nothingLost": "Changing or cancelling erases nothing. Reading and exporting the data stay available.",
     "cancel": "Cancel subscription",
     "confirmCancel": "Cancel the subscription? It stays valid until {{date}}. After that, the organization can still read and export, but not create anything new.",
@@ -4387,7 +4395,7 @@
       "checkout_closed": "This payment page is no longer valid. Choose the plan again.",
       "checkout_not_found": "Payment page not found.",
       "payment_declined": "Payment declined (simulated). Nothing was charged and nothing changed.",
-      "subscription_ended": "This subscription has already ended.",
+      "subscription_ended": "The paid period has ended. Subscribe again.",
       "subscription_not_found": "Subscription not found.",
       "not_subscribed": "There is no active subscription.",
       "already_subscribed": "There is already a subscription. Change the plan instead of subscribing again.",
@@ -4397,7 +4405,17 @@
       "price_not_found": "This price is no longer for sale.",
       "unknown_plan": "Unknown plan.",
       "operator_organization": "The organization that operates the installation does not subscribe.",
-      "idempotency_key_reused": "This request was already sent with other data. Refresh and try again."
-    }
+      "idempotency_key_reused": "This request was already sent with other data. Refresh and try again.",
+      "nothing_due": "There is no open invoice.",
+      "organization_not_active": "The organization must be active to subscribe or change plans.",
+      "provider_unavailable": "The billing provider did not answer. Try again in a few minutes."
+    },
+    "check": "I already paid, check",
+    "payInvoice": "Pay the open invoice",
+    "keepPlan": "Stay on the current plan",
+    "confirmNow": "Change to {{plan}}, {{price}}? It applies now, and the difference is charged for the remaining days.",
+    "confirmLater": "Change to {{plan}}, {{price}}? It applies from {{date}}, when the paid period ends.",
+    "confirmEnd": "Cancel now? Since the payment did not go through, the subscription ends now and the open invoice is voided. You can create and change things until {{date}}; after that, only reading and exporting.",
+    "unconfirmed": "The renewal has not been confirmed yet"
   }
 }

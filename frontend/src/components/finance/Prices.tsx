@@ -66,14 +66,25 @@ export default function Prices() {
 function CurrencyChoice({ settings }: { settings: FinanceSettings }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const save = useMutation({ mutationFn: saveFinanceCurrency, onSettled: () => client.invalidateQueries({ queryKey: ["finance"] }) });
+  const [chosen, setChosen] = useState<Currency | null>(null);
+  const save = useMutation({ mutationFn: saveFinanceCurrency, onSuccess: () => setChosen(null), onSettled: () => client.invalidateQueries({ queryKey: ["finance"] }) });
+  const next = chosen && chosen !== settings.currency ? chosen : null;
   return (
-    <section className="max-w-sm">
+    <section className="grid max-w-sm gap-4">
       <FormField hint={t(settings.currency_locked ? "finance.prices.currencyLocked" : "finance.prices.currencyHint")} label={t("finance.prices.currency")}>
-        <select className="field" disabled={settings.currency_locked || save.isPending} onChange={(event) => save.mutate(event.target.value as Currency)} value={settings.currency}>
+        <select className="field" disabled={settings.currency_locked || save.isPending} onChange={(event) => { save.reset(); setChosen(event.target.value as Currency); }} value={next ?? settings.currency}>
           {CURRENCIES.map((currency) => <option key={currency} value={currency}>{t(`finance.currencies.${currency}`)}</option>)}
         </select>
       </FormField>
+      {next ? (
+        <div className="grid gap-3">
+          <p className="text-sm font-bold">{t("finance.prices.currencyClears")}</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-primary" disabled={save.isPending} onClick={() => save.mutate(next)} type="button">{t("finance.prices.currencyChange")}</button>
+            <button className="btn-secondary" onClick={() => setChosen(null)} type="button">{t("common.cancel")}</button>
+          </div>
+        </div>
+      ) : null}
       <Problem error={save.error} />
     </section>
   );

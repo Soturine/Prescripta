@@ -115,6 +115,17 @@ test("uma clínica assina, muda de plano, cancela e continua lendo e levando os 
   await panel.getByRole("button", { name: /^Assinar: Consultório/ }).click();
   await page.getByRole("button", { name: "Simular pagamento aprovado" }).click();
   await expect(panel.getByText("Em dia", { exact: true })).toBeVisible();
+
+  // O pagamento seguinte não passa: a clínica regulariza sozinha pela fatura em aberto.
+  await operator();
+  await page.getByRole("button", { name: /^Virar período, recusado: Espaço Escuta/ }).click();
+  await expect(page.getByText("Pagamento atrasado", { exact: true })).toBeVisible();
+  await clinic();
+  await page.goto("/organization");
+  await expectAccessible(page);
+  await panel.getByRole("button", { name: "Pagar a fatura em aberto" }).click();
+  await page.getByRole("button", { name: "Simular pagamento aprovado" }).click();
+  await expect(panel.getByText("Em dia", { exact: true })).toBeVisible();
 });
 
 test("o estoque sai pelo lote que vence antes e não deixa tirar mais do que há", async ({ page }) => {

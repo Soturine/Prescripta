@@ -53,7 +53,7 @@ export default function Bills() {
             </li>
           ))}
         </ul>
-        <Pager onChange={setPage} page={page} total={query.data?.total ?? 0} />
+        <Pager onChange={setPage} page={page} total={query.data?.total} />
       </section>
       <Payouts onCreated={setOpened} />
       {adding ? <NewBill onClose={() => setAdding(false)} onCreated={(id) => { setAdding(false); setOpened(id); }} /> : null}
