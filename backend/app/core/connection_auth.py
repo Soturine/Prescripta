@@ -11,7 +11,7 @@ from app.core.auth import BearerToken, check_organization
 from app.database.models import UserModel
 from app.database.session import DbSession
 from app.database.tenancy import declare
-from app.domain.connection import NEEDS, Scope
+from app.domain.connection import NEEDS, ConnectionScope
 from app.domain.organization import Module
 from app.services.connection_service import find_by_token
 from app.services.organization_service import modules_of
@@ -28,7 +28,7 @@ def _refuse(code: int, reason: str, message: str) -> HTTPException:
     return HTTPException(code, detail={"code": reason, "message": message}, headers=headers)
 
 
-def connection_with(scope: Scope, module: Module) -> Callable[..., Caller]:
+def connection_with(scope: ConnectionScope, module: Module) -> Callable[..., Caller]:
     def dependency(request: Request, credentials: BearerToken, db: DbSession) -> Caller:
         connection = find_by_token(db, credentials.credentials) if credentials else None
         if connection is None or not connection.user.is_active:

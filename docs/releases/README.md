@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.8.0 — Other Countries, Other Systems and Deployment](v1.8.0.md)
 - [v1.7.0 — Clinic Finance, Simulated Subscriptions and Supplies](v1.7.0.md)
 - [v1.6.0 — Patient Portal](v1.6.0.md)
 - [v1.5.0 — Records for Each Profession, Repeating Visits and Scanned Documents](v1.5.0.md)

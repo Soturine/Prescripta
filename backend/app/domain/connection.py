@@ -15,7 +15,7 @@ class ConnectionProblem(ValueError):
         self.code = code
 
 
-class Scope(StrEnum):
+class ConnectionScope(StrEnum):
     """Escrita dos escopos de recurso do SMART App Launch 2; os dois últimos são do Prescripta."""
 
     PATIENT = "user/Patient.rs"
@@ -27,13 +27,13 @@ class Scope(StrEnum):
 
 
 # O escopo é um teto. Quem perde a capacidade perde a conexão junto.
-NEEDS: dict[Scope, Capability] = {
-    Scope.PATIENT: Capability.PATIENT_READ,
-    Scope.ALLERGY: Capability.PATIENT_READ,
-    Scope.CONDITION: Capability.PATIENT_READ,
-    Scope.MEDICATION: Capability.PATIENT_READ,
-    Scope.IMPORT: Capability.RECONCILIATION_REVIEW,
-    Scope.ORDER_SIGN: Capability.PRESCRIPTION_CHECK,
+NEEDS: dict[ConnectionScope, Capability] = {
+    ConnectionScope.PATIENT: Capability.PATIENT_READ,
+    ConnectionScope.ALLERGY: Capability.PATIENT_READ,
+    ConnectionScope.CONDITION: Capability.PATIENT_READ,
+    ConnectionScope.MEDICATION: Capability.PATIENT_READ,
+    ConnectionScope.IMPORT: Capability.RECONCILIATION_REVIEW,
+    ConnectionScope.ORDER_SIGN: Capability.PRESCRIPTION_CHECK,
 }
 
 

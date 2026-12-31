@@ -4,18 +4,18 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.domain.connection import MAX_DAYS, ConnectionStatus, Scope
+from app.domain.connection import MAX_DAYS, ConnectionScope, ConnectionStatus
 
 
 class ConnectionRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120, description="O sistema que vai se conectar.")
     purpose: str = Field(min_length=5, max_length=300, description="Para quê, e com que base.")
-    scopes: list[Scope] = Field(min_length=1, max_length=len(Scope))
+    scopes: list[ConnectionScope] = Field(min_length=1, max_length=len(ConnectionScope))
     days: int = Field(default=90, ge=1, le=MAX_DAYS)
 
     @field_validator("scopes")
     @classmethod
-    def _once(cls, value: list[Scope]) -> list[Scope]:
+    def _once(cls, value: list[ConnectionScope]) -> list[ConnectionScope]:
         return sorted(set(value))
 
 
@@ -23,7 +23,7 @@ class ConnectionRead(BaseModel):
     id: int
     name: str
     purpose: str
-    scopes: list[Scope]
+    scopes: list[ConnectionScope]
     status: ConnectionStatus
     owner: str
     mine: bool

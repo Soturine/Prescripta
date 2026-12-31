@@ -6688,7 +6688,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/app__domain__connection__Scope"
+              "$ref": "#/components/schemas/ConnectionScope"
             },
             "title": "Scopes",
             "type": "array"
@@ -6737,7 +6737,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/app__domain__connection__Scope"
+              "$ref": "#/components/schemas/ConnectionScope"
             },
             "maxItems": 6,
             "minItems": 1,
@@ -6752,6 +6752,19 @@
         ],
         "title": "ConnectionRequest",
         "type": "object"
+      },
+      "ConnectionScope": {
+        "description": "Escrita dos escopos de recurso do SMART App Launch 2; os dois últimos são do Prescripta.",
+        "enum": [
+          "user/Patient.rs",
+          "user/AllergyIntolerance.rs",
+          "user/Condition.rs",
+          "user/MedicationStatement.rs",
+          "import/Bundle.c",
+          "cds/order-sign"
+        ],
+        "title": "ConnectionScope",
+        "type": "string"
       },
       "ConnectionStatus": {
         "enum": [
@@ -20069,7 +20082,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/app__domain__portal__Scope"
+              "$ref": "#/components/schemas/Scope"
             },
             "title": "Scopes",
             "type": "array"
@@ -20404,7 +20417,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/app__domain__portal__Scope"
+              "$ref": "#/components/schemas/Scope"
             },
             "maxItems": 3,
             "title": "Scopes",
@@ -20776,7 +20789,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/app__domain__portal__Scope"
+              "$ref": "#/components/schemas/Scope"
             },
             "title": "Scopes",
             "type": "array"
@@ -25866,6 +25879,15 @@
         "title": "ScansRead",
         "type": "object"
       },
+      "Scope": {
+        "enum": [
+          "appointments",
+          "documents",
+          "requests"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
       "SensitivityAnalysisConfig": {
         "additionalProperties": false,
         "properties": {
@@ -30066,28 +30088,6 @@
         ],
         "title": "WaitlistRead",
         "type": "object"
-      },
-      "app__domain__connection__Scope": {
-        "description": "Escrita dos escopos de recurso do SMART App Launch 2; os dois últimos são do Prescripta.",
-        "enum": [
-          "user/Patient.rs",
-          "user/AllergyIntolerance.rs",
-          "user/Condition.rs",
-          "user/MedicationStatement.rs",
-          "import/Bundle.c",
-          "cds/order-sign"
-        ],
-        "title": "Scope",
-        "type": "string"
-      },
-      "app__domain__portal__Scope": {
-        "enum": [
-          "appointments",
-          "documents",
-          "requests"
-        ],
-        "title": "Scope",
-        "type": "string"
       }
     },
     "securitySchemes": {

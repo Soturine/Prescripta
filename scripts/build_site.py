@@ -52,6 +52,7 @@ GALLERY = {
     "g10": "scanned-review",
     "g11": "portal-release",
     "g12": "finance-charge",
+    "g13": "connections",
 }
 
 

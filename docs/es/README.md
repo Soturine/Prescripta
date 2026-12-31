@@ -18,4 +18,5 @@ Aquí están las guías esenciales. El resto de la [documentación](../README.md
 La presentación del proyecto está en el [README en español](../../README.es.md).
 
 Las reglas y el catálogo de medicamentos son de demostración. El catálogo es brasileño, con fuentes de Brasil como Anvisa y
-la DCB, y solo sirve de referencia para ese país.
+la DCB, y solo sirve de referencia para ese país. En una organización de otro país, los bloqueos y las alertas siguen apareciendo, pero
+ninguna prescripción sale como adecuada.

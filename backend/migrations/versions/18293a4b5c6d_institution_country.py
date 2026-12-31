@@ -22,4 +22,14 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Sem o país, a versão anterior trataria a regra brasileira como local e poderia dar resposta
+    # favorável fora do Brasil.
+    abroad = op.get_bind().scalar(
+        sa.text("SELECT COUNT(*) FROM institutions WHERE country <> 'BR' OR locale = 'es-ES'")
+    )
+    if abroad:
+        raise RuntimeError(
+            f"{abroad} organizações fora do Brasil ou em espanhol. A versão anterior não as "
+            "conhece. Transfira ou encerre cada uma antes de voltar."
+        )
     op.drop_column("institutions", "country")

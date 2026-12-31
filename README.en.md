@@ -232,8 +232,9 @@ Details are in [architecture](docs/architecture/overview.md), the
 
 - It does not serve real people, issue prescriptions or connect to Brazil's RNDS or SNCR, or to hospitals.
 - It does not cover every drug: the catalog holds a few dozen substances.
-- It is not a FHIR server and does not implement CDS Hooks or SMART App Launch. The OMOP CDM 5.4 adapter is
-  partial.
+- It talks to other systems over FHIR R4 and CDS Hooks, with no conformance certificate and tested only against simulators.
+  SMART App Launch works for local testing only, and the OMOP CDM 5.4 adapter is partial.
+- The catalog and the rules are Brazilian. Outside Brazil, the check never clears anything as suitable.
 - It does not read handwriting. Printed scans are read on the server itself, and each number must be checked.
 - It does not move money, issue tax documents or handle insurance. Finance records what was already paid, and the
   subscription to the system itself is simulated.

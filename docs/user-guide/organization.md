@@ -37,10 +37,23 @@ dinheiro se move e nenhum cartão é pedido.
 
 O que a clínica cobra dos pacientes fica no [Financeiro](finance.md).
 
+## Conectar outro sistema
+
+1. Quem atende pede a conexão em **Segurança da conta**, com finalidade, prazo e o que o sistema poderá fazer. O código aparece uma
+   vez.
+2. A administração confere e aprova aqui, em **Organização**. Sem isso, o código não funciona.
+3. Para encerrar, qualquer uma das duas pessoas escolhe **Encerrar**. Vale na hora.
+
+O outro sistema vê só os pacientes de quem pediu. O que ele envia fica em **Importações clínicas** até alguém decidir item por
+item. Detalhes para a equipe técnica em [conectar outro sistema](../interoperability/connecting.md).
+
 ## Levar os dados
 
 Em **Organização**, **Exportar tudo** pede a sua senha e baixa um ZIP com todos os registros e documentos. O arquivo contém o
 prontuário inteiro e não é cifrado. Guarde em local seguro.
+
+Para mudar de instalação, existe outro arquivo, que só quem opera gera. Veja
+[transferir uma organização](../operations/organizations.md).
 
 ## Encerrar a organização
 

@@ -12,7 +12,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, status
 from app.api.routes.cds import cds_prescription_check
 from app.core.connection_auth import Caller, connection_with
 from app.database.session import DbSession
-from app.domain.connection import Scope
+from app.domain.connection import ConnectionScope
 from app.domain.organization import Module
 from app.integrations.adapters.fhir.cds_hooks import (
     DISCOVERY,
@@ -26,7 +26,9 @@ from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 
 router = APIRouter(prefix="/cds-services", tags=["cds-hooks"])
-Signer = Annotated[Caller, Depends(connection_with(Scope.ORDER_SIGN, Module.MEDICATION_SAFETY))]
+Signer = Annotated[
+    Caller, Depends(connection_with(ConnectionScope.ORDER_SIGN, Module.MEDICATION_SAFETY))
+]
 SOURCE = HookSource(label="Prescripta, demonstração com catálogo brasileiro")
 _NOT_CHECKED = "Não conferido. A falta de alerta não quer dizer que o pedido é seguro."
 _PARTS = {

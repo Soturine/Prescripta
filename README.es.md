@@ -237,7 +237,8 @@ Los detalles están en la [arquitectura](docs/architecture/overview.md), el
   nacionales de Brasil.
 - No cubre todos los medicamentos: el catálogo tiene unas pocas decenas de sustancias. Es brasileño y solo sirve de
   referencia para Brasil.
-- No es un servidor FHIR ni implementa CDS Hooks o SMART App Launch. El adaptador OMOP CDM 5.4 es parcial.
+- Se comunica con otros sistemas en FHIR R4 y CDS Hooks, sin certificado de conformidad y probado solo con simuladores. SMART
+  App Launch funciona únicamente para pruebas locales, y el adaptador OMOP CDM 5.4 es parcial.
 - No lee textos manuscritos. Las páginas impresas y escaneadas se leen en el propio servidor, y hay que revisar cada cifra.
 - No mueve dinero, no emite facturas y no factura a aseguradoras. Finanzas anota lo que ya se ha pagado, y la
   suscripción al propio sistema es simulada.

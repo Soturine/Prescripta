@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.database.connection_models import ApiConnectionModel
 from app.database.models import UserModel
 from app.database.tenancy import act_for_institution, declare
-from app.domain.connection import NEEDS, ConnectionProblem, ConnectionStatus, Scope
+from app.domain.connection import NEEDS, ConnectionProblem, ConnectionScope, ConnectionStatus
 from app.domain.user import Capability
 from app.schemas.connection_schema import ConnectionIssued, ConnectionRead, ConnectionRequest
 from app.services.audit_service import AuditService
@@ -74,7 +74,7 @@ class ConnectionService:
             id=connection.id,
             name=connection.name,
             purpose=connection.purpose,
-            scopes=[Scope(scope) for scope in connection.scopes],
+            scopes=[ConnectionScope(scope) for scope in connection.scopes],
             status=status_of(connection, datetime.now(UTC)),
             owner=connection.user.name,
             mine=connection.user_id == self.user.id,

@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.7.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.8.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -71,6 +71,29 @@ clínico.
 - A conferência das assinaturas depende de alguém acionar. Não há tarefa periódica.
 - O resumo do período fechado acusa mudança feita por fora. Quem controla o banco pode refazê-lo.
 - O estoque não dá baixa sozinho pelo atendimento e não tem compras nem custo.
+
+## Outros países e idiomas
+
+- Só existe catálogo e regra do Brasil. Fora dele, a conferência nunca sai favorável, e o sistema serve para agenda, registros e
+  financeiro.
+- Há perfis de Brasil, Espanha e Estados Unidos, e um genérico. CPF, CNS, DNI e NIE têm o dígito conferido. Nenhum foi revisado por
+  profissional ou advogado do país.
+- O texto das regras de prescrição e os relatórios só existem em português.
+- A tradução para o espanhol foi revisada por uma segunda leitura automática, não por tradutor da área da saúde.
+
+## Conexões com outros sistemas
+
+- FHIR R4, CDS Hooks e SMART foram testados com simuladores e com o validador oficial do FHIR, nunca com produto de terceiros.
+- A busca por SMART só existe no modo local. RNDS, TISS, HL7 v2 e DICOM não têm código.
+- Não há aviso automático quando uma conexão é usada fora do comum. A auditoria mostra cada leitura.
+- Mudar uma organização de instalação exige uma instalação vazia da mesma versão. Duas organizações não podem ser juntadas.
+
+## Implantação
+
+- O ensaio com HTTPS e cópia cifrada roda em um computador e em um conjunto pequeno de dados. Os tempos medidos não valem para uma
+  clínica com anos de registro.
+- As medidas de uso ficam na memória de um processo e recomeçam quando ele reinicia.
+- Edge e uso sem internet não existem.
 
 ## Agenda
 

@@ -17,7 +17,7 @@ from app.core.connection_auth import Caller, connection_with
 from app.database.connection_models import ApiConnectionModel
 from app.database.models import PatientModel
 from app.database.session import DbSession
-from app.domain.connection import Scope
+from app.domain.connection import ConnectionScope
 from app.domain.organization import Module
 from app.integrations.adapters.fhir.fhir_bundle_importer import FhirBundleImporter
 from app.integrations.adapters.fhir.fhir_exporter import (
@@ -72,7 +72,7 @@ router = APIRouter(
 )
 
 
-def _reads(scope: Scope) -> Any:
+def _reads(scope: ConnectionScope) -> Any:
     return Depends(connection_with(scope, Module.RECORDS))
 
 
@@ -122,7 +122,7 @@ def read_metadata(request: Request) -> Resource:
 def search_patients(
     request: Request,
     db: DbSession,
-    caller: Annotated[Caller, _reads(Scope.PATIENT)],
+    caller: Annotated[Caller, _reads(ConnectionScope.PATIENT)],
     count: Count = 20,
     after: Annotated[int, Query(ge=0, description="Vem pronto no link `next`.")] = 0,
     patient_id: Annotated[int | None, Query(alias="_id", ge=1)] = None,
@@ -143,7 +143,7 @@ def search_patients(
 
 @router.get("/Patient/{patient_id}")
 def read_patient(
-    patient_id: int, db: DbSession, caller: Annotated[Caller, _reads(Scope.PATIENT)]
+    patient_id: int, db: DbSession, caller: Annotated[Caller, _reads(ConnectionScope.PATIENT)]
 ) -> Resource:
     patient = _patient(caller, db, patient_id)
     _disclosed(caller, db, "Patient", [patient.id])
@@ -168,7 +168,7 @@ def _list(kind: str, reference: str, request: Request, db: Session, caller: Call
 def search_allergies(
     request: Request,
     db: DbSession,
-    caller: Annotated[Caller, _reads(Scope.ALLERGY)],
+    caller: Annotated[Caller, _reads(ConnectionScope.ALLERGY)],
     patient: PatientReference,
 ) -> Resource:
     return _list("AllergyIntolerance", patient, request, db, caller)
@@ -178,7 +178,7 @@ def search_allergies(
 def search_conditions(
     request: Request,
     db: DbSession,
-    caller: Annotated[Caller, _reads(Scope.CONDITION)],
+    caller: Annotated[Caller, _reads(ConnectionScope.CONDITION)],
     patient: PatientReference,
 ) -> Resource:
     return _list("Condition", patient, request, db, caller)
@@ -188,7 +188,7 @@ def search_conditions(
 def search_medications(
     request: Request,
     db: DbSession,
-    caller: Annotated[Caller, _reads(Scope.MEDICATION)],
+    caller: Annotated[Caller, _reads(ConnectionScope.MEDICATION)],
     patient: PatientReference,
 ) -> Resource:
     return _list("MedicationStatement", patient, request, db, caller)
@@ -198,7 +198,7 @@ def search_medications(
 def send_bundle(
     bundle: Annotated[Resource, Body()],
     db: DbSession,
-    caller: Annotated[Caller, _reads(Scope.IMPORT)],
+    caller: Annotated[Caller, _reads(ConnectionScope.IMPORT)],
     key: Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=120)],
     patient: Annotated[
         str | None,

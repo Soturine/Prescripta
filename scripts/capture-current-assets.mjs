@@ -503,6 +503,8 @@ try {
     ["admin", "/finance?tab=reports", "finance-report"],
     ["admin", "/stock", "stock"],
     ["escuta", "/organization", "subscription"],
+    ["farmacia", "/account/security", "connection-request"],
+    ["admin", "/organization", "connections"],
   ]) {
     await login(page, role);
     await navigate(page, route);
@@ -531,6 +533,17 @@ try {
       await page.getByRole("dialog").getByText("Recebimento", { exact: true }).waitFor();
     }
     if (name === "subscription") await page.getByRole("region", { name: "Assinatura do Prescripta" }).evaluate((panel) => { panel.scrollIntoView(); window.scrollBy(0, -96); });
+    if (name === "connection-request") {
+      // O código aparece nesta tela: preenche o pedido, sem guardar a imagem dela.
+      await page.getByRole("button", { name: "Pedir conexão" }).click();
+      await page.getByLabel("Nome do outro sistema").fill("Prontuário Simulado");
+      await page.getByLabel("Para que serve").fill("Conferir prescrições de teste antes de assinar");
+      for (const box of await page.getByRole("region", { name: "Conexões com outros sistemas" }).getByRole("checkbox").all()) await box.check();
+      await page.getByRole("button", { name: "Enviar pedido" }).click();
+      await page.getByLabel("Código de acesso").waitFor();
+      continue;
+    }
+    if (name === "connections") await page.getByRole("button", { name: "Aprovar Prontuário Simulado" }).evaluate((button) => button.scrollIntoView({ block: "center" }));
     if (name === "organization-switch") {
       await page.locator("details > summary").first().click();
       await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();

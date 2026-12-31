@@ -127,6 +127,7 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | [Checagem clínica](docs/user-guide/prescription-check.md) | Dose, alergia, interação, condição, idade e cobertura em um só resultado. |
 | [Farmácia clínica](docs/user-guide/pharmacy.md) | Registrar intervenções e revisar exceções com um segundo profissional. |
 | [Reconciliação](docs/user-guide/medication-reconciliation.md) | Importar JSON, CSV ou um recorte de FHIR R4 e decidir cada diferença. |
+| [Conexões](docs/interoperability/connecting.md) | Deixar outro sistema ler, enviar dados para revisão ou perguntar antes de assinar, por prazo e com aprovação. |
 | [Protocolos](docs/user-guide/protocols.md) | Passos educacionais de emergência, com registro de execução. |
 
 ### Evidência, pesquisa e governança
@@ -228,7 +229,9 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 
 - Não atende pessoas reais, não emite receita e não se conecta à RNDS, ao SNCR ou a hospitais.
 - Não cobre todos os medicamentos: o catálogo tem poucas dezenas de substâncias.
-- Não é um servidor FHIR nem implementa CDS Hooks ou SMART App Launch. O adaptador OMOP CDM 5.4 é parcial.
+- Conversa com outros sistemas em FHIR R4 e CDS Hooks, sem certificado de conformidade e testado só com simuladores. O SMART App
+  Launch funciona apenas para teste local, e o adaptador OMOP CDM 5.4 é parcial.
+- O catálogo e as regras são brasileiros. Fora do Brasil, a conferência não libera nada como adequado.
 - Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
 - Não move dinheiro, não emite nota fiscal e não fatura convênio. O financeiro anota o que já foi pago, e a assinatura do
   próprio sistema é simulada.

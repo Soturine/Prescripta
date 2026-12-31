@@ -30,6 +30,9 @@ O dinheiro tem três permissões separadas. `finance.receive` cobra pela tabela 
 financeiro: preços, descontos, estornos, despesas, repasses e fechamento. `subscription.manage` cuida do que a
 organização paga pelo Prescripta. No estoque de insumos, `stock.use` retira e `stock.manage` cuida do cadastro.
 
+Quem trabalha sozinho pode cuidar da própria agenda, dos convites do portal e dos recebimentos. Em **Acessos e perfis**, marque
+**Também cuida da recepção** para profissionais que conduzem atendimento. O papel continua o mesmo.
+
 ## Dados, auditoria, IA e autoridade
 
 Usuários, papéis e capacidades são persistidos; alterações e negações relevantes podem ser auditadas. A IA não concede acesso. A decisão do backend sobre a requisição atual é autoritativa.
