@@ -256,9 +256,13 @@ completo de cada versão vai anexado à release. Regras em `docs/api/README.md`.
 Contexto: identificar substância por nome livre falha com sal, grafia e marca. A Anvisa publica a lista
 DCB, sem API, e o acesso automático às páginas foi recusado.
 
-Decisão: o operador baixa a lista, salva como CSV e a importa por `python -m app.cli.dcb`. A importação mostra o que
+Decisão: o operador baixa a planilha e a importa por `python -m app.cli.dcb`. A importação mostra o que
 entra, sai e muda de nome, guarda o hash do arquivo e só passa a valer quando o operador a ativa. A
 versão anterior pode voltar. Nome sem correspondência única continua sem código, para revisão.
 
-Limites: o importador foi testado com listas sintéticas no mesmo formato, não com o arquivo oficial. A
-DCB identifica a substância; não traz dose, interação nem contraindicação.
+Atualização de 31/12/2026: a planilha da IN 473/2026 foi obtida pelo operador e importada. Ela traz CAS
+convertidos em data pelo Excel e alguns inválidos. O importador lê o arquivo original, conserta só o que o
+dígito verificador confirma, deixa o resto em branco e relata. A leitura usa a biblioteca padrão, com limite
+de tamanho e sem DTD, para não acrescentar dependência.
+
+Limites: a DCB identifica a substância; não traz dose, interação nem contraindicação.

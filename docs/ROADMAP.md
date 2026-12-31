@@ -97,8 +97,8 @@ demonstrativa enquanto não existir validação independente.
 
 Em ordem de valor. Nenhum tem data.
 
-1. **Catálogo brasileiro.** Importar a lista DCB oficial com o importador já pronto e curar as
-   diferenças. Identidade oficial não cria regra clínica.
+1. **Catálogo brasileiro.** O importador já lê a planilha oficial da DCB. Falta revisar os dez nomes do
+   catálogo que diferem dela. Identidade oficial não cria regra clínica.
 2. **Revisão por especialistas** das regras de idade, dose e psicotrópicos.
 3. **OCR local e tabelas** em processo isolado, medido com laudos sintéticos.
 4. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.

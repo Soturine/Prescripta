@@ -20,7 +20,9 @@ clínico.
 - O catálogo tem poucas dezenas de substâncias. Substância fora dele gera dados insuficientes.
 - "Penicilina", "sulfa", "insulina" e "anti-inflamatórios" escritos sozinhos ficam sem correspondência:
   definir a que substâncias eles se aplicam depende de fonte e revisão clínica.
-- O importador da lista DCB foi testado com arquivos sintéticos, não com o arquivo oficial da Anvisa.
+- A lista DCB não vem com o projeto: cada instalação importa a sua. Ela reconhece o nome, mas não cria regra.
+- Dez princípios ativos do catálogo não têm a mesma escrita da DCB, como "amlodipino" e "valproato". Os nomes
+  esperam revisão.
 - O efeito da idade no risco agregado (ADR 010) espera revisão de especialista.
 
 ## Documentos

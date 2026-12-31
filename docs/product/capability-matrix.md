@@ -28,7 +28,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Override com segundo revisor | Disponível | Não vale para bloqueio crítico | E2E `clinical-dose.spec.ts` |
 | Farmácia clínica e reconciliação por item | Disponível | Sem integração de dispensação | `test_professional_workflows_v088.py` |
 | Protocolos rápidos | Disponível | Educacionais | `test_emergency_protocols_v082.py` |
-| Importação da lista DCB pelo operador | Parcial | Testada com listas sintéticas; a oficial não foi obtida | `test_dcb_registry.py`, [como importar](../data/anvisa-dcb-import-strategy.md) |
+| Importação da lista DCB pelo operador | Disponível | Lista não distribuída; importada a da IN 473/2026. Só identidade, sem regra | `test_dcb_registry.py`, `test_dcb_spreadsheet.py`, [como importar](../data/anvisa-dcb-import-strategy.md) |
 
 ## Prontuário sintético
 

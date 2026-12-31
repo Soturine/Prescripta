@@ -15,7 +15,7 @@ fornecedor (afirmação comercial, não verificada).
 | Mesma fonte, p. 112 | Chamada em tempo real a IA de terceiro fora do controle do fabricante não atende ao requisito. | Contexto de paciente só vai a provedor local. |
 | RDC 657/2022, oficial | Vigente; revisão na agenda regulatória 2026–2027. | Revisar o enquadramento antes de qualquer uso real. |
 | RDC 1.000/2025, oficial | Receita eletrônica integrada ao SNCR obrigatória a partir de 4 mar. 2027. | Emissão de receita está fora do escopo. |
-| Lista DCB, IN 473/2026 ([biblioteca Anvisa](http://bibliotecadigital.anvisa.gov.br/jspui/handle/anvisa/22551)), oficial | Lista oficial de nomes. O formato do arquivo não pôde ser verificado: o acesso automático foi recusado. | Importação em lote continua planejada. Nenhuma raspagem foi feita. |
+| Lista DCB, IN 473/2026 ([biblioteca Anvisa](http://bibliotecadigital.anvisa.gov.br/jspui/handle/anvisa/22551)), oficial | Lista oficial de nomes. Planilha do Excel, baixada pelo operador; o acesso automático foi recusado. | Importada pelo operador, sem raspagem. |
 
 Este resumo não é parecer jurídico. As páginas citadas devem ser relidas por quem responde pelo
 enquadramento.

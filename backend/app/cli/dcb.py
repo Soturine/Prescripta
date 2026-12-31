@@ -13,20 +13,22 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.database.session import SessionLocal
-from app.services.dcb_registry import DcbError, DcbRegistry
+from app.services.dcb_registry import DcbError, DcbRegistry, read_dcb
 
 
-def _show(title: str, items: tuple[str, ...] | list[str]) -> None:
+def _show(title: str, items: tuple[str, ...] | list[str], limit: int = 10) -> None:
     print(f"{title}: {len(items)}")
-    for item in items[:10]:
+    for item in items[:limit]:
         print(f"  {item}")
-    if len(items) > 10:
-        print(f"  … e mais {len(items) - 10}")
+    if len(items) > limit:
+        print(f"  … e mais {len(items) - limit}")
 
 
 def _import(registry: DcbRegistry, args: argparse.Namespace) -> bool:
+    raw = args.file.read_bytes()
+    reading = read_dcb(raw)
     release = registry.stage(
-        args.file.read_bytes(),
+        raw,
         version=args.version,
         reference=args.reference,
         artifact_name=args.file.name,
@@ -34,6 +36,8 @@ def _import(registry: DcbRegistry, args: argparse.Namespace) -> bool:
     diff = registry.diff(release)
     print(f"{release.id}  {release.version}  {release.entry_count} substâncias  {release.status}")
     print(f"sha256 {release.sha256}")
+    _show("CAS recuperados", reading.repaired_cas)
+    _show("CAS em branco", reading.blank_cas, limit=len(reading.blank_cas))
     _show("Novas", diff.added)
     _show("Removidas", diff.removed)
     _show("Com outro nome", diff.renamed)
@@ -61,9 +65,9 @@ def _status(registry: DcbRegistry, _args: argparse.Namespace) -> bool:
 def main(argv: list[str] | None = None, db: Session | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli.dcb")
     commands = parser.add_subparsers(dest="command", required=True)
-    load = commands.add_parser("import", help="lê o CSV, compara e deixa em conferência")
+    load = commands.add_parser("import", help="lê a planilha, compara e deixa em conferência")
     load.add_argument("file", type=Path)
-    load.add_argument("--version", required=True, help="ex.: IN 462/2026")
+    load.add_argument("--version", required=True, help="ex.: IN 473/2026")
     load.add_argument("--reference", required=True, help="endereço ou ato oficial")
     load.add_argument("--dry-run", action="store_true")
     load.set_defaults(run=_import)
