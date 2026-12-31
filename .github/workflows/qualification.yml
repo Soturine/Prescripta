@@ -52,11 +52,13 @@ jobs:
           alembic upgrade head
           alembic current
           alembic check
-      - name: Seed bounded recovery probe and target database
+      - name: Seed two fictional clinics and create the target database
+        working-directory: backend
         env:
           PGPASSWORD: qualification
+          PRESCRIPTA_DATABASE_URL: postgresql+psycopg://prescripta:qualification@localhost:5432/prescripta_source
         run: |
-          psql -h localhost -U prescripta -d prescripta_source -c 'CREATE TABLE qualification_probe(id integer primary key); INSERT INTO qualification_probe VALUES (1),(2);'
+          python -c 'from app.database.seed import seed_demo_data; from app.database.session import SessionLocal; db = SessionLocal(); seed_demo_data(db); db.commit(); db.close()'
           createdb -h localhost -U prescripta prescripta_restore
       - name: PostgreSQL backup and restore exercise
         env:
