@@ -1584,7 +1584,12 @@
     "subscription_synced": "Suscripción actualizada por el proveedor",
     "platform_billing_price_added": "Precio de plan creado",
     "platform_billing_price_retired": "Precio de plan retirado",
-    "platform_billing_reconciled": "Suscripciones comprobadas con el proveedor"
+    "platform_billing_reconciled": "Suscripciones comprobadas con el proveedor",
+    "connection_requested": "Conexión de otro sistema solicitada",
+    "connection_approved": "Conexión de otro sistema aprobada",
+    "connection_revoked": "Conexión de otro sistema finalizada",
+    "connection_read": "Datos de paciente leídos por otro sistema",
+    "connection_feedback": "Respuesta de otro sistema a la alerta"
   },
   "capabilities": {
     "dashboard_view": "Ver el panel",
@@ -4446,5 +4451,50 @@
     "value": "Número",
     "save": "Guardar documento",
     "refused": "El documento no se ha guardado. Compruebe el tipo y los dígitos."
+  },
+  "connections": {
+    "title": "Conexiones con otros sistemas",
+    "mineDescription": "Un sistema conectado actúa en su nombre: ve solo a sus pacientes y solo lo que usted marque. El acceso de emergencia no le sirve.",
+    "allDescription": "Ninguna conexión funciona antes de su aprobación. Cada lectura queda en la auditoría.",
+    "loadError": "No se han podido cargar las conexiones",
+    "empty": "Ningún sistema conectado.",
+    "about": "En nombre de {{owner}}, hasta el {{date}}.",
+    "used": "Último uso: {{date}}.",
+    "neverUsed": "Todavía no se ha usado.",
+    "states": {
+      "waiting": "Pendiente de aprobación",
+      "active": "Activa",
+      "expired": "Caducada",
+      "revoked": "Finalizada"
+    },
+    "ask": "Pedir conexión",
+    "name": "Nombre del otro sistema",
+    "days": "Validez, en días",
+    "purpose": "Para qué sirve",
+    "purposeHint": "Indique la finalidad y la autorización que la respalda.",
+    "may": "El sistema podrá",
+    "send": "Enviar solicitud",
+    "token": "Código de acceso",
+    "tokenHint": "Cópielo ahora: no se volverá a mostrar. Solo funciona cuando la administración lo apruebe.",
+    "approve": "Aprobar",
+    "approveOf": "Aprobar {{name}}",
+    "revoke": "Finalizar",
+    "revokeOf": "Finalizar {{name}}",
+    "confirmRevoke": "¿Finalizar {{name}}? El código deja de funcionar al momento y no se puede recuperar.",
+    "scopes": {
+      "user_Patient_rs": "Leer el nombre y la fecha de nacimiento",
+      "user_AllergyIntolerance_rs": "Leer las alergias",
+      "user_Condition_rs": "Leer las situaciones clínicas",
+      "user_MedicationStatement_rs": "Leer los medicamentos en uso",
+      "import_Bundle_c": "Enviar datos para que el equipo los revise",
+      "cds_order_sign": "Comprobar una prescripción antes de la firma"
+    },
+    "errors": {
+      "scope_above_person": "La conexión no puede hacer lo que usted no puede.",
+      "not_waiting": "Esta conexión ya se aprobó, ha caducado o se ha finalizado.",
+      "not_found": "Conexión no encontrada.",
+      "invalid": "Revise los campos e inténtelo de nuevo.",
+      "unknown": "No se ha podido completar. Inténtelo de nuevo."
+    }
   }
 }

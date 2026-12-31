@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import SubscriptionPanel from "../components/billing/SubscriptionPanel";
+import Connections from "../components/Connections";
 import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
 import FormField from "../components/FormField";
 import LoadingState from "../components/LoadingState";
@@ -92,6 +93,7 @@ export default function Organization() {
 
       {can("subscription.manage") && !organization.operates_platform ? <SubscriptionPanel /> : null}
 
+      <Connections everyone />
       {can("organization.export") ? <DataSection onChange={reload} purgeAfter={plan.data?.purge_after ?? null} /> : null}
     </div>
   );

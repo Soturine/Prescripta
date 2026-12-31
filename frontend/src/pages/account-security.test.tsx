@@ -15,6 +15,9 @@ vi.mock("../services/account", async (original) => ({
   startMfaEnrollment: vi.fn(),
 }));
 
+// As conexões têm teste próprio.
+vi.mock("../components/Connections", () => ({ default: () => null }));
+
 function show() {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><AccountSecurity /></QueryClientProvider>);
 }

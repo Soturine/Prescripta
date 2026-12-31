@@ -1584,7 +1584,12 @@
     "subscription_synced": "Assinatura atualizada pelo fornecedor",
     "platform_billing_price_added": "Criou um preço de plano",
     "platform_billing_price_retired": "Retirou um preço de plano",
-    "platform_billing_reconciled": "Conferiu as assinaturas com o fornecedor"
+    "platform_billing_reconciled": "Conferiu as assinaturas com o fornecedor",
+    "connection_requested": "Pediu conexão de outro sistema",
+    "connection_approved": "Aprovou conexão de outro sistema",
+    "connection_revoked": "Encerrou conexão de outro sistema",
+    "connection_read": "Outro sistema leu dados de paciente",
+    "connection_feedback": "Outro sistema informou o que fez com o alerta"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -4446,5 +4451,50 @@
     "value": "Número",
     "save": "Salvar documento",
     "refused": "O documento não foi salvo. Confira o tipo e os dígitos."
+  },
+  "connections": {
+    "title": "Conexões com outros sistemas",
+    "mineDescription": "Um sistema conectado age em seu nome: vê só os seus pacientes e só o que você marcar. Acesso de emergência não vale para ele.",
+    "allDescription": "Nenhuma conexão funciona antes da sua aprovação. Cada leitura fica na auditoria.",
+    "loadError": "Não foi possível carregar as conexões",
+    "empty": "Nenhum sistema conectado.",
+    "about": "Em nome de {{owner}}, até {{date}}.",
+    "used": "Último uso: {{date}}.",
+    "neverUsed": "Ainda não foi usada.",
+    "states": {
+      "waiting": "Aguardando aprovação",
+      "active": "Ativa",
+      "expired": "Vencida",
+      "revoked": "Encerrada"
+    },
+    "ask": "Pedir conexão",
+    "name": "Nome do outro sistema",
+    "days": "Validade, em dias",
+    "purpose": "Para que serve",
+    "purposeHint": "Diga a finalidade e a autorização que existe para isso.",
+    "may": "O sistema poderá",
+    "send": "Enviar pedido",
+    "token": "Código de acesso",
+    "tokenHint": "Copie agora: ele não aparece de novo. Só funciona depois que a administração aprovar.",
+    "approve": "Aprovar",
+    "approveOf": "Aprovar {{name}}",
+    "revoke": "Encerrar",
+    "revokeOf": "Encerrar {{name}}",
+    "confirmRevoke": "Encerrar {{name}}? O código para de funcionar na hora e não volta.",
+    "scopes": {
+      "user_Patient_rs": "Ler nome e data de nascimento",
+      "user_AllergyIntolerance_rs": "Ler alergias",
+      "user_Condition_rs": "Ler condições de saúde",
+      "user_MedicationStatement_rs": "Ler medicamentos em uso",
+      "import_Bundle_c": "Enviar dados para a equipe revisar",
+      "cds_order_sign": "Conferir uma prescrição antes da assinatura"
+    },
+    "errors": {
+      "scope_above_person": "A conexão não pode fazer o que você mesmo não pode.",
+      "not_waiting": "Esta conexão já foi aprovada, venceu ou foi encerrada.",
+      "not_found": "Conexão não encontrada.",
+      "invalid": "Confira os campos e tente de novo.",
+      "unknown": "Não foi possível concluir. Tente de novo."
+    }
   }
 }

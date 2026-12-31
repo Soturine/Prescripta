@@ -1,0 +1,35 @@
+import type { Capability } from "../types/user";
+import { api } from "./api";
+
+/** O que cada escopo exige de quem pede. O servidor confere de novo, no pedido e em cada uso. */
+export const SCOPES: Record<string, Capability> = {
+  "user/Patient.rs": "patient.read",
+  "user/AllergyIntolerance.rs": "patient.read",
+  "user/Condition.rs": "patient.read",
+  "user/MedicationStatement.rs": "patient.read",
+  "import/Bundle.c": "reconciliation.review",
+  "cds/order-sign": "prescription.check",
+};
+
+/** Nome do texto de cada escopo no catálogo. */
+export const scopeKey = (scope: string) => scope.replace(/[^A-Za-z]+/g, "_");
+
+export type Connection = {
+  id: number;
+  name: string;
+  purpose: string;
+  scopes: string[];
+  status: "waiting" | "active" | "expired" | "revoked";
+  owner: string;
+  mine: boolean;
+  created_at: string;
+  expires_at: string;
+  last_used_at: string | null;
+};
+export type ConnectionRequest = { name: string; purpose: string; scopes: string[]; days: number };
+
+export const fetchConnections = async () => (await api.get<Connection[]>("/connections")).data;
+export const requestConnection = async (payload: ConnectionRequest) =>
+  (await api.post<{ connection: Connection; token: string }>("/connections", payload)).data;
+export const approveConnection = async (id: number) => (await api.post<Connection>(`/connections/${id}/approve`)).data;
+export const revokeConnection = async (id: number) => { await api.delete(`/connections/${id}`); };

@@ -1584,7 +1584,12 @@
     "subscription_synced": "Subscription updated by the provider",
     "platform_billing_price_added": "Created a plan price",
     "platform_billing_price_retired": "Retired a plan price",
-    "platform_billing_reconciled": "Checked subscriptions with the provider"
+    "platform_billing_reconciled": "Checked subscriptions with the provider",
+    "connection_requested": "Requested a connection for another system",
+    "connection_approved": "Approved a connection for another system",
+    "connection_revoked": "Ended a connection of another system",
+    "connection_read": "Another system read patient data",
+    "connection_feedback": "Another system reported what it did with the alert"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -4446,5 +4451,50 @@
     "value": "Number",
     "save": "Save document",
     "refused": "The document was not saved. Check the type and the digits."
+  },
+  "connections": {
+    "title": "Connections with other systems",
+    "mineDescription": "A connected system acts on your behalf: it sees only your patients and only what you tick. Emergency access does not apply to it.",
+    "allDescription": "No connection works before you approve it. Every reading is kept in the audit log.",
+    "loadError": "The connections could not be loaded",
+    "empty": "No connected system.",
+    "about": "On behalf of {{owner}}, until {{date}}.",
+    "used": "Last used: {{date}}.",
+    "neverUsed": "Not used yet.",
+    "states": {
+      "waiting": "Waiting for approval",
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Ended"
+    },
+    "ask": "Request a connection",
+    "name": "Name of the other system",
+    "days": "Valid for, in days",
+    "purpose": "What it is for",
+    "purposeHint": "State the purpose and the authorization behind it.",
+    "may": "The system will be able to",
+    "send": "Send request",
+    "token": "Access code",
+    "tokenHint": "Copy it now: it is not shown again. It only works after the administration approves it.",
+    "approve": "Approve",
+    "approveOf": "Approve {{name}}",
+    "revoke": "End",
+    "revokeOf": "End {{name}}",
+    "confirmRevoke": "End {{name}}? The code stops working at once and cannot be restored.",
+    "scopes": {
+      "user_Patient_rs": "Read name and date of birth",
+      "user_AllergyIntolerance_rs": "Read allergies",
+      "user_Condition_rs": "Read health conditions",
+      "user_MedicationStatement_rs": "Read current medications",
+      "import_Bundle_c": "Send data for the team to review",
+      "cds_order_sign": "Check a prescription before it is signed"
+    },
+    "errors": {
+      "scope_above_person": "The connection cannot do what you cannot do yourself.",
+      "not_waiting": "This connection was already approved, has expired or was ended.",
+      "not_found": "Connection not found.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Try again."
+    }
   }
 }
