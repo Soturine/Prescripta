@@ -133,3 +133,49 @@ def test_a_crooked_table_keeps_each_result_beside_its_exam(slope: float) -> None
             words.append(Word(text, 95, left, top, left + 22 * len(text), top + 40, len(words)))
     rows, _spans = place(words)
     assert [tuple(row.split()) for row in rows] == table
+
+
+def test_the_distance_on_paper_becomes_the_distance_in_the_row() -> None:
+    cells = [(150, "Creatinina"), (450, "1,2 mg/dL"), (800, "0,7")]
+    rows, spans = place(_words(cells, 100))
+    assert rows == ["Creatinina" + " " * 20 + "1,2 mg/dL" + " " * 26 + "0,7"]
+    assert [piece for _word, piece in spans] == [(0, 0, 10), (0, 30, 33), (0, 34, 39), (0, 65, 68)]
+
+
+def test_close_words_get_one_space_and_a_gap_of_a_column_does_not() -> None:
+    def second_at(left: float) -> str:
+        first, second = _words([(100, "Nega")], 100), _words([(left, "asma")], 100)
+        return place(first + second)[0][0]
+
+    assert second_at(164) == "Nega asma"
+    assert second_at(170) == "Nega   asma"
+
+
+def _columns(rows: list[tuple[str, str]]) -> int:
+    return arrange([left.ljust(40) + right for left, right in rows])[1]
+
+
+PROSE = ("relata dor ao caminhar", "nega febre desde ontem")
+
+
+def test_columns_of_prose_need_enough_rows_and_enough_words() -> None:
+    assert _columns([PROSE] * 4) == 2
+    assert _columns([PROSE] * 3) == 1
+    assert _columns([("dor lombar baixa", "sem febre hoje")] * 4) == 2
+    assert _columns([("dor lombar", "sem febre")] * 4) == 1
+
+
+def test_numbers_in_half_of_a_column_make_it_a_table() -> None:
+    numbered = (PROSE[0], "12 mg por dia")
+    assert _columns([PROSE, PROSE, PROSE, numbered]) == 2
+    assert _columns([PROSE, PROSE, numbered, numbered]) == 1
+
+
+def test_a_footer_after_a_blank_line_is_not_part_of_the_last_column() -> None:
+    longer = [PROSE] * 4 + [("", "voltar em trinta dias")]
+    rows = [left.ljust(40) + right for left, right in longer]
+    text, columns = _text([*rows, "", "Documento fictício."])
+    assert columns == 2
+    assert [line for line in text if line] == (
+        [PROSE[0]] * 4 + [PROSE[1]] * 4 + ["voltar em trinta dias", "Documento fictício."]
+    )
