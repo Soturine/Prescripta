@@ -95,6 +95,15 @@ async function login(page, role) {
   await settle(page);
 }
 
+/** O portal é outro aplicativo: não tem a moldura nem a sessão da equipe. */
+async function openPortal(page) {
+  await page.goto(`${frontendUrl}/portal/demo`);
+  await page.getByRole("button", { name: "Preencher com a conta fictícia" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByRole("button", { name: "Li e quero continuar" }).click();
+  await page.locator(".portal-card").first().waitFor();
+}
+
 async function navigate(page, route) {
   await page.goto(`${frontendUrl}${route}`);
   await settle(page);
@@ -164,7 +173,7 @@ function trackBrowserErrors(page, browserErrors, prefix = "") {
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const location = message.location().url;
-    const expectedAnonymousProbe = location.endsWith("/api/auth/me") && message.text().includes("Failed to load resource");
+    const expectedAnonymousProbe = /\/api\/(auth|portal)\/me$/.test(location) && message.text().includes("Failed to load resource");
     if (!expectedAnonymousProbe) browserErrors.push(`${prefix}console: ${message.text()} (${location || "sem URL"})`);
   });
 }
@@ -475,6 +484,7 @@ try {
     ["medico", "/protocols", "protocols"],
     ["medico", "/reports", "reports"],
     ["recepcao", "/schedule", "schedule"],
+    ["recepcao", "/patient-portal", "portal-access"],
     ["fisioterapia", "/patients/1/records", "clinical-record"],
     ["admin", "/record-templates", "record-templates"],
     ["farmacia", "/pharmacy", "pharmacy"],
@@ -488,13 +498,29 @@ try {
     ["admin", "/platform", "platform"],
     ["escuta", "/organization", "organization"],
     ["psicologia", "/", "organization-switch"],
+    ["fisioterapia", "/patients/1", "portal-release"],
   ]) {
     await login(page, role);
     await navigate(page, route);
     if (name === "schedule") await openSeededDay(page);
+    if (name === "portal-access") {
+      await page.getByRole("searchbox").fill("Ana Exemplo");
+      await page.getByRole("button", { name: /Ana Exemplo/ }).first().click();
+      await page.getByRole("heading", { name: "Quem entra por Ana Exemplo" }).waitFor();
+    }
     if (name === "clinical-record") {
       await page.getByRole("main").locator('a[href^="/records/"]').first().click();
       await page.getByText("Assinado", { exact: true }).waitFor();
+    }
+    if (name === "portal-release") {
+      const title = "Exercícios para casa (documento fictício)";
+      const documents = page.locator("#documents");
+      await documents.getByRole("radio", { name: "Texto" }).check();
+      await documents.getByLabel("Título do documento").fill(title);
+      await documents.locator("textarea").first().fill("Texto fictício de orientação para casa.");
+      await documents.locator("form button[type=submit]").click();
+      await documents.locator("li").filter({ hasText: title }).getByRole("button", { name: "Liberar no portal" }).click();
+      await page.getByRole("dialog").getByText(/^Quem vai ler/).waitFor();
     }
     if (name === "organization-switch") {
       await page.locator("details > summary").first().click();
@@ -516,6 +542,8 @@ try {
   await login(mobilePage, "medico");
   await mobilePage.getByRole("button", { name: "Abrir navegação" }).click();
   await screenshot(mobilePage, "mobile-navigation");
+  await openPortal(mobilePage);
+  await screenshot(mobilePage, "portal-phone");
   await mobilePage.close();
   await context.close();
 
