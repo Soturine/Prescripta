@@ -2,8 +2,9 @@ import json
 from collections.abc import Generator, Iterable
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import Connection, Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
@@ -55,6 +56,11 @@ def get_db(request: Request) -> Generator[Session, None, None]:
         raise
     finally:
         db.close()
+
+
+# `function`: confirma a gravação antes de responder. No padrão do FastAPI a resposta sai primeiro,
+# e quem recebeu "deu certo" poderia nunca saber que o banco recusou.
+DbSession = Annotated[Session, Depends(get_db, scope="function")]
 
 
 def finish_denied_request(db: Session) -> bool:

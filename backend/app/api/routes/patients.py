@@ -11,7 +11,7 @@ from app.database.models import (
     PatientPsychologicalContextModel,
     UserModel,
 )
-from app.database.session import get_db, reserve_sqlite_writer
+from app.database.session import DbSession, reserve_sqlite_writer
 from app.domain.clinical_state import ABSENT_CODES, present_condition
 from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
@@ -58,7 +58,6 @@ from app.services.patient_identifier_service import PatientIdentifierService
 from app.services.scanned_pages import ScanError
 
 router = APIRouter(prefix="/patients", tags=["patients"])
-DbSession = Annotated[Session, Depends(get_db)]
 PatientReader = Annotated[
     UserModel, Depends(require_capabilities(Capability.PATIENT_READ))
 ]

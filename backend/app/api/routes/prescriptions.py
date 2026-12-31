@@ -1,7 +1,6 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability, require_capabilities
 from app.core.config import settings
@@ -11,7 +10,7 @@ from app.database.models import (
     PrescriptionAuditModel,
     UserModel,
 )
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.dose import MedicationDoseInput
 from app.domain.medication import Medication
 from app.domain.patient import MissingWeightError, Patient
@@ -45,7 +44,6 @@ from app.services.patient_counseling_service import PatientCounselingService
 from app.services.patient_history_service import PatientHistoryService
 
 router = APIRouter(prefix="/prescriptions", tags=["prescriptions"])
-DbSession = Annotated[Session, Depends(get_db)]
 PrescriptionChecker = Annotated[
     UserModel,
     Depends(

@@ -28,3 +28,11 @@ de trabalho. O seed também confirma explicitamente porque não pertence ao life
 Testes de falha depois de persistência intermediária provam rollback conjunto para prescrição,
 auditoria, grant e break-glass. Novos workflows de protocolo, farmácia e Research devem repetir o
 mesmo contrato; `commit()` dentro de service/repository é regressão arquitetural.
+
+## Gravar antes de responder
+
+No padrão do FastAPI, uma dependência com `yield` termina **depois** de a resposta sair. Até a v1.6.0 o commit acontecia
+nesse momento: se o banco recusasse, quem pediu já tinha recebido 200 ou 201. Desde a v1.7.0 toda rota recebe a sessão
+por `DbSession`, declarado uma única vez em `backend/app/database/session.py` com `scope="function"`, e o commit termina
+antes da resposta. `tests/test_commit_before_response.py` percorre todas as rotas e recusa qualquer outra forma de pedir
+a sessão.

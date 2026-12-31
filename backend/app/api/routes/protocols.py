@@ -3,11 +3,10 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability, require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.reports.pdf_renderer import SimplePDFRenderer
 from app.reports.service import ReportNotFoundError, ReportService
@@ -29,7 +28,6 @@ from app.services.emergency_protocol_service import (
 )
 
 router = APIRouter(prefix="/protocols", tags=["protocols"])
-DbSession = Annotated[Session, Depends(get_db)]
 ProtocolReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.REPORT_READ)),

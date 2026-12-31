@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.terminology_schema import (
     TerminologyConceptPage,
@@ -26,7 +25,6 @@ from app.services.terminology_registry_service import (
 )
 
 router = APIRouter(prefix="/terminology", tags=["terminology"])
-DbSession = Annotated[Session, Depends(get_db)]
 Reader = Annotated[
     UserModel, Depends(require_any_capability(Capability.TERMINOLOGY_READ))
 ]

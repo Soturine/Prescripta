@@ -5,12 +5,11 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
 from fastapi import status as http
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability, require_capabilities
 from app.database.models import UserModel
 from app.database.record_models import RecordTemplateModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.clinical_record_schema import (
     AddendumCreate,
@@ -34,7 +33,6 @@ from app.services.clinical_record_service import ClinicalRecordService
 from app.services.record_starters import starters
 
 router = APIRouter(tags=["clinical-records"])
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _service(dependency: Callable[..., UserModel]) -> Callable[..., ClinicalRecordService]:

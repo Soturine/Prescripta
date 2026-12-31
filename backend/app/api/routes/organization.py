@@ -2,12 +2,11 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy.orm import Session
 
 from app.api.routes.auth import confirm_identity
 from app.core.auth import CurrentUser, require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.organization import OrganizationStatus, effective_limits
 from app.domain.user import Capability
 from app.schemas.organization_schema import (
@@ -29,7 +28,6 @@ from app.services.organization_service import (
 )
 
 router = APIRouter(prefix="/organization", tags=["organization"])
-DbSession = Annotated[Session, Depends(get_db)]
 Manager = Annotated[UserModel, Depends(require_capabilities(Capability.ORGANIZATION_MANAGE))]
 Inviter = Annotated[UserModel, Depends(require_capabilities(Capability.USER_MANAGE))]
 DataOwner = Annotated[UserModel, Depends(require_capabilities(Capability.ORGANIZATION_EXPORT))]

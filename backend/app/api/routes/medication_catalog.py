@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.repositories.catalog_repository import MedicationCatalogRepository
 from app.schemas.catalog_schema import (
@@ -18,7 +17,6 @@ from app.services.anvisa_lookup_service import AnvisaMedicationLookupService
 from app.services.medication_catalog import MedicationCatalogService
 
 router = APIRouter(tags=["medication-catalog"])
-DbSession = Annotated[Session, Depends(get_db)]
 CatalogReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.MEDICATION_READ)),

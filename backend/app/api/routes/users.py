@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import require_capabilities
 from app.core.security import hash_password
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.organization import Limit
 from app.domain.user import ROLE_PROFESSION, Capability
 from app.repositories.user_repository import UserRepository
@@ -26,7 +26,6 @@ from app.services.capability_policy import (
 from app.services.organization_service import OrganizationService
 
 router = APIRouter(prefix="/users", tags=["users"])
-DbSession = Annotated[Session, Depends(get_db)]
 AdminUser = Annotated[
     UserModel, Depends(require_capabilities(Capability.USER_MANAGE))
 ]

@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.research_schema import (
     AnalysisPlanCreate,
@@ -54,7 +53,6 @@ from app.services.research_service import (
 from app.services.research_v092_service import ResearchV092Service
 
 router = APIRouter(prefix="/research", tags=["research"])
-DbSession = Annotated[Session, Depends(get_db)]
 StudyReader = Annotated[
     UserModel,
     Depends(
