@@ -22,15 +22,16 @@ export const createTemplate = async (payload: TemplatePayload) =>
   (await api.post<RecordTemplate>("/record-templates", payload)).data;
 export const createFromStarter = async (starter: string) =>
   (await api.post<RecordTemplate>("/record-templates/from-starter", { starter })).data;
-export const saveTemplateDraft = async (id: number, form: RecordForm) =>
-  (await api.put<RecordTemplate>(`/record-templates/${id}/draft`, { form })).data;
+export const saveTemplateDraft = async (id: number, form: RecordForm, based_on: string) =>
+  (await api.put<RecordTemplate>(`/record-templates/${id}/draft`, { form, based_on })).data;
 export const changeTemplate = async (id: number, action: "publish" | "archive" | "restore") =>
   (await api.post<RecordTemplate>(`/record-templates/${id}/${action}`)).data;
 export const changeRetention = async (id: number, retention_years: number | null, retention_basis: string | null) =>
   (await api.put<RecordTemplate>(`/record-templates/${id}/retention`, { retention_years, retention_basis })).data;
 
-export const fetchOwnRecords = async (status: "draft" | "signed") =>
-  (await api.get<OwnRecord[]>("/records", { params: { status } })).data;
+export const OWN_RECORDS_PAGE = 100;
+export const fetchOwnRecords = async (status: "draft" | "signed", offset = 0) =>
+  (await api.get<OwnRecord[]>("/records", { params: { status, offset } })).data;
 export const fetchPatientRecords = async (patientId: number) =>
   (await api.get<RecordSummary[]>(`/patients/${patientId}/records`)).data;
 export const createRecord = async (patientId: number, template_id: number, encounter_id: number | null) =>

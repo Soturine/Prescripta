@@ -125,3 +125,20 @@ test("a recepção cadastra só o administrativo e não lê registros", async ({
   await expect(page.getByRole("button", { name: "Trocar paciente" })).toBeVisible();
   expect((await api(page, "/records")).status()).toBe(403);
 });
+
+test("número com zero depois da vírgula é gravado como foi digitado", async ({ page }) => {
+  page.on("dialog", (dialog) => void dialog.accept());
+  await login(page, "fisioterapia");
+  await startRecord(page, "Evolução de fisioterapia");
+  await page.getByRole("group", { name: /dor/i }).getByLabel("Sim").check();
+  const scale = page.getByLabel(/^Intensidade/);
+  // Tecla por tecla: preencher de uma vez esconderia o defeito.
+  await scale.pressSequentially("1.05");
+  await expect(scale).toHaveValue("1.05");
+  await page.locator("form textarea").first().fill("Texto fictício.");
+  // Sair pelo menu salva antes.
+  await page.getByRole("link", { name: "Meus registros" }).click();
+  await page.getByRole("link", { name: /Evolução de fisioterapia/ }).first().click();
+  await expect(page.getByLabel(/^Intensidade/)).toHaveValue("1.05");
+  await page.getByRole("button", { name: "Descartar" }).click();
+});

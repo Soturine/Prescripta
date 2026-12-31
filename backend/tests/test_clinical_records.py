@@ -70,6 +70,13 @@ class World:
         self.call("admin", "POST", f"/record-templates/{created['id']}/publish")
         return created["id"]
 
+    def edit(self, template: int, form: dict, expect: int = 200) -> dict:
+        found = self.call("admin", "GET", "/record-templates")
+        opened = next(item for item in found if item["id"] == template)
+        base = (opened["draft"] or opened["published"])["form_sha256"]
+        path = f"/record-templates/{template}/draft"
+        return self.call("admin", "PUT", path, {"form": form, "based_on": base}, expect=expect)
+
     def draft(self, who: str = "physio", template: int | None = None, **extra: Any) -> dict:
         body = {"template_id": template or self.template()} | extra
         return self.call(
@@ -169,9 +176,7 @@ def test_publishing_a_new_version_does_not_touch_a_signed_record(world: World) -
     template = world.template()
     record = world.signed(template=template)
     changed = {"sections": [FORM["sections"][0] | {"title": "Outro título"}]}
-    draft = world.call(
-        "admin", "PUT", f"/record-templates/{template}/draft", {"form": changed}
-    )
+    draft = world.edit(template, changed)
     assert (draft["published"]["number"], draft["draft"]["number"]) == (1, 2)
     world.call("admin", "POST", f"/record-templates/{template}/publish")
 
@@ -184,13 +189,27 @@ def test_publishing_a_new_version_does_not_touch_a_signed_record(world: World) -
 
 def test_saving_a_draft_template_twice_keeps_one_draft(world: World) -> None:
     template = world.template()
+    (opened,) = world.call("admin", "GET", "/record-templates")
+    base = opened["published"]["form_sha256"]
     for title in ("Um", "Dois"):
         form = {"sections": [FORM["sections"][0] | {"title": title}]}
-        result = world.call(
-            "admin", "PUT", f"/record-templates/{template}/draft", {"form": form}
-        )
+        body = {"form": form, "based_on": base}
+        result = world.call("admin", "PUT", f"/record-templates/{template}/draft", body)
+        base = result["draft"]["form_sha256"]
     assert result["draft"]["number"] == 2
     assert result["draft"]["form"]["sections"][0]["title"] == "Dois"
+
+
+def test_an_editor_opened_before_does_not_erase_newer_work(world: World) -> None:
+    template = world.template()
+    (opened,) = world.call("admin", "GET", "/record-templates")
+    world.edit(template, {"sections": [FORM["sections"][0] | {"title": "De outra pessoa"}]})
+    late = {"form": FORM, "based_on": opened["published"]["form_sha256"]}
+    path = f"/record-templates/{template}/draft"
+    refused = world.call("admin", "PUT", path, late, expect=409)
+    assert refused["detail"]["code"] == "template_changed"
+    (kept,) = world.call("admin", "GET", "/record-templates")
+    assert kept["draft"]["form"]["sections"][0]["title"] == "De outra pessoa"
 
 
 def test_a_template_without_a_published_version_cannot_be_used(world: World) -> None:
@@ -388,6 +407,59 @@ def test_the_team_reads_and_does_not_see_the_reserved_field(world: World) -> Non
     assert seen["integrity"] == "intact"
 
 
+def test_a_record_made_only_of_reserved_fields_still_opens(world: World) -> None:
+    form = {
+        "sections": [
+            {
+                "key": "s",
+                "title": "Só da fisioterapia",
+                "fields": [
+                    {
+                        "key": "relato",
+                        "label": "Relato",
+                        "type": "long_text",
+                        "visible_to": ["physiotherapy"],
+                    }
+                ],
+            }
+        ]
+    }
+    record = world.sign(
+        world.fill(world.draft(template=world.template(form=form)), answers={"relato": "x"})
+    )
+    seen = world.call("doctor", "GET", f"/records/{record['id']}")
+    assert (seen["form"], seen["answers"], seen["hidden_fields"]) == (
+        {"sections": []}, {}, ["relato"],
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize("value", [10**400, -(10**400)])
+def test_a_number_beyond_any_scale_is_refused(world: World, value: int) -> None:
+    form = {
+        "sections": [
+            {
+                "key": "s",
+                "title": "S",
+                "fields": [{"key": "n", "label": "N", "type": "number"}],
+            }
+        ]
+    }
+    record = world.draft(template=world.template(form=form))
+    refused = world.fill(record, answers={"n": value}, expect=422)
+    assert refused["detail"]["fields"] == {"n": "wrong_type"}
+
+
+def test_pasted_text_loses_only_the_invisible_null(world: World) -> None:
+    """O PostgreSQL recusa U+0000, que aparece em texto copiado de alguns PDFs."""
+
+    answers = ANSWERS | {"relato": "colado\x00 do laudo"}
+    record = world.sign(world.fill(world.draft(), answers=answers))
+    assert record["answers"]["relato"] == "colado do laudo"
+    body = {"kind": "addendum", "text": "outro\x00 trecho"}
+    after = world.call("physio", "POST", f"/records/{record['id']}/addenda", body, expect=201)
+    assert after["addenda_list"][0]["text"] == "outro trecho"
+
+
 def test_an_addendum_on_a_reserved_field_is_hidden_with_it(world: World) -> None:
     record = world.signed()
     path = f"/records/{record['id']}/addenda"
@@ -543,6 +615,61 @@ def test_custody_moves_only_by_its_keeper_or_when_the_keeper_left(world: World) 
     world.call("admin", "GET", f"/records/{record['id']}", expect=403)
     actions = set(world.db.scalars(select(AuditEventModel.action)))
     assert "clinical_record.custody_transferred" in actions
+
+
+def test_custody_moves_when_the_keeper_can_no_longer_read(world: World) -> None:
+    record = _restricted(world)
+    origin, target = world.users["psychologist"], world.users["colleague"]
+    origin.capabilities = [item for item in origin.capabilities if item != "record.restricted"]
+    world.db.commit()
+    assert world.call("admin", "GET", "/records/custody")[0]["active"] is False
+    move = {"from_user_id": origin.id, "to_user_id": target.id, "reason": "Mudou de função"}
+    assert world.call("admin", "POST", "/records/custody/transfer", move) == {"moved": 1}
+    world.call("colleague", "GET", f"/records/{record['id']}")
+
+
+def test_the_audit_does_not_say_who_has_a_restricted_record(world: World) -> None:
+    _restricted(world)
+    world.signed()
+    events = world.db.scalars(
+        select(AuditEventModel).where(AuditEventModel.resource_type == "clinical_record")
+    )
+    named = {event.details["record_class"]: event.details.get("patient_id") for event in events}
+    assert named == {"restricted": None, "chart": world.patient_id}
+
+
+def test_older_records_stay_within_reach(world: World) -> None:
+    """Depois que o acesso ao paciente termina, esta lista é o caminho até o que se escreveu."""
+
+    first = _restricted(world)
+    row = world.db.get(ClinicalRecordModel, first["id"])
+    me, colleague = world.users["psychologist"].id, world.users["colleague"].id
+    for number in range(150):
+        world.db.add(
+            ClinicalRecordModel(
+                institution_id="demo",
+                patient_id=world.patient_id,
+                template_id=row.template_id,
+                template_version_id=row.template_version_id,
+                record_class="restricted",
+                author_user_id=me,
+                # Os cem mais recentes já foram para a colega.
+                custodian_user_id=me if number < 50 else colleague,
+                author_name="Psychologist",
+                author_profession="psychology",
+                status="signed",
+                answers={},
+                absences={},
+                signed_at=datetime.now(UTC),
+                updated_at=datetime.now(UTC) + timedelta(minutes=number),
+                content_sha256="0" * 64,
+            )
+        )
+    world.db.commit()
+    mine = world.call("psychologist", "GET", "/records?status=signed")
+    assert (len(mine), mine[-1]["id"]) == (51, first["id"])
+    page = world.call("colleague", "GET", "/records?status=signed&offset=60")
+    assert len(page) == 40
 
 
 def test_the_organization_export_withholds_restricted_content(world: World) -> None:

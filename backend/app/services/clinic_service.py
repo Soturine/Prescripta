@@ -603,9 +603,14 @@ class ClinicService:
                 CareEpisodeAssignmentModel.episode_id == f"encounter:{encounter.id}"
             )
         )
-        if assignment is not None:
+        revoked = assignment is not None and assignment.revoked_at is not None
+        if assignment is not None and not revoked:
             assignment.revoked_at = now
         if payload.keep_access_days:
+            if assignment is None or revoked:
+                raise SlotConflictError(
+                    "access_revoked", "Seu acesso a este paciente foi encerrado pela administração."
+                )
             self._keep_following(encounter, now + timedelta(days=payload.keep_access_days), now)
         self._event(record, "finish_encounter", AppointmentStatus.IN_PROGRESS.value)
         self.db.flush()

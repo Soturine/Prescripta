@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -42,7 +42,7 @@ from app.services.object_authorization import ObjectAuthorizationService
 from app.services.record_form import FormAnswerError, check_answers, hidden_from
 from app.services.record_starters import starters
 
-OWN_LIMIT = 100
+OWN_PAGE = 100
 RESTRICTED, CHART = RecordClass.RESTRICTED.value, RecordClass.CHART.value
 
 
@@ -99,6 +99,10 @@ def _credential(user: UserModel) -> str | None:
     return " ".join(part for part in parts if part) or None
 
 
+def _keeps_records(user: UserModel) -> bool:
+    return user.is_active and Capability.RECORD_RESTRICTED in (user.capabilities or [])
+
+
 class ClinicalRecordService:
     def __init__(self, db: Session, user: UserModel) -> None:
         self.db = db
@@ -136,8 +140,15 @@ class ClinicalRecordService:
         self._audit("record_template.created", "record_template", template.id, {"starter": key})
         return template
 
-    def save_template_draft(self, template_id: int, form: RecordForm) -> RecordTemplateModel:
+    def save_template_draft(
+        self, template_id: int, form: RecordForm, based_on: str
+    ) -> RecordTemplateModel:
         template = self._template(template_id, lock=True)
+        current = template.draft or template.published
+        if current is not None and current.form_sha256 != based_on:
+            raise RecordError(
+                "template_changed", "Outra pessoa mudou este modelo depois que você o abriu."
+            )
         self._save_draft(template, form)
         self._audit("record_template.draft_saved", "record_template", template.id)
         return template
@@ -259,28 +270,35 @@ class ClinicalRecordService:
                 raise RecordError("patient_not_found", "Paciente não encontrado.")
         return [record for record in found if record in own or (related and self._shared(record))]
 
-    def own(self, status: str) -> list[dict[str, Any]]:
+    def own(self, status: str, offset: int = 0) -> list[dict[str, Any]]:
         """O que a própria pessoa escreveu ou guarda; rascunho esquecido precisa aparecer."""
 
+        # A mesma regra de `_keeps`, no banco: filtrar depois do limite esconderia registros.
+        kept = and_(
+            ClinicalRecordModel.record_class == CHART,
+            ClinicalRecordModel.author_user_id == self.user.id,
+        )
+        if self._can(Capability.RECORD_RESTRICTED):
+            kept = or_(
+                kept,
+                and_(
+                    ClinicalRecordModel.record_class == RESTRICTED,
+                    ClinicalRecordModel.custodian_user_id == self.user.id,
+                ),
+            )
         rows = self.db.execute(
             select(ClinicalRecordModel, PatientModel.name)
             .join(PatientModel, PatientModel.id == ClinicalRecordModel.patient_id)
             .where(
                 ClinicalRecordModel.institution_id == self.user.institution_id,
                 ClinicalRecordModel.status == status,
-                or_(
-                    ClinicalRecordModel.author_user_id == self.user.id,
-                    ClinicalRecordModel.custodian_user_id == self.user.id,
-                ),
+                kept,
             )
             .order_by(ClinicalRecordModel.updated_at.desc(), ClinicalRecordModel.id.desc())
-            .limit(OWN_LIMIT)
+            .offset(offset)
+            .limit(OWN_PAGE)
         )
-        return [
-            self.summary(record) | {"patient_name": name}
-            for record, name in rows
-            if self._keeps(record)
-        ]
+        return [self.summary(record) | {"patient_name": name} for record, name in rows]
 
     def create(self, patient_id: int, payload: RecordCreate) -> ClinicalRecordModel:
         if payload.encounter_id is not None:
@@ -411,7 +429,12 @@ class ClinicalRecordService:
             .order_by(UserModel.name)
         )
         return [
-            {"user_id": user.id, "name": user.name, "active": user.is_active, "records": count}
+            {
+                "user_id": user.id,
+                "name": user.name,
+                "active": _keeps_records(user),
+                "records": count,
+            }
             for user, count in rows
         ]
 
@@ -421,15 +444,11 @@ class ClinicalRecordService:
         if origin.id != self.user.id:
             if not self._can(Capability.ORGANIZATION_MANAGE):
                 raise RecordError("custody_forbidden", "Só quem guarda os registros os transfere.")
-            if origin.is_active:
+            if _keeps_records(origin):
                 raise RecordError(
                     "keeper_is_active", "Quem guarda os registros está em atividade e decide."
                 )
-        if (
-            target.id == origin.id
-            or not target.is_active
-            or Capability.RECORD_RESTRICTED not in (target.capabilities or [])
-        ):
+        if target.id == origin.id or not _keeps_records(target):
             raise RecordError(
                 "invalid_keeper", "Escolha outra pessoa da psicologia, em atividade."
             )
@@ -625,12 +644,12 @@ class ClinicalRecordService:
     def _audit_record(
         self, action: str, record: ClinicalRecordModel, details: dict[str, Any] | None = None
     ) -> None:
+        about: dict[str, Any] = {"record_class": record.record_class}
+        # A administração lê a auditoria e não deve saber quem tem um registro restrito.
+        if record.record_class == CHART:
+            about["patient_id"] = record.patient_id
         self._audit(
-            f"clinical_record.{action}",
-            "clinical_record",
-            record.id,
-            {"patient_id": record.patient_id, "record_class": record.record_class}
-            | (details or {}),
+            f"clinical_record.{action}", "clinical_record", record.id, about | (details or {})
         )
 
     def _audit(

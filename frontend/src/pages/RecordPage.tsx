@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -12,6 +12,7 @@ import RecordReading from "../components/records/RecordReading";
 import Badge from "../components/ui/Badge";
 import StatusPanel from "../components/ui/StatusPanel";
 import { useAuth } from "../context/AuthContext";
+import { useUnsavedWork } from "../hooks/useUnsavedWork";
 import { addToRecord, discardRecord, fetchRecord, recordErrorMessage, recordFieldProblems, saveRecord, signRecord } from "../services/records";
 import type { Absences, AddendumPayload, Answers, ClinicalRecord } from "../types/record";
 import { formatDateTime, translateCode } from "../utils/formatters";
@@ -27,9 +28,10 @@ function put<T>(previous: Record<string, T>, key: string, value: T | undefined) 
 export default function RecordPage() {
   const { t } = useTranslation();
   const recordId = Number(useParams().recordId);
-  const query = useQuery({ queryKey: ["records", recordId], queryFn: () => fetchRecord(recordId), retry: false, refetchOnWindowFocus: false });
+  const query = useQuery({ queryKey: ["records", recordId], queryFn: () => fetchRecord(recordId), retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false, gcTime: 0 });
   if (query.isPending) return <LoadingState label={t("common.loading")} />;
-  if (query.isError) return <StatusPanel title={t("records.notFound")} tone="warning">{t("records.noAccessHint")}</StatusPanel>;
+  // Uma recarga que falha não pode fechar a tela de quem está escrevendo.
+  if (!query.data) return <StatusPanel title={t("records.notFound")} tone="warning">{t("records.noAccessHint")}</StatusPanel>;
   const record = query.data;
   return (
     <div className="grid gap-6">
@@ -57,6 +59,8 @@ export default function RecordPage() {
   );
 }
 
+const AUTOSAVE_MS = 5_000;
+
 function Draft({ record }: { record: ClinicalRecord }) {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -64,25 +68,30 @@ function Draft({ record }: { record: ClinicalRecord }) {
   const [answers, setAnswers] = useState<Answers>(record.answers);
   const [absences, setAbsences] = useState<Absences>(record.absences);
   const [dirty, setDirty] = useState(false);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  // A versão acompanha o texto desta tela. Se viesse da rede, um texto antigo passaria por atual.
+  const version = useRef(record.version);
+  const edits = useRef(0);
+  const sending = useRef<Promise<ClinicalRecord> | null>(null);
 
   const store = (updated: ClinicalRecord) => client.setQueryData(["records", record.id], updated);
-  const send = () => saveRecord(record, { ...contentToSend(record.form, answers, absences), document_ids: record.document_ids });
-  const save = useMutation({ mutationFn: send, onSuccess: (updated) => { store(updated); setDirty(false); } });
+  const send = async (): Promise<ClinicalRecord> => {
+    // Um envio por vez: o segundo parte da versão que o primeiro gravou.
+    if (sending.current) await sending.current.catch(() => undefined);
+    const sent = edits.current;
+    sending.current = saveRecord({ id: record.id, version: version.current }, { ...contentToSend(record.form, answers, absences), document_ids: record.document_ids });
+    try {
+      const updated = await sending.current;
+      version.current = updated.version;
+      store(updated);
+      if (edits.current === sent) setDirty(false);
+      return updated;
+    } finally {
+      sending.current = null;
+    }
+  };
+  const save = useMutation({ mutationFn: send });
   const sign = useMutation({
-    mutationFn: async () => {
-      const saved = await send();
-      // A versão nova precisa valer mesmo que a assinatura seja recusada por campo em falta.
-      store(saved);
-      setDirty(false);
-      return signRecord(saved);
-    },
+    mutationFn: async () => signRecord(await send()),
     onSuccess: async (signed) => {
       store(signed);
       await client.invalidateQueries({ queryKey: ["records", "own"] });
@@ -102,18 +111,32 @@ function Draft({ record }: { record: ClinicalRecord }) {
   const problems = failure ? recordFieldProblems(failure) : {};
   const busy = save.isPending || sign.isPending || discard.isPending;
   const run = (action: { mutate: () => void }) => { [save, sign, discard].forEach((item) => item.reset()); action.mutate(); };
-  const touched = () => { setDirty(true); save.reset(); };
+  const touched = () => {
+    edits.current += 1;
+    setDirty(true);
+    if (!save.isPending) save.reset();
+  };
+
+  useUnsavedWork(dirty, () => save.mutateAsync());
+  const { mutate: autosave } = save;
+  useEffect(() => {
+    if (!dirty || busy) return;
+    const timer = setTimeout(() => autosave(), AUTOSAVE_MS);
+    return () => clearTimeout(timer);
+  }, [absences, answers, autosave, busy, dirty]);
 
   return (
     <form className="surface-card grid gap-6 p-4 sm:p-6" noValidate onSubmit={(event: FormEvent) => { event.preventDefault(); run(save); }}>
-      <RecordFormFields
-        absences={absences}
-        answers={answers}
-        form={record.form}
-        onAbsence={(key, value) => { setAbsences((previous) => put(previous, key, value)); touched(); }}
-        onAnswer={(key, value) => { setAnswers((previous) => put(previous, key, value)); touched(); }}
-        problems={problems}
-      />
+      <fieldset className="contents" disabled={sign.isPending || discard.isPending}>
+        <RecordFormFields
+          absences={absences}
+          answers={answers}
+          form={record.form}
+          onAbsence={(key, value) => { setAbsences((previous) => put(previous, key, value)); touched(); }}
+          onAnswer={(key, value) => { setAnswers((previous) => put(previous, key, value)); touched(); }}
+          problems={problems}
+        />
+      </fieldset>
       <div className="grid gap-3 border-t border-slate-200 pt-5">
         {failure ? <p className="field-error" role="alert">{recordErrorMessage(failure)}</p> : null}
         <p className="max-w-[72ch] text-sm text-slate-600">{t("records.signHint")}</p>
@@ -121,7 +144,7 @@ function Draft({ record }: { record: ClinicalRecord }) {
           <button className="btn-primary" disabled={busy} onClick={() => { if (window.confirm(t("records.confirmSign"))) run(sign); }} type="button">{t("records.sign")}</button>
           <button className="btn-secondary" disabled={busy} type="submit">{t(save.isPending ? "common.saving" : "records.saveDraft")}</button>
           <button className="btn-secondary text-danger" disabled={busy} onClick={() => { if (window.confirm(t("records.confirmDiscard"))) run(discard); }} type="button">{t("records.discard")}</button>
-          <span aria-live="polite" className="text-sm text-slate-600">{save.isSuccess ? t("records.saved") : dirty ? t("records.unsaved") : null}</span>
+          <span aria-live="polite" className="text-sm text-slate-600">{save.isPending ? t("common.saving") : dirty ? t("records.unsaved") : save.isSuccess ? t("records.saved") : null}</span>
         </div>
       </div>
     </form>
@@ -153,6 +176,7 @@ function AddendumForm({ record }: { record: ClinicalRecord }) {
       await client.invalidateQueries({ queryKey: ["records", "patient"] });
     },
   });
+  useUnsavedWork(Boolean(form.text.trim()) && !add.isPending);
   return (
     <details className="surface-card p-4 sm:p-5">
       <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ocean">{t("records.addSomething")}</summary>

@@ -63,7 +63,11 @@ def _problem(field: FormField, value: Any) -> str | None:
         case FieldType.NUMBER:
             if isinstance(value, bool) or not isinstance(value, int | float):
                 return "wrong_type"
-            if not math.isfinite(value):
+            try:
+                finite = math.isfinite(value)
+            except OverflowError:
+                finite = False
+            if not finite:
                 return "wrong_type"
             below = field.minimum is not None and value < field.minimum
             above = field.maximum is not None and value > field.maximum

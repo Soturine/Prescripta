@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AxiosError, type AxiosResponse } from "axios";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as service from "../services/records";
@@ -20,7 +20,7 @@ vi.mock("../context/AuthContext", () => ({
 vi.mock("../services/api", () => ({ api: {}, fetchPatient: vi.fn().mockResolvedValue({ id: 9, name: "Ana Fictícia" }), fetchUsers: vi.fn().mockResolvedValue([]) }));
 vi.mock("../services/records", async (original) => {
   const actual = await original<typeof service>();
-  return Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, /^record(Error|Field)/.test(key) ? value : vi.fn()]));
+  return Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, typeof value !== "function" || /^record(Error|Field)/.test(key) ? value : vi.fn()]));
 });
 
 const field = (key: string, label: string, change: Partial<FormFieldDefinition> = {}) => ({ ...emptyField(key, label), ...change });
@@ -42,7 +42,7 @@ const draft: ClinicalRecord = {
 const signed: ClinicalRecord = { ...draft, status: "signed", version: 3, answers: { dor: true, local: "Joelho" }, absences: { escala: "declined" }, signed_at: "2027-01-05T12:30:00Z", integrity: "intact" };
 const template: RecordTemplate = {
   id: 2, title: "Evolução de fisioterapia", profession: "physiotherapy", record_class: "chart", retention_years: null, retention_basis: null,
-  active: true, published: { number: 3, status: "published", form, published_at: "2026-12-01T00:00:00Z" }, draft: null,
+  active: true, published: { number: 3, status: "published", form, form_sha256: "a".repeat(64), published_at: "2026-12-01T00:00:00Z" }, draft: null,
 } as unknown as RecordTemplate;
 
 const refused = (code: string, fields?: Record<string, string>) =>
@@ -54,11 +54,14 @@ function show(path: string, capabilities: Capability[] = ["record.read", "record
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
+        <Link to="/agenda">sair</Link>
+        <Link to="/records/4">voltar</Link>
         <Routes>
           <Route element={<Records />} path="/records" />
           <Route element={<RecordPage />} path="/records/:recordId" />
           <Route element={<PatientRecords />} path="/patients/:patientId/records" />
           <Route element={<RecordTemplates />} path="/record-templates" />
+          <Route element={<p>outra tela</p>} path="/agenda" />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -118,6 +121,101 @@ describe("escrever um registro", () => {
   });
 });
 
+describe("texto que ainda não foi salvo", () => {
+  const written = { ...draft, form: { sections: [{ key: "s", title: "S", fields: [field("nota", "Nota", { type: "long_text" })] }] }, answers: { nota: "texto antigo" } } as ClinicalRecord;
+  const saved = (version: number, nota: string) => ({ ...written, version, answers: { nota } }) as ClinicalRecord;
+  const type = async (value: string) => fireEvent.change(await screen.findByLabelText(/^Nota/), { target: { value } });
+  const pending = () => {
+    let finish: (value: ClinicalRecord) => void = () => undefined;
+    vi.mocked(service.saveRecord).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    return (value: ClinicalRecord) => finish(value);
+  };
+  beforeEach(() => {
+    vi.mocked(service.fetchRecord).mockResolvedValue(written);
+  });
+
+  it("continua na tela quando a rede cai e volta", async () => {
+    show("/records/4");
+    await type("uma hora de texto");
+    vi.mocked(service.fetchRecord).mockRejectedValue(new Error("502"));
+    act(() => onlineManager.setOnline(false));
+    act(() => onlineManager.setOnline(true));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 30)); });
+    expect(screen.getByDisplayValue("uma hora de texto")).toBeVisible();
+  });
+
+  it("nunca junta texto antigo com versão nova", async () => {
+    show("/records/4");
+    await screen.findByDisplayValue("texto antigo");
+    fireEvent.click(screen.getByText("sair"));
+    await screen.findByText("outra tela");
+    vi.mocked(service.fetchRecord).mockResolvedValue({ ...saved(3, "escrito em outro computador") });
+    fireEvent.click(screen.getByText("voltar"));
+    expect(await screen.findByDisplayValue("escrito em outro computador")).toBeVisible();
+    expect(screen.queryByDisplayValue("texto antigo")).toBeNull();
+  });
+
+  it("salva sozinho depois de uma pausa e parte da versão gravada no envio seguinte", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.mocked(service.saveRecord).mockImplementation(async (record, content) => saved(record.version + 1, String(content.answers.nota)));
+    show("/records/4");
+    await type("um");
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_100); });
+    expect(service.saveRecord).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Rascunho salvo")).toBeVisible();
+    await type("um e dois");
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_100); });
+    expect(vi.mocked(service.saveRecord).mock.calls.map(([record]) => record.version)).toEqual([1, 2]);
+    vi.useRealTimers();
+  });
+
+  it("salva antes de sair por um link e fica na tela se não conseguir", async () => {
+    vi.mocked(service.saveRecord).mockRejectedValueOnce(refused("record_changed")).mockResolvedValue(saved(2, "novo"));
+    show("/records/4");
+    await type("novo");
+    fireEvent.click(screen.getByText("sair"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/mudou em outra janela/);
+    expect(screen.getByDisplayValue("novo")).toBeVisible();
+    fireEvent.click(screen.getByText("sair"));
+    expect(await screen.findByText("outra tela")).toBeVisible();
+  });
+
+  it("continua marcado como não salvo o que foi digitado durante o envio", async () => {
+    const finish = pending();
+    show("/records/4");
+    await type("um");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+    await waitFor(() => expect(service.saveRecord).toHaveBeenCalled());
+    await type("um e dois");
+    await act(async () => finish(saved(2, "um")));
+    expect(screen.getByDisplayValue("um e dois")).toBeVisible();
+    expect(await screen.findByText("Alterações não salvas")).toBeVisible();
+  });
+
+  it("não aceita digitação enquanto assina", async () => {
+    const finish = pending();
+    vi.mocked(service.signRecord).mockResolvedValue({ ...signed, form: written.form, answers: { nota: "um" }, absences: {} });
+    show("/records/4");
+    await type("um");
+    fireEvent.click(screen.getByRole("button", { name: "Assinar registro" }));
+    await waitFor(() => expect(screen.getByLabelText(/^Nota/)).toBeDisabled());
+    await act(async () => finish(saved(2, "um")));
+    expect(await screen.findByText("Assinado")).toBeVisible();
+  });
+
+  it("pergunta antes de perder um acréscimo", async () => {
+    vi.mocked(service.fetchRecord).mockResolvedValue(signed);
+    vi.mocked(confirm).mockReturnValueOnce(false);
+    show("/records/4");
+    fireEvent.click(await screen.findByText("Acrescentar ou corrigir"));
+    fireEvent.change(screen.getByLabelText("Texto"), { target: { value: "quase pronto" } });
+    fireEvent.click(screen.getByText("sair"));
+    expect(screen.getByDisplayValue("quase pronto")).toBeVisible();
+    fireEvent.click(screen.getByText("sair"));
+    expect(await screen.findByText("outra tela")).toBeVisible();
+  });
+});
+
 describe("ler um registro assinado", () => {
   it("distingue recusa de resposta vazia e aceita correção de quem assinou", async () => {
     vi.mocked(service.fetchRecord).mockResolvedValue(signed);
@@ -171,6 +269,7 @@ describe("modelos", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remover Sente dor?" }));
     fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
     await waitFor(() => expect(service.saveTemplateDraft).toHaveBeenCalled());
+    expect(vi.mocked(service.saveTemplateDraft).mock.calls[0][2]).toBe("a".repeat(64));
     expect(vi.mocked(service.saveTemplateDraft).mock.calls[0][1].sections[0].fields[0]).toMatchObject({ key: "local", show_if: null });
   });
 
@@ -188,4 +287,14 @@ it("lista primeiro os rascunhos esquecidos", async () => {
   show("/records");
   expect(await screen.findByRole("link", { name: /Evolução de fisioterapia/ })).toHaveAttribute("href", "/records/4");
   expect(await screen.findByText("Nenhum registro assinado")).toBeVisible();
+});
+
+it("alcança os registros além da primeira página", async () => {
+  const page = Array.from({ length: 100 }, (_, index) => ({ ...signed, id: 1000 + index, title: `Registro ${index}` }));
+  vi.mocked(service.fetchOwnRecords).mockImplementation((status, offset) =>
+    Promise.resolve(status === "draft" ? [] : offset ? [{ ...signed, id: 7, title: "O mais antigo" }] : page) as never);
+  show("/records");
+  fireEvent.click(await screen.findByRole("button", { name: "Mostrar mais antigos" }));
+  expect(await screen.findByText("O mais antigo")).toBeVisible();
+  expect(service.fetchOwnRecords).toHaveBeenCalledWith("signed", 100);
 });

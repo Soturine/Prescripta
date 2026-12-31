@@ -66,6 +66,13 @@ class FollowUpRead(BaseModel):
     until: datetime | None
 
 
+class FollowUpRow(BaseModel):
+    id: int
+    professional_name: str
+    patient_name: str
+    until: datetime
+
+
 class CareEpisodeAssignmentCreate(BaseModel):
     user_id: int = Field(gt=0)
     episode_id: str = Field(min_length=3, max_length=80)

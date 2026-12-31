@@ -43,7 +43,7 @@ import type {
 } from "../types/patient";
 import type { Capability } from "../types/user";
 import { formatPatientList } from "../utils/clinicalAnswers";
-import { formatCapability, translateCode } from "../utils/formatters";
+import { formatCapability, formatDateTime, translateCode } from "../utils/formatters";
 
 export default function PatientDetails() {
   const { can } = useAuth();
@@ -449,6 +449,9 @@ function PsychologySection({
   );
 }
 
+const hasEnded = (member: CareTeamMembership) =>
+  Boolean(member.revoked_at || (member.expires_at && new Date(member.expires_at) <= new Date()));
+
 const GRANTABLE_CAPABILITIES: Capability[] = [
   "patient.read",
   "patient.write",
@@ -553,8 +556,9 @@ function AccessSection({
           <div className="mt-3 grid gap-2">
             {careTeam.length ? careTeam.map((member) => (
               <article className="rounded-xl border border-slate-200 p-3" key={member.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">{t("patientDetails.professional", { id: member.user_id })}</p><Badge tone={member.revoked_at ? "neutral" : "info"}>{member.revoked_at ? t("patientDetails.ended") : translateCode("patientDetails.careRoles", member.care_role, member.care_role)}</Badge></div>
+                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">{t("patientDetails.professional", { id: member.user_id })}</p><Badge tone={hasEnded(member) ? "neutral" : "info"}>{hasEnded(member) ? t("patientDetails.ended") : translateCode("patientDetails.careRoles", member.care_role, member.care_role)}</Badge></div>
                 <p className="mt-1 text-sm text-slate-600">{translateCode("patientDetails.careRoles", member.team_code, member.team_code)}: {member.capabilities.map(formatCapability).join(", ")}</p>
+                {member.expires_at && !hasEnded(member) ? <p className="mt-1 text-sm text-slate-600">{t("patientDetails.teamUntil", { date: formatDateTime(member.expires_at) })}</p> : null}
               </article>
             )) : <p className="text-sm text-slate-600">{t("patientDetails.noTeam")}</p>}
           </div>

@@ -147,7 +147,8 @@ function Input({ described, field, id, invalid, onAnswer, value }: { described: 
         onChange={(event) => onAnswer(Number.isNaN(event.target.valueAsNumber) ? undefined : event.target.valueAsNumber)}
         step="any"
         type="number"
-        value={text}
+        // Como texto, "1.0" voltaria a "1" no meio da digitação e 1.05 viraria 15.
+        value={typeof value === "number" ? value : ""}
       />
     );
   }

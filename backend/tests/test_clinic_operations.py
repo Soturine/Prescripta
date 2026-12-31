@@ -26,6 +26,7 @@ from app.database.clinic_models import (
 )
 from app.database.models import (
     AuditEventModel,
+    CareEpisodeAssignmentModel,
     CareTeamMembershipModel,
     PatientClinicalTimelineEventModel,
     PatientModel,
@@ -282,7 +283,7 @@ def test_full_journey_opens_scoped_clinical_access_and_closes_it(
         assert db_session.scalar(select(func.count()).select_from(model)) == 0
 
 
-def _finish_a_visit(clinic: Clinic, db: Session, hour: int, **choice: Any) -> dict:
+def _start_a_visit(clinic: Clinic, db: Session, hour: int) -> int:
     record = clinic.book(hour).json()
     record = clinic.act(record, "confirm").json()
     _move_to_today(db, record["id"])
@@ -292,8 +293,12 @@ def _finish_a_visit(clinic: Clinic, db: Session, hour: int, **choice: Any) -> di
         headers=clinic.headers["doctor"],
         params={"expected_version": record["version"]},
     ).json()
+    return started["encounter"]["id"]
+
+
+def _finish_a_visit(clinic: Clinic, db: Session, hour: int, **choice: Any) -> dict:
     done = clinic.client.post(
-        f"/api/clinic/encounters/{started['encounter']['id']}/finish",
+        f"/api/clinic/encounters/{_start_a_visit(clinic, db, hour)}/finish",
         headers=clinic.headers["doctor"],
         json=choice,
     )
@@ -325,6 +330,47 @@ def test_a_professional_may_keep_following_for_a_stated_time(
     assert event.details["source"] == "encounter"
 
     assert clinic.client.post(f"{follow_up}/end", headers=doctor).status_code == 204
+    assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+
+def test_the_administration_sees_and_ends_a_follow_up(
+    clinic: Clinic, db_session: Session
+) -> None:
+    _finish_a_visit(clinic, db_session, 9, keep_access_days=30)
+    admin, doctor = clinic.headers["admin"], clinic.headers["doctor"]
+    path = "/api/access/follow-ups"
+    (row,) = clinic.client.get(path, headers=admin).json()
+    assert set(row) == {"id", "professional_name", "patient_name", "until"}
+    assert clinic.client.get(path, headers=doctor).status_code == 403
+
+    ended = clinic.client.post(
+        f"/api/access/care-team/{row['id']}/revoke",
+        headers=admin,
+        json={"reason": "Mudança de equipe"},
+    )
+    assert ended.status_code == 200
+    assert clinic.client.get(path, headers=admin).json() == []
+    chart = f"/api/patients/{clinic.ids['patient']}"
+    assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+
+def test_ending_a_visit_does_not_give_back_a_revoked_access(
+    clinic: Clinic, db_session: Session
+) -> None:
+    doctor = clinic.headers["doctor"]
+    encounter = _start_a_visit(clinic, db_session, 9)
+    link = db_session.scalars(select(CareEpisodeAssignmentModel)).one()
+    revoked = clinic.client.post(
+        f"/api/access/care-episodes/{link.id}/revoke",
+        headers=clinic.headers["admin"],
+        json={"reason": "Conflito de interesse"},
+    )
+    assert revoked.status_code == 200
+    finish = f"/api/clinic/encounters/{encounter}/finish"
+    refused = clinic.client.post(finish, headers=doctor, json={"keep_access_days": 180})
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (409, "access_revoked")
+    assert clinic.client.post(finish, headers=doctor, json={}).status_code == 200
+    chart = f"/api/patients/{clinic.ids['patient']}"
     assert clinic.client.get(chart, headers=doctor).status_code == 404
 
 

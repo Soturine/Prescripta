@@ -7658,6 +7658,35 @@
         "title": "FollowUpRead",
         "type": "object"
       },
+      "FollowUpRow": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "professional_name": {
+            "title": "Professional Name",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "professional_name",
+          "patient_name",
+          "until"
+        ],
+        "title": "FollowUpRow",
+        "type": "object"
+      },
       "FormField": {
         "additionalProperties": false,
         "properties": {
@@ -19539,6 +19568,23 @@
         "title": "RecordForm",
         "type": "object"
       },
+      "RecordFormRead": {
+        "description": "O que quem lê pode ver. Fica vazio quando todos os campos são reservados.",
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "RecordFormRead",
+        "type": "object"
+      },
       "RecordRead": {
         "properties": {
           "absences": {
@@ -19599,7 +19645,7 @@
             "title": "Encounter Id"
           },
           "form": {
-            "$ref": "#/components/schemas/RecordForm"
+            "$ref": "#/components/schemas/RecordFormRead"
           },
           "hidden_fields": {
             "items": {
@@ -21895,12 +21941,19 @@
       "TemplateDraft": {
         "additionalProperties": false,
         "properties": {
+          "based_on": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Based On",
+            "type": "string"
+          },
           "form": {
             "$ref": "#/components/schemas/RecordForm"
           }
         },
         "required": [
-          "form"
+          "form",
+          "based_on"
         ],
         "title": "TemplateDraft",
         "type": "object"
@@ -22011,6 +22064,10 @@
           "form": {
             "$ref": "#/components/schemas/RecordForm"
           },
+          "form_sha256": {
+            "title": "Form Sha256",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -22045,6 +22102,7 @@
           "number",
           "status",
           "form",
+          "form_sha256",
           "published_at"
         ],
         "title": "TemplateVersionRead",
@@ -24350,6 +24408,64 @@
           }
         ],
         "summary": "Revoke Care Team Membership",
+        "tags": [
+          "clinical-access"
+        ]
+      }
+    },
+    "/api/access/follow-ups": {
+      "get": {
+        "operationId": "list_follow_ups_api_access_follow_ups_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowUpRow"
+                  },
+                  "title": "Response List Follow Ups Api Access Follow Ups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Follow Ups",
         "tags": [
           "clinical-access"
         ]
@@ -38966,6 +39082,17 @@
               ],
               "title": "Status",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           },
           {

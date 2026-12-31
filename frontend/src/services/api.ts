@@ -289,6 +289,16 @@ export async function fetchFollowUp(patientId: number) {
   return (await api.get<{ until: string | null }>(`/access/patients/${patientId}/follow-up`)).data;
 }
 
+export type FollowUp = { id: number; professional_name: string; patient_name: string; until: string };
+
+export async function fetchFollowUps() {
+  return (await api.get<FollowUp[]>("/access/follow-ups")).data;
+}
+
+export async function revokeCareTeam(membershipId: number, reason: string) {
+  await api.post(`/access/care-team/${membershipId}/revoke`, { reason });
+}
+
 export async function endFollowUp(patientId: number) {
   await api.post(`/access/patients/${patientId}/follow-up/end`);
 }

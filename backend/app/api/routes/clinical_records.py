@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi import status as http
 from sqlalchemy.orm import Session
 
@@ -100,7 +100,7 @@ def create_from_starter(payload: TemplateFromStarter, service: Editor) -> Record
 def save_template_draft(
     template_id: int, payload: TemplateDraft, service: Editor
 ) -> RecordTemplateModel:
-    return service.save_template_draft(template_id, payload.form)
+    return service.save_template_draft(template_id, payload.form, payload.based_on)
 
 
 @router.post("/record-templates/{template_id}/publish", response_model=TemplateRead)
@@ -141,9 +141,11 @@ def create_record(patient_id: int, payload: RecordCreate, service: Writer) -> di
 
 @router.get("/records", response_model=list[OwnRecordRead])
 def list_own_records(
-    service: Reader, status: Literal["draft", "signed"] = "draft"
+    service: Reader,
+    status: Literal["draft", "signed"] = "draft",
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[dict[str, Any]]:
-    return service.own(status)
+    return service.own(status, offset)
 
 
 @router.get("/records/custody", response_model=list[CustodyRead])

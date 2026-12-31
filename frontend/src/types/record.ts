@@ -28,6 +28,7 @@ export type TemplateVersion = {
   number: number;
   status: "draft" | "published";
   form: RecordForm;
+  form_sha256: string;
   published_at: string | null;
 };
 

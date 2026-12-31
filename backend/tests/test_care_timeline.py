@@ -113,6 +113,7 @@ def test_each_reader_gets_only_what_their_role_reads(world: World) -> None:
             route="oral",
             status="LIBERADO",
             risk_level="BAIXO",
+            user_id=world.users["doctor"].id,
         )
     )
     world.db.commit()

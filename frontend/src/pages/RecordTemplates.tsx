@@ -149,12 +149,15 @@ function Editor({ onClose, template }: { onClose: () => void; template: RecordTe
   const { t } = useTranslation();
   const client = useQueryClient();
   const first = t("templates.newField");
+  // Fica com a versão que abriu: se outra pessoa gravar depois, o servidor recusa em vez de apagar.
+  const [opened] = useState(template);
+  const basis = (opened?.draft ?? opened?.published)?.form_sha256 ?? "";
   const [meta, setMeta] = useState<Omit<TemplatePayload, "form">>({ title: "", profession: null, record_class: "chart", retention_years: null, retention_basis: null });
   const [form, setForm] = useState<RecordForm>(
     template?.draft?.form ?? template?.published?.form ?? { sections: [{ key: "atendimento", title: t("templates.firstSection"), fields: [emptyField(newKey(first, []), first)] }] },
   );
   const save = useMutation({
-    mutationFn: () => (template ? saveTemplateDraft(template.id, form) : createTemplate({ ...meta, form })),
+    mutationFn: () => (opened ? saveTemplateDraft(opened.id, form, basis) : createTemplate({ ...meta, form })),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["record-templates"] });
       onClose();

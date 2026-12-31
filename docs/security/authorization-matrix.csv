@@ -4,6 +4,7 @@ POST,/api/access/break-glass/{access_id}/end,nao,sim,sim,sim,sim,nao,nao,nao,nao
 POST,/api/access/break-glass/{access_id}/review,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/access/care-episodes/{assignment_id}/revoke,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/access/care-team/{membership_id}/revoke,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
+GET,/api/access/follow-ups,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/access/grants/{grant_id}/revoke,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/access/patients/{patient_id}/break-glass,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 POST,/api/access/patients/{patient_id}/care-episodes,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao

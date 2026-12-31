@@ -107,7 +107,13 @@
     },
     "mfaHint": "Six digits from your authenticator app, or a recovery code.",
     "mfaInvalid": "Wrong, expired or already used code. Generate a new one in the app.",
-    "locked": "Too many attempts. Wait 15 minutes and try again."
+    "locked": "Too many attempts. Wait 15 minutes and try again.",
+    "expired": {
+      "title": "Your session ended",
+      "body": "Sign in again as {{email}} to continue. What you wrote is still kept in this tab.",
+      "continue": "Continue where I stopped",
+      "leave": "Leave without saving"
+    }
   },
   "dashboard": {
     "loading": "Loading overview",
@@ -2256,7 +2262,8 @@
     },
     "careRoles": {
       "follow_up": "Follow-up"
-    }
+    },
+    "teamUntil": "Until {{date}}"
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Local text, no AI",
@@ -2564,7 +2571,8 @@
       "series_conflict": "Nothing changed, because some dates do not fit.",
       "unknown_date": "One of the skipped dates is not part of the series.",
       "empty_series": "There is no date left to book.",
-      "not_a_series": "This appointment is not part of a series."
+      "not_a_series": "This appointment is not part of a series.",
+      "access_revoked": "The administration ended your access to this patient. Choose to end the access to finish the visit."
     },
     "series": {
       "title": "Series",
@@ -2996,13 +3004,16 @@
       "record_signed": "The record is already signed. Use an addendum.",
       "record_changed": "This draft changed in another window. Copy what you need and reload the page.",
       "unknown_document": "One of the documents is not this patient's.",
-      "member_not_found": "Person not found."
+      "member_not_found": "Person not found.",
+      "template_changed": "Someone else changed this form after you opened it. Copy what you need, cancel and open it again."
     },
     "startedBy": "Started by {{name}} ({{profession}}) on {{date}}",
     "signedBy": "Signed by {{name}} ({{profession}}) on {{date}}",
     "patient": "Patient: {{name}}",
     "unanswered": "No answer",
-    "titleOf": "Records for {{name}}"
+    "titleOf": "Records for {{name}}",
+    "leaveUnsaved": "There is text you have not recorded yet. Leave and lose it?",
+    "showOlder": "Show older ones"
   },
   "templates": {
     "title": "Record templates",
@@ -3079,7 +3090,7 @@
     "custodyHint": "Only the number is shown here. The content is read only by its keeper.",
     "custodyCount_one": "{{count}} record",
     "custodyCount_other": "{{count}} records",
-    "left": "Left the organization",
+    "left": "Can no longer read the records",
     "newKeeper": "New keeper",
     "choose": "Choose",
     "noKeeper": "There is no other active psychology professional to receive these records.",
@@ -3116,5 +3127,15 @@
       "record": "records",
       "document": "documents"
     }
+  },
+  "followUps": {
+    "title": "Follow-up between visits",
+    "hint": "Professionals who kept access to a chart after ending a visit. The access ends by itself on the date.",
+    "row": "Patient {{patient}}, until {{date}}",
+    "end": "End",
+    "endFor": "End the follow-up of {{patient}} by {{professional}}",
+    "confirm": "End the access of {{professional}} to this chart now?",
+    "reason": "Ended by the administration",
+    "loadError": "Could not load the follow-ups."
   }
 }

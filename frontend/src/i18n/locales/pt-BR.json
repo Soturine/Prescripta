@@ -107,7 +107,13 @@
     },
     "mfaHint": "Seis dígitos do aplicativo autenticador ou um código de recuperação.",
     "mfaInvalid": "Código incorreto, vencido ou já usado. Gere outro no aplicativo.",
-    "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo."
+    "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
+    "expired": {
+      "title": "Sua sessão terminou",
+      "body": "Entre de novo como {{email}} para continuar. O que você escreveu continua guardado nesta aba.",
+      "continue": "Continuar de onde parei",
+      "leave": "Sair sem salvar"
+    }
   },
   "dashboard": {
     "loading": "Carregando visão geral",
@@ -2256,7 +2262,8 @@
     },
     "careRoles": {
       "follow_up": "Acompanhamento"
-    }
+    },
+    "teamUntil": "Até {{date}}"
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Texto local, sem IA",
@@ -2564,7 +2571,8 @@
       "series_conflict": "Nada foi mudado, porque algumas datas não cabem.",
       "unknown_date": "Uma das datas puladas não faz parte da série.",
       "empty_series": "Não sobrou nenhuma data para marcar.",
-      "not_a_series": "Este compromisso não faz parte de uma série."
+      "not_a_series": "Este compromisso não faz parte de uma série.",
+      "access_revoked": "A administração encerrou seu acesso a este paciente. Escolha encerrar o acesso para concluir o atendimento."
     },
     "series": {
       "title": "Série",
@@ -2996,13 +3004,16 @@
       "record_signed": "O registro já foi assinado. Use um adendo.",
       "record_changed": "Este rascunho mudou em outra janela. Copie o que precisar e recarregue a página.",
       "unknown_document": "Um dos documentos não é deste paciente.",
-      "member_not_found": "Pessoa não encontrada."
+      "member_not_found": "Pessoa não encontrada.",
+      "template_changed": "Outra pessoa mudou este modelo depois que você o abriu. Copie o que precisar, cancele e abra de novo."
     },
     "startedBy": "Começado por {{name}} ({{profession}}) em {{date}}",
     "signedBy": "Assinado por {{name}} ({{profession}}) em {{date}}",
     "patient": "Paciente: {{name}}",
     "unanswered": "Sem resposta",
-    "titleOf": "Registros de {{name}}"
+    "titleOf": "Registros de {{name}}",
+    "leaveUnsaved": "Há texto que você ainda não registrou. Sair e perder esse texto?",
+    "showOlder": "Mostrar mais antigos"
   },
   "templates": {
     "title": "Modelos de registro",
@@ -3079,7 +3090,7 @@
     "custodyHint": "Aqui aparece só a quantidade. O conteúdo é lido apenas por quem guarda.",
     "custodyCount_one": "{{count}} registro",
     "custodyCount_other": "{{count}} registros",
-    "left": "Saiu da organização",
+    "left": "Não lê mais os registros",
     "newKeeper": "Nova pessoa responsável",
     "choose": "Escolha",
     "noKeeper": "Não há outra pessoa da psicologia em atividade para receber os registros.",
@@ -3116,5 +3127,15 @@
       "record": "registros",
       "document": "documentos"
     }
+  },
+  "followUps": {
+    "title": "Acompanhamento entre atendimentos",
+    "hint": "Profissionais que mantiveram acesso à ficha depois de encerrar um atendimento. O acesso termina sozinho na data.",
+    "row": "Paciente {{patient}}, até {{date}}",
+    "end": "Encerrar",
+    "endFor": "Encerrar o acompanhamento de {{patient}} por {{professional}}",
+    "confirm": "Encerrar o acesso de {{professional}} a esta ficha agora?",
+    "reason": "Encerrado pela administração",
+    "loadError": "Não foi possível carregar os acompanhamentos."
   }
 }

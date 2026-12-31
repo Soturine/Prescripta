@@ -6,14 +6,43 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from app.domain.user import Profession
 
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,59}$")]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000)]
-Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+
+
+def _without_null(value: Any) -> Any:
+    """U+0000 vem em texto copiado de alguns PDFs, não se vê e o PostgreSQL não guarda."""
+
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, list):
+        return [_without_null(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _without_null(item) for key, item in value.items()}
+    return value
+
+
+Text = Annotated[
+    str,
+    BeforeValidator(_without_null),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=20_000),
+]
+Reason = Annotated[
+    str,
+    BeforeValidator(_without_null),
+    StringConstraints(strip_whitespace=True, min_length=3, max_length=300),
+]
 
 
 class FieldType(StrEnum):
@@ -142,6 +171,8 @@ class TemplateFromStarter(_Strict):
 
 class TemplateDraft(_Strict):
     form: RecordForm
+    # Hash da versão que a pessoa abriu para editar; se outra pessoa gravou depois, a API recusa.
+    based_on: str = Field(min_length=64, max_length=64)
 
 
 class RetentionUpdate(_Strict):
@@ -156,6 +187,7 @@ class TemplateVersionRead(BaseModel):
     number: int
     status: Literal["draft", "published"]
     form: RecordForm
+    form_sha256: str
     published_at: datetime | None
 
 
@@ -179,7 +211,7 @@ class RecordCreate(_Strict):
 
 
 class RecordDraft(_Strict):
-    answers: dict[Key, Any] = Field(max_length=200)
+    answers: Annotated[dict[Key, Any], BeforeValidator(_without_null)] = Field(max_length=200)
     absences: dict[Key, str] = Field(default_factory=dict, max_length=200)
     document_ids: list[int] = Field(default_factory=list, max_length=20)
     expected_version: int = Field(ge=1)
@@ -239,11 +271,17 @@ class OwnRecordRead(RecordSummary):
     patient_name: str
 
 
+class RecordFormRead(BaseModel):
+    """O que quem lê pode ver. Fica vazio quando todos os campos são reservados."""
+
+    sections: list[FormSection]
+
+
 class RecordRead(RecordSummary):
     patient_name: str
     template_id: int
     version: int
-    form: RecordForm
+    form: RecordFormRead
     template_version: int
     answers: dict[str, Any]
     absences: dict[str, str]
@@ -259,6 +297,7 @@ class RecordRead(RecordSummary):
 class CustodyRead(BaseModel):
     user_id: int
     name: str
+    # Continua na organização e ainda pode ler o que guarda.
     active: bool
     records: int
 

@@ -20,6 +20,7 @@ from app.schemas.access_schema import (
     CareTeamMembershipCreate,
     CareTeamMembershipRead,
     FollowUpRead,
+    FollowUpRow,
     PatientAccessGrantCreate,
     PatientAccessGrantRead,
 )
@@ -154,6 +155,11 @@ def list_care_team(
         return ClinicalAccessService(db).list_team(patient_id, current_user)
     except ClinicalAccessError as exc:
         raise _unprocessable(exc) from exc
+
+
+@router.get("/follow-ups", response_model=list[FollowUpRow])
+def list_follow_ups(db: DbSession, current_user: AccessManager) -> list[dict[str, object]]:
+    return ClinicalAccessService(db).follow_ups(current_user)
 
 
 @router.get("/patients/{patient_id}/follow-up", response_model=FollowUpRead)
