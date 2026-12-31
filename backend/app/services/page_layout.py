@@ -17,6 +17,9 @@ Piece = tuple[int, int, int]
 
 GUTTER = 3
 MAX_ROWS = 400
+# Folha torta: procura até 3,5 graus para cada lado, em páginas que não são de texto corrido.
+TILT_STEPS = 24
+MAX_TILT_WORDS = 600
 _VALUE = re.compile(r"^[<>≤≥~±]?\s*\d")
 
 
@@ -109,35 +112,55 @@ def arrange(rows: list[str]) -> tuple[list[Piece], int]:
     return pieces, columns
 
 
-def place(words: Iterable[Word]) -> tuple[list[str], list[tuple[Word, Piece]]]:
-    """Põe palavras com posição em linhas de largura fixa, corrigindo a inclinação da folha."""
+def _group(words: list[Word], slope: float, gap: float) -> list[list[Word]]:
+    """Palavras da mesma altura, depois de descontada a inclinação."""
 
-    found = [word for word in words if word.text]
-    if not found:
-        return [], []
+    def level(word: Word) -> float:
+        return (word.top + word.bottom) / 2 - slope * word.left
+
+    grouped: list[list[Word]] = []
+    for word in sorted(words, key=level):
+        if grouped and level(word) - median(map(level, grouped[-1])) <= gap:
+            grouped[-1].append(word)
+        else:
+            grouped.append([word])
+    return grouped
+
+
+def _slope(words: list[Word], height: float) -> float:
     lines: dict[int, list[Word]] = {}
-    for word in found:
+    for word in words:
         lines.setdefault(word.line, []).append(word)
     slopes = [
         ((last.top + last.bottom) - (first.top + first.bottom)) / 2 / (last.left - first.left)
         for first, last in ((line[0], line[-1]) for line in lines.values())
         if last.left - first.left > 15 * (first.bottom - first.top)
     ]
-    slope = median(slopes) if slopes else 0.0
+    if slopes:
+        return median(slopes)
+    if not 4 <= len(words) <= MAX_TILT_WORDS:
+        return 0.0
+    # Em uma tabela cada célula é uma linha solta. A inclinação certa é a que junta as palavras em
+    # menos linhas; entre as que empatam, a do meio.
+    steps = range(-TILT_STEPS, TILT_STEPS + 1)
+    counts = {step: len(_group(words, step / 400, height * 0.3)) for step in steps}
+    fewest = min(counts.values())
+    if fewest > counts[0] * 0.75:
+        return 0.0
+    return median(step for step, count in counts.items() if count == fewest) / 400
+
+
+def place(words: Iterable[Word]) -> tuple[list[str], list[tuple[Word, Piece]]]:
+    """Põe palavras com posição em linhas de largura fixa, corrigindo a inclinação da folha."""
+
+    found = [word for word in words if word.text]
+    if not found:
+        return [], []
     height = median(word.bottom - word.top for word in found)
     letter = max(1.0, median((word.right - word.left) / len(word.text) for word in found))
     margin = min(word.left for word in found)
 
-    def level(word: Word) -> float:
-        return (word.top + word.bottom) / 2 - slope * word.left
-
-    grouped: list[list[Word]] = []
-    for word in sorted(found, key=level):
-        if grouped and level(word) - median(map(level, grouped[-1])) <= height * 0.6:
-            grouped[-1].append(word)
-        else:
-            grouped.append([word])
-
+    grouped = _group(found, _slope(found, height), height * 0.6)
     rows: list[str] = []
     spans: list[tuple[Word, Piece]] = []
     for number, group in enumerate(grouped):

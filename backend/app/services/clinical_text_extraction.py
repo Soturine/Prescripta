@@ -515,7 +515,10 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
         )
 
     def add_allergies_below(heading: int, start: int) -> None:
-        for line_start, line_stop, _bulleted in _lines_below(folded, start):
+        for line_start, line_end, bulleted in _lines_below(folded, start):
+            # "penicilina. Consulta de rotina": o ponto encerra a lista que começou no título.
+            sentence = _CLAUSE_END.search(folded, line_start, line_end)
+            line_stop = sentence.start() if sentence else line_end
             allergy_spans.append((line_start, line_stop))
             for part in _LIST_PART.finditer(folded[line_start:line_stop]):
                 raw = _LEADING_AND.sub(lambda gap: " " * len(gap.group()), part.group())
@@ -533,6 +536,8 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                         folded, (line_start, line_stop), offset, end, ("historical",)
                     ),
                 )
+            if not bulleted and folded[line_stop + 1 : line_end].strip():
+                return
 
     def add_listed(category: str, pattern: re.Pattern[str]) -> None:
         for match in pattern.finditer(folded):

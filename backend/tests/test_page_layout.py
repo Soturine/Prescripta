@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import time
 
+import pytest
+
 from app.services.page_layout import Word, arrange, place
 
 LEFT = [
@@ -103,8 +105,31 @@ def test_a_tilted_scan_keeps_each_value_in_its_row() -> None:
     assert all(rows[row][start:end] == word.text for word, (row, start, end) in spans)
 
 
+def test_a_few_short_straight_lines_are_not_tilted_to_fit_together() -> None:
+    lines = ["Alergias:", "Penicilina e dipirona", "Nega asma", "Retorno em 30 dias"]
+    words = []
+    for index, text in enumerate(lines):
+        words += [word._replace(line=index) for word in _words([(100, text)], 100 + 24 * index)]
+    rows, _spans = place(words)
+    assert rows == lines
+
+
 def test_strange_pages_stay_fast() -> None:
     started = time.perf_counter()
     arrange([("a  " * 500) for _ in range(3000)])
     arrange([" " * (n % 50) + "x" for n in range(3000)])
     assert time.perf_counter() - started < 3
+
+
+@pytest.mark.parametrize("slope", [-0.05, -0.02, 0.0, 0.035, 0.05])
+def test_a_crooked_table_keeps_each_result_beside_its_exam(slope: float) -> None:
+    table = [("Creatinina", "1,4", "mg/dL"), ("Ureia", "38", "mg/dL"), ("TSH", "2,35", "mUI/L"),
+             ("Albumina", "3,9", "g/dL"), ("Sódio", "139", "mEq/L")]  # fmt: skip
+    words = []
+    for index, cells in enumerate(table):
+        for text, left in zip(cells, (200, 900, 1300), strict=True):
+            top = 300 + 75 * index + slope * left
+            # Cada célula é uma linha para o motor, então nenhuma mostra a inclinação sozinha.
+            words.append(Word(text, 95, left, top, left + 22 * len(text), top + 40, len(words)))
+    rows, _spans = place(words)
+    assert [tuple(row.split()) for row in rows] == table

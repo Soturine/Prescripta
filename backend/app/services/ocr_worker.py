@@ -60,13 +60,15 @@ def _smooth(image, np):
     return np.median(np.stack(near), axis=0).astype(np.uint8)
 
 
-def _read(api, tesserocr, image, dpi: int, seconds: float) -> list[list]:
+def _read(api, tesserocr, image, dpi: int, seconds: float) -> list[list] | None:
+    """Palavras com posição, ou `None` quando o tempo acabou no meio da leitura."""
+
     height, width = image.shape
     api.SetImageBytes(image.tobytes(), width, height, 1, width)
     api.SetSourceResolution(dpi)
     # Sujeira pode prender o motor em uma página só; as seguintes não podem pagar por isso.
     if not api.Recognize(max(1, round(seconds * 1000))):
-        return []
+        return None
     iterator = api.GetIterator()
     words, line = [], -1
     if iterator is None:
@@ -103,6 +105,7 @@ def _best_reading(api, tesserocr, np, image, dpi: int) -> list[list]:
     # Primeiro como veio; depois sem chuvisco; por fim de cabeça para baixo.
     attempts = [(True, 0), (True, 2)] if grain >= 5 else [(False, 0), (True, 0), (False, 2)]
     best: list[list] = []
+    cut = False
     while attempts:
         smooth, turns = attempts.pop(0)
         # 2 = limiar por região, que aguenta fundo irregular.
@@ -110,13 +113,17 @@ def _best_reading(api, tesserocr, np, image, dpi: int) -> list[list]:
         view = np.rot90(image, turns)
         view = _smooth(view, np) if smooth else view
         words = _read(api, tesserocr, view, dpi, limit - time.monotonic())
+        if words is None:
+            cut = True
+            continue
         if _lying(words) and not turns:  # As posições só servem com a folha em pé.
             attempts = [(smooth, 1), (smooth, 3)]
             continue
         best = max(best, words, key=lambda found: _score(found) * len(found) ** 0.5)
         if _score(best) >= GOOD_CONFIDENCE or time.monotonic() > limit:
             break
-    return best
+    # A melhor leitura pode ser a que o tempo cortou; o que sobrou só vale se for boa.
+    return [] if cut and _score(best) < GOOD_CONFIDENCE else best
 
 
 def main() -> int:

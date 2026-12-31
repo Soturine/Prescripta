@@ -10,7 +10,9 @@ import subprocess
 import sys
 from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,7 +27,7 @@ from test_clinical_document_ingestion import (  # noqa: F401  (fixtures)
 
 from app.cli import ocr_data
 from app.database.models import AuditEventModel, PatientDocumentExtractionModel, PatientModel
-from app.services import scanned_pages
+from app.services import ocr_worker, scanned_pages
 from app.services.ai_settings import AISettingsService
 from tests.scans import scan
 
@@ -270,6 +272,27 @@ def test_digital_columns_are_read_in_order(client, headers, patient_id) -> None:
     assert document["file"]["page_manifest"][0]["columns"] == 2
     assert extraction["extracted_entities"]["allergies"] == ["dipirona"]
     assert extraction["coverage"]["pages"]["pages_in_columns"] == [1]
+
+
+@pytest.mark.parametrize(
+    ("readings", "expected"),
+    [
+        # Em pé estourou o tempo; de cabeça para baixo saiu lixo com nota mediana.
+        ([None, None, 63], 0),
+        ([None, 90], 90),
+        ([60, 70, 40], 70),
+    ],
+)
+def test_a_reading_cut_by_time_never_becomes_a_doubtful_text(
+    monkeypatch, readings: list[int | None], expected: int
+) -> None:
+    answers = iter(
+        None if score is None else [["palavra", score, 0, 0, 90, 20, 0]] * 5 for score in readings
+    )
+    monkeypatch.setattr(ocr_worker, "_read", lambda *_args: next(answers))
+    page = np.full((60, 200), 255, dtype=np.uint8)
+    words = ocr_worker._best_reading(SimpleNamespace(SetVariable=print), None, np, page, 300)
+    assert ocr_worker._score(words) == expected
 
 
 def test_a_language_file_with_other_content_is_refused(tmp_path, monkeypatch) -> None:
