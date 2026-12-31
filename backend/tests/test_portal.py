@@ -155,18 +155,22 @@ def test_the_session_cookie_is_out_of_reach_of_scripts_and_other_sites(portal: P
     assert "httponly" in cookie and "samesite=strict" in cookie and "path=/api/portal" in cookie
 
 
+def _refused(answer: Any) -> bool:
+    return answer.status_code == 404 and answer.json()["detail"]["code"] == "invitation_invalid"
+
+
 def test_an_invitation_works_once_and_a_new_one_replaces_it(portal: Portal) -> None:
     first, second = portal.invite(), portal.invite()
-    assert portal.accept(first)[1].status_code == 404
+    assert _refused(portal.accept(first)[1])
     assert portal.accept(second)[1].status_code == 204
-    assert portal.accept(second)[1].status_code == 404
+    assert _refused(portal.accept(second)[1])
 
 
 def test_time_ends_an_invitation_and_a_session(portal: Portal) -> None:
     late = portal.invite()
     portal.db.scalars(select(PortalInvitationModel)).one().expires_at = datetime.now(UTC)
     portal.db.commit()
-    assert portal.accept(late)[1].status_code == 404
+    assert _refused(portal.accept(late)[1])
     assert portal.db.scalar(select(PortalLinkModel)) is None
 
     person = portal.enter()

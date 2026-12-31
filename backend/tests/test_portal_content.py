@@ -449,6 +449,9 @@ def test_a_wrong_release_can_be_withdrawn_after_the_care_ends(desk: Desk) -> Non
     desk.world.db.commit()
     desk.staff("doctor", "GET", f"/patients/{desk.world.patient_id}/shares", expect=404)
     desk.staff("doctor", "DELETE", f"/shares/{mine}", expect=204)
+    # Outro profissional, sem relação com a pessoa, não alcança o que é de um colega.
+    desk.staff("physio", "DELETE", f"/shares/{theirs}", expect=404)
+    assert [item["id"] for item in desk.listed(person)] == [theirs]
     # Quem cuida dos acessos acha e retira sem ler: o título pode dizer demais.
     (left,) = desk.staff("reception", "GET", f"/patients/{desk.world.patient_id}/released")
     assert (left["id"], left["viewers"]) == (theirs, ["Ana Fictícia"])
