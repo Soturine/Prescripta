@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from sqlalchemy import ColumnElement, Table, or_, select
 
-from app.database import clinic_models  # noqa: F401  (registra as tabelas da agenda)
+from app.database import clinic_models, record_models  # noqa: F401  (registra as tabelas)
 from app.database.models import Base
 
 TABLES = Base.metadata.tables
@@ -21,6 +21,8 @@ BY_PARENT: dict[str, tuple[str, str]] = {
     "clinic_appointment_events": ("appointment_id", "clinic_appointments"),
     "clinic_idempotency": ("user_id", "users"),
     "clinical_reconciliation_decisions": ("batch_id", "clinical_import_batches"),
+    "clinical_record_addenda": ("record_id", "clinical_records"),
+    "clinical_record_attachments": ("record_id", "clinical_records"),
     "clinical_source_records": ("batch_id", "clinical_import_batches"),
     "cohort_criteria": ("cohort_version_id", "cohort_definition_versions"),
     "cohort_run_steps": ("cohort_run_id", "cohort_runs"),
@@ -54,6 +56,7 @@ BY_PARENT: dict[str, tuple[str, str]] = {
         "protocol_version_id",
         "institutional_clinical_protocol_versions",
     ),
+    "record_template_versions": ("template_id", "record_templates"),
     "research_snapshots": ("cohort_run_id", "cohort_runs"),
 }
 # Coluna própria, nula em registro antigo sem dono conhecido e em medicamento do catálogo comum.

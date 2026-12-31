@@ -14,7 +14,7 @@ from app.database.clinic_models import (
     ClinicResourceModel,
     ClinicServiceModel,
 )
-from app.database.models import UserModel
+from app.database.models import PatientModel, UserModel
 from app.database.session import get_db
 from app.domain.clinic import AppointmentStatus, ClinicError, SlotConflictError
 from app.domain.user import Capability
@@ -36,6 +36,7 @@ from app.schemas.clinic_schema import (
     InviteRead,
     LocationCreate,
     LocationRead,
+    PatientRegistration,
     PublicBookingRead,
     PublicBookingRequest,
     PublicSlotsRead,
@@ -184,6 +185,14 @@ def search_directory(
     service: Manager, q: Annotated[str, Query(min_length=2, max_length=80)]
 ) -> Any:
     return service.directory(q)
+
+
+@router.post(
+    "/patients", response_model=DirectoryPatientRead, status_code=status.HTTP_201_CREATED
+)
+def register_patient(payload: PatientRegistration, service: Manager) -> PatientModel:
+    with _http_errors():
+        return service.register_patient(payload)
 
 
 @router.get("/slots", response_model=list[SlotRead])

@@ -239,7 +239,11 @@ def test_demo_accounts_exist_only_with_local_seed(client: TestClient, monkeypatc
         return client.get("/api/auth/demo-accounts").json()
 
     roles = [row["role"] for row in listed(auto_seed=True, environment="local")]
-    assert roles[0] == "admin" and len(roles) == len(set(roles)) == len(UserRole)
+    assert roles[0] == "admin" and len(roles) == len(set(roles))
+    # Profissões que atendem do mesmo jeito: uma conta de fisioterapia mostra todas.
+    assert set(UserRole) - set(roles) == {
+        "fonoaudiologo", "nutricionista", "dentista", "profissional_saude"
+    }  # fmt: skip
     assert listed(auto_seed=False, environment="local") == []
     assert listed(auto_seed=True, environment="production") == []
 

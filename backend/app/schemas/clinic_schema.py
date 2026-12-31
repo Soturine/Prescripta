@@ -3,9 +3,18 @@ from __future__ import annotations
 from datetime import date, datetime, time
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.domain.clinic import as_utc
+from app.schemas.patient_schema import age_on_date
 
 # Resposta sempre com fuso explícito: sem ele o navegador leria UTC como hora local.
 UtcDatetime = Annotated[datetime, AfterValidator(as_utc)]
@@ -140,6 +149,25 @@ class ClinicSetupRead(BaseModel):
     availabilities: list[AvailabilityRead]
     blocks: list[BlockRead]
     public_booking_enabled: bool
+
+
+class PatientRegistration(BaseModel):
+    """O que a recepção precisa para marcar. Dado de saúde não entra por aqui."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=2, max_length=160)
+    birth_date: date
+    phone: str | None = Field(default=None, max_length=80)
+    email: str | None = Field(default=None, max_length=220)
+    mother_name: str | None = Field(default=None, max_length=160)
+
+    @field_validator("birth_date")
+    @classmethod
+    def plausible(cls, value: date) -> date:
+        if not 0 <= age_on_date(value) <= 130:
+            raise ValueError("Confira a data de nascimento.")
+        return value
 
 
 class DirectoryPatientRead(BaseModel):

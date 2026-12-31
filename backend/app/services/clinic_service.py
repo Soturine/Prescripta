@@ -54,7 +54,7 @@ from app.domain.clinic import (
     windows_on,
     zone,
 )
-from app.domain.organization import Access, Module
+from app.domain.organization import Access, Limit, Module
 from app.domain.user import Capability
 from app.schemas.clinic_schema import (
     AppointmentCreate,
@@ -64,11 +64,13 @@ from app.schemas.clinic_schema import (
     BlockCreate,
     InviteCreate,
     LocationCreate,
+    PatientRegistration,
     ResourceCreate,
     ServiceCreate,
     WaitlistCreate,
 )
 from app.services.audit_service import AuditService
+from app.services.normalizer import normalize_text
 from app.services.organization_service import OrganizationService, access_to, modules_of
 
 SCHEDULE_CAPABILITIES = (
@@ -253,6 +255,36 @@ class ClinicService:
         # O termo buscado é nome de pessoa e fica fora da auditoria.
         self._audit("clinic.directory.searched", "patient_directory", None, {"count": len(found)})
         return found
+
+    def register_patient(self, payload: PatientRegistration) -> PatientModel:
+        """Cadastro administrativo: identifica a pessoa e não dá acesso clínico a quem cadastrou."""
+
+        # Dois envios do mesmo formulário entram em fila e o segundo encontra o primeiro.
+        self.db.execute(
+            select(InstitutionModel.id)
+            .where(InstitutionModel.id == self.institution_id)
+            .with_for_update()
+        )
+        known = self.db.scalars(
+            select(PatientModel.name).where(
+                PatientModel.institution_id == self.institution_id,
+                PatientModel.birth_date == payload.birth_date,
+            )
+        )
+        if normalize_text(payload.name) in map(normalize_text, known):
+            raise SlotConflictError(
+                "duplicate_patient", "Já existe alguém com este nome e esta data de nascimento."
+            )
+        OrganizationService(self.db, self.institution_id).reserve(Limit.PATIENTS)
+        patient = PatientModel(
+            institution_id=self.institution_id,
+            created_by_user_id=self._actor_id(),
+            **payload.model_dump(),
+        )
+        self.db.add(patient)
+        self.db.flush()
+        self._audit("clinic.patient.registered", "patient", patient.id)
+        return patient
 
     # Horários -----------------------------------------------------------------------------
 

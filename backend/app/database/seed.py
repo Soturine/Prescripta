@@ -34,6 +34,7 @@ from app.database.models import (
     SpecialtyModel,
     UserModel,
 )
+from app.database.record_models import ClinicalRecordModel, RecordTemplateModel
 from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.user import ROLE_PROFESSION, UserRole
 from app.schemas.clinical_protocol_schema import (
@@ -41,6 +42,7 @@ from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolVersionCreate,
     ProtocolVersionReviewRequest,
 )
+from app.schemas.clinical_record_schema import RecordCreate, RecordDraft
 from app.schemas.pharmacy_schema import PharmacyInterventionCreate
 from app.schemas.research_schema import (
     AnalysisPlanCreate,
@@ -57,6 +59,7 @@ from app.schemas.research_schema import (
 )
 from app.services.capability_policy import allowed_capabilities
 from app.services.clinical_profile import normalize_patient_payload
+from app.services.clinical_record_service import ClinicalRecordService
 from app.services.controlled_vocabulary import VOCABULARY
 from app.services.data_quality_service import DataQualityService
 from app.services.institutional_protocol_service import (
@@ -108,6 +111,7 @@ def seed_demo_data(db: Session) -> None:
     db.flush()
     _seed_v088_workflows(db)
     _seed_clinic(db)
+    _seed_records(db)
     _seed_second_clinic(db)
     declare(db, platform=None, login_email=None)
     db.commit()
@@ -1433,7 +1437,17 @@ DEMO_USERS: tuple[tuple[str, str, str, UserRole, str | None], ...] = (
         UserRole.RECEPCAO,
         None,
     ),
+    (
+        "Fisioterapia demonstração",
+        "fisioterapia@prescripta.local",
+        "Fisioterapia@12345",
+        UserRole.FISIOTERAPEUTA,
+        None,
+    ),
 )
+
+
+PSYCHOLOGY_STARTERS = ("evolucao_psicologia", "registro_documental")
 
 
 def _seed_users(db: Session) -> None:
@@ -1510,6 +1524,8 @@ def _seed_second_clinic(db: Session) -> None:
     """Consultório de psicologia sem módulo de medicamentos. A psicóloga atende nos dois lugares."""
 
     if db.get(InstitutionModel, SECOND_INSTITUTION) is not None:
+        with acting_for(db, SECOND_INSTITUTION):
+            _seed_templates(db, SECOND_INSTITUTION, *PSYCHOLOGY_STARTERS)
         return
     db.add(
         InstitutionModel(
@@ -1548,6 +1564,71 @@ def _seed_second_clinic(db: Session) -> None:
                     )
                 )
         db.flush()
+        _seed_templates(db, SECOND_INSTITUTION, *PSYCHOLOGY_STARTERS)
+
+
+def _seed_templates(db: Session, institution_id: str, *keys: str) -> None:
+    administrator = db.scalar(
+        select(UserModel).where(
+            UserModel.institution_id == institution_id, UserModel.role == UserRole.ADMIN.value
+        )
+    )
+    if administrator is None or db.scalar(
+        select(RecordTemplateModel.id)
+        .where(RecordTemplateModel.institution_id == institution_id)
+        .limit(1)
+    ):
+        return
+    service = ClinicalRecordService(db, administrator)
+    for key in keys:
+        service.create_from_starter(key)
+
+
+def _seed_records(db: Session) -> None:
+    """Modelos de cada profissão da demonstração e uma evolução fictícia já assinada."""
+
+    if db.scalar(select(ClinicalRecordModel.id).limit(1)):
+        return
+    _seed_templates(
+        db,
+        DEMO_INSTITUTION,
+        "consulta_medica",
+        "evolucao_enfermagem",
+        "cuidado_farmaceutico",
+        "evolucao_psicologia",
+        "registro_documental",
+        "evolucao_fisioterapia",
+        "atendimento_geral",
+    )
+    author = _demo_user(db, "fisioterapia@prescripta.local")
+    patient = db.scalar(
+        select(PatientModel)
+        .where(PatientModel.institution_id == DEMO_INSTITUTION)
+        .order_by(PatientModel.id)
+        .limit(1)
+    )
+    if author is None or patient is None:
+        return
+    service = ClinicalRecordService(db, author)
+    template = next(
+        item for item in service.templates() if item.profession == author.profession
+    )
+    record = service.create(patient.id, RecordCreate(template_id=template.id))
+    service.save(
+        record.id,
+        RecordDraft(
+            answers={
+                "queixa": "Relato fictício: cansa ao subir dois lances de escada.",
+                "dor": True,
+                "dor_intensidade": 3,
+                "dor_local": "Joelho direito",
+                "condutas": "Registro fictício de exercícios orientados.",
+                "plano": "Rever em duas semanas.",
+            },
+            expected_version=record.version,
+        ),
+    )
+    service.sign(record.id, record.version)
 
 
 def _seed_demo_patient_access(db: Session) -> None:

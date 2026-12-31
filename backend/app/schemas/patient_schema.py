@@ -15,7 +15,8 @@ class PatientBase(BaseModel):
     name: str = Field(min_length=2, max_length=160)
     birth_date: date | None = None
     age: int | None = Field(default=None, ge=0, le=130)
-    weight_kg: float = Field(gt=0, le=400)
+    # Quem cadastra na recepção pode não ter o peso. A checagem de prescrição o exige.
+    weight_kg: float | None = Field(default=None, gt=0, le=400)
     height_cm: float | None = Field(default=None, gt=0, le=260)
     sex_for_dosing_calculation: Literal["male", "female"] | None = None
     phone: str | None = Field(default=None, max_length=80)

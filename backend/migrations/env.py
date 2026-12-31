@@ -6,7 +6,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
-from app.database import clinic_models, models  # noqa: F401
+from app.database import clinic_models, models, record_models  # noqa: F401
 from app.database.session import Base
 
 config = context.config

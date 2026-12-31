@@ -14,7 +14,7 @@ from app.database.models import (
 from app.database.session import get_db
 from app.domain.dose import MedicationDoseInput
 from app.domain.medication import Medication
-from app.domain.patient import Patient
+from app.domain.patient import MissingWeightError, Patient
 from app.domain.prescription import PrescriptionInput
 from app.domain.user import Capability
 from app.knowledge.rag_service import ClinicalRAGService
@@ -80,7 +80,13 @@ def check_prescription(
             status_code=status.HTTP_404_NOT_FOUND, detail="Medicamento não encontrado."
         )
 
-    patient = Patient.from_record(patient_record)
+    try:
+        patient = Patient.from_record(patient_record)
+    except MissingWeightError as exc:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "weight_required", "message": str(exc)},
+        ) from exc
     medication = Medication.from_record(medication_record)
     structured_dose = MedicationDoseInput(**payload.dose.model_dump()) if payload.dose else None
     prescription = PrescriptionInput(

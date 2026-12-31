@@ -1,13 +1,27 @@
 {
-  "baseline_tag": "v1.3.1",
+  "baseline_tag": "v1.4.0",
   "baseline_path": "docs/api/openapi.json",
-  "baseline_sha256": "4c6ca458eee405fda5f2c7ca750e3ac3f70cb07c2e0c31c097140a6fef036476",
+  "baseline_sha256": "061128459fea63ded9fa5d4f27b0a7b7a5b4403028e8769405bf0cdf6e5e5264",
   "reviewed_changes": {
-    "added_constraint:/components/schemas/LocationCreate/properties/timezone/anyOf": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar.",
-    "changed:/components/schemas/TokenResponse/properties/user/$ref": "SessionUserRead repete todos os campos de UserRead e acrescenta a organização atual e as demais da pessoa.",
-    "changed:/paths/~1api~1auth~1me/get/responses/200/content/application/json/schema/$ref": "SessionUserRead repete todos os campos de UserRead e acrescenta a organização atual e as demais da pessoa.",
-    "removed:/components/schemas/LocationCreate/properties/timezone/default": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar.",
-    "removed:/components/schemas/LocationCreate/properties/timezone/maxLength": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar.",
-    "removed:/components/schemas/LocationCreate/properties/timezone/type": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar."
+    "added_constraint:/components/schemas/PatientCreate/properties/weight_kg/anyOf": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
+    "added_constraint:/components/schemas/PatientRead/properties/weight_kg/anyOf": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
+    "enum_added:/components/schemas/Profession/enum/dentistry": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/Profession/enum/nutrition": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/Profession/enum/other_health": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/Profession/enum/physiotherapy": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/Profession/enum/speech_therapy": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/UserRole/enum/dentista": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/UserRole/enum/fisioterapeuta": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/UserRole/enum/fonoaudiologo": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/UserRole/enum/nutricionista": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "enum_added:/components/schemas/UserRole/enum/profissional_saude": "Profissões novas que atendem e registram. As que existiam não mudaram.",
+    "no_longer_required:/components/schemas/PatientCreate/required/weight_kg": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
+    "no_longer_required:/components/schemas/PatientRead/required/weight_kg": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
+    "removed:/components/schemas/PatientCreate/properties/weight_kg/exclusiveMinimum": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
+    "removed:/components/schemas/PatientCreate/properties/weight_kg/maximum": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
+    "removed:/components/schemas/PatientCreate/properties/weight_kg/type": "Quem envia o peso continua igual. Sem ele, o cadastro é aceito e a checagem de prescrição responde 422 `weight_required`.",
+    "removed:/components/schemas/PatientRead/properties/weight_kg/exclusiveMinimum": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
+    "removed:/components/schemas/PatientRead/properties/weight_kg/maximum": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero.",
+    "removed:/components/schemas/PatientRead/properties/weight_kg/type": "O peso pode vir nulo, porque a recepção cadastra sem dado clínico. O cliente precisa tratar a ausência; ela nunca vira zero."
   }
 }

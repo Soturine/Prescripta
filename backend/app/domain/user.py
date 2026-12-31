@@ -11,6 +11,12 @@ class UserRole(StrEnum):
     PESQUISADOR = "pesquisador"
     CLINICAL_SAFETY_OFFICER = "clinical_safety_officer"
     RECEPCAO = "recepcao"
+    FISIOTERAPEUTA = "fisioterapeuta"
+    FONOAUDIOLOGO = "fonoaudiologo"
+    NUTRICIONISTA = "nutricionista"
+    DENTISTA = "dentista"
+    # Outra profissão de saúde. O nome dela fica no registro profissional da conta.
+    PROFISSIONAL_SAUDE = "profissional_saude"
 
 
 class Profession(StrEnum):
@@ -23,6 +29,11 @@ class Profession(StrEnum):
     RESEARCH = "research"
     CLINICAL_SAFETY = "clinical_safety"
     RECEPTION = "reception"
+    PHYSIOTHERAPY = "physiotherapy"
+    SPEECH_THERAPY = "speech_therapy"
+    NUTRITION = "nutrition"
+    DENTISTRY = "dentistry"
+    OTHER_HEALTH = "other_health"
 
 
 class Capability(StrEnum):
@@ -97,6 +108,11 @@ class Capability(StrEnum):
     SCHEDULE_MANAGE = "schedule.manage"
     SCHEDULE_CONFIGURE = "schedule.configure"
     ENCOUNTER_CONDUCT = "encounter.conduct"
+    RECORD_READ = "record.read"
+    RECORD_WRITE = "record.write"
+    # Registro documental da psicologia. Vale só para os registros sob a guarda da própria pessoa.
+    RECORD_RESTRICTED = "record.restricted"
+    RECORD_TEMPLATE_MANAGE = "record_template.manage"
 
 
 ROLE_PROFESSION: dict[UserRole, Profession] = {
@@ -109,8 +125,27 @@ ROLE_PROFESSION: dict[UserRole, Profession] = {
     UserRole.PESQUISADOR: Profession.RESEARCH,
     UserRole.CLINICAL_SAFETY_OFFICER: Profession.CLINICAL_SAFETY,
     UserRole.RECEPCAO: Profession.RECEPTION,
+    UserRole.FISIOTERAPEUTA: Profession.PHYSIOTHERAPY,
+    UserRole.FONOAUDIOLOGO: Profession.SPEECH_THERAPY,
+    UserRole.NUTRICIONISTA: Profession.NUTRITION,
+    UserRole.DENTISTA: Profession.DENTISTRY,
+    UserRole.PROFISSIONAL_SAUDE: Profession.OTHER_HEALTH,
 }
 
+# Atendem e registram. Nenhuma regra de prescrição existe para elas no produto.
+_THERAPY: tuple[Capability, ...] = (
+    Capability.DASHBOARD_VIEW,
+    Capability.PATIENT_CREATE,
+    Capability.PATIENT_READ,
+    Capability.PATIENT_WRITE,
+    Capability.PATIENT_TIMELINE_READ,
+    Capability.PATIENT_GUIDANCE_CREATE,
+    Capability.BREAK_GLASS_INVOKE,
+    Capability.SCHEDULE_READ_OWN,
+    Capability.ENCOUNTER_CONDUCT,
+    Capability.RECORD_READ,
+    Capability.RECORD_WRITE,
+)
 
 PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
     Profession.ADMINISTRATION: (
@@ -159,6 +194,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.SYSTEM_HEALTH_VIEW,
         # Configura a agenda e lê indicadores agregados; não vê quem está agendado.
         Capability.SCHEDULE_CONFIGURE,
+        # Monta o formulário; não lê o que foi escrito nele.
+        Capability.RECORD_TEMPLATE_MANAGE,
     ),
     # Só agenda e identificação administrativa: nenhuma capacidade clínica, de pesquisa ou painel.
     Profession.RECEPTION: (
@@ -183,6 +220,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.AI_STATUS_VIEW,
         Capability.SCHEDULE_READ_OWN,
         Capability.ENCOUNTER_CONDUCT,
+        Capability.RECORD_READ,
+        Capability.RECORD_WRITE,
     ),
     Profession.NURSING: (
         Capability.DASHBOARD_VIEW,
@@ -200,6 +239,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.AI_STATUS_VIEW,
         Capability.SCHEDULE_READ_OWN,
         Capability.ENCOUNTER_CONDUCT,
+        Capability.RECORD_READ,
+        Capability.RECORD_WRITE,
     ),
     Profession.PHARMACY: (
         Capability.DASHBOARD_VIEW,
@@ -217,6 +258,8 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.BREAK_GLASS_INVOKE,
         Capability.PATIENT_TIMELINE_READ,
         Capability.AI_STATUS_VIEW,
+        Capability.RECORD_READ,
+        Capability.RECORD_WRITE,
     ),
     Profession.PSYCHOLOGY: (
         Capability.DASHBOARD_VIEW,
@@ -226,6 +269,11 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.BREAK_GLASS_INVOKE,
         Capability.SCHEDULE_READ_OWN,
         Capability.ENCOUNTER_CONDUCT,
+        Capability.PATIENT_CREATE,
+        Capability.PATIENT_WRITE,
+        Capability.RECORD_READ,
+        Capability.RECORD_WRITE,
+        Capability.RECORD_RESTRICTED,
     ),
     Profession.AUDIT: (
         Capability.DASHBOARD_VIEW,
@@ -296,6 +344,11 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.AI_STATUS_VIEW,
         Capability.SYSTEM_HEALTH_VIEW,
     ),
+    Profession.PHYSIOTHERAPY: _THERAPY,
+    Profession.SPEECH_THERAPY: _THERAPY,
+    Profession.NUTRITION: _THERAPY,
+    Profession.DENTISTRY: _THERAPY,
+    Profession.OTHER_HEALTH: _THERAPY,
 }
 
 

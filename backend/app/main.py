@@ -19,6 +19,7 @@ from app.api.routes import (
     cds,
     clinic,
     clinical_protocols,
+    clinical_records,
     dashboard,
     data_quality,
     evidence,
@@ -60,6 +61,7 @@ from app.database.tenancy import bypasses_row_security
 from app.domain.organization import Module, OrganizationError
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.clinical_record_service import RecordError
 from app.services.clinical_snapshot import SnapshotIntegrityError
 
 logger = logging.getLogger(__name__)
@@ -136,11 +138,39 @@ def organization_rule(_request: Request, exc: OrganizationError) -> JSONResponse
     )
 
 
+_RECORD_ERRORS = {
+    "record_not_found": status.HTTP_404_NOT_FOUND,
+    "patient_not_found": status.HTTP_404_NOT_FOUND,
+    "encounter_not_found": status.HTTP_404_NOT_FOUND,
+    "template_not_found": status.HTTP_404_NOT_FOUND,
+    "member_not_found": status.HTTP_404_NOT_FOUND,
+    "only_the_author_corrects": status.HTTP_403_FORBIDDEN,
+    "custody_forbidden": status.HTTP_403_FORBIDDEN,
+    "form_incomplete": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "form_invalid": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "unknown_field": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "unknown_document": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "invalid_keeper": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "restricted_is_psychology": status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+@app.exception_handler(RecordError)
+def record_rule(_request: Request, exc: RecordError) -> JSONResponse:
+    detail: dict[str, object] = {"code": exc.code, "message": str(exc)}
+    if exc.fields:
+        detail["fields"] = exc.fields
+    return JSONResponse(
+        {"detail": detail}, status_code=_RECORD_ERRORS.get(exc.code, status.HTTP_409_CONFLICT)
+    )
+
+
 # Módulo de cada grupo de rotas. Sem módulo, a rota faz parte do núcleo e não se desliga.
 _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (auth.router, None),
     (access.router, Module.RECORDS),
     (patients.router, Module.RECORDS),
+    (clinical_records.router, Module.RECORDS),
     (medications.router, Module.MEDICATION_SAFETY),
     (medication_catalog.router, Module.MEDICATION_SAFETY),
     (prescriptions.router, Module.MEDICATION_SAFETY),

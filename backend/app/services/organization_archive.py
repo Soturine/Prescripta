@@ -1,7 +1,8 @@
 """Exportar e apagar os dados de uma organização.
 
-A exportação leva tudo o que é da organização, com módulo ligado ou não, inclusive prontuário e
-notas restritas; por isso exige capacidade própria e confirmação de senha. A exclusão definitiva só
+A exportação leva tudo o que é da organização, com módulo ligado ou não, inclusive prontuário; por
+isso exige capacidade própria e confirmação de senha. O texto do registro restrito da psicologia não
+sai: quem administra não pode lê-lo, e a exportação não pode ser o atalho. A exclusão definitiva só
 roda pela linha de comando de quem opera o banco, depois do prazo de espera.
 """
 
@@ -16,7 +17,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import IO, Any
 
-from sqlalchemy import Table, delete, func, select, update
+from sqlalchemy import Select, Table, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.version import APP_VERSION
@@ -34,6 +35,11 @@ OMITTED = {
     "request_hash",
 }
 FILES = ("patient_document_files", "content")
+# Colunas com o que foi escrito. Em registro restrito, a linha sai sem elas.
+WRITTEN = {
+    "clinical_records": ("answers", "absences"),
+    "clinical_record_addenda": ("text", "reason"),
+}
 
 
 def _plain(value: Any) -> Any:
@@ -46,14 +52,27 @@ def _plain(value: Any) -> Any:
     raise TypeError(type(value).__name__)
 
 
+def _restricted(institution_id: str) -> Select[tuple[int]]:
+    records = TABLES["clinical_records"]
+    return select(records.c.id).where(
+        records.c.institution_id == institution_id, records.c.record_class == "restricted"
+    )
+
+
 def _rows(db: Session, table: Table, institution_id: str) -> Iterator[dict[str, Any]]:
     columns = [column for column in table.columns if column.name not in OMITTED]
     if table.name == FILES[0]:
         columns = [column for column in columns if column.name != FILES[1]]
     key = list(table.primary_key.columns)
     statement = select(*columns).where(belongs_to(table, institution_id)).order_by(*key)
+    hidden = WRITTEN.get(table.name, ())
+    owner = "id" if table.name == "clinical_records" else "record_id"
+    restricted = set(db.scalars(_restricted(institution_id))) if hidden else set()
     for row in db.execute(statement.execution_options(yield_per=500)).mappings():
-        yield dict(row)
+        content = dict(row)
+        if hidden and content[owner] in restricted:
+            content |= dict.fromkeys(hidden)
+        yield content
 
 
 def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[str, Any]:
@@ -98,6 +117,9 @@ def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[st
                 for column in InstitutionModel.__table__.columns
             },
             "entries": entries,
+            "withheld": {
+                "restricted_records": len(db.scalars(_restricted(institution_id)).all())
+            },
         }
         archive.writestr(
             "manifest.json",

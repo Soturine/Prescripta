@@ -34,6 +34,7 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.database.record_models import RecordTemplateModel
 from app.database.seed import seed_demo_data
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
@@ -175,6 +176,11 @@ def scene(db_session: Session) -> dict[str, Any]:
         "service": first(ClinicServiceModel),
         "location": first(ClinicLocationModel),
         "protocol": "hipoglicemia",
+        "template": first(
+            RecordTemplateModel,
+            RecordTemplateModel.institution_id == "demo",
+            RecordTemplateModel.profession.is_(None),
+        ),
     }
 
 
@@ -187,6 +193,7 @@ IMPORT = {
 # Quem atende precisa de vínculo vigente.
 BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     ("PUT", "/api/patients/{patient_id}"): lambda s: {"weight_kg": 71},
+    ("POST", "/api/patients/{patient_id}/records"): lambda s: {"template_id": s["template"]},
     ("PATCH", "/api/patients/{patient_id}/quick-triage"): lambda s: {"allergies": ["latex"]},
     ("POST", "/api/patients/{patient_id}/documents"): lambda s: {"title": "Outro relato"},
     ("POST", "/api/patients/{patient_id}/documents/upload"): lambda s: {
