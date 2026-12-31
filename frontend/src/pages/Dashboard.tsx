@@ -26,15 +26,17 @@ import Badge from "../components/ui/Badge";
 import StatusPanel from "../components/ui/StatusPanel";
 import { APP_VERSION } from "../config/appVersion";
 import { useAuth } from "../context/AuthContext";
+import { useCanOpen } from "../hooks/useCanOpen";
 import { fetchApiHealth, fetchDashboard } from "../services/api";
 import type { RiskLevel } from "../types/prescription";
-import type { Capability } from "../types/user";
 import { formatRole } from "../utils/formatters";
 
 const severities: RiskLevel[] = ["critico", "alto", "moderado", "baixo"];
 
 export default function Dashboard() {
   const { can, canAny, user } = useAuth();
+  const canOpen = useCanOpen();
+  const usesMedications = Boolean(user?.organization.modules.includes("medication_safety"));
   const { t } = useTranslation();
   const { data, error, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["dashboard"],
@@ -60,11 +62,11 @@ export default function Dashboard() {
 
   const metrics = [
     can("patient.read") ? { label: t("dashboard.assignedPatients"), value: data.patient_count, icon: Users, to: "/patients", detail: t("dashboard.authorizedLinks") } : null,
-    can("medication.read") ? { label: t("dashboard.catalogMedications"), value: data.medication_count, icon: Pill, to: "/medications", detail: t("dashboard.demoBase") } : null,
-    canAny("prescription.check", "audit.read") ? { label: t("dashboard.recordedDecisions"), value: data.prescription_checks, icon: ClipboardList, to: can("audit.read") ? "/audit" : "/prescription-check", detail: t("dashboard.accumulatedTrail") } : null,
-    canAny("audit.read", "safety.review") ? { label: t("dashboard.highAlerts"), value: (data.alerts_by_severity.alto ?? 0) + (data.alerts_by_severity.critico ?? 0), icon: AlertTriangle, to: "/audit", detail: t("dashboard.requireAttention") } : null,
+    canOpen("/medications") ? { label: t("dashboard.catalogMedications"), value: data.medication_count, icon: Pill, to: "/medications", detail: t("dashboard.demoBase") } : null,
+    usesMedications && canAny("prescription.check", "audit.read") ? { label: t("dashboard.recordedDecisions"), value: data.prescription_checks, icon: ClipboardList, to: can("audit.read") ? "/audit" : "/prescription-check", detail: t("dashboard.accumulatedTrail") } : null,
+    usesMedications && canAny("audit.read", "safety.review") ? { label: t("dashboard.highAlerts"), value: (data.alerts_by_severity.alto ?? 0) + (data.alerts_by_severity.critico ?? 0), icon: AlertTriangle, to: "/audit", detail: t("dashboard.requireAttention") } : null,
   ].filter(Boolean) as Array<{ label: string; value: number; icon: typeof Users; to: string; detail: string }>;
-  const actions = quickActions(t).filter((action) => can(action.capability));
+  const actions = quickActions(t).filter((action) => canOpen(action.to));
 
   const primaryAction = actions[0];
 
@@ -93,7 +95,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <aside className="decision-band self-start border border-t-0 border-slate-200 bg-surface px-5 pb-5" data-state="review">
+        {usesMedications ? <aside className="decision-band self-start border border-t-0 border-slate-200 bg-surface px-5 pb-5" data-state="review">
           <h2 className="mt-1 text-lg font-bold text-ink">{t("dashboard.attentionNow")}</h2>
           <p className="mt-2 text-sm leading-6 text-ink">{t("dashboard.attentionDescription")}</p>
           <dl className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
@@ -101,7 +103,7 @@ export default function Dashboard() {
             <div className="flex items-center justify-between gap-4 py-4"><dt className="text-sm font-bold text-ink">{t("dashboard.metricPending")}</dt><dd className="tabular-number text-2xl font-bold text-ink">{data.catalog_quality.active_ingredients_pending ?? 0}</dd></div>
           </dl>
           {can("audit.read") ? <Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink underline decoration-2 underline-offset-4" to="/audit">{t("dashboard.reviewAlerts")}<ArrowRight aria-hidden="true" className="h-4 w-4" /></Link> : null}
-        </aside>
+        </aside> : null}
       </section>
 
       <section aria-labelledby="operational-context" className="workstation-section">
@@ -111,7 +113,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {can("medication.read") ? (
+      {canOpen("/medications") ? (
         <section className="workstation-section">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="mt-1 text-xl font-bold text-ink">{t("dashboard.catalogQuality")}</h2><p className="mt-1 text-sm text-slate-600">{t("dashboard.catalogDescription")}</p></div><Link className="btn-secondary" to="/medications">{t("dashboard.reviewCatalog")}<ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
           <dl className="mt-6 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-4">
@@ -120,7 +122,7 @@ export default function Dashboard() {
         </section>
       ) : null}
 
-      {canAny("audit.read", "safety.review") ? (
+      {usesMedications && canAny("audit.read", "safety.review") ? (
         <section className="workstation-section">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-xl font-bold text-ink">{t("dashboard.safetySignals")}</h2><p className="mt-1 text-sm text-slate-600">{t("dashboard.safetyDescription")}</p></div><Link className="text-sm font-bold text-ocean hover:underline" to="/audit">{t("dashboard.openTrail")}</Link></div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{severities.map((severity) => <div className="subtle-panel p-4" key={severity}><div className="flex items-center justify-between gap-3"><RiskBadge level={severity} /><span className="text-2xl font-bold text-ink">{data.alerts_by_severity[severity] ?? 0}</span></div></div>)}</div>
@@ -134,15 +136,15 @@ export default function Dashboard() {
   );
 }
 
-function quickActions(t: TFunction): Array<{ to: string; label: string; description: string; icon: typeof ShieldCheck; capability: Capability }> {
+function quickActions(t: TFunction): Array<{ to: string; label: string; description: string; icon: typeof ShieldCheck }> {
   return [
-    { to: "/prescription-check", label: t("actions.checkTitle"), description: t("actions.checkDescription"), icon: ShieldCheck, capability: "prescription.check" },
-    { to: "/patients", label: t("actions.patientsTitle"), description: t("actions.patientsDescription"), icon: Users, capability: "patient.read" },
-    { to: "/clinical-imports", label: t("actions.reconcileTitle"), description: t("actions.reconcileDescription"), icon: DatabaseZap, capability: "reconciliation.review" },
-    { to: "/protocols", label: t("actions.protocolsTitle"), description: t("actions.protocolsDescription"), icon: Siren, capability: "report.read" },
-    { to: "/reports", label: t("actions.reportsTitle"), description: t("actions.reportsDescription"), icon: FileText, capability: "report.read" },
-    { to: "/audit", label: t("actions.auditTitle"), description: t("actions.auditDescription"), icon: FileClock, capability: "audit.read" },
-    { to: "/settings/ai", label: t("actions.aiTitle"), description: t("actions.aiDescription"), icon: Settings, capability: "ai.status.view" },
+    { to: "/prescription-check", label: t("actions.checkTitle"), description: t("actions.checkDescription"), icon: ShieldCheck },
+    { to: "/patients", label: t("actions.patientsTitle"), description: t("actions.patientsDescription"), icon: Users },
+    { to: "/clinical-imports", label: t("actions.reconcileTitle"), description: t("actions.reconcileDescription"), icon: DatabaseZap },
+    { to: "/protocols", label: t("actions.protocolsTitle"), description: t("actions.protocolsDescription"), icon: Siren },
+    { to: "/reports", label: t("actions.reportsTitle"), description: t("actions.reportsDescription"), icon: FileText },
+    { to: "/audit", label: t("actions.auditTitle"), description: t("actions.auditDescription"), icon: FileClock },
+    { to: "/settings/ai", label: t("actions.aiTitle"), description: t("actions.aiDescription"), icon: Settings },
   ];
 }
 

@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Invitations from "../components/Invitations";
 import OrganizationSwitcher from "../components/OrganizationSwitcher";
 import * as service from "../services/organization";
+import { queryClient, startSessionEpoch } from "../services/session";
 import { testOrganization } from "../test/organization";
 import type { PlatformOrganization } from "../types/organization";
 import InvitationPage from "./InvitationPage";
@@ -117,6 +118,31 @@ describe("convites", () => {
     fireEvent.click(accept);
     expect(await screen.findByText("Início")).toBeVisible();
     expect(join).toHaveBeenLastCalledWith({ token, password: "Segredo@123", mfa_code: "123456" });
+  });
+
+  it("não relê o convite depois de usado, mesmo com a memória limpa pela entrada", async () => {
+    vi.mocked(service.previewInvitation).mockReset()
+      .mockResolvedValueOnce({ institution_name: "Clínica B", name: "Pessoa", email: "pessoa@test.local", role: "psicologo", expires_at: invitation.expires_at })
+      .mockRejectedValue(refusal("invitation_invalid"));
+    let finish = () => {};
+    vi.mocked(auth.value.joinOrganization as () => Promise<void>).mockImplementationOnce(async () => {
+      startSessionEpoch();
+      await new Promise<void>((resolve) => { finish = resolve; });
+      startSessionEpoch();
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[`/invite#${token}`]}>
+          <Routes><Route element={<InvitationPage />} path="/invite" /><Route element={<p>Início</p>} path="/" /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText("Senha"), { target: { value: "Segredo@123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar e entrar" }));
+    expect(await screen.findByRole("button", { name: "Entrando..." })).toBeVisible();
+    finish();
+    expect(await screen.findByText("Início")).toBeVisible();
+    expect(service.previewInvitation).toHaveBeenCalledTimes(1);
   });
 
   it("não consulta o servidor com endereço incompleto e explica convite vencido", async () => {

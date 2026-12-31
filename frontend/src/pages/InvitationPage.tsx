@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { QueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -23,8 +23,9 @@ export default function InvitationPage() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const valid = token.length === 43;
-  // Tentar entrar limpa o que estava em memória; o convite continua na tela enquanto é relido.
-  const preview = useQuery({ queryKey: ["invitation", token], queryFn: () => previewInvitation(token), enabled: valid, placeholderData: keepPreviousData, retry: false });
+  // Memória só desta tela: entrar limpa a da sessão, e reler um convite já aceito o mostraria como inválido.
+  const [memory] = useState(() => new QueryClient());
+  const preview = useQuery({ queryKey: ["invitation", token], queryFn: () => previewInvitation(token), enabled: valid, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: false }, memory);
   const accept = useMutation({
     mutationFn: () => joinOrganization({ token, password, ...(code ? { mfa_code: code } : {}) }),
     onSuccess: () => navigate("/", { replace: true }),

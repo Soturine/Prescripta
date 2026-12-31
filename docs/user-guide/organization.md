@@ -10,7 +10,7 @@ Só aparecem as organizações em que você tem vínculo.
 
 ## Convidar alguém
 
-1. Em **Usuários**, escolha **Convidar pessoa** e informe nome, e-mail e papel.
+1. Em **Acessos e perfis**, escolha **Convidar pessoa** e informe nome, e-mail e papel.
 2. Copie o endereço que aparece. Ele só é mostrado uma vez.
 3. Envie por um canal seguro. O sistema não manda e-mail.
 
