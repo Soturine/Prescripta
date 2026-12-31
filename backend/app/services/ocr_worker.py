@@ -130,6 +130,9 @@ def _best_reading(api, tesserocr, np, image, dpi: int) -> list[list]:
     seen = None
     cut = False
     while attempts:
+        if time.monotonic() > limit:  # Sobrou jeito de ler que não foi tentado.
+            cut = True
+            break
         smooth, turns = attempts.pop(0)
         # 2 = limiar por região, que aguenta fundo irregular.
         api.SetVariable("thresholding_method", "2" if smooth else "0")
@@ -144,7 +147,7 @@ def _best_reading(api, tesserocr, np, image, dpi: int) -> list[list]:
             continue
         if not best or _score(words) * len(words) ** 0.5 > _score(best) * len(best) ** 0.5:
             best, seen = words, view
-        if _score(best) >= GOOD_CONFIDENCE or time.monotonic() > limit:
+        if _score(best) >= GOOD_CONFIDENCE:
             break
     # A melhor leitura pode ser a que o tempo cortou; o que sobrou só vale se for boa.
     if not best or (cut and _score(best) < GOOD_CONFIDENCE):

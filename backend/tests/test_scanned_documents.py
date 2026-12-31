@@ -437,6 +437,19 @@ def test_a_reading_cut_by_time_never_becomes_a_doubtful_text(
     assert ocr_worker._score(words) == expected
 
 
+def test_a_hopeless_page_stops_when_its_time_is_over(monkeypatch) -> None:
+    clock = iter([0, 0, 7, 7, 7])
+    tried = []
+    monkeypatch.setattr(ocr_worker.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(
+        ocr_worker, "_read", lambda *_args: tried.append(1) or [["borrado", 60, 0, 0, 90, 20, 0]]
+    )
+    page = np.full((60, 200), 255, dtype=np.uint8)
+    engine = SimpleNamespace(SetVariable=print, SetPageSegMode=print)
+    assert ocr_worker._best_reading(engine, None, np, page, 300) == []
+    assert len(tried) == 1
+
+
 def test_a_language_file_with_other_content_is_refused(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(ocr_data.urllib.request, "urlopen", lambda *_a, **_k: BytesIO(b"trocado"))
     with pytest.raises(SystemExit, match="diferente do esperado"):
