@@ -12,6 +12,7 @@ from app.domain.finance import (
     check_card_data,
     check_open,
     check_part,
+    hide_card_data,
     line_total,
     postings_for,
     price_on,
@@ -66,6 +67,7 @@ def test_a_part_never_passes_what_is_left() -> None:
 def test_a_line_total_is_exact_and_the_discount_never_passes_it() -> None:
     assert line_total(3, 3_333, 0) == 9_999
     assert line_total(1, 100, 100) == 0
+    assert line_total(1_000, 5, 1) == 4_999
     _refused(lambda: line_total(1, 100, 101), "discount_above_total")
     _refused(lambda: line_total(1, 100, -1), "discount_above_total")
     _refused(lambda: line_total(0, 100, 0), "invalid_quantity")
@@ -106,7 +108,8 @@ def test_a_closed_month_takes_no_entry() -> None:
     closed = date(2026, 1, 31)
     check_open(date(2026, 2, 1), closed, today=date(2026, 2, 5))
     check_open(date(2026, 1, 1), None, today=date(2026, 2, 5))
-    _refused(lambda: check_open(closed, closed, today=date(2026, 2, 5)), "period_closed")
+    for day in (closed, date(2025, 6, 1)):
+        _refused(lambda day=day: check_open(day, closed, today=date(2026, 2, 5)), "period_closed")
     _refused(
         lambda: check_open(date(2026, 2, 6), closed, today=date(2026, 2, 5)), "future_date"
     )
@@ -114,7 +117,10 @@ def test_a_closed_month_takes_no_entry() -> None:
 
 @pytest.mark.parametrize(
     "text", ["4111 1111 1111 1111", "cartão 5555-5555-5555-4444", "pago 378282246310005 ok",
-             "4111\u00a01111  1111/1111"]
+             "4111\u00a01111  1111/1111",
+             # Números de teste publicados: 13 e 19 dígitos, começos 2 e 6, e os outros formatos.
+             "4222222222222", "6304000000000000000", "2223003122003222", "3782 822463 10005",
+             "3056 930902 5904"]
 )
 def test_a_card_number_is_never_kept(text: str) -> None:
     _refused(lambda: check_card_data(text), "card_data")
@@ -130,6 +136,20 @@ def test_a_card_number_is_never_kept(text: str) -> None:
 )
 def test_a_common_reference_is_accepted(text: str | None) -> None:
     check_card_data(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("pago 4111 1111 1111 1111 ok", "pago •••• ok"),
+        # O cartão vem depois de outros números, ou há mais de um.
+        ("NSU 12 98 4111 1111 1111 1111", "NSU 12 98 ••••"),
+        ("12 3782 822463 10005 77 de 4222222222222", "12 •••• 77 de ••••"),
+        ("NSU 004512", "NSU 004512"),
+    ],
+)
+def test_only_the_card_number_is_hidden(text: str, shown: str) -> None:
+    assert hide_card_data(text) == shown
 
 
 @pytest.mark.parametrize(

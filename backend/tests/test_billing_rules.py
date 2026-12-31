@@ -97,10 +97,16 @@ def test_a_notice_about_something_else_points_to_nothing() -> None:
     assert read_asaas(json.dumps(loose).encode()).subscription_ref is None
 
 
+def test_the_longest_name_that_fits_is_read_whole() -> None:
+    event = {"id": "e" * 255, "type": "x", "data": {"object": {}}}
+    assert read_stripe(json.dumps(event).encode()).event_id == "e" * 255
+
+
 @pytest.mark.parametrize(
     "body",
     [b"", b"[]", b"{", b'{"id": 1, "type": "x"}', b'{"id": "e"}', b"\xff",
-     b'{"id": "", "type": "x"}', b'{"id": "e", "type": "x", "data": []}'],
+     b'{"id": "", "type": "x"}', b'{"id": "e", "type": "x", "data": []}',
+     b'{"id": "%s", "type": "x", "data": {"object": {}}}' % (b"e" * 256)],
 )  # fmt: skip
 def test_an_unreadable_notice_is_refused(body: bytes) -> None:
     with pytest.raises(BillingError):
@@ -142,7 +148,9 @@ def test_ending_for_lack_of_payment_does_not_give_the_unpaid_period(status: Stat
     [
         (date(2026, 1, 31), "month", 31, date(2026, 2, 28)),
         (date(2026, 2, 28), "month", 31, date(2026, 3, 31)),
+        (date(2026, 11, 15), "month", 15, date(2026, 12, 15)),
         (date(2026, 12, 15), "month", 15, date(2027, 1, 15)),
+        (date(2026, 12, 31), "year", 31, date(2027, 12, 31)),
         (date(2024, 2, 29), "year", 29, date(2025, 2, 28)),
         (date(2027, 2, 28), "year", 29, date(2028, 2, 29)),
     ],

@@ -56,3 +56,5 @@ def test_a_save_that_fails_is_not_announced_as_done(create_test_user, auth_heade
     finally:
         event.remove(Session, "before_commit", fail)
     assert answer.status_code >= 500
+    # Nada ficou gravado: a lista continua vazia.
+    assert quiet.get("/api/stock/items", headers=headers).json() == []

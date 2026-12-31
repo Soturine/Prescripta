@@ -70,7 +70,6 @@ _POSTINGS: dict[EntryKind, tuple[Account, Account]] = {
     EntryKind.BILL: (Account.EXPENSE, Account.PAYABLE),
     EntryKind.PAYMENT: (Account.PAYABLE, Account.MONEY),
 }
-MONEY_KINDS = frozenset(kind for kind, pair in _POSTINGS.items() if Account.MONEY in pair)
 
 
 def check_amount(amount: int) -> None:

@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from app.domain.bank_statement import parse_amount, parse_statement
+from app.domain.bank_statement import MAX_LINES, parse_amount, parse_statement
 from app.domain.finance import FinanceError
 
 
@@ -43,6 +43,7 @@ def test_an_amount_is_read_as_written(text: str, exponent: int, expected: int) -
         ("abc", 2),
         ("", 2),
         ("1e5", 2),
+        ("(12,34", 2),
         ("٣", 0),
     ],
 )
@@ -77,6 +78,11 @@ def test_two_equal_payments_are_two_and_the_same_file_is_the_same() -> None:
         ("data;valor;descrição\n", "statement_format"),
         ('data;valor;descrição\n"02/01/2026;1,00;x\n', "statement_format"),
         ("data;valor;descrição\n02/01/2026;1,00\n", "statement_columns"),
+        ("data;valor;descrição\n02/01/2026;1,00;x;y\n", "statement_columns"),
+        ("data;valor;descrição\n31/12/1999;1,00;x\n", "statement_date"),
+        ("data;valor;descrição\n01/01/2101;1,00;x\n", "statement_date"),
+        ("data;valor;descrição\n02/01/2026;100000000,00;x\n", "statement_amount"),
+        ("data;valor;descrição;tipo\n02/01/2026;-0,01;x;C\n", "statement_side"),
         ("data;valor;descrição\n31/02/2026;1,00;x\n", "statement_date"),
         ("data;valor;descrição\n31/12/9999;1,00;x\n", "statement_date"),
         ("data;valor;descrição\n01/01/0001;1,00;x\n", "statement_date"),
@@ -120,3 +126,24 @@ def test_the_same_movement_in_two_accounts_is_two() -> None:
     first, second = (parse_statement(content, 2, account=name)[0] for name in ("Banco A", "B"))
     assert first.sha256 != second.sha256
     assert parse_statement(content, 2, account=" banco  a ")[0].sha256 == first.sha256
+
+
+def test_the_first_and_last_values_that_fit_are_read() -> None:
+    content = "data;valor;descrição\n01/01/2000;0,01;x\n31/12/2100;99.999.999,99;x\n"
+    assert [(line.occurred_on, line.amount) for line in parse_statement(content, 2)] == [
+        (date(2000, 1, 1), 1),
+        (date(2100, 12, 31), 9_999_999_999),
+    ]
+
+
+def test_the_header_tells_the_separator() -> None:
+    content = "data;valor;descrição\n02/01/2026;5,00;a, b, c, d, e\n"
+    assert parse_statement(content, 2)[0].description == "a, b, c, d, e"
+
+
+def test_a_file_too_long_is_refused_whole() -> None:
+    lines = "02/01/2026;1,00;x\n" * MAX_LINES
+    assert len(parse_statement(f"data;valor;descrição\n{lines}", 2)) == MAX_LINES
+    with pytest.raises(FinanceError) as refused:
+        parse_statement(f"data;valor;descrição\n{lines}02/01/2026;1,00;x\n", 2)
+    assert refused.value.code == "statement_format"
