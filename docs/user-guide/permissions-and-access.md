@@ -13,6 +13,9 @@ Explicar por que usuários veem módulos e ações diferentes. O Prescripta comb
 
 ## Exemplos e erros comuns
 
+Um item também some quando o módulo está desligado para a organização inteira. Nesse caso, ter a permissão não basta;
+veja [Organização](organization.md).
+
 `patient.read` libera leitura de pacientes, mas não autoriza editar ou ver todo paciente. `pharmacy.intervention.read` permite entrar na fila, enquanto decidir exige `.decide`. Ocultar botão no frontend não é controle suficiente.
 
 ## Dados, auditoria, IA e autoridade

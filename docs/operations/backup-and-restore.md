@@ -33,9 +33,11 @@ O dump não leva usuários nem permissões. Antes de ligar a aplicação ao banc
 `python -m app.cli.database` com `PRESCRIPTA_RUNTIME_DATABASE_PASSWORD` definida: ele recria o usuário
 `prescripta_app` e as permissões. Confira `row_security: active` em `/api/readiness`.
 
-Execute smoke tests de autenticação, contagens, integridade de snapshot/hash e relatórios. Na v0.8.7,
-valide também o head `b87a224c617e`, grants, care teams, care episodes, break-glass ativos/revogados e
-campos numéricos dimensionais. Usuário do mesmo tenant sem relação deve continuar sem paciente. Destrua o
+Uma cópia traz todas as organizações da instalação. Para levar os dados de uma só, use a
+[exportação](organizations.md). Uma cópia antiga pode trazer de volta uma organização já apagada: repita a exclusão.
+
+Execute smoke tests de autenticação, contagens, integridade de snapshot/hash e relatórios. Usuário da mesma
+organização sem relação deve continuar sem paciente. Destrua o
 ambiente de teste conforme a política de retenção. Um backup só é considerado válido após restauração
 testada; mantenha evidência do exercício e tempo real de recuperação.
 
@@ -50,9 +52,10 @@ Hash divergente, restauração parcial ou migration ausente é incidente: preser
 isole o artefato, não sobrescreva o último backup conhecido e siga o
 [plano de resposta](incident-response.md).
 
-## Exercício automatizado v0.10.0
+## Exercício automatizado
 
-`scripts/postgres-backup-restore.sh` usa diretório temporário, dump custom, checksum antes do restore,
-`--exit-on-error` e contagem de prova sintética. `Qualification` executa migration
-v0.9.3→v0.10.0, restaura em base vazia e publica apenas o JSON de evidência; dump e URLs nunca viram
+`scripts/postgres-backup-restore.sh` usa diretório temporário, dump custom, checksum antes do restore e
+`--exit-on-error`. Depois compara a contagem de cada tabela e o texto de cada política de linha; qualquer diferença
+reprova. `Qualification` migra da última versão estável até a atual, cria duas clínicas fictícias, restaura em base
+vazia e publica apenas o JSON de evidência; dump e URLs nunca viram
 artifact. Isso comprova o exercício do RC, não define RPO/RTO de uma instituição real.

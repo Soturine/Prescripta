@@ -62,8 +62,12 @@ clínico.
 
 ## Operação
 
-- A barreira entre instituições no banco cobre 18 tabelas e só existe no PostgreSQL com o usuário comum
-  (ADR 023). No SQLite e nas demais tabelas, o isolamento é só da aplicação.
+- A barreira entre organizações no banco só existe no PostgreSQL com o usuário comum (ADR 029). No SQLite, o
+  isolamento é só da aplicação.
+- Convites não são enviados por e-mail, e a posse do e-mail não é confirmada.
+- Sem login por SSO ou OIDC. Quem opera a plataforma não tem acesso de suporte ao conteúdo.
+- Planos e limites são exemplos sem preço. Não há cobrança.
+- Apagar uma organização não alcança cópias de segurança, e o sistema não controla o prazo legal de guarda.
 - O hash da decisão revela alteração acidental ou parcial. Quem controla o banco pode trocar o registro e
   recalcular o hash.
 - Os números de desempenho valem para uma máquina e um conjunto sintético. Não são SLA.

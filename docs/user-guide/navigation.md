@@ -11,7 +11,7 @@ A navegação agrupa tarefas em **Início**, **Cuidado e segurança**, **Evidên
 1. Use o trilho lateral no desktop ou a barra inferior no celular.
 2. Consulte o título, o contexto da página e a ação principal no cabeçalho.
 3. Abra **Ajuda** para chegar ao guia correspondente à tarefa atual.
-4. Troque idioma, tema e segurança da conta no menu do seu nome.
+4. Troque idioma, tema, organização e segurança da conta no menu do seu nome.
 
 ## Estados e permissões
 

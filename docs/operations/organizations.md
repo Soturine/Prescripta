@@ -1,0 +1,85 @@
+# Operar várias organizações
+
+Uma instalação atende várias clínicas. Uma delas, a operadora, cuida do que é comum a todas. O identificador dela vai em
+`PRESCRIPTA_PLATFORM_INSTITUTION_ID`; o padrão é `demo`. Vazio, ninguém opera: não há console nem mudança no catálogo.
+
+## Instalação nova
+
+Fora do modo local não existem contas prontas. Com o banco migrado e a conexão do dono do banco em
+`PRESCRIPTA_DATABASE_URL`, rode em `backend`:
+
+```bash
+python -m app.cli.organization create central --name "Clínica Central" \
+  --admin-name "Nome da pessoa" --admin-email pessoa@exemplo.org
+```
+
+O comando mostra o código do convite uma única vez. Abra `/invite#CODIGO` na interface, crie a senha e ative o segundo
+fator. Para esta ser a operadora, defina `PRESCRIPTA_PLATFORM_INSTITUTION_ID=central` e reinicie a API.
+
+Com Compose:
+
+```bash
+docker compose run --rm migrate python -m app.cli.organization create central --name "Clínica Central" \
+  --admin-name "Nome da pessoa" --admin-email pessoa@exemplo.org
+```
+
+## Dia a dia
+
+As demais organizações são criadas em **Plataforma**, junto com o convite da primeira pessoa da administração. Ali
+também ficam plano, módulos, limites, período de teste e estado.
+
+| Estado | O que a organização consegue |
+| --- | --- |
+| Ativa | Tudo o que o plano inclui |
+| Teste encerrado ou suspensa | Consultar e exportar |
+| Exclusão pedida | Consultar, exportar e desfazer o pedido |
+| Arquivada | Ninguém entra |
+
+A última pessoa da administração não consegue sair nem perder a permissão: convide outra antes. Se mesmo assim ninguém
+puder entrar, **Gerenciar** emite outro convite. A operadora não consegue suspender a si
+mesma.
+
+## Segundo fator perdido
+
+A administração redefine o segundo fator de quem só trabalha ali. Quem trabalha em mais de uma organização depende de
+quem mantém o servidor. Confirme a identidade por outro canal e rode:
+
+```bash
+python -m app.cli.organization reset-mfa pessoa@exemplo.org --confirm pessoa@exemplo.org
+```
+
+As sessões da pessoa são encerradas, e cada organização dela recebe o registro na auditoria.
+
+## Exportar
+
+A administração usa **Organização > Exportar tudo**. Sem acesso à interface:
+
+```bash
+python -m app.cli.organization export central --output central.zip
+```
+
+O ZIP traz `manifest.json`, um arquivo JSONL por tabela em `data/` e os documentos em `files/`. O manifesto tem o SHA-256
+e a contagem de cada arquivo. Senhas, segredos e códigos não entram. O arquivo contém o prontuário inteiro e não é
+cifrado: proteja o destino. Ele serve para levar os dados; não existe importação de volta.
+
+## Apagar
+
+1. A administração pede em **Organização > Encerrar a organização**.
+2. Durante 30 dias tudo fica em leitura e o pedido pode ser desfeito.
+3. Depois do prazo, quem opera confere a exportação e a guarda legal do prontuário e roda:
+
+```bash
+python -m app.cli.organization purge central --confirm central
+```
+
+Não há como desfazer. Contas de quem também trabalha em outra organização continuam. Cópias de segurança antigas ainda
+contêm os dados até vencerem. Restaurar uma delas traz a organização de volta: repita o passo 3.
+
+## Atualizar da 1.3.1
+
+`python -m app.cli.database` aplica a migração e recria as permissões. Cada instituição existente vira uma organização
+ativa no plano completo, com o identificador como nome. Contas, senhas, segundo fator e códigos de recuperação
+continuam valendo. Sessões abertas também.
+
+A volta para a 1.3.1 funciona enquanto ninguém tiver vínculo com duas organizações. Se alguém tiver, ela para antes de
+mudar qualquer coisa. Convites, planos e estados se perdem na volta.
