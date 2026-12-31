@@ -293,8 +293,11 @@ describe("agenda", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia/ }));
     expect(screen.getByRole("link")).toHaveAttribute("href", "/patients/9");
     fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "30" } });
+    const keep = screen.getByRole("combobox", { name: /Continuar acompanhando/ });
+    expect(keep).toHaveValue("");
+    fireEvent.change(keep, { target: { value: "90" } });
     fireEvent.click(screen.getByRole("button", { name: "Encerrar atendimento" }));
-    await waitFor(() => expect(clinic.finishEncounter).toHaveBeenCalledWith(31, 30));
+    await waitFor(() => expect(clinic.finishEncounter).toHaveBeenCalledWith(31, { follow_up_days: 30, keep_access_days: 90 }));
     expect(await screen.findByText("30 dias")).toBeVisible();
     expect(screen.queryByRole("link")).toBeNull();
   });

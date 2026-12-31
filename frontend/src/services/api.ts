@@ -285,6 +285,14 @@ export async function fetchPatientCareTeam(patientId: number) {
   return response.data;
 }
 
+export async function fetchFollowUp(patientId: number) {
+  return (await api.get<{ until: string | null }>(`/access/patients/${patientId}/follow-up`)).data;
+}
+
+export async function endFollowUp(patientId: number) {
+  await api.post(`/access/patients/${patientId}/follow-up/end`);
+}
+
 export async function fetchPatientClinicalContext(id: number) {
   const response = await api.get<ClinicalContextGraph>(
     `/patients/${id}/clinical-context`,

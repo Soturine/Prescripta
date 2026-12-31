@@ -2247,7 +2247,16 @@
       "medication_safety": "segurança medicamentosa"
     },
     "records": "Registros de atendimento",
-    "noWeight": "Peso não informado"
+    "noWeight": "Peso não informado",
+    "followUp": {
+      "until": "Você acompanha esta pessoa até {{date}}. Depois disso, o acesso à ficha só volta em um novo atendimento.",
+      "end": "Encerrar acompanhamento",
+      "confirm": "Encerrar o acompanhamento? Você deixa de abrir a ficha até o próximo atendimento.",
+      "failed": "Não foi possível encerrar. Tente de novo."
+    },
+    "careRoles": {
+      "follow_up": "Acompanhamento"
+    }
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Texto local, sem IA",
@@ -2422,7 +2431,11 @@
       "encounterOpen": "O acesso ao prontuário vale até o encerramento, por no máximo 12 horas.",
       "openChart": "Abrir prontuário",
       "followUpDays": "Retorno em quantos dias (opcional)",
-      "record": "Registrar atendimento"
+      "record": "Registrar atendimento",
+      "keepAccess": "Continuar acompanhando esta pessoa",
+      "keepAccessNo": "Não, encerrar meu acesso agora",
+      "keepAccessDays": "Sim, por {{days}} dias",
+      "keepAccessHint": "Você continua abrindo a ficha entre os atendimentos. A administração vê o prazo e pode encerrar antes."
     },
     "slots": {
       "legend": "Horário ({{zone}})",

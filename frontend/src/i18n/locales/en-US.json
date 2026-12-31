@@ -2247,7 +2247,16 @@
       "medication_safety": "medication safety"
     },
     "records": "Visit records",
-    "noWeight": "Weight not recorded"
+    "noWeight": "Weight not recorded",
+    "followUp": {
+      "until": "You follow this person until {{date}}. After that, access to the chart returns only with a new visit.",
+      "end": "Stop following",
+      "confirm": "Stop following? You will not open the chart until the next visit.",
+      "failed": "It was not possible to stop. Try again."
+    },
+    "careRoles": {
+      "follow_up": "Follow-up"
+    }
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Local text, no AI",
@@ -2422,7 +2431,11 @@
       "encounterOpen": "Access to the record lasts until the visit is finished, for up to 12 hours.",
       "openChart": "Open record",
       "followUpDays": "Follow-up in how many days (optional)",
-      "record": "Write visit record"
+      "record": "Write visit record",
+      "keepAccess": "Keep following this person",
+      "keepAccessNo": "No, end my access now",
+      "keepAccessDays": "Yes, for {{days}} days",
+      "keepAccessHint": "You can still open the chart between visits. The administration sees the period and can end it earlier."
     },
     "slots": {
       "legend": "Time ({{zone}})",

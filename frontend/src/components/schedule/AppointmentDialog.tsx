@@ -26,6 +26,8 @@ import { formatClock, formatDay, localTime } from "../../utils/zonedTime";
 import Modal from "../ui/Modal";
 import SlotPicker, { type ChosenSlot } from "./SlotPicker";
 import StatusTag from "./StatusTag";
+
+const KEEP_ACCESS_DAYS = [30, 90, 180];
 import { useNow } from "./useNow";
 
 const DIRECT_ACTIONS: Partial<Record<AppointmentStatus, AppointmentAction[]>> = {
@@ -59,6 +61,7 @@ export default function AppointmentDialog({
   const [reason, setReason] = useState<ReasonCode | "">("");
   const [slot, setSlot] = useState<ChosenSlot | null>(null);
   const [followUp, setFollowUp] = useState("");
+  const [keepDays, setKeepDays] = useState("");
   const [rest, setRest] = useState(false);
   const { day } = localTime(appointment.starts_at, zone);
   const now = useNow();
@@ -188,7 +191,10 @@ export default function AppointmentDialog({
             onSubmit={(event) => {
               event.preventDefault();
               const encounterId = appointment.encounter!.id;
-              change.mutate(() => finishEncounter(encounterId, followUp ? Number(followUp) : null));
+              change.mutate(() => finishEncounter(encounterId, {
+                follow_up_days: followUp ? Number(followUp) : null,
+                keep_access_days: keepDays ? Number(keepDays) : null,
+              }));
             }}
           >
             <p className="text-sm">
@@ -213,6 +219,16 @@ export default function AppointmentDialog({
                 type="number"
                 value={followUp}
               />
+            </label>
+            <label className="grid gap-1">
+              <span className="label">{t("schedule.detail.keepAccess")}</span>
+              <select className="field max-w-80" onChange={(event) => setKeepDays(event.target.value)} value={keepDays}>
+                <option value="">{t("schedule.detail.keepAccessNo")}</option>
+                {KEEP_ACCESS_DAYS.map((days) => (
+                  <option key={days} value={days}>{t("schedule.detail.keepAccessDays", { days })}</option>
+                ))}
+              </select>
+              <span className="field-hint">{t("schedule.detail.keepAccessHint")}</span>
             </label>
             <button className="btn-primary w-fit" disabled={change.isPending} type="submit">
               {t("schedule.actions.finish_encounter")}

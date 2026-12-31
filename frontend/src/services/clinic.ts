@@ -98,8 +98,11 @@ export async function startEncounter(appointment: Appointment) {
   return (await api.post<Appointment>(`/clinic/appointments/${appointment.id}/encounter`, null, { params })).data;
 }
 
-export async function finishEncounter(id: number, followUpDays: number | null) {
-  return (await api.post<Appointment>(`/clinic/encounters/${id}/finish`, { follow_up_days: followUpDays })).data;
+export async function finishEncounter(
+  id: number,
+  payload: { follow_up_days: number | null; keep_access_days: number | null },
+) {
+  return (await api.post<Appointment>(`/clinic/encounters/${id}/finish`, payload)).data;
 }
 
 export const fetchWaitlist = async () => (await api.get<WaitlistEntry[]>("/clinic/waitlist")).data;

@@ -11,6 +11,7 @@ const apiMocks = vi.hoisted(() => ({
   fetchPatient: vi.fn(), fetchPatientAccessGrants: vi.fn(), fetchPatientCareTeam: vi.fn(),
   fetchPatientClinicalContext: vi.fn(), fetchPatientDocuments: vi.fn(), fetchPatientFunctionalProfile: vi.fn(),
   fetchPatientKnowledgeBundle: vi.fn(), fetchPatientPsychologicalContext: vi.fn(), fetchCareTimeline: vi.fn(),
+  fetchFollowUp: vi.fn(), endFollowUp: vi.fn(),
   quickTriagePatient: vi.fn(), reviewPatientDocumentExtraction: vi.fn(), revokePatientAccessGrant: vi.fn(),
   updatePatient: vi.fn(), updatePatientFunctionalProfile: vi.fn(), updatePatientPsychologicalContext: vi.fn(),
 }));
@@ -31,7 +32,7 @@ const patient = {
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/patients/7"]}><Routes><Route path="/patients/:patientId" element={<PatientDetails />} /></Routes></MemoryRouter></QueryClientProvider>);
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/patients/7"]}><Routes><Route path="/patients/:patientId" element={<PatientDetails />} /><Route element={<p>lista de pacientes</p>} path="/patients" /></Routes></MemoryRouter></QueryClientProvider>);
 }
 
 const event = {
@@ -43,6 +44,7 @@ const event = {
 beforeEach(() => {
   authMock.mockReturnValue({ can: () => true });
   apiMocks.fetchPatient.mockResolvedValue(patient);
+  apiMocks.fetchFollowUp.mockResolvedValue({ until: null });
   apiMocks.fetchPatientClinicalContext.mockResolvedValue({ patient_id: 7, patient_name: patient.name, nodes: [{ id: "patient", label: patient.name, type: "patient" }], edges: [], clinical_profile_completeness_score: 88, educational_notice: "Demo" });
   apiMocks.fetchPatientFunctionalProfile.mockResolvedValue({
     id: 1, patient_id: 7, drives_regularly: true, professional_driver: false, operates_machinery: null,
@@ -105,6 +107,20 @@ describe("workspace do paciente", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Mostrar mais (1)" }));
     expect(await screen.findByText("Segundo")).toBeVisible();
     expect(screen.getAllByText("Exame fictício")).toHaveLength(1);
+  });
+
+  it("mostra até quando acompanha e encerra o próprio acesso só depois de confirmar", async () => {
+    apiMocks.fetchFollowUp.mockResolvedValue({ until: "2027-03-31T15:00:00Z" });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    renderPage();
+    expect(await screen.findByText(/Você acompanha esta pessoa até 31 de março de 2027/)).toBeVisible();
+    const end = screen.getByRole("button", { name: "Encerrar acompanhamento" });
+    fireEvent.click(end);
+    expect(apiMocks.endFollowUp).not.toHaveBeenCalled();
+    fireEvent.click(end);
+    await waitFor(() => expect(apiMocks.endFollowUp).toHaveBeenCalledWith(7));
+    expect(await screen.findByText("lista de pacientes")).toBeVisible();
+    confirm.mockRestore();
   });
 
   it("segmenta perfil, documentos, contexto sensível e vínculo", async () => {
