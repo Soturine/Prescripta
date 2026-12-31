@@ -6,11 +6,12 @@ import json
 from typing import Any
 
 
-def export_csv_bytes(rows: list[dict[str, Any]]) -> bytes:
+def export_csv_bytes(rows: list[dict[str, Any]], *, keep_order: bool = False) -> bytes:
     normalized = [
         {_neutral(key): _neutral(item) for key, item in _flatten(row).items()} for row in rows
     ]
-    fieldnames = sorted({key for row in normalized for key in row}) or ["empty"]
+    fields = dict.fromkeys(key for row in normalized for key in row)
+    fieldnames = list(fields if keep_order else sorted(fields)) or ["empty"]
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
     writer.writeheader()
