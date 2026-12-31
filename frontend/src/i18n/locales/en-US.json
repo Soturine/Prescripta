@@ -34,7 +34,8 @@
   "locale": {
     "pt-BR": "Português (Brasil)",
     "en-US": "English (United States)",
-    "selectorLabel": "Select language"
+    "selectorLabel": "Select language",
+    "es-ES": "Español (España)"
   },
   "nav": {
     "sections": {
@@ -2794,7 +2795,13 @@
     "internal_record_number": "Internal record",
     "external_system_id": "External system",
     "CPF": "CPF",
-    "CNS": "CNS"
+    "CNS": "CNS",
+    "hospital_record_number": "Hospital record",
+    "insurance_member_number": "Insurance member number",
+    "passport": "Passport",
+    "DNI": "DNI",
+    "NIE": "NIE",
+    "CIP": "CIP (health card)"
   },
   "clinicalStates": {
     "present": "Yes",
@@ -2891,7 +2898,9 @@
     "undoDeletion": "Undo the request",
     "reason": "Reason",
     "askDeletion": "Request deletion",
-    "confirmDeletion": "Request deletion of {{name}}? Nobody will be able to change anything while the request is open."
+    "confirmDeletion": "Request deletion of {{name}}? Nobody will be able to change anything while the request is open.",
+    "country": "Country",
+    "countryHint": "Sets the patient documents. It does not change the language, time zone or currency already chosen."
   },
   "invitations": {
     "title": "Invitations",
@@ -2961,7 +2970,8 @@
       "deletion_requested": "Request deletion",
       "purged": "Delete"
     },
-    "inviteAdmin": "Send the administrator invitation again"
+    "inviteAdmin": "Send the administrator invitation again",
+    "countryHint": "Suggests language, time zone and currency. The organization can change them later."
   },
   "organizationErrors": {
     "last_administrator": "Invite another administrator before making this change.",
@@ -4417,5 +4427,24 @@
     "confirmLater": "Change to {{plan}}, {{price}}? It applies from {{date}}, when the paid period ends.",
     "confirmEnd": "Cancel now? Since the payment did not go through, the subscription ends now and the open invoice is voided. You can create and change things until {{date}}; after that, only reading and exporting.",
     "unconfirmed": "The renewal has not been confirmed yet"
+  },
+  "countries": {
+    "BR": "Brazil",
+    "ES": "Spain",
+    "US": "United States",
+    "ZZ": "Another country"
+  },
+  "foreignCatalog": {
+    "title": "Medications and doses are from Brazil",
+    "body": "Names, presentations and dose limits differ between countries. Check the official source of your country: here, a prescription based on a Brazilian rule never shows as allowed without review."
+  },
+  "identifiers": {
+    "add": "Add document",
+    "title": "Add document",
+    "hint": "No document is required. Once saved, only the end of the number is shown.",
+    "type": "Type",
+    "value": "Number",
+    "save": "Save document",
+    "refused": "The document was not saved. Check the type and the digits."
   }
 }

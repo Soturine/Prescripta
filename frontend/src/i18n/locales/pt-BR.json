@@ -34,7 +34,8 @@
   "locale": {
     "pt-BR": "Português (Brasil)",
     "en-US": "English (United States)",
-    "selectorLabel": "Selecionar idioma"
+    "selectorLabel": "Selecionar idioma",
+    "es-ES": "Español (España)"
   },
   "nav": {
     "sections": {
@@ -2794,7 +2795,13 @@
     "internal_record_number": "Registro interno",
     "external_system_id": "Sistema externo",
     "CPF": "CPF",
-    "CNS": "CNS"
+    "CNS": "CNS",
+    "hospital_record_number": "Registro do hospital",
+    "insurance_member_number": "Número do convênio",
+    "passport": "Passaporte",
+    "DNI": "DNI",
+    "NIE": "NIE",
+    "CIP": "CIP (cartão sanitário)"
   },
   "clinicalStates": {
     "present": "Sim",
@@ -2891,7 +2898,9 @@
     "undoDeletion": "Desfazer o pedido",
     "reason": "Motivo",
     "askDeletion": "Pedir a exclusão",
-    "confirmDeletion": "Pedir a exclusão de {{name}}? Ninguém poderá alterar nada enquanto o pedido estiver aberto."
+    "confirmDeletion": "Pedir a exclusão de {{name}}? Ninguém poderá alterar nada enquanto o pedido estiver aberto.",
+    "country": "País",
+    "countryHint": "Define os documentos do paciente. Não muda idioma, fuso nem moeda já escolhidos."
   },
   "invitations": {
     "title": "Convites",
@@ -2961,7 +2970,8 @@
       "deletion_requested": "Pedir exclusão",
       "purged": "Excluir"
     },
-    "inviteAdmin": "Repetir o convite da administração"
+    "inviteAdmin": "Repetir o convite da administração",
+    "countryHint": "Sugere idioma, fuso e moeda. A organização pode trocar depois."
   },
   "organizationErrors": {
     "last_administrator": "Convide outra pessoa para a administração antes desta mudança.",
@@ -4417,5 +4427,24 @@
     "confirmLater": "Trocar para {{plan}}, {{price}}? Vale a partir de {{date}}, quando termina o período já pago.",
     "confirmEnd": "Cancelar agora? Como o pagamento não passou, a assinatura encerra agora e anula a fatura em aberto. Dá para criar e alterar até {{date}}; depois, só leitura e exportação.",
     "unconfirmed": "A renovação ainda não foi confirmada"
+  },
+  "countries": {
+    "BR": "Brasil",
+    "ES": "Espanha",
+    "US": "Estados Unidos",
+    "ZZ": "Outro país"
+  },
+  "foreignCatalog": {
+    "title": "Medicamentos e doses são do Brasil",
+    "body": "Nomes, apresentações e limites de dose mudam entre países. Confira na fonte oficial do seu país: aqui, uma prescrição com regra brasileira nunca aparece como permitida sem revisão."
+  },
+  "identifiers": {
+    "add": "Adicionar documento",
+    "title": "Adicionar documento",
+    "hint": "Nenhum documento é obrigatório. Depois de salvo, só o final do número aparece.",
+    "type": "Tipo",
+    "value": "Número",
+    "save": "Salvar documento",
+    "refused": "O documento não foi salvo. Confira o tipo e os dígitos."
   }
 }

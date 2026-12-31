@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
+import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
 import LoadingState from "../components/LoadingState";
 import MedicationForm from "../components/MedicationForm";
 import PageHeader from "../components/PageHeader";
@@ -203,6 +204,7 @@ export default function Medications() {
         description={t("medicationsPage.description")}
         title={t("medicationsPage.title")}
       />
+      <ForeignCatalogNotice />
       <div className="inline-flex items-center gap-2 text-sm font-bold text-ocean"><ClinicalPictogram kind="medicines" />{t("medicationsPage.governed")}</div>
 
       <StatusPanel title={t("medicationsPage.statusVisible")} tone="info">

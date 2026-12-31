@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import SubscriptionPanel from "../components/billing/SubscriptionPanel";
+import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
 import FormField from "../components/FormField";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
@@ -12,7 +13,7 @@ import StatusPanel from "../components/ui/StatusPanel";
 import { useAuth } from "../context/AuthContext";
 import { SUPPORTED_LOCALES } from "../i18n";
 import { cancelDeletion, exportOrganization, fetchPlanUsage, organizationErrorMessage, requestDeletion, updateOrganization } from "../services/organization";
-import { MODULES, ORGANIZATION_KINDS, type OrganizationKind } from "../types/organization";
+import { COUNTRIES, MODULES, type Country, ORGANIZATION_KINDS, type OrganizationKind } from "../types/organization";
 import { formatDateTime } from "../utils/formatters";
 
 const zones = Intl.supportedValuesOf("timeZone");
@@ -22,7 +23,7 @@ export default function Organization() {
   const { can, refresh, user } = useAuth();
   const client = useQueryClient();
   const organization = user!.organization;
-  const [form, setForm] = useState({ name: organization.name, kind: organization.kind, timezone: organization.timezone, locale: organization.locale });
+  const [form, setForm] = useState({ name: organization.name, kind: organization.kind, country: organization.country, timezone: organization.timezone, locale: organization.locale });
   const plan = useQuery({ queryKey: ["organization-plan"], queryFn: fetchPlanUsage });
   const save = useMutation({ mutationFn: () => updateOrganization(form), onSuccess: refresh });
   const reload = async () => {
@@ -44,6 +45,11 @@ export default function Organization() {
               {ORGANIZATION_KINDS.map((kind) => <option key={kind} value={kind}>{t(`organization.kinds.${kind}`)}</option>)}
             </select>
           </FormField>
+          <FormField hint={t("organization.countryHint")} label={t("organization.country")}>
+            <select className="field" disabled={readOnly} onChange={(event) => setForm({ ...form, country: event.target.value as Country })} value={form.country}>
+              {COUNTRIES.map((country) => <option key={country} value={country}>{t(`countries.${country}`)}</option>)}
+            </select>
+          </FormField>
           <FormField label={t("organization.timezone")}>
             <select className="field" disabled={readOnly} onChange={(event) => setForm({ ...form, timezone: event.target.value })} value={form.timezone}>
               {[...new Set([form.timezone, ...zones])].map((zone) => <option key={zone}>{zone}</option>)}
@@ -54,6 +60,7 @@ export default function Organization() {
               {SUPPORTED_LOCALES.map((locale) => <option key={locale} value={locale}>{t(`locale.${locale}`)}</option>)}
             </select>
           </FormField>
+          <ForeignCatalogNotice className="sm:col-span-2" />
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
             <button className="btn-primary" disabled={readOnly || save.isPending} type="submit">{t(save.isPending ? "common.saving" : "organization.save")}</button>
             <span aria-live="polite" className="text-sm">{save.isSuccess ? t("organization.saved") : null}</span>
