@@ -322,6 +322,15 @@ describe("agenda", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("reúne os pedidos de todas as unidades e abre cada um para responder", async () => {
+    vi.mocked(clinic.fetchRequestedAppointments).mockResolvedValue([{ ...appointment, status: "requested" }]);
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("tab", { name: "Pedidos" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Responder\s*Ana Fictícia/ }));
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(vi.mocked(clinic.fetchRequestedAppointments)).toHaveBeenCalled();
+  });
+
   it("marca a partir da lista de espera e tira quem desistiu", async () => {
     const entry = {
       id: 12, status: "waiting", created_at: "2027-01-02T20:00:00Z", patient: { id: 9, name: "Ana Fictícia" },

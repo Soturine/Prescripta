@@ -4,14 +4,12 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import FormField from "../components/FormField";
-import { addDays, localTime } from "../utils/zonedTime";
+import { localTime } from "../utils/zonedTime";
 import { book, fetchBookingOptions, fetchSlots } from "./client";
 import Screen, { Loaded, Problem } from "./Screen";
 import { usePerson, useSession, useTitle } from "./session";
 import type { BookingOptions, PortalSlots } from "./types";
 import { clock, dayAndTime, longDay } from "./when";
-
-const DAYS_SHOWN = 14;
 
 export default function Booking() {
   const { t } = useTranslation();
@@ -37,8 +35,10 @@ function Form({ options }: { options: BookingOptions }) {
   const client = useQueryClient();
   const [service, setService] = useState(options.services.length === 1 ? options.services[0].id : 0);
   const [location, setLocation] = useState(options.locations.length === 1 ? options.locations[0].id : 0);
-  const [today] = useState(() => new Date().toISOString().slice(0, 10));
-  const [from, setFrom] = useState(today);
+  // Cada página começa onde o servidor parou; voltar refaz o caminho.
+  const [pages, setPages] = useState(() => [localTime(new Date(), me.timezone).day]);
+  const from = pages[pages.length - 1];
+  const turn = (next: string[]) => { setPages(next); setSlot(null); };
   const [who, setWho] = useState(0);
   const [slot, setSlot] = useState<PortalSlots["slots"][number] | null>(null);
   const slots = useQuery({
@@ -69,7 +69,7 @@ function Form({ options }: { options: BookingOptions }) {
       <legend>{legend}</legend>
       {items.map((item) => (
         <label key={item.id}>
-          <input checked={value === item.id} name={legend} onChange={() => { change(item.id); setSlot(null); }} type="radio" />
+          <input checked={value === item.id} name={legend} onChange={() => { change(item.id); turn(pages.slice(0, 1)); }} type="radio" />
           {item.label}
         </label>
       ))}
@@ -99,8 +99,8 @@ function Form({ options }: { options: BookingOptions }) {
                 ) : null}
                 {shown.length ? <Slots chosen={slot} found={{ ...found, slots: shown }} onChoose={setSlot} /> : <p>{t("portal.booking.noSlots")}</p>}
                 <div className="portal-actions">
-                  {from > today ? <button className="btn-secondary" onClick={() => { setFrom(addDays(from, -DAYS_SHOWN)); setSlot(null); }} type="button">{t("portal.booking.earlier")}</button> : null}
-                  <button className="btn-secondary" onClick={() => { setFrom(addDays(from, DAYS_SHOWN)); setSlot(null); }} type="button">{t("portal.booking.later")}</button>
+                  {pages.length > 1 ? <button className="btn-secondary" onClick={() => turn(pages.slice(0, -1))} type="button">{t("portal.booking.earlier")}</button> : null}
+                  <button className="btn-secondary" onClick={() => turn([...pages, found.next_from])} type="button">{t("portal.booking.later")}</button>
                 </div>
               </>
               );

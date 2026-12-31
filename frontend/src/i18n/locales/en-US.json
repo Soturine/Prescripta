@@ -2392,7 +2392,8 @@
       "agenda": "Appointments",
       "waitlist": "Waitlist",
       "metrics": "Metrics",
-      "setup": "Setup"
+      "setup": "Setup",
+      "requested": "Requests"
     },
     "noLocationTitle": "No location yet",
     "noLocationBody": "An administrator needs to add a location, a service and opening hours.",
@@ -2654,6 +2655,12 @@
       "cancelled_other": "{{count}} dates cancelled.",
       "kept_one": "{{count}} stayed as it was, because it had started, passed or been moved on its own.",
       "kept_other": "{{count}} stayed as they were, because they had started, passed or been moved on their own."
+    },
+    "requested": {
+      "description": "Times requested by patients that are waiting for your answer, across all locations. The nearest comes first.",
+      "empty": "No requests waiting for an answer.",
+      "when": "{{day}}, {{time}}, at {{location}}",
+      "answer": "Answer"
     }
   },
   "publicBooking": {
@@ -3245,7 +3252,8 @@
       "body": "Enter the email for your access. If it exists, we send a link to create another password.",
       "submit": "Send the link",
       "sent": "If this email has portal access, the link arrives in a few minutes and is valid for a short time. If it does not arrive, ask the front desk for help.",
-      "back": "Go to sign in"
+      "back": "Go to sign in",
+      "simulated": "For now, sending is simulated and no message arrives. Ask the front desk for the link."
     },
     "reset": {
       "title": "Create another password",
@@ -3294,7 +3302,9 @@
         "in_progress": "In progress",
         "completed": "Completed",
         "cancelled": "Cancelled",
-        "no_show": "Recorded as missed"
+        "no_show": "Recorded as missed",
+        "unanswered": "Passed without an answer from the clinic",
+        "over": "Already passed"
       },
       "confirm": "Confirm I will attend",
       "calendar": "Save to my calendar",
@@ -3424,7 +3434,8 @@
       "quietHint": "Nothing is sent in this interval. The message waits until it ends. Time zone: {{zone}}.",
       "save": "Save choices",
       "saved": "Choices saved.",
-      "language": "Language of the messages"
+      "language": "Language of the messages",
+      "simulated": "For now, sending is simulated: nothing reaches your email or phone. Your choice is saved."
     },
     "password": {
       "title": "Password",
@@ -3488,7 +3499,8 @@
       "too_late": "It is too close to the visit. Contact the clinic to cancel.",
       "plan_limit_reached": "The clinic cannot receive more files right now. Tell the front desk.",
       "too_many_questions": "You already have requests waiting for the clinic. Wait for an answer.",
-      "already_linked": "You already have access to this person."
+      "already_linked": "You already have access to this person.",
+      "account_changed": "Another account signed in on this browser. The screen now shows the current account."
     },
     "titleOf": "{{title}}: {{name}}"
   },
@@ -3529,7 +3541,9 @@
       "end": "End access",
       "cancelInvite": "Cancel invitation",
       "confirmEnd": "End {{name}}'s access? It takes effect immediately, on every device.",
-      "confirmCancel": "Cancel {{name}}'s invitation?"
+      "confirmCancel": "Cancel {{name}}'s invitation?",
+      "released": "What is released",
+      "releasedHint": "Titles are hidden because they may reveal health information. If something was released by mistake, withdraw it and tell the person who released it."
     },
     "invite": {
       "title": "Invite",
@@ -3572,7 +3586,8 @@
       "refuse": "Do not file this",
       "reason": "Reason",
       "reasonHint": "The patient reads this text.",
-      "reject": "Reject file"
+      "reject": "Reject file",
+      "cannotKeep": "Only someone who can change this patient’s record can keep the file. You can open it and, if it does not fit, refuse it."
     },
     "messages": {
       "simulated": "Simulated channel",
@@ -3602,13 +3617,15 @@
       "toBy": "To {{name}}, by {{channel}}",
       "problems": {
         "channel_unavailable": "The channel was down.",
-        "invalid_address": "The address does not exist. The person needs to change it on the portal.",
         "not_delivered": "The channel reported it was not delivered.",
         "expired": "It was too late to send.",
         "no_address": "No address in use.",
         "turned_off": "The person turned this channel off.",
         "access_ended": "The person's access ended.",
-        "appointment_changed": "The visit changed before sending."
+        "appointment_changed": "The visit changed before sending.",
+        "invalid_address_email": "The email does not exist. End the access and invite again with the right address.",
+        "invalid_address_phone": "The number does not exist. The person changes the phone on the portal, under Account.",
+        "no_longer_needed": "The subject changed before sending."
       },
       "attempts_one": "{{count}} attempt.",
       "attempts_other": "{{count}} attempts.",
@@ -3663,7 +3680,13 @@
       "purposeHint": "What the clinic uses this for, in one sentence.",
       "body": "Text",
       "bodyHint": "Write for people outside the field.",
-      "publish": "Publish"
+      "publish": "Publish",
+      "who": "Who answered",
+      "answers": {
+        "read": "Read on {{date}}",
+        "yes": "Authorized on {{date}}",
+        "no": "Declined on {{date}}"
+      }
     },
     "release": {
       "action": "Release on the portal",
@@ -3675,7 +3698,11 @@
       "othersHint": "Leave it off if the content is only for the patient, such as something a teenager said in confidence.",
       "until": "Available until (optional)",
       "untilHint": "Empty keeps it available until someone withdraws it.",
-      "confirm": "Release now"
+      "confirm": "Release now",
+      "again": "Release the current version",
+      "readers": "Who will read: {{names}}",
+      "noReaders": "Nobody can read it for now: portal access is missing.",
+      "later": "Anyone who gets access later also finds what is already released for their type of access."
     },
     "releases": {
       "title": "On the patient portal",
@@ -3695,7 +3722,8 @@
       "newer_one": "{{count}} later addition does not appear to the patient",
       "newer_other": "{{count}} later additions do not appear to the patient",
       "withdraw": "Withdraw",
-      "confirmWithdraw": "Withdraw \"{{title}}\" from the portal?"
+      "confirmWithdraw": "Withdraw \"{{title}}\" from the portal?",
+      "onlyPatient": "Nobody sees it yet: only the patient would, and they have no portal access."
     },
     "guidance": {
       "title": "Write guidance",
@@ -3725,9 +3753,10 @@
       "already_answered": "This request was already answered.",
       "unknown_person": "This person does not use the portal.",
       "kind_is_fixed": "A notice cannot become a permission. Write another text.",
-      "address_must_change": "The address does not exist. The person needs to change it on the portal.",
+      "address_must_change": "The address does not exist. For an email, end the access and invite again. For a phone, the person changes it on the portal.",
       "plan_limit_reached": "The plan has no more room for documents.",
-      "organization_read_only": "The organization is in read-only mode."
+      "organization_read_only": "The organization is in read-only mode.",
+      "term_changed": "Another version of this text was already published. Reload the page and read the current one before replacing it."
     }
   }
 }

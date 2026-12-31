@@ -10,6 +10,13 @@ import type { PortalAppointment } from "./types";
 import { clock, dayAndTime, longDay, onDay } from "./when";
 
 const OPEN = ["requested", "scheduled", "confirmed", "checked_in", "in_progress"];
+const isComing = (item: PortalAppointment) => OPEN.includes(item.status) && !item.is_over;
+
+/** Um horário que passou sem desfecho não continua "esperando" nem "marcado". */
+function statusOf(item: PortalAppointment): string {
+  if (!item.is_over || !OPEN.includes(item.status)) return item.status;
+  return item.status === "requested" ? "unanswered" : "over";
+}
 
 export default function Appointments() {
   const { t } = useTranslation();
@@ -22,9 +29,9 @@ export default function Appointments() {
       <Loaded query={query}>
         {(items) => {
           // O servidor manda do mais novo para o mais antigo; o que ainda vem se lê na ordem do calendário.
-          const coming = items.filter((item) => OPEN.includes(item.status)).reverse();
-          const past = items.filter((item) => !OPEN.includes(item.status));
-          const suggested = past.find((item) => item.return_suggested_on)?.return_suggested_on;
+          const coming = items.filter(isComing).reverse();
+          const past = items.filter((item) => !isComing(item));
+          const suggested = past.find((item) => item.status === "completed")?.return_suggested_on;
           return (
             <>
               {coming.length ? <Card item={coming[0]} key={coming[0].id} /> : <p>{t("portal.appointments.none")}</p>}
@@ -52,7 +59,7 @@ export default function Appointments() {
                       <li key={item.id}>
                         <strong>{dayAndTime(item.starts_at, item.timezone)}</strong>
                         <span>{t("portal.appointments.with", { service: item.service_name, name: item.practitioner_name })}</span>
-                        <span className="portal-meta">{t(`portal.appointments.status.${item.status}`)}</span>
+                        <span className="portal-meta">{t(`portal.appointments.status.${statusOf(item)}`)}</span>
                       </li>
                     ))}
                   </ul>

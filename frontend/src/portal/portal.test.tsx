@@ -9,8 +9,8 @@ import type { Me, PortalAppointment } from "./types";
 vi.mock("axios", async (original) => (await import("../test/httpServer")).fakeTransport(original));
 
 const me: Me = {
-  name: "Ana Fictícia", email: "ana@portal.test", locale: "pt-BR", institution_id: "clinica", institution_name: "Clínica Teste",
-  timezone: "America/Sao_Paulo", contact: "Ramal 10", cancel_notice_hours: 24, password_changed_at: null, password_changed_by_clinic: false,
+  account_id: 70, name: "Ana Fictícia", email: "ana@portal.test", locale: "pt-BR", institution_id: "clinica", institution_name: "Clínica Teste",
+  timezone: "America/Sao_Paulo", contact: "Ramal 10", cancel_notice_hours: 24, password_changed_at: null, password_reset_by_clinic_at: null,
   read_only: false, pending_notices: 0,
   people: [
     { patient_id: 1, name: "Ana Fictícia", relation: "self", scopes: ["appointments", "documents", "requests"], valid_until: null },
@@ -20,7 +20,7 @@ const me: Me = {
 };
 const visit: PortalAppointment = {
   id: 8, status: "scheduled", version: 2, starts_at: "2027-01-05T00:00:00Z", ends_at: "2027-01-05T00:30:00Z", timezone: "Asia/Tokyo",
-  location_name: "Unidade Norte", service_name: "Consulta", practitioner_name: "Dra. Lia", can_confirm: true, can_cancel: true, return_suggested_on: null,
+  location_name: "Unidade Norte", service_name: "Consulta", practitioner_name: "Dra. Lia", can_confirm: true, can_cancel: true, is_over: false, return_suggested_on: null,
 };
 
 function open(path: string) {
@@ -52,7 +52,7 @@ describe("entrada no portal", () => {
       if (body?.password !== "senha-certa") return refuse(401, "portal_login_failed");
       inside = { ...me, pending_notices: 1 };
     };
-    const notice = { id: 3, key: "aviso", kind: "notice", title: "Como cuidamos dos dados", purpose: "Explicar", body: "Texto do aviso", version: 1, published_at: "2026-12-01T00:00:00Z", accepted: null, decided_at: null };
+    const notice = { id: 3, kind: "notice", title: "Como cuidamos dos dados", purpose: "Explicar", body: "Texto do aviso", version: 1, published_at: "2026-12-01T00:00:00Z", accepted: null, decided_at: null };
     server.routes["GET /account/terms"] = [notice];
     server.routes["POST /account/terms/3"] = () => { inside = me; return [{ ...notice, accepted: true }]; };
 
@@ -68,6 +68,17 @@ describe("entrada no portal", () => {
     expect(await screen.findByRole("heading", { name: "Horários" })).toBeTruthy();
     expect(sent("POST /login")[1].body).toEqual({ institution_id: "clinica", email: "ana@portal.test", password: "senha-certa" });
     expect(sent("GET /patients/1/appointments")).toHaveLength(1);
+  });
+
+  it("oferece outra tentativa se a conta não recarrega depois do aviso", async () => {
+    let state: unknown = { ...me, pending_notices: 1 };
+    server.routes["GET /me"] = () => state;
+    server.routes["GET /account/terms"] = [{ id: 3, kind: "notice", title: "Aviso", purpose: "Explicar", body: "Texto", version: 1, published_at: "2026-12-01T00:00:00Z", accepted: true, decided_at: "2026-12-02T00:00:00Z" }];
+    open("/portal/clinica");
+    const again = await screen.findByRole("button", { name: "Tentar de novo" });
+    state = me;
+    fireEvent.click(again);
+    expect(await screen.findByRole("heading", { name: "Horários" })).toBeTruthy();
   });
 
   it("não aproveita a entrada de outra clínica", async () => {
@@ -104,6 +115,35 @@ describe("entrada no portal", () => {
 });
 
 describe("de quem são os dados", () => {
+  it("não age pela conta que entrou depois em outra aba", async () => {
+    open("/portal/clinica");
+    await screen.findByText("Terça-feira, 5 de janeiro");
+    expect(sent("GET /me")[0].headers["X-Portal-Account"]).toBeUndefined();
+    expect(sent("GET /patients/1/appointments")[0].headers["X-Portal-Account"]).toBe("70");
+    const other: Me = { ...me, account_id: 71, name: "Davi Fictício", people: [{ ...me.people[0], patient_id: 5, name: "Davi Fictício" }] };
+    server.routes["GET /me"] = other;
+    server.routes["GET /patients/5/appointments"] = [];
+    server.routes["POST /appointments/8/confirm"] = refuse(409, "account_changed");
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar presença" }));
+    expect(await screen.findByText("Nenhum horário marcado.")).toBeTruthy();
+    expect(screen.queryByText("Terça-feira, 5 de janeiro")).toBeNull();
+    expect(sent("GET /patients/5/appointments")[0].headers["X-Portal-Account"]).toBe("71");
+  });
+
+  it("abre um documento já na pessoa a quem ele pertence", async () => {
+    server.routes["GET /me"] = { ...me, people: [me.people[0], { ...me.people[1], scopes: ["documents"] }] };
+    server.routes["GET /shares/9"] = {
+      id: 9, patient_id: 2, kind: "guidance", title: "Preparo", shared_by_name: "Dra. Lia", created_at: "2026-12-30T12:00:00Z",
+      valid_until: null, opened: true, text: "Jejum de oito horas", record: null, outdated: false, download_code: null,
+    };
+    open("/portal/clinica/documentos/9");
+    expect(await screen.findByRole("heading", { name: "Preparo: Beto Fictício" })).toBeTruthy();
+    expect((screen.getByLabelText("De quem são os dados") as HTMLSelectElement).value).toBe("2");
+    fireEvent.change(screen.getByLabelText("De quem são os dados"), { target: { value: "1" } });
+    expect(await screen.findByRole("heading", { name: "Documentos liberados" })).toBeTruthy();
+    expect(screen.queryByText("Jejum de oito horas")).toBeNull();
+  });
+
   it("diz sempre de quem é a tela e só oferece o que o vínculo alcança", async () => {
     open("/portal/clinica");
     const picker = await screen.findByLabelText("De quem são os dados");
@@ -125,6 +165,34 @@ describe("de quem são os dados", () => {
 });
 
 describe("horários", () => {
+  it("separa o que já passou, com o nome certo, e só sugere o retorno da última consulta", async () => {
+    const done = { ...visit, is_over: true, can_confirm: false, can_cancel: false };
+    server.routes["GET /patients/1/appointments"] = [
+      { ...done, id: 7, status: "requested" },
+      { ...done, id: 6, status: "scheduled" },
+      { ...done, id: 5, status: "completed" },
+      { ...done, id: 4, status: "completed", return_suggested_on: "2026-06-10" },
+    ];
+    open("/portal/clinica");
+    expect(await screen.findByText("Nenhum horário marcado.")).toBeTruthy();
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.getByText("Passou sem resposta da clínica")).toBeTruthy();
+    expect(screen.getByText("Já passou")).toBeTruthy();
+    expect(screen.queryByText(/sugeriu um retorno/)).toBeNull();
+  });
+
+  it("continua as datas de onde a lista parou e volta pelo mesmo caminho", async () => {
+    server.routes["GET /patients/1/booking-options"] = { services: [{ id: 4, name: "Consulta", duration_minutes: 30 }], locations: [{ id: 5, name: "Unidade Norte" }] };
+    server.routes["GET /patients/1/slots"] = { timezone: "Asia/Tokyo", slots: [], next_from: "2027-02-03" };
+    open("/portal/clinica/marcar");
+    fireEvent.click(await screen.findByRole("button", { name: "Datas seguintes" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Datas anteriores" }));
+    const asked = () => sent("GET /patients/1/slots").map((call) => call.params.date_from);
+    await waitFor(() => expect(asked()).toHaveLength(3));
+    expect(asked()[1]).toBe("2027-02-03");
+    expect(asked()[2]).toBe(asked()[0]);
+  });
+
   it("mostra a hora do lugar e pergunta antes de liberar o horário", async () => {
     server.routes["POST /appointments/8/cancel"] = { ...visit, status: "cancelled" };
     open("/portal/clinica");
@@ -144,7 +212,7 @@ describe("horários", () => {
       { starts_at: "2027-01-05T00:00:00Z", practitioner_id: 9, practitioner_name: "Dr. Noé" },
     ];
     server.routes["GET /patients/1/booking-options"] = { services: [{ id: 4, name: "Consulta", duration_minutes: 30 }], locations: [{ id: 5, name: "Unidade Norte" }] };
-    server.routes["GET /patients/1/slots"] = { timezone: "Asia/Tokyo", slots };
+    server.routes["GET /patients/1/slots"] = { timezone: "Asia/Tokyo", slots, next_from: "2027-01-05" };
     server.routes["POST /patients/1/appointments"] = refuse(409, "slot_taken");
     open("/portal/clinica/marcar");
     fireEvent.change(await screen.findByLabelText("Com quem?"), { target: { value: "9" } });
@@ -167,7 +235,7 @@ describe("documentos", () => {
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     let opened = 0;
     server.routes["GET /shares/6"] = () => ({
-      id: 6, kind: "document", title: "Laudo", shared_by_name: "Dra. Lia", created_at: "2026-12-30T12:00:00Z", valid_until: null,
+      id: 6, patient_id: 1, kind: "document", title: "Laudo", shared_by_name: "Dra. Lia", created_at: "2026-12-30T12:00:00Z", valid_until: null,
       opened: true, text: null, record: null, outdated: true, download_code: `codigo-${(opened += 1)}`,
     });
     server.routes["GET /shares/6/file"] = ({ params }: Call) => (params.code === "codigo-2" ? "ok" : refuse(410, "download_expired"));
@@ -213,6 +281,38 @@ describe("documentos", () => {
 });
 
 describe("conta", () => {
+  beforeEach(() => {
+    server.routes["GET /account/sessions"] = [];
+    server.routes["GET /account/terms"] = [];
+  });
+
+  it("não deixa um telefone escondido impedir de desligar os avisos", async () => {
+    const current = { by_email: false, by_sms: true, by_whatsapp: false, phone: "+5511900000000", timezone: "America/Sao_Paulo", quiet_start: 21, quiet_end: 8, email_failed_at: null, phone_failed_at: null };
+    server.routes["GET /account/preferences"] = current;
+    server.routes["PUT /account/preferences"] = ({ body }: Call) => ({ ...current, ...body });
+    open("/portal/clinica/conta");
+    fireEvent.change(await screen.findByLabelText("Telefone com código do país"), { target: { value: "+55 11 9" } });
+    fireEvent.click(screen.getByLabelText("SMS"));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar escolhas" }));
+    await screen.findByText("Escolhas salvas.");
+    expect(sent("PUT /account/preferences")[0].body).toMatchObject({ by_sms: false, phone: "+5511900000000" });
+  });
+
+  it("conta que a clínica trocou a senha mesmo depois de outra troca", async () => {
+    server.routes["GET /me"] = { ...me, password_changed_at: "2026-12-20T12:00:00Z", password_reset_by_clinic_at: "2026-12-10T12:00:00Z" };
+    open("/portal/clinica/conta");
+    expect(await screen.findByText("Trocada em 20 de dezembro de 2026.")).toBeTruthy();
+    expect(screen.getByText(/10 de dezembro de 2026.*link criado pela clínica/)).toBeTruthy();
+  });
+
+  it("só oferece a cópia a quem o vínculo deixa", async () => {
+    server.routes["GET /me"] = { ...me, people: [me.people[0], { ...me.people[1], scopes: ["appointments"] }] };
+    open("/portal/clinica/conta");
+    await screen.findByRole("heading", { name: "Baixar uma cópia" });
+    fireEvent.change(screen.getByLabelText("De quem são os dados"), { target: { value: "2" } });
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Baixar uma cópia" })).toBeNull());
+  });
+
   it("manda o telefone sem enfeites e só liga o canal escolhido", async () => {
     const current = { by_email: false, by_sms: false, by_whatsapp: false, phone: null, timezone: "America/Sao_Paulo", quiet_start: 21, quiet_end: 8, email_failed_at: null, phone_failed_at: null };
     server.routes["GET /account/preferences"] = current;

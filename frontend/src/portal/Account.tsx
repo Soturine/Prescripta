@@ -6,7 +6,7 @@ import FormField from "../components/FormField";
 import { SUPPORTED_LOCALES } from "../i18n";
 import { changePassword, endDevice, exportData, fetchDevices, fetchPreferences, forget, logout, ME, savePreferences } from "./client";
 import Screen, { Loaded, Problem } from "./Screen";
-import { useSession } from "./session";
+import { allows, useSession } from "./session";
 import { TermsSection } from "./Terms";
 import type { Person, Preferences } from "./types";
 import { onDate } from "./when";
@@ -27,7 +27,7 @@ export default function Account() {
       <Password />
       <Devices />
       <TermsSection />
-      {person ? <Export person={person} /> : null}
+      {person && allows(person, "requests") ? <Export person={person} /> : null}
     </Screen>
   );
 }
@@ -39,6 +39,7 @@ function Messages() {
     <section>
       <h2>{t("portal.messages.title")}</h2>
       <p>{t("portal.messages.intro")}</p>
+      <p className="portal-note">{t("portal.messages.simulated")}</p>
       <Loaded query={query}>{(current) => <MessagesForm current={current} />}</Loaded>
     </section>
   );
@@ -53,11 +54,13 @@ function MessagesForm({ current }: { current: Preferences }) {
   const client = useQueryClient();
   const [values, setValues] = useState(current);
   const [locale, setLocale] = useState(me.locale);
+  const byPhone = values.by_sms || values.by_whatsapp;
   const save = useMutation({
     mutationFn: () =>
       savePreferences({
         by_email: values.by_email, by_sms: values.by_sms, by_whatsapp: values.by_whatsapp,
-        phone: values.phone?.replace(/[\s().-]/g, "") || null, timezone: values.timezone,
+        // Com os dois canais desligados o campo some: um número pela metade não pode impedir a escolha.
+        phone: byPhone ? values.phone?.replace(/[\s().-]/g, "") || null : current.phone, timezone: values.timezone,
         quiet_start: values.quiet_start, quiet_end: values.quiet_end, locale,
       }),
     onSuccess: (saved) => { setValues(saved); client.setQueryData(["account", "preferences"], saved); return client.invalidateQueries({ queryKey: ME }); },
@@ -69,7 +72,6 @@ function MessagesForm({ current }: { current: Preferences }) {
       {t(`portal.messages.${key}`, { email: me.email })}
     </label>
   );
-  const byPhone = values.by_sms || values.by_whatsapp;
 
   return (
     <form className="grid gap-5" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
@@ -85,7 +87,7 @@ function MessagesForm({ current }: { current: Preferences }) {
           error={current.phone_failed_at && values.phone === current.phone ? t("portal.messages.phoneFailed") : undefined}
           hint={t("portal.messages.phoneHint")} label={t("portal.messages.phone")}
         >
-          <input autoComplete="tel" className="field" onChange={(event) => change({ phone: event.target.value })} pattern="\+[0-9 ().\-]{8,24}" required type="tel" value={values.phone ?? ""} />
+          <input autoComplete="tel" className="field" onChange={(event) => change({ phone: event.target.value })} pattern="\+[0-9 \(\)\-.]{8,24}" required title={t("portal.messages.phoneHint")} type="tel" value={values.phone ?? ""} />
         </FormField>
       ) : null}
       <FormField label={t("portal.messages.language")}>
@@ -127,11 +129,8 @@ function Password() {
   return (
     <section>
       <h2>{t("portal.password.title")}</h2>
-      {me.password_changed_at ? (
-        <p className={me.password_changed_by_clinic ? "portal-note" : undefined}>
-          {t(me.password_changed_by_clinic ? "portal.password.byClinic" : "portal.password.changedOn", { date: onDate(me.password_changed_at) })}
-        </p>
-      ) : null}
+      {me.password_changed_at && me.password_changed_at !== me.password_reset_by_clinic_at ? <p>{t("portal.password.changedOn", { date: onDate(me.password_changed_at) })}</p> : null}
+      {me.password_reset_by_clinic_at ? <p className="portal-note">{t("portal.password.byClinic", { date: onDate(me.password_reset_by_clinic_at) })}</p> : null}
       <form className="grid gap-5" onSubmit={(event: FormEvent) => { event.preventDefault(); change.mutate(); }}>
         <input autoComplete="username" hidden readOnly type="email" value={me.email} />
         <FormField label={t("account.currentPassword")}>

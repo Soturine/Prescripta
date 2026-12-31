@@ -136,9 +136,10 @@ export function ForgotPassword() {
   const ask = useMutation({ mutationFn: () => askForPassword(clinic, email.trim()) });
   return (
     <Entrance title={t("portal.forgot.title")}>
-      {ask.isSuccess ? <p className="portal-note" role="status">{t("portal.forgot.sent")}</p> : (
+      {ask.isSuccess ? <p className="portal-note" role="status">{t("portal.forgot.sent")} {t("portal.forgot.simulated")}</p> : (
         <form className="grid gap-5" onSubmit={submit(() => ask.mutate())}>
           <p>{t("portal.forgot.body")}</p>
+          <p className="portal-note">{t("portal.forgot.simulated")}</p>
           <FormField label={t("auth.email")}>
             <input autoComplete="username" className="field" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
           </FormField>

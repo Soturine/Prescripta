@@ -7,6 +7,7 @@ import PageHeader from "../components/PageHeader";
 import Agenda from "../components/schedule/Agenda";
 import Configuration from "../components/schedule/Configuration";
 import Metrics from "../components/schedule/Metrics";
+import Requested from "../components/schedule/Requested";
 import Waitlist from "../components/schedule/Waitlist";
 import StatusPanel from "../components/ui/StatusPanel";
 import Tabs from "../components/ui/Tabs";
@@ -21,6 +22,7 @@ export default function Schedule() {
 
   const tabs = [
     canAny("schedule.read_unit", "schedule.read_own") ? "agenda" : null,
+    can("schedule.manage") ? "requested" : null,
     can("schedule.manage") ? "waitlist" : null,
     canAny("schedule.read_unit", "schedule.configure") ? "metrics" : null,
     can("schedule.configure") ? "setup" : null,
@@ -69,6 +71,8 @@ export default function Schedule() {
           <StatusPanel title={t("schedule.noLocationTitle")}>{t("schedule.noLocationBody")}</StatusPanel>
         ) : tab === "agenda" ? (
           <Agenda key={location.id} location={location} setup={setup} />
+        ) : tab === "requested" ? (
+          <Requested setup={setup} />
         ) : tab === "waitlist" ? (
           <Waitlist setup={setup} />
         ) : (

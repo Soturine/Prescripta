@@ -46,12 +46,18 @@ export type PortalShare = {
   newer_addenda: number;
 };
 
+/** Quem leria hoje e, para um registro, o que não sai. */
+export type PortalAudience = { patient: string[]; others: string[]; withheld_fields: string[] };
+/** Sem título: quem administra acessos retira sem ler. */
+export type ReleasedItem = Pick<PortalShare, "id" | "kind" | "shared_by_name" | "created_at" | "viewers">;
+
 export type PortalSharePayload = {
   patient_id: number;
   document_id?: number;
   record_id?: number;
   text?: string;
   title?: string;
+  replaces?: number;
   with_representatives: boolean;
   valid_until: string | null;
 };
@@ -62,7 +68,8 @@ export const OUTCOMES = ["done", "partial", "refused"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
 export type PublishedTerm = Omit<Term, "accepted" | "decided_at"> & { retired_at: string | null; accepted: number; declined: number };
-export type TermPayload = Pick<Term, "key" | "kind" | "title" | "purpose" | "body">;
+export type TermPayload = Pick<Term, "kind" | "title" | "purpose" | "body"> & { replaces?: number };
+export type TermAnswer = { name: string; accepted: boolean; created_at: string };
 
 export const MESSAGE_STATUSES = ["dead", "pending", "sent", "delivered", "cancelled"] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];

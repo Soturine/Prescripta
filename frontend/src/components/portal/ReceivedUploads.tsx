@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "../../context/AuthContext";
 import { acceptUpload, downloadUpload, fetchReceivedUploads, portalErrorMessage, rejectUpload } from "../../services/portalAdmin";
 import type { ReceivedUpload } from "../../types/portalAdmin";
 import { formatDateTime } from "../../utils/formatters";
@@ -23,7 +24,9 @@ export default function ReceivedUploads() {
 
 function Upload({ item }: { item: ReceivedUpload }) {
   const { t } = useTranslation();
+  const { can } = useAuth();
   const client = useQueryClient();
+  const keeps = can("patient.write");
   const [title, setTitle] = useState(item.title);
   const [reason, setReason] = useState("");
   const done = () => client.invalidateQueries({ queryKey: ["portal", "uploads"] });
@@ -40,11 +43,11 @@ function Upload({ item }: { item: ReceivedUpload }) {
         {item.note ? <p className="mt-2 max-w-[75ch] whitespace-pre-wrap leading-7">{item.note}</p> : null}
       </div>
       <button className="btn-secondary justify-self-start" disabled={open.isPending} onClick={() => open.mutate()} type="button">{t("portalAdmin.uploads.open")}</button>
-      <form className="grid gap-3 border-t border-slate-200 pt-4 sm:grid-cols-[1fr_auto] sm:items-start" onSubmit={(event: FormEvent) => { event.preventDefault(); accept.mutate(); }}>
+      {keeps ? <form className="grid gap-3 border-t border-slate-200 pt-4 sm:grid-cols-[1fr_auto] sm:items-start" onSubmit={(event: FormEvent) => { event.preventDefault(); accept.mutate(); }}>
         <FormField hint={t("portalAdmin.uploads.titleHint")} label={t("portalAdmin.uploads.title")}><input className="field" maxLength={180} minLength={2} onChange={(event) => setTitle(event.target.value)} required value={title} /></FormField>
         <button className="btn-primary sm:mt-5.5" disabled={busy || !open.isSuccess} type="submit">{t("portalAdmin.uploads.accept")}</button>
-      </form>
-      {open.isSuccess ? null : <p className="field-hint">{t("portalAdmin.uploads.openFirst")}</p>}
+      </form> : <p className="border-t border-slate-200 pt-4 text-sm">{t("portalAdmin.uploads.cannotKeep")}</p>}
+      {open.isSuccess || !keeps ? null : <p className="field-hint">{t("portalAdmin.uploads.openFirst")}</p>}
       <details>
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-ocean">{t("portalAdmin.uploads.refuse")}</summary>
         <form className="grid gap-3" onSubmit={(event: FormEvent) => { event.preventDefault(); reject.mutate(); }}>

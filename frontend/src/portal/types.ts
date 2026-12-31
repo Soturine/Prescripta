@@ -13,6 +13,7 @@ export type Person = {
 };
 
 export type Me = {
+  account_id: number;
   name: string;
   email: string;
   locale: string;
@@ -22,7 +23,7 @@ export type Me = {
   contact: string | null;
   cancel_notice_hours: number;
   password_changed_at: string | null;
-  password_changed_by_clinic: boolean;
+  password_reset_by_clinic_at: string | null;
   read_only: boolean;
   pending_notices: number;
   people: Person[];
@@ -49,6 +50,7 @@ export type PortalAppointment = {
   practitioner_name: string;
   can_confirm: boolean;
   can_cancel: boolean;
+  is_over: boolean;
   return_suggested_on: string | null;
 };
 
@@ -60,6 +62,7 @@ export type BookingOptions = {
 export type PortalSlots = {
   timezone: string;
   slots: { starts_at: string; practitioner_id: number; practitioner_name: string }[];
+  next_from: string;
 };
 
 export type SharedItem = {
@@ -73,6 +76,7 @@ export type SharedItem = {
 };
 
 export type SharedContent = SharedItem & {
+  patient_id: number;
   text: string | null;
   record: {
     form: RecordForm;
@@ -117,7 +121,6 @@ export type DataRequest = {
 
 export type Term = {
   id: number;
-  key: string;
   kind: "notice" | "consent";
   title: string;
   purpose: string;

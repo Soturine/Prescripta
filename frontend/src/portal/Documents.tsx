@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import FormField from "../components/FormField";
 import RecordReading from "../components/records/RecordReading";
 import { readAsBase64 } from "../utils/readAsBase64";
-import { fetchShares, fetchUploads, openShare, saveShare, sendUpload } from "./client";
+import { fetchShares, fetchUploads, ME, openShare, saveShare, sendUpload } from "./client";
 import { MAX_PHOTOS, photosToPdf, readPhoto } from "./photoPdf";
 import Screen, { Loaded, Problem } from "./Screen";
 import { usePerson, useSession, useTitle } from "./session";
@@ -50,7 +50,8 @@ export function Documents() {
 
 export function DocumentReading() {
   const { t } = useTranslation();
-  const { me } = useSession();
+  const { me, choose } = useSession();
+  const person = usePerson();
   const client = useQueryClient();
   const id = Number(useParams().id);
   const query = useQuery({
@@ -72,10 +73,18 @@ export function DocumentReading() {
     },
   });
   const back = `/portal/${me.institution_id}/documentos`;
-  const content = query.data;
+  const owner = query.data?.patient_id;
+  const mismatch = owner !== undefined && owner !== person.patient_id;
+  useEffect(() => {
+    if (!mismatch) return;
+    // O endereço pode ter vindo de um aviso sobre outra pessoa: a tela inteira passa a ser dela.
+    if (me.people.some((item) => item.patient_id === owner)) choose(owner);
+    else void client.invalidateQueries({ queryKey: ME });
+  }, [mismatch, owner, me, choose, client]);
+  const title = useTitle(query.data?.title ?? t("portal.documents.title"));
   return (
-    <Screen back={back} title={content?.title ?? t("portal.documents.title")}>
-      <Loaded query={query}>
+    <Screen back={back} title={title}>
+      <Loaded query={mismatch ? { ...query, data: undefined } : query}>
         {(item) => (
           <>
             <p className="portal-meta">{t("portal.documents.releasedBy", { name: item.shared_by_name, date: onDate(item.created_at) })}</p>

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../context/AuthContext";
@@ -32,7 +32,7 @@ export default function Releases({ patientId }: { patientId: number }) {
             <div className="grid min-w-0 gap-1 text-sm">
               <p className="text-base font-bold">{share.title}</p>
               <p className="text-slate-700">{t("portalAdmin.releases.by", { kind: t(`portalAdmin.releases.kinds.${share.kind}`), name: share.shared_by_name, date: formatDateTime(share.created_at) })}</p>
-              <p>{share.viewers.length ? t("portalAdmin.releases.viewers", { names: share.viewers.join(", ") }) : t("portalAdmin.releases.noViewers")}</p>
+              <p>{share.viewers.length ? t("portalAdmin.releases.viewers", { names: share.viewers.join(", ") }) : t(share.with_representatives ? "portalAdmin.releases.noViewers" : "portalAdmin.releases.onlyPatient")}</p>
               <p>{share.first_opened_at ? t("portalAdmin.releases.opened", { date: formatDateTime(share.first_opened_at) }) : t("portalAdmin.releases.unopened")}</p>
               {share.valid_until ? <p>{t("portalAdmin.access.until", { date: lastDay(share.valid_until, user!.organization.timezone) })}</p> : null}
               {share.withheld_fields.length ? <p className="font-bold">{t("portalAdmin.releases.withheld", { fields: share.withheld_fields.join(", ") })}</p> : null}
@@ -53,18 +53,19 @@ function Guidance({ patientId }: { patientId: number }) {
   const client = useQueryClient();
   const [form, setForm] = useState({ title: "", text: "" });
   const [round, setRound] = useState(0);
+  const [open, setOpen] = useState(false);
   const release = useMutation({
     mutationFn: (options: ReleaseOptions) => shareOnPortal({ patient_id: patientId, title: form.title.trim(), text: form.text.trim(), ...options }),
     onSuccess: () => { setForm({ title: "", text: "" }); setRound(round + 1); return client.invalidateQueries({ queryKey: sharesKey(patientId) }); },
   });
   return (
-    <details>
+    <details onToggle={(event: SyntheticEvent<HTMLDetailsElement>) => setOpen(event.currentTarget.open)}>
       <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ocean">{t("portalAdmin.guidance.title")}</summary>
-      <ReleaseForm error={release.error} key={round} onSubmit={release.mutate} pending={release.isPending}>
+      {open ? <ReleaseForm error={release.error} key={round} onSubmit={release.mutate} patientId={patientId} pending={release.isPending}>
         <p className="max-w-[72ch] text-sm leading-6 text-slate-700">{t("portalAdmin.guidance.hint")}</p>
         <FormField label={t("portalAdmin.guidance.name")}><input className="field" maxLength={180} minLength={2} onChange={(event) => setForm({ ...form, title: event.target.value })} required value={form.title} /></FormField>
         <FormField label={t("portalAdmin.guidance.text")}><textarea className="field" maxLength={10_000} onChange={(event) => setForm({ ...form, text: event.target.value })} required rows={5} value={form.text} /></FormField>
-      </ReleaseForm>
+      </ReleaseForm> : null}
     </details>
   );
 }

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import LanguageSelector from "../components/LanguageSelector";
@@ -45,7 +45,7 @@ export function PendingNotices({ me }: { me: Me }) {
       <Loaded query={query}>
         {(terms) => {
           const [term] = terms.filter((item) => item.kind === "notice" && !item.accepted);
-          if (!term) return null;
+          if (!term) return <Rereading />;
           return (
             <Screen key={term.id} title={term.title}>
               <Text term={term} />
@@ -59,6 +59,20 @@ export function PendingNotices({ me }: { me: Me }) {
         }}
       </Loaded>
     </main>
+  );
+}
+
+/** Tudo lido, mas a conta ainda diz que não: ela está sendo relida, ou a releitura falhou. */
+function Rereading() {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const busy = useIsFetching({ queryKey: ME }) > 0;
+  if (busy) return <p className="portal-wait" role="status">{t("common.loading")}</p>;
+  return (
+    <div className="grid justify-items-start gap-3">
+      <p className="field-error" role="alert">{t("portal.errors.unknown")}</p>
+      <button className="btn-secondary" onClick={() => void client.invalidateQueries({ queryKey: ME })} type="button">{t("portal.tryAgain")}</button>
+    </div>
   );
 }
 

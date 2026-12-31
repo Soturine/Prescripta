@@ -3,6 +3,7 @@ import type {
   MessageStatus,
   Outcome,
   PortalAccess,
+  PortalAudience,
   PortalInvite,
   PortalMessage,
   PortalSettings,
@@ -11,6 +12,8 @@ import type {
   PublishedTerm,
   ReceivedRequest,
   ReceivedUpload,
+  ReleasedItem,
+  TermAnswer,
   TermPayload,
 } from "../types/portalAdmin";
 import { authErrorCode } from "./account";
@@ -28,6 +31,9 @@ export const fetchPortalSettings = () => data(api.get<PortalSettings>(`${BASE}/s
 export const savePortalSettings = (payload: PortalSettings) => data(api.put<PortalSettings>(`${BASE}/settings`, payload));
 
 export const fetchPatientShares = (patientId: number) => data(api.get<PortalShare[]>(`${BASE}/patients/${patientId}/shares`));
+export const fetchReleased = (patientId: number) => data(api.get<ReleasedItem[]>(`${BASE}/patients/${patientId}/released`));
+export const fetchAudience = (patientId: number, recordId?: number) =>
+  data(api.get<PortalAudience>(`${BASE}/patients/${patientId}/audience`, { params: { record_id: recordId } }));
 export const shareOnPortal = (payload: PortalSharePayload) => data(api.post<PortalShare>(`${BASE}/shares`, payload));
 export const withdrawShare = (id: number) => api.delete(`${BASE}/shares/${id}`);
 
@@ -45,6 +51,7 @@ export const answerRequest = (id: number, outcome: Outcome, answer: string) =>
 
 export const fetchPublishedTerms = () => data(api.get<PublishedTerm[]>(`${BASE}/terms`));
 export const publishTerm = (payload: TermPayload) => data(api.post<PublishedTerm[]>(`${BASE}/terms`, payload));
+export const fetchTermAnswers = (id: number) => data(api.get<TermAnswer[]>(`${BASE}/terms/${id}/decisions`));
 export const retireTerm = (id: number) => api.delete(`${BASE}/terms/${id}`);
 
 export const fetchPortalMessages = (status: MessageStatus) => data(api.get<PortalMessage[]>(`${BASE}/messages`, { params: { status } }));

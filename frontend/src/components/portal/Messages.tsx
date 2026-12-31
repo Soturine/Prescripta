@@ -30,7 +30,7 @@ export default function Messages() {
             <div className="grid gap-1 text-sm">
               <p className="text-base font-bold">{t(`portalAdmin.messages.kinds.${item.kind}`)}</p>
               <p>{t("portalAdmin.messages.toBy", { name: item.to, channel: t(`portalAdmin.messages.channels.${item.channel}`) })}</p>
-              {item.problem ? <p className="font-bold">{t(`portalAdmin.messages.problems.${item.problem}`)}</p> : null}
+              {item.problem ? <p className="font-bold">{t(`portalAdmin.messages.problems.${item.problem}`, { context: item.channel === "email" ? "email" : "phone" })}</p> : null}
               <p className="text-slate-600">
                 {t("portalAdmin.messages.attempts", { count: item.attempts })}{" "}
                 {t(item.status === "pending" ? "portalAdmin.messages.next" : "portalAdmin.messages.created", { date: formatDateTime(item.status === "pending" ? item.due_at : item.created_at) })}

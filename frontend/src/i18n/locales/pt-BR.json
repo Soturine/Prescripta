@@ -2392,7 +2392,8 @@
       "agenda": "Compromissos",
       "waitlist": "Lista de espera",
       "metrics": "Indicadores",
-      "setup": "Configuração"
+      "setup": "Configuração",
+      "requested": "Pedidos"
     },
     "noLocationTitle": "Nenhuma unidade cadastrada",
     "noLocationBody": "Quem administra precisa cadastrar uma unidade, um serviço e os horários de atendimento.",
@@ -2654,6 +2655,12 @@
       "cancelled_other": "{{count}} datas canceladas.",
       "kept_one": "{{count}} ficou como estava, por já ter começado, passado ou sido remarcada à parte.",
       "kept_other": "{{count}} ficaram como estavam, por já terem começado, passado ou sido remarcadas à parte."
+    },
+    "requested": {
+      "description": "Horários pedidos por pacientes que esperam a sua resposta, de todas as unidades. O mais próximo vem primeiro.",
+      "empty": "Nenhum pedido esperando resposta.",
+      "when": "{{day}}, {{time}}, em {{location}}",
+      "answer": "Responder"
     }
   },
   "publicBooking": {
@@ -3245,7 +3252,8 @@
       "body": "Escreva o e-mail do seu acesso. Se ele existir, mandamos um link para criar outra senha.",
       "submit": "Mandar o link",
       "sent": "Se este e-mail tem acesso ao portal, o link chega em alguns minutos e vale por pouco tempo. Se não chegar, peça ajuda na recepção.",
-      "back": "Ir para a entrada"
+      "back": "Ir para a entrada",
+      "simulated": "Por enquanto os envios são simulados e nenhuma mensagem chega. Peça o link na recepção."
     },
     "reset": {
       "title": "Criar outra senha",
@@ -3294,7 +3302,9 @@
         "in_progress": "Em atendimento",
         "completed": "Realizado",
         "cancelled": "Cancelado",
-        "no_show": "Registrado como falta"
+        "no_show": "Registrado como falta",
+        "unanswered": "Passou sem resposta da clínica",
+        "over": "Já passou"
       },
       "confirm": "Confirmar presença",
       "calendar": "Salvar na agenda do telefone",
@@ -3424,7 +3434,8 @@
       "quietHint": "Nesse intervalo nada é enviado. O aviso espera o fim dele. Fuso: {{zone}}.",
       "save": "Salvar escolhas",
       "saved": "Escolhas salvas.",
-      "language": "Idioma dos avisos"
+      "language": "Idioma dos avisos",
+      "simulated": "Por enquanto os envios são simulados: nada chega ao seu e-mail ou telefone. A escolha fica guardada."
     },
     "password": {
       "title": "Senha",
@@ -3488,7 +3499,8 @@
       "too_late": "Está muito perto do horário. Fale com a clínica para cancelar.",
       "plan_limit_reached": "A clínica não consegue receber mais arquivos agora. Avise a recepção.",
       "too_many_questions": "Você já tem pedidos esperando a clínica. Aguarde a resposta.",
-      "already_linked": "Você já tem acesso a esta pessoa."
+      "already_linked": "Você já tem acesso a esta pessoa.",
+      "account_changed": "Outra conta entrou neste navegador. A tela agora mostra a conta atual."
     },
     "titleOf": "{{title}}: {{name}}"
   },
@@ -3529,7 +3541,9 @@
       "end": "Encerrar acesso",
       "cancelInvite": "Cancelar convite",
       "confirmEnd": "Encerrar o acesso de {{name}}? Vale na hora, em todos os aparelhos.",
-      "confirmCancel": "Cancelar o convite de {{name}}?"
+      "confirmCancel": "Cancelar o convite de {{name}}?",
+      "released": "O que está liberado",
+      "releasedHint": "Sem título, porque ele pode revelar algo de saúde. Se algo foi liberado por engano, retire e avise quem liberou."
     },
     "invite": {
       "title": "Convidar",
@@ -3572,7 +3586,8 @@
       "refuse": "Não guardar este arquivo",
       "reason": "Motivo",
       "reasonHint": "O paciente lê este texto.",
-      "reject": "Recusar arquivo"
+      "reject": "Recusar arquivo",
+      "cannotKeep": "Só quem pode alterar o prontuário deste paciente guarda o arquivo. Você pode abrir e, se não servir, recusar."
     },
     "messages": {
       "simulated": "Canal simulado",
@@ -3602,13 +3617,15 @@
       "toBy": "Para {{name}}, por {{channel}}",
       "problems": {
         "channel_unavailable": "O canal estava fora do ar.",
-        "invalid_address": "O endereço não existe. A pessoa precisa trocá-lo no portal.",
         "not_delivered": "O canal avisou que não entregou.",
         "expired": "Passou da hora de avisar.",
         "no_address": "Sem endereço em uso.",
         "turned_off": "A pessoa desligou este canal.",
         "access_ended": "O acesso da pessoa terminou.",
-        "appointment_changed": "O horário mudou antes do envio."
+        "appointment_changed": "O horário mudou antes do envio.",
+        "invalid_address_email": "O e-mail não existe. Encerre o acesso e convide de novo com o endereço certo.",
+        "invalid_address_phone": "O número não existe. A pessoa troca o telefone no portal, em Conta.",
+        "no_longer_needed": "O assunto mudou antes do envio."
       },
       "attempts_one": "{{count}} tentativa.",
       "attempts_other": "{{count}} tentativas.",
@@ -3663,7 +3680,13 @@
       "purposeHint": "Para que a clínica usa isto, em uma frase.",
       "body": "Texto",
       "bodyHint": "Escreva para quem não é da área.",
-      "publish": "Publicar"
+      "publish": "Publicar",
+      "who": "Quem respondeu",
+      "answers": {
+        "read": "Leu em {{date}}",
+        "yes": "Autorizou em {{date}}",
+        "no": "Recusou em {{date}}"
+      }
     },
     "release": {
       "action": "Liberar no portal",
@@ -3675,7 +3698,11 @@
       "othersHint": "Deixe desligado se o conteúdo é só do paciente, como o que um adolescente contou em sigilo.",
       "until": "Disponível até (se quiser)",
       "untilHint": "Vazio deixa disponível até alguém retirar.",
-      "confirm": "Liberar agora"
+      "confirm": "Liberar agora",
+      "again": "Liberar a versão atual",
+      "readers": "Quem vai ler: {{names}}",
+      "noReaders": "Ninguém lê por enquanto: falta acesso ao portal.",
+      "later": "Quem ganhar acesso depois também encontra o que já estiver liberado para o seu tipo de acesso."
     },
     "releases": {
       "title": "No portal do paciente",
@@ -3695,7 +3722,8 @@
       "newer_one": "{{count}} complemento posterior não aparece para o paciente",
       "newer_other": "{{count}} complementos posteriores não aparecem para o paciente",
       "withdraw": "Retirar",
-      "confirmWithdraw": "Retirar \"{{title}}\" do portal?"
+      "confirmWithdraw": "Retirar \"{{title}}\" do portal?",
+      "onlyPatient": "Ninguém vê ainda: só o paciente leria, e ele não tem acesso ao portal."
     },
     "guidance": {
       "title": "Escrever uma orientação",
@@ -3725,9 +3753,10 @@
       "already_answered": "Este pedido já foi respondido.",
       "unknown_person": "Esta pessoa não usa o portal.",
       "kind_is_fixed": "Um aviso não vira autorização. Escreva outro texto.",
-      "address_must_change": "O endereço não existe. A pessoa precisa trocá-lo no portal.",
+      "address_must_change": "O endereço não existe. Se for e-mail, encerre o acesso e convide de novo. Se for telefone, a pessoa troca no portal.",
       "plan_limit_reached": "O plano não tem mais espaço para documentos.",
-      "organization_read_only": "A organização está em modo de leitura."
+      "organization_read_only": "A organização está em modo de leitura.",
+      "term_changed": "Outra versão deste texto já foi publicada. Recarregue a página e leia a atual antes de trocar."
     }
   }
 }

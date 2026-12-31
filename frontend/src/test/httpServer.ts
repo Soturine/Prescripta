@@ -1,6 +1,6 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
-export type Call = { method: string; path: string; body: Record<string, unknown> | null; params: Record<string, unknown> };
+export type Call = { method: string; path: string; body: Record<string, unknown> | null; params: Record<string, unknown>; headers: Record<string, unknown> };
 export type Reply = unknown | ((call: Call) => unknown);
 
 class Refusal {
@@ -25,7 +25,7 @@ export async function fakeTransport(original: <T>() => Promise<T>) {
   const actual = await original<typeof import("axios")>();
   actual.default.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
     const call: Call = {
-      method: config.method!.toUpperCase(), path: config.url!, params: config.params ?? {},
+      method: config.method!.toUpperCase(), path: config.url!, params: config.params ?? {}, headers: { ...config.headers },
       body: typeof config.data === "string" ? JSON.parse(config.data) : null,
     };
     server.calls.push(call);

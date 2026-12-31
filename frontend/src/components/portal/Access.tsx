@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../context/AuthContext";
 import { lastDay } from "../../portal/when";
-import { createPortalPasswordLink, endPortalAccess, fetchPortalAccess, inviteToPortal, portalErrorMessage, portalLink } from "../../services/portalAdmin";
+import { createPortalPasswordLink, endPortalAccess, fetchPortalAccess, fetchReleased, inviteToPortal, portalErrorMessage, portalLink, withdrawShare } from "../../services/portalAdmin";
 import type { Named } from "../../types/clinic";
 import { RELATIONS, SCOPES, type PortalAccess, type Relation, type Scope } from "../../types/portalAdmin";
 import { formatDateTime } from "../../utils/formatters";
@@ -39,7 +39,40 @@ function People({ patient }: { patient: Named }) {
         </ul>
       </section>
       <Invite patient={patient} />
+      <Released patientId={patient.id} />
     </>
+  );
+}
+
+/** Retirar algo liberado por engano não pode depender de quem atendeu estar por perto. O título não aparece. */
+function Released({ patientId }: { patientId: number }) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const queryKey = ["portal", "released", patientId];
+  const query = useQuery({ queryKey, queryFn: () => fetchReleased(patientId) });
+  const withdraw = useMutation({ mutationFn: withdrawShare, onSettled: () => client.invalidateQueries({ queryKey }) });
+  const problem = query.error ?? withdraw.error;
+  if (!query.data?.length && !problem) return null;
+  return (
+    <section className="grid gap-3">
+      <h2 className="text-lg font-bold">{t("portalAdmin.access.released")}</h2>
+      <p className="field-hint">{t("portalAdmin.access.releasedHint")}</p>
+      {problem ? <p className="field-error" role="alert">{portalErrorMessage(problem)}</p> : null}
+      <ul className="divide-y divide-slate-200 border-y border-slate-200 empty:hidden">
+        {query.data?.map((item) => {
+          const what = t("portalAdmin.releases.by", { kind: t(`portalAdmin.releases.kinds.${item.kind}`), name: item.shared_by_name, date: formatDateTime(item.created_at) });
+          return (
+            <li className="flex flex-wrap items-start justify-between gap-3 py-4 text-sm" key={item.id}>
+              <div className="grid min-w-0 gap-1">
+                <p className="font-bold">{what}</p>
+                {item.viewers.length ? <p>{t("portalAdmin.releases.viewers", { names: item.viewers.join(", ") })}</p> : null}
+              </div>
+              <button className="btn-secondary text-danger" disabled={withdraw.isPending} onClick={() => { if (window.confirm(t("portalAdmin.releases.confirmWithdraw", { title: what }))) withdraw.mutate(item.id); }} type="button">{t("portalAdmin.releases.withdraw")}</button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

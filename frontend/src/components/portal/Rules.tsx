@@ -4,11 +4,10 @@ import { useTranslation } from "react-i18next";
 
 import { fetchClinicSetup } from "../../services/clinic";
 import {
-  fetchPortalSettings, fetchPublishedTerms, offerInPortal, portalErrorMessage, publishTerm, retireTerm, savePortalSettings,
+  fetchPortalSettings, fetchPublishedTerms, fetchTermAnswers, offerInPortal, portalErrorMessage, publishTerm, retireTerm, savePortalSettings,
 } from "../../services/portalAdmin";
 import type { PortalSettings, PublishedTerm, TermPayload } from "../../types/portalAdmin";
 import { formatDateTime } from "../../utils/formatters";
-import { newKey } from "../../utils/recordForm";
 import FormField from "../FormField";
 import Badge from "../ui/Badge";
 
@@ -104,6 +103,7 @@ function Terms() {
               {t(term.kind === "notice" ? "portalAdmin.terms.readBy" : "portalAdmin.terms.acceptedBy", { accepted: term.accepted, declined: term.declined })}
             </p>
             <details><summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-ocean">{t("portalAdmin.terms.see")}</summary><p className="max-w-[75ch] whitespace-pre-wrap text-sm leading-6">{term.body}</p></details>
+            {term.accepted + term.declined ? <Answers term={term} /> : null}
             <div className="flex flex-wrap gap-2">
               <button className="btn-secondary" onClick={() => setEditing(term)} type="button">{t("portalAdmin.terms.change")}</button>
               <button className="btn-secondary text-danger" disabled={retire.isPending} onClick={() => { if (window.confirm(t("portalAdmin.terms.confirmRetire", { title: term.title }))) retire.mutate(term.id); }} type="button">{t("portalAdmin.terms.retire")}</button>
@@ -114,18 +114,40 @@ function Terms() {
       {old.length ? <p className="text-sm text-slate-600">{t("portalAdmin.terms.old", { count: old.length })}</p> : null}
       {query.error ?? retire.error ? <p className="field-error" role="alert">{portalErrorMessage(query.error ?? retire.error)}</p> : null}
       {editing ? (
-        <TermForm base={editing === "new" ? null : editing} key={editing === "new" ? "new" : editing.id} onDone={() => setEditing(null)} taken={(query.data ?? []).map((term) => term.key)} />
+        <TermForm base={editing === "new" ? null : editing} key={editing === "new" ? "new" : editing.id} onDone={() => setEditing(null)} />
       ) : <button className="btn-secondary justify-self-start" onClick={() => setEditing("new")} type="button">{t("portalAdmin.terms.new")}</button>}
     </section>
   );
 }
 
-function TermForm({ base, taken, onDone }: { base: PublishedTerm | null; taken: string[]; onDone: () => void }) {
+function Answers({ term }: { term: PublishedTerm }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const query = useQuery({ queryKey: [...TERMS, term.id, "answers"], queryFn: () => fetchTermAnswers(term.id), enabled: open });
+  return (
+    <div>
+      <button aria-expanded={open} className="flex min-h-11 items-center text-sm font-bold text-ocean" onClick={() => setOpen(!open)} type="button">{t("portalAdmin.terms.who")}</button>
+      {open && query.error ? <p className="field-error" role="alert">{portalErrorMessage(query.error)}</p> : null}
+      {open ? (
+        <ul className="divide-y divide-slate-200 border-y border-slate-200 text-sm empty:hidden">
+          {query.data?.map((item, index) => (
+            <li className="flex flex-wrap justify-between gap-2 py-2" key={index}>
+              <span className="font-bold">{item.name}</span>
+              <span>{t(`portalAdmin.terms.answers.${term.kind === "notice" ? "read" : item.accepted ? "yes" : "no"}`, { date: formatDateTime(item.created_at) })}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function TermForm({ base, onDone }: { base: PublishedTerm | null; onDone: () => void }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const [form, setForm] = useState<TermPayload>({ key: base?.key ?? "", kind: base?.kind ?? "notice", title: base?.title ?? "", purpose: base?.purpose ?? "", body: base?.body ?? "" });
+  const [form, setForm] = useState<TermPayload>({ kind: base?.kind ?? "notice", title: base?.title ?? "", purpose: base?.purpose ?? "", body: base?.body ?? "" });
   const publish = useMutation({
-    mutationFn: () => publishTerm({ ...form, key: base?.key ?? newKey(form.title, taken).slice(0, 40) }),
+    mutationFn: () => publishTerm({ ...form, replaces: base?.id }),
     onSuccess: (terms) => { client.setQueryData(TERMS, terms); onDone(); },
   });
   return (

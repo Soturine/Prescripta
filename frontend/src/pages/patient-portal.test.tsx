@@ -40,6 +40,8 @@ beforeEach(() => {
     "GET /portal-admin/requests": [],
     "GET /portal-admin/uploads": [],
     "GET /portal-admin/patients/9/shares": [share],
+    "GET /portal-admin/patients/9/released": [],
+    "GET /portal-admin/patients/9/audience": { patient: ["Ana Fictícia"], others: ["Caio Fictício"], withheld_fields: ["Hipótese"] },
   });
 });
 
@@ -100,6 +102,26 @@ describe("portal, lado da clínica", () => {
     expect(sent("DELETE /portal-admin/links/3")).toHaveLength(1);
   });
 
+  it("deixa a recepção retirar uma liberação sem mostrar o título", async () => {
+    server.routes["GET /portal-admin/patients/9/released"] = [{ id: 5, kind: "record", shared_by_name: "Fisio Demo", created_at: "2026-12-30T12:00:00Z", viewers: ["Ana Fictícia"] }];
+    server.routes["DELETE /portal-admin/shares/5"] = undefined;
+    show(["portal.manage", "schedule.manage"]);
+    await choosePatient();
+    fireEvent.click(await screen.findByRole("button", { name: "Retirar" }));
+    await waitFor(() => expect(sent("DELETE /portal-admin/shares/5")).toHaveLength(1));
+    expect(sent("GET /portal-admin/patients/9/shares")).toHaveLength(0);
+  });
+
+  it("explica a quem só lê o prontuário que outra pessoa guarda o arquivo", async () => {
+    server.routes["GET /portal-admin/uploads"] = [{
+      id: 4, title: "exame", note: null, pages: 1, byte_size: 9, status: "waiting", created_at: "2026-12-30T12:00:00Z",
+      reviewed_at: null, reason: null, patient_id: 9, patient_name: "Ana Fictícia", sent_by: "Ana Fictícia",
+    }];
+    show(["portal.share"]);
+    expect(await screen.findByText(/quem pode alterar o prontuário/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Guardar no prontuário" })).toBeNull();
+  });
+
   it("só deixa guardar um arquivo depois de aberto", async () => {
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:teste") });
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
@@ -110,7 +132,7 @@ describe("portal, lado da clínica", () => {
     }];
     server.routes["GET /portal-admin/uploads/4/file"] = "pdf";
     server.routes["POST /portal-admin/uploads/4/accept"] = {};
-    show(["portal.share"]);
+    show(["portal.share", "patient.write"]);
     const accept = (await screen.findByRole("button", { name: "Guardar no prontuário" })) as HTMLButtonElement;
     expect(accept.disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Abrir o PDF" }));
@@ -145,23 +167,27 @@ describe("portal, lado da clínica", () => {
     show(["portal.manage"], undefined, "/patient-portal?tab=messages");
     const [first, second] = await screen.findAllByRole("listitem");
     expect(within(second).queryByRole("button")).toBeNull();
+    expect(within(second).getByText(/troca o telefone no portal/)).toBeTruthy();
     fireEvent.click(within(first).getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(sent("POST /portal-admin/messages/1/retry")).toHaveLength(1));
   });
 
-  it("publica outra versão de um aviso sem trocar a chave dele", async () => {
+  it("publica outra versão no lugar da atual e mostra quem respondeu", async () => {
     server.routes["GET /portal-admin/settings"] = { cancel_notice_hours: 24, contact: null, sender_name: null };
     server.routes["GET /clinic/setup"] = { locations: [], services: [{ id: 2, name: "Consulta", duration_minutes: 30, buffer_minutes: 0, portal_bookable: false }], resources: [], practitioners: [], availabilities: [], blocks: [], public_booking_enabled: false };
-    const term = { id: 1, key: "aviso-antigo", kind: "notice", title: "Como cuidamos", purpose: "Explicar", body: "Um texto com mais de vinte letras.", version: 1, published_at: "2026-12-01T12:00:00Z", retired_at: null, accepted: 3, declined: 0 };
+    const term = { id: 1, kind: "notice", title: "Como cuidamos", purpose: "Explicar", body: "Um texto com mais de vinte letras.", version: 1, published_at: "2026-12-01T12:00:00Z", retired_at: null, accepted: 3, declined: 0 };
     server.routes["GET /portal-admin/terms"] = [term];
     server.routes["POST /portal-admin/terms"] = [{ ...term, id: 2, version: 2, title: "Como cuidamos agora" }, { ...term, retired_at: "2026-12-31T12:00:00Z" }];
     server.routes["PATCH /clinic/services/2"] = {};
+    server.routes["GET /portal-admin/terms/1/decisions"] = [{ name: "Ana Fictícia", accepted: true, created_at: "2026-12-02T12:00:00Z" }];
     show(["portal.manage", "organization.manage"], undefined, "/patient-portal?tab=rules");
+    fireEvent.click(await screen.findByText("Quem respondeu"));
+    expect(await screen.findByText("Ana Fictícia")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Publicar outra versão" }));
     fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Como cuidamos agora" } });
     fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
     expect(await screen.findByText(/Versão 2/)).toBeTruthy();
-    expect(sent("POST /portal-admin/terms")[0].body).toMatchObject({ key: "aviso-antigo", kind: "notice", title: "Como cuidamos agora" });
+    expect(sent("POST /portal-admin/terms")[0].body).toEqual({ replaces: 1, kind: "notice", title: "Como cuidamos agora", purpose: "Explicar", body: "Um texto com mais de vinte letras." });
     fireEvent.click(screen.getByLabelText("Consulta"));
     await waitFor(() => expect(sent("PATCH /clinic/services/2")[0]?.body).toEqual({ portal_bookable: true }));
   });
@@ -183,11 +209,24 @@ describe("liberar conteúdo", () => {
     show(["portal.share"], <ReleaseButton documentId={11} patientId={9} title="Laudo" />);
     fireEvent.click(await screen.findByRole("button", { name: "Liberar no portal" }));
     expect(sent("POST /portal-admin/shares")).toHaveLength(0);
+    expect(await screen.findByText("Quem vai ler: Ana Fictícia")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Liberar agora" }));
     await waitFor(() => expect(sent("POST /portal-admin/shares")[0]?.body).toEqual({ patient_id: 9, document_id: 11, with_representatives: false, valid_until: null }));
   });
 
+  it("troca a liberação antiga pela versão com o complemento, para as mesmas pessoas", async () => {
+    server.routes["GET /portal-admin/patients/9/shares"] = [{ ...share, with_representatives: true }];
+    server.routes["POST /portal-admin/shares"] = share;
+    show(["portal.share"], <ReleaseButton patientId={9} recordId={30} title="Evolução" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Liberar a versão atual" }));
+    expect(await screen.findByText("Quem vai ler: Ana Fictícia, Caio Fictício")).toBeTruthy();
+    expect(screen.getByText("Ficou de fora: Hipótese")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Liberar agora" }));
+    await waitFor(() => expect(sent("POST /portal-admin/shares")[0]?.body).toEqual({ patient_id: 9, record_id: 30, replaces: 5, with_representatives: true, valid_until: "2027-03-31" }));
+  });
+
   it("mostra que já está liberado e some para quem não pode ou sem o módulo", async () => {
+    server.routes["GET /portal-admin/patients/9/shares"] = [{ ...share, newer_addenda: 0 }];
     const released = show(["portal.share"], <ReleaseButton patientId={9} recordId={30} title="Evolução" />);
     expect(await screen.findByText("Liberado no portal")).toBeTruthy();
     released.unmount();

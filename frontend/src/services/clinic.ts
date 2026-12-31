@@ -34,6 +34,10 @@ export async function fetchAppointments(params: {
   return (await api.get<Appointment[]>("/clinic/appointments", { params })).data;
 }
 
+export async function fetchRequestedAppointments() {
+  return (await api.get<Appointment[]>("/clinic/appointments/requested")).data;
+}
+
 export async function fetchSlots(params: {
   service_id: number;
   location_id: number;

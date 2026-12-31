@@ -1,8 +1,8 @@
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { CalendarDays, FileText, MessageSquareText, UserRound } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import LanguageSelector from "../components/LanguageSelector";
 import Account from "./Account";
@@ -59,14 +59,14 @@ function NoClinic() {
 
 function Session() {
   const { clinic = "" } = useParams();
-  const query = useQuery({ queryKey: ME, queryFn: fetchMe, staleTime: 60_000 });
+  const query = useQuery({ queryKey: ME, queryFn: fetchMe, staleTime: 60_000, refetchOnWindowFocus: "always" });
   if (query.data === undefined) {
     return <main className="portal portal-entry"><Loaded query={query}>{() => null}</Loaded></main>;
   }
   // O mesmo navegador guarda uma entrada por vez: a de outra clínica não vale aqui.
   if (query.data === null || query.data.institution_id !== clinic) return <SignIn clinic={clinic} />;
   if (query.data.pending_notices) return <PendingNotices me={query.data} />;
-  return <Portal key={query.data.email} me={query.data} />;
+  return <Portal key={query.data.account_id} me={query.data} />;
 }
 
 function Portal({ me }: { me: Me }) {
@@ -131,13 +131,22 @@ function Portal({ me }: { me: Me }) {
 function WhoseData() {
   const { t } = useTranslation();
   const { me, person, choose } = useSession();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   if (!person) return <p className="portal-note" role="status">{t("portal.nobody")}</p>;
   if (me.people.length === 1 && person.relation === "self") return null;
+  const documents = `/portal/${me.institution_id}/documentos`;
+  const change = (patientId: number) =>
+    // Um documento aberto é da pessoa anterior: a troca volta para a lista, no mesmo passo.
+    startTransition(() => {
+      if (pathname.startsWith(`${documents}/`)) void navigate(documents);
+      choose(patientId);
+    });
   return (
     <div className="portal-person" data-other={person.relation !== "self"}>
       <label>
         <span>{t("portal.whose")}</span>
-        <select className="field" onChange={(event) => choose(Number(event.target.value))} value={person.patient_id}>
+        <select className="field" onChange={(event) => change(Number(event.target.value))} value={person.patient_id}>
           {me.people.map((item) => (
             <option key={item.patient_id} value={item.patient_id}>
               {item.relation === "self" ? t("portal.you", { name: item.name }) : item.name}

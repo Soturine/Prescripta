@@ -24,6 +24,14 @@ import type {
 /** Cliente próprio: a sessão do paciente e a da equipe nunca compartilham cookie, memória nem saída. */
 const http = axios.create({ baseURL: `${baseURL}/portal`, withCredentials: true });
 
+// A conta que esta aba mostra. O cookie é do navegador inteiro: outra aba pode ter entrado com outra conta,
+// e o servidor recusa o pedido em vez de agir por ela.
+let account: number | null = null;
+http.interceptors.request.use((config) => {
+  if (account !== null && config.url !== "/me") config.headers.set("X-Portal-Account", String(account));
+  return config;
+});
+
 // Pedido de arquivo recebe o erro também como arquivo; aqui ele volta a ser texto com código.
 http.interceptors.response.use(undefined, async (error: unknown) => {
   if (isAxiosError(error) && error.response?.data instanceof Blob) {
@@ -47,9 +55,12 @@ export function errorText(error: unknown): string {
 export const ME = ["me"];
 const ENDED = ["ended"];
 
+const clearData = (client: QueryClient) => client.removeQueries({ predicate: (query) => query.queryKey[0] !== ME[0] });
+
 /** A sessão acabou no servidor: nada do que foi carregado fica nesta aba. */
 export function forget(client: QueryClient, ended = false) {
-  client.removeQueries({ predicate: (query) => query.queryKey[0] !== ME[0] });
+  account = null;
+  clearData(client);
   client.getMutationCache().clear();
   client.setQueryData(ENDED, ended);
   client.setQueryData(ME, null);
@@ -57,16 +68,27 @@ export function forget(client: QueryClient, ended = false) {
 
 export const sessionEnded = (client: QueryClient) => client.getQueryData<boolean>(ENDED) ?? false;
 
+// Um aviso novo saiu, um acesso mudou ou outra conta entrou no meio do uso: a conta é lida de novo.
+const REREAD = ["terms_pending", "access_not_found", "not_found", "account_changed"];
+
 export function createPortalClient(): QueryClient {
   const onError = (error: unknown) => {
     const code = errorCode(error);
     if (code === "portal_session_ended") forget(client, true);
-    // Um aviso novo saiu ou um acesso mudou no meio do uso: a conta é lida de novo.
-    if (code === "terms_pending" || code === "access_not_found") void client.invalidateQueries({ queryKey: ME });
+    if (REREAD.includes(code)) void client.invalidateQueries({ queryKey: ME });
   };
   const client: QueryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-    queryCache: new QueryCache({ onError }),
+    queryCache: new QueryCache({
+      onError,
+      onSuccess: (found, query) => {
+        if (query.queryKey[0] !== ME[0]) return;
+        const next = (found as Me | null)?.account_id ?? null;
+        if (next === account) return;
+        if (account !== null) clearData(client);
+        account = next;
+      },
+    }),
     mutationCache: new MutationCache({ onError }),
   });
   return client;
