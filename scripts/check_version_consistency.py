@@ -41,6 +41,22 @@ expect(
     f'export const APP_VERSION = "{LABEL}";',
 )
 
+# O mínimo de Node vive em frontend/package.json; quem o repete precisa concordar.
+node_minimum = frontend_package["engines"]["node"].removeprefix(">=")
+for relative in (
+    "README.md",
+    "README.en.md",
+    "docs/setup/quickstart.md",
+    "docs/setup/troubleshooting.md",
+    "docs/getting-started/local-setup.md",
+    "scripts/prescripta.py",
+):
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    stated = re.findall(
+        r"Node\.js (\d+)(?:\+| ou mais novo| or newer)|Node\.js \| (\d+) \||MIN_NODE = (\d+)", text
+    )
+    expect(f"Node mínimo em {relative}", {max(found) for found in stated}, {node_minimum})
+
 wrong_pattern = re.compile(r"(?<!\d)(?:v?8\.6\.0|v860)(?!\d)", re.IGNORECASE)
 historical_prefixes = (
     "docs/audits/",

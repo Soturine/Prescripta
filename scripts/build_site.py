@@ -60,6 +60,7 @@ def render(index: int, content: dict[str, list[str]]) -> str:
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     evidence = json.loads((SOURCE / "evidence.json").read_text(encoding="utf-8"))
     scenarios = json.loads((SOURCE / "scenarios.json").read_text(encoding="utf-8"))
+    package = json.loads((ROOT / "frontend" / "package.json").read_text(encoding="utf-8"))
     text = {key: pair[index] for key, pair in content.items()}
     date = evidence["date"]
     values = {
@@ -73,6 +74,7 @@ def render(index: int, content: dict[str, list[str]]) -> str:
         "lang_file": ("pt-BR", "en-US")[index],
         "lang_name": ("Português", "English")[index],
         "version": version,
+        "node": package["engines"]["node"].removeprefix(">="),
         "sha": evidence["sha"],
         "short": evidence["sha"][:7],
         "date": "/".join(reversed(date.split("-"))) if index == 0 else date,

@@ -99,7 +99,7 @@
   "install_docker": ["Com Docker", "With Docker"],
   "install_docker_b": ["Abra <code>http://localhost:8080</code>. A tela de login preenche as contas demonstrativas com um clique.", "Open <code>http://localhost:8080</code>. The sign-in screen fills in the demo accounts with one click."],
   "install_native": ["Sem Docker, no Windows", "Without Docker, on Windows"],
-  "install_native_b": ["Você precisa de Python 3.12 e Node.js 22. No Linux e no macOS, use <code>scripts/prescripta.sh</code>.", "You need Python 3.12 and Node.js 22. On Linux and macOS, use <code>scripts/prescripta.sh</code>."],
+  "install_native_b": ["Você precisa de Python 3.12 ou mais novo e Node.js {node} ou mais novo. No Linux e no macOS, use <code>scripts/prescripta.sh</code>.", "You need Python 3.12 or newer and Node.js {node} or newer. On Linux and macOS, use <code>scripts/prescripta.sh</code>."],
   "copy": ["Copiar comandos", "Copy commands"],
   "copied": ["Copiado", "Copied"],
   "install_more": ["Portas, variáveis e solução de problemas estão no <a href=\"{docs}setup/quickstart.md\">guia de instalação</a>.", "Ports, variables and troubleshooting are in the <a href=\"{docs}setup/quickstart.md\">installation guide</a>, in Portuguese."],
