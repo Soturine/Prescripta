@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.6.0 — Patient Portal](v1.6.0.md)
 - [v1.5.0 — Records for Each Profession, Repeating Visits and Scanned Documents](v1.5.0.md)
 - [v1.4.0 — Several Clinics in One Installation](v1.4.0.md)
 - [v1.3.1 — Browser Demo and DCB Spreadsheet](v1.3.1.md)

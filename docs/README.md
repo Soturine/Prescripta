@@ -1,6 +1,6 @@
 # Documentação do Prescripta
 
-Documentação atual do Prescripta 1.5.0. Guias atuais descrevem o `main`; notas e auditorias
+Documentação atual do Prescripta 1.6.0. Guias atuais descrevem o `main`; notas e auditorias
 versionadas preservam a realidade de cada release. O sistema é demonstrativo, sintético e não deve
 ser usado em atendimento real.
 
@@ -18,6 +18,7 @@ ser usado em atendimento real.
 - [Navegação](user-guide/navigation.md)
 - [Agenda](user-guide/schedule.md), [laudos](user-guide/clinical-documents.md) e
   [segurança da conta](user-guide/account-security.md)
+- [Portal do paciente, lado da clínica](user-guide/patient-portal.md) e [para o paciente](user-guide/portal-for-patients.md)
 - [Perfis, capacidades e acesso](user-guide/permissions-and-access.md)
 - [Idioma e tema](user-guide/language-and-localization.md)
 - [Glossário](user-guide/glossary.md)
