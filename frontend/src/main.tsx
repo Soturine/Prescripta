@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
@@ -15,14 +15,24 @@ applyTheme();
 watchTheme();
 document.documentElement.lang = i18n.resolvedLanguage ?? "pt-BR";
 
+// O portal do paciente é outro aplicativo: a sessão da equipe nem chega a ser consultada nele.
+const PortalApp = lazy(() => import("./portal/PortalApp"));
+const portal = /^\/portal(\/|$)/.test(window.location.pathname);
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    {portal ? (
+      <Suspense>
+        <PortalApp />
+      </Suspense>
+    ) : (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    )}
   </React.StrictMode>,
 );

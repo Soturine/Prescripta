@@ -21,6 +21,7 @@ import type {
   PatientDocumentExtraction,
   PatientDocumentReviewPayload,
 } from "../types/patient";
+import { readAsBase64 } from "../utils/readAsBase64";
 import LoadingState from "./LoadingState";
 import Badge from "./ui/Badge";
 import StatusPanel from "./ui/StatusPanel";
@@ -90,15 +91,6 @@ function errorKey(error: unknown): string {
   if (status === 413) return "documents.error.tooLarge";
   if (status === 422) return "documents.error.invalid";
   return "documents.error.generic";
-}
-
-function readAsBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error("read_failed"));
-    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-    reader.readAsDataURL(file);
-  });
 }
 
 function useRefreshHistory(patientId: number) {
