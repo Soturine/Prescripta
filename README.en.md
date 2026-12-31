@@ -98,10 +98,10 @@ The [29 full images](docs/assets/current/) include dark theme, English and mobil
 | Several clinics in one database | [A row policy on every owned table](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [tested table by table](backend/tests/test_row_level_security.py) |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
-| Tests proven to fail | [Protections broken on purpose](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
+| Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 850 backend tests, 151 interface tests and 48 browser tests, repeated by
+There are more than 970 backend tests, 166 interface tests and 53 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 

@@ -1,0 +1,236 @@
+{
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38)",
+ "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
+ "controls": 38,
+ "detected": 38,
+ "items": [
+  {
+   "id": "NC-01",
+   "broken": "módulo desligado continua aberto na API",
+   "file": "backend/app/main.py",
+   "detected_by": "tests/test_organizations.py::test_a_module_outside_the_plan_is_refused_by_the_api"
+  },
+  {
+   "id": "NC-02",
+   "broken": "limite do plano ignorado",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_limits_stop_new_records_and_keep_what_exists"
+  },
+  {
+   "id": "NC-03",
+   "broken": "suspensão não bloqueia alterações",
+   "file": "backend/app/core/auth.py",
+   "detected_by": "tests/test_organizations.py::test_suspension_keeps_the_records_readable_and_blocks_changes"
+  },
+  {
+   "id": "NC-04",
+   "broken": "organização arquivada continua abrindo",
+   "file": "backend/app/api/routes/auth.py",
+   "detected_by": "tests/test_organizations.py::test_archived_organization_does_not_open"
+  },
+  {
+   "id": "NC-05",
+   "broken": "sessão aberta sobrevive ao arquivamento",
+   "file": "backend/app/core/auth.py",
+   "detected_by": "tests/test_organizations.py::test_archived_organization_does_not_open"
+  },
+  {
+   "id": "NC-06",
+   "broken": "convite vale mais de uma vez",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_an_invitation_works_once"
+  },
+  {
+   "id": "NC-07",
+   "broken": "convite vencido é aceito",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_expired_revoked_and_replaced_invitations_are_refused"
+  },
+  {
+   "id": "NC-08",
+   "broken": "convite cancelado é aceito",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_expired_revoked_and_replaced_invitations_are_refused"
+  },
+  {
+   "id": "NC-09",
+   "broken": "convite toma a conta de quem já existe",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_an_invitation_never_takes_over_an_existing_account"
+  },
+  {
+   "id": "NC-10",
+   "broken": "convite dispensa o segundo fator",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_an_account_with_second_factor_must_present_it"
+  },
+  {
+   "id": "NC-11",
+   "broken": "tentativas de senha no convite não bloqueiam a conta",
+   "file": "backend/app/api/routes/auth.py",
+   "detected_by": "tests/test_organizations.py::test_wrong_passwords_on_an_invitation_lock_the_account"
+  },
+  {
+   "id": "NC-12",
+   "broken": "sessão antiga continua depois da troca",
+   "file": "backend/app/api/routes/auth.py",
+   "detected_by": "tests/test_organizations.py::test_switching_changes_role_data_and_ends_the_previous_session"
+  },
+  {
+   "id": "NC-13",
+   "broken": "vínculo desativado ainda aceita troca",
+   "file": "backend/app/api/routes/auth.py",
+   "detected_by": "tests/test_organizations.py::test_one_organization_removes_the_person_without_affecting_the_other"
+  },
+  {
+   "id": "NC-14",
+   "broken": "qualquer clínica usa o que é da operadora",
+   "file": "backend/app/core/auth.py",
+   "detected_by": "tests/test_organizations.py::test_only_the_operator_organization_reaches_the_platform_console"
+  },
+  {
+   "id": "NC-15",
+   "broken": "operadora pode suspender a si mesma",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_the_operator_organization_cannot_lock_itself_out"
+  },
+  {
+   "id": "NC-16",
+   "broken": "desfazer a exclusão reativa clínica suspensa",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_asking_and_undoing_deletion_does_not_lift_a_suspension"
+  },
+  {
+   "id": "NC-17",
+   "broken": "última administradora pode sair",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_the_organization_always_keeps_someone_to_manage_it"
+  },
+  {
+   "id": "NC-18",
+   "broken": "exportação sem filtro de organização",
+   "file": "backend/app/services/organization_archive.py",
+   "detected_by": "tests/test_organizations.py::test_export_has_only_the_organization_and_no_credentials"
+  },
+  {
+   "id": "NC-19",
+   "broken": "exclusão antes do prazo",
+   "file": "backend/app/services/organization_archive.py",
+   "detected_by": "tests/test_organizations.py::test_purge_erases_one_clinic_and_leaves_the_other_untouched"
+  },
+  {
+   "id": "NC-20",
+   "broken": "segundo fator de conta compartilhada removido por uma clínica",
+   "file": "backend/app/api/routes/users.py",
+   "detected_by": "tests/test_organizations.py::test_an_organization_cannot_reset_the_second_factor_of_a_shared_account"
+  },
+  {
+   "id": "NC-21",
+   "broken": "tabela dependente sem política",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_tenant_tables.py::test_the_database_protects_every_table_that_belongs_to_someone"
+  },
+  {
+   "id": "NC-22",
+   "broken": "política aberta em users",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_row_level_security.py::test_without_a_declaration_no_owned_table_shows_anything"
+  },
+  {
+   "id": "NC-23",
+   "broken": "política aberta em identities",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_row_level_security.py::test_without_a_declaration_no_owned_table_shows_anything"
+  },
+  {
+   "id": "NC-24",
+   "broken": "clínica grava no catálogo comum pelo banco",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_row_level_security.py::test_only_the_operator_writes_the_shared_catalog"
+  },
+  {
+   "id": "NC-25",
+   "broken": "visão agregada lê com direitos do dono",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_row_level_security.py::test_the_aggregate_view_follows_the_reader"
+  },
+  {
+   "id": "NC-26",
+   "broken": "organização some depois do commit",
+   "file": "backend/app/database/tenancy.py",
+   "detected_by": "tests/test_row_level_security.py::test_a_query_without_filter_sees_only_the_declared_institution"
+  },
+  {
+   "id": "NC-27",
+   "broken": "organização vaza para o próximo uso da conexão",
+   "file": "backend/app/database/tenancy.py",
+   "detected_by": "tests/test_row_level_security.py::test_the_pool_does_not_carry_the_institution_to_the_next_user"
+  },
+  {
+   "id": "NC-28",
+   "broken": "migração perde o dono da auditoria",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_organizations_migration.py::test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them[sqlite]"
+  },
+  {
+   "id": "NC-29",
+   "broken": "volta para a 1.3.1 perde um vínculo em silêncio",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_organizations_migration.py::test_downgrade_refuses_to_lose_a_second_membership[sqlite]"
+  },
+  {
+   "id": "NC-30",
+   "broken": "operadora se convida para clínica em uso",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_the_operator_cannot_invite_someone_into_an_organization_in_use"
+  },
+  {
+   "id": "NC-31",
+   "broken": "senha criada por outra pessoa abre outra clínica",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_a_password_chosen_by_someone_else_does_not_reach_another_organization"
+  },
+  {
+   "id": "NC-32",
+   "broken": "conta criada pela administração não é marcada",
+   "file": "backend/app/repositories/user_repository.py",
+   "detected_by": "tests/test_organizations.py::test_a_password_chosen_by_someone_else_does_not_reach_another_organization"
+  },
+  {
+   "id": "NC-33",
+   "broken": "troca de senha mantém as outras sessões",
+   "file": "backend/app/services/account_security.py",
+   "detected_by": "tests/test_organizations.py::test_a_password_chosen_by_someone_else_does_not_reach_another_organization"
+  },
+  {
+   "id": "NC-34",
+   "broken": "troca de senha dispensa o segundo fator",
+   "file": "backend/app/api/routes/auth.py",
+   "detected_by": "tests/test_organizations.py::test_changing_the_password_needs_the_second_factor_when_there_is_one"
+  },
+  {
+   "id": "NC-35",
+   "broken": "decisão com estado anterior à trava",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_organizations.py::test_a_suspension_during_the_deletion_request_is_not_undone"
+  },
+  {
+   "id": "NC-36",
+   "broken": "texto vai à IA com o módulo desligado",
+   "file": "backend/app/services/ai_settings.py",
+   "detected_by": "tests/test_organizations.py::test_no_content_reaches_the_ai_when_the_module_is_off"
+  },
+  {
+   "id": "NC-37",
+   "broken": "exclusão em um único comando",
+   "file": "backend/app/services/organization_archive.py",
+   "detected_by": "tests/test_organizations.py::test_a_long_history_can_be_erased"
+  },
+  {
+   "id": "NC-38",
+   "broken": "evento sem autoria perde a dona na volta",
+   "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
+   "detected_by": "tests/test_organizations_migration.py::test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them[sqlite]"
+  }
+ ]
+}

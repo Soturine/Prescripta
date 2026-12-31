@@ -8,10 +8,11 @@ Documentação viva do subsistema de auditoria fica em [`docs/auditing`](../audi
 
 Marco corrente:
 
-- [consolidação da v1.3](2026-12-v1.3-consolidation/README.md), da versão 1.3.0.
+- [evolução para várias organizações](saas-evolution/README.md), da versão 1.4.0 em diante.
 
 Marcos anteriores:
 
+- [consolidação da v1.3](2026-12-v1.3-consolidation/README.md), da versão 1.3.0;
 - [evolução integral 2026-12](2026-12-integral-evolution/README.md), da versão 1.2.0;
 - [auditoria de novembro de 2026](2026-11-prescripta-assurance/README.md), da versão 1.1.0;
 - [gap analysis v0.8.9](v0.8.9-pre-implementation-gap-analysis.md);

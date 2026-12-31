@@ -20,7 +20,7 @@ Data de acesso de todas as fontes: 2026-12-31.
 | Produto | Licença | Versão observada | Fonte |
 |---|---|---|---|
 | OpenMRS (core e O3) | MPL 2.0; o README de um módulo cita "MPL 2.0 w/ HD" | core 2.8.10 (2026-10-06); aplicação de referência O3 3.8.0 (2026-10-20) | F01, F02, F03, F08 |
-| OpenEMR | GPL v3 | 8.6.0 (2026-12-09) | F04, F05 |
+| OpenEMR | GPL v3 | 8.6 (2026-12-09) | F04, F05 |
 | Bahmni | bahmni-docker: MIT; bahmni-core: MPL 2.0 | bahmni-docker 2.0.0-lite (2026-09-24) | F06, F07, F09 |
 | Medplum | Apache 2.0 | 5.3.2 (2026-12-30) | F10, F11 |
 | HAPI FHIR | Apache 2.0 | 9.0.1 (2026-12-10); a linha 8.12.2 saiu em 2026-12-18 | F12, F13 |
