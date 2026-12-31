@@ -37,7 +37,8 @@ class StrictModel(BaseModel):
 
 class LocationCreate(StrictModel):
     name: str = Field(min_length=2, max_length=120)
-    timezone: str = Field(default="America/Sao_Paulo", max_length=64)
+    # Sem valor, a unidade fica no fuso da organização.
+    timezone: str | None = Field(default=None, max_length=64)
 
 
 class ServiceCreate(StrictModel):

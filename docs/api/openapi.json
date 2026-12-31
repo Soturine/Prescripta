@@ -8368,10 +8368,16 @@
             "type": "string"
           },
           "timezone": {
-            "default": "America/Sao_Paulo",
-            "maxLength": 64,
-            "title": "Timezone",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
           }
         },
         "required": [

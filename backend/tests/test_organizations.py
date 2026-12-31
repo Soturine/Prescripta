@@ -239,9 +239,15 @@ def test_switching_changes_role_data_and_ends_the_previous_session(shared_person
 
 
 def test_switching_to_an_organization_without_membership_is_refused(clinic_admin) -> None:
-    answer = clinic_admin.post("/api/auth/switch", json={"institution_id": "demo"})
-    assert answer.status_code == 404
-    assert clinic_admin.get("/api/auth/me").status_code == 200
+    before = clinic_admin.get("/api/auth/me").json()
+    existing = clinic_admin.post("/api/auth/switch", json={"institution_id": "demo"})
+    invented = clinic_admin.post("/api/auth/switch", json={"institution_id": "nao-existe"})
+    # A resposta é a mesma: não revela quais organizações existem.
+    assert existing.status_code == invented.status_code == 404
+    assert existing.json() == invented.json()
+    assert "set-cookie" not in existing.headers
+    assert clinic_admin.get("/api/auth/me").json() == before
+    assert before["institution_id"] == "clinica-b"
 
 
 def test_one_organization_removes_the_person_without_affecting_the_other(
@@ -376,7 +382,9 @@ def test_without_an_operator_nobody_reaches_the_console(operator, monkeypatch) -
         "app.services.organization_service.operates_platform", lambda _id: False
     )
     monkeypatch.setattr("app.core.auth.operates_platform", lambda _id: False)
-    assert operator.get("/api/platform/organizations").status_code == 403
+    for path in ("organizations", "plans"):
+        answer = operator.get(f"/api/platform/{path}")
+        assert (answer.status_code, _code(answer)) == (403, "operator_only")
 
 
 def test_the_console_shows_counts_and_no_patient_or_staff(operator, clinic_admin) -> None:
@@ -654,3 +662,14 @@ def test_the_database_owner_resets_a_second_factor_shared_by_clinics(
     assert sorted(recorded) == ["clinica-b", "demo"]
     missing = ["reset-mfa", "x@test.local", "--confirm", "x@test.local"]
     assert organization_cli(missing, db_session) == 1
+
+
+def test_a_new_unit_starts_with_the_time_zone_of_its_organization(clinic_admin) -> None:
+    changed = clinic_admin.patch("/api/organization", json={"timezone": "America/Manaus"})
+    assert changed.status_code == 200
+    inherited = clinic_admin.post("/api/clinic/locations", json={"name": "Unidade Norte"})
+    chosen = clinic_admin.post(
+        "/api/clinic/locations", json={"name": "Unidade Acre", "timezone": "America/Rio_Branco"}
+    )
+    assert inherited.json()["timezone"] == "America/Manaus"
+    assert chosen.json()["timezone"] == "America/Rio_Branco"

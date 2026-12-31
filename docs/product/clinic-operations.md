@@ -54,7 +54,7 @@ a resposta informa quantas foram afetadas, para que uma pessoa decida.
 
 ## Horário e fuso
 
-Os instantes são gravados em UTC e cada unidade tem um fuso IANA, por padrão `America/Sao_Paulo`. A
+Os instantes são gravados em UTC e cada unidade tem um fuso IANA, por padrão o da organização. A
 disponibilidade semanal é definida no horário local da unidade, então uma mudança de fuso ou de
 horário de verão não desloca a agenda. As datas aceitas vão de 2000 a 2100.
 
