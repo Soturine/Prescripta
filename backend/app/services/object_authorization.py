@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any, ClassVar, TypeVar
 
 from sqlalchemy import and_, exists, false, or_, select
 from sqlalchemy.orm import Session
@@ -15,14 +16,24 @@ from app.database.models import (
     EmergencyProtocolRunModel,
     PatientAccessGrantModel,
     PatientModel,
+    PrescriptionAuditModel,
     UserModel,
 )
+from app.database.session import Base
+
+Protected = TypeVar("Protected", bound=Base)
 
 
 class ObjectAuthorizationService:
     """Exige capacidade profissional e vínculo assistencial explícito e vigente."""
 
     VALID_PURPOSES = {"treatment", "care_coordination", "safety_review", "audit"}
+    RESOURCE_TYPES: ClassVar[dict[type[Any], str]] = {
+        PatientModel: "patient",
+        PrescriptionAuditModel: "prescription",
+        ClinicalImportBatchModel: "clinical_import",
+        EmergencyProtocolRunModel: "protocol_run",
+    }
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -136,6 +147,24 @@ class ObjectAuthorizationService:
             ),
         )
 
+    def find(self, model: type[Protected], object_id: int) -> Protected | None:
+        """Busca por identificador vindo do pedido, sem deixar a tentativa fora da trilha.
+
+        As políticas de linha escondem o registro de outra instituição antes que a aplicação o veja;
+        daqui, ele e um número inexistente são iguais, e os dois ficam registrados.
+        """
+
+        found = self.db.get(model, object_id)
+        user = self.db.info.get("current_user")
+        if found is None and user is not None:
+            self.record_denied(
+                user,
+                resource_type=self.RESOURCE_TYPES[model],
+                resource_id=str(object_id),
+                reason="not_found_or_other_institution",
+            )
+        return found
+
     def record_denied(
         self,
         user: UserModel,
@@ -144,6 +173,7 @@ class ObjectAuthorizationService:
         resource_id: str,
         capability: str = "patient.read",
         purpose: str = "treatment",
+        reason: str = "active_relationship_required",
     ) -> None:
         event_key = (resource_type, resource_id, capability, purpose)
         recorded = self.db.info.setdefault("authorization_denials", set())
@@ -160,7 +190,7 @@ class ObjectAuthorizationService:
             details={
                 "capability": capability,
                 "purpose": purpose,
-                "reason": "active_relationship_required",
+                "reason": reason,
                 "correlation_id": self.db.info.get("correlation_id"),
             },
         )
@@ -191,16 +221,35 @@ class ObjectAuthorizationService:
         return allowed
 
     def can_read_import(self, user: UserModel, batch: ClinicalImportBatchModel) -> bool:
-        """Mesma regra da tela de importações; os demais perfis precisam do vínculo."""
+        """O lote mostra e altera o cadastro do paciente; só a auditoria dispensa o vínculo."""
 
-        if batch.institution_id != user.institution_id:
+        patient = self.db.get(PatientModel, batch.patient_id) if batch.patient_id else None
+        foreign = batch.patient_id is not None and (
+            patient is None or patient.institution_id != user.institution_id
+        )
+        if batch.institution_id != user.institution_id or foreign:
             self.record_denied(user, resource_type="clinical_import", resource_id=str(batch.id))
             return False
         return (
-            batch.patient_id is None
-            or self.has_capability(user, "reconciliation.review")
+            patient is None
             or self.has_capability(user, "audit.read")
-            or self.require_patient(user, batch.patient_id)
+            or self.require_patient(user, patient.id)
+        )
+
+    def import_scope(self, user: UserModel):
+        """A regra de `can_read_import` como filtro da listagem."""
+
+        patients = select(PatientModel.id).where(
+            PatientModel.institution_id == user.institution_id
+            if self.has_capability(user, "audit.read")
+            else self.patient_scope(user)
+        )
+        return and_(
+            ClinicalImportBatchModel.institution_id == user.institution_id,
+            or_(
+                ClinicalImportBatchModel.patient_id.is_(None),
+                ClinicalImportBatchModel.patient_id.in_(patients),
+            ),
         )
 
     def can_read_protocol_run(self, user: UserModel, run: EmergencyProtocolRunModel) -> bool:

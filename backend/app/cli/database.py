@@ -1,0 +1,69 @@
+"""Prepara o banco com o usuário dono: migra e cria o usuário comum que a aplicação usa.
+
+    python -m app.cli.database
+
+Sem `PRESCRIPTA_RUNTIME_DATABASE_PASSWORD`, ou fora do PostgreSQL, apenas migra.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+from psycopg import sql
+from sqlalchemy import Engine
+
+from app.database.session import engine
+
+RUNTIME_ROLE = "prescripta_app"
+READ_ONLY = ("alembic_version",)
+
+
+def ensure_runtime_role(owner: Engine, password: str, role: str = RUNTIME_ROLE) -> None:
+    """Pode ler e gravar dados; não é dono, não altera tabelas e está sujeito às políticas."""
+
+    with owner.begin() as connection:
+        raw = connection.connection.driver_connection
+        name = sql.Identifier(role)
+        # O servidor recebe só o verificador: a senha não aparece no log de comandos.
+        verifier = raw.pgconn.encrypt_password(
+            password.encode(), role.encode(), b"scram-sha-256"
+        ).decode()
+        known = raw.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone()
+        raw.execute(
+            sql.SQL(
+                "{} ROLE {} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION "
+                "PASSWORD {}"
+            ).format(sql.SQL("ALTER" if known else "CREATE"), name, sql.Literal(verifier))
+        )
+        for statement in (
+            "GRANT USAGE ON SCHEMA public TO {}",
+            "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {}",
+            "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}",
+        ):
+            raw.execute(sql.SQL(statement).format(name))
+        for table in READ_ONLY:
+            if raw.execute("SELECT to_regclass(%s)", (table,)).fetchone()[0]:
+                raw.execute(
+                    sql.SQL("REVOKE INSERT, UPDATE, DELETE ON {} FROM {}").format(
+                        sql.Identifier(table), name
+                    )
+                )
+
+
+def main() -> int:
+    backend = Path(__file__).parents[2]
+    config = Config(str(backend / "alembic.ini"))
+    config.set_main_option("script_location", str(backend / "migrations").replace("%", "%%"))
+    command.upgrade(config, "head")
+    password = os.getenv("PRESCRIPTA_RUNTIME_DATABASE_PASSWORD", "")
+    if password and engine.dialect.name == "postgresql":
+        ensure_runtime_role(engine, password)
+        print(f"Usuário {RUNTIME_ROLE} pronto.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

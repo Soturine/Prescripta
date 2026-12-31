@@ -743,7 +743,7 @@ class EmergencyProtocolService:
     def _run_model(self, run_id: int | None, protocol_id: str) -> EmergencyProtocolRunModel:
         if run_id is None:
             raise ProtocolValidationError("Informe a execução do protocolo.")
-        run = self.db.get(EmergencyProtocolRunModel, run_id)
+        run = ObjectAuthorizationService(self.db).find(EmergencyProtocolRunModel, run_id)
         user = self.db.info.get("current_user")
         if run is None or (
             user is not None

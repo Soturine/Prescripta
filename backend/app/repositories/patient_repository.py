@@ -38,7 +38,7 @@ class PatientRepository:
         capability: str = "patient.read",
         purpose: str = "treatment",
     ) -> PatientModel | None:
-        patient = self.db.get(PatientModel, patient_id)
+        patient = ObjectAuthorizationService(self.db).find(PatientModel, patient_id)
         current_user = self.db.info.get("current_user")
         if (
             patient is not None

@@ -27,6 +27,7 @@ from app.schemas.integration_schema import (
     ReconciliationDecisionRequest,
 )
 from app.services.canonical_json import canonical_sha256
+from app.services.object_authorization import ObjectAuthorizationService
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -119,7 +120,7 @@ def list_imports(
     db: DbSession, current_user: ImportReader, page: PageParams
 ) -> list[ClinicalImportBatchRead]:
     service = IntegrationService(db)
-    batches = page.apply(db, service.batches_query(current_user.institution_id))
+    batches = page.apply(db, service.batches_query(current_user))
     records = service.records_of([batch.id for batch in batches])
     return [_batch_response(batch, records.get(batch.id, [])) for batch in batches]
 
@@ -231,8 +232,9 @@ def accept_reconciliation_items_without_conflict(
 def _get_batch_or_404(
     db: Session, batch_id: int, current_user: UserModel
 ) -> ClinicalImportBatchModel:
-    batch = IntegrationService(db).get_batch(batch_id, current_user.institution_id)
-    if batch is None:
+    access = ObjectAuthorizationService(db)
+    batch = access.find(ClinicalImportBatchModel, batch_id)
+    if batch is None or not access.can_read_import(current_user, batch):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Importação clínica não encontrada.",
@@ -241,6 +243,13 @@ def _get_batch_or_404(
 
 
 def _create_import_batch(db: Session, **kwargs) -> ClinicalImportBatchModel:
+    patient_id = kwargs["patient_id"]
+    if patient_id is not None and not ObjectAuthorizationService(db).require_patient(
+        kwargs["user"], patient_id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
+        )
     try:
         return IntegrationService(db).create_import_batch(**kwargs)
     except ValueError as exc:

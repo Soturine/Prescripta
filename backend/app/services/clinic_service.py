@@ -31,6 +31,7 @@ from app.database.clinic_models import (
     ClinicWaitlistModel,
 )
 from app.database.models import CareEpisodeAssignmentModel, PatientModel, UserModel
+from app.database.tenancy import act_for_institution
 from app.domain.clinic import (
     RELEASED,
     RESCHEDULABLE,
@@ -677,6 +678,7 @@ class ClinicService:
             or as_utc(invite.expires_at) <= datetime.now(UTC)
         ):
             raise ClinicNotFoundError("Convite inválido ou expirado.")
+        act_for_institution(db, invite.institution_id)
         return cls(db, None, invite.institution_id), invite
 
     def invite_slots(self, invite: ClinicBookingInviteModel, date_from: date) -> dict[str, Any]:

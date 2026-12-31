@@ -745,7 +745,7 @@ class ReportService:
         return rows
 
     def _prescription_audit_or_error(self, audit_id: int) -> PrescriptionAuditModel:
-        audit = self.db.get(PrescriptionAuditModel, audit_id)
+        audit = ObjectAuthorizationService(self.db).find(PrescriptionAuditModel, audit_id)
         if audit is None:
             raise ReportNotFoundError("Checagem de prescrição não encontrada.")
         current_user = self.db.info.get("current_user")
@@ -800,7 +800,7 @@ class ReportService:
         )
 
     def _batch_or_error(self, import_id: int) -> ClinicalImportBatchModel:
-        batch = self.db.get(ClinicalImportBatchModel, import_id)
+        batch = ObjectAuthorizationService(self.db).find(ClinicalImportBatchModel, import_id)
         user = self.db.info.get("current_user")
         if batch is None or (
             user is not None
@@ -810,7 +810,7 @@ class ReportService:
         return batch
 
     def _protocol_run_or_error(self, run_id: int) -> EmergencyProtocolRunModel:
-        run = self.db.get(EmergencyProtocolRunModel, run_id)
+        run = ObjectAuthorizationService(self.db).find(EmergencyProtocolRunModel, run_id)
         user = self.db.info.get("current_user")
         if run is None or (
             user is not None

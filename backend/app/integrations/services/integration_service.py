@@ -13,6 +13,7 @@ from app.database.models import (
 from app.integrations.services.consent_service import ConsentService
 from app.integrations.services.integration_audit_service import IntegrationAuditService
 from app.services.canonical_json import canonical_sha256
+from app.services.object_authorization import ObjectAuthorizationService
 
 
 class IntegrationService:
@@ -95,11 +96,10 @@ class IntegrationService:
         self.db.refresh(batch)
         return batch
 
-    @staticmethod
-    def batches_query(institution_id: str) -> Select[tuple[ClinicalImportBatchModel]]:
+    def batches_query(self, user: UserModel) -> Select[tuple[ClinicalImportBatchModel]]:
         return (
             select(ClinicalImportBatchModel)
-            .where(ClinicalImportBatchModel.institution_id == institution_id)
+            .where(ObjectAuthorizationService(self.db).import_scope(user))
             .order_by(
                 ClinicalImportBatchModel.imported_at.desc(), ClinicalImportBatchModel.id.desc()
             )
@@ -116,14 +116,6 @@ class IntegrationService:
         ):
             found.setdefault(record.batch_id, []).append(record)
         return found
-
-    def get_batch(self, batch_id: int, institution_id: str) -> ClinicalImportBatchModel | None:
-        return self.db.scalar(
-            select(ClinicalImportBatchModel).where(
-                ClinicalImportBatchModel.id == batch_id,
-                ClinicalImportBatchModel.institution_id == institution_id,
-            )
-        )
 
     def list_records(self, batch_id: int) -> list[ClinicalSourceRecordModel]:
         return list(

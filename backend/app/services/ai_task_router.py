@@ -27,6 +27,7 @@ from app.services.bounded_numeric_scanner import (
 )
 from app.services.canonical_json import canonical_sha256, json_compatible
 from app.services.cohort_dsl import CohortDSLValidationError, CohortDSLValidator
+from app.services.object_authorization import ObjectAuthorizationService
 from app.services.research_analysis_service import ResearchAnalysisService
 from app.services.research_service import ResearchService
 from app.services.terminology_registry_service import USABLE_RELEASE_STATUSES
@@ -253,6 +254,10 @@ class AITaskRouter:
                 "restricted",
             }:
                 raise AITaskError("Dados de paciente exigem classificação sensitive/restricted.")
+            if not synthetic_journey and not ObjectAuthorizationService(self.db).require_patient(
+                actor, request.patient_id
+            ):
+                raise AITaskError("Paciente fora do escopo autorizado.")
         for source_id in request.source_ids:
             source = self.db.get(EvidenceSourceModel, source_id)
             if source is None or source.institution_id != actor.institution_id:

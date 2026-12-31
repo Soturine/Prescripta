@@ -28,11 +28,13 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    command: ["alembic", "upgrade", "head"]
+    # Migra como dono do banco e cria o usuário comum que o backend usa.
+    command: ["python", "-m", "app.cli.database"]
     entrypoint: []
     environment: &backend-environment
       PRESCRIPTA_ENV: development
       PRESCRIPTA_DATABASE_URL: postgresql+psycopg://${PRESCRIPTA_POSTGRES_USER:-prescripta}:${PRESCRIPTA_POSTGRES_PASSWORD:-prescripta_local_demo}@postgres:5432/${PRESCRIPTA_POSTGRES_DB:-prescripta}
+      PRESCRIPTA_RUNTIME_DATABASE_PASSWORD: ${PRESCRIPTA_RUNTIME_DATABASE_PASSWORD:-${PRESCRIPTA_POSTGRES_PASSWORD:-prescripta_local_demo}}
       PRESCRIPTA_SECRET_KEY: ${PRESCRIPTA_SECRET_KEY:-prescripta-local-demo-secret-change-before-production}
       PRESCRIPTA_AUTO_SEED: "false"
       PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false"
@@ -59,6 +61,9 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       <<: *backend-environment
+      # Sem posse das tabelas: as políticas de linha valem para tudo que a aplicação consulta.
+      PRESCRIPTA_DATABASE_URL: postgresql+psycopg://prescripta_app:${PRESCRIPTA_RUNTIME_DATABASE_PASSWORD:-${PRESCRIPTA_POSTGRES_PASSWORD:-prescripta_local_demo}}@postgres:5432/${PRESCRIPTA_POSTGRES_DB:-prescripta}
+      PRESCRIPTA_RUNTIME_DATABASE_PASSWORD: ""
       PRESCRIPTA_AUTO_SEED: ${PRESCRIPTA_AUTO_SEED:-true}
     depends_on:
       migrate:

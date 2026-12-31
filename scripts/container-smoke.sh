@@ -53,6 +53,24 @@ assert libc.iconv_open(b'UTF-8', b'CP1255') == libc.iconv_open(b'UTF-8', b'CP125
 "${compose[@]}" up --detach --wait backend frontend
 curl --fail --silent --show-error http://127.0.0.1:${backend_port}/health >/dev/null
 
+# Depois do reinício o catálogo continua legível, e a aplicação segue sujeita às políticas de linha.
+"${compose[@]}" exec -T backend python -c "
+import json
+from urllib.request import Request, urlopen
+from app.database.seed import DEMO_USERS
+from app.database.session import engine
+from app.database.tenancy import bypasses_row_security
+email, password = next(item[1:3] for item in DEMO_USERS if item[1].startswith('medico@'))
+body = json.dumps({'email': email, 'password': password}).encode()
+api = 'http://127.0.0.1:8000/api'
+login = urlopen(Request(f'{api}/auth/login', body, {'Content-Type': 'application/json'}))
+bearer = {'Authorization': 'Bearer ' + json.load(login)['access_token']}
+assert json.load(urlopen(Request(f'{api}/medications', headers=bearer)))
+assert json.load(urlopen(Request(f'{api}/patients', headers=bearer)))
+with engine.connect() as connection:
+    assert bypasses_row_security(connection) is False
+"
+
 # Banco fora: o processo continua vivo, mas deixa de aceitar tráfego; ao voltar, se recupera.
 "${compose[@]}" stop postgres
 curl --fail --silent --show-error http://127.0.0.1:${backend_port}/health >/dev/null

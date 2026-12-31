@@ -261,7 +261,7 @@ def request_decision_override(
     db: DbSession,
     current_user: SecondReviewer,
 ) -> DecisionOverrideRead:
-    audit = db.get(PrescriptionAuditModel, audit_id)
+    audit = ObjectAuthorizationService(db).find(PrescriptionAuditModel, audit_id)
     if audit is None or (
         audit.patient_id
         and not ObjectAuthorizationService(db).require_patient(
@@ -299,7 +299,7 @@ def review_decision_override(
 ) -> DecisionOverrideRead:
     override = db.get(DecisionOverrideModel, override_id)
     audit = (
-        db.get(PrescriptionAuditModel, override.prescription_audit_id)
+        ObjectAuthorizationService(db).find(PrescriptionAuditModel, override.prescription_audit_id)
         if override is not None
         else None
     )
@@ -347,7 +347,7 @@ def explain_prescription(
     db: DbSession,
     current_user: PrescriptionChecker,
 ) -> PrescriptionExplainResponse:
-    audit = db.get(PrescriptionAuditModel, payload.audit_id)
+    audit = ObjectAuthorizationService(db).find(PrescriptionAuditModel, payload.audit_id)
     if audit is None or not audit.clinical_snapshot:
         raise HTTPException(status_code=404, detail="Decisão clínica não encontrada.")
     if audit.patient_id and not ObjectAuthorizationService(db).require_patient(
@@ -381,7 +381,7 @@ def patient_counseling_for_audit(
     db: DbSession,
     _current_user: PrescriptionChecker,
 ) -> PatientCounselingResponse:
-    audit = db.get(PrescriptionAuditModel, audit_id)
+    audit = ObjectAuthorizationService(db).find(PrescriptionAuditModel, audit_id)
     if audit is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

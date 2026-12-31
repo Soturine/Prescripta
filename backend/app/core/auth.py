@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.security import decode_access_token
 from app.database.models import UserModel
 from app.database.session import get_db
+from app.database.tenancy import act_for_institution
 from app.domain.user import Capability
 from app.repositories.user_repository import UserRepository
 from app.services.session_revocation import SessionRevocationService
@@ -65,6 +66,7 @@ def get_current_user(
             detail="Usuário inativo.",
         )
     db.info["current_user"] = user
+    act_for_institution(db, user.institution_id)
     return user
 
 

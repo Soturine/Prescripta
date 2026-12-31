@@ -1,5 +1,7 @@
+import importlib.util
 import os
 from collections.abc import Callable, Generator
+from pathlib import Path
 
 import pytest
 from fastapi import Request
@@ -8,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.cli.database import ensure_runtime_role
 from app.core.security import hash_password
 from app.database.models import UserModel
 from app.database.session import (
@@ -34,10 +37,20 @@ engine = (
     else create_engine(_TEST_DATABASE_URL)
 )
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# No PostgreSQL a API roda como o usuário comum da aplicação, sujeito às políticas de linha; os
+# testes preparam e conferem os dados como dono.
+_POSTGRES = engine.dialect.name == "postgresql"
+RUNTIME_ROLE = f"prescripta_app_{engine.url.database}" if _POSTGRES else ""
+RUNTIME_PASSWORD = "somente-teste"
+runtime_engine = (
+    create_engine(engine.url.set(username=RUNTIME_ROLE, password=RUNTIME_PASSWORD))
+    if RUNTIME_ROLE
+    else engine
+)
 
 
 def override_get_db(request: Request) -> Generator[Session, None, None]:
-    db = TestingSessionLocal()
+    db = TestingSessionLocal(bind=runtime_engine) if RUNTIME_ROLE else TestingSessionLocal()
     try:
         if db.get_bind() is not engine:
             reserve_sqlite_writer(db, request.method)
@@ -52,6 +65,14 @@ def override_get_db(request: Request) -> Generator[Session, None, None]:
 
 app.dependency_overrides[get_db] = override_get_db
 
+
+# As políticas também só existem na migração; o harness usa as dela, sem cópia.
+_VERSIONS = Path(__file__).parents[1] / "migrations" / "versions"
+_spec = importlib.util.spec_from_file_location(
+    "row_security", _VERSIONS / "c78d9e0f1a23_institution_row_security.py"
+)
+row_security = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(row_security)
 
 # Views criadas por migração Alembic (não por `create_all`). No modo PostgreSQL o harness as recria
 # para não haver falso vermelho/verde por schema incompleto (NEW-05). Mantido igual à migração
@@ -80,6 +101,9 @@ def _postgres_schema() -> Generator[None, None, None]:
         with engine.begin() as connection:
             for ddl in MIGRATION_VIEWS.values():
                 connection.exec_driver_sql(ddl)
+            for statement in row_security.protect():
+                connection.exec_driver_sql(statement)
+        ensure_runtime_role(engine, RUNTIME_PASSWORD, RUNTIME_ROLE)
     yield
 
 

@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -53,15 +54,24 @@ from app.database.session import (
     get_db,
     init_db,
 )
+from app.database.tenancy import bypasses_row_security
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.clinical_snapshot import SnapshotIntegrityError
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     validate_runtime_settings(settings)
     init_db()
+    with engine.connect() as connection:
+        if bypasses_row_security(connection):
+            logger.warning(
+                "O banco conecta como dono das tabelas: as políticas por instituição não valem. "
+                "Use o usuário criado por `python -m app.cli.database`."
+            )
     if settings.auto_seed:
         db = SessionLocal()
         try:
@@ -170,8 +180,11 @@ def readiness(
     database_status = "ok"
     ai_provider = settings.ai_provider
     external_ai_enabled = settings.ai_enable_external_calls
+    row_security = "unavailable"
     try:
-        db.execute(text("SELECT 1"))
+        row_security = {None: "unavailable", True: "bypassed", False: "active"}[
+            bypasses_row_security(db.connection())
+        ]
         ai_settings = AISettingsService(db).current()
         ai_provider = ai_settings.provider
         external_ai_enabled = ai_settings.enable_external_calls
@@ -185,6 +198,7 @@ def readiness(
         "version": APP_VERSION,
         "environment": settings.environment,
         "database": database_status,
+        "row_security": row_security,
         "ai_provider": ai_provider,
         "external_ai_enabled": external_ai_enabled,
     }

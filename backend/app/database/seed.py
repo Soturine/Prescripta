@@ -32,6 +32,7 @@ from app.database.models import (
     SpecialtyModel,
     UserModel,
 )
+from app.database.tenancy import act_for_institution
 from app.domain.user import ROLE_PROFESSION, UserRole
 from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolCreate,
@@ -70,6 +71,7 @@ DCB_URL = "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/dcb"
 
 
 def seed_demo_data(db: Session) -> None:
+    act_for_institution(db, "demo")
     ingredients = _seed_active_ingredients(db)
     _seed_drug_products(db, ingredients)
     _seed_knowledge_sources(db, ingredients)
