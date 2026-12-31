@@ -12,7 +12,7 @@ import hashlib
 import io
 import json
 import zipfile
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import IO, Any
@@ -48,6 +48,27 @@ WRITTEN = {
 }
 
 
+# Do outro lado não valem: a conta com quem opera, os códigos e as sessões ficam para trás.
+LEFT_BEHIND = frozenset(
+    {
+        "api_connections",
+        "billing_checkouts",
+        "billing_invoices",
+        "billing_subscriptions",
+        "cds_idempotency",
+        "clinic_booking_invites",
+        "clinic_idempotency",
+        "institution_invitations",
+        "portal_invitations",
+        "portal_password_resets",
+        "portal_sessions",
+    }
+)
+TRANSFER_FORMAT = "prescripta-organization-transfer-v1"
+# Senha não vai. `login_sha256` é só o e-mail do paciente resumido, e sem ele o portal não o acha.
+TRANSFER_OMITTED = {"hashed_password", "mfa_secret_encrypted", "mfa_last_counter"}
+
+
 def _plain(value: Any) -> Any:
     if isinstance(value, datetime | date):
         return value.isoformat()
@@ -65,13 +86,16 @@ def _restricted(institution_id: str) -> Select[tuple[int]]:
     )
 
 
-def _rows(db: Session, table: Table, institution_id: str) -> Iterator[dict[str, Any]]:
-    columns = [column for column in table.columns if column.name not in OMITTED]
+def _rows(
+    db: Session, table: Table, institution_id: str, *, transfer: bool
+) -> Iterator[dict[str, Any]]:
+    omitted = TRANSFER_OMITTED if transfer else OMITTED
+    columns = [column for column in table.columns if column.name not in omitted]
     if table.name in FILES:
         columns = [column for column in columns if column.name != "content"]
     key = list(table.primary_key.columns)
     statement = select(*columns).where(belongs_to(table, institution_id)).order_by(*key)
-    hidden = WRITTEN.get(table.name, ())
+    hidden = () if transfer else WRITTEN.get(table.name, ())
     owner = "id" if table.name == "clinical_records" else "record_id"
     restricted = set(db.scalars(_restricted(institution_id))) if hidden else set()
     for row in db.execute(statement.execution_options(yield_per=500)).mappings():
@@ -81,7 +105,46 @@ def _rows(db: Session, table: Table, institution_id: str) -> Iterator[dict[str, 
         yield content
 
 
-def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[str, Any]:
+def _shared_rows(
+    db: Session, cited: dict[str, set[Any]]
+) -> Iterator[tuple[Table, list[dict[str, Any]]]]:
+    """O que é comum a todas as organizações e esta cita: sem isso, a cópia não fecha."""
+
+    # O medicamento comum cita o princípio ativo, por isso ele vem primeiro.
+    tables = ["medications", *sorted(set(cited) - {"medications", "institutions"})]
+    if "active_ingredients" not in tables:
+        tables.append("active_ingredients")
+    for name in tables:
+        table = TABLES[name]
+        columns = [column for column in table.columns if column.name not in TRANSFER_OMITTED]
+        statement = select(*columns).where(table.c.id.in_(cited.get(name, set())))
+        if name == "medications":
+            statement = statement.where(table.c.institution_id.is_(None))
+        rows = [dict(row) for row in db.execute(statement.order_by(table.c.id)).mappings()]
+        for row in rows:
+            _note_references(table, row, cited)
+        yield table, rows
+
+
+def _note_references(table: Table, row: dict[str, Any], cited: dict[str, set[Any]]) -> None:
+    """Guarda as citações a tabelas comuns. O medicamento pode ser comum ou da organização."""
+
+    owned = {item.name for item in owned_tables()} - {"medications"}
+    for column in table.columns:
+        for reference in column.foreign_keys:
+            other = reference.column.table.name
+            if other not in owned and row.get(column.name) is not None:
+                cited.setdefault(other, set()).add(row[column.name])
+
+
+def write_export(
+    db: Session, institution_id: str, target: IO[bytes], *, transfer: bool = False
+) -> dict[str, Any]:
+    """`transfer` leva também o texto restrito e o que é comum e foi citado, para outra instalação.
+
+    Só a linha de comando oferece essa forma, e só para uma saída que segue direto para a cifra.
+    """
+
     institution = db.get(InstitutionModel, institution_id)
     if institution is None:
         raise OrganizationError("organization_not_found", "Organização não encontrada.")
@@ -100,14 +163,22 @@ def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[st
                 {"file": name, "sha256": seen.hexdigest(), "records": records} | extra
             )
 
+        cited: dict[str, set[Any]] = {}
+
+        def lines(table: Table, rows: Iterable[dict[str, Any]]) -> Iterator[bytes]:
+            for row in rows:
+                if transfer:
+                    _note_references(table, row, cited)
+                yield (json.dumps(row, ensure_ascii=False, default=_plain) + "\n").encode()
+
         for table in owned_tables():
-            add(
-                f"data/{table.name}.jsonl",
-                (
-                    (json.dumps(row, ensure_ascii=False, default=_plain) + "\n").encode()
-                    for row in _rows(db, table, institution_id)
-                ),
-            )
+            if transfer and table.name in LEFT_BEHIND:
+                continue
+            rows = _rows(db, table, institution_id, transfer=transfer)
+            add(f"data/{table.name}.jsonl", lines(table, rows))
+        if transfer:
+            for table, shared in _shared_rows(db, cited):
+                add(f"shared/{table.name}.jsonl", lines(table, shared))
         for table_name, label in FILES.items():
             files = TABLES[table_name]
             for file_id in db.scalars(
@@ -118,7 +189,7 @@ def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[st
                 content = db.scalar(select(files.c.content).where(files.c.id == file_id))
                 add(f"files/{label}-{file_id}.pdf", iter((content,)))
         manifest = {
-            "format": FORMAT,
+            "format": TRANSFER_FORMAT if transfer else FORMAT,
             "application_version": APP_VERSION,
             "exported_at": datetime.now(UTC).isoformat(),
             "organization": {
@@ -127,7 +198,9 @@ def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[st
             },
             "entries": entries,
             "withheld": {
-                "restricted_records": len(db.scalars(_restricted(institution_id)).all())
+                "restricted_records": (
+                    0 if transfer else len(db.scalars(_restricted(institution_id)).all())
+                )
             },
         }
         archive.writestr(

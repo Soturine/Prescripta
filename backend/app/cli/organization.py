@@ -1,25 +1,35 @@
-"""Cria, exporta e apaga organizações com o usuário dono do banco.
+"""Cria, exporta, recebe e apaga organizações com o usuário dono do banco.
 
     python -m app.cli.organization create central --name "Clínica Central" \\
         --admin-name "Nome" --admin-email pessoa@exemplo.org
     python -m app.cli.organization export central --output central.zip
+    python -m app.cli.organization export central --transfer --output - | gpg -c -o central.gpg
+    gpg -d central.gpg | python -m app.cli.organization import -
     python -m app.cli.organization purge central --confirm central
     python -m app.cli.organization reset-mfa pessoa@exemplo.org --confirm pessoa@exemplo.org
+    python -m app.cli.organization new-password pessoa@exemplo.org --confirm pessoa@exemplo.org
 
 `create` imprime o código do convite uma única vez: é assim que nasce a primeira conta de uma
 instalação nova. `purge` só funciona depois do pedido de exclusão e do prazo de espera.
 `reset-mfa` atende quem perdeu o aparelho e os códigos e trabalha em mais de uma organização:
-confirme antes, por outro canal, que é a própria pessoa.
+confirme antes, por outro canal, que é a própria pessoa. `new-password` serve a quem a perdeu ou
+chegou em uma transferência. A transferência leva o prontuário inteiro, com o texto restrito: ela só
+sai para outro comando, nunca para um arquivo aberto.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
+import secrets
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
+from app.database.models import UserModel
 from app.database.session import SessionLocal
 from app.database.tenancy import acting_for
 from app.domain.country import Country
@@ -29,6 +39,7 @@ from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.organization_archive import purge, write_export
 from app.services.organization_service import OrganizationService, create_organization
+from app.services.organization_transfer import receive
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -50,27 +61,41 @@ def _parser() -> argparse.ArgumentParser:
     export = commands.add_parser("export")
     export.add_argument("id")
     export.add_argument("--output", type=Path, required=True)
+    export.add_argument("--transfer", action="store_true", help="Para outra instalação.")
+    arrive = commands.add_parser("import")
+    arrive.add_argument("source", type=Path, help="Arquivo de transferência, ou - para a entrada.")
     remove = commands.add_parser("purge")
     remove.add_argument("id")
     remove.add_argument("--confirm", required=True, help="Repita o identificador.")
     reset = commands.add_parser("reset-mfa")
     reset.add_argument("email")
     reset.add_argument("--confirm", required=True, help="Repita o e-mail.")
+    password = commands.add_parser("new-password")
+    password.add_argument("email")
+    password.add_argument("--confirm", required=True, help="Repita o e-mail.")
     return parser
 
 
-def _reset_second_factor(db: Session, email: str) -> int:
+def _reset_second_factor(db: Session, person: UserModel) -> None:
+    AccountSecurityService(db).remove_second_factor(person)
+
+
+def _for_person(
+    db: Session, email: str, action: str, change: Callable[[Session, UserModel], None]
+) -> int:
+    """Vale para a pessoa e fica na auditoria de cada organização dela."""
+
     users = UserRepository(db)
     identity = users.identity(email)
     members = users.memberships(identity) if identity else []
     if not members:
         raise OrganizationError("identity_not_found", "Não há conta com este e-mail.")
-    AccountSecurityService(db).remove_second_factor(members[0])
+    change(db, members[0])
     for member in members:
         with acting_for(db, member.institution_id):
             AuditService(db).record_action(
                 user=None,
-                action="user.mfa_reset",
+                action=action,
                 resource_type="user",
                 resource_id=str(member.id),
                 details={"origin": "server"},
@@ -108,16 +133,47 @@ def run(args: argparse.Namespace, db: Session) -> int:
         print(f"Convite da administração de {args.id}, válido por 7 dias:")
         print(token)
     elif args.command == "export":
-        # `x` não sobrescreve um arquivo existente.
-        with args.output.open("xb") as target:
-            manifest = write_export(db, args.id, target)
-        print(f"{sum(entry['records'] for entry in manifest['entries'])} registros exportados.")
-    elif args.command == "reset-mfa":
+        if args.transfer:
+            if str(args.output) != "-" or sys.stdout.isatty():
+                raise OrganizationError(
+                    "transfer_open",
+                    "A transferência leva o prontuário inteiro. Use `--output -` e passe a saída "
+                    "direto para um programa que cifra.",
+                )
+            manifest = write_export(db, args.id, sys.stdout.buffer, transfer=True)
+        else:
+            # `x` não sobrescreve um arquivo existente.
+            with args.output.open("xb") as target:
+                manifest = write_export(db, args.id, target)
+        total = sum(entry["records"] for entry in manifest["entries"])
+        print(f"{total} registros exportados.", file=sys.stderr if args.transfer else sys.stdout)
+    elif args.command == "import":
+        # Da entrada padrão fica em memória: não sobra cópia aberta no disco.
+        opened = str(args.source) == "-"
+        content = sys.stdin.buffer.read() if opened else args.source.read_bytes()
+        result = receive(db, io.BytesIO(content))
+        db.commit()
+        print(f"{result['records']} registros recebidos em {result['organization']}.")
+        print(f"{result['released_references']} referências a pessoas de fora ficaram sem autoria.")
+        print(f"{result['people']} pessoas sem senha. Para cada uma: new-password E-MAIL.")
+    elif args.command in {"reset-mfa", "new-password"}:
         if args.confirm != args.email:
             raise OrganizationError("confirmation", "O e-mail repetido não confere.")
-        count = _reset_second_factor(db, args.email)
+        if args.command == "reset-mfa":
+            count = _for_person(db, args.email, "user.mfa_reset", _reset_second_factor)
+            done = "Segundo fator removido e sessões encerradas"
+        else:
+            password = secrets.token_urlsafe(18)
+
+            def change(session: Session, person: UserModel) -> None:
+                person.identity.hashed_password = hash_password(password)
+                person.identity.password_set_by_other = True
+                AccountSecurityService(session).end_sessions(person)
+
+            count = _for_person(db, args.email, "user.password_reset", change)
+            done = f"Senha provisória: {password}\nSessões encerradas"
         db.commit()
-        print(f"Segundo fator removido e sessões encerradas em {count} organização(ões).")
+        print(f"{done} em {count} organização(ões).")
     else:
         if args.confirm != args.id:
             raise OrganizationError("confirmation", "O identificador repetido não confere.")
