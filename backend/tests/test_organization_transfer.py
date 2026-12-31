@@ -26,7 +26,10 @@ from app.database.models import (
     IdentityModel,
     InstitutionModel,
     MedicationModel,
+    PatientClinicalDocumentModel,
+    PatientDocumentFileModel,
     PatientIdentifierModel,
+    PatientModel,
     UserModel,
 )
 from app.database.record_models import ClinicalRecordModel
@@ -218,6 +221,59 @@ def test_a_lost_link_is_never_erased_in_silence(db_session: Session, leaving: by
 
     with pytest.raises(OrganizationError, match="Falta a origem"):
         receive(db_session, _with(leaving, "data/finance_charges.jsonl", lose))
+
+
+def test_the_second_factor_does_not_lock_the_person_out(db_session: Session) -> None:
+    """O segredo fica para trás. Ligado sem ele, ninguém entraria."""
+
+    seed_demo_data(db_session)
+    person = db_session.scalars(select(IdentityModel)).first()
+    person.mfa_enabled, person.mfa_secret_encrypted = True, "cifrado"
+    db_session.commit()
+    content = _leave(db_session)
+    assert b"cifrado" not in b"".join(_parts(content).values())
+    _new_installation(db_session)
+    receive(db_session, io.BytesIO(content))
+    assert not db_session.scalar(select(func.count()).where(IdentityModel.mfa_enabled))
+
+
+def test_the_original_document_arrives_byte_by_byte(db_session: Session) -> None:
+    seed_demo_data(db_session)
+    patient = db_session.scalars(select(PatientModel).filter_by(institution_id="demo")).first()
+    document = PatientClinicalDocumentModel(
+        patient_id=patient.id, title="Laudo fictício", raw_text="Texto fictício"
+    )
+    db_session.add(document)
+    db_session.flush()
+    body = b"%PDF-1.7 ficticio " + bytes(range(256))
+    db_session.add(PatientDocumentFileModel(
+        document_id=document.id, institution_id="demo", media_type="application/pdf",
+        byte_size=len(body), sha256=hashlib.sha256(body).hexdigest(), pages_total=1, content=body,
+    ))  # fmt: skip
+    db_session.commit()
+    content = _leave(db_session)
+    _new_installation(db_session)
+    receive(db_session, io.BytesIO(content))
+    assert db_session.scalars(select(PatientDocumentFileModel)).one().content == body
+
+
+def test_a_connection_put_in_the_file_does_not_open_a_door(
+    db_session: Session, leaving: bytes
+) -> None:
+    moment = "2026-12-31T00:00:00+00:00"
+    door = {"id": 1, "institution_id": "demo", "user_id": 1, "name": "x", "purpose": "x",
+            "scopes": ["user/Patient.rs"], "token_sha256": "a" * 64, "created_at": moment,
+            "approved_at": moment, "expires_at": "2099-01-01T00:00:00+00:00"}  # fmt: skip
+    line = json.dumps(door).encode()
+    manifest = json.loads(zipfile.ZipFile(io.BytesIO(leaving)).read("manifest.json"))
+    name = "data/api_connections.jsonl"
+    entry = {"file": name, "sha256": hashlib.sha256(line).hexdigest(), "records": 1}
+    file = _changed(leaving, entries=[*manifest["entries"], entry])
+    with zipfile.ZipFile(file, "a") as archive:
+        archive.writestr(name, line)
+    _new_installation(db_session)
+    receive(db_session, file)
+    assert not db_session.scalar(select(func.count()).select_from(TABLES["api_connections"]))
 
 
 def test_the_old_subscription_does_not_close_the_new_installation(db_session: Session) -> None:

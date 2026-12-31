@@ -28,6 +28,7 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.database.tenancy import acting_for
 from app.integrations.adapters.fhir.cds_hooks import SERVICE_ID, HookReader
 from app.integrations.adapters.fhir.fhir_exporter import patient_resource
 from app.integrations.mapping.fhir_mapper import FhirMappingService
@@ -182,6 +183,18 @@ def test_only_the_owner_and_who_manages_see_and_end_a_connection(outside: Outsid
         client.delete(f"/api/connections/{outside.id}", headers=headers["admin"]).status_code == 204
     )
     assert outside.get("Patient").status_code == 401
+
+
+def test_an_administrator_decides_only_inside_the_own_organization(outside: Outside) -> None:
+    waiting = outside.ask().json()["connection"]["id"]
+    with acting_for(outside.db, "outra"):
+        outside.db.get(ApiConnectionModel, waiting).institution_id = "outra"
+        outside.db.commit()
+    assert outside.approve(waiting).status_code == 404
+    ended = outside.clinic.client.delete(
+        f"/api/connections/{waiting}", headers=outside.clinic.headers["admin"]
+    )
+    assert ended.status_code == 404
 
 
 def test_a_session_does_not_open_this_door_and_the_code_opens_no_other(outside: Outside) -> None:
@@ -637,6 +650,7 @@ def test_feedback_keeps_the_outcome_and_not_the_comment(outside, order) -> None:
         select(AuditEventModel).where(AuditEventModel.action == "connection.feedback")
     ).one()
     assert event.details["items"][0]["outcome"] == "overridden"
+    assert event.details["items"][0]["reason"] == "reviewed"
     assert "segredo" not in str(event.details)
 
 
