@@ -1,6 +1,7 @@
 # Arquitetura de Interoperabilidade Clínica
 
-Prescripta v0.6.0 cria uma camada demonstrativa de Ports & Adapters em `backend/app/integrations`.
+A camada de portas e adaptadores fica em `backend/app/integrations`. Para conectar um sistema, comece por
+[conectar outro sistema](connecting.md).
 
 ## Principios
 
@@ -9,18 +10,19 @@ Prescripta v0.6.0 cria uma camada demonstrativa de Ports & Adapters em `backend/
 - Importação exige consentimento ou base legal aplicavel.
 - Nenhum dado importado entra automaticamente no perfil definitivo.
 - Aceite/rejeicao dependem de revisão humana e auditoria.
-- A camada prepara FHIR/RNDS/HL7/CDS Hooks futuros, mas não implementa integracao real.
+- Quem conecta outro sistema é uma pessoa, e ele nunca alcança mais do que ela (ADR 047).
 
 ## Estrutura
 
 - `ports/`: contratos com `Protocol`.
-- `adapters/fhir`: importação demonstrativa de Bundle e recursos comuns.
+- `adapters/fhir`: importação de pacote, saída em FHIR R4 e tradução do CDS Hooks.
 - `adapters/json`: payload generico simples.
 - `adapters/csv`: CSV de medicamentos/condições simples.
 - `adapters/mock`: fonte hospitalar simulada.
 - `mapping/`: mapeamento FHIR, interno e terminologico.
+- `services/smart_launch.py`: busca em outro prontuário, só para teste.
 - `services/`: consentimento, auditoria, matching, deduplicacao e orquestracao.
 
 ## Limites
 
-Sem scraping de hospitais, sem credenciais de portais, sem RNDS real, sem HL7 v2 completo e sem DICOM real.
+Sem scraping de hospitais, sem credenciais de portais, sem RNDS, TISS, HL7 v2 ou DICOM.

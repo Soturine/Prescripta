@@ -5,28 +5,30 @@
 PostgreSQL é o alvo fora do modo local. SQLite serve somente à demo. Defina RPO/RTO, retenção,
 região, criptografia, responsável e base legal antes de armazenar dados reais.
 
-## Backup PostgreSQL
+## Copiar
 
-Use uma identidade de backup de privilégio mínimo e secret manager; nunca grave a URI no log.
+Use um usuário de banco só para isto e guarde a senha da cópia em um cofre, longe da própria cópia. Quem perde a senha
+perde a cópia.
 
 ```bash
-pg_dump --format=custom --no-owner --no-acl --file=prescripta.dump "$DATABASE_URL"
-sha256sum prescripta.dump > prescripta.dump.sha256
+export PRESCRIPTA_BACKUP_URL=postgresql://...            # nunca grave no log
+export PRESCRIPTA_BACKUP_PASSPHRASE_FILE=/caminho/senha
+bash scripts/postgres-backup.sh > prescripta.dump.gpg.parcial \
+  && mv prescripta.dump.gpg.parcial "prescripta-$(date +%Y%m%d).dump.gpg"
 ```
 
-Criptografe o artefato em repouso, restrinja acesso, copie para domínio de falha separado e registre
-timestamp, versão do schema/Alembic, tamanho, hash e política de expiração. O dump não deve entrar no
-Git nem em artifacts públicos de CI.
+O conteúdo é cifrado com AES-256 pelo GnuPG antes de tocar o disco. O nome final só aparece quando o comando termina bem,
+porque uma cópia cortada também abre. Leve o arquivo para outro lugar, defina quando ele vence e não o coloque no Git nem em
+artefato público de CI.
 
-## Teste de restauração
+## Restaurar
 
-Restaure sempre em banco vazio e isolado, com credenciais distintas:
+Sempre em banco vazio. O comando recusa banco com tabelas, senha errada e arquivo alterado antes de gravar qualquer linha:
 
 ```bash
 createdb prescripta_restore_test
-pg_restore --exit-on-error --no-owner --no-acl --dbname=prescripta_restore_test prescripta.dump
-alembic current
-alembic check
+PRESCRIPTA_RESTORE_URL=postgresql://.../prescripta_restore_test \
+  bash scripts/postgres-restore.sh < prescripta-20261231.dump.gpg
 ```
 
 O dump não leva usuários nem permissões. Antes de ligar a aplicação ao banco restaurado, rode
@@ -48,14 +50,15 @@ pelo Git. Não promova uma cópia SQLite a ambiente não local.
 
 ## Falhas e escalonamento
 
-Hash divergente, restauração parcial ou migration ausente é incidente: preserve logs minimizados,
+Arquivo recusado, restauração parcial ou migration ausente é incidente: preserve logs minimizados,
 isole o artefato, não sobrescreva o último backup conhecido e siga o
 [plano de resposta](incident-response.md).
 
-## Exercício automatizado
+## Exercícios
 
-`scripts/postgres-backup-restore.sh` usa diretório temporário, dump custom, checksum antes do restore e
-`--exit-on-error`. Depois compara a contagem de cada tabela e o texto de cada política de linha; qualquer diferença
-reprova. `Qualification` migra da última versão estável até a atual, cria duas clínicas fictícias, restaura em base
-vazia e publica apenas o JSON de evidência; dump e URLs nunca viram
-artifact. Isso comprova o exercício do RC, não define RPO/RTO de uma instituição real.
+- `scripts/postgres-backup-restore.sh` copia, tenta restaurar um arquivo alterado e um com senha errada, restaura o certo e
+  compara a contagem de cada tabela e o texto de cada política de linha. Qualquer diferença reprova.
+- `scripts/staging.sh drill` faz o caminho inteiro com a aplicação no ar. Veja [formas de instalar](deployment.md).
+
+Os dois rodam na `Qualification` de cada versão, com duas clínicas fictícias. Só o resultado em JSON é publicado. Isso prova o
+procedimento, não define o tempo de recuperação de uma instituição real.

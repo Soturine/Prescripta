@@ -1,6 +1,7 @@
 # Estrategia de Integracao Hospitalar
 
-Prescripta esta preparado por adapters, não por scraping.
+Prescripta está preparado por adaptadores, não por scraping. O que já funciona e o que exige parceria está em
+[conectar outro sistema](connecting.md).
 
 ## Integracao real futura exige
 

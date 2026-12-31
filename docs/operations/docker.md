@@ -56,6 +56,8 @@ versão resolvida nem autoriza fallback para pacote diferente.
 O perfil padrão não baixa modelo local. Ollama continua uma integração opcional externa ao Compose;
 nenhum modelo é incorporado à imagem ou baixado no CI.
 
+Para HTTPS, segredos próprios e imagem sem a parte de pesquisa, veja [formas de instalar](deployment.md).
+
 ## Smoke e troubleshooting
 
 `bash scripts/container-smoke.sh` valida Compose, builds, PostgreSQL, migration, prontidão, queda e

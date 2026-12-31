@@ -68,7 +68,36 @@ python -m app.cli.organization export central --output central.zip
 
 O ZIP traz `manifest.json`, um arquivo JSONL por tabela em `data/` e os documentos em `files/`. O manifesto tem o SHA-256
 e a contagem de cada arquivo. Senhas, segredos e códigos não entram. O arquivo contém o prontuário inteiro e não é
-cifrado: proteja o destino. Ele serve para levar os dados; não existe importação de volta.
+cifrado: proteja o destino. Ele serve para levar os dados a outro sistema. Para mudar de instalação do Prescripta, use a
+transferência.
+
+## Transferir
+
+Leva a organização inteira para **outra instalação vazia**, da mesma versão. É o caminho da compartilhada para a dedicada.
+
+```bash
+# Na instalação antiga. A saída vai direto para a cifra; o comando recusa gravar um arquivo aberto.
+python -m app.cli.organization export central --transfer --output - | gpg -c -o central.gpg
+# Na nova, com o banco migrado e sem nenhuma organização.
+gpg -d central.gpg | python -m app.cli.organization import -
+```
+
+- Vai tudo, inclusive o texto restrito da psicologia, que a exportação comum esconde. Trate o arquivo como o próprio banco.
+- Os números dos registros continuam os mesmos, e por isso só uma instalação vazia aceita.
+- O arquivo é conferido por inteiro antes de gravar. Catálogo diferente do de lá é recusado, nunca sobrescrito.
+- Não vão: senhas, segundo fator, convites, conexões de outros sistemas e assinatura. Dê uma senha provisória a cada pessoa com
+  `new-password`, por um canal seguro. Pacientes pedem outra pelo portal.
+- Confira a organização nova antes de encerrar a antiga. A antiga não é apagada por este comando.
+
+## Senha perdida
+
+Confirme por outro canal que é a própria pessoa e rode:
+
+```bash
+python -m app.cli.organization new-password pessoa@exemplo.org --confirm pessoa@exemplo.org
+```
+
+A senha provisória aparece uma vez, as sessões são encerradas e cada organização da pessoa recebe o registro na auditoria.
 
 ## Apagar
 

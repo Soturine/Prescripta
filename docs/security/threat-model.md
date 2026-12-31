@@ -79,6 +79,10 @@ API ── policy + autorização por objeto ── PostgreSQL
 | dado de uma sessão aparece na seguinte | cache do navegador descartado na troca de sessão e entre abas | extensões do navegador estão fora do controle |
 | indisponibilidade/DoS | paginação, limites de payload, timeout/retry/circuit breaker compartilhado | quotas por tenant, fila e testes de carga distribuída pendem |
 | segredo/default em produção | startup falha com segredo demo, SQLite, auto-seed, CORS local ou criptografia ausente | deployment precisa fornecer secret manager, TLS e observabilidade |
+| código de conexão vazado | só o resumo é guardado; aprovação da administração, escopo, prazo de até 365 dias e encerramento imediato; vê apenas o que a pessoa vê, sem emergência; cada leitura na auditoria (ADR 047) | quem tem o código age até alguém notar; não há aviso automático de uso fora do comum |
+| outro prontuário devolve paciente trocado ou endereço interno | servidores fixos na configuração, mesmo endereço em todas as etapas, PKCE, volta presa à pessoa e ao navegador, conferência do paciente em cada recurso (ADR 048) | só existe no modo local; sem avaliação com produto real |
+| cópia ou transferência em mãos erradas | cópia cifrada antes do disco, arquivo alterado recusado antes de gravar; transferência só sai para outro comando | a senha da cópia é guardada por quem opera; a exportação comum continua aberta |
+| cliente inventa métodos HTTP para encher a memória | métodos desconhecidos contam juntos; `/metrics` com chave própria e fora do proxy | as medidas ficam na memória de um processo |
 
 ## v0.9.3 research and acquisition threats
 
