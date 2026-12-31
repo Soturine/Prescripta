@@ -6,7 +6,7 @@
   "Os originais ficam fora do repositório porque contêm caminhos locais.",
   "<PRESCRIPTA> e <PY> substituem caminhos locais.",
   "A suíte dividida roda os mesmos arquivos em quatro processos. A CI repete em processo único.",
-  "As execuções apontam para os commits do PR #108. Eles foram refeitos em outro ramo, com uma única diferença: a linha do teste descrita em SAAS-18. rebuilt_commits liga cada commit antigo ao novo."
+  "As execuções da v1.4.0 apontam para os commits do PR #108. Eles foram refeitos em outro ramo, com uma única diferença: a linha do teste descrita em SAAS-18. rebuilt_commits liga cada commit antigo ao novo."
  ],
  "tools": {
   "assertiva": {
@@ -114,6 +114,89 @@
    "rows": 487,
    "policies": 127,
    "negative_control": "cópia sem políticas recusada"
+  },
+  {
+   "id": "V15-SQLITE",
+   "tool": "pytest com SQLite",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "d429ee9",
+   "passed": 1220,
+   "failed": 1,
+   "skipped": 28,
+   "failure": "limite de transação, corrigido em da4c04d e repetido"
+  },
+  {
+   "id": "V15-PG",
+   "tool": "pytest com PostgreSQL",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "d429ee9, com os testes de digitalização repetidos em da4c04d",
+   "passed": 1249,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "id": "V15-UI",
+   "tool": "vitest",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "d429ee9",
+   "passed": 203,
+   "failed": 0
+  },
+  {
+   "id": "V15-AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "sha": "1f90288",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.4.0"
+  },
+  {
+   "id": "V15-CR-FORM",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "module": "backend/app/services/record_form.py",
+   "planned": 194,
+   "detected_first": 156,
+   "detected": 172,
+   "survived": 22
+  },
+  {
+   "id": "V15-CR-LAYOUT",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "module": "backend/app/services/page_layout.py",
+   "planned": 725,
+   "detected_first": 479,
+   "detected": 551,
+   "survived": 174
+  },
+  {
+   "id": "V15-DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "duplication": 113,
+    "complexity": 87,
+    "unreferenced": 17,
+    "ci_nonblocking": 2,
+    "optional_artifact": 1
+   }
+  },
+  {
+   "id": "V15-NEG",
+   "tool": "pytest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "e135eff",
+   "controls": 39,
+   "detected_first": 36,
+   "detected": 39,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "V15-READING",
+   "tool": "tests.reading_report",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "details": "../../validation/document-reading-results.json"
   }
  ],
  "rebuilt_commits": {

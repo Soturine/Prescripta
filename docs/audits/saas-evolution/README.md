@@ -13,7 +13,7 @@ o ponto de retomada.
 | [Manifesto](RUN_MANIFEST.json) | Comandos, versões e resultados |
 | [Comparação com outros produtos](../../benchmark/saas-platform-landscape.md) | O que foi aproveitado como ideia |
 
-As decisões estão nas ADR 028 a 031 em [decisões](../../architecture/decisions.md).
+As decisões estão nas ADR 028 a 037 em [decisões](../../architecture/decisions.md).
 
 ## v1.4.0: pedido e entrega
 
@@ -40,6 +40,28 @@ As decisões estão nas ADR 028 a 031 em [decisões](../../architecture/decision
 | Operação: conferência, saúde, segredos e registros | Já existia | Mantido. As métricas só têm método, rota e código, sem organização nem paciente |
 | Demonstração com duas clínicas | Entregue | `frontend/e2e/organizations.spec.ts` e contas fictícias |
 | Demonstração no navegador preservada | Entregue | Mesmos testes, agora com a tela da organização |
+
+## v1.5.0: pedido e entrega
+
+| Pedido | Situação | Onde está |
+| --- | --- | --- |
+| Formulários por profissão, sem um aplicativo para cada uma | Entregue | ADR 032. Modelos versionados, condição por campo e campo reservado por profissão |
+| Rascunho, assinatura, adendo e correção | Entregue | O texto assinado não muda. Não é assinatura com certificado |
+| Notas de psicologia separadas | Entregue | Registro restrito, lido só por quem o guarda. Nenhum escore ou diagnóstico automático |
+| Revisão dos modelos por especialistas | Pendente | A tela diz que não foram revisados |
+| Agenda com repetição, exceções, fuso e horário de verão | Entregue | ADR 034. Disputa real testada no PostgreSQL |
+| Férias, feriados e bloqueios | Entregue | A recusa diz o motivo |
+| Convite externo para escolher horário | Já existia | Endereço com código e limite de tentativas |
+| Página pública para pedir horário | Já existia | Desligada por padrão, com limite por endereço de origem |
+| Atendimento ligado a registro, documento e retorno | Entregue | Encerrar o atendimento, com retorno sugerido e ADR 037 |
+| Linha do tempo única, com fonte | Entregue | ADR 035. Lida das tabelas de origem, sem cópia |
+| Leitura de imagem local e isolada | Entregue | ADR 036 |
+| Tabelas, colunas e três idiomas | Entregue | Tabela com células mescladas e letra de mão ficam fora |
+| Acertos medidos | Entregue | [Leitura de documentos](../../validation/document-reading.md) |
+| Avisos de pessoa errada, contradição e repetição | Entregue | Na revisão do documento |
+| IA para ler documentos | Não ampliada | Texto de imagem nunca vai a provedor externo |
+| Consultório de psicologia sem medicamentos | Entregue | `frontend/e2e/practice-journey.spec.ts` |
+| Clínica com várias profissões dividindo sala | Entregue | Mesmo arquivo |
 
 ## O que esta evidência não prova
 

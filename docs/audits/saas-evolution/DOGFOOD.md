@@ -3,6 +3,45 @@
 **Nativo** quer dizer que a própria ferramenta rodou e gerou o resultado. **Conduzido** quer dizer que um agente aplicou
 o método dela.
 
+## v1.5.0
+
+| Ferramenta | Versão | Uso | Classe | Resultado |
+| --- | --- | --- | --- | --- |
+| Assertiva | 1.10.0 (`1f90288`) | Auditoria estática das mudanças desde a v1.4.0 | `NATIVE_EXECUTED` | Nove grupos de sinais. Um verdadeiro: um teste aceitava qualquer recusa. Corrigido |
+| Assertiva com Cosmic Ray | idem | Mutação pela ferramenta | `BLOCKED` | Só funciona rodando a suíte inteira junto, que passa do limite de tempo |
+| Cosmic Ray | 8.10.0 | 194 trocas nas respostas do formulário e 725 na ordem de leitura da página | `DIRECT_TOOL_FALLBACK` | Resultado abaixo |
+| Derivanta Engine | 0.1.0 (`809de3c`) | `inspect --maintainability` | `NATIVE_EXECUTED` | 220 sinais. Quatro de complexidade em arquivos novos, nenhum defeito |
+| Derivanta (framework) | `4858964` | Controles negativos e duas revisões independentes | `AGENT_LED_METHOD` | 39 proteções novas, todas vigiadas ao final; as revisões acharam a maior parte dos REC-06 a REC-20 |
+| VozNativa, functional-test-designer, functional-test-executor, product-backlog-designer | | Sem pergunta que ajudassem a responder nesta onda | `NOT_APPLICABLE` | |
+
+### Mutação
+
+| Situação das trocas | Respostas do formulário | Ordem de leitura |
+| --- | ---: | ---: |
+| Total | 194 | 725 |
+| Percebidas na primeira passada | 156 | 479 |
+| Percebidas depois de casos novos | 172 | 551 |
+| Não percebidas | 22 | 174 |
+
+- **Formulário.** Nenhum teste conferia o próprio limite: nota 0 e 10, texto com o tamanho máximo, todas as opções
+  marcadas, data sem traços. Agora conferem. Das 22 que restam, 11 são anotação de tipo e 11 não mudam o resultado.
+- **Ordem de leitura.** Faltava conferir a distância entre as palavras e quando algo é coluna ou tabela. Das 174 que
+  restam, 72 mexem em limites de tamanho e de inclinação da folha, calibrados pela
+  [medição de leitura](../../validation/document-reading.md), que esta rodada não inclui. As outras não foram julgadas
+  uma a uma.
+- O Cosmic Ray marcou como inválidas trocas que os testes tinham reprovado, porque não leu os acentos da saída no
+  Windows. Elas contam aqui como percebidas.
+
+### Controles negativos
+
+Das 39 proteções novas, três foram quebradas sem que nenhum teste reclamasse: NC-40, NC-55 e NC-60. Ganharam teste, e a
+lista fechou em 39 de 39.
+
+### O que nenhuma ferramenta mostrou
+
+A suíte completa reprovou uma das correções da revisão: o serviço passou a encerrar a transação do pedido, o que o
+projeto proíbe. A rota assumiu esse papel. Rodar só os testes próximos da mudança não teria mostrado.
+
 ## v1.4.0
 
 | Ferramenta | Versão | Uso | Classe | Resultado |

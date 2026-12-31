@@ -1,13 +1,13 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, com a v1.4.0 publicada e a v1.5.0 em andamento no ramo `feat/clinical-records`. Para quem for continuar o trabalho, pessoa ou agente.
+Atualizado em 2026-12-31, com a v1.5.0 pronta para publicar. A próxima onda é a v1.6.0. Para quem for continuar o trabalho, pessoa ou agente.
 
 ## Estado
 
 | Onda | Situação |
 | --- | --- |
 | v1.4.0: várias organizações na mesma instalação | Concluída. [Pedido e entrega](README.md) |
-| v1.5.0: prontuário por profissão e agenda avançada | Em andamento. Registros, séries de horários e linha do tempo prontos |
+| v1.5.0: prontuário por profissão e agenda avançada | Concluída. [Pedido e entrega](README.md) |
 | v1.6.0: portal do paciente e comunicação | Não começou |
 | v1.7.0: financeiro e cobrança simulada | Não começou |
 | v1.8.0: espanhol e interoperabilidade | Não começou |
@@ -29,13 +29,23 @@ Atualizado em 2026-12-31, com a v1.4.0 publicada e a v1.5.0 em andamento no ramo
 A CI define `PRESCRIPTA_DATABASE_URL` e `PRESCRIPTA_TEST_DATABASE_URL`, as duas em PostgreSQL. Só com a segunda, um teste
 que depende do endereço padrão em SQLite passa aqui e reprova lá.
 
-## O que falta na v1.5.0
+## Como os registros e a leitura funcionam
 
-1. Leitura de imagem (OCR) local, em processo separado, medida com laudos sintéticos.
-2. Jornada completa no navegador: consultório de psicologia sem o módulo de medicamentos e clínica multiprofissional.
-3. Controles negativos, revisão independente, dossiê, imagens novas, versão, PR, CI e publicação.
+- O modelo publicado não muda. Cada registro guarda a versão que usou e só o autor escreve no rascunho.
+- Registro restrito é lido por quem o guarda, e por mais ninguém. Quem administra só vê a contagem.
+- Série é um conjunto de agendamentos comuns. Data mudada à mão sai do bloco e volta quando alguém a move com as próximas.
+- A linha do tempo lê as tabelas de origem. Tipo novo entra em `care_timeline_service.py` com módulo e permissão.
+- `ocr_worker.py` e `pdf_text_worker.py` rodam em processo próprio e não importam nada da aplicação. O PDFium não aceita duas
+  threads: não o chame dentro da API.
+- Mudou a leitura ou as regras de texto? Rode `python -m tests.reading_report` e atualize
+  [os acertos medidos](../../validation/document-reading.md). O conjunto "blind" já foi visto e não serve mais como prova cega.
+- Teste que grava em bloco e recusa no meio precisa de `concurrent_database`: o SQLite em memória da suíte confirma a
+  transação antes da hora.
 
-As decisões estão nas ADR 032 a 035.
+## O que começar na v1.6.0
+
+Portal do paciente, comunicação e participação. Já existem o convite para escolher horário, o pedido público desligado por
+padrão, os lembretes em canal simulado e o registro de consentimento. O paciente ainda não tem conta.
 
 ## Pendências que dependem de alguém
 
