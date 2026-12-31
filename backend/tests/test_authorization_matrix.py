@@ -12,7 +12,7 @@ import re
 from base64 import b64encode
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +38,14 @@ from app.database.record_models import RecordTemplateModel
 from app.database.seed import seed_demo_data
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
-from tests.test_api_surface import OPERATIONS, PUBLIC, _filled, _required_query
+from tests.test_api_surface import (
+    OPERATIONS,
+    PATIENT_ONLY,
+    PUBLIC,
+    SIGNED,
+    _filled,
+    _required_query,
+)
 from tests.test_clinical_document_ingestion import make_pdf
 
 MATRIX = Path(__file__).parents[2] / "docs/security/authorization-matrix.csv"
@@ -85,6 +92,13 @@ def _matrix(client: TestClient, db: Session) -> str:
         if path.startswith(OWN_ACCOUNT):
             writer.writerow([method, path, *("propria conta" for _ in people)])
             continue
+        if path.startswith(PATIENT_ONLY) or (method, path) == SIGNED:
+            for headers in people.values():
+                answer = client.request(method, _filled(path), headers=headers)
+                assert answer.status_code == 401, (method, path)
+            who = "so o canal" if (method, path) == SIGNED else "so paciente"
+            writer.writerow([method, path, *(who for _ in people)])
+            continue
         # Identificador malformado e corpo vazio: a capacidade é conferida antes dos dois, e a
         # operação não chega a executar quando tem algum deles.
         row = []
@@ -115,6 +129,7 @@ def scene(db_session: Session) -> dict[str, Any]:
     seed_demo_data(db)
     patient = db.scalar(sa.select(PatientModel).where(PatientModel.institution_id == "demo"))
     patient.name = "Marcador Zyx"
+    patient.birth_date = date(datetime.now(UTC).year - patient.age, 1, 1)
     everything = sorted(item.value for item in Capability)
     now = datetime.now(UTC)
     values = {
@@ -269,6 +284,11 @@ BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
             ],
         },
     },
+    ("POST", "/api/portal-admin/shares"): lambda s: {
+        "patient_id": s["patient"],
+        "title": "Orientacao ficticia",
+        "text": "Marcador",
+    },
     ("POST", "/api/ai/tasks"): lambda s: {
         "patient_id": s["patient"],
         "task_type": "clinical_decision_explanation",
@@ -305,6 +325,14 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "service_id": s["service"],
         "location_id": s["location"],
     },
+    ("POST", "/api/portal-admin/invitations"): lambda s: {
+        "patient_id": s["patient"],
+        "name": "Pessoa Ficticia",
+        "email": "pessoa@portal.test",
+        "relation": "authorized",
+        "basis": "Autorização fictícia",
+        "valid_until": (datetime.now(UTC) + timedelta(days=30)).date().isoformat(),
+    },
     ("POST", "/api/clinic/invites"): lambda s: {
         "patient_id": s["patient"],
         "service_id": s["service"],
@@ -333,7 +361,10 @@ def test_every_write_about_a_patient_has_a_declared_rule() -> None:
     writes = {
         (method, path)
         for method, path, operation in OPERATIONS
-        if method != "GET" and _touches_a_patient(path, operation)
+        if method != "GET"
+        and _touches_a_patient(path, operation)
+        # A conta do paciente segue o próprio vínculo; `test_portal` cobre.
+        and not path.startswith(PATIENT_ONLY)
     }
     assert writes == {*BY_LINK, *BY_INSTITUTION, *ELSEWHERE}
 
@@ -404,13 +435,13 @@ def test_only_a_current_relationship_reads_a_patient(client: TestClient, scene) 
     reads = [
         (path, _required_query(operation))
         for method, path, operation in OPERATIONS
-        if method == "GET" and "{patient_id}" in path
+        if method == "GET" and "{patient_id}" in path and not path.startswith(PATIENT_ONLY)
     ]
     assert len(reads) > 5
     opened, refused = [], []
     for path, query in reads:
         target = _filled(path, str(scene["patient"]))
-        managed_by_institution = path.startswith("/api/access/")
+        managed_by_institution = path.startswith(("/api/access/", "/api/portal-admin/"))
         for name, headers in scene["people"].items():
             status = client.get(target, headers=headers, params=query).status_code
             if name == "ligado":

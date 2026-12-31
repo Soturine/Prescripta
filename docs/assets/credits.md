@@ -1,5 +1,10 @@
 # Créditos de Assets
 
+## v1.6.0
+
+Mesmas fontes, ícones e script da v1.5.0. As capturas de `docs/assets/current/` e `docs/assets/v1.6.0/` foram
+refeitas com esta versão e ganharam três telas: acessos ao portal, liberação de um registro e o portal no telefone.
+
 ## v1.5.0
 
 Mesmas fontes, ícones e script da v1.4.0. As capturas de `docs/assets/current/` e `docs/assets/v1.5.0/` foram

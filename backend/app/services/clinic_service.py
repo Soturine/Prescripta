@@ -50,12 +50,12 @@ from app.domain.clinic import (
     WeeklyWindow,
     as_utc,
     free_slots,
-    neutral_reminder,
     next_status,
     overlaps,
     windows_on,
     zone,
 )
+from app.domain.messaging import MessageKind
 from app.domain.organization import Access, Limit, Module
 from app.domain.user import Capability
 from app.schemas.clinic_schema import (
@@ -74,6 +74,7 @@ from app.schemas.clinic_schema import (
 )
 from app.services.audit_service import AuditService
 from app.services.clinical_access_service import FOLLOW_UP_TEAM
+from app.services.message_outbox import MessageOutbox
 from app.services.normalizer import normalize_text
 from app.services.organization_service import OrganizationService, access_to, modules_of
 
@@ -184,6 +185,14 @@ class ClinicService:
     def create_service(self, payload: ServiceCreate) -> ClinicServiceModel:
         return self._add_named(ClinicServiceModel(**payload.model_dump()), "clinic_service")
 
+    def offer_in_portal(self, service_id: int, offered: bool) -> ClinicServiceModel:
+        service = self._owned(ClinicServiceModel, service_id)
+        service.portal_bookable = offered
+        self._audit(
+            "clinic.service.portal_changed", "clinic_service", service.id, {"offered": offered}
+        )
+        return service
+
     def create_resource(self, payload: ResourceCreate) -> ClinicResourceModel:
         self._owned(ClinicLocationModel, payload.location_id)
         return self._add_named(ClinicResourceModel(**payload.model_dump()), "clinic_resource")
@@ -226,7 +235,7 @@ class ClinicService:
         )
         self.db.add(record)
         self.db.flush()
-        statement = self._occupying(record.starts_at, record.ends_at)
+        statement = self.occupying(record.starts_at, record.ends_at)
         if record.location_id is not None:
             statement = statement.where(ClinicAppointmentModel.location_id == record.location_id)
         if record.practitioner_id is not None:
@@ -370,6 +379,22 @@ class ClinicService:
             )
         )
 
+    def requested(self) -> list[ClinicAppointmentModel]:
+        """Tudo o que ainda espera resposta, em qualquer unidade e data."""
+
+        return list(
+            self.db.scalars(
+                select(ClinicAppointmentModel)
+                .where(
+                    ClinicAppointmentModel.institution_id == self.institution_id,
+                    ClinicAppointmentModel.status == AppointmentStatus.REQUESTED.value,
+                    ClinicAppointmentModel.starts_at > datetime.now(UTC),
+                )
+                .order_by(ClinicAppointmentModel.starts_at, ClinicAppointmentModel.id)
+                .limit(200)
+            )
+        )
+
     def events(self, appointment_id: int) -> list[ClinicAppointmentEventModel]:
         self.appointment(appointment_id)
         return list(
@@ -498,7 +523,11 @@ class ClinicService:
         record.version += 1
         if target in RELEASED:
             self._drop_reminders(record.id)
+        if payload.action == AppointmentAction.APPROVE:
+            self._plan_reminder(record)
         self._event(record, payload.action, previous, reason=payload.reason_code)
+        if payload.action in {AppointmentAction.APPROVE, AppointmentAction.CANCEL}:
+            self._tell(record)
         self.db.flush()
         return record
 
@@ -530,6 +559,7 @@ class ClinicService:
             )
         record.series_detached = record.series_id is not None
         self.moved(record, payload.reason_code, details)
+        self._tell(record)
         self.db.flush()
         self.db.refresh(record)
         return record
@@ -820,25 +850,48 @@ class ClinicService:
     def request_from_invite(
         self, invite: ClinicBookingInviteModel, starts_at: datetime
     ) -> ClinicAppointmentModel:
-        service, location = self._bookable(invite.service_id, invite.location_id)
-        self._practitioner(invite.practitioner_id)
-        self._serialize(invite.practitioner_id, invite.patient_id)
+        record = self.request(
+            patient_id=invite.patient_id,
+            service_id=invite.service_id,
+            location_id=invite.location_id,
+            practitioner_id=invite.practitioner_id,
+            starts_at=starts_at,
+            origin="patient_request",
+        )
+        invite.appointment_id = record.id
+        self.db.flush()
+        return record
+
+    def request(
+        self,
+        *,
+        patient_id: int,
+        service_id: int,
+        location_id: int,
+        practitioner_id: int,
+        starts_at: datetime,
+        origin: str,
+    ) -> ClinicAppointmentModel:
+        """Pedido de quem é atendido: segura o horário até a clínica responder."""
+
+        service, location = self._bookable(service_id, location_id)
+        self._practitioner(practitioner_id)
+        self._serialize(practitioner_id, patient_id)
         record = self._reserve(
             ClinicAppointmentModel(
                 institution_id=self.institution_id,
-                patient_id=invite.patient_id,
-                practitioner_id=invite.practitioner_id,
+                patient_id=patient_id,
+                practitioner_id=practitioner_id,
                 location_id=location.id,
                 service_id=service.id,
                 status=AppointmentStatus.REQUESTED.value,
-                origin="patient_request",
+                origin=origin,
             ),
             service,
             location,
             as_utc(starts_at),
             fit_in=False,
         )
-        invite.appointment_id = record.id
         self._event(record, "request", None)
         self.db.flush()
         return record
@@ -846,40 +899,19 @@ class ClinicService:
     # Lembretes ----------------------------------------------------------------------------
 
     def dispatch_reminders(self) -> dict[str, int]:
-        """Entrega simulada: grava o texto neutro e marca como enviado. Reexecutar não reenvia."""
+        return MessageOutbox(self.db, self.institution_id, self.user).dispatch()
 
-        now = datetime.now(UTC)
-        sent = cancelled = 0
-        for reminder in self.db.scalars(
-            select(ClinicReminderModel)
-            .where(
-                ClinicReminderModel.institution_id == self.institution_id,
-                ClinicReminderModel.status == "pending",
-                ClinicReminderModel.due_at <= now,
+    def _tell(self, record: ClinicAppointmentModel) -> None:
+        """Avisa quem usa o portal, quando a mudança veio da clínica."""
+
+        if self.user is not None and as_utc(record.starts_at) > datetime.now(UTC):
+            self.db.flush()
+            MessageOutbox(self.db, self.institution_id).notify(
+                MessageKind.APPOINTMENT_CHANGED,
+                record.patient_id,
+                f"{record.id}:{record.version}",
+                appointment=record,
             )
-            .order_by(ClinicReminderModel.id)
-            .limit(500)
-            .with_for_update(skip_locked=True)
-        ):
-            record = self.db.get(ClinicAppointmentModel, reminder.appointment_id)
-            if record is None or record.status not in RESCHEDULABLE or (
-                as_utc(record.starts_at) <= now
-            ):
-                reminder.status = "cancelled"
-                cancelled += 1
-                continue
-            reminder.body = neutral_reminder(
-                record.starts_at, zone(record.location.timezone), record.location.name
-            )
-            reminder.status, reminder.sent_at = "sent", now
-            sent += 1
-        self._audit(
-            "clinic.reminders.dispatched",
-            "clinic_reminder",
-            None,
-            {"sent": sent, "cancelled": cancelled, "channel": "mock"},
-        )
-        return {"sent": sent, "cancelled": cancelled}
 
     # Apoio --------------------------------------------------------------------------------
 
@@ -922,7 +954,7 @@ class ClinicService:
             raise ClinicError("in_the_past", "Escolha um horário futuro.")
         if not fit_in:
             self._require_available(record.practitioner_id, location, (starts_at, ends_at))
-        for other in self.db.scalars(self._occupying(starts_at, occupied_until)):
+        for other in self.db.scalars(self.occupying(starts_at, occupied_until)):
             if other.id == record.id:
                 continue
             if other.practitioner_id == record.practitioner_id:
@@ -1024,7 +1056,7 @@ class ClinicService:
             *self._blocks(practitioner_id, location_id, begin, end),
         ]
 
-    def _occupying(self, begin: datetime, end: datetime):
+    def occupying(self, begin: datetime, end: datetime):
         return select(ClinicAppointmentModel).where(
             ClinicAppointmentModel.institution_id == self.institution_id,
             ClinicAppointmentModel.status.not_in(RELEASED),
@@ -1081,15 +1113,16 @@ class ClinicService:
             )
 
     def _plan_reminder(self, record: ClinicAppointmentModel) -> None:
-        if record.reminder_opt_in:
-            self.db.add(
-                ClinicReminderModel(
-                    appointment_id=record.id,
-                    appointment_version=record.version,
-                    institution_id=self.institution_id,
-                    due_at=as_utc(record.starts_at) - REMINDER_LEAD,
-                )
+        """Fica planejado para todos; na hora, só recebe quem ligou os avisos."""
+
+        self.db.add(
+            ClinicReminderModel(
+                appointment_id=record.id,
+                appointment_version=record.version,
+                institution_id=self.institution_id,
+                due_at=as_utc(record.starts_at) - REMINDER_LEAD,
             )
+        )
 
     def _drop_reminders(self, appointment_id: int) -> None:
         for reminder in self.db.scalars(
@@ -1099,6 +1132,10 @@ class ClinicService:
             )
         ):
             reminder.status = "cancelled"
+        # O que já estava na caixa, à espera do fim do silêncio, sairia além do lembrete novo.
+        MessageOutbox(self.db, self.institution_id).withdraw(
+            MessageKind.APPOINTMENT_REMINDER, str(appointment_id)
+        )
 
     def _event(
         self,

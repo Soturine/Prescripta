@@ -54,6 +54,11 @@ class ServiceCreate(StrictModel):
     name: str = Field(min_length=2, max_length=120)
     duration_minutes: int = Field(ge=5, le=480)
     buffer_minutes: int = Field(default=0, ge=0, le=120)
+    portal_bookable: bool = False
+
+
+class ServicePortal(StrictModel):
+    portal_bookable: bool
 
 
 class ResourceCreate(StrictModel):
@@ -111,6 +116,7 @@ class LocationRead(NamedRead):
 class ServiceRead(NamedRead):
     duration_minutes: int
     buffer_minutes: int
+    portal_bookable: bool
 
 
 class ResourceRead(NamedRead):
@@ -400,3 +406,8 @@ class PublicBookingRead(BaseModel):
 class ReminderDispatchRead(BaseModel):
     sent: int
     cancelled: int
+    # Fora de hora ou canal ocupado: sai na próxima vez.
+    postponed: int
+    failed: int
+    # Lembrete combinado com alguém que não recebe mensagens: a clínica precisa ligar.
+    without_contact: int

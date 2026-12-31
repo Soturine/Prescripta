@@ -22,7 +22,7 @@ export type ReasonCode = (typeof REASON_CODES)[number];
 
 export type Named = { id: number; name: string };
 export type ClinicLocation = Named & { timezone: string };
-export type ClinicService = Named & { duration_minutes: number; buffer_minutes: number };
+export type ClinicService = Named & { duration_minutes: number; buffer_minutes: number; portal_bookable: boolean };
 export type ClinicResource = Named & { location_id: number };
 
 /** Hora local da unidade; `weekday` 0 é segunda-feira. */

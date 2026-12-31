@@ -99,6 +99,8 @@ export type Capability =
   | "schedule.read_unit"
   | "schedule.manage"
   | "schedule.configure"
+  | "portal.manage"
+  | "portal.share"
   | "encounter.conduct"
   | "record.read"
   | "record.write"

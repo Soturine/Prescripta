@@ -18,7 +18,7 @@ seu perfil. As regras completas estão em [agenda e atendimento](../product/clin
 2. Busque o paciente pelo nome. Se ele não existir, escolha **Cadastrar paciente** e preencha nome e nascimento.
    Depois escolha serviço e profissional.
 3. Escolha um dos horários livres. O sistema mostra apenas os que cabem na disponibilidade.
-4. Reserve uma sala se precisar. Marque o lembrete só se o paciente autorizou.
+4. Reserve uma sala se precisar. A marca de lembrete anota o que o paciente quer. O aviso só sai se ele ligar um canal no [portal](patient-portal.md).
 5. Confirme.
 
 Se outra pessoa ocupar o horário antes, você vê o conflito e continua no formulário. Um **encaixe**

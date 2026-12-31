@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import FormField from "../components/FormField";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
+import ReleaseButton from "../components/portal/ReleaseButton";
 import RecordFormFields from "../components/records/RecordFormFields";
 import RecordReading from "../components/records/RecordReading";
 import Badge from "../components/ui/Badge";
@@ -36,7 +37,12 @@ export default function RecordPage() {
   return (
     <div className="grid gap-6">
       <PageHeader
-        actions={<Link className="btn-secondary" to={`/patients/${record.patient_id}/records`}>{t("records.allOfPatient")}</Link>}
+        actions={
+          <>
+            <Link className="btn-secondary" to={`/patients/${record.patient_id}/records`}>{t("records.allOfPatient")}</Link>
+            {record.status === "signed" && record.record_class === "chart" ? <ReleaseButton patientId={record.patient_id} recordId={record.id} title={record.title} /> : null}
+          </>
+        }
         description={t(record.status === "signed" ? "records.signedBy" : "records.startedBy", {
           name: record.author_name,
           profession: translateCode("professions", record.author_profession),

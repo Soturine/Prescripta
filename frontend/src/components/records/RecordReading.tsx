@@ -1,12 +1,17 @@
 import { useTranslation } from "react-i18next";
 
 import { currentLocale } from "../../i18n";
-import type { Answer, ClinicalRecord, FormFieldDefinition } from "../../types/record";
+import type { Addendum, Answer, ClinicalRecord, FormFieldDefinition } from "../../types/record";
 import { formatDateTime } from "../../utils/formatters";
 import { isEmpty, shownFields } from "../../utils/recordForm";
 import { formatDay } from "../../utils/zonedTime";
 
-export default function RecordReading({ record }: { record: ClinicalRecord }) {
+type Readable = Pick<ClinicalRecord, "form" | "answers" | "absences"> & {
+  addenda_list: (Omit<Addendum, "id" | "reason"> & Partial<Pick<Addendum, "id" | "reason">>)[];
+};
+
+/** Também é a leitura do portal, que recebe só o que foi liberado: sem motivo interno nem número. */
+export default function RecordReading({ record }: { record: Readable }) {
   const { t } = useTranslation();
   const shown = shownFields(record.form, record.answers);
   const labels = new Map(record.form.sections.flatMap((section) => section.fields.map((field) => [field.key, field.label])));
@@ -42,8 +47,8 @@ export default function RecordReading({ record }: { record: ClinicalRecord }) {
         <section aria-labelledby="addenda" className="grid gap-3">
           <h2 className="border-b border-slate-200 pb-2 text-lg font-bold" id="addenda">{t("records.addenda")}</h2>
           <ol className="grid gap-3">
-            {record.addenda_list.map((item) => (
-              <li className="border-l-3 border-amber-300 pl-4" key={item.id}>
+            {record.addenda_list.map((item, index) => (
+              <li className="border-l-3 border-amber-300 pl-4" key={index}>
                 <p className="text-sm font-bold">
                   {t(`records.kinds.${item.kind}`)}
                   {item.field_key ? `: ${labels.get(item.field_key) ?? item.field_key}` : null}

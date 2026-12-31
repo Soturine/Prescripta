@@ -1,5 +1,5 @@
 import json
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from functools import lru_cache
 from pathlib import Path
 
@@ -88,7 +88,13 @@ def finish_denied_request(db: Session) -> bool:
 
 
 def init_db() -> None:
-    from app.database import clinic_models, models, record_models  # noqa: F401
+    from app.database import (  # noqa: F401
+        clinic_models,
+        message_models,
+        models,
+        portal_models,
+        record_models,
+    )
 
     if not is_local_environment(settings.environment):
         _verify_migration_head()
@@ -285,6 +291,8 @@ def _ensure_sqlite_v04_columns() -> None:
         _allow_unanswered_sqlite_flags(connection)
         _separate_sqlite_identities(connection)
         _open_sqlite_records(connection)
+        _open_sqlite_portal(connection)
+        _open_sqlite_messages(connection)
 
 
 def _separate_sqlite_identities(connection: Connection) -> None:
@@ -376,14 +384,59 @@ def _open_sqlite_records(connection: Connection) -> None:
         "ALTER TABLE patients RENAME COLUMN weight_kg_optional TO weight_kg",
     ):
         connection.execute(text(statement))
+    _grant_sqlite(connection, _RECORD_GRANTS)
+
+
+# Igual à migração bc3d4e5f6071. `None` vale para qualquer profissão.
+_PORTAL_GRANTS = (
+    ("portal.manage", None, "schedule.manage"),
+    ("portal.manage", None, "organization.manage"),
+    ("portal.share", None, "record.write"),
+)
+
+
+def _open_sqlite_portal(connection: Connection) -> None:
+    """Mesmo efeito da migração bc3d4e5f6071. A coluna que falta marca o arquivo ainda antigo."""
+
+    names = {row[1] for row in connection.execute(text("PRAGMA table_info(clinic_services)"))}
+    if "portal_bookable" in names:
+        return
+    connection.execute(
+        text("ALTER TABLE clinic_services ADD COLUMN portal_bookable BOOLEAN NOT NULL DEFAULT 0")
+    )
+    _grant_sqlite(connection, _PORTAL_GRANTS)
+
+
+def _open_sqlite_messages(connection: Connection) -> None:
+    """Mesmo efeito da migração de5f60718293. O texto do lembrete deixou de ser guardado."""
+
+    columns = {row[1] for row in connection.execute(text("PRAGMA table_info(clinic_reminders)"))}
+    if "body" not in columns:
+        return
+    for statement in (
+        "ALTER TABLE clinic_reminders ADD COLUMN released_at DATETIME",
+        "UPDATE clinic_reminders SET released_at = sent_at, status = 'released' "
+        "WHERE status = 'sent'",
+        "ALTER TABLE clinic_reminders DROP COLUMN sent_at",
+        "ALTER TABLE clinic_reminders DROP COLUMN channel",
+        "ALTER TABLE clinic_reminders DROP COLUMN body",
+    ):
+        connection.execute(text(statement))
+
+
+def _grant_sqlite(
+    connection: Connection, grants: Iterable[tuple[str, set[str] | None, str]]
+) -> None:
     for user_id, profession, stored in connection.execute(
         text("SELECT id, profession, capabilities FROM users")
     ).all():
         held = json.loads(stored or "[]")
         new = [
             name
-            for name, professions, needed in _RECORD_GRANTS
-            if profession in professions and needed in held and name not in held
+            for name, professions, needed in grants
+            if (professions is None or profession in professions)
+            and needed in held
+            and name not in held
         ]
         if new:
             connection.execute(

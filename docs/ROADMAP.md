@@ -112,6 +112,12 @@ demonstrativa enquanto não existir validação independente.
 - entregue: leitura local de página digitalizada, em três idiomas, com acertos medidos;
 - entregue: jornadas completas de consultório de psicologia e de clínica com várias profissões.
 
+## v1.6.0 — Portal do paciente
+
+- entregue: conta própria do paciente, com responsáveis e pessoas autorizadas por prazo e recorte;
+- entregue: pedido de horário, conteúdo liberado item a item, envio de exame com conferência e pedidos sobre dados;
+- entregue: avisos com escolha de canal, silêncio, nova tentativa e confirmação assinada, em canal simulado.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
@@ -129,7 +135,7 @@ seria preciso:
 
 | Tema | Falta |
 | --- | --- |
-| Identidade | OIDC, envio de convite por e-mail e recuperação de senha |
+| Identidade | OIDC, envio de convite por e-mail, prova de posse do e-mail e recuperação de senha da equipe |
 | Ciclo de vida | Prazo de guarda por profissão e exclusão que alcance as cópias de segurança |
 | Operação | Alertas, metas de recuperação medidas em ambiente real e resposta a incidentes |
 | Comercial | Cobrança e contrato |

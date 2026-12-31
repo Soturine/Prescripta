@@ -29,6 +29,12 @@ WRITABLE_WHEN_READ_ONLY = (
 )
 
 
+# Encerrar um acesso protege alguém e nunca pode depender do plano da clínica.
+ENDS_ACCESS = tuple(
+    f"{settings.api_prefix}/portal-admin/{what}/" for what in ("links", "invitations", "shares")
+)
+
+
 def _check_organization(user: UserModel, request: Request) -> None:
     access = access_to(user.institution)
     if access is Access.CLOSED:
@@ -40,6 +46,7 @@ def _check_organization(user: UserModel, request: Request) -> None:
         access is Access.READ_ONLY
         and request.method not in {"GET", "HEAD", "OPTIONS"}
         and not request.url.path.startswith(WRITABLE_WHEN_READ_ONLY)
+        and not (request.method == "DELETE" and request.url.path.startswith(ENDS_ACCESS))
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

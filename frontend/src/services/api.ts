@@ -147,7 +147,7 @@ export function sameLoopbackHost(apiUrl: string, pageHost: string): string {
   return url.href;
 }
 
-const baseURL = sameLoopbackHost(
+export const baseURL = sameLoopbackHost(
   import.meta.env.VITE_API_URL || "http://localhost:8000/api",
   window.location.hostname,
 );

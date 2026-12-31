@@ -36,6 +36,7 @@ class OrganizationKind(StrEnum):
 class Module(StrEnum):
     SCHEDULING = "scheduling"
     RECORDS = "records"
+    PORTAL = "portal"
     MEDICATION_SAFETY = "medication_safety"
     PHARMACY = "pharmacy"
     EVIDENCE = "evidence"
@@ -50,6 +51,7 @@ class Limit(StrEnum):
 
 
 MODULE_REQUIRES: dict[Module, tuple[Module, ...]] = {
+    Module.PORTAL: (Module.SCHEDULING,),
     Module.MEDICATION_SAFETY: (Module.RECORDS,),
     Module.PHARMACY: (Module.RECORDS, Module.MEDICATION_SAFETY),
     Module.RESEARCH: (Module.EVIDENCE,),
@@ -65,7 +67,7 @@ class Plan:
 
 PLANS: dict[str, Plan] = {
     "practice": Plan(
-        frozenset({Module.SCHEDULING, Module.RECORDS}),
+        frozenset({Module.SCHEDULING, Module.RECORDS, Module.PORTAL}),
         {Limit.USERS: 5, Limit.PATIENTS: 500, Limit.DOCUMENT_STORAGE_MB: 500},
     ),
     "clinic": Plan(
@@ -76,6 +78,7 @@ PLANS: dict[str, Plan] = {
                 Module.MEDICATION_SAFETY,
                 Module.PHARMACY,
                 Module.EVIDENCE,
+                Module.PORTAL,
             }
         ),
         {Limit.USERS: 40, Limit.PATIENTS: 10_000, Limit.DOCUMENT_STORAGE_MB: 10_000},

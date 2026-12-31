@@ -21,7 +21,7 @@ describe("metadados centrais da interface", () => {
     for (const role of Object.keys(PROFESSIONAL_TEMPLATES) as (keyof typeof PROFESSIONAL_TEMPLATES)[]) {
       expect(areas(role), role).not.toHaveLength(0);
     }
-    expect(areas("recepcao")).toEqual(["/schedule"]);
+    expect(areas("recepcao")).toEqual(["/schedule", "/patient-portal"]);
   });
 
   it("esconde o que o plano não inclui e reserva o console a quem opera a instalação", () => {

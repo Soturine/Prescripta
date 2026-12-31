@@ -8,7 +8,12 @@ from __future__ import annotations
 
 from sqlalchemy import ColumnElement, Table, or_, select
 
-from app.database import clinic_models, record_models  # noqa: F401  (registra as tabelas)
+from app.database import (  # noqa: F401  (registra as tabelas)
+    clinic_models,
+    message_models,
+    portal_models,
+    record_models,
+)
 from app.database.models import Base
 
 TABLES = Base.metadata.tables

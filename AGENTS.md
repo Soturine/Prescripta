@@ -11,6 +11,9 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `backend/app/services/medication_counseling_extractor.py`: extrator IA/RAG de resumo prático; usa apenas fonte recuperada.
 - `backend/app/services/medication_counseling_service.py`: cache, geração e revisão humana de orientações ao paciente.
 - `backend/app/services/patient_counseling_service.py`: orientações, modo sem histórico e pergunta contextual.
+- `backend/app/services/portal_access.py`, `portal_self.py` e `portal_content.py`: conta e vínculos do paciente, o que ele
+  faz sozinho e o que a equipe libera. O portal nunca lê o prontuário direto.
+- `backend/app/services/message_outbox.py` e `message_channels.py`: caixa de saída e canal, só simulado.
 - `backend/app/services/patient_functional_profile.py`: perfil funcional do paciente.
 - `backend/app/services/comparative_analytics_service.py`: cálculos comparativos determinísticos,
   PSM/IPTW experimentais e diagnósticos; IA não calcula.
@@ -31,6 +34,7 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `frontend/src/pages`: telas de navegação.
 - `frontend/src/pages/AISettings.tsx`: tela de configuração de IA.
 - `frontend/src/pages/Protocols.tsx`: central de protocolos rápidos/emergência.
+- `frontend/src/portal`: aplicativo do paciente; não conhece a sessão nem o menu da equipe.
 - `frontend/src/components`: componentes reutilizáveis.
 - `frontend/src/i18n`: resolução de locale e catálogos estáticos PT-BR/EN-US.
 - `frontend/src/services`: cliente HTTP e integração com API.

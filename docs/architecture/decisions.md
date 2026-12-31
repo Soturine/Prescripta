@@ -459,3 +459,66 @@ Alternativas: acesso permanente a quem já atendeu seria mais simples e juntaria
 mais acompanha. Prender o acesso a horários futuros mudaria a permissão a cada remarcação feita pela recepção.
 
 Limite: o prazo é decidido por quem atende. O sistema não avalia se ele é necessário.
+
+## ADR 038 — O paciente tem conta própria, fora das contas da equipe
+
+Contexto: dar a um paciente um usuário com o papel "paciente" era o caminho curto. Toda rota profissional passaria a
+receber gente de fora, e um erro de permissão em uma delas abriria a clínica.
+
+Decisão: conta, sessão, cookie e rotas do portal são outros. `/api/portal` só aceita a sessão do paciente, e as demais
+só a da equipe. A conta vale dentro de uma organização: a mesma pessoa em duas clínicas tem duas contas, e nenhuma sabe
+da outra. A interface do portal é outro aplicativo no mesmo pacote e não carrega o menu profissional. A sessão dura
+4 horas e fica no banco, então encerrar vale na hora. Duas abas do mesmo navegador dividem o cookie: cada uma manda o
+número da conta que está mostrando, e o servidor recusa o pedido quando outra conta entrou depois.
+
+Consequência: quem frequenta duas clínicas tem duas senhas. O portal não oferece segundo fator; bloqueio por tentativa,
+lista de aparelhos e aviso de troca de senha reduzem o risco, sem eliminá-lo.
+
+## ADR 039 — Acesso é um vínculo com base, recorte e prazo
+
+Contexto: "mãe vê tudo do filho" é falso em guarda disputada, na adolescência e quando a pessoa cresce. O sistema não
+sabe julgar isso.
+
+Decisão: cada vínculo liga uma conta a um paciente e diz a relação, o que pode ver e até quando. A própria pessoa não
+tem recorte nem prazo. Qualquer outra tem as três coisas e a base escrita por quem conferiu, com no máximo 366 dias.
+O convite vale 7 dias, serve uma vez e pede a data de nascimento do paciente. Encerrar vale no pedido seguinte.
+Um conteúdo liberado alcança outras pessoas só quando quem libera marca isso.
+
+Consequência: a clínica renova o vínculo todo ano. O sistema não confere documento, não calcula maioridade e não decide
+quem é responsável.
+
+## ADR 040 — Só aparece o que alguém liberou
+
+Contexto: mostrar o prontuário inteiro com filtros exige acertar todos os filtros, para sempre.
+
+Decisão: o portal não lê o prontuário. Ele lê liberações, feitas uma a uma por quem atende: um documento, um registro
+assinado ou uma orientação escrita para a pessoa. O registro liberado guarda quais complementos existiam naquele dia;
+o que veio depois não aparece, e a equipe e o paciente veem que há algo mais novo. Campo reservado a uma profissão fica
+de fora e a tela da equipe diz qual. Registro restrito da psicologia nunca sai. Risco calculado, auditoria e rascunho
+não têm rota no portal.
+
+O que o paciente manda passa pela mesma conferência de arquivo dos laudos e espera uma pessoa. Só entra no prontuário
+quando ela aceita. Pedido de correção, cópia ou exclusão tem responsável e resposta, e responder não altera dado algum.
+
+Retirar não exige continuar atendendo: quem liberou retira sempre, e a recepção retira vendo só quem, quando e o tipo.
+Vale também com a organização suspensa, porque suspensão não pode prender um engano no ar.
+
+Consequência: liberar dá trabalho e pode ser esquecido. Retirar impede novas leituras e não apaga cópias já baixadas.
+
+## ADR 041 — Mensagem sai de uma caixa, por canal simulado, só para quem ligou
+
+Contexto: enviar durante o pedido prende a tela ao fornecedor e, se a gravação falhar depois, avisa algo que não
+aconteceu.
+
+Decisão: o aviso é gravado na mesma transação do fato, com uma chave única que impede o segundo. Outro comando envia.
+Na hora do envio ele confere de novo se a pessoa ainda tem acesso, se o canal está ligado e se o horário não mudou.
+Silêncio das 21h às 8h no fuso da pessoa, que pode mudar. Falha temporária tenta mais quatro vezes (1, 5, 30 e 120
+minutos); depois, ou com endereço inexistente, a mensagem para em uma lista que a recepção vê. O texto nunca traz
+paciente, serviço, profissional ou conteúdo.
+
+O único canal é um simulador. A confirmação de entrega precisa de assinatura HMAC do corpo com horário de até 5 minutos,
+e cada aviso vale uma vez. Os canais começam desligados. O link de senha é a exceção: vai ao e-mail da conta mesmo com
+avisos desligados e fora do horário, porque foi a pessoa quem pediu.
+
+Consequência: sem o comando rodando, nada é enviado. O que um canal real exige está em
+[mensagens](../operations/messages.md).

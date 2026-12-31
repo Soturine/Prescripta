@@ -70,6 +70,10 @@ class ClinicServiceModel(Base):
     duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
     buffer_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     active: Mapped[bool] = mapped_column(default=True, nullable=False)
+    # A clínica escolhe o que o paciente pode pedir sozinho.
+    portal_bookable: Mapped[bool] = mapped_column(
+        default=False, server_default=false(), nullable=False
+    )
 
 
 class ClinicAvailabilityModel(Base):
@@ -305,7 +309,7 @@ class ClinicBookingInviteModel(Base):
 
 
 class ClinicReminderModel(Base):
-    """Outbox de lembretes. O único adaptador entrega em memória local; nada sai da máquina."""
+    """Quando lembrar cada horário. Na hora, vira mensagem para quem ligou os avisos no portal."""
 
     __tablename__ = "clinic_reminders"
     __table_args__ = (UniqueConstraint("appointment_id", "appointment_version"),)
@@ -318,9 +322,7 @@ class ClinicReminderModel(Base):
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
-    channel: Mapped[str] = mapped_column(String(20), default="mock", nullable=False)
-    body: Mapped[str | None] = mapped_column(String(300), nullable=True)
-    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ClinicIdempotencyModel(Base):

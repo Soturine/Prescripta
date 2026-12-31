@@ -291,7 +291,9 @@ def test_a_module_outside_the_plan_is_refused_by_the_api(operator, clinic_admin)
     answer = clinic_admin.get("/api/medications")
     assert (answer.status_code, _code(answer)) == (403, "module_disabled")
     assert clinic_admin.get("/api/patients").status_code == 200
-    assert clinic_admin.get("/api/organization").json()["modules"] == ["records", "scheduling"]
+    assert clinic_admin.get("/api/organization").json()["modules"] == [
+        "portal", "records", "scheduling"
+    ]
 
 
 def test_a_module_does_not_grant_the_capability(create_test_user) -> None:

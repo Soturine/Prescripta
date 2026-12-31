@@ -62,7 +62,8 @@
     "organization": "Organization",
     "platform": "Platform",
     "records": "My records",
-    "recordTemplates": "Record templates"
+    "recordTemplates": "Record templates",
+    "patientPortal": "Patient portal"
   },
   "shell": {
     "skipContent": "Skip to content",
@@ -1487,7 +1488,54 @@
     "protocol_prescribing_evaluate": "Evaluated protocol prescribing",
     "report_generated": "Generated a report",
     "user_clinical_profile_update": "Updated the professional profile",
-    "user_mfa_reset": "Reset a user's two-step verification"
+    "user_mfa_reset": "Reset a user's two-step verification",
+    "messages_dispatched": "Sent the queued messages",
+    "messages_retried": "Retried a message that did not go out",
+    "portal_appointment_requested": "Patient requested a visit",
+    "portal_appointment_confirm": "Patient confirmed attendance",
+    "portal_appointment_cancel": "Patient cancelled a visit",
+    "portal_export_created": "Patient downloaded a copy of the data",
+    "portal_invitation_created": "Invited to the portal",
+    "portal_invitation_revoked": "Cancelled a portal invitation",
+    "portal_link_accepted": "Accepted a portal invitation",
+    "portal_link_revoked": "Ended portal access",
+    "portal_login_failed": "Failed to sign in to the portal",
+    "portal_password_changed": "Patient changed the portal password",
+    "portal_password_link_created": "Created a portal password link",
+    "portal_password_requested": "Requested a new portal password",
+    "portal_password_reset": "Created a new password through a link",
+    "portal_preferences_changed": "Patient changed message choices",
+    "portal_request_answered": "Answered a data request",
+    "portal_request_assigned": "Assigned a data request",
+    "portal_request_sent": "Patient sent a data request",
+    "portal_session_ended": "Signed out of the portal",
+    "portal_session_opened": "Signed in to the portal",
+    "portal_settings_changed": "Changed portal settings",
+    "portal_share_created": "Released content on the portal",
+    "portal_share_downloaded": "Patient downloaded a released file",
+    "portal_share_opened": "Patient opened released content",
+    "portal_share_revoked": "Withdrew content from the portal",
+    "portal_term_accepted": "Patient read or agreed to a term",
+    "portal_term_declined": "Patient declined a term",
+    "portal_term_published": "Published a portal term",
+    "portal_term_retired": "Retired a portal term",
+    "portal_upload_accepted": "Filed a file sent by the patient",
+    "portal_upload_read": "Opened a file sent by the patient",
+    "portal_upload_rejected": "Rejected a file sent by the patient",
+    "portal_upload_sent": "Patient sent a file",
+    "clinic_service_portal_changed": "Changed whether a service is offered on the portal",
+    "clinic_setup_deactivated": "Deactivated a schedule item",
+    "clinic_setup_created": "Added a schedule item",
+    "clinic_availability_created": "Created working hours",
+    "clinic_availability_removed": "Removed working hours",
+    "clinic_block_created": "Blocked a schedule period",
+    "clinic_block_removed": "Unblocked a schedule period",
+    "clinic_directory_searched": "Searched for a patient at the front desk",
+    "clinic_waitlist_joined": "Added to the waiting list",
+    "clinic_waitlist_removed": "Removed from the waiting list",
+    "clinic_invite_created": "Created a booking invitation",
+    "dcb_staged": "Staged a DCB list for review",
+    "dcb_activated": "Activated a DCB list"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -1562,7 +1610,9 @@
     "record_read": "Read visit records",
     "record_write": "Write and sign records",
     "record_restricted": "Keep restricted psychology records",
-    "record_template_manage": "Create and publish record templates"
+    "record_template_manage": "Create and publish record templates",
+    "portal_manage": "Manage portal access",
+    "portal_share": "Release content on the portal"
   },
   "profileDescriptions": {
     "admin": "System administration without automatic clinical access.",
@@ -2342,7 +2392,8 @@
       "agenda": "Appointments",
       "waitlist": "Waitlist",
       "metrics": "Metrics",
-      "setup": "Setup"
+      "setup": "Setup",
+      "requested": "Requests"
     },
     "noLocationTitle": "No location yet",
     "noLocationBody": "An administrator needs to add a location, a service and opening hours.",
@@ -2467,7 +2518,7 @@
       "noBirthDate": "No date of birth",
       "serviceFirst": "Choose a service to see open times.",
       "reminder": "The patient agreed to a reminder",
-      "reminderHint": "Simulated message with date, time and location only.",
+      "reminderHint": "Simulated. It only goes out if the patient turns a channel on in the portal.",
       "submit": "Book appointment",
       "saving": "Booking",
       "done": "Booked: {{name}}, {{day}} at {{time}}.",
@@ -2537,9 +2588,9 @@
       "affected_one": "{{count}} existing appointment falls in this block and needs attention.",
       "affected_other": "{{count}} existing appointments fall in this block and need attention.",
       "reminders": "Reminders",
-      "remindersHint": "Simulated channel: nothing is sent to a phone or e-mail. The text has only date, time and location, and only for patients who opted in.",
+      "remindersHint": "Simulated channel: nothing is sent to phones or email. The text has only date and time. The patient chooses on the portal whether and where to receive it.",
       "dispatch": "Process due reminders",
-      "dispatched": "{{sent}} sent to the simulated channel, {{cancelled}} discarded."
+      "dispatched": "{{sent}} sent to the simulated channel, {{postponed}} postponed, {{failed}} failed, {{cancelled}} discarded, {{without_contact}} without a channel turned on by the patient."
     },
     "errors": {
       "unknown": "That could not be completed. Check your connection and try again.",
@@ -2604,6 +2655,12 @@
       "cancelled_other": "{{count}} dates cancelled.",
       "kept_one": "{{count}} stayed as it was, because it had started, passed or been moved on its own.",
       "kept_other": "{{count}} stayed as they were, because they had started, passed or been moved on their own."
+    },
+    "requested": {
+      "description": "Times requested by patients that are waiting for your answer, across all locations. The nearest comes first.",
+      "empty": "No requests waiting for an answer.",
+      "when": "{{day}}, {{time}}, at {{location}}",
+      "answer": "Answer"
     }
   },
   "publicBooking": {
@@ -2746,7 +2803,8 @@
       "pharmacy": "Clinical pharmacy",
       "evidence": "Evidence",
       "research": "Research",
-      "ai": "Assistive AI"
+      "ai": "Assistive AI",
+      "portal": "Patient portal"
     },
     "kinds": {
       "psychology": "Psychology",
@@ -3137,5 +3195,568 @@
     "confirm": "End the access of {{professional}} to this chart now?",
     "reason": "Ended by the administration",
     "loadError": "Could not load the follow-ups."
+  },
+  "portal": {
+    "name": "Patient portal",
+    "skip": "Skip to content",
+    "menu": "Portal sections",
+    "back": "Back",
+    "tryAgain": "Try again",
+    "noClinic": "To sign in, use the address your clinic sent you. Each clinic has its own.",
+    "openDemo": "Open the demonstration clinic",
+    "readOnly": "The clinic is not taking requests here right now. You can still see your information and manage your account.",
+    "contact": "To reach the clinic: {{contact}}",
+    "notUrgent": "Nobody watches this portal around the clock. In an emergency, go to an emergency department.",
+    "nobody": "No access in force. Contact the clinic to renew it.",
+    "whose": "Whose information",
+    "you": "{{name}} (you)",
+    "actingAs": {
+      "legal_representative": "You are this person's legal representative.",
+      "authorized": "This person authorized your access."
+    },
+    "accessUntil": "Access is valid until {{date}}.",
+    "sentOn": "Sent on {{date}}.",
+    "tabs": {
+      "appointments": "Visits",
+      "documents": "Documents",
+      "requests": "Requests",
+      "account": "Account"
+    },
+    "signIn": {
+      "title": "Sign in to the portal",
+      "submit": "Sign in",
+      "forgot": "I forgot my password",
+      "ended": "Your session ended, because of time or because it was closed on another device. Sign in again.",
+      "demo": "This is a demonstration. {{name}} is a fictional person with made-up data.",
+      "fill": "Fill in the fictional account",
+      "noAccount": "No access yet? Ask the front desk for an invitation."
+    },
+    "invite": {
+      "title": "Create your access",
+      "invalidTitle": "Invitation not found",
+      "about": {
+        "self": "{{name}}, {{clinic}} invited you to see your visits and documents.",
+        "legal_representative": "{{name}}, {{clinic}} invited you as a patient's legal representative.",
+        "authorized": "{{name}}, a patient of {{clinic}} authorized your access."
+      },
+      "birthDate": "Your date of birth",
+      "birthDateOther": "Patient's date of birth",
+      "birthDateHint": "Checks that the invitation reached the right person.",
+      "createPassword": "Create a password",
+      "passwordNew": "At least 8 characters. A short phrase works well.",
+      "passwordKnown": "You already have access at this clinic. Use the same password.",
+      "submit": "Create access and sign in"
+    },
+    "forgot": {
+      "title": "New password",
+      "body": "Enter the email for your access. If it exists, we send a link to create another password.",
+      "submit": "Send the link",
+      "sent": "If this email has portal access, the link arrives in a few minutes and is valid for a short time. If it does not arrive, ask the front desk for help.",
+      "back": "Go to sign in",
+      "simulated": "For now, sending is simulated and no message arrives. Ask the front desk for the link."
+    },
+    "reset": {
+      "title": "Create another password",
+      "password": "New password",
+      "submit": "Change password",
+      "done": "Password changed. Sessions open on other devices were ended."
+    },
+    "terms": {
+      "title": "Notices and permissions",
+      "none": "Nothing published by the clinic.",
+      "purpose": "What it is for: {{purpose}}",
+      "version": "Version {{version}}, {{date}}",
+      "read": "I have read it and want to continue",
+      "undecided": "You have not answered yet",
+      "notice": {
+        "yes": "Read on {{date}}",
+        "no": "Not read yet"
+      },
+      "consent": {
+        "yes": "You agreed on {{date}}",
+        "no": "You did not agree. Answered on {{date}}"
+      },
+      "accept": "Agree",
+      "decline": "Do not agree",
+      "withdraw": "Withdraw"
+    },
+    "appointments": {
+      "title": "Visits",
+      "none": "No visits scheduled.",
+      "ask": "Request a visit",
+      "returnOn": "The professional suggested a return around {{date}}. Nothing has been scheduled yet.",
+      "past_one": "See {{count}} earlier visit",
+      "past_other": "See {{count}} earlier visits",
+      "with": "{{service}} with {{name}}",
+      "card": {
+        "day": "Day",
+        "time": "Time",
+        "who": "What",
+        "where": "Where"
+      },
+      "status": {
+        "requested": "Waiting for the clinic to confirm",
+        "scheduled": "Scheduled",
+        "confirmed": "Attendance confirmed",
+        "checked_in": "Your arrival was registered",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "no_show": "Recorded as missed",
+        "unanswered": "Passed without an answer from the clinic",
+        "over": "Already passed"
+      },
+      "confirm": "Confirm I will attend",
+      "calendar": "Save to my calendar",
+      "cancel": "Cancel visit",
+      "withdraw": "Withdraw request",
+      "sure": "Do you really want to release this time?",
+      "keep": "Keep the visit",
+      "cancelNow": "Release the time",
+      "tooLate_one": "With less than {{count}} hour to go, cancellation is done with the clinic.",
+      "tooLate_other": "With less than {{count}} hours to go, cancellation is done with the clinic.",
+      "later": "After this one"
+    },
+    "booking": {
+      "title": "Request a visit",
+      "unavailable": "The clinic is not offering times here. Contact the front desk.",
+      "service": "What do you need?",
+      "location": "Where?",
+      "when": "When?",
+      "minutes_one": "{{name}}, {{count}} minute",
+      "minutes_other": "{{name}}, {{count}} minutes",
+      "free_one": "{{count}} time available",
+      "free_other": "{{count}} times available",
+      "noSlots": "No times available in these two weeks.",
+      "earlier": "Earlier dates",
+      "later": "Later dates",
+      "choose": "Choose a time to send the request.",
+      "chosen": "You chose: {{when}}, with {{name}}.",
+      "submit": "Send request",
+      "noSymptoms": "The clinic confirms before it is final. Describe symptoms only to the professional, at the visit.",
+      "sentTitle": "Request sent",
+      "sentBody": "The time is held until the clinic answers.",
+      "seeMine": "See the visits",
+      "who": "With whom?",
+      "anyone": "Any professional"
+    },
+    "documents": {
+      "title": "Released documents",
+      "none": "The clinic has not released any document here yet.",
+      "releasedBy": "Released by {{name}} on {{date}}.",
+      "until": "Available until {{date}}.",
+      "new": "New",
+      "signedBy": "Written and signed by {{name}}, {{profession}}, on {{date}}.",
+      "outdated": "This record was added to after it was released. Ask the clinic for the complete version.",
+      "download": "Download the file",
+      "questions": "Questions about what is written here? Ask the professional who did the visit."
+    },
+    "uploads": {
+      "title": "Send a file",
+      "intro": "Send a test result or report as a PDF, or photos of it. Someone at the clinic checks it before filing.",
+      "file": "PDF or photos",
+      "fileHint": "Up to 10 MB. The location and device stored in photos are not sent.",
+      "name": "What it is",
+      "nameHint": "For example: blood test from March.",
+      "note": "Note (optional)",
+      "noteHint": "Do not use for urgent matters. Nobody reads it right away.",
+      "submit": "Send file",
+      "sending": "Sending",
+      "sent": "File sent. The clinic will check it.",
+      "problems": {
+        "mixed": "Send one PDF at a time, or only photos.",
+        "tooMany": "Choose at most {{count}} photos.",
+        "unreadable": "This image could not be opened. Try a PDF or a JPEG photo.",
+        "tooBig": "The file is over 10 MB. Send fewer pages."
+      },
+      "mine": "Files sent",
+      "pages_one": "{{count}} page",
+      "pages_other": "{{count}} pages",
+      "status": {
+        "waiting": "Waiting for the clinic to check",
+        "accepted": "Filed in the record",
+        "rejected": "Not filed"
+      },
+      "reason": "Reason: {{reason}}"
+    },
+    "requests": {
+      "title": "Requests about the information",
+      "intro": "Ask to correct, copy or delete information. Someone at the clinic reads it and answers here.",
+      "kind": "What do you want to request?",
+      "kinds": {
+        "correction": "Correct information",
+        "copy": "Receive a copy",
+        "deletion": "Delete information",
+        "other": "Something else about the information"
+      },
+      "text": "Explain the request",
+      "textHint": "Do not use for symptoms or urgent matters.",
+      "submit": "Send request",
+      "sent": "Request sent.",
+      "mine": "Requests sent",
+      "none": "No requests so far.",
+      "waiting": "Waiting for the clinic.",
+      "with": "{{name}} is handling it.",
+      "outcomes": {
+        "done": "Done",
+        "partial": "Partly done",
+        "refused": "Not done"
+      },
+      "answeredBy": "Answered by {{name}} on {{date}}."
+    },
+    "profile": {
+      "title": "Details at the clinic",
+      "hint": "Something wrong? Send a correction request above.",
+      "name": "Name",
+      "birth_date": "Date of birth",
+      "phone": "Phone",
+      "email": "Email",
+      "empty": "Not provided"
+    },
+    "account": {
+      "title": "Your account",
+      "leave": "Sign out"
+    },
+    "messages": {
+      "title": "Messages outside the portal",
+      "intro": "You decide whether and where to receive them. The message only says there is something new: never the reason for the visit or its content.",
+      "channels": "I want to receive by",
+      "by_email": "Email, at {{email}}",
+      "by_sms": "SMS",
+      "by_whatsapp": "WhatsApp",
+      "phone": "Phone with country code",
+      "phoneHint": "For example: +1 555 010 0000",
+      "emailFailed": "The last email came back as a nonexistent address. Ask the clinic to correct it.",
+      "phoneFailed": "This number did not receive the last message. Check it and save again.",
+      "quiet": "Quiet hours",
+      "quiet_start": "From",
+      "quiet_end": "To",
+      "quietHint": "Nothing is sent in this interval. The message waits until it ends. Time zone: {{zone}}.",
+      "save": "Save choices",
+      "saved": "Choices saved.",
+      "language": "Language of the messages",
+      "simulated": "For now, sending is simulated: nothing reaches your email or phone. Your choice is saved."
+    },
+    "password": {
+      "title": "Password",
+      "changedOn": "Changed on {{date}}.",
+      "byClinic": "Changed on {{date}} with a link created by the clinic. Was it not you? Contact the front desk.",
+      "submit": "Change password",
+      "done": "Password changed. Other devices were signed out."
+    },
+    "devices": {
+      "title": "Devices signed in",
+      "unknown": "Unidentified device",
+      "since": "Signed in on {{date}}.",
+      "current": "This device",
+      "end": "Sign out"
+    },
+    "export": {
+      "title": "Download a copy",
+      "intro": "A file with {{name}}'s visits, released documents, uploads and requests. Anyone who opens it can read everything: keep it somewhere safe.",
+      "passwordHint": "Confirm your password to download.",
+      "submit": "Download copy",
+      "done": "Copy downloaded."
+    },
+    "errors": {
+      "unknown": "It did not work right now. Check your connection and try again.",
+      "invalid": "Check the filled-in fields.",
+      "throttled": "Too many attempts. Wait 15 minutes and try again.",
+      "not_found": "This is no longer available to you.",
+      "access_not_found": "This access has ended. Contact the clinic to renew it.",
+      "portal_login_failed": "Email or password do not match.",
+      "portal_session_ended": "Sign in again to continue.",
+      "invitation_invalid": "This invitation expired, was used or was cancelled. Ask the front desk for another.",
+      "birth_date_mismatch": "The date of birth does not match the clinic's record.",
+      "birth_date_required": "The date of birth is missing from the record. Ask the front desk to complete it.",
+      "wrong_password": "Incorrect password.",
+      "same_password": "Choose a password different from the current one.",
+      "reset_invalid": "This link expired or was already used. Ask for another.",
+      "terms_pending": "Read the clinic's notice to continue.",
+      "term_changed": "This text changed. Read the current version.",
+      "notice_is_required": "This notice must be read to continue.",
+      "organization_read_only": "The clinic is not taking requests here right now.",
+      "too_many_requests": "You already have requests waiting for the clinic. Wait for an answer.",
+      "too_many_uploads": "There are files waiting for the clinic. Wait before sending more.",
+      "already_sent": "This file was already sent and is waiting for the clinic.",
+      "download_expired": "The time to download ran out. Press the button again.",
+      "in_the_past": "This time has passed.",
+      "stale_version": "This visit just changed. Check it and try again.",
+      "invalid_transition": "The status of this visit changed. Check the card.",
+      "slot_taken": "This time was just taken. Choose another.",
+      "practitioner_busy": "This time was just taken. Choose another.",
+      "resource_busy": "This time was just taken. Choose another.",
+      "patient_busy": "There is already another visit at this time.",
+      "outside_availability": "This time is no longer offered. Choose another.",
+      "blocked": "This time is no longer offered. Choose another.",
+      "file_size": "The file is over 10 MB.",
+      "file_type": "This file is not a valid PDF.",
+      "file_encoding": "The file arrived incomplete. Try again.",
+      "file_encrypted": "The PDF has a password. Send a copy without one.",
+      "file_active_content": "The PDF has content that runs by itself and cannot be accepted. Send photos of the pages.",
+      "file_malformed": "The PDF is damaged. Try creating another or send photos.",
+      "file_timeout": "The PDF took too long to open. Send a simpler file.",
+      "too_late": "It is too close to the visit. Contact the clinic to cancel.",
+      "plan_limit_reached": "The clinic cannot receive more files right now. Tell the front desk.",
+      "too_many_questions": "You already have requests waiting for the clinic. Wait for an answer.",
+      "already_linked": "You already have access to this person.",
+      "account_changed": "Another account signed in on this browser. The screen now shows the current account."
+    },
+    "titleOf": "{{title}}: {{name}}"
+  },
+  "portalAdmin": {
+    "title": "Patient portal",
+    "description": "Who gets in, what patients sent and what the clinic announces.",
+    "address": "Address for patients:",
+    "tabsLabel": "Portal sections",
+    "tabs": {
+      "access": "Access",
+      "uploads": "Files received",
+      "requests": "Data requests",
+      "messages": "Messages sent",
+      "rules": "Rules and terms"
+    },
+    "from": "{{patient}}. Sent by {{sender}} on {{date}}.",
+    "relations": {
+      "self": "The patient",
+      "legal_representative": "Legal representative",
+      "authorized": "Person authorized by the patient"
+    },
+    "scopes": {
+      "appointments": "Visits",
+      "documents": "Released documents",
+      "requests": "Data requests"
+    },
+    "access": {
+      "choose": "Search for the patient to see and invite who gets in on their behalf.",
+      "title": "Who has access to {{name}}",
+      "none": "Nobody yet.",
+      "basisGiven": "Basis: {{basis}}",
+      "until": "Valid until {{date}}.",
+      "waiting": "Invitation open until {{date}}",
+      "blocked": "Account blocked",
+      "passwordLink": "Create password link",
+      "passwordFor": "Link for {{name}} to create another password",
+      "passwordHint": "Valid for 24 hours and shown only now. Check the person's identity before handing it over.",
+      "end": "End access",
+      "cancelInvite": "Cancel invitation",
+      "confirmEnd": "End {{name}}'s access? It takes effect immediately, on every device.",
+      "confirmCancel": "Cancel {{name}}'s invitation?",
+      "released": "What is released",
+      "releasedHint": "Titles are hidden because they may reveal health information. If something was released by mistake, withdraw it and tell the person who released it."
+    },
+    "invite": {
+      "title": "Invite",
+      "who": "Who will get in?",
+      "name": "Recipient's name",
+      "emailHint": "It will be the person's sign-in.",
+      "basis": "Basis for the access",
+      "basisHint": "For example: custody certificate checked on Feb 10. Being family is not enough.",
+      "until": "Valid until",
+      "untilHint": "One year at most. After that, the clinic checks and invites again.",
+      "scopes": "What this person sees",
+      "submit": "Create invitation",
+      "link": "Invitation for {{name}}",
+      "linkHint": "Valid for 7 days and shown only now. The system does not send it: hand it to the person. They confirm with the patient's date of birth."
+    },
+    "requests": {
+      "show": "Show",
+      "open": "Waiting for an answer",
+      "answered": "Answered",
+      "none": "No requests here",
+      "noneHint": "Correction, copy and deletion requests made on the portal appear in this list.",
+      "responsible": "Responsible",
+      "nobody": "Choose a person",
+      "me": "Me",
+      "answer": "Answer",
+      "outcome": "Outcome",
+      "text": "Answer to the patient",
+      "textHint": "The patient reads exactly this text on the portal.",
+      "nothingAutomatic": "Answering does not change or delete data. Make the change first, in the right place, respecting the record retention period.",
+      "send": "Send answer"
+    },
+    "uploads": {
+      "none": "No files waiting",
+      "noneHint": "Only files from patients you care for appear.",
+      "open": "Open the PDF",
+      "openFirst": "Open the file before filing it.",
+      "title": "Name in the record",
+      "titleHint": "Check that the file really belongs to this patient.",
+      "accept": "File in the record",
+      "refuse": "Do not file this",
+      "reason": "Reason",
+      "reasonHint": "The patient reads this text.",
+      "reject": "Reject file",
+      "cannotKeep": "Only someone who can change this patient’s record can keep the file. You can open it and, if it does not fit, refuse it."
+    },
+    "messages": {
+      "simulated": "Simulated channel",
+      "simulatedBody": "No email, SMS or WhatsApp leaves here. The list shows what would go out, without text or address. Each person turns messages on or off on the portal.",
+      "show": "Show",
+      "status": {
+        "dead": "Did not go out: need attention",
+        "pending": "Queued",
+        "sent": "Accepted by the channel",
+        "delivered": "Delivered",
+        "cancelled": "Discarded"
+      },
+      "none": "Nothing in this list.",
+      "noneDead": "No stuck messages.",
+      "kinds": {
+        "appointment_reminder": "Visit reminder",
+        "appointment_changed": "Visit change",
+        "content_released": "New content on the portal",
+        "clinic_answered": "Answer from the clinic",
+        "password_reset": "New password"
+      },
+      "channels": {
+        "email": "email",
+        "sms": "SMS",
+        "whatsapp": "WhatsApp"
+      },
+      "toBy": "To {{name}}, by {{channel}}",
+      "problems": {
+        "channel_unavailable": "The channel was down.",
+        "not_delivered": "The channel reported it was not delivered.",
+        "expired": "It was too late to send.",
+        "no_address": "No address in use.",
+        "turned_off": "The person turned this channel off.",
+        "access_ended": "The person's access ended.",
+        "appointment_changed": "The visit changed before sending.",
+        "invalid_address_email": "The email does not exist. End the access and invite again with the right address.",
+        "invalid_address_phone": "The number does not exist. The person changes the phone on the portal, under Account.",
+        "no_longer_needed": "The subject changed before sending."
+      },
+      "attempts_one": "{{count}} attempt.",
+      "attempts_other": "{{count}} attempts.",
+      "next": "Next on {{date}}.",
+      "created": "Created on {{date}}.",
+      "retry": "Try again"
+    },
+    "rules": {
+      "title": "Portal rules",
+      "hours": "Notice to cancel on the portal (hours)",
+      "hoursHint": "Closer than this, the person contacts the clinic. Zero allows cancelling until the visit.",
+      "contact": "How to reach the clinic",
+      "contactHint": "Appears in the portal footer.",
+      "sender": "Name on messages and phone calendar",
+      "senderHint": "Other people may see the phone screen. If the name reveals the specialty, use another. Empty uses neutral text.",
+      "save": "Save rules",
+      "saved": "Rules saved."
+    },
+    "offered": {
+      "title": "Services patients can request",
+      "hint": "Requests always wait for the front desk to approve."
+    },
+    "terms": {
+      "title": "Notices and permissions",
+      "intro": "The text is the clinic's responsibility and needs legal review. Publishing again creates another version; the previous one and its answers are kept. Marking it on the portal records acknowledgement and is not a legally valid signature.",
+      "none": "No text in force.",
+      "kind": "Type",
+      "kinds": {
+        "notice": "Notice",
+        "consent": "Permission"
+      },
+      "kindHints": {
+        "notice": "The person must say they have read it before seeing the data.",
+        "consent": "The person chooses. They can refuse or withdraw without losing access."
+      },
+      "readBy": "Read by {{accepted}}.",
+      "acceptedBy": "{{accepted}} agreed and {{declined}} declined.",
+      "see": "See the text",
+      "change": "Publish another version",
+      "retire": "Retire",
+      "confirmRetire": "Retire \"{{title}}\" from the portal? The answers are kept.",
+      "old_one": "{{count}} previous version kept.",
+      "old_other": "{{count}} previous versions kept.",
+      "new": "Write a new text",
+      "newVersion": "Another version of {{title}}",
+      "confirm": {
+        "notice": "Publish this notice? Everyone must read it before continuing to use the portal.",
+        "consent": "Publish this permission request? Those who answered the previous version answer again."
+      },
+      "name": "Title",
+      "purpose": "Purpose",
+      "purposeHint": "What the clinic uses this for, in one sentence.",
+      "body": "Text",
+      "bodyHint": "Write for people outside the field.",
+      "publish": "Publish",
+      "who": "Who answered",
+      "answers": {
+        "read": "Read on {{date}}",
+        "yes": "Authorized on {{date}}",
+        "no": "Declined on {{date}}"
+      }
+    },
+    "release": {
+      "action": "Release on the portal",
+      "released": "Released on the portal",
+      "title": "Release on the portal",
+      "documentBody": "The patient will be able to read and download this document. Withdrawing it prevents new reads, but does not delete copies already downloaded.",
+      "recordBody": "The patient will read the record as it is now. Fields reserved to one profession do not appear, and later additions are included only if you release it again.",
+      "others": "Also show to representatives and authorized people",
+      "othersHint": "Leave it off if the content is only for the patient, such as something a teenager said in confidence.",
+      "until": "Available until (optional)",
+      "untilHint": "Empty keeps it available until someone withdraws it.",
+      "confirm": "Release now",
+      "again": "Release the current version",
+      "readers": "Who will read: {{names}}",
+      "noReaders": "Nobody can read it for now: portal access is missing.",
+      "later": "Anyone who gets access later also finds what is already released for their type of access."
+    },
+    "releases": {
+      "title": "On the patient portal",
+      "hint": "Only what is in this list appears to the patient. Nothing is released automatically.",
+      "none": "Nothing released.",
+      "kinds": {
+        "document": "Document",
+        "record": "Record",
+        "guidance": "Guidance"
+      },
+      "by": "{{kind}} released by {{name}} on {{date}}",
+      "viewers": "Who sees it: {{names}}",
+      "noViewers": "Nobody has portal access for this patient yet.",
+      "opened": "First opened on {{date}}",
+      "unopened": "Not opened yet",
+      "withheld": "Left out: {{fields}}",
+      "newer_one": "{{count}} later addition does not appear to the patient",
+      "newer_other": "{{count}} later additions do not appear to the patient",
+      "withdraw": "Withdraw",
+      "confirmWithdraw": "Withdraw \"{{title}}\" from the portal?",
+      "onlyPatient": "Nobody sees it yet: only the patient would, and they have no portal access."
+    },
+    "guidance": {
+      "title": "Write guidance",
+      "hint": "Your own text for the patient to read. Nobody reviews it first, and it does not become part of the record.",
+      "name": "Title",
+      "text": "Text"
+    },
+    "errors": {
+      "unknown": "It did not work right now. Try again.",
+      "locked": "Too many attempts. Wait a few minutes.",
+      "not_found": "Not found, or outside what your access allows.",
+      "access_not_found": "This access had already been ended.",
+      "patient_not_found": "Patient not found.",
+      "birth_date_required": "The date of birth is missing from the record. It confirms who received the invitation.",
+      "already_linked": "This person already has access to this patient.",
+      "self_already_linked": "The patient already has an account. End that access first.",
+      "basis_required": "Write the basis for the access.",
+      "scope_required": "Choose what this person can see.",
+      "end_required": "Choose an end date, within one year.",
+      "end_in_the_past": "Choose a date from today on.",
+      "already_shared": "This is already released.",
+      "nothing_to_share": "This document has no content.",
+      "restricted_never_leaves": "Restricted records do not go to the portal. Write guidance for the person instead.",
+      "record_not_signed": "Sign the record before releasing it.",
+      "record_broken": "The content does not match the signature and cannot leave.",
+      "already_in_chart": "This file is already in the record.",
+      "already_answered": "This request was already answered.",
+      "unknown_person": "This person does not use the portal.",
+      "kind_is_fixed": "A notice cannot become a permission. Write another text.",
+      "address_must_change": "The address does not exist. For an email, end the access and invite again. For a phone, the person changes it on the portal.",
+      "plan_limit_reached": "The plan has no more room for documents.",
+      "organization_read_only": "The organization is in read-only mode.",
+      "term_changed": "Another version of this text was already published. Reload the page and read the current one before replacing it."
+    }
   }
 }

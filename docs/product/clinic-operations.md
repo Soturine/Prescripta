@@ -76,13 +76,17 @@ horário de verão não desloca a agenda. As datas aceitas vão de 2000 a 2100.
 
 ## Lembretes
 
-O lembrete é preparado 24 horas antes, com texto neutro: data, hora e unidade, sem serviço,
-profissional ou motivo. O envio usa um canal simulado que só grava o resultado. Não há integração com
-WhatsApp, e-mail ou SMS.
+O lembrete é preparado 24 horas antes e diz só data e hora: nem serviço, nem profissional, nem unidade. Só recebe quem
+ligou um canal no [portal](../user-guide/patient-portal.md). A marca de lembrete na agenda registra a vontade do
+paciente e não substitui essa escolha. O envio usa um canal simulado, com nova tentativa e lista do que não saiu. Veja
+[mensagens](../operations/messages.md).
 
 ## Pedido de horário pelo paciente
 
-Fica desligado por padrão (`PRESCRIPTA_PUBLIC_BOOKING_ENABLED=false`). Quando ligado, a recepção gera
+Há dois caminhos. Quem tem conta usa o [portal](../user-guide/patient-portal.md), escolhe entre os serviços oferecidos e
+espera a recepção aprovar. Quem não tem conta pode receber um convite avulso, descrito a seguir.
+
+O convite avulso fica desligado por padrão (`PRESCRIPTA_PUBLIC_BOOKING_ENABLED=false`). Quando ligado, a recepção gera
 um convite de uso único com validade. O link leva o código no fragmento da URL, que não chega ao
 servidor nem aos registros de acesso. O paciente escolhe um horário livre e faz um **pedido**; a
 recepção aprova ou recusa.

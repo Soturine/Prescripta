@@ -183,10 +183,3 @@ def free_slots(
             if cursor >= not_before and not any(overlaps(occupied, item) for item in busy):
                 yield (cursor, cursor + duration)
             cursor += step
-
-
-def neutral_reminder(starts_at: datetime, tz: ZoneInfo, location_name: str) -> str:
-    """Sem serviço, especialidade, profissional ou paciente: quem lê a tela não infere nada."""
-
-    local = as_utc(starts_at).astimezone(tz)
-    return f"Você tem um compromisso em {local:%d/%m/%Y} às {local:%H:%M}, {location_name}."

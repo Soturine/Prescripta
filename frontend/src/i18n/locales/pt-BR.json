@@ -62,7 +62,8 @@
     "organization": "Organização",
     "platform": "Plataforma",
     "records": "Meus registros",
-    "recordTemplates": "Modelos de registro"
+    "recordTemplates": "Modelos de registro",
+    "patientPortal": "Portal do paciente"
   },
   "shell": {
     "skipContent": "Pular para o conteúdo",
@@ -1487,7 +1488,54 @@
     "protocol_prescribing_evaluate": "Avaliou prescrição por protocolo",
     "report_generated": "Gerou relatório",
     "user_clinical_profile_update": "Atualizou o perfil profissional",
-    "user_mfa_reset": "Reiniciou a verificação em duas etapas de um usuário"
+    "user_mfa_reset": "Reiniciou a verificação em duas etapas de um usuário",
+    "messages_dispatched": "Mandou sair os avisos na fila",
+    "messages_retried": "Repetiu um aviso que não saiu",
+    "portal_appointment_requested": "Paciente pediu horário",
+    "portal_appointment_confirm": "Paciente confirmou presença",
+    "portal_appointment_cancel": "Paciente cancelou horário",
+    "portal_export_created": "Paciente baixou cópia dos dados",
+    "portal_invitation_created": "Convidou para o portal",
+    "portal_invitation_revoked": "Cancelou convite do portal",
+    "portal_link_accepted": "Aceitou convite do portal",
+    "portal_link_revoked": "Encerrou acesso ao portal",
+    "portal_login_failed": "Tentou entrar no portal e errou",
+    "portal_password_changed": "Paciente trocou a senha do portal",
+    "portal_password_link_created": "Criou link de senha do portal",
+    "portal_password_requested": "Pediu senha nova do portal",
+    "portal_password_reset": "Criou senha nova por link",
+    "portal_preferences_changed": "Paciente mudou as escolhas de aviso",
+    "portal_request_answered": "Respondeu pedido sobre dados",
+    "portal_request_assigned": "Definiu responsável por pedido sobre dados",
+    "portal_request_sent": "Paciente fez pedido sobre dados",
+    "portal_session_ended": "Saiu do portal",
+    "portal_session_opened": "Entrou no portal",
+    "portal_settings_changed": "Mudou as regras do portal",
+    "portal_share_created": "Liberou conteúdo no portal",
+    "portal_share_downloaded": "Paciente baixou arquivo liberado",
+    "portal_share_opened": "Paciente abriu conteúdo liberado",
+    "portal_share_revoked": "Retirou conteúdo do portal",
+    "portal_term_accepted": "Paciente leu ou autorizou um termo",
+    "portal_term_declined": "Paciente não autorizou um termo",
+    "portal_term_published": "Publicou termo no portal",
+    "portal_term_retired": "Retirou termo do portal",
+    "portal_upload_accepted": "Guardou arquivo enviado pelo paciente",
+    "portal_upload_read": "Abriu arquivo enviado pelo paciente",
+    "portal_upload_rejected": "Recusou arquivo enviado pelo paciente",
+    "portal_upload_sent": "Paciente enviou arquivo",
+    "clinic_service_portal_changed": "Mudou a oferta de um serviço no portal",
+    "clinic_setup_deactivated": "Desativou um item da agenda",
+    "clinic_setup_created": "Cadastrou um item da agenda",
+    "clinic_availability_created": "Criou horário de atendimento",
+    "clinic_availability_removed": "Removeu horário de atendimento",
+    "clinic_block_created": "Bloqueou um período da agenda",
+    "clinic_block_removed": "Desbloqueou um período da agenda",
+    "clinic_directory_searched": "Procurou paciente na recepção",
+    "clinic_waitlist_joined": "Incluiu na lista de espera",
+    "clinic_waitlist_removed": "Tirou da lista de espera",
+    "clinic_invite_created": "Criou convite para pedir horário",
+    "dcb_staged": "Preparou uma lista DCB para conferência",
+    "dcb_activated": "Ativou uma lista DCB"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -1562,7 +1610,9 @@
     "record_read": "Ler registros de atendimento",
     "record_write": "Escrever e assinar registros",
     "record_restricted": "Guardar registros restritos da psicologia",
-    "record_template_manage": "Criar e publicar modelos de registro"
+    "record_template_manage": "Criar e publicar modelos de registro",
+    "portal_manage": "Cuidar dos acessos ao portal",
+    "portal_share": "Liberar conteúdo no portal"
   },
   "profileDescriptions": {
     "admin": "Administração do sistema sem acesso clínico automático.",
@@ -2342,7 +2392,8 @@
       "agenda": "Compromissos",
       "waitlist": "Lista de espera",
       "metrics": "Indicadores",
-      "setup": "Configuração"
+      "setup": "Configuração",
+      "requested": "Pedidos"
     },
     "noLocationTitle": "Nenhuma unidade cadastrada",
     "noLocationBody": "Quem administra precisa cadastrar uma unidade, um serviço e os horários de atendimento.",
@@ -2466,8 +2517,8 @@
       "bornOn": "Nascimento: {{date}}",
       "noBirthDate": "Sem data de nascimento",
       "serviceFirst": "Escolha o serviço para ver os horários livres.",
-      "reminder": "O paciente autorizou lembrete",
-      "reminderHint": "Mensagem simulada, só com data, hora e unidade.",
+      "reminder": "O paciente quer lembrete",
+      "reminderHint": "Simulado. Só sai se o paciente ligar um canal no portal.",
       "submit": "Marcar horário",
       "saving": "Marcando",
       "done": "Horário marcado: {{name}}, {{day}} às {{time}}.",
@@ -2537,9 +2588,9 @@
       "affected_one": "{{count}} compromisso já marcado cai neste bloqueio e precisa de atenção.",
       "affected_other": "{{count}} compromissos já marcados caem neste bloqueio e precisam de atenção.",
       "reminders": "Lembretes",
-      "remindersHint": "Canal simulado: nada é enviado a telefone ou e-mail. O texto traz só data, hora e unidade, e apenas para quem autorizou.",
+      "remindersHint": "Canal simulado: nada é enviado a telefone ou e-mail. O texto traz só data e hora. Quem escolhe receber, e por onde, é o paciente, no portal.",
       "dispatch": "Processar lembretes vencidos",
-      "dispatched": "{{sent}} enviados ao canal simulado, {{cancelled}} descartados."
+      "dispatched": "{{sent}} enviados ao canal simulado, {{postponed}} adiados, {{failed}} com falha, {{cancelled}} descartados, {{without_contact}} sem canal ligado pelo paciente."
     },
     "errors": {
       "unknown": "Não foi possível concluir. Verifique a conexão e tente de novo.",
@@ -2604,6 +2655,12 @@
       "cancelled_other": "{{count}} datas canceladas.",
       "kept_one": "{{count}} ficou como estava, por já ter começado, passado ou sido remarcada à parte.",
       "kept_other": "{{count}} ficaram como estavam, por já terem começado, passado ou sido remarcadas à parte."
+    },
+    "requested": {
+      "description": "Horários pedidos por pacientes que esperam a sua resposta, de todas as unidades. O mais próximo vem primeiro.",
+      "empty": "Nenhum pedido esperando resposta.",
+      "when": "{{day}}, {{time}}, em {{location}}",
+      "answer": "Responder"
     }
   },
   "publicBooking": {
@@ -2746,7 +2803,8 @@
       "pharmacy": "Farmácia clínica",
       "evidence": "Evidências",
       "research": "Pesquisa",
-      "ai": "IA assistiva"
+      "ai": "IA assistiva",
+      "portal": "Portal do paciente"
     },
     "kinds": {
       "psychology": "Psicologia",
@@ -3137,5 +3195,568 @@
     "confirm": "Encerrar o acesso de {{professional}} a esta ficha agora?",
     "reason": "Encerrado pela administração",
     "loadError": "Não foi possível carregar os acompanhamentos."
+  },
+  "portal": {
+    "name": "Portal do paciente",
+    "skip": "Ir para o conteúdo",
+    "menu": "Partes do portal",
+    "back": "Voltar",
+    "tryAgain": "Tentar de novo",
+    "noClinic": "Para entrar, use o endereço que a sua clínica mandou. Cada clínica tem o seu.",
+    "openDemo": "Abrir a clínica de demonstração",
+    "readOnly": "A clínica não está recebendo pedidos por aqui agora. Você ainda pode ver os seus dados e cuidar da sua conta.",
+    "contact": "Para falar com a clínica: {{contact}}",
+    "notUrgent": "Ninguém acompanha este portal o tempo todo. Em uma emergência, procure um pronto-socorro.",
+    "nobody": "Nenhum acesso em vigor. Fale com a clínica para renovar.",
+    "whose": "De quem são os dados",
+    "you": "{{name}} (você)",
+    "actingAs": {
+      "legal_representative": "Você responde legalmente por esta pessoa.",
+      "authorized": "Esta pessoa autorizou o seu acesso."
+    },
+    "accessUntil": "O acesso vale até {{date}}.",
+    "sentOn": "Enviado em {{date}}.",
+    "tabs": {
+      "appointments": "Horários",
+      "documents": "Documentos",
+      "requests": "Pedidos",
+      "account": "Conta"
+    },
+    "signIn": {
+      "title": "Entrar no portal",
+      "submit": "Entrar",
+      "forgot": "Esqueci minha senha",
+      "ended": "Sua entrada terminou, por tempo ou porque foi encerrada em outro aparelho. Entre de novo.",
+      "demo": "Esta é uma demonstração. {{name}} é uma pessoa fictícia, com dados inventados.",
+      "fill": "Preencher com a conta fictícia",
+      "noAccount": "Ainda não tem acesso? Peça um convite na recepção."
+    },
+    "invite": {
+      "title": "Criar seu acesso",
+      "invalidTitle": "Convite não encontrado",
+      "about": {
+        "self": "{{name}}, {{clinic}} convidou você para ver os seus horários e documentos.",
+        "legal_representative": "{{name}}, {{clinic}} convidou você como responsável legal de um paciente.",
+        "authorized": "{{name}}, um paciente de {{clinic}} autorizou o seu acesso."
+      },
+      "birthDate": "Sua data de nascimento",
+      "birthDateOther": "Data de nascimento do paciente",
+      "birthDateHint": "Confere que o convite chegou à pessoa certa.",
+      "createPassword": "Crie uma senha",
+      "passwordNew": "Pelo menos 8 caracteres. Uma frase curta funciona bem.",
+      "passwordKnown": "Você já tem acesso nesta clínica. Use a mesma senha.",
+      "submit": "Criar acesso e entrar"
+    },
+    "forgot": {
+      "title": "Senha nova",
+      "body": "Escreva o e-mail do seu acesso. Se ele existir, mandamos um link para criar outra senha.",
+      "submit": "Mandar o link",
+      "sent": "Se este e-mail tem acesso ao portal, o link chega em alguns minutos e vale por pouco tempo. Se não chegar, peça ajuda na recepção.",
+      "back": "Ir para a entrada",
+      "simulated": "Por enquanto os envios são simulados e nenhuma mensagem chega. Peça o link na recepção."
+    },
+    "reset": {
+      "title": "Criar outra senha",
+      "password": "Senha nova",
+      "submit": "Trocar a senha",
+      "done": "Senha trocada. As entradas abertas em outros aparelhos foram encerradas."
+    },
+    "terms": {
+      "title": "Avisos e autorizações",
+      "none": "Nada publicado pela clínica.",
+      "purpose": "Para que serve: {{purpose}}",
+      "version": "Versão {{version}}, de {{date}}",
+      "read": "Li e quero continuar",
+      "undecided": "Você ainda não respondeu",
+      "notice": {
+        "yes": "Lido em {{date}}",
+        "no": "Ainda não lido"
+      },
+      "consent": {
+        "yes": "Você autorizou em {{date}}",
+        "no": "Você não autorizou. Resposta de {{date}}"
+      },
+      "accept": "Autorizar",
+      "decline": "Não autorizar",
+      "withdraw": "Voltar atrás"
+    },
+    "appointments": {
+      "title": "Horários",
+      "none": "Nenhum horário marcado.",
+      "ask": "Pedir um horário",
+      "returnOn": "O profissional sugeriu um retorno por volta de {{date}}. Nada foi marcado ainda.",
+      "past_one": "Ver {{count}} horário anterior",
+      "past_other": "Ver {{count}} horários anteriores",
+      "with": "{{service}} com {{name}}",
+      "card": {
+        "day": "Dia",
+        "time": "Hora",
+        "who": "O quê",
+        "where": "Onde"
+      },
+      "status": {
+        "requested": "Esperando a clínica confirmar",
+        "scheduled": "Marcado",
+        "confirmed": "Presença confirmada",
+        "checked_in": "Sua chegada foi registrada",
+        "in_progress": "Em atendimento",
+        "completed": "Realizado",
+        "cancelled": "Cancelado",
+        "no_show": "Registrado como falta",
+        "unanswered": "Passou sem resposta da clínica",
+        "over": "Já passou"
+      },
+      "confirm": "Confirmar presença",
+      "calendar": "Salvar na agenda do telefone",
+      "cancel": "Cancelar horário",
+      "withdraw": "Desistir do pedido",
+      "sure": "Quer mesmo liberar este horário?",
+      "keep": "Manter o horário",
+      "cancelNow": "Liberar o horário",
+      "tooLate_one": "Faltando menos de {{count}} hora, o cancelamento é feito com a clínica.",
+      "tooLate_other": "Faltando menos de {{count}} horas, o cancelamento é feito com a clínica.",
+      "later": "Depois deste"
+    },
+    "booking": {
+      "title": "Pedir um horário",
+      "unavailable": "A clínica não está oferecendo horários por aqui. Fale com a recepção.",
+      "service": "O que você precisa?",
+      "location": "Onde?",
+      "when": "Quando?",
+      "minutes_one": "{{name}}, {{count}} minuto",
+      "minutes_other": "{{name}}, {{count}} minutos",
+      "free_one": "{{count}} horário livre",
+      "free_other": "{{count}} horários livres",
+      "noSlots": "Nenhum horário livre nestas duas semanas.",
+      "earlier": "Datas anteriores",
+      "later": "Datas seguintes",
+      "choose": "Escolha um horário para enviar o pedido.",
+      "chosen": "Você escolheu: {{when}}, com {{name}}.",
+      "submit": "Enviar pedido",
+      "noSymptoms": "A clínica confirma antes de valer. Conte sintomas só ao profissional, no atendimento.",
+      "sentTitle": "Pedido enviado",
+      "sentBody": "O horário fica guardado até a clínica responder.",
+      "seeMine": "Ver os horários",
+      "who": "Com quem?",
+      "anyone": "Qualquer profissional"
+    },
+    "documents": {
+      "title": "Documentos liberados",
+      "none": "A clínica ainda não liberou nenhum documento por aqui.",
+      "releasedBy": "Liberado por {{name}} em {{date}}.",
+      "until": "Disponível até {{date}}.",
+      "new": "Novo",
+      "signedBy": "Escrito e assinado por {{name}}, {{profession}}, em {{date}}.",
+      "outdated": "Este registro recebeu um complemento depois de liberado. Pergunte à clínica pela versão completa.",
+      "download": "Baixar o arquivo",
+      "questions": "Dúvidas sobre o que está escrito aqui? Pergunte a quem fez o atendimento."
+    },
+    "uploads": {
+      "title": "Enviar um arquivo",
+      "intro": "Mande um exame ou relatório em PDF, ou fotos dele. Uma pessoa da clínica confere antes de guardar.",
+      "file": "PDF ou fotos",
+      "fileHint": "Até 10 MB. O local e o aparelho gravados nas fotos não são enviados.",
+      "name": "O que é",
+      "nameHint": "Por exemplo: exame de sangue de março.",
+      "note": "Recado (se quiser)",
+      "noteHint": "Não use para urgências. Ninguém lê na hora.",
+      "submit": "Enviar arquivo",
+      "sending": "Enviando",
+      "sent": "Arquivo enviado. A clínica vai conferir.",
+      "problems": {
+        "mixed": "Envie um PDF por vez, ou só fotos.",
+        "tooMany": "Escolha no máximo {{count}} fotos.",
+        "unreadable": "Não deu para abrir esta imagem. Tente um PDF ou uma foto em JPEG.",
+        "tooBig": "O arquivo passou de 10 MB. Envie menos páginas."
+      },
+      "mine": "Arquivos enviados",
+      "pages_one": "{{count}} página",
+      "pages_other": "{{count}} páginas",
+      "status": {
+        "waiting": "Esperando a clínica conferir",
+        "accepted": "Guardado no prontuário",
+        "rejected": "Não foi guardado"
+      },
+      "reason": "Motivo: {{reason}}"
+    },
+    "requests": {
+      "title": "Pedidos sobre os dados",
+      "intro": "Peça para corrigir, copiar ou apagar informações. Uma pessoa da clínica lê e responde por aqui.",
+      "kind": "O que você quer pedir?",
+      "kinds": {
+        "correction": "Corrigir uma informação",
+        "copy": "Receber uma cópia",
+        "deletion": "Apagar informações",
+        "other": "Outro assunto sobre os dados"
+      },
+      "text": "Explique o pedido",
+      "textHint": "Não use para sintomas ou urgências.",
+      "submit": "Enviar pedido",
+      "sent": "Pedido enviado.",
+      "mine": "Pedidos enviados",
+      "none": "Nenhum pedido até agora.",
+      "waiting": "Esperando a clínica.",
+      "with": "{{name}} está cuidando.",
+      "outcomes": {
+        "done": "Atendido",
+        "partial": "Atendido em parte",
+        "refused": "Não atendido"
+      },
+      "answeredBy": "Respondido por {{name}} em {{date}}."
+    },
+    "profile": {
+      "title": "Cadastro na clínica",
+      "hint": "Algo errado? Faça um pedido de correção acima.",
+      "name": "Nome",
+      "birth_date": "Data de nascimento",
+      "phone": "Telefone",
+      "email": "E-mail",
+      "empty": "Não informado"
+    },
+    "account": {
+      "title": "Sua conta",
+      "leave": "Sair"
+    },
+    "messages": {
+      "title": "Avisos fora do portal",
+      "intro": "Você decide se quer receber e por onde. O aviso diz só que há algo novo: nunca o motivo da consulta nem o conteúdo.",
+      "channels": "Quero receber por",
+      "by_email": "E-mail, em {{email}}",
+      "by_sms": "SMS",
+      "by_whatsapp": "WhatsApp",
+      "phone": "Telefone com código do país",
+      "phoneHint": "Por exemplo: +55 11 90000-0000",
+      "emailFailed": "O último e-mail voltou como endereço que não existe. Peça a correção à clínica.",
+      "phoneFailed": "Este número não recebeu o último aviso. Confira e salve de novo.",
+      "quiet": "Horário de silêncio",
+      "quiet_start": "De",
+      "quiet_end": "Até",
+      "quietHint": "Nesse intervalo nada é enviado. O aviso espera o fim dele. Fuso: {{zone}}.",
+      "save": "Salvar escolhas",
+      "saved": "Escolhas salvas.",
+      "language": "Idioma dos avisos",
+      "simulated": "Por enquanto os envios são simulados: nada chega ao seu e-mail ou telefone. A escolha fica guardada."
+    },
+    "password": {
+      "title": "Senha",
+      "changedOn": "Trocada em {{date}}.",
+      "byClinic": "Trocada em {{date}} com um link criado pela clínica. Não foi você? Fale com a recepção.",
+      "submit": "Trocar a senha",
+      "done": "Senha trocada. Os outros aparelhos saíram."
+    },
+    "devices": {
+      "title": "Aparelhos com a conta aberta",
+      "unknown": "Aparelho não identificado",
+      "since": "Entrou em {{date}}.",
+      "current": "É este aparelho",
+      "end": "Encerrar"
+    },
+    "export": {
+      "title": "Baixar uma cópia",
+      "intro": "Um arquivo com os horários, os documentos liberados, os envios e os pedidos de {{name}}. Quem abrir o arquivo lê tudo: guarde em lugar seguro.",
+      "passwordHint": "Confirme a sua senha para baixar.",
+      "submit": "Baixar cópia",
+      "done": "Cópia baixada."
+    },
+    "errors": {
+      "unknown": "Não deu certo agora. Verifique a conexão e tente de novo.",
+      "invalid": "Confira os campos preenchidos.",
+      "throttled": "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
+      "not_found": "Isto não está mais disponível para você.",
+      "access_not_found": "Este acesso terminou. Fale com a clínica para renovar.",
+      "portal_login_failed": "E-mail ou senha não conferem.",
+      "portal_session_ended": "Entre de novo para continuar.",
+      "invitation_invalid": "Este convite venceu, já foi usado ou foi cancelado. Peça outro na recepção.",
+      "birth_date_mismatch": "A data de nascimento não confere com a do cadastro.",
+      "birth_date_required": "Falta a data de nascimento no cadastro. Peça à recepção para completar.",
+      "wrong_password": "Senha incorreta.",
+      "same_password": "Escolha uma senha diferente da atual.",
+      "reset_invalid": "Este link venceu ou já foi usado. Peça outro.",
+      "terms_pending": "Leia o aviso da clínica para continuar.",
+      "term_changed": "Este texto mudou. Leia a versão atual.",
+      "notice_is_required": "Este aviso precisa ser lido para continuar.",
+      "organization_read_only": "A clínica não está recebendo pedidos por aqui agora.",
+      "too_many_requests": "Você já tem pedidos esperando a clínica. Aguarde a resposta.",
+      "too_many_uploads": "Há arquivos esperando a clínica. Aguarde antes de enviar mais.",
+      "already_sent": "Este arquivo já foi enviado e espera a clínica.",
+      "download_expired": "O tempo para baixar passou. Toque de novo no botão.",
+      "in_the_past": "Este horário já passou.",
+      "stale_version": "Este horário mudou agora há pouco. Confira e tente de novo.",
+      "invalid_transition": "A situação deste horário mudou. Confira o cartão.",
+      "slot_taken": "Este horário acabou de ser ocupado. Escolha outro.",
+      "practitioner_busy": "Este horário acabou de ser ocupado. Escolha outro.",
+      "resource_busy": "Este horário acabou de ser ocupado. Escolha outro.",
+      "patient_busy": "Já existe outro horário marcado para esta hora.",
+      "outside_availability": "Este horário deixou de ser oferecido. Escolha outro.",
+      "blocked": "Este horário deixou de ser oferecido. Escolha outro.",
+      "file_size": "O arquivo passou de 10 MB.",
+      "file_type": "Este arquivo não é um PDF válido.",
+      "file_encoding": "O arquivo chegou incompleto. Tente de novo.",
+      "file_encrypted": "O PDF tem senha. Envie uma cópia sem senha.",
+      "file_active_content": "O PDF tem conteúdo que executa sozinho e não pode ser aceito. Envie fotos das páginas.",
+      "file_malformed": "O PDF está danificado. Tente gerar outro ou envie fotos.",
+      "file_timeout": "O PDF demorou demais para abrir. Envie um arquivo mais simples.",
+      "too_late": "Está muito perto do horário. Fale com a clínica para cancelar.",
+      "plan_limit_reached": "A clínica não consegue receber mais arquivos agora. Avise a recepção.",
+      "too_many_questions": "Você já tem pedidos esperando a clínica. Aguarde a resposta.",
+      "already_linked": "Você já tem acesso a esta pessoa.",
+      "account_changed": "Outra conta entrou neste navegador. A tela agora mostra a conta atual."
+    },
+    "titleOf": "{{title}}: {{name}}"
+  },
+  "portalAdmin": {
+    "title": "Portal do paciente",
+    "description": "Quem entra, o que chegou dos pacientes e o que a clínica avisa.",
+    "address": "Endereço para os pacientes:",
+    "tabsLabel": "Partes do portal",
+    "tabs": {
+      "access": "Acessos",
+      "uploads": "Arquivos recebidos",
+      "requests": "Pedidos sobre dados",
+      "messages": "Avisos enviados",
+      "rules": "Regras e termos"
+    },
+    "from": "{{patient}}. Enviado por {{sender}} em {{date}}.",
+    "relations": {
+      "self": "O próprio paciente",
+      "legal_representative": "Responsável legal",
+      "authorized": "Pessoa autorizada pelo paciente"
+    },
+    "scopes": {
+      "appointments": "Horários",
+      "documents": "Documentos liberados",
+      "requests": "Pedidos sobre os dados"
+    },
+    "access": {
+      "choose": "Procure o paciente para ver e convidar quem entra por ele.",
+      "title": "Quem entra por {{name}}",
+      "none": "Ninguém ainda.",
+      "basisGiven": "Base: {{basis}}",
+      "until": "Vale até {{date}}.",
+      "waiting": "Convite aberto até {{date}}",
+      "blocked": "Conta bloqueada",
+      "passwordLink": "Criar link de senha",
+      "passwordFor": "Link para {{name}} criar outra senha",
+      "passwordHint": "Vale por 24 horas e aparece só agora. Confira quem é a pessoa antes de entregar.",
+      "end": "Encerrar acesso",
+      "cancelInvite": "Cancelar convite",
+      "confirmEnd": "Encerrar o acesso de {{name}}? Vale na hora, em todos os aparelhos.",
+      "confirmCancel": "Cancelar o convite de {{name}}?",
+      "released": "O que está liberado",
+      "releasedHint": "Sem título, porque ele pode revelar algo de saúde. Se algo foi liberado por engano, retire e avise quem liberou."
+    },
+    "invite": {
+      "title": "Convidar",
+      "who": "Quem vai entrar?",
+      "name": "Nome de quem recebe",
+      "emailHint": "Será o login da pessoa.",
+      "basis": "Em que se baseia o acesso",
+      "basisHint": "Por exemplo: certidão de guarda conferida em 10/02. Parentesco sozinho não basta.",
+      "until": "Vale até",
+      "untilHint": "No máximo um ano. Depois, a clínica confere e convida de novo.",
+      "scopes": "O que esta pessoa vê",
+      "submit": "Criar convite",
+      "link": "Convite de {{name}}",
+      "linkHint": "Vale por 7 dias e aparece só agora. O sistema não envia: entregue à pessoa. Ela confirma com a data de nascimento do paciente."
+    },
+    "requests": {
+      "show": "Mostrar",
+      "open": "Esperando resposta",
+      "answered": "Respondidos",
+      "none": "Nenhum pedido aqui",
+      "noneHint": "Pedidos de correção, cópia e exclusão feitos no portal aparecem nesta lista.",
+      "responsible": "Responsável",
+      "nobody": "Escolha uma pessoa",
+      "me": "Eu",
+      "answer": "Responder",
+      "outcome": "Resultado",
+      "text": "Resposta ao paciente",
+      "textHint": "O paciente lê exatamente este texto no portal.",
+      "nothingAutomatic": "Responder não altera nem apaga dados. Faça a mudança antes, no lugar certo, respeitando o prazo de guarda do prontuário.",
+      "send": "Enviar resposta"
+    },
+    "uploads": {
+      "none": "Nenhum arquivo esperando",
+      "noneHint": "Só aparecem arquivos de pacientes que você atende.",
+      "open": "Abrir o PDF",
+      "openFirst": "Abra o arquivo antes de guardar.",
+      "title": "Nome no prontuário",
+      "titleHint": "Confira se o arquivo é mesmo deste paciente.",
+      "accept": "Guardar no prontuário",
+      "refuse": "Não guardar este arquivo",
+      "reason": "Motivo",
+      "reasonHint": "O paciente lê este texto.",
+      "reject": "Recusar arquivo",
+      "cannotKeep": "Só quem pode alterar o prontuário deste paciente guarda o arquivo. Você pode abrir e, se não servir, recusar."
+    },
+    "messages": {
+      "simulated": "Canal simulado",
+      "simulatedBody": "Nenhum e-mail, SMS ou WhatsApp sai daqui. A lista mostra o que sairia, sem texto nem endereço. Cada pessoa liga ou desliga os avisos no próprio portal.",
+      "show": "Mostrar",
+      "status": {
+        "dead": "Não saíram: precisam de atenção",
+        "pending": "Na fila",
+        "sent": "Aceitos pelo canal",
+        "delivered": "Entregues",
+        "cancelled": "Descartados"
+      },
+      "none": "Nada nesta lista.",
+      "noneDead": "Nenhum aviso parado.",
+      "kinds": {
+        "appointment_reminder": "Lembrete de horário",
+        "appointment_changed": "Mudança de horário",
+        "content_released": "Conteúdo novo no portal",
+        "clinic_answered": "Resposta da clínica",
+        "password_reset": "Senha nova"
+      },
+      "channels": {
+        "email": "e-mail",
+        "sms": "SMS",
+        "whatsapp": "WhatsApp"
+      },
+      "toBy": "Para {{name}}, por {{channel}}",
+      "problems": {
+        "channel_unavailable": "O canal estava fora do ar.",
+        "not_delivered": "O canal avisou que não entregou.",
+        "expired": "Passou da hora de avisar.",
+        "no_address": "Sem endereço em uso.",
+        "turned_off": "A pessoa desligou este canal.",
+        "access_ended": "O acesso da pessoa terminou.",
+        "appointment_changed": "O horário mudou antes do envio.",
+        "invalid_address_email": "O e-mail não existe. Encerre o acesso e convide de novo com o endereço certo.",
+        "invalid_address_phone": "O número não existe. A pessoa troca o telefone no portal, em Conta.",
+        "no_longer_needed": "O assunto mudou antes do envio."
+      },
+      "attempts_one": "{{count}} tentativa.",
+      "attempts_other": "{{count}} tentativas.",
+      "next": "Próxima em {{date}}.",
+      "created": "Criado em {{date}}.",
+      "retry": "Tentar de novo"
+    },
+    "rules": {
+      "title": "Regras do portal",
+      "hours": "Prazo para cancelar pelo portal (horas)",
+      "hoursHint": "Mais perto que isso, a pessoa fala com a clínica. Zero deixa cancelar até a hora marcada.",
+      "contact": "Como falar com a clínica",
+      "contactHint": "Aparece no rodapé do portal.",
+      "sender": "Nome nos avisos e na agenda do telefone",
+      "senderHint": "Outras pessoas podem ver a tela do telefone. Se o nome revela a especialidade, use outro. Vazio usa um texto neutro.",
+      "save": "Salvar regras",
+      "saved": "Regras salvas."
+    },
+    "offered": {
+      "title": "Serviços que o paciente pode pedir",
+      "hint": "O pedido sempre espera a recepção aprovar."
+    },
+    "terms": {
+      "title": "Avisos e autorizações",
+      "intro": "O texto é responsabilidade da clínica e precisa de revisão jurídica. Publicar de novo cria outra versão; a anterior e as respostas ficam guardadas. Marcar no portal registra ciência e não é assinatura com validade legal.",
+      "none": "Nenhum texto em vigor.",
+      "kind": "Tipo",
+      "kinds": {
+        "notice": "Aviso",
+        "consent": "Autorização"
+      },
+      "kindHints": {
+        "notice": "A pessoa precisa dizer que leu antes de ver os dados.",
+        "consent": "A pessoa escolhe. Pode recusar ou voltar atrás sem perder o acesso."
+      },
+      "readBy": "Lido por {{accepted}}.",
+      "acceptedBy": "{{accepted}} autorizaram e {{declined}} recusaram.",
+      "see": "Ver o texto",
+      "change": "Publicar outra versão",
+      "retire": "Retirar",
+      "confirmRetire": "Retirar \"{{title}}\" do portal? As respostas continuam guardadas.",
+      "old_one": "{{count}} versão anterior guardada.",
+      "old_other": "{{count}} versões anteriores guardadas.",
+      "new": "Escrever um texto novo",
+      "newVersion": "Outra versão de {{title}}",
+      "confirm": {
+        "notice": "Publicar este aviso? Todos precisam ler antes de continuar usando o portal.",
+        "consent": "Publicar este pedido de autorização? Quem já respondeu à versão anterior responde de novo."
+      },
+      "name": "Título",
+      "purpose": "Finalidade",
+      "purposeHint": "Para que a clínica usa isto, em uma frase.",
+      "body": "Texto",
+      "bodyHint": "Escreva para quem não é da área.",
+      "publish": "Publicar",
+      "who": "Quem respondeu",
+      "answers": {
+        "read": "Leu em {{date}}",
+        "yes": "Autorizou em {{date}}",
+        "no": "Recusou em {{date}}"
+      }
+    },
+    "release": {
+      "action": "Liberar no portal",
+      "released": "Liberado no portal",
+      "title": "Liberar no portal",
+      "documentBody": "O paciente vai poder ler e baixar este documento. A retirada impede novas leituras, mas não apaga cópias já baixadas.",
+      "recordBody": "O paciente vai ler o registro como está agora. Campos reservados a uma profissão não aparecem, e complementos escritos depois só entram se você liberar de novo.",
+      "others": "Mostrar também a responsáveis e pessoas autorizadas",
+      "othersHint": "Deixe desligado se o conteúdo é só do paciente, como o que um adolescente contou em sigilo.",
+      "until": "Disponível até (se quiser)",
+      "untilHint": "Vazio deixa disponível até alguém retirar.",
+      "confirm": "Liberar agora",
+      "again": "Liberar a versão atual",
+      "readers": "Quem vai ler: {{names}}",
+      "noReaders": "Ninguém lê por enquanto: falta acesso ao portal.",
+      "later": "Quem ganhar acesso depois também encontra o que já estiver liberado para o seu tipo de acesso."
+    },
+    "releases": {
+      "title": "No portal do paciente",
+      "hint": "Só o que está nesta lista aparece para o paciente. Nada é liberado sozinho.",
+      "none": "Nada liberado.",
+      "kinds": {
+        "document": "Documento",
+        "record": "Registro",
+        "guidance": "Orientação"
+      },
+      "by": "{{kind}} liberado por {{name}} em {{date}}",
+      "viewers": "Quem vê: {{names}}",
+      "noViewers": "Ninguém tem acesso ao portal por este paciente ainda.",
+      "opened": "Aberto pela primeira vez em {{date}}",
+      "unopened": "Ainda não foi aberto",
+      "withheld": "Ficou de fora: {{fields}}",
+      "newer_one": "{{count}} complemento posterior não aparece para o paciente",
+      "newer_other": "{{count}} complementos posteriores não aparecem para o paciente",
+      "withdraw": "Retirar",
+      "confirmWithdraw": "Retirar \"{{title}}\" do portal?",
+      "onlyPatient": "Ninguém vê ainda: só o paciente leria, e ele não tem acesso ao portal."
+    },
+    "guidance": {
+      "title": "Escrever uma orientação",
+      "hint": "Um texto seu para o paciente ler. Ninguém revisa antes, e ele não entra no prontuário.",
+      "name": "Título",
+      "text": "Texto"
+    },
+    "errors": {
+      "unknown": "Não deu certo agora. Tente de novo.",
+      "locked": "Muitas tentativas. Aguarde alguns minutos.",
+      "not_found": "Não encontrado, ou fora do que o seu acesso permite.",
+      "access_not_found": "Este acesso já tinha sido encerrado.",
+      "patient_not_found": "Paciente não encontrado.",
+      "birth_date_required": "Falta a data de nascimento no cadastro. Ela confirma quem recebeu o convite.",
+      "already_linked": "Esta pessoa já tem acesso a este paciente.",
+      "self_already_linked": "O paciente já tem uma conta. Encerre aquele acesso antes.",
+      "basis_required": "Escreva em que se baseia o acesso.",
+      "scope_required": "Escolha o que esta pessoa pode ver.",
+      "end_required": "Escolha até quando vale, em até um ano.",
+      "end_in_the_past": "Escolha uma data a partir de hoje.",
+      "already_shared": "Isto já está liberado.",
+      "nothing_to_share": "Este documento não tem conteúdo.",
+      "restricted_never_leaves": "Registro restrito não vai para o portal. Escreva uma orientação própria para a pessoa.",
+      "record_not_signed": "Assine o registro antes de liberar.",
+      "record_broken": "O conteúdo não confere com a assinatura e não pode sair.",
+      "already_in_chart": "Este arquivo já está no prontuário.",
+      "already_answered": "Este pedido já foi respondido.",
+      "unknown_person": "Esta pessoa não usa o portal.",
+      "kind_is_fixed": "Um aviso não vira autorização. Escreva outro texto.",
+      "address_must_change": "O endereço não existe. Se for e-mail, encerre o acesso e convide de novo. Se for telefone, a pessoa troca no portal.",
+      "plan_limit_reached": "O plano não tem mais espaço para documentos.",
+      "organization_read_only": "A organização está em modo de leitura.",
+      "term_changed": "Outra versão deste texto já foi publicada. Recarregue a página e leia a atual antes de trocar."
+    }
   }
 }

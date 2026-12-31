@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import ReactDOM from "react-dom/client";
 import { useTranslation } from "react-i18next";
 import { HashRouter } from "react-router-dom";
@@ -9,10 +9,13 @@ import App from "../src/App";
 import { AuthProvider } from "../src/context/AuthContext";
 import i18n, { normalizeLocale, selectLocale } from "../src/i18n";
 import "../src/i18n/validation";
+import { http as portalApi } from "../src/portal/client";
+import PortalApp from "../src/portal/PortalApp";
 import "./demo.css";
 import { api } from "../src/services/api";
 import { queryClient } from "../src/services/session";
 import { applyTheme, watchTheme } from "../src/theme";
+import { setPublicBase } from "../src/utils/publicLink";
 import { startBackend } from "./backend";
 
 const TEXT = {
@@ -20,6 +23,8 @@ const TEXT = {
     label: "Aviso da demonstração",
     notice: "Demonstração: não digite dados reais.",
     restart: "Recomeçar",
+    asPatient: "Ver como paciente",
+    asStaff: "Ver como equipe",
     title: "Preparando a demonstração",
     about: "O sistema inteiro roda nesta aba, sem servidor. O que você fizer fica só aqui e some ao recarregar. É um projeto educacional: não use para decidir tratamento.",
     download: "Baixando o sistema, cerca de 20 MB na primeira vez",
@@ -34,6 +39,8 @@ const TEXT = {
     label: "Demo notice",
     notice: "Demo: do not enter real data.",
     restart: "Start over",
+    asPatient: "See it as a patient",
+    asStaff: "See it as staff",
     title: "Preparing the demo",
     about: "The whole system runs in this tab, with no server. What you do stays here and is gone when you reload. This is an educational project: do not use it to decide treatment.",
     download: "Downloading the system, about 20 MB the first time",
@@ -62,8 +69,29 @@ type State = { step: "download"; percent: number } | { step: "start" | "ready" |
 
 const listeners = new Set<(state: State) => void>();
 const { ready, demoFetch } = startBackend((progress) => listeners.forEach((notify) => notify(progress)));
-api.defaults.adapter = "fetch";
-api.defaults.env = { ...api.defaults.env, fetch: demoFetch };
+for (const client of [api, portalApi]) {
+  client.defaults.adapter = "fetch";
+  client.defaults.env = { ...client.defaults.env, fetch: demoFetch };
+}
+// Outra aba seria outro banco: o portal abre nesta mesma, com o que a equipe acabou de fazer.
+setPublicBase({ address: `${window.location.origin}${window.location.pathname}#`, newTab: false });
+
+// A rota mora no `#`: o atalho para o conteúdo não pode trocá-la.
+document.addEventListener("click", (event) => {
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a.skip-link") : null;
+  const content = link && document.getElementById(link.hash.slice(1));
+  if (!content) return;
+  event.preventDefault();
+  content.tabIndex = -1;
+  content.focus();
+});
+
+function watchAddress(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
+  return () => { window.removeEventListener("hashchange", notify); window.removeEventListener("popstate", notify); };
+}
+const onPortal = () => /^#\/portal(\/|$)/.test(window.location.hash);
 
 /** Mantém o cabeçalho e o menu da aplicação logo abaixo do aviso, que nunca sai da tela. */
 function trackHeight(bar: HTMLElement | null) {
@@ -80,6 +108,7 @@ function Demo() {
   const english = language.startsWith("en");
   const text = english ? TEXT.en : TEXT.pt;
   const [state, setState] = useState<State>({ step: "download", percent: 0 });
+  const portal = useSyncExternalStore(watchAddress, onPortal);
 
   useEffect(() => {
     // Um arquivo pode falhar com outros ainda baixando: o erro não volta a ser progresso.
@@ -94,9 +123,10 @@ function Demo() {
     <>
       <aside aria-label={text.label} className="demo-bar flex flex-wrap items-center justify-center gap-x-4 border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950" ref={trackHeight}>
         <span>{text.notice}</span>
+        {state.step === "ready" ? <a className="min-h-6 underline underline-offset-4" href={portal ? "#/" : "#/portal/demo"}>{portal ? text.asStaff : text.asPatient}</a> : null}
         {state.step === "ready" ? <button className="min-h-6 underline underline-offset-4" onClick={reload} type="button">{text.restart}</button> : null}
       </aside>
-      {state.step === "ready" ? (
+      {state.step === "ready" && portal ? <PortalApp router={HashRouter} /> : state.step === "ready" ? (
         <AuthProvider><HashRouter><App /></HashRouter></AuthProvider>
       ) : (
         <main className="mx-auto grid min-h-[70vh] max-w-xl content-center gap-4 px-6 text-ink">

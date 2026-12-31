@@ -104,7 +104,7 @@ def test_a_series_books_every_date_or_none(clinic: Clinic, db_session: Session) 
     ]
     assert [item["series"]["position"] for item in booked] == [1, 2, 4]
     assert {(item["series"]["count"], item["series"]["every_weeks"]) for item in booked} == {(4, 1)}
-    assert db_session.scalar(select(func.count(ClinicReminderModel.id))) == 3
+    assert db_session.scalar(select(func.count(ClinicReminderModel.id))) == 4
 
 
 def test_preview_names_each_problem_and_writes_nothing(

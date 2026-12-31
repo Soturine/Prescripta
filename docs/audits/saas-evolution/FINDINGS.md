@@ -62,6 +62,42 @@ das jornadas no navegador (REC-22, entre outros) e, no REC-21, da medição da l
 Dois erros eram dos próprios testes e só apareceram no PostgreSQL ou com conexões separadas: duas consultas no mesmo
 horário e um banco em memória que confirma a transação antes da hora.
 
+## v1.6.0
+
+Todos são desta onda e foram corrigidos antes de publicar. POR-01 a POR-21 vêm de duas revisões independentes, uma de
+segurança e outra do uso por pacientes e equipe. A de segurança não encontrou vazamento entre pacientes, entre
+organizações nem de registro restrito. Os demais apareceram nos testes completos e nas jornadas no navegador.
+
+| ID | Sev. | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- |
+| POR-01 | **crítica** | Com um documento aberto, trocar de pessoa no alto da tela deixava o documento do filho sob o nome da mãe. | `portal.test.tsx`, "abre um documento já na pessoa a quem ele pertence" |
+| POR-02 | **crítica** | Publicar um termo com título longo e parecido podia aposentar outro termo sem avisar. | `test_a_text_with_the_same_title_never_replaces_another_by_accident` |
+| POR-03 | alta | Em telefone compartilhado, a aba antiga agia pela conta que entrou depois em outra aba. | `test_an_open_tab_never_acts_for_the_account_that_replaced_it` |
+| POR-04 | alta | Link de senha antigo continuava valendo depois de a pessoa trocar a senha. | `test_changing_the_password_closes_every_link_made_before` |
+| POR-05 | alta | Quem liberou um item errado não conseguia retirar depois do fim do atendimento. | `test_a_wrong_release_can_be_withdrawn_after_the_care_ends` |
+| POR-06 | alta | Organização suspensa não conseguia encerrar um acesso, mas um convite antigo ainda abria acesso novo. | `test_a_stopped_clinic_can_still_end_an_access_but_not_open_one` |
+| POR-07 | alta | Arquivo do paciente à espera de conferência ficava fora da cópia da organização. | `test_a_waiting_file_leaves_with_the_organization_copy` |
+| POR-08 | alta | Pedido de horário sem resposta e já vencido contava no limite e impedia pedir outro. | `test_a_request_nobody_answered_in_time_is_over_and_frees_the_ceiling` |
+| POR-09 | alta | A lista de horários era cortada, e "Datas seguintes" pulava os dias que ficaram de fora. | `test_free_times_continue_from_where_the_list_was_cut` |
+| POR-10 | alta | A janela de liberar não dizia quem leria nem o que ficaria de fora. | `test_before_releasing_staff_see_who_will_read_and_what_stays_out` |
+| POR-11 | alta | A recepção só achava um pedido abrindo o dia e a unidade certos. | `test_reception_finds_every_waiting_request_in_one_list` |
+| POR-12 | média | Horário remarcado gerava dois lembretes, e item retirado ainda gerava aviso. | `test_a_moved_visit_brings_one_reminder_with_the_new_time`, `test_nobody_is_told_of_what_was_withdrawn` |
+| POR-13 | média | Com o módulo do portal desligado, avisos ainda apontavam para ele. | `test_without_the_portal_nothing_points_to_it` |
+| POR-14 | média | Tentar de novo depois de uma entrega recusada repetia a mesma chave, e o fornecedor ignoraria o envio. | `test_trying_again_after_a_failed_delivery_really_sends` |
+| POR-15 | média | O paciente podia cancelar depois de já ter chegado à clínica. | `test_after_arrival_leaving_the_queue_is_with_reception` |
+| POR-16 | média | Acesso encerrado durante o uso deixava a pessoa na lista, com um botão que nunca funcionava. | `portal/client.ts` relê a conta; `portal.test.tsx` |
+| POR-17 | média | O paciente lia que o e-mail tinha sido enviado, mas o canal é simulado. | Aviso em **Conta** e em **Senha nova** |
+| POR-18 | média | Para e-mail errado, cada lado mandava procurar o outro. | Texto da equipe e guia: encerrar o acesso e convidar de novo |
+| POR-19 | média | A equipe não via quem aceitou ou desfez uma autorização. | `patient-portal.test.tsx`, "publica outra versão no lugar da atual e mostra quem respondeu" |
+| POR-20 | média | Paciente só com responsável vinculado aparecia para a equipe como se ninguém tivesse acesso. | Texto separado em `Releases.tsx` |
+| POR-21 | média | Telefone inválido e escondido impedia desligar os avisos. A cópia dos dados era oferecida a quem não podia gerá-la. O retorno sugerido podia já ter sido cumprido. | `portal.test.tsx` |
+| POR-22 | baixa | Pedir a lista do que foi liberado de um paciente de outra organização respondia lista vazia, e não "não encontrado". Nenhum dado aparecia. | `test_only_a_current_relationship_reads_a_patient` |
+| POR-23 | média | Na demonstração do navegador, o link para o portal abria uma página inexistente. | `frontend/demo/e2e/demo.spec.ts` |
+| POR-24 | baixa | A varredura de segredos acusou o texto de um segredo fictício em um teste, antes do primeiro envio. | O teste monta o valor. Nada foi silenciado no varredor |
+
+Fica registrado e não corrigido: "novo" e "aberto pela primeira vez" valem para a liberação, não para cada pessoa. Está
+nas [limitações](../../product/known-limitations.md).
+
 ## Aceitos e documentados
 
 | Tema | Por que fica |

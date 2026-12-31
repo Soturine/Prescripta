@@ -81,10 +81,7 @@ class LoginThrottle:
         self.db.flush()
 
     def success(self, email: str, *, user_id: int, user_role: str) -> None:
-        identifier = self.identifier(email)
-        row = self.db.get(LoginThrottleModel, identifier)
-        if row is not None:
-            self.db.delete(row)
+        self.clear(email)
         self.db.add(
             AuditEventModel(
                 user_id=user_id,
@@ -92,10 +89,15 @@ class LoginThrottle:
                 action="auth.login_succeeded",
                 resource_type="authentication",
                 status="success",
-                details={"identifier_hash": identifier},
+                details={"identifier_hash": self.identifier(email)},
             )
         )
         self.db.flush()
+
+    def clear(self, email: str) -> None:
+        row = self.db.get(LoginThrottleModel, self.identifier(email))
+        if row is not None:
+            self.db.delete(row)
 
     @staticmethod
     def _aware(value: datetime) -> datetime:

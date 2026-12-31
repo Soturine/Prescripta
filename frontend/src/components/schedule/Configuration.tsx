@@ -214,7 +214,7 @@ export default function Configuration({ setup, location }: { setup: ClinicSetup;
           {t("schedule.setup.dispatch")}
         </button>
         <p aria-live="polite" className="text-sm font-bold empty:hidden">
-          {reminders.data ? t("schedule.setup.dispatched", { sent: reminders.data.sent, cancelled: reminders.data.cancelled }) : ""}
+          {reminders.data ? t("schedule.setup.dispatched", reminders.data) : ""}
           {reminders.isError ? clinicErrorMessage(reminders.error) : ""}
         </p>
       </section>

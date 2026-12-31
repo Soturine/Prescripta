@@ -29,6 +29,7 @@ GALLERY = {
     "g8": "dashboard-en-US",
     "g9": "clinical-record",
     "g10": "scanned-review",
+    "g11": "portal-release",
 }
 
 

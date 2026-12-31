@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-31
+
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Reception and care accounts receive the new portal permissions.
+- Reminders now go only to people who turned on a channel in the portal. The box ticked by reception no longer sends
+  anything by itself. The channel is still simulated.
+- Nothing is sent unless `python -m app.cli.messages` runs or an administrator processes the queue on screen.
+
+### Added
+
+- Patient portal at `/portal/<organization>`, with its own accounts, sessions and address. A staff session does not open
+  it, and a patient session opens nothing else.
+- Access for legal representatives and people the patient authorizes. Each one has a written basis, chosen parts and an
+  end date of at most one year. Ending it takes effect on the next request.
+- Patients request visits from the services the clinic offers, and reception approves from a list of waiting requests.
+  They can confirm, cancel within the clinic's notice period and save the visit to the phone calendar.
+- Professionals release documents, signed records or written guidance one at a time. Fields reserved to a profession and
+  additions written later stay out, and the screen says so and names who will read it. Reception can withdraw a release
+  without seeing its title. Restricted psychology records cannot be released.
+- Patients send a PDF or phone photos. The location and device stored in photos are not sent. Someone opens and files
+  each one before it enters the record.
+- Requests to correct, copy or delete data, with a responsible person and an answer.
+- Versioned notices and permissions, a list of open devices, and a copy of the person's data.
+- The browser demo opens the portal in the same tab, so a visitor can ask for a visit as the patient and approve it as
+  reception.
+- Messages through an outbox: opt-in by channel, quiet hours, neutral text, retries, a list of what did not go out, and
+  signed delivery receipts.
+
+### Changed
+
+- `POST /api/clinic/reminders/dispatch` also returns `postponed`, `failed` and `without_contact`.
+- `ClinicService` has `portal_bookable`.
+
 ## [1.5.0] - 2026-12-31
 
 ### Upgrade notes
