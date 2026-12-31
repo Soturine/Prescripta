@@ -6,7 +6,7 @@ Peça uma conexão em **Minha conta** com todos os acessos, espere a aprovação
     PRESCRIPTA_CONNECTION_TOKEN=pcx_... python scripts/simulate_ehr.py --base http://127.0.0.1:8000
 
 Só usa a biblioteca padrão e dados inventados. `--save pasta` grava as respostas FHIR, por exemplo
-para o validador oficial da HL7 (docs/integrations/interoperability.md).
+para o validador oficial da HL7 (docs/interoperability/connecting.md).
 Não aponte para dados reais.
 """
 

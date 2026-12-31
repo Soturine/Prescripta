@@ -72,6 +72,8 @@ class Settings:
     )
     # Endereço que a pessoa abre, no aviso de senha nova. Vazio: a primeira origem do CORS.
     public_url: str = os.getenv("PRESCRIPTA_PUBLIC_URL", "")
+    # Vazia, `/metrics` não existe.
+    metrics_token: str = field(default=os.getenv("PRESCRIPTA_METRICS_TOKEN", ""), repr=False)
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
     # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
@@ -136,6 +138,11 @@ def validate_runtime_settings(app_settings: Settings) -> None:
     if webhook_secret and len(webhook_secret.encode("utf-8")) < MIN_SECRET_KEY_LENGTH:
         errors.append(
             f"PRESCRIPTA_MESSAGE_WEBHOOK_SECRET precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
+        )
+    metrics_token = app_settings.metrics_token
+    if metrics_token and len(metrics_token.encode("utf-8")) < MIN_SECRET_KEY_LENGTH:
+        errors.append(
+            f"PRESCRIPTA_METRICS_TOKEN precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
         )
     if app_settings.billing_provider not in {"", "off"}:
         errors.append("PRESCRIPTA_BILLING_PROVIDER simulado libera plano sem pagamento")

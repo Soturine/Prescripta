@@ -1,11 +1,12 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from hmac import compare_digest
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -52,7 +53,11 @@ from app.api.routes import (
 )
 from app.core.auth import require_capabilities, require_module
 from app.core.config import is_local_environment, settings, validate_runtime_settings
-from app.core.observability import SafeObservabilityMiddleware, metrics_snapshot
+from app.core.observability import (
+    SafeObservabilityMiddleware,
+    metrics_snapshot,
+    prometheus_text,
+)
 from app.core.version import APP_VERSION
 from app.database.models import UserModel
 from app.database.seed import seed_demo_data
@@ -377,18 +382,36 @@ def health() -> dict[str, object]:
 def ready(response: Response) -> dict[str, str]:
     """Pode receber tráfego? Sem autenticação e sem detalhes: só responde sim ou não."""
 
+    usable = _usable()
+    if not usable:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return {"status": "ready" if usable else "unavailable"}
+
+
+def _usable() -> bool:
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
             revision = current_revision(connection)
         # Banco local criado pelos modelos não tem revisão registrada.
         unversioned = revision is None and is_local_environment(settings.environment)
-        usable = unversioned or revision == expected_revision()
+        return unversioned or revision == expected_revision()
     except SQLAlchemyError:
-        usable = False
-    if not usable:
-        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    return {"status": "ready" if usable else "unavailable"}
+        return False
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics_for_monitoring(request: Request) -> PlainTextResponse:
+    """Para o Prometheus, por dentro da rede. Fica fora de `/api`, que é o que o proxy publica."""
+
+    given = request.headers.get("authorization", "").removeprefix("Bearer ")
+    expected = settings.metrics_token
+    if not expected or not compare_digest(given.encode(), expected.encode()):
+        # Sem a chave, este endereço não existe.
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
+    return PlainTextResponse(
+        prometheus_text(ready=_usable()), media_type="text/plain; version=0.0.4"
+    )
 
 
 @app.get(f"{settings.api_prefix}/metrics", tags=["health"])

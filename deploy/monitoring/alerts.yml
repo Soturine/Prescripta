@@ -1,0 +1,45 @@
+# Regras para o Prometheus. Copie junto com o alvo:
+#   - job_name: prescripta
+#     authorization: { credentials_file: /run/secrets/metrics_token }
+#     static_configs: [{ targets: ["backend:8000"] }]
+# Os limites são um começo. Ajuste depois de medir a sua instalação.
+groups:
+  - name: prescripta
+    rules:
+      - alert: PrescriptaFora
+        expr: up{job="prescripta"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: A API não responde
+          action: "docs/operations/incident-response.md"
+      - alert: PrescriptaSemBanco
+        expr: prescripta_ready == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: Banco fora do ar ou migrations por aplicar
+          action: "docs/setup/troubleshooting.md"
+      - alert: PrescriptaErros
+        expr: >-
+          sum(rate(prescripta_http_requests_total{status="5xx"}[5m]))
+          / sum(rate(prescripta_http_requests_total[5m])) > 0.02
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Mais de 2% das respostas são erro da aplicação
+      - alert: PrescriptaLenta
+        expr: >-
+          sum(rate(prescripta_http_duration_milliseconds_total[10m]))
+          / sum(rate(prescripta_http_requests_total[10m])) > 1500
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: A resposta média passou de um segundo e meio
+      - alert: PrescriptaEntradasRecusadas
+        expr: >-
+          sum(rate(prescripta_http_requests_total{route="/auth/login",status="4xx"}[10m])) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: Muitas entradas recusadas; pode ser tentativa de adivinhar senha

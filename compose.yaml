@@ -28,6 +28,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        PRESCRIPTA_RESEARCH: ${PRESCRIPTA_RESEARCH:-true}
     # Migra como dono do banco e cria o usuário comum que o backend usa.
     command: ["python", "-m", "app.cli.database"]
     entrypoint: []
@@ -62,6 +64,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        PRESCRIPTA_RESEARCH: ${PRESCRIPTA_RESEARCH:-true}
     environment:
       <<: *backend-environment
       # Sem posse das tabelas: as políticas de linha valem para tudo que a aplicação consulta.

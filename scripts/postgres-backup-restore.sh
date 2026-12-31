@@ -4,17 +4,37 @@ set -euo pipefail
 : "${PRESCRIPTA_BACKUP_SOURCE_URL:?source URL required}"
 : "${PRESCRIPTA_RESTORE_TARGET_URL:?restore target URL required}"
 
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work_dir="$(mktemp -d)"
 trap 'rm -rf -- "$work_dir"' EXIT
-dump_file="$work_dir/prescripta.dump"
+copy="$work_dir/prescripta.dump.gpg"
+# Senha só deste exercício. Os dois comandos são os mesmos de uma cópia de verdade.
+export PRESCRIPTA_BACKUP_PASSPHRASE_FILE="$work_dir/passphrase"
+head -c 32 /dev/urandom | base64 > "$PRESCRIPTA_BACKUP_PASSPHRASE_FILE"
+export PRESCRIPTA_BACKUP_URL="$PRESCRIPTA_BACKUP_SOURCE_URL"
+export PRESCRIPTA_RESTORE_URL="$PRESCRIPTA_RESTORE_TARGET_URL"
 
 started="$(date +%s)"
-pg_dump --format=custom --no-owner --no-acl \
-  --file="$dump_file" "$PRESCRIPTA_BACKUP_SOURCE_URL"
-sha256sum "$dump_file" > "$dump_file.sha256"
-sha256sum -c "$dump_file.sha256" > /dev/null
-pg_restore --exit-on-error --no-owner --no-acl \
-  --dbname="$PRESCRIPTA_RESTORE_TARGET_URL" "$dump_file"
+bash "$here/postgres-backup.sh" > "$copy"
+if grep -aq "PGDMP" "$copy"; then
+  echo "A cópia saiu sem cifra." >&2
+  exit 1
+fi
+
+# Uma cópia alterada e uma senha errada precisam ser recusadas antes de gravar qualquer linha.
+must_refuse() {
+  if "$@" 2> /dev/null; then
+    echo "Uma cópia inválida foi aceita." >&2
+    exit 1
+  fi
+}
+middle="$(( $(stat -c %s "$copy") / 2 ))"
+{ head -c "$middle" "$copy"; printf 'alterado'; tail -c +"$((middle + 9))" "$copy"; } > "$work_dir/changed"
+must_refuse bash "$here/postgres-restore.sh" < "$work_dir/changed"
+echo outra > "$work_dir/wrong"
+PRESCRIPTA_BACKUP_PASSPHRASE_FILE="$work_dir/wrong" must_refuse bash "$here/postgres-restore.sh" < "$copy"
+
+bash "$here/postgres-restore.sh" < "$copy"
 
 # Contagem de cada tabela e texto de cada política: uma cópia sem as políticas teria os dados e
 # nenhum isolamento entre organizações.
@@ -42,7 +62,7 @@ compare rows "$rows_query"
 compare policies "$policies_query"
 
 elapsed="$(( $(date +%s) - started ))"
-printf '{"schema":"postgres-recovery-v2","tables":%s,"rows":%s,"policies":%s,"elapsed_seconds":%s,"checksum_verified":true}\n' \
+printf '{"schema":"postgres-recovery-v3","tables":%s,"rows":%s,"policies":%s,"elapsed_seconds":%s,"encrypted":true,"altered_copy_refused":true}\n' \
   "$(wc -l < "$work_dir/rows.source")" \
   "$(awk -F'|' '{ total += $2 } END { print total }' "$work_dir/rows.source")" \
   "$(grep -c '|' "$work_dir/policies.source")" \

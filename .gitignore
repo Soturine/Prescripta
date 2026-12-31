@@ -32,3 +32,4 @@ Thumbs.db
 _site/
 backend/ocr-data/
 _demo/
+.staging/

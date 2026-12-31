@@ -1,0 +1,40 @@
+# promtool test rules deploy/monitoring/alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - name: queda, banco fora, erros, lentidão e senhas erradas avisam
+    interval: 1m
+    input_series:
+      - series: up{job="prescripta"}
+        values: 0x60
+      - series: prescripta_ready
+        values: 0x60
+      - series: prescripta_http_requests_total{route="/patients",status="5xx"}
+        values: 0+5x60
+      - series: prescripta_http_requests_total{route="/auth/login",status="4xx"}
+        values: 0+90x60
+      - series: prescripta_http_duration_milliseconds_total{route="/patients"}
+        values: 0+200000x60
+    alert_rule_test:
+      - { eval_time: 50m, alertname: PrescriptaFora, exp_alerts: [{ exp_labels: { severity: critical, job: prescripta }, exp_annotations: { summary: A API não responde, action: "docs/operations/incident-response.md" } }] }
+      - { eval_time: 50m, alertname: PrescriptaSemBanco, exp_alerts: [{ exp_labels: { severity: critical }, exp_annotations: { summary: Banco fora do ar ou migrations por aplicar, action: "docs/setup/troubleshooting.md" } }] }
+      - { eval_time: 50m, alertname: PrescriptaErros, exp_alerts: [{ exp_labels: { severity: warning }, exp_annotations: { summary: Mais de 2% das respostas são erro da aplicação } }] }
+      - { eval_time: 50m, alertname: PrescriptaLenta, exp_alerts: [{ exp_labels: { severity: warning }, exp_annotations: { summary: A resposta média passou de um segundo e meio } }] }
+      - { eval_time: 50m, alertname: PrescriptaEntradasRecusadas, exp_alerts: [{ exp_labels: { severity: warning }, exp_annotations: { summary: Muitas entradas recusadas; pode ser tentativa de adivinhar senha } }] }
+  - name: um dia normal não avisa
+    interval: 1m
+    input_series:
+      - series: up{job="prescripta"}
+        values: 1x60
+      - series: prescripta_ready
+        values: 1x60
+      - series: prescripta_http_requests_total{route="/patients",status="2xx"}
+        values: 0+60x60
+      - series: prescripta_http_duration_milliseconds_total{route="/patients"}
+        values: 0+9000x60
+    alert_rule_test:
+      - { eval_time: 50m, alertname: PrescriptaFora }
+      - { eval_time: 50m, alertname: PrescriptaSemBanco }
+      - { eval_time: 50m, alertname: PrescriptaErros }
+      - { eval_time: 50m, alertname: PrescriptaLenta }
+      - { eval_time: 50m, alertname: PrescriptaEntradasRecusadas }

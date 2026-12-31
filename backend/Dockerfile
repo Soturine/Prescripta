@@ -13,6 +13,11 @@ WORKDIR /app/backend
 COPY backend/requirements-lock.txt ./requirements-lock.txt
 RUN python -m pip install --no-cache-dir --requirement requirements-lock.txt \
     && python -m pip check
+# `--build-arg PRESCRIPTA_RESEARCH=false` deixa de fora a biblioteca estatística (cerca de 180 MB).
+# O resto funciona igual; só a análise comparativa de pesquisa responde que não está instalada.
+ARG PRESCRIPTA_RESEARCH=true
+RUN if [ "$PRESCRIPTA_RESEARCH" = false ]; then \
+    python -m pip uninstall --yes scikit-learn scipy joblib threadpoolctl narwhals; fi
 
 # Dados de idioma da leitura de imagem (Apache-2.0). São os mesmos resumos de `app/cli/ocr_data.py`.
 FROM scratch AS ocr-data
