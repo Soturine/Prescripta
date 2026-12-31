@@ -313,6 +313,17 @@ def _finish_a_visit(clinic: Clinic, db: Session, hour: int, **choice: Any) -> di
     return done.json()
 
 
+def test_only_who_attends_ends_the_visit(clinic: Clinic, db_session: Session) -> None:
+    finish = f"/api/clinic/encounters/{_start_a_visit(clinic, db_session, 9)}/finish"
+    # Vê a agenda inteira e atende, mas este atendimento é de outra pessoa.
+    colleague = db_session.get(UserModel, clinic.ids["other_doctor"])
+    colleague.capabilities = [*colleague.capabilities, "schedule.read_unit"]
+    db_session.commit()
+    other = clinic.client.post(finish, headers=clinic.headers["other_doctor"], json={})
+    assert other.status_code == 404
+    assert clinic.client.post(finish, headers=clinic.headers["doctor"], json={}).status_code == 200
+
+
 def test_a_professional_may_keep_following_for_a_stated_time(
     clinic: Clinic, db_session: Session
 ) -> None:

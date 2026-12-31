@@ -102,9 +102,7 @@ def test_the_log_of_a_document_does_not_repeat_the_document(world: World) -> Non
     assert _of(timeline, "clinical_event") == []
 
 
-def test_each_reader_gets_only_what_their_role_reads(world: World) -> None:
-    _event(world)
-    restricted = _restricted(world)
+def _check(world: World) -> None:
     world.db.add(
         PrescriptionAuditModel(
             patient_id=world.patient_id,
@@ -117,6 +115,12 @@ def test_each_reader_gets_only_what_their_role_reads(world: World) -> None:
         )
     )
     world.db.commit()
+
+
+def test_each_reader_gets_only_what_their_role_reads(world: World) -> None:
+    _event(world)
+    restricted = _restricted(world)
+    _check(world)
 
     doctor, psychologist = _timeline(world, "doctor"), _timeline(world, "psychologist")
 
@@ -139,6 +143,7 @@ def test_who_has_no_relation_gets_nothing(world: World) -> None:
 def test_the_medication_module_off_leaves_the_care_history(world: World) -> None:
     _event(world)
     _encounter(world, "physio")
+    _check(world)
     institution = world.db.get(InstitutionModel, "demo")
     institution.module_overrides = {"medication_safety": False, "pharmacy": False}
     world.db.commit()
