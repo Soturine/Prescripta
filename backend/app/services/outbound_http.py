@@ -10,6 +10,7 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 
+from app.core.version import APP_VERSION
 from app.services.safe_url import ResolvedOutboundTarget, resolve_outbound_url
 
 MAX_OUTBOUND_RESPONSE_BYTES = 2 * 1024 * 1024
@@ -60,6 +61,7 @@ class SafeOutboundHTTPClient:
         *,
         headers: Mapping[str, str] | None = None,
         json_body: dict[str, Any] | None = None,
+        content: bytes | None = None,
         form_body: Mapping[str, str] | None = None,
         params: Mapping[str, Any] | None = None,
         timeout_seconds: int | float = 10,
@@ -85,6 +87,7 @@ class SafeOutboundHTTPClient:
             target,
             headers=normalized_headers,
             json_body=json_body,
+            content=content,
             form_body=form_body,
             params=params or {},
             timeout=timeout,
@@ -104,13 +107,16 @@ class SafeOutboundHTTPClient:
         json_body: dict[str, Any] | None,
         params: Mapping[str, Any],
         timeout: float,
+        content: bytes | None = None,
         form_body: Mapping[str, str] | None = None,
     ) -> httpx.Response:
-        body = None
+        # `content` já vem pronto quando a assinatura vale para os bytes exatos.
+        body = content
         if json_body is not None:
             body = json.dumps(json_body, ensure_ascii=False, separators=(",", ":")).encode(
                 "utf-8"
             )
+        if json_body is not None or content is not None:
             if len(body) > MAX_OUTBOUND_REQUEST_BYTES:
                 raise SafeOutboundHTTPError("Payload externo excede o limite permitido.")
             headers.setdefault("Content-Type", "application/json")
@@ -118,7 +124,7 @@ class SafeOutboundHTTPClient:
             body = urlencode(form_body).encode("ascii")
             headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
         headers.setdefault("Accept", "application/json")
-        headers.setdefault("User-Agent", "Prescripta/0.9.0")
+        headers.setdefault("User-Agent", f"Prescripta/{APP_VERSION}")
         headers.setdefault("Connection", "close")
         rendered_host = f"[{target.host}]" if ":" in target.host else target.host
         default_port = 443 if target.scheme == "https" else 80

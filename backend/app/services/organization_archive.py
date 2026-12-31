@@ -39,6 +39,7 @@ OMITTED = {
     "login_sha256",
     "provider_ref_sha256",
     "event_sha256",
+    "secret_encrypted",
 }
 # Arquivos saem à parte, como PDF. O enviado pelo paciente só existe enquanto espera conferência.
 FILES = {"patient_document_files": "document-file", "portal_uploads": "portal-upload"}
@@ -63,6 +64,8 @@ LEFT_BEHIND = frozenset(
         "portal_invitations",
         "portal_password_resets",
         "portal_sessions",
+        "webhook_deliveries",
+        "webhooks",
     }
 )
 TRANSFER_FORMAT = "prescripta-organization-transfer-v1"

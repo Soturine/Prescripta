@@ -82,6 +82,14 @@ class Settings:
     smart_issuers: dict[str, str] = field(
         default_factory=lambda: _issuers(os.getenv("PRESCRIPTA_SMART_ISSUERS", ""))
     )
+    # Endereços que podem receber avisos de mudança, separados por vírgula. Vazio: desligado.
+    webhook_hosts: frozenset[str] = field(
+        default_factory=lambda: frozenset(
+            host.strip().lower()
+            for host in os.getenv("PRESCRIPTA_WEBHOOK_HOSTS", "").split(",")
+            if host.strip()
+        )
+    )
     # Dados de idioma da leitura de imagem; sem eles, a página digitalizada fica pendente.
     ocr_data_dir: str = os.getenv(
         "PRESCRIPTA_OCR_DATA_DIR", str(Path(__file__).resolve().parents[2] / "ocr-data")

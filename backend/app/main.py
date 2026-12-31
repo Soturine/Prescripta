@@ -292,6 +292,8 @@ def stock_rule(_request: Request, exc: StockError) -> JSONResponse:
 _CONNECTION_ERRORS = {
     "not_found": status.HTTP_404_NOT_FOUND,
     "scope_above_person": status.HTTP_403_FORBIDDEN,
+    "address_invalid": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "address_not_allowed": status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 
