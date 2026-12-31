@@ -80,6 +80,18 @@ test("ninguém grava chave de IA, e recarregar apaga tudo", async ({ page }) => 
   expect(problems).toEqual([]);
 });
 
+test("a mesma psicóloga troca de clínica e o menu muda junto", async ({ page }) => {
+  const problems = await open(page);
+  await enter(page, "psicologia");
+  await page.locator("details > summary").first().click();
+  await page.getByRole("button", { name: /Espaço Escuta/ }).click();
+  await expect(page.locator("details > summary").first()).toContainText("Espaço Escuta");
+  await go(page, "patients");
+  await expect(page.getByRole("heading", { level: 1, name: "Pacientes" })).toBeVisible();
+  await expect(page.locator("a[href*='/medications']")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
 test("o site abre a demonstração em inglês", async ({ page }) => {
   await page.goto("./?lang=en-US");
   await expect(page.getByRole("heading", { name: "Preparing the demo" })).toBeVisible();
