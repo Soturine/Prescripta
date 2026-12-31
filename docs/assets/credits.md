@@ -1,5 +1,10 @@
 # Créditos de Assets
 
+## v1.5.0
+
+Mesmas fontes, ícones e script da v1.4.0. As capturas de `docs/assets/current/` e `docs/assets/v1.5.0/` foram
+refeitas com esta versão e ganharam três telas: registro assinado, modelos de registro e revisão de página digitalizada.
+
 ## v1.4.0
 
 Mesmas fontes, ícones e script da v1.3.1. As capturas de `docs/assets/current/` e `docs/assets/v1.4.0/` foram

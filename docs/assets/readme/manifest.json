@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "generator": "scripts/build-readme-assets.mjs",
   "assets": [
     {
@@ -11,17 +11,17 @@
     },
     {
       "file": "demo.gif",
-      "bytes": 1147413,
+      "bytes": 1126467,
       "width": 566,
       "height": 560,
-      "sha256": "ac544ee15ffb50a5e6a20b24ae792e93a493ad7851df31d84fcc4d8d1f96941b"
+      "sha256": "3ae031839f6722af96ecf666be326684faae6c91a53ecbdcb2f8dfe43621c86f"
     },
     {
       "file": "document-review.png",
-      "bytes": 35704,
+      "bytes": 35706,
       "width": 676,
       "height": 400,
-      "sha256": "65a252c2a4089af8fe5346f55a84c769b0938eeded3cae26f8aa9dd06456c1e6"
+      "sha256": "def3196c05bcacd25c74b67198de0ba2b5c3ff465d60d1a892e73f434e7983aa"
     },
     {
       "file": "logo-dark.png",
