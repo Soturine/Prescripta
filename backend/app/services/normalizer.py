@@ -80,14 +80,17 @@ SYNONYMS = {
 }
 
 
-def normalize_text(value: str | None) -> str:
-    if not value:
-        return ""
-    normalized = unicodedata.normalize("NFKD", value)
+def plain_text(value: str | None) -> str:
+    """Sem acento, caixa nem pontuação, mas sem trocar o termo por um mais amplo."""
+
+    normalized = unicodedata.normalize("NFKD", value or "")
     ascii_text = "".join(char for char in normalized if not unicodedata.combining(char))
-    ascii_text = re.sub(r"[^a-zA-Z0-9]+", " ", ascii_text).strip().lower()
-    ascii_text = re.sub(r"\s+", " ", ascii_text)
-    return SYNONYMS.get(ascii_text, ascii_text)
+    return " ".join(re.sub(r"[^a-zA-Z0-9]+", " ", ascii_text).lower().split())
+
+
+def normalize_text(value: str | None) -> str:
+    text = plain_text(value)
+    return SYNONYMS.get(text, text)
 
 
 # Sal, éster e hidrato não mudam o princípio ativo que a alergia ou a interação cita.

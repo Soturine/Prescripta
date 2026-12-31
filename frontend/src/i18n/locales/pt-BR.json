@@ -2023,7 +2023,37 @@
       "medication_request": "Solicitação de medicamento",
       "observation": "Observação",
       "patient": "Paciente"
-    }
+    },
+    "fields": {
+      "allergies": "Alergias",
+      "current_medications": "Medicamentos em uso",
+      "comorbidities": "Comorbidades",
+      "renal_condition": "Condição renal",
+      "hepatic_condition": "Condição hepática",
+      "cardiac_condition": "Condição cardíaca",
+      "gastrointestinal_history": "Histórico gastrointestinal",
+      "mental_health_factors": "Fatores de saúde mental",
+      "reproductive_gynecologic_factors": "Fatores reprodutivos e ginecológicos",
+      "patient_name": "Nome",
+      "patient_birth_date": "Data de nascimento",
+      "patient_phone": "Telefone",
+      "patient_email": "E-mail",
+      "patient_mother_name": "Nome da mãe",
+      "patient_identifiers": "Identificador externo",
+      "observation": "Observação",
+      "document": "Documento",
+      "patient": "Paciente",
+      "source_not_current": "Descartado ou encerrado na origem; aceitar não muda o cadastro",
+      "source_not_informed": "A origem não informou; aceitar não muda o cadastro",
+      "source_none_known": "A origem informou que não há; aceitar não muda o cadastro",
+      "confirmed_absent_allergies": "Sem alergias conhecidas",
+      "confirmed_absent_current_medications": "Não usa medicamentos",
+      "confirmed_absent_renal_condition": "Sem doença renal conhecida",
+      "confirmed_absent_hepatic_condition": "Sem doença hepática conhecida",
+      "confirmed_absent_cardiac_condition": "Sem doença cardíaca conhecida",
+      "confirmed_absent_gastrointestinal_history": "Sem histórico gastrointestinal conhecido"
+    },
+    "reviewError": "A decisão não foi gravada. Se o cadastro já tem dados neste campo, retire-os antes de aceitar que não há nenhum."
   },
   "patientDetails": {
     "savePatient": "Salvar paciente",

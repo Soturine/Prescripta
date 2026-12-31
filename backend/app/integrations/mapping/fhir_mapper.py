@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from app.integrations.mapping.assertion import assertion_from_fhir
 from app.integrations.mapping.terminology_mapper import TerminologyMapper
 
 
@@ -45,16 +46,14 @@ class FhirMappingService:
             text = _coding_text(resource)
             return {
                 "record_type": "allergy",
-                "mapped_payload": self.terminology.allergy(text)
-                | {"source_codings": _source_codings(resource)},
+                "mapped_payload": self._stated(resource, self.terminology.allergy(text)),
                 "confidence": 0.75,
             }
         if resource_type == "Condition":
             text = _coding_text(resource)
             return {
                 "record_type": "condition",
-                "mapped_payload": self.terminology.condition(text)
-                | {"source_codings": _source_codings(resource)},
+                "mapped_payload": self._stated(resource, self.terminology.condition(text)),
                 "confidence": 0.75,
             }
         if resource_type in {"MedicationStatement", "MedicationRequest"}:
@@ -63,8 +62,7 @@ class FhirMappingService:
                 "record_type": "medication_request"
                 if resource_type == "MedicationRequest"
                 else "current_medication",
-                "mapped_payload": self.terminology.medication(text)
-                | {"source_codings": _source_codings(resource)},
+                "mapped_payload": self._stated(resource, self.terminology.medication(text)),
                 "confidence": 0.75,
             }
         if resource_type == "Observation":
@@ -88,6 +86,13 @@ class FhirMappingService:
                 "confidence": 0.6,
             }
         return None
+
+    @staticmethod
+    def _stated(resource: dict, mapped: dict) -> dict:
+        return mapped | {
+            "source_codings": _source_codings(resource),
+            "assertion": assertion_from_fhir(resource, mapped["assertion"]),
+        }
 
     def _patient(self, resource: dict) -> dict:
         names = resource.get("name") or []

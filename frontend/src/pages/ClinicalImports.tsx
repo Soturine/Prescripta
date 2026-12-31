@@ -18,6 +18,7 @@ import LoadingState from "../components/LoadingState";
 import RiskBadge from "../components/RiskBadge";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
+import fhirScenarios from "../demo/fhirScenarios.json";
 import i18n from "../i18n";
 import {
   acceptClinicalImport,
@@ -57,71 +58,7 @@ const jsonDemo = JSON.stringify(
   2,
 );
 
-const fhirScenarios = {
-  medication: {
-    bundle: {
-    resourceType: "Bundle",
-    entry: [
-      {
-        resource: {
-          resourceType: "Patient",
-          name: [{ given: ["Ana"], family: "FHIR" }],
-          birthDate: "1990-01-01",
-        },
-      },
-      {
-        resource: {
-          resourceType: "MedicationStatement",
-          medicationCodeableConcept: { text: "metamizol" },
-        },
-      },
-    ],
-  },
-  },
-  renalConflict: {
-    bundle: {
-      resourceType: "Bundle",
-      entry: [
-        {
-          resource: {
-            resourceType: "Patient",
-            name: [{ given: ["Carlos"], family: "FHIR" }],
-            birthDate: "1950-03-10",
-          },
-        },
-        {
-          resource: {
-            resourceType: "Condition",
-            code: { text: "Doença renal crônica" },
-          },
-        },
-      ],
-    },
-  },
-  allergyObservation: {
-    bundle: {
-      resourceType: "Bundle",
-      entry: [
-        {
-          resource: {
-            resourceType: "AllergyIntolerance",
-            code: { text: "dipirona" },
-            criticality: "high",
-          },
-        },
-        {
-          resource: {
-            resourceType: "Observation",
-            code: { text: "creatinina" },
-            valueString: "resultado externo pendente de revisão",
-          },
-        },
-      ],
-    },
-  },
-} satisfies Record<string, { bundle: Record<string, unknown> }>;
-
-const fhirDemo = JSON.stringify(fhirScenarios.medication.bundle, null, 2);
+const fhirDemo = JSON.stringify(fhirScenarios.medication, null, 2);
 
 const csvDemo = "record_type,value\nmedication,Novalgina\ncondition,renal\n";
 
@@ -278,7 +215,7 @@ export default function ClinicalImports() {
 
   function changeFhirScenario(nextScenario: keyof typeof fhirScenarios) {
     setFhirScenario(nextScenario);
-    setBody(JSON.stringify(fhirScenarios[nextScenario].bundle, null, 2));
+    setBody(JSON.stringify(fhirScenarios[nextScenario], null, 2));
   }
 
   return (
@@ -453,6 +390,13 @@ export default function ClinicalImports() {
           setItemJustification={setItemJustification}
           setRejectReason={setRejectReason}
         />
+      ) : null}
+      {[acceptItemMutation, rejectItemMutation, acceptSafeMutation, acceptMutation, rejectMutation].some(
+        (mutation) => mutation.isError,
+      ) ? (
+        <p className="text-sm font-semibold text-danger" role="alert">
+          {t("importsPage.reviewError")}
+        </p>
       ) : null}
 
       <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
@@ -731,7 +675,7 @@ function ReconciliationPanel({
               {reconciliation.items.map((item) => (
                 <tr className="align-top text-slate-700" key={item.item_id}>
                   <td className="px-4 py-3">
-                    <p className="font-semibold text-ink">{item.field_path}</p>
+                    <p className="font-semibold text-ink">{labelField(item.field_path)}</p>
                     <p className="mt-1 text-xs text-slate-500">
                       {labelRecordType(item.record_type)} -{" "}
                       {t("importsPage.confidence", { value: Math.round(item.confidence * 100) })}
@@ -833,6 +777,12 @@ function labelSummaryKey(key: string) {
 
 function labelSourceType(sourceType: string) {
   return translateCode("importsPage.sourceTypes", sourceType);
+}
+
+function labelField(path: string) {
+  // "patient.identifiers[0]" usa o rótulo de "patient.identifiers".
+  if (path.startsWith("functional_profile.")) return labelRecordType("functional_profile");
+  return translateCode("importsPage.fields", path.replace(/\[\d+\]$/, "").replace(/\./g, "_"));
 }
 
 function labelRecordType(recordType: string) {

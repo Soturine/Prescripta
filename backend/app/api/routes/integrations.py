@@ -13,7 +13,10 @@ from app.domain.user import Capability
 from app.integrations.adapters.csv.csv_importer import CsvImporter
 from app.integrations.adapters.fhir.fhir_bundle_importer import FhirBundleImporter
 from app.integrations.adapters.json.generic_json_importer import GenericJsonImporter
-from app.integrations.services.clinical_reconciliation_service import ClinicalReconciliationService
+from app.integrations.services.clinical_reconciliation_service import (
+    ClinicalReconciliationService,
+    ReconciliationConflictError,
+)
 from app.integrations.services.integration_service import IntegrationService
 from app.schemas.integration_schema import (
     ClinicalImportBatchRead,
@@ -189,6 +192,8 @@ def accept_reconciliation_item(
             current_user,
             justification=payload.justification,
         )
+    except ReconciliationConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 

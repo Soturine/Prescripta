@@ -2023,7 +2023,37 @@
       "medication_request": "Medication request",
       "observation": "Observation",
       "patient": "Patient"
-    }
+    },
+    "fields": {
+      "allergies": "Allergies",
+      "current_medications": "Current medications",
+      "comorbidities": "Comorbidities",
+      "renal_condition": "Kidney condition",
+      "hepatic_condition": "Liver condition",
+      "cardiac_condition": "Heart condition",
+      "gastrointestinal_history": "Gastrointestinal history",
+      "mental_health_factors": "Mental health factors",
+      "reproductive_gynecologic_factors": "Reproductive and gynecologic factors",
+      "patient_name": "Name",
+      "patient_birth_date": "Date of birth",
+      "patient_phone": "Phone",
+      "patient_email": "Email",
+      "patient_mother_name": "Mother's name",
+      "patient_identifiers": "External identifier",
+      "observation": "Observation",
+      "document": "Document",
+      "patient": "Patient",
+      "source_not_current": "Ruled out or ended at the source; accepting does not change the record",
+      "source_not_informed": "Not reported by the source; accepting does not change the record",
+      "source_none_known": "The source reported none; accepting does not change the record",
+      "confirmed_absent_allergies": "No known allergies",
+      "confirmed_absent_current_medications": "Takes no medications",
+      "confirmed_absent_renal_condition": "No known kidney disease",
+      "confirmed_absent_hepatic_condition": "No known liver disease",
+      "confirmed_absent_cardiac_condition": "No known heart disease",
+      "confirmed_absent_gastrointestinal_history": "No known gastrointestinal history"
+    },
+    "reviewError": "The decision was not saved. If the record already has data in this field, remove it before accepting that there is none."
   },
   "patientDetails": {
     "savePatient": "Save patient",

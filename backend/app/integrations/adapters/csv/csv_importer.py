@@ -27,6 +27,9 @@ class CsvImporter:
             elif record_type in {"condition", "condicao"}:
                 mapped = self.mapper.conditions([value])[0]
                 mapped_type = "condition"
+            elif record_type in {"allergy", "alergia"}:
+                mapped = self.mapper.allergies([value])[0]
+                mapped_type = "allergy"
             else:
                 mapped = {
                     "original_value": value,

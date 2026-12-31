@@ -15,7 +15,8 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
-from app.domain.clinical_state import UNKNOWN_CODE
+from app.domain.clinical_state import ABSENT_CODES, UNKNOWN_CODE
+from app.integrations.mapping.assertion import Assertion
 from app.integrations.services.clinical_deduplication_service import ClinicalDeduplicationService
 from app.integrations.services.integration_audit_service import IntegrationAuditService
 from app.schemas.integration_schema import (
@@ -42,6 +43,13 @@ CONDITION_CATEGORY_FIELDS = {
     "reproductive_gynecologic": "reproductive_gynecologic_factors",
     "pregnancy_lactation": "reproductive_gynecologic_factors",
 }
+
+
+ABSENT_PATH = "confirmed_absent."
+
+
+class ReconciliationConflictError(ValueError):
+    """Aceitar o item contradiz o cadastro."""
 
 
 @dataclass(frozen=True)
@@ -97,6 +105,11 @@ class ClinicalReconciliationService:
         justification: str | None = None,
     ) -> ClinicalReconciliationItemRead:
         item = self._find_item(batch, item_id)
+        if item.conflict and item.field_path.startswith(ABSENT_PATH):
+            # Aceitar a ausência apagaria o que está cadastrado sem ninguém dizer o que sai.
+            raise ReconciliationConflictError(
+                "O cadastro tem itens neste campo. Retire-os antes de aceitar a ausência."
+            )
         decision = self._save_decision(batch, item, user, "accepted", justification)
         self._apply_item(batch, item)
         self.audit.record(
@@ -226,7 +239,9 @@ class ClinicalReconciliationService:
         )
         items: list[ReconciliationDraftItem] = []
         for record in records:
-            if record.record_type == "patient":
+            if stated := self._stated_item(batch, record, patient):
+                items.append(stated)
+            elif record.record_type == "patient":
                 items.extend(self._patient_items(batch, record, patient))
             elif record.record_type == "allergy":
                 items.append(
@@ -255,6 +270,41 @@ class ClinicalReconciliationService:
             else:
                 items.append(self._generic_item(batch, record))
         return items
+
+    def _stated_item(
+        self,
+        batch: ClinicalImportBatchModel,
+        record: ClinicalSourceRecordModel,
+        patient: PatientModel | None,
+    ) -> ReconciliationDraftItem | None:
+        """Registro que a origem nega, encerra ou deixa em aberto: nunca entra como dado atual."""
+
+        payload = record.mapped_payload or {}
+        assertion = payload.get("assertion") or Assertion.CURRENT
+        if assertion == Assertion.CURRENT:
+            return None
+        field_path, current, conflict = f"source.{assertion}", None, False
+        if assertion == Assertion.NONE_KNOWN:
+            field = {
+                "allergy": "allergies",
+                "current_medication": "current_medications",
+                "medication_request": "current_medications",
+                "condition": CONDITION_CATEGORY_FIELDS.get(str(payload.get("clinical_category"))),
+            }.get(record.record_type)
+            if field:
+                current = getattr(patient, field, None)
+                conflict = bool(current) and current not in (UNKNOWN_CODE, ABSENT_CODES.get(field))
+                field_path = f"{ABSENT_PATH}{field}"
+        return self._item(
+            batch,
+            record,
+            field_path=field_path,
+            current=current,
+            imported=payload,
+            badge="conflito" if conflict else "revisao_necessaria",
+            suggestion="keep_current" if assertion != Assertion.NONE_KNOWN else "review_manually",
+            conflict=conflict,
+        )
 
     def _patient_items(
         self,
@@ -668,7 +718,13 @@ class ClinicalReconciliationService:
         if patient is None:
             return
         imported = item.imported_value.get("value")
-        if item.field_path == "allergies":
+        if item.field_path.startswith(ABSENT_PATH):
+            field = item.field_path.removeprefix(ABSENT_PATH)
+            if field in ABSENT_CODES:
+                setattr(patient, field, ABSENT_CODES[field])
+            else:
+                patient.confirmed_absent = sorted({*(patient.confirmed_absent or []), field})
+        elif item.field_path == "allergies":
             value = self._imported_term(imported)
             patient.allergies = merge_terms(patient.allergies, [value])
         elif item.field_path == "current_medications":

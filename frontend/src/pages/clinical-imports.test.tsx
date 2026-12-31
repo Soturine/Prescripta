@@ -26,7 +26,7 @@ const batch: ClinicalImportBatch = {
 const reconciliation: ClinicalReconciliation = {
   batch_id: 12, patient_id: 7, status: "pending_review", summary: { total: 2, conflicts: 1, new: 1 }, badges: ["conflito", "novo"], educational_notice: "Nenhum dado importado é aplicado automaticamente.",
   items: [
-    { item_id: "condition:renal", source_record_id: 101, record_type: "condition", field_path: "conditions[0]", current_value: { value: "sem registro" }, imported_value: { value: "condição renal" }, source_system: "hospital_demo", source_type: "generic_json", confidence: 0.82, badge: "conflito", suggestion: "review_manually", conflict: true, decision: null, reviewed_by: null, reviewed_at: null, justification: null },
+    { item_id: "condition:renal", source_record_id: 101, record_type: "condition", field_path: "renal_condition", current_value: { value: "sem registro" }, imported_value: { value: "condição renal" }, source_system: "hospital_demo", source_type: "generic_json", confidence: 0.82, badge: "conflito", suggestion: "review_manually", conflict: true, decision: null, reviewed_by: null, reviewed_at: null, justification: null },
     { item_id: "medication:new", source_record_id: 102, record_type: "current_medication", field_path: "current_medications[0]", current_value: { value: null }, imported_value: { value: "medicamento demo" }, source_system: "hospital_demo", source_type: "generic_json", confidence: 0.94, badge: "novo", suggestion: "accept_new_data", conflict: false, decision: "accepted", reviewed_by: 2, reviewed_at: "2026-07-29T13:00:00Z", justification: "Revisado" },
   ],
 };
@@ -81,7 +81,7 @@ describe("importações clínicas", () => {
     const section = detail.closest("section") as HTMLElement;
     expect(await within(section).findByRole("button", { name: "Conflitos exigem revisão" })).toBeDisabled();
     fireEvent.change(within(section).getByRole("textbox", { name: "Justificativa para decisão granular" }), { target: { value: "Conferido com fonte demo" } });
-    const row = within(section).getByText("conditions[0]").closest("tr") as HTMLElement;
+    const row = within(section).getByText("Condição renal").closest("tr") as HTMLElement;
     fireEvent.click(within(row).getByRole("button", { name: "Aceitar" }));
     fireEvent.click(within(row).getByRole("button", { name: "Rejeitar" }));
     fireEvent.click(within(section).getByTitle("Aceitar importação"));
@@ -97,6 +97,14 @@ describe("importações clínicas", () => {
     expect(apiMocks.downloadReconciliationReport).toHaveBeenCalledWith(12);
     expect(apiMocks.exportImportJson).toHaveBeenCalledWith(12);
     expect(apiMocks.exportImportCsv).toHaveBeenCalledWith(12);
+  });
+
+  it("avisa quando a decisão sobre um item não foi gravada", async () => {
+    apiMocks.acceptClinicalReconciliationItem.mockRejectedValueOnce(new Error("409"));
+    renderPage();
+    const row = (await screen.findByText("Condição renal")).closest("tr") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Aceitar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("A decisão não foi gravada");
   });
 
   it("mostra CDS não persistente, falha explícita e menor privilégio", async () => {

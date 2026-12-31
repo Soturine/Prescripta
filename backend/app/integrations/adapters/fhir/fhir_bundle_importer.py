@@ -147,8 +147,14 @@ class FhirBundleImporter:
             resource.get("medicationCodeableConcept") or resource.get("medicationReference")
         ):
             raise FhirBundleValidationError(f"{resource_type} exige medication[x].")
+        # Em R4 a alergia não tem `status`; o estado vem nestes dois campos (regra ait-1).
+        if resource_type == "AllergyIntolerance" and not any(
+            resource.get(field) for field in ("clinicalStatus", "verificationStatus", "status")
+        ):
+            raise FhirBundleValidationError(
+                "AllergyIntolerance exige clinicalStatus ou verificationStatus."
+            )
         if resource_type in {
-            "AllergyIntolerance",
             "MedicationStatement",
             "MedicationRequest",
             "Observation",

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.domain.clinical_state import ABSENT_CODES, NONE_STATED, UNKNOWN_CODE, UNKNOWN_STATED
-from app.services.normalizer import normalize_text
+from app.services.normalizer import normalize_text, plain_text
 
 
 @dataclass(frozen=True)
@@ -227,6 +227,12 @@ def normalize_clinical_code(category: str, value: str | None) -> str | None:
         return None
     if (category, value) in ENTRY_BY_CATEGORY_CODE:
         return value
+
+    # O rótulo exato vence o sinônimo: "Cirrose" não pode virar só "função hepática a revisar".
+    stated = plain_text(value)
+    for entry in entries_for_category(category):
+        if stated in {plain_text(entry.code), plain_text(entry.label)}:
+            return entry.code
 
     normalized = normalize_text(value)
     mapped = GENERIC_VALUE_MAP.get((category, normalized))
