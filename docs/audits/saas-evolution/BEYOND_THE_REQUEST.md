@@ -49,7 +49,7 @@ O uso real neste projeto achou defeitos nelas. As correções foram para o repos
 | Ferramenta | O que foi corrigido |
 | --- | --- |
 | Assertiva | [#112](https://github.com/Soturine/Assertiva/pull/112): lê endereço de API com aspas dentro do texto. [#118](https://github.com/Soturine/Assertiva/pull/118): não lê imagem como texto |
-| Derivanta Engine | [#35](https://github.com/Soturine/Derivanta-Engine/pull/35): aberto, com a CI falhando. Não foi integrado |
+| Derivanta Engine | [#35](https://github.com/Soturine/Derivanta-Engine/pull/35): aberto. A CI não chegou a rodar, porque a conta do GitHub atingiu o limite de pagamento em repositórios privados |
 
 Continua aberta a [Assertiva #117](https://github.com/Soturine/Assertiva/issues/117): trocas em anotação de tipo aparecem como
 defeito não percebido. O detalhe de cada uso está em [uso das ferramentas](DOGFOOD.md).
