@@ -95,6 +95,24 @@ def end_of(day: date | None, institution: InstitutionModel) -> datetime | None:
     return datetime.combine(day + timedelta(days=1), time(), tzinfo=zone).astimezone(UTC)
 
 
+def current_links(db: Session, institution_id: str, patient_id: int) -> list[PortalLinkModel]:
+    """Quem alcança este paciente agora: nem encerrado, nem vencido."""
+
+    now = datetime.now(UTC)
+    return list(
+        db.scalars(
+            select(PortalLinkModel)
+            .where(
+                PortalLinkModel.patient_id == patient_id,
+                PortalLinkModel.institution_id == institution_id,
+                PortalLinkModel.revoked_at.is_(None),
+                or_(PortalLinkModel.valid_until.is_(None), PortalLinkModel.valid_until > now),
+            )
+            .order_by(PortalLinkModel.id)
+        )
+    )
+
+
 class PortalAdministration:
     """Lado da clínica. A recepção convida e encerra; nada aqui mostra conteúdo clínico."""
 
@@ -115,7 +133,7 @@ class PortalAdministration:
         basis = (payload.basis or "").strip() or None
         scopes = ALL_SCOPES if payload.relation is Relation.SELF else frozenset(payload.scopes)
         check_link(payload.relation, scopes, valid_until, basis, now)
-        for link in self._links(patient.id):
+        for link in current_links(self.db, self.institution_id, patient.id):
             if link.account.email == payload.email:
                 raise PortalError("already_linked", "Esta pessoa já tem acesso a este paciente.")
             if link.relation == payload.relation == Relation.SELF:
@@ -162,7 +180,7 @@ class PortalAdministration:
                 "blocked": link.account.blocked_at is not None,
                 **{key: getattr(link, key) for key in shared},
             }
-            for link in self._links(patient_id)
+            for link in current_links(self.db, self.institution_id, patient_id)
         ] + [
             {
                 "kind": "invitation",
@@ -225,21 +243,6 @@ class PortalAdministration:
         if patient is None or patient.institution_id != self.institution_id:
             raise PortalError("patient_not_found", "Paciente não encontrado.")
         return patient
-
-    def _links(self, patient_id: int) -> list[PortalLinkModel]:
-        now = datetime.now(UTC)
-        return list(
-            self.db.scalars(
-                select(PortalLinkModel)
-                .where(
-                    PortalLinkModel.patient_id == patient_id,
-                    PortalLinkModel.institution_id == self.institution_id,
-                    PortalLinkModel.revoked_at.is_(None),
-                    or_(PortalLinkModel.valid_until.is_(None), PortalLinkModel.valid_until > now),
-                )
-                .order_by(PortalLinkModel.id)
-            )
-        )
 
     def _invitations(self, patient_id: int) -> list[PortalInvitationModel]:
         return list(

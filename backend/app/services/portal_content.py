@@ -73,7 +73,7 @@ from app.services.patient_history_service import (
     DuplicateClinicalDocumentError,
     PatientHistoryService,
 )
-from app.services.portal_access import audit_portal, end_of, link_to
+from app.services.portal_access import audit_portal, current_links, end_of, link_to
 from app.services.portal_self import PortalSelf
 from app.services.record_form import hidden_from
 
@@ -223,7 +223,11 @@ class PortalSharing:
 
     def audience(self, patient_id: int, record_id: int | None) -> PortalAudience:
         self._patient(patient_id)
-        links = [link for link in self._links(patient_id) if Scope.DOCUMENTS in link.scopes]
+        links = [
+            link
+            for link in current_links(self.db, self.institution_id, patient_id)
+            if Scope.DOCUMENTS in link.scopes
+        ]
         record = self._record(record_id, patient_id) if record_id is not None else None
         return PortalAudience(
             patient=[item.account.name for item in links if item.relation == Relation.SELF],
@@ -413,25 +417,10 @@ class PortalSharing:
             self.user, Capability.RECORD_READ
         )
 
-    def _links(self, patient_id: int) -> list[PortalLinkModel]:
-        now = datetime.now(UTC)
-        return list(
-            self.db.scalars(
-                select(PortalLinkModel)
-                .where(
-                    PortalLinkModel.patient_id == patient_id,
-                    PortalLinkModel.institution_id == self.institution_id,
-                    PortalLinkModel.revoked_at.is_(None),
-                    or_(PortalLinkModel.valid_until.is_(None), PortalLinkModel.valid_until > now),
-                )
-                .order_by(PortalLinkModel.id)
-            )
-        )
-
     def _viewers(self, share: PortalShareModel) -> list[str]:
         return [
             link.account.name
-            for link in self._links(share.patient_id)
+            for link in current_links(self.db, self.institution_id, share.patient_id)
             if Scope.DOCUMENTS in link.scopes and _reaches(share, link)
         ]
 
