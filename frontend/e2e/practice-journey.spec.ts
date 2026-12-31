@@ -175,3 +175,96 @@ test("consultório de psicologia sai do zero e atende sem o módulo de medicamen
     expect([403, 404], path).toContain(await status(page, path));
   }
 });
+
+test("clínica com duas profissões divide a sala e o acesso de cada uma segue o próprio atendimento", async ({ page }) => {
+  test.setTimeout(120_000);
+  page.setDefaultTimeout(10_000);
+  page.on("dialog", (dialog) => void dialog.accept());
+  test.skip(local(90).day !== local(0).day, "a jornada precisa caber no mesmo dia local");
+  const patient = `Pessoa Clínica ${Date.now()}`;
+  const booking = page.getByRole("dialog", { name: "Marcar horário" });
+  const book = async (who: () => Promise<void>, practitioner: string, minutes: number) => {
+    await page.getByRole("button", { name: "Marcar horário" }).click();
+    await who();
+    await booking.getByLabel("Serviço").selectOption({ index: 1 });
+    await booking.getByLabel(/Encaixe fora/).check();
+    await booking.getByLabel("Dia", { exact: true }).fill(local(minutes).day);
+    await booking.getByLabel("Hora", { exact: true }).fill(local(minutes).time);
+    await booking.getByLabel("Profissional").last().selectOption({ label: practitioner });
+    await booking.getByLabel("Sala").selectOption({ label: "Sala 1" });
+    await booking.getByRole("button", { name: "Marcar horário" }).click();
+  };
+  const choose = (name: string) => async () => {
+    await booking.getByRole("searchbox").fill(name);
+    await booking.locator("li").getByRole("button").first().click();
+  };
+
+  await login(page, "recepcao");
+  await book(async () => {
+    await booking.getByRole("searchbox").fill(patient);
+    await booking.getByText("Cadastrar paciente").click();
+    await booking.getByLabel("Data de nascimento").fill("1968-09-20");
+    await booking.getByRole("button", { name: "Cadastrar e escolher" }).click();
+  }, "Fisioterapia demonstração", 3);
+  await expect(page.getByText(/^Horário marcado:/)).toBeVisible();
+
+  // Outra pessoa, outra profissão, mesma sala e mesma hora: o servidor recusa.
+  allowConsoleMessage(page, /status of 409/);
+  await book(choose("Carlos"), "Psicologia demonstração", 3);
+  await expect(booking.getByText(/sala já está/i)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await book(choose(patient), "Psicologia demonstração", 80);
+  await expect(page.getByText(/^Horário marcado:/)).toBeVisible();
+
+  const booked = page.locator(".appointment-block").filter({ hasText: patient });
+  const detail = page.getByRole("dialog", { name: patient });
+  await expect(booked).toHaveCount(2);
+  for (const block of await booked.all()) {
+    await block.click();
+    await detail.getByRole("button", { name: "Registrar chegada" }).click();
+    await expect(detail.getByText("Chegou", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+
+  const attend = async (role: "fisioterapia" | "psicologo") => {
+    await page.context().clearCookies();
+    await login(page, role);
+    await page.goto("/schedule");
+    await booked.first().click();
+    await detail.getByRole("button", { name: "Iniciar atendimento" }).click();
+  };
+  const finish = async (keep: string) => {
+    await page.goto("/schedule");
+    await booked.first().click();
+    await detail.getByLabel(/Continuar acompanhando/).selectOption({ label: keep });
+    await detail.getByRole("button", { name: "Encerrar atendimento" }).click();
+    await expect(detail.getByText("Atendido", { exact: true })).toBeVisible();
+  };
+
+  await attend("fisioterapia");
+  await detail.getByRole("link", { name: "Registrar atendimento" }).click();
+  await page.getByLabel("Modelo").selectOption({ label: "Evolução de fisioterapia" });
+  await page.getByRole("button", { name: "Começar registro" }).click();
+  await page.getByRole("group", { name: /dor/i }).getByLabel("Não", { exact: true }).check();
+  for (const box of await page.locator("form textarea").all()) await box.fill("Texto fictício da clínica.");
+  await page.getByRole("button", { name: "Assinar registro" }).click();
+  await expect(page.getByText("Assinado", { exact: true })).toBeVisible();
+  await finish("Sim, por 30 dias");
+
+  // Quem ainda não tem contexto psicológico gravado recebe 404 dele.
+  allowConsoleMessage(page, /status of 404/);
+  await attend("psicologo");
+  await detail.getByRole("link", { name: "Abrir prontuário" }).click();
+  const chart = new URL(page.url()).pathname;
+  await expect(page.getByRole("list", { name: /do mais recente ao mais antigo/ }).getByText("Evolução de fisioterapia")).toBeVisible();
+  await finish("Não, encerrar meu acesso agora");
+  expect(await status(page, chart)).toBe(404);
+
+  await page.context().clearCookies();
+  await login(page, "fisioterapia");
+  expect(await status(page, chart)).toBe(200);
+  await page.goto(chart);
+  await page.getByRole("button", { name: "Encerrar acompanhamento" }).click();
+  await expect(page).toHaveURL(/\/patients$/);
+  expect(await status(page, chart)).toBe(404);
+});
