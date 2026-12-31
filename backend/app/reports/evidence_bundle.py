@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from datetime import UTC, datetime
+from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
@@ -19,6 +20,7 @@ from app.database.models import (
     PrescriptionAuditModel,
 )
 from app.domain.clinical_state import ABSENT_CODES, clinical_states, is_known, present_condition
+from app.domain.dose_units import format_clinical_decimal
 from app.domain.patient import age_in_years
 from app.integrations.services.clinical_reconciliation_service import ClinicalReconciliationService
 from app.reports.schemas import (
@@ -112,7 +114,7 @@ class ReportEvidenceBundleBuilder:
         duration_days = prescription.get("duration_days")
         accumulated = None
         if daily_mass is not None and duration_days:
-            accumulated = float(daily_mass) * int(duration_days)
+            accumulated = Decimal(str(daily_mass)) * Decimal(str(duration_days))
         patient_id = patient.get("patient_id")
         patient_reference = (
             f"Paciente #P-{int(patient_id):05d}" if patient_id is not None else "Paciente externo"
@@ -143,16 +145,18 @@ class ReportEvidenceBundleBuilder:
                 medication_name=str(medication.get("brand_name") or audit.medication_name),
                 active_ingredient=medication.get("active_ingredient"),
                 commercial_name=medication.get("brand_name"),
-                dose_per_administration=f"{amount} {amount_unit}",
-                frequency=(f"{frequency}x ao dia" if frequency else "não aplicável"),
+                dose_per_administration=f"{_number(amount)} {amount_unit}",
+                frequency=(f"{_number(frequency)}x ao dia" if frequency else "não aplicável"),
                 route=str(prescription.get("route") or "não informada"),
                 daily_dose=(
-                    f"{daily_mass} mg/dia"
+                    f"{_number(daily_mass)} mg/dia"
                     if daily_mass is not None
                     else f"dimensão {dose.get('dimension') or 'não suportada'}"
                 ),
-                accumulated_dose=(f"{accumulated:g} mg" if accumulated is not None else None),
-                duration=(f"{duration_days} dias" if duration_days else None),
+                accumulated_dose=(
+                    f"{_number(accumulated)} mg" if accumulated is not None else None
+                ),
+                duration=(f"{_number(duration_days)} dias" if duration_days else None),
                 continuous_use=dose.get("administration_kind") == "continuous",
                 alerts=alerts,
             ),
@@ -520,3 +524,8 @@ def _clinical_profile(values: dict, states: dict[str, str]) -> dict[str, str]:
     ):
         profile[name] = present_condition(field, values.get(field)) or states[field]
     return {**profile, "hypertension": states["hypertension"], "diabetes": states["diabetes"]}
+
+
+def _number(value: object) -> str:
+    """Número do snapshot em pt-BR; "100.0" poderia ser lido como mil."""
+    return "não informado" if value is None else format_clinical_decimal(str(value))

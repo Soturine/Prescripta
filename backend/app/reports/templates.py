@@ -13,6 +13,9 @@ REPORT_TITLES = {
     "audit": "Relatório de Auditoria",
 }
 
+STATUS = {"liberado": "Liberado", "atencao": "Atenção", "bloqueado": "Bloqueado"}
+RISK = {"baixo": "Baixo", "moderado": "Moderado", "alto": "Alto", "critico": "Crítico"}
+
 PROMPT_VERSIONS = {
     "prescription_analysis": "report_prescription_analysis_v0.8.1",
     "patient_guidance": "report_patient_guidance_v0.8.1",

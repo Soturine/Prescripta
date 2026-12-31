@@ -40,7 +40,7 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
                 "order": 5,
                 "title": "Narrativa assistida",
                 "status": (
-                    "IA externa habilitada" if ai_context.allow_external_ai else "fallback local"
+                    "IA externa habilitada" if ai_context.allow_external_ai else "regras locais"
                 ),
                 "details": {
                     "provider": ai_context.provider,
@@ -81,8 +81,8 @@ def decision_timeline(bundle: ReportEvidenceBundle) -> list[dict[str, Any]]:
             },
             {
                 "order": 4,
-                "title": "Flags e cálculos registrados",
-                "status": f"{len(result.get('triage_flags') or [])} flag(s)",
+                "title": "Sinais e cálculos registrados",
+                "status": f"{len(result.get('triage_flags') or [])} sinal(is)",
                 "details": {
                     "triage_flags": result.get("triage_flags") or [],
                     "calculated_values": result.get("calculated_values") or [],

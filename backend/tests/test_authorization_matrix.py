@@ -41,7 +41,6 @@ from tests.test_api_surface import OPERATIONS, PUBLIC, _filled, _required_query
 from tests.test_clinical_document_ingestion import make_pdf
 
 MATRIX = Path(__file__).parents[2] / "docs/security/authorization-matrix.csv"
-NO_CAPABILITY = "Capacidade profissional ou institucional ausente."
 # Encerram a sessão ou trocam credenciais; têm testes próprios e valem para qualquer pessoa.
 OWN_ACCOUNT = "/api/auth/"
 REFUSED = {403, 404}

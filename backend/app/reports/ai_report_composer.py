@@ -10,7 +10,7 @@ from app.reports.schemas import (
     ReportNarrativeComposition,
     ReportNarrativeSchema,
 )
-from app.reports.templates import PROMPT_VERSIONS, prompt_for_report_type
+from app.reports.templates import PROMPT_VERSIONS, RISK, STATUS, prompt_for_report_type
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.narrative_guard import assert_narrative_is_supported
 
@@ -151,12 +151,13 @@ class AIReportComposer:
             return ReportNarrativeSchema(
                 executive_summary=(
                     f"Checagem registrada para {prescription.medication_name}: "
-                    f"status {prescription.status}, risco {prescription.risk_level}, "
+                    f"situação {STATUS.get(prescription.status, prescription.status).lower()}, "
+                    f"risco {RISK.get(prescription.risk_level, prescription.risk_level).lower()}, "
                     f"{alert_count} alerta(s)."
                 ),
                 professional_explanation=(
                     "A conclusão foi produzida por regras determinísticas do Prescripta. "
-                    "A narrativa apenas organiza os achados ja registrados no bundle."
+                    "O texto apenas organiza os achados já registrados."
                 ),
                 patient_guidance=" ".join(guidance_parts),
                 evidence_summary=(
@@ -226,9 +227,23 @@ class AIReportComposer:
                 requires_human_review=False,
                 warnings=[warning],
             )
+        if bundle.protocol_run_result is not None:
+            run = bundle.protocol_run_result
+            return ReportNarrativeSchema(
+                executive_summary=(
+                    f"Execução registrada do protocolo {run.get('protocol_title')}: "
+                    f"{len(run.get('selected_step_orders') or [])} passo(s) marcado(s) e "
+                    f"{len(run.get('triage_flags') or [])} sinal(is) registrado(s)."
+                ),
+                limitations_note=(
+                    "Protocolo demonstrativo: não substitui o protocolo institucional nem a "
+                    "avaliação de quem atende."
+                ),
+                warnings=[warning],
+            )
         return ReportNarrativeSchema(
-            executive_summary="Relatório gerado a partir de bundle controlado.",
-            limitations_note="Sem dados clínicos suficientes para narrativa detalhada.",
+            executive_summary="Relatório montado com os dados registrados.",
+            limitations_note="Sem dados clínicos suficientes para um texto detalhado.",
             warnings=[warning],
         )
 
