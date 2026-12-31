@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.3.1 — Browser Demo and DCB Spreadsheet](v1.3.1.md)
 - [v1.3.0 — Consolidation](v1.3.0.md)
 - [v1.2.1 — Clear README and Current Tools](v1.2.1.md)
 - [v1.2.0 — Clinic, Documents and Trustworthy Defaults](v1.2.0.md)

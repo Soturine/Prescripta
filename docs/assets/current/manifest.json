@@ -1,83 +1,83 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "generator": "scripts/capture-current-assets.mjs",
   "assets": [
     {
       "file": "account-security.png",
-      "bytes": 105674,
+      "bytes": 105517,
       "width": 1440,
       "height": 1000,
-      "sha256": "e31113e0d2a14d534a43c46e70c099eded69410a62af59993b9f29479213c7f3"
+      "sha256": "93767ca793bac2f5eb1614fc74c853bfc6a833648e2215b5066252ee4d034375"
     },
     {
       "file": "ai-settings.png",
-      "bytes": 178601,
+      "bytes": 178502,
       "width": 1440,
       "height": 1000,
-      "sha256": "d3c6b5e46e3ffa358b042e61226674f94613a63c30beb5ac004b90222ba1c064"
+      "sha256": "3cc2069ae52b0fe2d6b8c66840441497eaef73e3c2a5c2a4ca0710a04c3b3d5c"
     },
     {
       "file": "audit.png",
-      "bytes": 159556,
+      "bytes": 161017,
       "width": 1440,
       "height": 1000,
-      "sha256": "818cf1d687273d268caffe4ba0aaf2b7ed0c3e9f71d9917f0451c6b283c663fa"
+      "sha256": "703b79b409d4d642eb1645bca84e764b8d1d64d42fb6ca62290ad2fafc5a16cb"
     },
     {
       "file": "clinical-abstention.png",
-      "bytes": 139894,
+      "bytes": 139713,
       "width": 1440,
       "height": 1000,
-      "sha256": "86ca31dfa2a40f3ed5a8350b68acf32d05fc8f04bdce2c999ea95715816a3ae8"
+      "sha256": "a20172be8557c657e937826bc7a0f8fc402a4a84ffce170048559c27d71501dc"
     },
     {
       "file": "clinical-check.png",
-      "bytes": 156064,
+      "bytes": 155950,
       "width": 1440,
       "height": 1000,
-      "sha256": "4b0c01af851a5294dcd86465b14cc84200d1d2dad796613fb9de56bfa98d1aa9"
+      "sha256": "fc8e57e85e3c0cd8cce59870df8a389e416976e4d55c3478e8b4be361dddb982"
     },
     {
       "file": "clinical-result.png",
-      "bytes": 147472,
+      "bytes": 147340,
       "width": 1440,
       "height": 1000,
-      "sha256": "312663459db2bca1858d47e084d01a868f9898a5b0f4b1df4483b5571211495f"
+      "sha256": "0c09efc1888b24b54e906bc388888f75ecddc06959576ed0f62089efeb03c1a0"
     },
     {
       "file": "dashboard-dark.png",
-      "bytes": 164864,
+      "bytes": 164707,
       "width": 1440,
       "height": 1000,
-      "sha256": "16ea3fba3a953f78686d4f722bc50f5ca7ce8d3705a2ae45301e03e2d2ee1f24"
+      "sha256": "ad89b41c12fa8c20250dc0ef012b36457373d8518030bc28deb59cba0702e466"
     },
     {
       "file": "dashboard-en-US.png",
-      "bytes": 155598,
+      "bytes": 155463,
       "width": 1440,
       "height": 1000,
-      "sha256": "32866417a367516f372ad7203bfbf75c39e9a344e746a20984c8deb4f646996a"
+      "sha256": "1f434eb80bd78f661aef24424de28c394647bf1c58b6da5faef65da1b49f5fab"
     },
     {
       "file": "dashboard.png",
-      "bytes": 163207,
+      "bytes": 163053,
       "width": 1440,
       "height": 1000,
-      "sha256": "5bb6e4e8340f34969e35e0c5d855f5adf62f83240aa5e141a888efc001059999"
+      "sha256": "9bfcd66f6e23426b0ad29a88e4539c64bcbd2eca0ba89842ff8ea595057e2351"
     },
     {
       "file": "document-review.png",
-      "bytes": 182594,
+      "bytes": 182419,
       "width": 1440,
       "height": 1000,
-      "sha256": "6239e387fb57739a27519517fba1bc431fb7dabc32e2946b82dcd97aa75fc37a"
+      "sha256": "77fb813e07cdeb926f8f4074d8000e9a1fc99430feb4be0c68d43c9cd05e12e3"
     },
     {
       "file": "evidence.png",
-      "bytes": 109313,
+      "bytes": 109155,
       "width": 1440,
       "height": 1000,
-      "sha256": "60b87266cf72582bcaadff33fecb0fb12091a651e1d827b3899c8fba24452ae4"
+      "sha256": "641ef572d1587b30818e2ba545485a852051572aae1a5fc8062bf4778b84e412"
     },
     {
       "file": "login.png",
@@ -88,125 +88,125 @@
     },
     {
       "file": "medications.png",
-      "bytes": 175118,
+      "bytes": 174961,
       "width": 1440,
       "height": 1000,
-      "sha256": "29407e96efe0d1cb1d0571a9680e2c16de4b12ee0a27d851fbe8dfab08a9ee32"
+      "sha256": "d50e60cbcddb7775e10e644510346d107e667c0c2428bd3facfa22609f1d7554"
     },
     {
       "file": "mobile-navigation.png",
-      "bytes": 55538,
+      "bytes": 55393,
       "width": 390,
       "height": 844,
-      "sha256": "56640ca9e558090fed293365ff57200a5c9946be810edcba926a2995c67cdf79"
+      "sha256": "22ea9cf2e765cd0ba72a0f3f0b0dc8b71d4629444856f14eab0a41524e50b5bc"
     },
     {
       "file": "mobile-schedule.png",
-      "bytes": 57320,
+      "bytes": 56500,
       "width": 390,
       "height": 844,
-      "sha256": "181f7d761c11fd7b3877f1fcfe8788e759ede6c8bee386a9311476789ff66c53"
+      "sha256": "2571495eedeb32bac6eb5f398cf4a8ead99190624a644ee7516504b4ec3a51d6"
     },
     {
       "file": "overview-poster.png",
-      "bytes": 277894,
+      "bytes": 277644,
       "width": 1280,
       "height": 800,
-      "sha256": "afdcaf1db3111caa4d21eb8c2363ec280bf485eb2c0ddd135ca9fb988f8c1c1c"
+      "sha256": "1c644813d433f10398a5ee18a2dc2eabbad5752fc1fc949162a453ef8b1e389d"
     },
     {
       "file": "overview.en-US.vtt",
       "bytes": 605,
-      "sha256": "6a16c3ddb574addd2850d83b5e852676c4874e13e03a50e4c6632bbe9b332c18"
+      "sha256": "3f714896d395cdde9096e1555ecca0d576920b1c122208021ba349a22fff712a"
     },
     {
       "file": "overview.gif",
-      "bytes": 2254830,
+      "bytes": 2147215,
       "width": 960,
       "height": 600,
-      "sha256": "8d86e4471cd681e81e8f1d3b93b61bd23381c5aa67e14056f5024284d700dab5"
+      "sha256": "2c95facc6ec70c5a05c020f8e626cca0436043e91bcb21c8560c87cf1082d883"
     },
     {
       "file": "overview.mp4",
-      "bytes": 2207349,
+      "bytes": 2103579,
       "width": 1280,
       "height": 800,
-      "sha256": "3157a0a8631dcb0dd779852977d8d75a232988b39089e4bbcc930fc748ad4f32"
+      "sha256": "b13e6b771ec18de4ed2be2184d73fb02f36d5c2caa3420fbae625919d7036700"
     },
     {
       "file": "overview.pt-BR.vtt",
       "bytes": 604,
-      "sha256": "c250ff3100d89abc94ced8e53272f3b69208359fce68c059c885d3e7d6577738"
+      "sha256": "9048bf8abe778d4222fcd4cb7289051d449aeb776f2e3cdc3922e3add950f2b5"
     },
     {
       "file": "patient-workspace-dark.png",
-      "bytes": 132539,
+      "bytes": 132375,
       "width": 1440,
       "height": 1000,
-      "sha256": "5a79e7d3a57c18fae49da75426e1afdf0424d08ed53761c02dafb6f79f5bec1b"
+      "sha256": "b0611715fd060c25705d2f2e371984e34385866628b1893e092f226e8e3c0d75"
     },
     {
       "file": "patient-workspace.png",
-      "bytes": 130927,
+      "bytes": 130780,
       "width": 1440,
       "height": 1000,
-      "sha256": "d4e046e419fef126e9afbe685784cb957fdf14b9e65f6574db4d0f7f551bc767"
+      "sha256": "1680c65c2c46a3cb110a681472bc28816fc7bba4dff55a616b823677e86c4ae5"
     },
     {
       "file": "pharmacy.png",
-      "bytes": 149365,
+      "bytes": 149490,
       "width": 1440,
       "height": 1000,
-      "sha256": "f06a0b6e91061e27b6729bdaa300a28026c38bb2261a7aba3ab3a7456390b001"
+      "sha256": "d29769d6c7ec6fda04193e12837f094ec1290170bbecef96b060ddf738e61ed6"
     },
     {
       "file": "protocols.png",
-      "bytes": 235075,
+      "bytes": 234931,
       "width": 1440,
       "height": 1000,
-      "sha256": "9e65754037ef4853258a0112e17080d9659ff726f953226da5b558a9e66e76a2"
+      "sha256": "79f2e9e30dfed3e8942b856b527b2a7b7b7ea18c19d37abffa14f52fa33a9729"
     },
     {
       "file": "reconciliation.png",
-      "bytes": 144883,
+      "bytes": 144725,
       "width": 1440,
       "height": 1000,
-      "sha256": "f2aa81b08f5913641d7972d8e929cdf1a8c09e777ca87d46cf90ab1469a1621c"
+      "sha256": "a7e85a79bcf111d79c5c2fce867ae2d96af42ce9e66b687b8ac16ba2551f8d94"
     },
     {
       "file": "reports.png",
-      "bytes": 171992,
+      "bytes": 170490,
       "width": 1440,
       "height": 1000,
-      "sha256": "31e5253d1533965aa8501ff927e5192d07f59d544a9e1b0a6551ffde99dde296"
+      "sha256": "df20e1e5ceea1ae501b5b07304495e54cc413f8bfaa82152f912a04ace99a4c6"
     },
     {
       "file": "research-analysis.png",
-      "bytes": 185256,
+      "bytes": 185117,
       "width": 1440,
       "height": 1000,
-      "sha256": "36304271d56d2bfe45b77b68764d51ba44c931bb4d93a41d7cc57e9b952361ca"
+      "sha256": "ecce8f58f445781b187a9dc799cd5dd0794f0799fcb9694f63f0ccf104d4a038"
     },
     {
       "file": "research-workspace.png",
-      "bytes": 205654,
+      "bytes": 205477,
       "width": 1440,
       "height": 1000,
-      "sha256": "cae74e03e7020debb22c7332092c7f365b925f4a29f224bc5c8a3c91a4f8e3af"
+      "sha256": "c156ec925cbdfb86509510bf2de8e5c89e7b01331d1685db9142bd7ec250fc15"
     },
     {
       "file": "schedule.png",
-      "bytes": 101904,
+      "bytes": 100930,
       "width": 1440,
       "height": 1000,
-      "sha256": "ad07b16006771d07c413dd418c12845a42ce802969fdd9b643d2be70e29b402f"
+      "sha256": "4906a935a54b139df2210e24f26924a5e463202ff227c222fd4f9364754cd06b"
     },
     {
       "file": "users.png",
-      "bytes": 201713,
+      "bytes": 201960,
       "width": 1440,
       "height": 1000,
-      "sha256": "845cc37e3ce489ec5f5e2c5ee0797d2109db3b2b4de45792e72515f0696a6027"
+      "sha256": "bac461d4630e9297747f87b96068bef268c2ef00305c97d3bf69c1c6ce59d558"
     }
   ]
 }
