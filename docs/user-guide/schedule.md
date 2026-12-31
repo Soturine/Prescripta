@@ -15,7 +15,8 @@ seu perfil. As regras completas estão em [agenda e atendimento](../product/clin
 ## Marcar um horário
 
 1. Escolha **Marcar horário**.
-2. Busque o paciente pelo nome e escolha serviço e profissional.
+2. Busque o paciente pelo nome. Se ele não existir, escolha **Cadastrar paciente** e preencha nome e nascimento.
+   Depois escolha serviço e profissional.
 3. Escolha um dos horários livres. O sistema mostra apenas os que cabem na disponibilidade.
 4. Reserve uma sala se precisar. Marque o lembrete só se o paciente autorizou.
 5. Confirme.
@@ -23,11 +24,26 @@ seu perfil. As regras completas estão em [agenda e atendimento](../product/clin
 Se outra pessoa ocupar o horário antes, você vê o conflito e continua no formulário. Um **encaixe**
 ignora a disponibilidade semanal, mas não permite sobreposição.
 
+## Repetir o mesmo horário
+
+1. Escolha o primeiro horário livre.
+2. Em **Repetir**, escolha o intervalo e a **quantidade de datas**.
+3. Confira a lista. Uma data que não cabe mostra o motivo. Marque **Pular** nela ou escolha outro horário.
+4. Confirme. O botão mostra quantos horários serão marcados.
+
+Ao abrir uma data da série, você vê a posição dela, como "Data 3 de 10". Em **Remarcar** e **Cancelar horário**,
+escolha **Só esta data** ou **Esta e as próximas**. Uma data remarcada sozinha não acompanha remarcações futuras da
+série.
+
 ## No dia
 
 1. Abra o compromisso e escolha **Registrar chegada** quando o paciente chegar.
 2. O profissional escolhe **Iniciar atendimento**. O prontuário fica acessível para ele.
-3. Ao terminar, o profissional escolhe **Encerrar atendimento**. O acesso termina junto.
+3. Ao terminar, o profissional escolhe **Encerrar atendimento**. O acesso termina junto, a menos que ele mude
+   **Continuar acompanhando esta pessoa** para 30, 90 ou 180 dias.
+
+Quem acompanha vê o prazo no alto da ficha e pode usar **Encerrar acompanhamento** quando quiser. A administração
+vê todos os prazos em **Acessos e perfis** e pode encerrar antes.
 
 **Registrar falta** aparece só depois do horário marcado. **Cancelar horário** pede um motivo da lista.
 

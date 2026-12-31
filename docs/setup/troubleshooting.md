@@ -93,7 +93,8 @@ trocado por um substituto. Se o texto extraído sair errado, abra uma issue com 
 
 ## Laudo em PDF não gera itens
 
-- página digitalizada sem texto é sinalizada: o sistema não faz OCR;
+- página digitalizada precisa ser lida a pedido, no botão **Ler páginas digitalizadas**;
+- se o botão não aparece, faltam os dados de idioma: rode `python -m app.cli.ocr_data` na pasta `backend`;
 - PDF protegido por senha, corrompido ou acima do limite é recusado com o motivo;
 - cole o texto do laudo como alternativa.
 

@@ -29,6 +29,39 @@ problema. "Desta onda" quer dizer que apareceu no código novo e foi corrigido a
 SAAS-11 a SAAS-16 vieram de uma revisão independente do código, feita por outro agente depois dos controles negativos.
 Os testes e os controles não tinham feito essas perguntas. SAAS-17 apareceu ao atualizar a cópia de um banco local em uso.
 
+## v1.5.0
+
+Os achados vêm de duas revisões independentes, uma dos registros e da agenda e outra da leitura de documentos, do percurso
+das jornadas no navegador (REC-22, entre outros) e, no REC-21, da medição da leitura.
+
+| ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- | --- |
+| REC-01 | alta | 1.4.0 | Frase cortada pela margem perdia a negação: "nega" no fim da linha e "alergia a penicilina" na seguinte virava alergia proposta. | `test_breaking_lines_does_not_change_what_was_said` |
+| REC-02 | alta | 1.4.0 | "Não é alérgico a dipirona", "nega HAS, DM e alergia a penicilina", resposta "Não" depois do termo e doença de parente viravam fatos do paciente. | `test_what_the_document_does_not_state_is_not_proposed` |
+| REC-03 | média | 1.4.0 | Espaços a mais, comuns em texto justificado, faziam "uso prévio" virar remédio em uso. | `test_extra_spaces_do_not_change_what_was_said` |
+| REC-04 | alta | 1.4.0 | PDF digitalizado em faixas, ou com a imagem dentro de um grupo, era dado como lido por inteiro. | `test_a_scan_is_recognized_however_the_scanner_wrote_it` |
+| REC-05 | média | 1.4.0 | A linha do tempo seguia a ordem de digitação. Exame antigo importado hoje parecia novidade. | `test_a_fact_without_a_date_says_so_and_order_follows_the_fact` |
+| REC-06 | alta | Desta onda | Formulário digitalizado com pergunta e resposta perdia a coluna das respostas em quase metade das linhas, sem aviso. | `test_the_answer_column_of_a_form_is_not_lost` |
+| REC-07 | alta | Desta onda | "Nega" lido como "Mega" invertia o sentido, e a dúvida do motor não chegava ao item. | `test_doubt_about_the_word_that_denies_reaches_the_item` |
+| REC-08 | média | Desta onda | A leitura de uma página segurava as gravações dos outros usuários no SQLite. | `test_other_people_can_save_while_a_page_is_being_read` |
+| REC-09 | média | Desta onda | Depois da leitura de imagem, o resumo automático aparecia como revisado. | `test_an_unreviewed_line_never_becomes_the_reviewed_summary` |
+| REC-10 | média | Desta onda | Uma página que derrubava o leitor impedia para sempre a leitura das seguintes. | `test_a_page_that_breaks_the_reader_does_not_hold_back_the_next_ones` |
+| REC-11 | alta | Desta onda | Encerrar o atendimento podia devolver um acesso que a administração tinha retirado. | `test_clinic_operations.py`, código `access_revoked` |
+| REC-12 | alta | Desta onda | O rascunho podia juntar texto antigo com versão nova, e perdia o que foi digitado quando a sessão terminava ou a rede voltava. | `records.test.tsx`, `records.spec.ts` |
+| REC-13 | média | Desta onda | No campo numérico, digitar "1.05" perdia o zero no meio do caminho. | `records.spec.ts` |
+| REC-14 | média | Desta onda | A auditoria dizia qual paciente tem registro restrito. | `test_the_audit_does_not_say_who_has_a_restricted_record` |
+| REC-15 | média | Desta onda | Registros além dos primeiros da lista não podiam ser alcançados. | `test_older_records_stay_within_reach` |
+| REC-16 | média | Desta onda | Duas pessoas editando o mesmo modelo de formulário: a segunda apagava o trabalho da primeira. | `test_an_editor_opened_before_does_not_erase_newer_work` |
+| REC-17 | média | Desta onda | Quem guardava registros restritos e perdia a permissão deixava os registros sem ninguém que pudesse passá-los. | `test_custody_moves_when_the_keeper_can_no_longer_read` |
+| REC-18 | média | Desta onda | Mover "esta e as próximas" a partir de uma data mudada à mão levava as outras a um dia da semana que ninguém escolheu. | `test_the_rest_follows_the_weekday_chosen_from_a_date_changed_by_hand` |
+| REC-19 | baixa | Desta onda | Perder o horário para outra pessoa no último instante, ao mover uma série, respondia erro interno. | `test_a_place_taken_at_the_last_instant_refuses_the_move_by_name` |
+| REC-20 | baixa | Desta onda | Duas leituras ao mesmo tempo podiam passar da memória do contêiner. | Pico com ruído caiu de 413 para 221 MB, e o limite do contêiner subiu para 1 GB |
+| REC-21 | alta | Desta onda | Um cisco na folha, lido como "\|", juntava duas colunas e separava a negação do remédio. | `test_a_speck_does_not_join_two_columns` |
+| REC-22 | baixa | Existente antes | Só no SQLite: duas consultas negadas ao mesmo tempo travavam uma à outra. Uma respondia erro 500, e a negação não ficava na auditoria. | `test_two_denials_at_the_same_time_are_both_answered_and_recorded` |
+
+Dois erros eram dos próprios testes e só apareceram no PostgreSQL ou com conexões separadas: duas consultas no mesmo
+horário e um banco em memória que confirma a transação antes da hora.
+
 ## Aceitos e documentados
 
 | Tema | Por que fica |
@@ -39,4 +72,6 @@ Os testes e os controles não tinham feito essas perguntas. SAAS-17 apareceu ao 
 | Exportação em um único ZIP, montado na memória | Bom para clínica pequena. Volume grande usa a linha de comando |
 | Sem OIDC, sem envio de e-mail e sem acesso de suporte | ADR 028 e ADR 031 |
 | Quem administra usuários pode dar a si a permissão de exportar | Administrar usuários já é a permissão mais alta da organização. A concessão fica na auditoria |
+| Rascunho restrito de quem saiu fica fechado | Ninguém além da autora leu esse texto. A guarda só passa registro assinado |
+| Leitura de imagem ainda pode trocar letra sem perceber | Item com número ou dúvida é conferido um a um, com o original ao lado |
 | Quem recebe o endereço do convite cria a conta daquele e-mail | Sem envio de e-mail, o endereço é a única prova de posse. O segundo fator protege a conta depois |

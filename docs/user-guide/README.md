@@ -1,6 +1,6 @@
 # Guia do usuário
 
-Este guia descreve o Prescripta 1.4.0 por tarefa e rota. A versão canônica é PT-BR; a interface também oferece EN-US. O sistema apoia o trabalho clínico, mas não substitui julgamento profissional, protocolos institucionais, bula validada nem decisão humana.
+Este guia descreve o Prescripta 1.5.0 por tarefa e rota. A versão canônica é PT-BR; a interface também oferece EN-US. O sistema apoia o trabalho clínico, mas não substitui julgamento profissional, protocolos institucionais, bula validada nem decisão humana.
 
 ## Como ler cada página
 
@@ -17,7 +17,7 @@ Cada página informa objetivo, acesso, pré-requisitos, passos, persistência, a
 
 - [Primeiro acesso](getting-started.md), [navegação](navigation.md) e [segurança da conta](account-security.md)
 - [Organização, convites e troca de clínica](organization.md)
-- [Agenda](schedule.md) e [laudos e documentos](clinical-documents.md)
+- [Agenda](schedule.md), [registros de atendimento](records.md) e [laudos e documentos](clinical-documents.md)
 - [Dashboard](dashboard.md), [pacientes](patients.md) e [checagem de prescrição](prescription-check.md)
 - [Farmácia clínica](pharmacy.md), [reconciliação](medication-reconciliation.md) e [protocolos](protocols.md)
 - [Evidências](evidence.md) e [pesquisa/RWE](research/README.md)

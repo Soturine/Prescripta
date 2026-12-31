@@ -2,6 +2,66 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-31
+
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Existing accounts of care professions receive the new record permissions.
+- `weight_kg` can be `null` when reading a patient, and the prescription check answers 422 `weight_required` without
+  it. Clients must not read the absence as zero.
+
+### Added
+
+- Visit records for each profession. Organizations build their own forms on screen, with conditional questions and
+  fields reserved for some professions. A published version never changes, and each record keeps the one it used.
+- Signed records are fixed. Additions and corrections stay beside the text with author, date and reason. The signature
+  shows later changes; it is not a certificate-based digital signature.
+- Restricted psychology records, read only by their keeper. Administrators see how many exist and can hand them to
+  another psychologist when the keeper leaves.
+- Repeating appointments. Reception sees every date and what blocks it before booking, decides what to skip, and can
+  move or cancel one date or all the next ones. Two people booking the same hours never end up with half a series.
+- One timeline per patient, with visits, records, documents, clinical events, prescription checks, protocols and booked
+  hours. Each item names its source and keeps a single copy of the fact. Readers are told which kinds their role does
+  not include.
+- Scanned pages can be read on the server, in Portuguese, English and Spanish. Nothing leaves the machine. An item with a
+  number, or with a word read in doubt in it or in the denial before it, has to be ticked on its own. An illegible page is reported, never filled in.
+- Pages in two columns and tables are read in order.
+- Document warnings before the review: another person's name, a statement that contradicts the record, or the same text
+  already attached.
+- Following a patient between visits. When ending a visit, the professional can keep access to the chart for 30, 90 or
+  180 days. The default is still to end it. The period is audited, visible to the administration and can end earlier.
+- Drafts of visit records save themselves after a pause and before leaving by a link. If the session ends while there is
+  unsaved text, the password is asked over the same page and nothing typed is lost.
+- Accounts for physiotherapy, speech therapy, nutrition, dentistry and other health professions.
+- Reception can register a patient with name, birth date and contact, without clinical access.
+
+### Deprecated
+
+- `GET /api/patients/{id}/timeline`. Use `/care-timeline`.
+
+### Changed
+
+- Booking over a holiday, time off or block now answers `blocked`. It used to answer `outside_availability`.
+- Documents in Spanish are read by the same rules as Portuguese and English.
+- Audit actions have a label in both languages. Many appeared as English codes.
+- A missing answer says why: not asked, not known or declined. It never becomes "no".
+- The catalog check fails when a screen uses a text that does not exist.
+
+### Fixed
+
+- A sentence cut by the width of the page lost its denial: "denies" at the end of a line and "allergy to penicillin" on
+  the next one was proposed as an allergy.
+- "Does not take warfarin, takes heparin" lost the second medication.
+- "Is not allergic to", "denies hypertension, diabetes and allergy to penicillin", an answer of "no" after the question and
+  conditions of relatives were proposed as facts about the patient.
+- A PDF scanned in strips, or with the image inside a group, was reported as fully read.
+- Extra spaces, common in justified text, turned "previous use of carbamazepine" into a medication in use.
+- "Adverse reaction: nausea with metformin" also proposed metformin as a medication in use. The text does not say so.
+- The patient timeline followed the order of typing. An old exam imported today looked like the latest news.
+- On local SQLite, two refused requests at the same time could answer an internal error and lose the audit of the refusal.
+- The patient page asked for the history of care even without permission to read it, and showed the refusal as an empty
+  history.
+
 ## [1.4.0] - 2026-12-31
 
 ### Upgrade notes

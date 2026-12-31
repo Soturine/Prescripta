@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from statistics import median
 from typing import Any, TypeVar
 
+from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -32,6 +33,7 @@ from app.database.clinic_models import (
 )
 from app.database.models import (
     CareEpisodeAssignmentModel,
+    CareTeamMembershipModel,
     InstitutionModel,
     PatientModel,
     UserModel,
@@ -54,7 +56,7 @@ from app.domain.clinic import (
     windows_on,
     zone,
 )
-from app.domain.organization import Access, Module
+from app.domain.organization import Access, Limit, Module
 from app.domain.user import Capability
 from app.schemas.clinic_schema import (
     AppointmentCreate,
@@ -62,13 +64,17 @@ from app.schemas.clinic_schema import (
     AppointmentTransition,
     AvailabilityCreate,
     BlockCreate,
+    EncounterFinish,
     InviteCreate,
     LocationCreate,
+    PatientRegistration,
     ResourceCreate,
     ServiceCreate,
     WaitlistCreate,
 )
 from app.services.audit_service import AuditService
+from app.services.clinical_access_service import FOLLOW_UP_TEAM
+from app.services.normalizer import normalize_text
 from app.services.organization_service import OrganizationService, access_to, modules_of
 
 SCHEDULE_CAPABILITIES = (
@@ -254,6 +260,36 @@ class ClinicService:
         self._audit("clinic.directory.searched", "patient_directory", None, {"count": len(found)})
         return found
 
+    def register_patient(self, payload: PatientRegistration) -> PatientModel:
+        """Cadastro administrativo: identifica a pessoa e não dá acesso clínico a quem cadastrou."""
+
+        # Dois envios do mesmo formulário entram em fila e o segundo encontra o primeiro.
+        self.db.execute(
+            select(InstitutionModel.id)
+            .where(InstitutionModel.id == self.institution_id)
+            .with_for_update()
+        )
+        known = self.db.scalars(
+            select(PatientModel.name).where(
+                PatientModel.institution_id == self.institution_id,
+                PatientModel.birth_date == payload.birth_date,
+            )
+        )
+        if normalize_text(payload.name) in map(normalize_text, known):
+            raise SlotConflictError(
+                "duplicate_patient", "Já existe alguém com este nome e esta data de nascimento."
+            )
+        OrganizationService(self.db, self.institution_id).reserve(Limit.PATIENTS)
+        patient = PatientModel(
+            institution_id=self.institution_id,
+            created_by_user_id=self._actor_id(),
+            **payload.model_dump(),
+        )
+        self.db.add(patient)
+        self.db.flush()
+        self._audit("clinic.patient.registered", "patient", patient.id)
+        return patient
+
     # Horários -----------------------------------------------------------------------------
 
     def slots(
@@ -368,27 +404,12 @@ class ClinicService:
         patient = self._owned(PatientModel, payload.patient_id)
         practitioner = self._practitioner(payload.practitioner_id)
         self._serialize(practitioner.id, patient.id)
-        # A repetição responde antes de qualquer regra: o primeiro pedido já mudou o estado.
-        fingerprint = _digest(payload.model_dump_json())
-        if idempotency_key:
-            previous = self.db.scalar(
-                select(ClinicIdempotencyModel).where(
-                    ClinicIdempotencyModel.user_id == self._actor_id(),
-                    ClinicIdempotencyModel.idempotency_key == idempotency_key,
-                )
-            )
-            if previous is not None:
-                if previous.request_sha256 != fingerprint:
-                    raise SlotConflictError(
-                        "idempotency_key_reused", "Esta chave já foi usada em outro pedido."
-                    )
-                return self.appointment(previous.appointment_id)
+        fingerprint, previous = self.replay(idempotency_key, payload)
+        if previous is not None:
+            return previous
 
         service, location = self._bookable(payload.service_id, payload.location_id)
-        if payload.resource_id is not None:
-            resource = self._owned(ClinicResourceModel, payload.resource_id)
-            if resource.location_id != location.id or not resource.active:
-                raise ClinicError("resource_mismatch", "A sala não pertence a esta unidade.")
+        self._room(payload.resource_id, location)
         waiting = None
         if payload.waitlist_id:
             waiting = self._owned(ClinicWaitlistModel, payload.waitlist_id)
@@ -420,17 +441,44 @@ class ClinicService:
         if waiting:
             waiting.status, waiting.appointment_id = "booked", record.id
             waiting.closed_at = datetime.now(UTC)
-        if idempotency_key:
+        self.remember(idempotency_key, fingerprint, record)
+        self.db.flush()
+        return record
+
+    def replay(
+        self, key: str | None, payload: BaseModel, kind: str = ""
+    ) -> tuple[str, ClinicAppointmentModel | None]:
+        """Pedido repetido responde antes de qualquer regra: o primeiro já mudou o estado."""
+
+        fingerprint = _digest(kind + payload.model_dump_json())
+        if not key:
+            return fingerprint, None
+        previous = self.db.scalar(
+            select(ClinicIdempotencyModel).where(
+                ClinicIdempotencyModel.user_id == self._actor_id(),
+                ClinicIdempotencyModel.idempotency_key == key,
+            )
+        )
+        if previous is None:
+            return fingerprint, None
+        if previous.request_sha256 != fingerprint:
+            raise SlotConflictError(
+                "idempotency_key_reused", "Esta chave já foi usada em outro pedido."
+            )
+        return fingerprint, self.appointment(previous.appointment_id)
+
+    def remember(
+        self, key: str | None, fingerprint: str, record: ClinicAppointmentModel
+    ) -> None:
+        if key:
             self.db.add(
                 ClinicIdempotencyModel(
                     user_id=self._actor_id(),
-                    idempotency_key=idempotency_key,
+                    idempotency_key=key,
                     request_sha256=fingerprint,
                     appointment_id=record.id,
                 )
             )
-        self.db.flush()
-        return record
 
     def transition(
         self, appointment_id: int, payload: AppointmentTransition
@@ -467,7 +515,6 @@ class ClinicService:
             raise SlotConflictError(
                 "invalid_transition", "Este agendamento não pode mais ser remarcado."
             )
-        previous = record.status
         details = {
             "previous_starts_at": as_utc(record.starts_at).isoformat(),
             "previous_practitioner_id": record.practitioner_id,
@@ -481,16 +528,23 @@ class ClinicService:
                 as_utc(payload.starts_at),
                 fit_in=payload.fit_in,
             )
-        # O novo horário ainda não foi confirmado por ninguém.
-        if record.status == AppointmentStatus.CONFIRMED:
-            record.status = AppointmentStatus.SCHEDULED.value
-        record.version += 1
-        self._event(record, "reschedule", previous, reason=payload.reason_code, details=details)
-        self._drop_reminders(record.id)
-        self._plan_reminder(record)
+        record.series_detached = record.series_id is not None
+        self.moved(record, payload.reason_code, details)
         self.db.flush()
         self.db.refresh(record)
         return record
+
+    def moved(
+        self, record: ClinicAppointmentModel, reason: str, details: dict[str, Any]
+    ) -> None:
+        previous = record.status
+        # O novo horário ainda não foi confirmado por ninguém.
+        if previous == AppointmentStatus.CONFIRMED:
+            record.status = AppointmentStatus.SCHEDULED.value
+        record.version += 1
+        self._event(record, "reschedule", previous, reason=reason, details=details)
+        self._drop_reminders(record.id)
+        self._plan_reminder(record)
 
     # Atendimento --------------------------------------------------------------------------
 
@@ -532,7 +586,7 @@ class ClinicService:
         return record
 
     def finish_encounter(
-        self, encounter_id: int, follow_up_days: int | None
+        self, encounter_id: int, payload: EncounterFinish
     ) -> ClinicAppointmentModel:
         encounter = self._owned(ClinicEncounterModel, encounter_id)
         if encounter.practitioner_id != self._actor_id():
@@ -541,7 +595,7 @@ class ClinicService:
         if record.status != AppointmentStatus.IN_PROGRESS:
             raise SlotConflictError("invalid_transition", "Este atendimento já foi finalizado.")
         now = datetime.now(UTC)
-        encounter.finished_at, encounter.follow_up_days = now, follow_up_days
+        encounter.finished_at, encounter.follow_up_days = now, payload.follow_up_days
         record.status = AppointmentStatus.COMPLETED.value
         record.version += 1
         assignment = self.db.scalar(
@@ -549,11 +603,61 @@ class ClinicService:
                 CareEpisodeAssignmentModel.episode_id == f"encounter:{encounter.id}"
             )
         )
-        if assignment is not None:
+        revoked = assignment is not None and assignment.revoked_at is not None
+        if assignment is not None and not revoked:
             assignment.revoked_at = now
+        if payload.keep_access_days:
+            if assignment is None or revoked:
+                raise SlotConflictError(
+                    "access_revoked", "Seu acesso a este paciente foi encerrado pela administração."
+                )
+            self._keep_following(encounter, now + timedelta(days=payload.keep_access_days), now)
         self._event(record, "finish_encounter", AppointmentStatus.IN_PROGRESS.value)
         self.db.flush()
         return record
+
+    def _keep_following(
+        self, encounter: ClinicEncounterModel, until: datetime, now: datetime
+    ) -> None:
+        """Quem atendeu continua com acesso por um prazo que escolheu e que a administração vê."""
+
+        membership = self.db.scalar(
+            select(CareTeamMembershipModel).where(
+                CareTeamMembershipModel.patient_id == encounter.patient_id,
+                CareTeamMembershipModel.user_id == self._actor_id(),
+                CareTeamMembershipModel.team_code == FOLLOW_UP_TEAM,
+            )
+        )
+        if membership is None:
+            membership = CareTeamMembershipModel(
+                patient_id=encounter.patient_id,
+                user_id=self._actor_id(),
+                institution_id=self.institution_id,
+                team_code=FOLLOW_UP_TEAM,
+                care_role=FOLLOW_UP_TEAM,
+                purpose="treatment",
+            )
+            self.db.add(membership)
+        elif membership.revoked_at is None and membership.expires_at:
+            until = max(until, as_utc(membership.expires_at))
+        membership.capabilities = sorted(
+            ENCOUNTER_CAPABILITIES & set(self.user.capabilities or [])
+        )
+        membership.starts_at, membership.expires_at = now, until
+        membership.revoked_at, membership.granted_by_user_id = None, self._actor_id()
+        self.db.flush()
+        AuditService(self.db, auto_commit=False).record_action(
+            user=self.user,
+            action="care_team.assign",
+            resource_type="care_team_membership",
+            resource_id=str(membership.id),
+            details={
+                "source": "encounter",
+                "encounter_id": encounter.id,
+                "expires_at": until.isoformat(),
+                "capabilities": membership.capabilities,
+            },
+        )
 
     # Espera -------------------------------------------------------------------------------
 
@@ -788,6 +892,30 @@ class ClinicService:
         *,
         fit_in: bool,
     ) -> ClinicAppointmentModel:
+        ends_at, occupied_until = self._check_slot(
+            record, service, location, starts_at, fit_in=fit_in
+        )
+        record.starts_at, record.ends_at = starts_at, ends_at
+        record.occupied_until = occupied_until
+        try:
+            with self.db.begin_nested():
+                self.db.add(record)
+                self.db.flush()
+        except IntegrityError as exc:
+            raise SlotConflictError("slot_taken", "Este horário acabou de ser ocupado.") from exc
+        return record
+
+    def _check_slot(
+        self,
+        record: ClinicAppointmentModel,
+        service: ClinicServiceModel,
+        location: ClinicLocationModel,
+        starts_at: datetime,
+        *,
+        fit_in: bool,
+    ) -> Interval:
+        """Fim do atendimento e do intervalo, se a pessoa, a sala e o profissional estão livres."""
+
         ends_at = starts_at + timedelta(minutes=service.duration_minutes)
         occupied_until = ends_at + timedelta(minutes=service.buffer_minutes)
         if starts_at < datetime.now(UTC):
@@ -805,15 +933,14 @@ class ClinicService:
                 )
             if record.resource_id is not None and other.resource_id == record.resource_id:
                 raise SlotConflictError("resource_busy", "A sala já está reservada neste horário.")
-        record.starts_at, record.ends_at = starts_at, ends_at
-        record.occupied_until = occupied_until
-        try:
-            with self.db.begin_nested():
-                self.db.add(record)
-                self.db.flush()
-        except IntegrityError as exc:
-            raise SlotConflictError("slot_taken", "Este horário acabou de ser ocupado.") from exc
-        return record
+        return ends_at, occupied_until
+
+    def _room(self, resource_id: int | None, location: ClinicLocationModel) -> None:
+        if resource_id is None:
+            return
+        resource = self._owned(ClinicResourceModel, resource_id)
+        if resource.location_id != location.id or not resource.active:
+            raise ClinicError("resource_mismatch", "A sala não pertence a esta unidade.")
 
     def _bookable(
         self, service_id: int, location_id: int
@@ -837,7 +964,9 @@ class ClinicService:
             overlaps(interval, block)
             for block in self._blocks(practitioner_id, location.id, *interval)
         )
-        if not inside or blocked:
+        if blocked:
+            raise ClinicError("blocked", "Há feriado, férias ou bloqueio neste horário.")
+        if not inside:
             raise ClinicError(
                 "outside_availability", "O profissional não atende nesta unidade neste horário."
             )

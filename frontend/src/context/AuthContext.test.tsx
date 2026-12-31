@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
+import { useUnsavedWork } from "../hooks/useUnsavedWork";
 import { fetchMe, login as loginRequest, logoutSession } from "../services/api";
 import { testOrganization } from "../test/organization";
 import type { SessionUser } from "../types/organization";
@@ -59,6 +62,30 @@ describe("sessão e capacidades", () => {
     act(() => window.dispatchEvent(new Event("prescripta:auth-expired")));
     await waitFor(() => expect(screen.getByText("anônimo")).toBeVisible());
     expect(logoutSession).toHaveBeenCalled();
+  });
+
+  it("pede a senha sobre a mesma tela quando há texto sem salvar", async () => {
+    vi.mocked(fetchMe).mockResolvedValue(doctor);
+    vi.mocked(logoutSession).mockClear();
+    vi.mocked(loginRequest).mockRejectedValueOnce(new Error("senha errada")).mockResolvedValue({ user: doctor } as Awaited<ReturnType<typeof loginRequest>>);
+    function Writing() {
+      const [text, setText] = useState("");
+      useUnsavedWork(Boolean(text));
+      return <textarea aria-label="Nota" onChange={(event) => setText(event.target.value)} value={text} />;
+    }
+    render(<MemoryRouter><AuthProvider><Harness /><Writing /></AuthProvider></MemoryRouter>);
+    expect(await screen.findByText("Médica Demo")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Nota"), { target: { value: "uma hora de texto" } });
+
+    act(() => window.dispatchEvent(new Event("prescripta:auth-expired")));
+    expect(screen.getByRole("heading", { name: "Sua sessão terminou" })).toBeVisible();
+    expect(screen.getByText("Médica Demo")).not.toBeVisible();
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "Senha@12345" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continuar de onde parei" }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Continuar de onde parei" }));
+    await waitFor(() => expect(screen.getByDisplayValue("uma hora de texto")).toBeVisible());
+    expect(logoutSession).not.toHaveBeenCalled();
   });
 
   it("fetchMe lento do carregamento não derruba um login feito depois (R1)", async () => {

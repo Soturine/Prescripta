@@ -140,6 +140,11 @@ def setup(args: argparse.Namespace) -> None:
     for name in requirements:
         pip = [str(VENV_PYTHON), "-m", "pip", "install", "--disable-pip-version-check"]
         run([*pip, "-r", name], BACKEND)
+    try:
+        run([str(VENV_PYTHON), "-m", "app.cli.ocr_data"], BACKEND)
+    except Problem:
+        print("AVISO os dados da leitura de imagem não foram baixados. O resto funciona; para tentar")
+        print("      de novo, rode python -m app.cli.ocr_data na pasta backend.")
     run([npm(), "ci", "--no-audit", "--no-fund"], FRONTEND)
     env_file = ROOT / ".env"
     if not env_file.exists():

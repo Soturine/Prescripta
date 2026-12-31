@@ -23,12 +23,12 @@ describe("contrato da agenda", () => {
     await clinic.transitionAppointment(appointment, "check_in");
     await clinic.transitionAppointment(appointment, "cancel", "other");
     await clinic.startEncounter(appointment);
-    await clinic.finishEncounter(9, null);
+    await clinic.finishEncounter(9, { follow_up_days: null, keep_access_days: 30 });
     expect(vi.mocked(api.post).mock.calls).toEqual([
       ["/clinic/appointments/5/transition", { action: "check_in", expected_version: 3, reason_code: null }],
       ["/clinic/appointments/5/transition", { action: "cancel", expected_version: 3, reason_code: "other" }],
       ["/clinic/appointments/5/encounter", null, { params: { expected_version: 3 } }],
-      ["/clinic/encounters/9/finish", { follow_up_days: null }],
+      ["/clinic/encounters/9/finish", { follow_up_days: null, keep_access_days: 30 }],
     ]);
   });
 

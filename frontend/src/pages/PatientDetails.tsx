@@ -6,10 +6,12 @@ import { Link, useParams } from "react-router-dom";
 
 import ClinicalContextGraphCard from "../components/ClinicalContextGraphCard";
 import ClinicalProfileCard from "../components/ClinicalProfileCard";
+import FollowUpNotice from "../components/FollowUpNotice";
 import FunctionalProfileCard from "../components/FunctionalProfileCard";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PatientDocuments from "../components/PatientDocuments";
+import PatientTimeline from "../components/PatientTimeline";
 import PatientForm from "../components/PatientForm";
 import QuickTriageForm from "../components/QuickTriageForm";
 import Badge from "../components/ui/Badge";
@@ -25,7 +27,6 @@ import {
   fetchPatientFunctionalProfile,
   fetchPatientKnowledgeBundle,
   fetchPatientPsychologicalContext,
-  fetchPatientTimeline,
   revokePatientAccessGrant,
   quickTriagePatient,
   updatePatientPsychologicalContext,
@@ -42,7 +43,7 @@ import type {
 } from "../types/patient";
 import type { Capability } from "../types/user";
 import { formatPatientList } from "../utils/clinicalAnswers";
-import { formatCapability, translateCode } from "../utils/formatters";
+import { formatCapability, formatDateTime, translateCode } from "../utils/formatters";
 
 export default function PatientDetails() {
   const { can } = useAuth();
@@ -67,11 +68,6 @@ export default function PatientDetails() {
   const { data: functionalProfile } = useQuery({
     queryKey: ["patients", patientId, "functional-profile"],
     queryFn: () => fetchPatientFunctionalProfile(patientId),
-    enabled: Number.isFinite(patientId),
-  });
-  const { data: timeline = [] } = useQuery({
-    queryKey: ["patients", patientId, "timeline"],
-    queryFn: () => fetchPatientTimeline(patientId),
     enabled: Number.isFinite(patientId),
   });
   const { data: knowledgeBundle } = useQuery({
@@ -177,24 +173,28 @@ export default function PatientDetails() {
     <div className="grid gap-6">
       <PageHeader
         actions={
-          <Link className="btn-secondary w-fit" to="/patients">
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            {t("patients.backList")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link className="btn-secondary w-fit" to="/patients">
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              {t("patients.backList")}
+            </Link>
+            {can("record.read") ? <Link className="btn-primary w-fit" to={`/patients/${patientId}/records`}>{t("patientDetails.records")}</Link> : null}
+          </div>
         }
         description={t("patients.workspaceDescription")}
         title={patient.name}
       />
+      <FollowUpNotice patientId={patientId} />
 
       <nav aria-label={t("patients.sections")} className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface p-2 shadow-sm">
         <div className="flex min-w-max gap-1">
           {[
             ["#profile", t("patients.profile")],
+            ["#activity", t("careTimeline.title")],
             ["#documents", t("patients.documents")],
             ["#functional", t("patients.functional")],
             ["#psychology", t("patients.psychology")],
             ["#access", t("patients.access")],
-            ["#activity", t("patients.activity")],
           ].map(([href, label]) => (
             <a className="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-ink" href={href} key={href}>
               {label}
@@ -233,7 +233,7 @@ export default function PatientDetails() {
             </div>
             <div>
               <dt className="label">{t("protocolsPage.weight")}</dt>
-              <dd className="mt-1 font-semibold text-ink">{patient.weight_kg} kg</dd>
+              <dd className="mt-1 font-semibold text-ink">{patient.weight_kg === null ? t("patientDetails.noWeight") : `${patient.weight_kg} kg`}</dd>
             </div>
             <div>
               <dt className="label">{t("patientForm.allergies")}</dt>
@@ -257,9 +257,11 @@ export default function PatientDetails() {
         )}
       </section>
 
+      <PatientTimeline patientId={patientId} />
+
       <div className="scroll-mt-28 grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,.8fr)]" id="documents">
         <PatientDocuments canManage={canManagePatient} patientId={patientId} />
-        <aside className="scroll-mt-28 grid gap-4" id="activity">
+        <aside className="grid gap-4">
           <section className="surface-card p-5">
             <h2 className="text-lg font-bold text-ink">{t("documents.history")}</h2>
             <dl className="mt-3 divide-y divide-slate-200 text-sm">
@@ -278,18 +280,6 @@ export default function PatientDetails() {
                 <dd className="mt-1 font-semibold text-ink">{knowledgeBundle?.missing_data.join(", ") || t("documents.review.none")}</dd>
               </div>
             </dl>
-          </section>
-          <section className="surface-card p-5">
-            <h2 className="text-lg font-bold text-ink">{t("documents.timeline")}</h2>
-            <ol className="mt-3 grid gap-3 border-l-2 border-slate-200 pl-4 text-sm">
-              {timeline.slice(0, 8).map((event, index) => (
-                <li key={`${event.id ?? index}-${event.title}`}>
-                  <p className="font-semibold text-ink">{String(event.title ?? "-")}</p>
-                  {event.summary ? <p className="mt-0.5 text-slate-600">{String(event.summary)}</p> : null}
-                </li>
-              ))}
-            </ol>
-            {!timeline.length ? <p className="text-sm text-slate-600">{t("documents.timelineEmpty")}</p> : null}
           </section>
         </aside>
       </div>
@@ -459,6 +449,9 @@ function PsychologySection({
   );
 }
 
+const hasEnded = (member: CareTeamMembership) =>
+  Boolean(member.revoked_at || (member.expires_at && new Date(member.expires_at) <= new Date()));
+
 const GRANTABLE_CAPABILITIES: Capability[] = [
   "patient.read",
   "patient.write",
@@ -563,8 +556,9 @@ function AccessSection({
           <div className="mt-3 grid gap-2">
             {careTeam.length ? careTeam.map((member) => (
               <article className="rounded-xl border border-slate-200 p-3" key={member.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">{t("patientDetails.professional", { id: member.user_id })}</p><Badge tone={member.revoked_at ? "neutral" : "info"}>{member.revoked_at ? t("patientDetails.ended") : member.care_role}</Badge></div>
-                <p className="mt-1 text-sm text-slate-600">{member.team_code}: {member.capabilities.map(formatCapability).join(", ")}</p>
+                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">{t("patientDetails.professional", { id: member.user_id })}</p><Badge tone={hasEnded(member) ? "neutral" : "info"}>{hasEnded(member) ? t("patientDetails.ended") : translateCode("patientDetails.careRoles", member.care_role, member.care_role)}</Badge></div>
+                <p className="mt-1 text-sm text-slate-600">{translateCode("patientDetails.careRoles", member.team_code, member.team_code)}: {member.capabilities.map(formatCapability).join(", ")}</p>
+                {member.expires_at && !hasEnded(member) ? <p className="mt-1 text-sm text-slate-600">{t("patientDetails.teamUntil", { date: formatDateTime(member.expires_at) })}</p> : null}
               </article>
             )) : <p className="text-sm text-slate-600">{t("patientDetails.noTeam")}</p>}
           </div>

@@ -121,7 +121,8 @@ trazem modelos e binários que multiplicariam a imagem.
 Decisão: pypdf (BSD), em um processo filho com tempo, memória e CPU limitados. Página sem texto é
 declarada como pendente de OCR, nunca ignorada.
 
-Consequências: sem OCR e sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`.
+Consequências: sem OCR e sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`. A leitura de imagem veio
+depois, em um segundo processo (ADR 036).
 
 ## ADR 016 — O arquivo original fica no banco
 
@@ -361,3 +362,100 @@ exclusão definitiva só roda pela linha de comando, com o dono do banco. Resta 
 
 Limites: a exclusão não alcança cópias de segurança, que seguem a retenção de quem opera. O sistema não conhece o
 prazo legal de guarda do prontuário, que muda por profissão: a tela avisa, e a decisão é da organização.
+
+## ADR 032 — Registro de atendimento por modelo versionado
+
+Contexto: cada profissão registra coisas diferentes. Uma tabela por profissão exigiria código e migração para cada
+pergunta nova, e um texto livre único não permite conferir campo obrigatório nem esconder o que é reservado.
+
+Decisão: a organização monta o formulário na tela, com campos tipados e condição sobre uma resposta anterior. Publicar
+congela a versão. O registro guarda a versão usada, então mudar o modelo não muda o passado. Rascunho é só de quem
+escreve. Ao assinar, o texto para de mudar: correção e acréscimo ficam ao lado, com autor, data e motivo. A assinatura
+é um SHA-256 do conteúdo, do formulário, de quem assinou e da data. Ela mostra alteração posterior; não é assinatura
+digital com certificado e não tem o mesmo valor legal.
+
+Resposta que falta tem três nomes: não perguntado, a pessoa não sabe, preferiu não responder. Nenhum deles vira "não".
+
+Leitura: vale o mesmo vínculo de cuidado do resto do prontuário. Um campo pode ser reservado a certas profissões; quem
+não pode ler vê que existe algo reservado, sem saber o conteúdo. Na psicologia, o prontuário segue a regra geral e o
+registro documental é restrito: só quem o guarda lê. A administração vê a quantidade e pode transferir a guarda quando
+a pessoa sai, mas não lê. A exportação da organização leva a linha restrita sem o texto e informa isso no manifesto.
+
+O prazo de guarda é um campo do modelo, vazio de propósito. Muda por profissão e por lei, e o sistema não apaga nada.
+
+Limites:
+
+- Os dez modelos prontos são pontos de partida escritos para a demonstração, sem revisão de especialista.
+- Quem controla o dono do banco lê tudo, inclusive o registro restrito. Não há criptografia por pessoa.
+- Rascunho não é registro: só quem escreve vê, e o de quem saiu da organização não é transferido nem contado.
+- A auditoria diz que houve um registro restrito, sem dizer de qual paciente. A exportação da organização traz a linha
+  com o paciente e sem o texto.
+- O registro não alimenta a checagem de prescrição. Alergia escrita nele precisa ir para o cadastro clínico.
+
+## ADR 033 — Paciente pode existir sem peso
+
+Contexto: a recepção precisa marcar para quem nunca veio. O cadastro exigia peso, que ela não sabe e não deve perguntar,
+e só a medicina podia cadastrar.
+
+Decisão: a recepção cadastra nome, nascimento e contato, e não ganha acesso clínico. O peso passa a ser opcional. A
+checagem de prescrição recusa o pedido sem peso (`weight_required`) em vez de supor um valor.
+
+## ADR 034 — Série é um conjunto de agendamentos, não uma regra viva
+
+Contexto: terapia e reabilitação repetem o mesmo horário por meses. Uma regra calculada a cada leitura não participa da
+restrição do banco contra dupla reserva, e uma exceção vira caso especial em toda consulta.
+
+Decisão: a série grava todas as datas como agendamentos comuns, na mesma transação. A tabela `clinic_series` guarda só o
+combinado. O horário segue a hora local da unidade. Data impossível nunca é pulada nem deslocada em silêncio: a prévia
+mostra o motivo e uma pessoa decide. Criar e remarcar em bloco valem para todas as datas ou para nenhuma.
+
+Consequência: a série tem fim (60 datas, dois anos) e só repete por semana. Estender é marcar outra série. Repetição
+mensal ficou fora porque o dia 31 e os feriados exigem uma regra que ninguém pediu.
+
+## ADR 035 — A linha do tempo aponta, não copia
+
+Contexto: a linha do tempo antiga lia uma tabela própria, em que documentos e protocolos gravavam um resumo de si mesmos.
+Atendimentos, registros e horários ficavam de fora. A ordem era a de gravação, então um exame antigo importado hoje
+aparecia como novidade.
+
+Decisão: `/care-timeline` junta, na leitura, as tabelas de cada área. Cada item traz a fonte e o identificador. A ordem é
+a do fato; quando a data do fato é desconhecida, o item diz isso. Cada tipo exige a permissão da tela de origem, e a
+resposta lista os tipos que o perfil não lê. Um registro restrito de outra pessoa não aparece nem é mencionado.
+
+Consequência: nada precisa ser sincronizado, e uma correção na fonte vale na hora. A consulta lê todas as fontes do
+paciente antes de paginar, o que serve a prontuários de centenas de itens. A rota `/timeline` continua, marcada como
+obsoleta.
+
+## ADR 036 — Página digitalizada é lida no próprio servidor e conferida número a número
+
+Contexto: a ADR 015 deixou a leitura de imagem de fora por causa do tamanho e da licença dos leitores da época. Laudo
+digitalizado é comum, e copiar à mão também erra. Um serviço externo receberia dado de paciente.
+
+Decisão: Tesseract (Apache-2.0) pelo pacote `tesserocr` (MIT), com `pypdfium2` (BSD-3 e Apache-2.0) para desenhar a
+página. Tudo roda em outro processo, sem segredos no ambiente, com limite de tempo, memória e CPU. Os dados de português,
+inglês e espanhol têm versão fixa e só valem se o SHA-256 conferir. A leitura só acontece quando alguém pede.
+
+O teste inicial mostrou o motor lendo "1,2" como "12" com confiança 97. Por isso a confiança não libera nada: todo item
+de imagem com número ou palavra duvidosa fica fora do "marcar todos" e pede conferência própria. Página ilegível é
+declarada, não preenchida. Texto de imagem nunca vai a um provedor de IA externo, porque um nome lido errado escaparia da
+minimização.
+
+Consequências: a imagem do contêiner cresce, e quem não quiser a função apaga a pasta de dados: a tela passa a dizer que
+o servidor não lê imagem. Letra de mão, carimbo e tabela com células mescladas continuam fora. Os acertos medidos estão
+em [leitura de documentos](../validation/document-reading.md).
+
+## ADR 037 — Acompanhar entre atendimentos é uma escolha com prazo
+
+Contexto: iniciar o atendimento dá acesso à ficha, e encerrar tira. Ao percorrer um consultório de psicologia do início ao
+fim, a pessoa que atende toda semana perdia a ficha entre uma sessão e outra. Restava pedir uma concessão à administração
+a cada semana ou deixar o atendimento aberto, o que falsearia a agenda.
+
+Decisão: ao encerrar, o profissional pode continuar acompanhando por até 180 dias; a tela oferece 30, 90 e 180. O padrão
+continua sendo encerrar. O vínculo usa a tabela de equipe que já existe, com as permissões que o atendimento daria e que
+a pessoa já tem. Ele expira sozinho, fica na auditoria e pode ser encerrado por ela ou pela administração. Escolher um
+prazo menor depois não encurta o maior. Se a administração retirou o acesso durante o atendimento, encerrar não o devolve.
+
+Alternativas: acesso permanente a quem já atendeu seria mais simples e juntaria, com os anos, acesso a gente que ninguém
+mais acompanha. Prender o acesso a horários futuros mudaria a permissão a cada remarcação feita pela recepção.
+
+Limite: o prazo é decidido por quem atende. O sistema não avalia se ele é necessário.

@@ -9,7 +9,8 @@ import PatientDocuments from "./PatientDocuments";
 const api = vi.hoisted(() => ({
   createPatientDocument: vi.fn(), downloadPatientDocument: vi.fn(), extractPatientDocument: vi.fn(),
   fetchPatientDocumentExtraction: vi.fn(), fetchPatientDocuments: vi.fn(),
-  reviewPatientDocumentExtraction: vi.fn(), uploadPatientDocument: vi.fn(),
+  readPatientDocumentScans: vi.fn(), reviewPatientDocumentExtraction: vi.fn(),
+  uploadPatientDocument: vi.fn(),
 }));
 vi.mock("../services/api", () => api);
 
@@ -116,6 +117,81 @@ describe("PatientDocuments", () => {
     fireEvent.change(input, { target: { files: [new File(["%PDF"], "laudo.pdf", { type: "application/pdf" })] } });
     fireEvent.click(screen.getByRole("button", { name: "Anexar documento" }));
     await waitFor(() => expect(api.uploadPatientDocument).toHaveBeenCalledWith(7, { title: "laudo", content_base64: "JVBERg==" }));
+  });
+
+  it("lê as páginas digitalizadas e extrai de novo em seguida", async () => {
+    api.fetchPatientDocuments.mockResolvedValue([{ ...document, scans: { pending: [2, 3], available: true } }]);
+    api.readPatientDocumentScans.mockResolvedValue(document);
+    api.extractPatientDocument.mockResolvedValue(extraction);
+    renderDocuments();
+    fireEvent.click(await screen.findByRole("button", { name: "Ler 2 páginas digitalizadas" }));
+    await waitFor(() => expect(api.extractPatientDocument).toHaveBeenCalledWith(7, 2));
+    expect(api.readPatientDocumentScans).toHaveBeenCalledWith(7, 2);
+    expect(await screen.findByRole("heading", { name: "Itens encontrados" })).toBeVisible();
+  });
+
+  it("explica quando este servidor não lê imagem e quando a leitura está ocupada", async () => {
+    api.fetchPatientDocuments.mockResolvedValue([{ ...document, scans: { pending: [2], available: false } }]);
+    const first = renderDocuments();
+    expect(await screen.findByText(/1 página digitalizada não foi lida/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Ler 1 página/ })).not.toBeInTheDocument();
+    first.unmount();
+
+    api.fetchPatientDocuments.mockResolvedValue([{ ...document, scans: { pending: [2], available: true } }]);
+    api.readPatientDocumentScans.mockRejectedValue(httpError(429));
+    renderDocuments();
+    fireEvent.click(await screen.findByRole("button", { name: "Ler 1 página digitalizada" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Outras páginas estão sendo lidas agora");
+    expect(api.extractPatientDocument).not.toHaveBeenCalled();
+  });
+
+  it("número ou palavra incerta lida de imagem fica fora do marcar todos", async () => {
+    api.fetchPatientDocumentExtraction.mockResolvedValue({
+      ...extraction,
+      extracted_entities: { lab_results: ["Creatinina 14 mg/dL", "Cultura negativa", "Urina clara", "TSH normal"] },
+      candidates: [
+        { category: "lab_results", value: "Creatinina 14 mg/dL", assertion: "affirmed", page: 1, excerpt: "Creatinina 14 mg/dL", from_image: true, uncertain: false },
+        { category: "lab_results", value: "Cultura negativa", assertion: "affirmed", page: 1, excerpt: "Cultura negativa", from_image: true, uncertain: true },
+        { category: "lab_results", value: "Urina clara", assertion: "affirmed", page: 1, excerpt: "Urina clara", from_image: true, uncertain: false },
+      ],
+    });
+    renderDocuments();
+    await openReview();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Marcar os demais em exames laboratoriais" }));
+    expect(screen.getByRole("checkbox", { name: /Urina clara/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /TSH normal/ })).toBeChecked();
+    const number = screen.getByRole("checkbox", { name: /Creatinina 14/ });
+    expect(number).not.toBeChecked();
+    expect(number).toHaveAccessibleName(/Compare o número com o original/);
+    expect(screen.getByRole("checkbox", { name: /Cultura negativa/ })).not.toBeChecked();
+    fireEvent.click(number);
+    expect(screen.getByRole("button", { name: "Registrar 3 aceitos e 1 rejeitados" })).toBeEnabled();
+  });
+
+  it("avisa nome diferente, contradição, texto repetido e páginas lidas de imagem", async () => {
+    api.fetchPatientDocuments.mockResolvedValue([document, { ...document, id: 5, title: "Laudo antigo" }]);
+    api.fetchPatientDocumentExtraction.mockResolvedValue({
+      ...extraction,
+      coverage: {
+        omitted_over_limit: {}, same_text_as: [5],
+        identity: { status: "mismatch", stated: "Fulana de Teste" },
+        conflicts: [
+          { category: "allergies", value: "penicilina", with: "chart" },
+          { category: "conditions", value: "asma", with: "document" },
+        ],
+        pages: { pages_total: 3, pages_needing_ocr: [], pages_failed: [], pages_truncated: [], pages_not_read: 0,
+          pages_from_image: [1, 2], pages_unreadable: [3], pages_in_columns: [2], complete: false },
+      },
+    });
+    renderDocuments();
+    fireEvent.click((await screen.findAllByRole("button", { name: "Revisar itens" }))[0]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Fulana de Teste");
+    expect(screen.getByText(/penicilina: consta no prontuário, mas o documento nega/)).toBeVisible();
+    expect(screen.getByText(/asma: o documento afirma e nega/)).toBeVisible();
+    expect(screen.getByText(/mesmo texto de: Laudo antigo/)).toBeVisible();
+    expect(screen.getByText(/Páginas lidas de imagem: 1, 2/)).toBeVisible();
+    expect(screen.getByText(/Páginas digitalizadas ilegíveis: 3/)).toBeVisible();
+    expect(screen.getByText(/lidas como colunas: 2/)).toBeVisible();
   });
 
   it("sem capacidade de escrita, mostra a decisão registrada e nenhum controle", async () => {

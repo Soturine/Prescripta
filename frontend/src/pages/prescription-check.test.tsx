@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { AxiosError, type AxiosResponse } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
@@ -90,6 +91,15 @@ describe("checagem de prescrição", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Revisão necessária");
     fireEvent.change(screen.getByLabelText(/Quantidade por administração/), { target: { value: "900" } });
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  });
+
+  it("diz que falta o peso em vez de um erro genérico", async () => {
+    apiMocks.checkPrescription.mockRejectedValue(
+      new AxiosError("422", undefined, undefined, undefined, { status: 422, data: { detail: { code: "weight_required" } } } as AxiosResponse),
+    );
+    renderPage();
+    await runCheck();
+    expect(await screen.findByText("Falta o peso do paciente")).toBeVisible();
   });
 
   it("persiste decisão antes de liberar IA e distingue cobertura", async () => {

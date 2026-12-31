@@ -34,6 +34,7 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.database.record_models import RecordTemplateModel
 from app.database.seed import seed_demo_data
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
@@ -175,6 +176,11 @@ def scene(db_session: Session) -> dict[str, Any]:
         "service": first(ClinicServiceModel),
         "location": first(ClinicLocationModel),
         "protocol": "hipoglicemia",
+        "template": first(
+            RecordTemplateModel,
+            RecordTemplateModel.institution_id == "demo",
+            RecordTemplateModel.profession.is_(None),
+        ),
     }
 
 
@@ -187,6 +193,7 @@ IMPORT = {
 # Quem atende precisa de vínculo vigente.
 BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     ("PUT", "/api/patients/{patient_id}"): lambda s: {"weight_kg": 71},
+    ("POST", "/api/patients/{patient_id}/records"): lambda s: {"template_id": s["template"]},
     ("PATCH", "/api/patients/{patient_id}/quick-triage"): lambda s: {"allergies": ["latex"]},
     ("POST", "/api/patients/{patient_id}/documents"): lambda s: {"title": "Outro relato"},
     ("POST", "/api/patients/{patient_id}/documents/upload"): lambda s: {
@@ -200,6 +207,8 @@ BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     ),
     # Depois da revisão: uma extração nova substitui a anterior.
     ("POST", "/api/patients/{patient_id}/documents/{document_id}/extract"): lambda s: None,
+    ("POST", "/api/patients/{patient_id}/documents/{document_id}/read-scans"): lambda s: None,
+    ("POST", "/api/access/patients/{patient_id}/follow-up/end"): lambda s: None,
     ("PUT", "/api/patients/{patient_id}/functional-profile"): lambda s: {"night_shift": True},
     ("POST", "/api/patients/{patient_id}/identifiers"): lambda s: {
         "identifier_type": "internal_record_number",
@@ -303,8 +312,12 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "practitioner_id": s["doctor"],
     },
 }
-# Exige horário livre; `test_clinic_operations` cobre a instituição com a agenda montada.
-ELSEWHERE = {("POST", "/api/clinic/appointments")}
+# Exige horário livre; `test_clinic_operations` e `test_clinic_series` cobrem com a agenda montada.
+ELSEWHERE = {
+    ("POST", "/api/clinic/appointments"),
+    ("POST", "/api/clinic/series"),
+    ("POST", "/api/clinic/series/preview"),
+}
 
 
 def _touches_a_patient(path: str, operation: dict) -> bool:
@@ -380,7 +393,7 @@ def test_only_the_right_relationship_writes_about_a_patient(
     refused = []
     for method, target, body, _names in writes:
         answer = client.request(method, target, headers=scene["people"]["ligado"], json=body)
-        if answer.status_code not in {200, 201}:
+        if answer.status_code not in {200, 201, 204}:
             refused.append((method, target, answer.status_code, answer.text[:300]))
     assert refused == [], "\n".join(map(str, refused))
 

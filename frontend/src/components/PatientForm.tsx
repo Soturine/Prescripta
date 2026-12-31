@@ -30,7 +30,7 @@ const createPatientSchema = (t: TFunction) => z
     name: z.string().min(2, t("patientForm.errors.name")),
     birth_date: z.string().optional(),
     age: z.number().int().min(0).max(130).optional(),
-    weight_kg: z.number({ error: t("patientForm.errors.weight") }).positive(t("patientForm.errors.weight")),
+    weight_kg: z.number({ error: t("patientForm.errors.weight") }).positive(t("patientForm.errors.weight")).optional(),
     height_cm: z.number().min(1).max(260).optional(),
     sex_for_dosing_calculation: z.enum(["male", "female"]).or(z.literal("")).optional(),
     phone: z.string().optional(),
@@ -128,7 +128,7 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
       birth_date: values.birth_date || null,
       // Com data de nascimento, a idade é calculada; reenviar a antiga recusaria a edição após o aniversário.
       age: values.birth_date ? null : (values.age ?? null),
-      weight_kg: values.weight_kg,
+      weight_kg: values.weight_kg ?? null,
       height_cm: values.height_cm ?? null,
       sex_for_dosing_calculation: values.sex_for_dosing_calculation || null,
       phone: values.phone || null,
@@ -186,13 +186,15 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
           <input className="field" type="date" {...register("birth_date")} />
         </label>
 
-        <FormField error={errors.weight_kg?.message} label={t("patientForm.weightKg")}>
+        <FormField error={errors.weight_kg?.message} hint={t("patientForm.weightHint")} label={t("patientForm.weightKg")}>
           <input
             className="field"
             min="0"
             step="0.1"
             type="number"
-            {...register("weight_kg", { valueAsNumber: true })}
+            {...register("weight_kg", {
+              setValueAs: (value) => (value === "" || value === undefined ? undefined : Number(value)),
+            })}
           />
         </FormField>
 

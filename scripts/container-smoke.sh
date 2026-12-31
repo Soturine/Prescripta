@@ -48,6 +48,27 @@ libc.iconv_open.restype = ctypes.c_long
 assert libc.iconv_open(b'UTF-8', b'CP1255') == libc.iconv_open(b'UTF-8', b'CP1258') == -1
 "
 
+# Leitura de imagem na própria imagem publicada: sem gravar em disco, com os limites de memória e
+# sem privilégio. A página é um texto desenhado e transformado em figura.
+"${compose[@]}" exec -T backend python -c "
+import io
+import pypdfium2 as pdfium
+from app.reports.pdf_renderer import SimplePDFRenderer
+from app.services import scanned_pages
+source = pdfium.PdfDocument(SimplePDFRenderer().render(['Nega alergia a penicilina']))
+scanned = pdfium.PdfDocument.new()
+picture = pdfium.PdfImage.new(scanned)
+picture.set_bitmap(source[0].render(scale=200 / 72))
+picture.set_matrix(pdfium.PdfMatrix().scale(595, 842))
+page = scanned.new_page(595, 842)
+page.insert_obj(picture)
+page.gen_content()
+output = io.BytesIO()
+scanned.save(output)
+found = scanned_pages.read(output.getvalue(), [1])[1]
+assert found.status == 'read_from_image' and 'penicilina' in found.text, found
+"
+
 "${compose[@]}" run --rm migrate
 "${compose[@]}" restart backend
 "${compose[@]}" up --detach --wait backend frontend
@@ -78,4 +99,4 @@ test "$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}
 "${compose[@]}" up --detach --wait postgres
 curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:${backend_port}/ready >/dev/null
 
-echo "Container smoke OK: build, migration, readiness, database outage, restart and non-root verified."
+echo "Container smoke OK: build, migration, readiness, database outage, restart, scanned page and non-root verified."

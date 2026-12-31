@@ -20,6 +20,10 @@ def age_in_years(birth_date: date | None, age: int | None, on: date | None = Non
     return reference.year - birth_date.year - before_birthday
 
 
+class MissingWeightError(ValueError):
+    """Sem peso não há como conferir dose por quilo, e supor um valor esconderia a lacuna."""
+
+
 @dataclass(frozen=True)
 class Patient:
     id: int | None
@@ -86,6 +90,8 @@ class Patient:
 
     @classmethod
     def from_record(cls, record: Any) -> "Patient":
+        if record.weight_kg is None:
+            raise MissingWeightError("Informe o peso do paciente antes de checar a prescrição.")
         return cls(
             id=record.id,
             name=record.name,

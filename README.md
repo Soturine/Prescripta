@@ -78,7 +78,7 @@ Todos os nomes abaixo são inventados.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
 
-As [29 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
+As [32 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
 [vídeo de um minuto com legendas](docs/assets/current/overview.mp4). Tudo sai do sistema real, por
 [script](docs/assets/README.md).
 
@@ -92,12 +92,13 @@ As [29 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Concorrência tratada no banco | [Disputas reais entre conexões](backend/tests/test_cds_idempotency_concurrency_pg.py) e a [trava contra reserva dupla](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Segurança e privacidade | [Autorização por objeto](backend/app/services/object_authorization.py) e [modelo de ameaça](docs/security/threat-model.md) |
 | Várias clínicas no mesmo banco | [Uma política de linha em cada tabela com dono](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [testada tabela por tabela](backend/tests/test_row_level_security.py) |
+| Leitura de documentos medida | [Acertos e erros por tipo de página](docs/validation/document-reading.md), do PDF limpo ao digitalizado sujo |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 970 testes no backend, 166 na interface e 51 no navegador, repetidos pela
+São mais de 1.200 testes no backend, 203 na interface e 64 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
@@ -114,9 +115,10 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 
 | Tela | Para que serve |
 | --- | --- |
-| [Agenda](docs/user-guide/schedule.md) | Marcar, remarcar, registrar chegada e falta, lista de espera. O banco impede duas reservas no mesmo horário. |
+| [Agenda](docs/user-guide/schedule.md) | Marcar, remarcar, registrar chegada e falta, lista de espera e séries que se repetem. O banco impede duas reservas no mesmo horário. |
+| [Registros de atendimento](docs/user-guide/records.md) | O formulário de cada profissão, com assinatura que não deixa o texto mudar. O registro restrito da psicologia só abre para quem o guarda. |
 | [Pacientes](docs/user-guide/patients.md) | Perfil, linha do tempo e equipe. Só abre para quem tem vínculo. |
-| [Laudos e documentos](docs/user-guide/clinical-documents.md) | Ler PDF ou texto e aceitar item por item, com o trecho de origem. |
+| [Laudos e documentos](docs/user-guide/clinical-documents.md) | Ler PDF, texto ou página digitalizada e aceitar item por item, com o trecho de origem. |
 | Medicamentos | Catálogo por princípio ativo, marcas, políticas de dose e fila de curadoria. |
 | [Checagem clínica](docs/user-guide/prescription-check.md) | Dose, alergia, interação, condição, idade e cobertura em um só resultado. |
 | [Farmácia clínica](docs/user-guide/pharmacy.md) | Registrar intervenções e revisar exceções com um segundo profissional. |
@@ -182,6 +184,7 @@ banco demonstrativo.
 | Médico | `medico@prescripta.local`<br>`Medico@12345` | Pacientes e checagem |
 | Recepção | `recepcao@prescripta.local`<br>`Recepcao@12345` | Agenda |
 | Enfermagem | `enfermagem@prescripta.local`<br>`Enfermagem@12345` | Protocolos |
+| Fisioterapia | `fisioterapia@prescripta.local`<br>`Fisioterapia@12345` | Registros de atendimento |
 | Farmácia | `farmacia@prescripta.local`<br>`Farmacia@12345` | Intervenções |
 | Pesquisa | `pesquisa@prescripta.local`<br>`Pesquisa@12345` | Estudos |
 | Auditoria | `auditor@prescripta.local`<br>`Auditor@12345` | Eventos |
@@ -220,7 +223,7 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 - Não atende pessoas reais, não emite receita e não se conecta à RNDS, ao SNCR ou a hospitais.
 - Não cobre todos os medicamentos: o catálogo tem poucas dezenas de substâncias.
 - Não é um servidor FHIR nem implementa CDS Hooks ou SMART App Launch. O adaptador OMOP CDM 5.4 é parcial.
-- Não lê documento digitalizado como imagem.
+- Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
 - Não cobra, não fatura convênio e não envia mensagens reais.
 
 As [limitações conhecidas](docs/product/known-limitations.md) trazem a lista completa. O enquadramento

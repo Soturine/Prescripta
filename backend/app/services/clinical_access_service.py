@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -21,6 +22,9 @@ from app.schemas.access_schema import (
     PatientAccessGrantCreate,
 )
 from app.services.object_authorization import ObjectAuthorizationService
+
+# Vínculo que o próprio profissional mantém depois de um atendimento, sempre com prazo.
+FOLLOW_UP_TEAM = "follow_up"
 
 
 class ClinicalAccessError(ValueError):
@@ -129,6 +133,44 @@ class ClinicalAccessService:
         self.db.flush()
         self.db.refresh(membership)
         return membership
+
+    def follow_up(self, patient_id: int, user: UserModel) -> CareTeamMembershipModel | None:
+        now = datetime.now(UTC)
+        return self.db.scalar(
+            select(CareTeamMembershipModel).where(
+                CareTeamMembershipModel.patient_id == patient_id,
+                CareTeamMembershipModel.user_id == user.id,
+                CareTeamMembershipModel.institution_id == user.institution_id,
+                CareTeamMembershipModel.team_code == FOLLOW_UP_TEAM,
+                CareTeamMembershipModel.revoked_at.is_(None),
+                CareTeamMembershipModel.expires_at > now,
+            )
+        )
+
+    def follow_ups(self, actor: UserModel) -> list[dict[str, Any]]:
+        """Quem acompanha quem entre atendimentos, e até quando. Só para quem administra acesso."""
+
+        rows = self.db.execute(
+            select(CareTeamMembershipModel, UserModel.name, PatientModel.name)
+            .join(UserModel, UserModel.id == CareTeamMembershipModel.user_id)
+            .join(PatientModel, PatientModel.id == CareTeamMembershipModel.patient_id)
+            .where(
+                CareTeamMembershipModel.institution_id == actor.institution_id,
+                CareTeamMembershipModel.team_code == FOLLOW_UP_TEAM,
+                CareTeamMembershipModel.revoked_at.is_(None),
+                CareTeamMembershipModel.expires_at > datetime.now(UTC),
+            )
+            .order_by(UserModel.name, PatientModel.name, CareTeamMembershipModel.id)
+        )
+        return [
+            {
+                "id": item.id,
+                "professional_name": professional,
+                "patient_name": patient,
+                "until": self._aware(item.expires_at),
+            }
+            for item, professional, patient in rows
+        ]
 
     def create_episode_assignment(
         self,

@@ -21,7 +21,7 @@ vi.mock("../context/AuthContext", () => ({
 vi.mock("../services/clinic", async (original) => {
   const actual = await original<typeof clinic>();
   const mocked = Object.fromEntries(
-    Object.entries(actual).map(([key, value]) => [key, /^(clinicError|isConflict)/.test(key) ? value : vi.fn()]),
+    Object.entries(actual).map(([key, value]) => [key, /^(clinicError|isConflict|problemText)/.test(key) ? value : vi.fn()]),
   );
   return mocked;
 });
@@ -43,7 +43,7 @@ const appointment: Appointment = {
   id: 5, status: "checked_in", origin: "staff", version: 3, starts_at: "2027-01-05T00:00:00Z",
   ends_at: "2027-01-05T00:30:00Z", reminder_opt_in: false, patient: { id: 9, name: "Ana Fictícia" },
   practitioner: { id: 7, name: "Dra. Lia" }, location: setup.locations[0], service: setup.services[0],
-  resource: null, encounter: null,
+  resource: null, encounter: null, series: null,
 };
 
 function show(capabilities: Capability[], path = "/schedule?date=2027-01-05") {
@@ -71,6 +71,26 @@ beforeEach(() => {
 });
 
 describe("agenda", () => {
+  it("cadastra na recepção quem ainda não existe, só com dados administrativos", async () => {
+    vi.mocked(clinic.searchDirectory).mockResolvedValue([]);
+    vi.mocked(clinic.registerPatient)
+      .mockRejectedValueOnce(conflict("duplicate_patient"))
+      .mockResolvedValue({ id: 31, name: "Bia Fictícia", birth_date: "1990-02-03" });
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: "Marcar horário" }));
+    fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "Bia Fictícia" } });
+    fireEvent.click(await screen.findByText("Cadastrar paciente"));
+    expect(screen.getByLabelText("Nome completo")).toHaveValue("Bia Fictícia");
+    const submit = screen.getByRole("button", { name: "Cadastrar e escolher" });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Data de nascimento"), { target: { value: "1990-02-03" } });
+    fireEvent.click(submit);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Já existe alguém com este nome");
+    fireEvent.click(submit);
+    expect(await screen.findByRole("button", { name: "Trocar paciente" })).toBeVisible();
+    expect(clinic.registerPatient).toHaveBeenLastCalledWith({ name: "Bia Fictícia", birth_date: "1990-02-03", phone: null, email: null });
+  });
+
   it("mostra a hora da unidade e pede o dia inteiro no fuso dela", async () => {
     show(["schedule.read_unit", "schedule.manage"]);
     const entry = await screen.findByRole("button", { name: /Ana Fictícia/ });
@@ -79,6 +99,74 @@ describe("agenda", () => {
     expect(clinic.fetchAppointments).toHaveBeenCalledWith(
       expect.objectContaining({ starts_from: "2027-01-04T15:00:00.000Z", starts_until: "2027-01-05T15:00:00.000Z" }),
     );
+  });
+
+  it("mostra o que impede cada data da série e só marca o que a pessoa decidiu", async () => {
+    vi.mocked(clinic.searchDirectory).mockResolvedValue([{ id: 9, name: "Ana Fictícia", birth_date: null }]);
+    vi.mocked(clinic.fetchSlots).mockResolvedValue([
+      { starts_at: "2027-01-06T00:00:00Z", ends_at: "2027-01-06T00:30:00Z", practitioner: setup.practitioners[0] },
+    ]);
+    vi.mocked(clinic.previewSeries).mockResolvedValue([
+      { date: "2027-01-06", starts_at: "2027-01-06T00:00:00Z", problem: null },
+      { date: "2027-01-20", starts_at: "2027-01-20T00:00:00Z", problem: "blocked" },
+      { date: "2027-02-03", starts_at: "2027-02-03T00:00:00Z", problem: null },
+    ]);
+    vi.mocked(clinic.bookSeries).mockResolvedValue([{ ...appointment, status: "scheduled" }, { ...appointment, id: 6, status: "scheduled" }]);
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: "Marcar horário" }));
+    fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "Ana" } });
+    fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia.*nascimento/ }));
+    fireEvent.change(screen.getByLabelText("Serviço"), { target: { value: "2" } });
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(await within(dialog).findByRole("button", { name: /09:00/ }));
+    fireEvent.change(screen.getByLabelText("Repetir"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Quantidade de datas"), { target: { value: "90" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Escolha de 2 a 53 datas.");
+    fireEvent.change(screen.getByLabelText("Quantidade de datas"), { target: { value: "3" } });
+    expect(await screen.findByText("Há feriado, férias ou bloqueio neste horário.")).toBeVisible();
+    expect(within(dialog).getByRole("button", { name: "Marcar horário" })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/^Pular .*20\/01\/2027/));
+    fireEvent.click(await screen.findByRole("button", { name: "Marcar 2 horários" }));
+    expect(await screen.findByText("2 horários marcados: Ana Fictícia.")).toBeVisible();
+    expect(vi.mocked(clinic.bookSeries).mock.calls[0][0]).toMatchObject({ every_weeks: 2, count: 3, skip_dates: ["2027-01-20"], practitioner_id: 7 });
+    expect(clinic.bookAppointment).not.toHaveBeenCalled();
+  });
+
+  it("aplica o cancelamento às próximas datas e conta o que ficou", async () => {
+    const third = { ...appointment, status: "scheduled" as const, series: { id: 1, every_weeks: 1, count: 10, position: 3, detached: false } };
+    vi.mocked(clinic.fetchAppointments).mockResolvedValue([third]);
+    vi.mocked(clinic.changeSeries).mockResolvedValue({ changed: 7, kept: [12] });
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia/ }));
+    expect(screen.getByText(/Data 3 de 10, toda semana/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    expect(screen.getByLabelText("Só esta data")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Esta e as próximas"));
+    fireEvent.change(screen.getByLabelText(/Motivo administrativo/), { target: { value: "patient_request" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    expect(await screen.findByText(/^7 datas canceladas\. 1 ficou como estava/)).toBeVisible();
+    expect(clinic.changeSeries).toHaveBeenCalledWith(third, "cancel", { reason_code: "patient_request" });
+    expect(clinic.transitionAppointment).not.toHaveBeenCalled();
+  });
+
+  it("relê a agenda quando as próximas datas não mudam e volta a valer só esta data", async () => {
+    const third = { ...appointment, status: "scheduled" as const, series: { id: 1, every_weeks: 1, count: 10, position: 3, detached: false } };
+    vi.mocked(clinic.fetchAppointments).mockResolvedValue([third]);
+    vi.mocked(clinic.changeSeries).mockRejectedValue(new Error("recusado"));
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    fireEvent.click(screen.getByLabelText("Esta e as próximas"));
+    fireEvent.change(screen.getByLabelText(/Motivo administrativo/), { target: { value: "patient_request" } });
+    const before = vi.mocked(clinic.fetchAppointments).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    await waitFor(() => expect(vi.mocked(clinic.fetchAppointments).mock.calls.length).toBeGreaterThan(before));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    expect(screen.getByLabelText("Só esta data")).toBeChecked();
+    expect(screen.getByLabelText(/Motivo administrativo/)).toHaveValue("");
   });
 
   it("só oferece atendimento a quem conduz e só recepção cancela, com motivo", async () => {
@@ -225,8 +313,11 @@ describe("agenda", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia/ }));
     expect(screen.getByRole("link")).toHaveAttribute("href", "/patients/9");
     fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "30" } });
+    const keep = screen.getByRole("combobox", { name: /Continuar acompanhando/ });
+    expect(keep).toHaveValue("");
+    fireEvent.change(keep, { target: { value: "90" } });
     fireEvent.click(screen.getByRole("button", { name: "Encerrar atendimento" }));
-    await waitFor(() => expect(clinic.finishEncounter).toHaveBeenCalledWith(31, 30));
+    await waitFor(() => expect(clinic.finishEncounter).toHaveBeenCalledWith(31, { follow_up_days: 30, keep_access_days: 90 }));
     expect(await screen.findByText("30 dias")).toBeVisible();
     expect(screen.queryByRole("link")).toBeNull();
   });

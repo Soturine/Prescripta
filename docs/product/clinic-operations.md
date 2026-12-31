@@ -31,7 +31,9 @@ Solicitado → Marcado → Confirmado → Chegou → Em atendimento → Atendido
 - A falta só pode ser registrada depois do horário marcado.
 - Cancelar exige um motivo de uma lista fechada. O registro continua no histórico.
 - Iniciar o atendimento dá ao profissional acesso ao prontuário daquele paciente por até 12 horas. O
-  acesso termina quando o atendimento é encerrado.
+  acesso termina quando o atendimento é encerrado, a menos que o profissional escolha continuar acompanhando por
+  30, 90 ou 180 dias. A escolha fica na auditoria e aparece para a administração, que pode encerrar antes. Se a
+  administração já tiver retirado o acesso daquele atendimento, continuar é recusado.
 - Encerrar pode registrar um retorno sugerido em dias. O sistema não marca nada sozinho.
 
 Marcar, atender ou encerrar não cria prescrição, não escreve na linha do tempo clínica e não alimenta
@@ -51,6 +53,20 @@ O **encaixe** ignora a disponibilidade semanal, mas nunca permite sobreposição
 
 Um **bloqueio** (férias, feriado, reunião) impede novas marcações. Ele não cancela as que já existem:
 a resposta informa quantas foram afetadas, para que uma pessoa decida.
+
+## Séries
+
+Uma série repete o mesmo horário local a cada 1 a 12 semanas, de 2 a 60 datas, em no máximo dois anos. A tela oferece
+de 1 a 4 semanas. Cada data é um agendamento comum, com estado, versão e histórico próprios.
+
+- **Antes de marcar**, a prévia mostra cada data e o que a impede: profissional, paciente ou sala ocupados, fora da
+  disponibilidade, feriado ou bloqueio, ou hora que não existe por causa do horário de verão. Uma data só é pulada
+  quando alguém decide.
+- **Marcar é tudo ou nada.** Se uma data deixou de caber depois da prévia, nada é gravado e a resposta diz quais.
+- **Remarcar esta e as próximas** leva todas ao mesmo dia da semana e à mesma hora local, mantendo o intervalo, também quando a data de partida tinha sido mudada à mão. Também é tudo ou nada.
+- **Remarcar só uma data** a solta da série: mudanças em bloco posteriores não mexem nela.
+- **Cancelar esta e as próximas** inclui as remarcadas à parte. O que já passou, começou ou terminou fica como está.
+- A resposta das mudanças em bloco diz quantas datas mudaram e quais ficaram.
 
 ## Horário e fuso
 
@@ -85,11 +101,12 @@ denominador aparece como não calculada, não como zero.
 
 ## O que não está incluído
 
-- recorrência de consultas e importação de calendário externo;
+- repetição mensal ou por regra livre e importação de calendário externo;
 - sincronização FHIR `Appointment`/`Slot`: o modelo é compatível em conceito, mas não há adaptador;
 - envio real de mensagens;
 - classificação de urgência. A IA não marca, cancela nem prioriza pessoas.
 
-Veja as decisões [ADR 013](../architecture/decisions.md#adr-013--agenda-como-porta-de-entrada-não-como-erp)
-e [ADR 014](../architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva), e o
+Veja as decisões [ADR 013](../architecture/decisions.md#adr-013--agenda-como-porta-de-entrada-não-como-erp),
+[ADR 014](../architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva)
+e [ADR 034](../architecture/decisions.md#adr-034--série-é-um-conjunto-de-agendamentos-não-uma-regra-viva), e o
 [guia de uso](../user-guide/schedule.md).

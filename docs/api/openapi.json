@@ -1233,6 +1233,114 @@
         "title": "ActiveIngredientRead",
         "type": "object"
       },
+      "AddendumCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "field_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{0,59}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Key"
+          },
+          "kind": {
+            "enum": [
+              "addendum",
+              "correction"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "AddendumCreate",
+        "type": "object"
+      },
+      "AddendumRead": {
+        "properties": {
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "field_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Key"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "field_key",
+          "text",
+          "reason",
+          "author_name",
+          "created_at"
+        ],
+        "title": "AddendumRead",
+        "type": "object"
+      },
       "AdminInvitationCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2298,6 +2406,16 @@
               }
             ]
           },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "service": {
             "$ref": "#/components/schemas/ServiceRead"
           },
@@ -2328,7 +2446,8 @@
           "location",
           "service",
           "resource",
-          "encounter"
+          "encounter",
+          "series"
         ],
         "title": "AppointmentRead",
         "type": "object"
@@ -3831,6 +3950,44 @@
           "revoked_at"
         ],
         "title": "CareTeamMembershipRead",
+        "type": "object"
+      },
+      "CareTimeline": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "not_shown": {
+            "items": {
+              "enum": [
+                "visit",
+                "appointment",
+                "record",
+                "document",
+                "clinical_event",
+                "prescription_check",
+                "protocol"
+              ],
+              "type": "string"
+            },
+            "title": "Not Shown",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "not_shown"
+        ],
+        "title": "CareTimeline",
         "type": "object"
       },
       "CausalAssumptions": {
@@ -5685,6 +5842,73 @@
         "title": "CsvImportRequest",
         "type": "object"
       },
+      "CustodyRead": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "active",
+          "records"
+        ],
+        "title": "CustodyRead",
+        "type": "object"
+      },
+      "CustodyTransfer": {
+        "additionalProperties": false,
+        "properties": {
+          "from_user_id": {
+            "title": "From User Id",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "to_user_id": {
+            "title": "To User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_user_id",
+          "to_user_id",
+          "reason"
+        ],
+        "title": "CustodyTransfer",
+        "type": "object"
+      },
+      "CustodyTransferred": {
+        "properties": {
+          "moved": {
+            "title": "Moved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "moved"
+        ],
+        "title": "CustodyTransferred",
+        "type": "object"
+      },
       "DashboardSummary": {
         "properties": {
           "alerts_by_severity": {
@@ -6511,6 +6735,19 @@
               }
             ],
             "title": "Follow Up Days"
+          },
+          "keep_access_days": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keep Access Days"
           }
         },
         "title": "EncounterFinish",
@@ -7362,6 +7599,226 @@
           "bundle"
         ],
         "title": "FhirBundleImportRequest",
+        "type": "object"
+      },
+      "FieldOption": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^[a-z][a-z0-9_]{0,59}$",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "FieldOption",
+        "type": "object"
+      },
+      "FieldType": {
+        "enum": [
+          "text",
+          "long_text",
+          "number",
+          "date",
+          "yes_no",
+          "choice",
+          "multi_choice"
+        ],
+        "title": "FieldType",
+        "type": "string"
+      },
+      "FollowUpRead": {
+        "description": "Até quando a própria pessoa acompanha o paciente; nulo quando não acompanha.",
+        "properties": {
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "until"
+        ],
+        "title": "FollowUpRead",
+        "type": "object"
+      },
+      "FollowUpRow": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "professional_name": {
+            "title": "Professional Name",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "professional_name",
+          "patient_name",
+          "until"
+        ],
+        "title": "FollowUpRow",
+        "type": "object"
+      },
+      "FormField": {
+        "additionalProperties": false,
+        "properties": {
+          "help": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,59}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/FieldOption"
+            },
+            "maxItems": 60,
+            "title": "Options",
+            "type": "array"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShowIf"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "visible_to": {
+            "items": {
+              "$ref": "#/components/schemas/Profession"
+            },
+            "title": "Visible To",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "title": "FormField",
+        "type": "object"
+      },
+      "FormSection": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FormField"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,59}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "fields"
+        ],
+        "title": "FormSection",
         "type": "object"
       },
       "FunctionalContextSummary": {
@@ -13456,6 +13913,98 @@
         "title": "OutcomeReviewRequest",
         "type": "object"
       },
+      "OwnRecordRead": {
+        "properties": {
+          "addenda": {
+            "title": "Addenda",
+            "type": "integer"
+          },
+          "author_is_me": {
+            "title": "Author Is Me",
+            "type": "boolean"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "author_profession": {
+            "$ref": "#/components/schemas/Profession"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "encounter_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "integer"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "signed",
+              "discarded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "encounter_id",
+          "title",
+          "record_class",
+          "status",
+          "author_name",
+          "author_profession",
+          "author_is_me",
+          "created_at",
+          "signed_at",
+          "addenda",
+          "patient_name"
+        ],
+        "title": "OwnRecordRead",
+        "type": "object"
+      },
       "PSMConfig": {
         "additionalProperties": false,
         "properties": {
@@ -13938,6 +14487,10 @@
             ],
             "title": "Reviewed By"
           },
+          "scans": {
+            "$ref": "#/components/schemas/ScansRead",
+            "readOnly": true
+          },
           "source_system": {
             "anyOf": [
               {
@@ -14018,7 +14571,8 @@
           "reviewed_by",
           "reviewed_at",
           "file_hash",
-          "storage_path"
+          "storage_path",
+          "scans"
         ],
         "title": "PatientClinicalDocumentRead",
         "type": "object"
@@ -14400,15 +14954,21 @@
             "title": "Sex For Dosing Calculation"
           },
           "weight_kg": {
-            "exclusiveMinimum": 0.0,
-            "maximum": 400.0,
-            "title": "Weight Kg",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
           }
         },
         "required": [
-          "name",
-          "weight_kg"
+          "name"
         ],
         "title": "PatientCreate",
         "type": "object"
@@ -15711,19 +16271,84 @@
             "title": "Sex For Dosing Calculation"
           },
           "weight_kg": {
-            "exclusiveMinimum": 0.0,
-            "maximum": 400.0,
-            "title": "Weight Kg",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
           }
         },
         "required": [
           "name",
-          "weight_kg",
           "id",
           "clinical_states"
         ],
         "title": "PatientRead",
+        "type": "object"
+      },
+      "PatientRegistration": {
+        "additionalProperties": false,
+        "description": "O que a recepção precisa para marcar. Dado de saúde não entra por aqui.",
+        "properties": {
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 220,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "mother_name": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mother Name"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "name",
+          "birth_date"
+        ],
+        "title": "PatientRegistration",
         "type": "object"
       },
       "PatientUpdate": {
@@ -17381,7 +18006,12 @@
           "audit",
           "research",
           "clinical_safety",
-          "reception"
+          "reception",
+          "physiotherapy",
+          "speech_therapy",
+          "nutrition",
+          "dentistry",
+          "other_health"
         ],
         "title": "Profession",
         "type": "string"
@@ -18843,6 +19473,403 @@
         "title": "ReconciliationItemDecision",
         "type": "object"
       },
+      "RecordClass": {
+        "enum": [
+          "chart",
+          "restricted"
+        ],
+        "title": "RecordClass",
+        "type": "string"
+      },
+      "RecordCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "encounter_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "template_id": {
+            "title": "Template Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "template_id"
+        ],
+        "title": "RecordCreate",
+        "type": "object"
+      },
+      "RecordDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "absences": {
+            "maxProperties": 200,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]{0,59}$": {
+                "type": "string"
+              }
+            },
+            "title": "Absences",
+            "type": "object"
+          },
+          "answers": {
+            "maxProperties": 200,
+            "patternProperties": {
+              "^[a-z][a-z0-9_]{0,59}$": {}
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "document_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answers",
+          "expected_version"
+        ],
+        "title": "RecordDraft",
+        "type": "object"
+      },
+      "RecordForm": {
+        "additionalProperties": false,
+        "description": "Definição sem código: só tipos conhecidos e condição sobre uma resposta anterior.",
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "RecordForm",
+        "type": "object"
+      },
+      "RecordFormRead": {
+        "description": "O que quem lê pode ver. Fica vazio quando todos os campos são reservados.",
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections"
+        ],
+        "title": "RecordFormRead",
+        "type": "object"
+      },
+      "RecordRead": {
+        "properties": {
+          "absences": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Absences",
+            "type": "object"
+          },
+          "addenda": {
+            "title": "Addenda",
+            "type": "integer"
+          },
+          "addenda_list": {
+            "items": {
+              "$ref": "#/components/schemas/AddendumRead"
+            },
+            "title": "Addenda List",
+            "type": "array"
+          },
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "author_is_me": {
+            "title": "Author Is Me",
+            "type": "boolean"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "author_profession": {
+            "$ref": "#/components/schemas/Profession"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "encounter_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "form": {
+            "$ref": "#/components/schemas/RecordFormRead"
+          },
+          "hidden_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hidden Fields",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "integrity": {
+            "enum": [
+              "draft",
+              "intact",
+              "broken"
+            ],
+            "title": "Integrity",
+            "type": "string"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "integer"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass"
+          },
+          "retention_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Basis"
+          },
+          "retention_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "signed",
+              "discarded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "template_id": {
+            "title": "Template Id",
+            "type": "integer"
+          },
+          "template_version": {
+            "title": "Template Version",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "encounter_id",
+          "title",
+          "record_class",
+          "status",
+          "author_name",
+          "author_profession",
+          "author_is_me",
+          "created_at",
+          "signed_at",
+          "addenda",
+          "patient_name",
+          "template_id",
+          "version",
+          "form",
+          "template_version",
+          "answers",
+          "absences",
+          "hidden_fields",
+          "document_ids",
+          "addenda_list",
+          "integrity",
+          "retention_years",
+          "retention_basis"
+        ],
+        "title": "RecordRead",
+        "type": "object"
+      },
+      "RecordSign": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "RecordSign",
+        "type": "object"
+      },
+      "RecordSummary": {
+        "properties": {
+          "addenda": {
+            "title": "Addenda",
+            "type": "integer"
+          },
+          "author_is_me": {
+            "title": "Author Is Me",
+            "type": "boolean"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "author_profession": {
+            "$ref": "#/components/schemas/Profession"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "encounter_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "integer"
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "signed",
+              "discarded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "encounter_id",
+          "title",
+          "record_class",
+          "status",
+          "author_name",
+          "author_profession",
+          "author_is_me",
+          "created_at",
+          "signed_at",
+          "addenda"
+        ],
+        "title": "RecordSummary",
+        "type": "object"
+      },
       "RecoveryCodes": {
         "properties": {
           "recovery_codes": {
@@ -19658,6 +20685,63 @@
         "title": "ResourceRead",
         "type": "object"
       },
+      "RetentionUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "retention_basis": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Basis"
+          },
+          "retention_years": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          }
+        },
+        "required": [
+          "retention_years"
+        ],
+        "title": "RetentionUpdate",
+        "type": "object"
+      },
+      "ScansRead": {
+        "description": "Páginas digitalizadas à espera de leitura e se este servidor consegue lê-las.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "pending": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Pending",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pending",
+          "available"
+        ],
+        "title": "ScansRead",
+        "type": "object"
+      },
       "SensitivityAnalysisConfig": {
         "additionalProperties": false,
         "properties": {
@@ -19717,6 +20801,268 @@
           }
         },
         "title": "SensitivityAnalysisConfig",
+        "type": "object"
+      },
+      "SeriesCancel": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "reason_code": {
+            "enum": [
+              "patient_request",
+              "practitioner_unavailable",
+              "clinic_unavailable",
+              "duplicate",
+              "fit_in",
+              "other"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason_code"
+        ],
+        "title": "SeriesCancel",
+        "type": "object"
+      },
+      "SeriesChange": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "integer"
+          },
+          "kept": {
+            "description": "Compromissos da série que ficaram como estavam: já começaram, já passaram ou foram remarcados um a um.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Kept",
+            "type": "array"
+          }
+        },
+        "required": [
+          "changed",
+          "kept"
+        ],
+        "title": "SeriesChange",
+        "type": "object"
+      },
+      "SeriesDateRead": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo quando a hora não existe nesse dia.",
+            "title": "Starts At"
+          }
+        },
+        "required": [
+          "date",
+          "starts_at",
+          "problem"
+        ],
+        "title": "SeriesDateRead",
+        "type": "object"
+      },
+      "SeriesMove": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "practitioner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practitioner Id"
+          },
+          "reason_code": {
+            "enum": [
+              "patient_request",
+              "practitioner_unavailable",
+              "clinic_unavailable",
+              "duplicate",
+              "fit_in",
+              "other"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "starts_at": {
+            "description": "Novo horário desta data.",
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "expected_version",
+          "reason_code"
+        ],
+        "title": "SeriesMove",
+        "type": "object"
+      },
+      "SeriesPlace": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "detached": {
+            "title": "Detached",
+            "type": "boolean"
+          },
+          "every_weeks": {
+            "title": "Every Weeks",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "every_weeks",
+          "count",
+          "position",
+          "detached"
+        ],
+        "title": "SeriesPlace",
+        "type": "object"
+      },
+      "SeriesPlan": {
+        "additionalProperties": false,
+        "description": "Repetição semanal. Encaixe fica de fora: uma série precisa caber na disponibilidade.",
+        "properties": {
+          "count": {
+            "description": "Datas previstas, contando as puladas.",
+            "maximum": 60.0,
+            "minimum": 2.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "every_weeks": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Every Weeks",
+            "type": "integer"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "integer"
+          },
+          "practitioner_id": {
+            "title": "Practitioner Id",
+            "type": "integer"
+          },
+          "reminder_opt_in": {
+            "default": false,
+            "title": "Reminder Opt In",
+            "type": "boolean"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "service_id": {
+            "title": "Service Id",
+            "type": "integer"
+          },
+          "skip_dates": {
+            "description": "Datas que quem marca decidiu pular. O servidor nunca pula sozinho.",
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Skip Dates",
+            "type": "array"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "practitioner_id",
+          "location_id",
+          "service_id",
+          "starts_at",
+          "every_weeks",
+          "count"
+        ],
+        "title": "SeriesPlan",
+        "type": "object"
+      },
+      "SeriesRead": {
+        "properties": {
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/AppointmentRead"
+            },
+            "title": "Appointments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "appointments"
+        ],
+        "title": "SeriesRead",
         "type": "object"
       },
       "ServiceCreate": {
@@ -19959,6 +21305,39 @@
         "title": "SessionUserRead",
         "type": "object"
       },
+      "ShowIf": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "pattern": "^[a-z][a-z0-9_]{0,59}$",
+            "title": "Field",
+            "type": "string"
+          },
+          "is_any_of": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "pattern": "^[a-z][a-z0-9_]{0,59}$",
+                  "type": "string"
+                }
+              ]
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Is Any Of",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "is_any_of"
+        ],
+        "title": "ShowIf",
+        "type": "object"
+      },
       "SlotRead": {
         "properties": {
           "ends_at": {
@@ -19981,6 +21360,71 @@
           "practitioner"
         ],
         "title": "SlotRead",
+        "type": "object"
+      },
+      "StarterRead": {
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/RecordForm"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{0,59}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "profession": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass",
+            "default": "chart"
+          },
+          "retention_basis": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Basis"
+          },
+          "retention_years": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "key",
+          "form"
+        ],
+        "title": "StarterRead",
         "type": "object"
       },
       "StudyProtocolVersionCreate": {
@@ -20433,6 +21877,235 @@
           "follow_up_days"
         ],
         "title": "SyntheticResearchRecord",
+        "type": "object"
+      },
+      "TemplateCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/RecordForm"
+          },
+          "profession": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass",
+            "default": "chart"
+          },
+          "retention_basis": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Basis"
+          },
+          "retention_years": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "form"
+        ],
+        "title": "TemplateCreate",
+        "type": "object"
+      },
+      "TemplateDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "based_on": {
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Based On",
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/RecordForm"
+          }
+        },
+        "required": [
+          "form",
+          "based_on"
+        ],
+        "title": "TemplateDraft",
+        "type": "object"
+      },
+      "TemplateFromStarter": {
+        "additionalProperties": false,
+        "properties": {
+          "starter": {
+            "pattern": "^[a-z][a-z0-9_]{0,59}$",
+            "title": "Starter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starter"
+        ],
+        "title": "TemplateFromStarter",
+        "type": "object"
+      },
+      "TemplateRead": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateVersionRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "profession": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "published": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateVersionRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass",
+            "default": "chart"
+          },
+          "retention_basis": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Basis"
+          },
+          "retention_years": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Years"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "id",
+          "active",
+          "published",
+          "draft"
+        ],
+        "title": "TemplateRead",
+        "type": "object"
+      },
+      "TemplateVersionRead": {
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/RecordForm"
+          },
+          "form_sha256": {
+            "title": "Form Sha256",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "form",
+          "form_sha256",
+          "published_at"
+        ],
+        "title": "TemplateVersionRead",
         "type": "object"
       },
       "TerminologyConceptPage": {
@@ -21495,6 +23168,151 @@
         "title": "TerminologySourceRead",
         "type": "object"
       },
+      "TimelineItem": {
+        "properties": {
+          "addenda": {
+            "default": 0,
+            "title": "Addenda",
+            "type": "integer"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "follow_up_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Days"
+          },
+          "kind": {
+            "enum": [
+              "visit",
+              "appointment",
+              "record",
+              "document",
+              "clinical_event",
+              "prescription_check",
+              "protocol"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "precision": {
+            "default": "instant",
+            "enum": [
+              "instant",
+              "day",
+              "recorded"
+            ],
+            "title": "Precision",
+            "type": "string"
+          },
+          "restricted": {
+            "default": false,
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TimelineSource"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "visit_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visit Id"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "title",
+          "occurred_at",
+          "status"
+        ],
+        "title": "TimelineItem",
+        "type": "object"
+      },
+      "TimelineSource": {
+        "description": "Onde o fato está guardado. A linha do tempo só aponta; a fonte continua sendo uma só.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "visit",
+              "appointment",
+              "record",
+              "document",
+              "clinical_event",
+              "prescription_check",
+              "protocol"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "TimelineSource",
+        "type": "object"
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -22067,7 +23885,12 @@
           "auditor",
           "pesquisador",
           "clinical_safety_officer",
-          "recepcao"
+          "recepcao",
+          "fisioterapeuta",
+          "fonoaudiologo",
+          "nutricionista",
+          "dentista",
+          "profissional_saude"
         ],
         "title": "UserRole",
         "type": "string"
@@ -22590,6 +24413,64 @@
         ]
       }
     },
+    "/api/access/follow-ups": {
+      "get": {
+        "operationId": "list_follow_ups_api_access_follow_ups_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowUpRow"
+                  },
+                  "title": "Response List Follow Ups Api Access Follow Ups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Follow Ups",
+        "tags": [
+          "clinical-access"
+        ]
+      }
+    },
     "/api/access/grants/{grant_id}/revoke": {
       "post": {
         "operationId": "revoke_grant_api_access_grants__grant_id__revoke_post",
@@ -22942,6 +24823,126 @@
           }
         ],
         "summary": "Create Care Team Membership",
+        "tags": [
+          "clinical-access"
+        ]
+      }
+    },
+    "/api/access/patients/{patient_id}/follow-up": {
+      "get": {
+        "operationId": "read_follow_up_api_access_patients__patient_id__follow_up_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUpRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Follow Up",
+        "tags": [
+          "clinical-access"
+        ]
+      }
+    },
+    "/api/access/patients/{patient_id}/follow-up/end": {
+      "post": {
+        "description": "Encerra o acompanhamento de quem pede. Não alcança o vínculo de outra pessoa.",
+        "operationId": "end_follow_up_api_access_patients__patient_id__follow_up_end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Follow Up",
         "tags": [
           "clinical-access"
         ]
@@ -25317,6 +27318,152 @@
         ]
       }
     },
+    "/api/clinic/appointments/{appointment_id}/series/cancel": {
+      "post": {
+        "operationId": "cancel_series_api_clinic_appointments__appointment_id__series_cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "title": "Appointment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Series",
+        "tags": [
+          "clinic-operations"
+        ]
+      }
+    },
+    "/api/clinic/appointments/{appointment_id}/series/move": {
+      "post": {
+        "operationId": "move_series_api_clinic_appointments__appointment_id__series_move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "title": "Appointment Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Move Series",
+        "tags": [
+          "clinic-operations"
+        ]
+      }
+    },
     "/api/clinic/appointments/{appointment_id}/transition": {
       "post": {
         "operationId": "transition_appointment_api_clinic_appointments__appointment_id__transition_post",
@@ -26037,6 +28184,68 @@
         "tags": [
           "clinic-operations"
         ]
+      },
+      "post": {
+        "operationId": "register_patient_api_clinic_patients_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientRegistration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryPatientRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Patient",
+        "tags": [
+          "clinic-operations"
+        ]
       }
     },
     "/api/clinic/reminders/dispatch": {
@@ -26208,6 +28417,157 @@
           }
         ],
         "summary": "Deactivate Resource",
+        "tags": [
+          "clinic-operations"
+        ]
+      }
+    },
+    "/api/clinic/series": {
+      "post": {
+        "operationId": "book_series_api_clinic_series_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 160,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book Series",
+        "tags": [
+          "clinic-operations"
+        ]
+      }
+    },
+    "/api/clinic/series/preview": {
+      "post": {
+        "description": "Diz data por data o que impede a série. Não grava nada.",
+        "operationId": "preview_series_api_clinic_series_preview_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeriesDateRead"
+                  },
+                  "title": "Response Preview Series Api Clinic Series Preview Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Series",
         "tags": [
           "clinic-operations"
         ]
@@ -32117,6 +34477,93 @@
         ]
       }
     },
+    "/api/patients/{patient_id}/care-timeline": {
+      "get": {
+        "operationId": "care_timeline_api_patients__patient_id__care_timeline_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareTimeline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Care Timeline",
+        "tags": [
+          "patients"
+        ]
+      }
+    },
     "/api/patients/{patient_id}/clinical-context": {
       "get": {
         "operationId": "patient_clinical_context_api_patients__patient_id__clinical_context_get",
@@ -32685,6 +35132,79 @@
         ]
       }
     },
+    "/api/patients/{patient_id}/documents/{document_id}/read-scans": {
+      "post": {
+        "description": "Lê no próprio servidor as páginas sem texto. O que não couber no tempo segue pendente.",
+        "operationId": "read_scanned_pages_api_patients__patient_id__documents__document_id__read_scans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientClinicalDocumentRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Scanned Pages",
+        "tags": [
+          "patients"
+        ]
+      }
+    },
     "/api/patients/{patient_id}/functional-profile": {
       "get": {
         "operationId": "get_functional_profile_api_patients__patient_id__functional_profile_get",
@@ -33237,8 +35757,148 @@
         ]
       }
     },
+    "/api/patients/{patient_id}/records": {
+      "get": {
+        "operationId": "list_records_api_patients__patient_id__records_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecordSummary"
+                  },
+                  "title": "Response List Records Api Patients  Patient Id  Records Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Records",
+        "tags": [
+          "clinical-records"
+        ]
+      },
+      "post": {
+        "operationId": "create_record_api_patients__patient_id__records_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Record",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
     "/api/patients/{patient_id}/timeline": {
       "get": {
+        "deprecated": true,
+        "description": "Só os eventos clínicos gravados. Prefira `/care-timeline`, com todas as fontes.",
         "operationId": "patient_timeline_api_patients__patient_id__timeline_get",
         "parameters": [
           {
@@ -35826,6 +38486,1122 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/record-templates": {
+      "get": {
+        "operationId": "list_templates_api_record_templates_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateRead"
+                  },
+                  "title": "Response List Templates Api Record Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Templates",
+        "tags": [
+          "clinical-records"
+        ]
+      },
+      "post": {
+        "operationId": "create_template_api_record_templates_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Template",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/from-starter": {
+      "post": {
+        "operationId": "create_from_starter_api_record_templates_from_starter_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateFromStarter"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create From Starter",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/starters": {
+      "get": {
+        "operationId": "list_starters_api_record_templates_starters_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StarterRead"
+                  },
+                  "title": "Response List Starters Api Record Templates Starters Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Starters",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/{template_id}/archive": {
+      "post": {
+        "operationId": "archive_template_api_record_templates__template_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Template",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/{template_id}/draft": {
+      "put": {
+        "operationId": "save_template_draft_api_record_templates__template_id__draft_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Template Draft",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/{template_id}/publish": {
+      "post": {
+        "operationId": "publish_template_api_record_templates__template_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish Template",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/{template_id}/restore": {
+      "post": {
+        "operationId": "restore_template_api_record_templates__template_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Template",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/{template_id}/retention": {
+      "put": {
+        "operationId": "change_retention_api_record_templates__template_id__retention_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Retention",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/records": {
+      "get": {
+        "operationId": "list_own_records_api_records_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "draft",
+              "enum": [
+                "draft",
+                "signed"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnRecordRead"
+                  },
+                  "title": "Response List Own Records Api Records Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Own Records",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/records/custody": {
+      "get": {
+        "operationId": "read_custody_api_records_custody_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustodyRead"
+                  },
+                  "title": "Response Read Custody Api Records Custody Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Custody",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/records/custody/transfer": {
+      "post": {
+        "operationId": "transfer_custody_api_records_custody_transfer_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustodyTransfer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustodyTransferred"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transfer Custody",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/records/{record_id}": {
+      "delete": {
+        "operationId": "discard_record_api_records__record_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Discard Record",
+        "tags": [
+          "clinical-records"
+        ]
+      },
+      "get": {
+        "operationId": "read_record_api_records__record_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Record",
+        "tags": [
+          "clinical-records"
+        ]
+      },
+      "put": {
+        "operationId": "save_record_api_records__record_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Record",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/records/{record_id}/addenda": {
+      "post": {
+        "operationId": "add_to_record_api_records__record_id__addenda_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddendumCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add To Record",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/records/{record_id}/sign": {
+      "post": {
+        "operationId": "sign_record_api_records__record_id__sign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSign"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sign Record",
+        "tags": [
+          "clinical-records"
         ]
       }
     },

@@ -15,8 +15,10 @@ import {
   login as loginRequest,
   logoutSession,
 } from "../services/api";
+import SessionExpired from "../components/SessionExpired";
+import { hasUnsavedWork } from "../hooks/useUnsavedWork";
 import { acceptInvitation, type Confirmation, switchOrganization } from "../services/organization";
-import { sessionEpoch, startSessionEpoch } from "../services/session";
+import { rotateSession, sessionEpoch, startSessionEpoch } from "../services/session";
 import type { LoginResponse } from "../types/auth";
 import type { SessionUser } from "../types/organization";
 import type { Capability, UserRole } from "../types/user";
@@ -51,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [expired, setExpired] = useState(false);
   // Login aguarda o logout em voo: senão o Set-Cookie de remoção do logout pode chegar depois
   // do cookie novo do login e apagá-lo.
   const pendingLogout = useRef<Promise<unknown>>(Promise.resolve());
@@ -61,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearAuthToken();
     setToken(null);
     setUser(null);
+    setExpired(false);
   }, []);
 
   const logout = useCallback(() => {
@@ -97,7 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     function handleExpiredSession() {
-      logout();
+      // Fechar a tela apagaria o que ainda não foi salvo.
+      if (hasUnsavedWork()) setExpired(true);
+      else logout();
     }
 
     window.addEventListener("prescripta:auth-expired", handleExpiredSession);
@@ -144,6 +150,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     channel.current?.postMessage("login");
   }, []);
 
+  /** A mesma pessoa volta para a mesma tela. O cache fica: esvaziá-lo fecharia o formulário. */
+  const comeBack = async (password: string, mfaCode?: string) => {
+    if (!user) return;
+    let response = await loginRequest({ email: user.email, password, mfa_code: mfaCode });
+    if (response.user.organization.id !== user.organization.id) response = await switchOrganization(user.organization.id);
+    rotateSession();
+    setUser(response.user);
+    setExpired(false);
+    channel.current?.postMessage("login");
+  };
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -175,7 +192,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [isLoading, logout, open, token, user],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <div className="contents" hidden={expired}>{children}</div>
+      {expired && user ? <SessionExpired email={user.email} onEnter={comeBack} onLeave={logout} /> : null}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

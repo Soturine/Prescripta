@@ -26,6 +26,8 @@ from app.database.clinic_models import (
 )
 from app.database.models import (
     AuditEventModel,
+    CareEpisodeAssignmentModel,
+    CareTeamMembershipModel,
     PatientClinicalTimelineEventModel,
     PatientModel,
     PrescriptionAuditModel,
@@ -43,7 +45,7 @@ from app.domain.clinic import (
 )
 from app.domain.user import Capability, UserRole
 from app.main import app
-from app.services.clinic_service import ClinicService
+from app.services.clinic_service import ENCOUNTER_CAPABILITIES, ClinicService
 
 SP = ZoneInfo("America/Sao_Paulo")
 NY = ZoneInfo("America/New_York")
@@ -281,6 +283,149 @@ def test_full_journey_opens_scoped_clinical_access_and_closes_it(
         assert db_session.scalar(select(func.count()).select_from(model)) == 0
 
 
+def _start_a_visit(clinic: Clinic, db: Session, hour: int) -> int:
+    record = clinic.book(hour).json()
+    record = clinic.act(record, "confirm").json()
+    _move_to_today(db, record["id"])
+    record = clinic.act(record, "check_in").json()
+    started = clinic.client.post(
+        f"/api/clinic/appointments/{record['id']}/encounter",
+        headers=clinic.headers["doctor"],
+        params={"expected_version": record["version"]},
+    ).json()
+    return started["encounter"]["id"]
+
+
+def _finish_a_visit(clinic: Clinic, db: Session, hour: int, **choice: Any) -> dict:
+    done = clinic.client.post(
+        f"/api/clinic/encounters/{_start_a_visit(clinic, db, hour)}/finish",
+        headers=clinic.headers["doctor"],
+        json=choice,
+    )
+    assert done.status_code == 200, done.text
+    # Libera o horário de agora: outra visita do mesmo teste também acontece hoje.
+    record = db.scalars(
+        select(ClinicAppointmentModel).order_by(ClinicAppointmentModel.id.desc()).limit(1)
+    ).one()
+    for name in ("starts_at", "ends_at", "occupied_until"):
+        setattr(record, name, as_utc(getattr(record, name)) - timedelta(days=record.id))
+    db.commit()
+    return done.json()
+
+
+def test_only_who_attends_ends_the_visit(clinic: Clinic, db_session: Session) -> None:
+    finish = f"/api/clinic/encounters/{_start_a_visit(clinic, db_session, 9)}/finish"
+    # Vê a agenda inteira e atende, mas este atendimento é de outra pessoa.
+    colleague = db_session.get(UserModel, clinic.ids["other_doctor"])
+    colleague.capabilities = [*colleague.capabilities, "schedule.read_unit"]
+    db_session.commit()
+    other = clinic.client.post(finish, headers=clinic.headers["other_doctor"], json={})
+    assert other.status_code == 404
+    assert clinic.client.post(finish, headers=clinic.headers["doctor"], json={}).status_code == 200
+
+
+def test_a_professional_may_keep_following_for_a_stated_time(
+    clinic: Clinic, db_session: Session
+) -> None:
+    patient = clinic.ids["patient"]
+    chart = f"/api/patients/{patient}"
+    follow_up = f"/api/access/patients/{patient}/follow-up"
+    doctor, other = clinic.headers["doctor"], clinic.headers["other_doctor"]
+    _finish_a_visit(clinic, db_session, 9, keep_access_days=30)
+
+    assert clinic.client.get(chart, headers=doctor).status_code == 200
+    # O acompanhamento é de quem atendeu, não da equipe inteira.
+    assert clinic.client.get(chart, headers=other).status_code == 404
+    until = datetime.fromisoformat(clinic.client.get(follow_up, headers=doctor).json()["until"])
+    assert timedelta(days=29) < until - datetime.now(UTC) <= timedelta(days=30)
+    assert clinic.client.get(follow_up, headers=other).status_code == 404
+
+    membership = db_session.scalars(select(CareTeamMembershipModel)).one()
+    assert set(membership.capabilities) <= ENCOUNTER_CAPABILITIES
+    event = db_session.scalars(
+        select(AuditEventModel).where(AuditEventModel.action == "care_team.assign")
+    ).one()
+    assert event.details["source"] == "encounter"
+
+    assert clinic.client.post(f"{follow_up}/end", headers=doctor).status_code == 204
+    assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+
+def test_the_administration_sees_and_ends_a_follow_up(
+    clinic: Clinic, db_session: Session
+) -> None:
+    _finish_a_visit(clinic, db_session, 9, keep_access_days=30)
+    admin, doctor = clinic.headers["admin"], clinic.headers["doctor"]
+    path = "/api/access/follow-ups"
+    (row,) = clinic.client.get(path, headers=admin).json()
+    assert set(row) == {"id", "professional_name", "patient_name", "until"}
+    assert clinic.client.get(path, headers=doctor).status_code == 403
+
+    ended = clinic.client.post(
+        f"/api/access/care-team/{row['id']}/revoke",
+        headers=admin,
+        json={"reason": "Mudança de equipe"},
+    )
+    assert ended.status_code == 200
+    assert clinic.client.get(path, headers=admin).json() == []
+    chart = f"/api/patients/{clinic.ids['patient']}"
+    assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+
+def test_ending_a_visit_does_not_give_back_a_revoked_access(
+    clinic: Clinic, db_session: Session
+) -> None:
+    doctor = clinic.headers["doctor"]
+    encounter = _start_a_visit(clinic, db_session, 9)
+    link = db_session.scalars(select(CareEpisodeAssignmentModel)).one()
+    revoked = clinic.client.post(
+        f"/api/access/care-episodes/{link.id}/revoke",
+        headers=clinic.headers["admin"],
+        json={"reason": "Conflito de interesse"},
+    )
+    assert revoked.status_code == 200
+    finish = f"/api/clinic/encounters/{encounter}/finish"
+    refused = clinic.client.post(finish, headers=doctor, json={"keep_access_days": 180})
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (409, "access_revoked")
+    assert clinic.client.post(finish, headers=doctor, json={}).status_code == 200
+    chart = f"/api/patients/{clinic.ids['patient']}"
+    assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+
+def test_the_follow_up_expires_and_a_new_visit_renews_it(
+    clinic: Clinic, db_session: Session
+) -> None:
+    chart = f"/api/patients/{clinic.ids['patient']}"
+    doctor = clinic.headers["doctor"]
+    _finish_a_visit(clinic, db_session, 9, keep_access_days=180)
+    membership = db_session.scalars(select(CareTeamMembershipModel)).one()
+    longest = membership.expires_at
+    _finish_a_visit(clinic, db_session, 11, keep_access_days=30)
+    db_session.expire_all()
+    # Um prazo menor não encurta o que já valia, e a segunda visita não duplica o vínculo.
+    assert db_session.scalars(select(CareTeamMembershipModel)).one().expires_at == longest
+
+    membership = db_session.scalars(select(CareTeamMembershipModel)).one()
+    membership.starts_at = datetime.now(UTC) - timedelta(days=200)
+    membership.expires_at = datetime.now(UTC) - timedelta(days=1)
+    db_session.commit()
+    assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+    _finish_a_visit(clinic, db_session, 10, keep_access_days=30)
+    assert clinic.client.get(chart, headers=doctor).status_code == 200
+
+
+@pytest.mark.parametrize("days", [0, 181])
+def test_the_follow_up_has_a_ceiling(clinic: Clinic, days: int) -> None:
+    refused = clinic.client.post(
+        "/api/clinic/encounters/1/finish",
+        headers=clinic.headers["doctor"],
+        json={"keep_access_days": days},
+    )
+    assert refused.status_code == 422
+    assert [item["loc"][-1] for item in refused.json()["detail"]] == ["keep_access_days"]
+
+
 def test_overlaps_are_refused_for_practitioner_patient_and_room(clinic: Clinic) -> None:
     room = clinic.ids["room"]
     assert clinic.book(9, resource_id=room).status_code == 201
@@ -334,7 +479,7 @@ def test_block_hides_slots_and_reports_existing_bookings(clinic: Clinic) -> None
         "/api/clinic/slots", headers=clinic.headers["reception"], params=params
     ).json()
     assert {slot["practitioner"]["id"] for slot in slots} == {clinic.ids["other_doctor"]}
-    assert clinic.book(10).json()["detail"]["code"] == "outside_availability"
+    assert clinic.book(10).json()["detail"]["code"] == "blocked"
 
 
 def test_failed_reschedule_keeps_the_old_slot(clinic: Clinic) -> None:

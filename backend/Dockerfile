@@ -14,6 +14,15 @@ COPY backend/requirements-lock.txt ./requirements-lock.txt
 RUN python -m pip install --no-cache-dir --requirement requirements-lock.txt \
     && python -m pip check
 
+# Dados de idioma da leitura de imagem (Apache-2.0). São os mesmos resumos de `app/cli/ocr_data.py`.
+FROM scratch AS ocr-data
+ADD --chmod=444 --checksum=sha256:c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb \
+  https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/por.traineddata /opt/ocr-data/
+ADD --chmod=444 --checksum=sha256:7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2 \
+  https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata /opt/ocr-data/
+ADD --chmod=444 --checksum=sha256:6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464 \
+  https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/spa.traineddata /opt/ocr-data/
+
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS base
 
 # CVE-2026-146838 só é alcançável pelos conversores CP1255 e CP1258 da glibc, que a aplicação não usa.
@@ -27,6 +36,7 @@ COPY --from=base-files /rootfs/ /
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PRESCRIPTA_OCR_DATA_DIR=/opt/ocr-data \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     PATH="/opt/venv/bin:/usr/local/bin:/usr/bin:/bin"
 
@@ -34,6 +44,7 @@ WORKDIR /app/backend
 
 COPY --from=build /usr/local /usr/local
 COPY --from=build /opt/venv /opt/venv
+COPY --from=ocr-data /opt/ocr-data /opt/ocr-data
 COPY --from=build /usr/lib/x86_64-linux-gnu/libffi.so.8* /usr/lib/x86_64-linux-gnu/
 COPY --from=build /usr/lib/x86_64-linux-gnu/libsqlite3.so.0* /usr/lib/x86_64-linux-gnu/
 COPY --chown=65532:65532 VERSION /app/VERSION

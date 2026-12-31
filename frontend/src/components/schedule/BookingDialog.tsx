@@ -2,11 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { bookAppointment, clinicErrorMessage, createInvite, isConflict, joinWaitlist } from "../../services/clinic";
-import type { Appointment, BookingPayload, ClinicLocation, ClinicSetup, Named, WaitlistEntry } from "../../types/clinic";
+import { bookAppointment, bookSeries, clinicErrorMessage, createInvite, isConflict, joinWaitlist } from "../../services/clinic";
+import type { Appointment, BookingPayload, ClinicLocation, ClinicSetup, Named, SeriesPlan, WaitlistEntry } from "../../types/clinic";
+import FormField from "../FormField";
 import Modal from "../ui/Modal";
 import PatientPicker from "./PatientPicker";
+import SeriesDates from "./SeriesDates";
 import SlotPicker, { type ChosenSlot } from "./SlotPicker";
+
+// Mesmos limites do servidor, que é quem recusa: até 60 datas em até dois anos.
+const MAX_DATES = 60;
+const MAX_WEEKS = 104;
 
 export default function BookingDialog({
   setup,
@@ -21,7 +27,7 @@ export default function BookingDialog({
   initialDay: string;
   waiting?: WaitlistEntry;
   onClose: () => void;
-  onBooked: (appointment: Appointment) => void;
+  onBooked: (appointment: Appointment, total: number) => void;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -30,24 +36,37 @@ export default function BookingDialog({
   const [practitionerId, setPractitionerId] = useState(waiting?.practitioner ? String(waiting.practitioner.id) : "");
   const [resourceId, setResourceId] = useState("");
   const [reminder, setReminder] = useState(false);
-  const [slot, setSlot] = useState<ChosenSlot | null>(null);
+  const [slot, setChosen] = useState<ChosenSlot | null>(null);
+  const [everyWeeks, setEveryWeeks] = useState(0);
+  const [count, setCount] = useState("4");
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const [ready, setReady] = useState<number | null>(null);
   // Repetir o mesmo pedido (duplo clique, rede caída) usa a mesma chave e não duplica a reserva.
   const attempt = useRef({ signature: "", key: "" });
   const rooms = setup.resources.filter((item) => item.location_id === location.id);
 
+  // Outra data de partida muda todas as outras: o que foi pulado precisa ser decidido de novo.
+  function setSlot(next: ChosenSlot | null) {
+    setChosen(next);
+    setSkipped([]);
+  }
+  const size = Number(count);
+  const repeats = everyWeeks > 0 && slot !== null && !slot.fitIn;
+  const sizeFits = Number.isInteger(size) && size >= 2 && size <= MAX_DATES && everyWeeks * (size - 1) <= MAX_WEEKS;
+
   const booking = useMutation({
-    mutationFn: (payload: BookingPayload) => {
+    mutationFn: async (payload: BookingPayload | SeriesPlan) => {
       const signature = JSON.stringify(payload);
       if (attempt.current.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
-      return bookAppointment(payload, attempt.current.key);
+      return "count" in payload ? bookSeries(payload, attempt.current.key) : [await bookAppointment(payload, attempt.current.key)];
     },
-    onSuccess: async (appointment) => {
+    onSuccess: async (booked) => {
       await queryClient.invalidateQueries({ queryKey: ["clinic"] });
-      onBooked(appointment);
+      onBooked(booked[0], booked.length);
     },
     // Se outra pessoa ocupou a vaga, a lista precisa refletir isso antes da próxima escolha.
     onError: (error) => {
-      if (isConflict(error)) setSlot(null);
+      if (isConflict(error) && !repeats) setSlot(null);
       return queryClient.invalidateQueries({ queryKey: ["clinic", "slots"] });
     },
   });
@@ -59,6 +78,18 @@ export default function BookingDialog({
 
   const request = patient && serviceId
     ? { patient_id: patient.id, service_id: Number(serviceId), location_id: location.id }
+    : null;
+  const common = request && slot
+    ? {
+        ...request,
+        practitioner_id: slot.practitionerId,
+        resource_id: resourceId ? Number(resourceId) : null,
+        starts_at: slot.startsAt,
+        reminder_opt_in: reminder,
+      }
+    : null;
+  const plan: SeriesPlan | null = common && repeats && sizeFits
+    ? { ...common, every_weeks: everyWeeks, count: size, skip_dates: skipped }
     : null;
 
   return (
@@ -72,16 +103,9 @@ export default function BookingDialog({
         className="grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!request || !slot) return;
-          booking.mutate({
-            ...request,
-            practitioner_id: slot.practitionerId,
-            resource_id: resourceId ? Number(resourceId) : null,
-            starts_at: slot.startsAt,
-            reminder_opt_in: reminder,
-            fit_in: slot.fitIn,
-            waitlist_id: waiting?.id ?? null,
-          });
+          if (!common || !slot) return;
+          if (plan) booking.mutate(plan);
+          else booking.mutate({ ...common, fit_in: slot.fitIn, waitlist_id: waiting?.id ?? null });
         }}
       >
         <PatientPicker onChange={setPatient} value={patient} />
@@ -148,6 +172,25 @@ export default function BookingDialog({
           </label>
         ) : null}
 
+        {slot && !slot.fitIn && !waiting ? (
+          <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormField label={t("schedule.series.repeat")}>
+                <select className="field" onChange={(event) => { setEveryWeeks(Number(event.target.value)); setSkipped([]); }} value={everyWeeks}>
+                  <option value={0}>{t("schedule.series.never")}</option>
+                  {[1, 2, 3, 4].map((weeks) => <option key={weeks} value={weeks}>{t("schedule.series.every", { count: weeks })}</option>)}
+                </select>
+              </FormField>
+              {repeats ? (
+                <FormField error={sizeFits ? undefined : t("schedule.series.countLimit", { max: Math.min(MAX_DATES, Math.floor(MAX_WEEKS / everyWeeks) + 1) })} label={t("schedule.series.count")}>
+                  <input className="field" inputMode="numeric" max={MAX_DATES} min={2} onChange={(event) => { setCount(event.target.value); setSkipped([]); }} type="number" value={count} />
+                </FormField>
+              ) : null}
+            </div>
+            {plan ? <SeriesDates onReady={setReady} onSkip={setSkipped} plan={plan} /> : null}
+          </div>
+        ) : null}
+
         <label className="flex items-start gap-2 text-sm">
           <input checked={reminder} className="mt-1" onChange={(event) => setReminder(event.target.checked)} type="checkbox" />
           <span>
@@ -176,8 +219,8 @@ export default function BookingDialog({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" disabled={!request || !slot || booking.isPending} type="submit">
-            {t(booking.isPending ? "schedule.booking.saving" : "schedule.booking.submit")}
+          <button className="btn-primary" disabled={!common || (repeats && (!plan || !ready)) || booking.isPending} type="submit">
+            {booking.isPending ? t("schedule.booking.saving") : plan && ready ? t("schedule.series.submit", { count: ready }) : t("schedule.booking.submit")}
           </button>
           {waiting ? null : (
             <button

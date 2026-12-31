@@ -17,6 +17,7 @@ from sqlalchemy import (
     Time,
     UniqueConstraint,
     event,
+    false,
     func,
     text,
 )
@@ -114,6 +115,22 @@ class ClinicBlockModel(Base):
     )
 
 
+class ClinicSeriesModel(Base):
+    """Combinado de repetição. As datas são agendamentos comuns que apontam para cá."""
+
+    __tablename__ = "clinic_series"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    every_weeks: Mapped[int] = mapped_column(Integer, nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
+    first_date: Mapped[date] = mapped_column(Date, nullable=False)
+    created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, nullable=False
+    )
+
+
 def _no_overlap(column: str) -> ExcludeConstraint:
     """Garantia do banco contra dupla reserva; a checagem do serviço só antecipa a mensagem."""
 
@@ -133,6 +150,7 @@ class ClinicAppointmentModel(Base):
             "ends_at > starts_at AND occupied_until >= ends_at", name="ck_clinic_appointment_order"
         ),
         Index("ix_clinic_appointments_agenda", "institution_id", "starts_at"),
+        Index("uq_clinic_appointment_series", "series_id", "series_position", unique=True),
         _no_overlap("practitioner_id"),
         _no_overlap("patient_id"),
         _no_overlap("resource_id"),
@@ -156,6 +174,12 @@ class ClinicAppointmentModel(Base):
     origin: Mapped[str] = mapped_column(String(20), default="staff", nullable=False)
     reminder_opt_in: Mapped[bool] = mapped_column(default=False, nullable=False)
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    series_id: Mapped[int | None] = mapped_column(ForeignKey("clinic_series.id"), nullable=True)
+    series_position: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Remarcada sozinha: deixa de acompanhar as mudanças em bloco.
+    series_detached: Mapped[bool] = mapped_column(
+        default=False, server_default=false(), nullable=False
+    )
     created_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, nullable=False
@@ -169,6 +193,19 @@ class ClinicAppointmentModel(Base):
     encounter: Mapped[ClinicEncounterModel | None] = relationship(
         back_populates="appointment", lazy="selectin"
     )
+    series_plan: Mapped[ClinicSeriesModel | None] = relationship(lazy="joined")
+
+    @property
+    def series(self) -> dict[str, int | bool] | None:
+        if self.series_plan is None:
+            return None
+        return {
+            "id": self.series_plan.id,
+            "every_weeks": self.series_plan.every_weeks,
+            "count": self.series_plan.count,
+            "position": self.series_position,
+            "detached": self.series_detached,
+        }
 
 
 # Tipos escalares em índice GiST exigem btree_gist, extensão confiável desde o PostgreSQL 13.

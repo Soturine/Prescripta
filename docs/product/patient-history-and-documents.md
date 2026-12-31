@@ -8,7 +8,7 @@ citados são propostos com o trecho de origem, e uma pessoa aceita ou rejeita ca
 | Formato | O que acontece |
 | --- | --- |
 | PDF com texto | Texto lido página a página |
-| PDF digitalizado | A página é sinalizada como "precisa de OCR". Não há OCR local |
+| PDF digitalizado | A página é sinalizada. Se o servidor tiver a leitura de imagem, alguém pode pedir para lê-la |
 | Texto colado | Até 20 mil caracteres |
 | JSON estruturado pela API | Guardado com hash estável, sem depender da ordem das chaves |
 
@@ -26,11 +26,37 @@ aparece na tela como não lido.
 
 Não há antivírus embutido. Uma implantação real precisa acrescentar um.
 
+## Página digitalizada
+
+A leitura de imagem roda no próprio servidor e só quando alguém escolhe **Ler páginas digitalizadas**. Ela aceita texto
+impresso em português, inglês e espanhol, folha torta ou de cabeça para baixo.
+
+- O texto lido vira proposta como qualquer outro, marcado como vindo de imagem.
+- Item com número, ou com dúvida nele ou na palavra que o nega ou responde, precisa ser marcado um a um. O motor pode perder uma vírgula
+  sem perceber: "1,2" vira "12".
+- Página ilegível é declarada na tela. O texto dela não é aproveitado em parte.
+- O pedido lê até 30 páginas em 40 segundos. O que não couber continua pendente e pode ser pedido de novo.
+- Um item revisado antes não muda.
+
+Quem instala precisa dos dados de idioma: `python -m app.cli.ocr_data`, na pasta `backend`. O `setup` e a imagem do
+contêiner já fazem isso. Os acertos medidos estão em [leitura de documentos](../validation/document-reading.md).
+
+## Avisos sobre o documento
+
+Antes da lista de itens, a tela mostra o que pode indicar engano:
+
+- o nome escrito no documento não bate com o do paciente;
+- o documento nega algo que está no prontuário, ou afirma e nega a mesma coisa;
+- outro documento do paciente tem o mesmo texto, mesmo que o arquivo seja diferente;
+- a página foi lida como colunas ou veio de imagem.
+
+Nenhum aviso aceita ou recusa item.
+
 ## Extração
 
 A extração local usa regras e não depende de IA. Ela procura alergias, medicamentos, condições,
-exames, reações adversas, gravidez e fatores de saúde mental, e guarda para cada item a página e o
-trecho.
+exames, reações adversas, gravidez e fatores de saúde mental em português, inglês e espanhol, e guarda
+para cada item a página e o trecho. Frase cortada pela largura da coluna é lida inteira.
 
 O texto em volta muda o significado, então cada item recebe uma leitura:
 
@@ -62,7 +88,7 @@ aviso de conflito.
 
 ## Limites
 
-- Sem OCR e sem reconstrução de tabelas complexas ou de várias colunas.
-- As regras reconhecem frases comuns em português. Uma redação incomum pode não gerar proposta, por
+- Letra de mão, carimbo e tabela com células mescladas não são lidos.
+- As regras reconhecem frases comuns nos três idiomas. Uma redação incomum pode não gerar proposta, por
   isso o original fica sempre disponível.
 - As listas de termos são demonstrativas e não têm validação clínica.

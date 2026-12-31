@@ -11,11 +11,12 @@ from app.database.models import (
     PatientPsychologicalContextModel,
     UserModel,
 )
-from app.database.session import get_db
+from app.database.session import get_db, reserve_sqlite_writer
 from app.domain.clinical_state import ABSENT_CODES, present_condition
 from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
 from app.repositories.patient_repository import PatientRepository
+from app.schemas.care_timeline_schema import CareTimeline
 from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
     PatientClinicalDocumentRead,
@@ -36,7 +37,9 @@ from app.schemas.patient_schema import (
     PatientUpdate,
     QuickTriageRequest,
 )
+from app.services import scanned_pages
 from app.services.audit_service import AuditService
+from app.services.care_timeline_service import CareTimelineService
 from app.services.clinical_document_ingestion import DocumentIngestionError
 from app.services.clinical_profile import (
     ContradictoryAbsenceError,
@@ -52,6 +55,7 @@ from app.services.patient_history_service import (
     PatientHistoryService,
 )
 from app.services.patient_identifier_service import PatientIdentifierService
+from app.services.scanned_pages import ScanError
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -468,6 +472,42 @@ def read_latest_patient_document_extraction(
 
 
 @router.post(
+    "/{patient_id}/documents/{document_id}/read-scans",
+    response_model=PatientClinicalDocumentRead,
+)
+def read_scanned_pages(
+    patient_id: int,
+    document_id: int,
+    db: DbSession,
+    current_user: PatientManager,
+) -> PatientClinicalDocumentRead:
+    """Lê no próprio servidor as páginas sem texto. O que não couber no tempo segue pendente."""
+
+    patient = PatientRepository(db).get(patient_id, capability="patient.write")
+    document = db.get(PatientClinicalDocumentModel, document_id) if patient else None
+    if document is None or document.patient_id != patient_id:
+        raise HTTPException(status_code=404, detail="Documento não encontrado.")
+    service = PatientHistoryService(db)
+    pending = service.unread_scans(document)
+    if not pending:
+        return document
+    content = document.file.content
+    # A leitura leva segundos: encerra a transação para não segurar as gravações dos outros.
+    db.commit()
+    try:
+        pages = scanned_pages.read(content, pending)
+    except ScanError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS
+            if exc.code == "ocr_busy"
+            else status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": exc.code, "message": str(exc)},
+        ) from exc
+    reserve_sqlite_writer(db, "POST")
+    return service.save_scans(document, pages, current_user)
+
+
+@router.post(
     "/{patient_id}/documents/{document_id}/extract",
     response_model=PatientDocumentExtractionRead,
 )
@@ -530,9 +570,26 @@ def review_patient_document_extraction(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
+@router.get("/{patient_id}/care-timeline", response_model=CareTimeline)
+def care_timeline(
+    patient_id: int,
+    db: DbSession,
+    current_user: PatientReader,
+    limit: int = Query(default=30, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100_000),
+) -> dict:
+    if PatientRepository(db).get(patient_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
+        )
+    return CareTimelineService(db, current_user).read(patient_id, limit=limit, offset=offset)
+
+
 @router.get(
     "/{patient_id}/timeline",
     response_model=list[dict],
+    deprecated=True,
+    description="Só os eventos clínicos gravados. Prefira `/care-timeline`, com todas as fontes.",
 )
 def patient_timeline(
     patient_id: int,

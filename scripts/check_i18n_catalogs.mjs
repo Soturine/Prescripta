@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -94,5 +94,43 @@ for (const file of migratedFiles) {
     if (source.includes(residual)) throw new Error(`Hardcoded residual '${residual}' in ${file}`);
   }
 }
+
+// Chave escrita errada aparece crua na tela. Olha o primeiro argumento de cada t(...), inclusive em ternário.
+function firstArgument(source, start) {
+  let depth = 0;
+  let quote = "";
+  for (let at = start; at < source.length; at += 1) {
+    const char = source[at];
+    if (quote) {
+      if (char === "\\") at += 1;
+      else if (char === quote) quote = "";
+    } else if ("\"'`".includes(char)) quote = char;
+    else if ("([{".includes(char)) depth += 1;
+    else if (")]}".includes(char) && depth-- === 0) return source.slice(start, at);
+    else if (char === "," && depth === 0) return source.slice(start, at);
+  }
+  return "";
+}
+
+const namespaces = new Set(Object.keys(catalogs["pt-BR"]));
+const known = new Set(referenceKeys.map((key) => key.replace(/_(one|other)$/, "")));
+const unknown = [];
+for (const file of globSync("frontend/src/**/*.{ts,tsx}", { cwd: root })) {
+  if (/\.test\.tsx?$/.test(file)) continue;
+  const source = readFileSync(resolve(root, file), "utf8");
+  for (const call of source.matchAll(/(?<![\w$])t\(/g)) {
+    for (const [, , key] of firstArgument(source, call.index + call[0].length).matchAll(/(["'])([\w.]+)\1/g)) {
+      if (namespaces.has(key.split(".")[0]) && key.includes(".") && !known.has(key)) unknown.push(`${file}: ${key}`);
+    }
+  }
+}
+// Ação de auditoria sem rótulo chega à tela com o código em inglês.
+for (const file of globSync("backend/app/**/*.py", { cwd: root })) {
+  for (const [, action] of readFileSync(resolve(root, file), "utf8").matchAll(/\baction="([a-z_]+\.[a-z_.]+)"/g)) {
+    const key = `auditActions.${action.replaceAll(".", "_")}`;
+    if (!known.has(key)) unknown.push(`${file}: ${key}`);
+  }
+}
+if (unknown.length) throw new Error(`Unknown catalog keys:\n${unknown.join("\n")}`);
 
 console.log(`i18n catalogs OK: ${referenceKeys.length} aligned keys, placeholders and migrated surfaces checked.`);

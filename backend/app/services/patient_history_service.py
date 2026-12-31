@@ -34,13 +34,20 @@ from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
     PatientClinicalDocumentUpload,
 )
+from app.services import document_checks, scanned_pages
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256, json_compatible
-from app.services.clinical_document_ingestion import ingest_pdf, page_coverage
+from app.services.clinical_document_ingestion import (
+    PAGE_BREAK,
+    from_image,
+    ingest_pdf,
+    page_coverage,
+)
 from app.services.clinical_profile import refresh_profile
 from app.services.clinical_text_extraction import (
     PROPOSED_LIMIT,
+    Spans,
     as_records,
     build_proposal,
     extract_candidates,
@@ -229,6 +236,76 @@ class PatientHistoryService:
         )
         return document
 
+    @staticmethod
+    def unread_scans(document: PatientClinicalDocumentModel) -> list[int]:
+        manifest = document.file.page_manifest if document.file else []
+        return [page["number"] for page in manifest if page["status"] == "needs_ocr"]
+
+    def save_scans(
+        self,
+        document: PatientClinicalDocumentModel,
+        pages: dict[int, scanned_pages.ScannedPage],
+        user: UserModel,
+    ) -> PatientClinicalDocumentModel:
+        """Grava o que foi lido. O documento pode ter mudado durante a leitura: confere de novo."""
+
+        file = document.file
+        self.db.refresh(document, with_for_update=True)
+        self.db.refresh(file, attribute_names=["page_manifest"])
+        texts = document.raw_text.split(PAGE_BREAK)
+        manifest = []
+        for index, entry in enumerate(file.page_manifest):
+            page = pages.get(entry["number"])
+            if page is not None and entry["status"] == "needs_ocr":
+                entry = page.manifest(entry["number"])
+                texts[index] = page.text or texts[index]
+            manifest.append(entry)
+        file.page_manifest = manifest
+        automatic = not self._reviewed_summary(document)
+        document.raw_text = PAGE_BREAK.join(texts)
+        if automatic:
+            document.summary = " ".join(document.raw_text.split())[:240]
+        self._retire_pending(document.id)
+        self.db.flush()
+        AuditService(self.db).record_action(
+            user=user,
+            action="patient.document.scans_read",
+            resource_type="patient_document",
+            resource_id=str(document.id),
+            status="success",
+            details={
+                "patient_id": document.patient_id,
+                "engine": "tesseract",
+                "pages": {str(number): page.status for number, page in sorted(pages.items())},
+                "pages_left": len(self.unread_scans(document)),
+            },
+        )
+        return document
+
+    def _retire_pending(self, document_id: int) -> None:
+        """Uma proposta nova torna obsoletas as pendentes; o que já foi aceito permanece."""
+
+        for stale in self.db.scalars(
+            select(PatientDocumentExtractionModel)
+            .where(
+                PatientDocumentExtractionModel.document_id == document_id,
+                PatientDocumentExtractionModel.review_status == "pending_review",
+            )
+            .with_for_update()
+        ):
+            stale.review_status = "superseded"
+            stale.validation_status = "superseded"
+
+    def _same_text(self, document: PatientClinicalDocumentModel) -> list[int]:
+        text = document_checks.normalized(document.raw_text)
+        if len(text) < document_checks.MIN_COMPARED:
+            return []
+        return [
+            other.id
+            for other in self.list_documents(document.patient_id)
+            if other.id != document.id and document_checks.normalized(other.raw_text) == text
+        ]
+
     def list_documents(self, patient_id: int) -> list[PatientClinicalDocumentModel]:
         return list(
             self.db.scalars(
@@ -266,13 +343,20 @@ class PatientHistoryService:
         coverage: dict[str, Any] = {
             "characters_total": len(text),
             "candidates_total": len(candidates),
+            "identity": document_checks.identity(text, patient.name),
+            "conflicts": document_checks.conflicts(candidates, patient),
+            "same_text_as": self._same_text(document),
             **selection,
         }
+        images = from_image(document.file.page_manifest) if document.file else {}
         if document.file is not None:
             coverage["pages"] = page_coverage(
                 document.file.pages_total, document.file.page_manifest
             )
         try:
+            if images:
+                # O nome lido errado de uma imagem escaparia da minimização.
+                raise AIConfigurationError("Texto de imagem não sai do servidor.")
             config = AISettingsService(self.db).runtime_config()
             if not config.enable_external_calls or config.provider == "fallback":
                 raise AIConfigurationError("IA externa desabilitada.")
@@ -310,24 +394,14 @@ class PatientHistoryService:
             **entities, pregnancy_or_lactation=states_pregnancy(entities) or None
         ).model_dump()
 
-        # Uma proposta nova torna obsoletas as pendentes; o que já foi aceito permanece.
-        for stale in self.db.scalars(
-            select(PatientDocumentExtractionModel)
-            .where(
-                PatientDocumentExtractionModel.document_id == document.id,
-                PatientDocumentExtractionModel.review_status == "pending_review",
-            )
-            .with_for_update()
-        ):
-            stale.review_status = "superseded"
-            stale.validation_status = "superseded"
+        self._retire_pending(document.id)
         extraction = PatientDocumentExtractionModel(
             patient_id=patient.id,
             document_id=document.id,
             provider=provider,
             model=model,
             extracted_entities=extracted,
-            candidates=as_records(candidates),
+            candidates=_with_reading(as_records(candidates), text, images),
             coverage=coverage,
             confidence=confidence,
             validation_status="pending_review",
@@ -673,7 +747,7 @@ class PatientHistoryService:
             "missing_data": missing,
             "limitations": [
                 "Documentos extraídos por IA/fallback entram como pendentes até revisão humana.",
-                "Páginas digitalizadas são sinalizadas e exigem leitura humana; não há OCR.",
+                "Páginas digitalizadas são sinalizadas; o texto lido de imagem pode ter erros.",
                 "O bundle é minimizado para IA e não envia identificadores por padrão.",
                 *(
                     ["Contexto parcial: há registros mais antigos fora do recorte (`omitted`)."]
@@ -867,6 +941,38 @@ class PatientHistoryService:
         if patient.name:
             minimized = re.sub(re.escape(patient.name), "[paciente]", minimized, flags=re.I)
         return minimized
+
+
+def _with_reading(
+    records: list[dict[str, Any]], text: str, images: dict[int, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Diz de cada item se veio de imagem e se ficou em dúvida.
+
+    Vale a dúvida nas palavras do item e nas que o decidem: "Nega" lido como "Mega" inverte o
+    sentido sem tocar no nome do remédio. Palavra que pertence a outro item não conta.
+    """
+
+    starts = [0, *(match.end() for match in re.finditer(PAGE_BREAK, text))]
+    items = Spans((record["start"], record["end"]) for record in records)
+    doubts = {
+        number: [
+            (starts[number - 1] + first, starts[number - 1] + last)
+            for first, last in page.get("uncertain", [])
+        ]
+        for number, page in images.items()
+    }
+    shared = {
+        number: Spans(span for span in spans if not items.touches(*span))
+        for number, spans in doubts.items()
+    }
+    own = {number: Spans(spans) for number, spans in doubts.items()}
+    for record in records:
+        scope, page = record.pop("scope"), record["page"]
+        record["from_image"] = page in images
+        record["uncertain"] = page in images and (
+            own[page].touches(record["start"], record["end"]) or shared[page].touches(*scope)
+        )
+    return records
 
 
 def _entity_counts(entities: dict[str, Any]) -> dict[str, int]:

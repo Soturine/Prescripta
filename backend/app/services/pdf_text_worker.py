@@ -13,6 +13,9 @@ import sys
 
 MAX_PAGES = 300
 MAX_CHARACTERS = 500_000
+# Imagens que cobrem meia folha com pouco texto por cima: carimbo digital sobre página digitalizada.
+SCAN_SHARE = 0.5
+FEW_CHARACTERS = 200
 
 
 def _limit_resources() -> None:
@@ -60,10 +63,54 @@ def _has_active_content(reader, pages) -> bool:
     return False
 
 
-def _has_images(page) -> bool:
-    resources = _resolve(page.get("/Resources")) or {}
+def _has_images(holder, depth: int = 0) -> bool:
+    """Imagem na página ou dentro de um grupo dela, como alguns digitalizadores gravam."""
+
+    resources = _resolve(holder.get("/Resources")) or {}
     objects = _resolve(resources.get("/XObject")) or {}
-    return any(str(_resolve(objects[name]).get("/Subtype")) == "/Image" for name in objects)
+    items = [_resolve(objects[name]) for name in objects]
+    return any(str(item.get("/Subtype")) == "/Image" for item in items) or (
+        depth < 4
+        and any(
+            str(item.get("/Subtype")) == "/Form" and _has_images(item, depth + 1) for item in items
+        )
+    )
+
+
+def _image_share(document, index: int) -> float:
+    """Parte da folha coberta por imagens; zero quando não dá para medir."""
+
+    if document is None:
+        return 0.0
+    try:
+        import pypdfium2.raw as raw
+
+        page = document[index]
+        width, height = page.get_size()
+        images = [raw.FPDF_PAGEOBJ_IMAGE]
+        area = 0.0
+        # A folha pode vir em várias faixas, ou em um grupo: aí vale o espaço que o grupo ocupa.
+        for item in page.get_objects(filter=[*images, raw.FPDF_PAGEOBJ_FORM], max_depth=1):
+            if item.type == raw.FPDF_PAGEOBJ_FORM and not any(
+                page.get_objects(filter=images, form=item)
+            ):
+                continue
+            left, bottom, right, top = item.get_bounds()
+            across = min(right, width) - max(left, 0)
+            down = min(top, height) - max(bottom, 0)
+            area += max(across, 0) * max(down, 0)
+        return min(area / (width * height), 1.0)
+    except Exception:
+        return 0.0
+
+
+def _open_for_images(data: bytes):
+    try:
+        import pypdfium2
+
+        return pypdfium2.PdfDocument(data)
+    except Exception:  # Ausente na demonstração do navegador.
+        return None
 
 
 def _page_text(page) -> str:
@@ -89,6 +136,7 @@ def extract(data: bytes) -> dict:
     if _has_active_content(reader, selected):
         return {"error": "active_content"}
     pages, used = [], 0
+    images = _open_for_images(data)
     for number, page in enumerate(selected, start=1):
         if used >= MAX_CHARACTERS:
             break
@@ -104,7 +152,13 @@ def extract(data: bytes) -> dict:
         elif used + len(text) > MAX_CHARACTERS:
             text, status = text[: MAX_CHARACTERS - used], "truncated"
         used += len(text)
-        pages.append({"number": number, "status": status, "text": text})
+        entry = {"number": number, "status": status, "text": text}
+        if status == "processed" and _has_images(page):
+            if _image_share(images, number - 1) >= SCAN_SHARE:
+                # Muito texto: a digitalização já trouxe uma leitura, de qualidade desconhecida.
+                few = len(text.strip()) < FEW_CHARACTERS
+                entry |= {"status": "needs_ocr"} if few else {"text_from_scan": True}
+        pages.append(entry)
     return {"pages_total": total, "pages": pages}
 
 

@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -6,7 +7,9 @@ from sqlalchemy.orm import Session
 from app.core.auth import require_capabilities
 from app.database.models import CareEpisodeAssignmentModel, CareTeamMembershipModel, UserModel
 from app.database.session import get_db
+from app.domain.clinic import as_utc
 from app.domain.user import Capability
+from app.repositories.patient_repository import PatientRepository
 from app.schemas.access_schema import (
     AccessRevokeRequest,
     BreakGlassCreate,
@@ -16,6 +19,8 @@ from app.schemas.access_schema import (
     CareEpisodeAssignmentRead,
     CareTeamMembershipCreate,
     CareTeamMembershipRead,
+    FollowUpRead,
+    FollowUpRow,
     PatientAccessGrantCreate,
     PatientAccessGrantRead,
 )
@@ -27,12 +32,20 @@ DbSession = Annotated[Session, Depends(get_db)]
 AccessManager = Annotated[
     UserModel, Depends(require_capabilities(Capability.ACCESS_MANAGE))
 ]
+PatientReader = Annotated[
+    UserModel, Depends(require_capabilities(Capability.PATIENT_READ))
+]
 BreakGlassUser = Annotated[
     UserModel, Depends(require_capabilities(Capability.BREAK_GLASS_INVOKE))
 ]
 SafetyReviewer = Annotated[
     UserModel, Depends(require_capabilities(Capability.SAFETY_REVIEW))
 ]
+
+
+def _require_patient(db: Session, patient_id: int) -> None:
+    if PatientRepository(db).get(patient_id) is None:
+        raise HTTPException(status_code=404, detail="Paciente não encontrado.")
 
 
 def _unprocessable(exc: ClinicalAccessError) -> HTTPException:
@@ -142,6 +155,36 @@ def list_care_team(
         return ClinicalAccessService(db).list_team(patient_id, current_user)
     except ClinicalAccessError as exc:
         raise _unprocessable(exc) from exc
+
+
+@router.get("/follow-ups", response_model=list[FollowUpRow])
+def list_follow_ups(db: DbSession, current_user: AccessManager) -> list[dict[str, object]]:
+    return ClinicalAccessService(db).follow_ups(current_user)
+
+
+@router.get("/patients/{patient_id}/follow-up", response_model=FollowUpRead)
+def read_follow_up(patient_id: int, db: DbSession, current_user: PatientReader) -> FollowUpRead:
+    _require_patient(db, patient_id)
+    membership = ClinicalAccessService(db).follow_up(patient_id, current_user)
+    return FollowUpRead(until=as_utc(membership.expires_at) if membership else None)
+
+
+@router.post("/patients/{patient_id}/follow-up/end", status_code=status.HTTP_204_NO_CONTENT)
+def end_follow_up(patient_id: int, db: DbSession, current_user: PatientReader) -> None:
+    """Encerra o acompanhamento de quem pede. Não alcança o vínculo de outra pessoa."""
+
+    _require_patient(db, patient_id)
+    membership = ClinicalAccessService(db).follow_up(patient_id, current_user)
+    if membership is None:
+        return
+    membership.revoked_at = datetime.now(UTC)
+    AuditService(db).record_action(
+        user=current_user,
+        action="care_team.revoke",
+        resource_type="care_team_membership",
+        resource_id=str(membership.id),
+        details={"source": "own_follow_up"},
+    )
 
 
 @router.post("/care-team/{membership_id}/revoke", response_model=CareTeamMembershipRead)

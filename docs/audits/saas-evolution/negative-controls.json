@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 38,
- "detected": 38,
+ "controls": 77,
+ "detected": 77,
  "items": [
   {
    "id": "NC-01",
@@ -231,6 +231,243 @@
    "broken": "evento sem autoria perde a dona na volta",
    "file": "backend/migrations/versions/e90f1a2b3c45_organizations_and_identities.py",
    "detected_by": "tests/test_organizations_migration.py::test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them[sqlite]"
+  },
+  {
+   "id": "NC-39",
+   "broken": "registro restrito aberto a quem é da psicologia, sem ser quem guarda",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_a_restricted_record_is_read_only_by_who_keeps_it"
+  },
+  {
+   "id": "NC-40",
+   "broken": "registro restrito lido por quem perdeu a permissão",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_custody_moves_when_the_keeper_can_no_longer_read",
+   "first_pass": "não percebido; o teste foi escrito depois"
+  },
+  {
+   "id": "NC-41",
+   "broken": "rascunho de outra pessoa aparece para a equipe",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_only_the_author_writes_the_draft_and_nobody_else_sees_it"
+  },
+  {
+   "id": "NC-42",
+   "broken": "registro restrito assinado aparece para a equipe",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_a_restricted_record_is_read_only_by_who_keeps_it"
+  },
+  {
+   "id": "NC-43",
+   "broken": "equipe sem vínculo lê o registro",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_the_person_who_attended_writes_even_after_the_encounter_ended"
+  },
+  {
+   "id": "NC-44",
+   "broken": "registro assinado aceita alteração",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_a_signed_record_is_frozen"
+  },
+  {
+   "id": "NC-45",
+   "broken": "duas janelas gravam uma por cima da outra",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_two_windows_do_not_overwrite_each_other"
+  },
+  {
+   "id": "NC-46",
+   "broken": "assinatura não percebe alteração no banco",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_a_changed_row_is_reported_instead_of_trusted"
+  },
+  {
+   "id": "NC-47",
+   "broken": "outra pessoa corrige o registro",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_the_team_adds_but_only_the_author_corrects"
+  },
+  {
+   "id": "NC-48",
+   "broken": "acréscimo em campo reservado aparece para a equipe",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_an_addendum_on_a_reserved_field_is_hidden_with_it"
+  },
+  {
+   "id": "NC-49",
+   "broken": "administração tira o registro de quem ainda atende",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_custody_moves_only_by_its_keeper_or_when_the_keeper_left"
+  },
+  {
+   "id": "NC-50",
+   "broken": "registro restrito passa a quem não é da psicologia",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_custody_moves_only_by_its_keeper_or_when_the_keeper_left"
+  },
+  {
+   "id": "NC-51",
+   "broken": "atendimento de outra pessoa serve para registrar",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_an_encounter_of_someone_else_or_of_another_patient_is_refused"
+  },
+  {
+   "id": "NC-52",
+   "broken": "assina sem as respostas obrigatórias",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_clinical_records.py::test_signing_requires_every_required_answer_or_a_stated_absence"
+  },
+  {
+   "id": "NC-53",
+   "broken": "exportação leva o conteúdo restrito",
+   "file": "backend/app/services/organization_archive.py",
+   "detected_by": "tests/test_clinical_records.py::test_the_organization_export_withholds_restricted_content"
+  },
+  {
+   "id": "NC-54",
+   "broken": "linha do tempo mostra o que o papel não lê",
+   "file": "backend/app/services/care_timeline_service.py",
+   "detected_by": "tests/test_care_timeline.py::test_each_reader_gets_only_what_their_role_reads"
+  },
+  {
+   "id": "NC-55",
+   "broken": "linha do tempo mostra módulo desligado",
+   "file": "backend/app/services/care_timeline_service.py",
+   "detected_by": "tests/test_care_timeline.py::test_the_medication_module_off_leaves_the_care_history",
+   "first_pass": "não percebido; o teste foi escrito depois"
+  },
+  {
+   "id": "NC-56",
+   "broken": "agenda de outra pessoa aparece na linha do tempo",
+   "file": "backend/app/services/care_timeline_service.py",
+   "detected_by": "tests/test_care_timeline.py::test_booked_hours_appear_only_for_who_sees_that_schedule[scheduled]"
+  },
+  {
+   "id": "NC-57",
+   "broken": "mesmo fato aparece duas vezes",
+   "file": "backend/app/services/care_timeline_service.py",
+   "detected_by": "tests/test_care_timeline.py::test_the_log_of_a_document_does_not_repeat_the_document"
+  },
+  {
+   "id": "NC-58",
+   "broken": "encerrar o atendimento devolve acesso retirado",
+   "file": "backend/app/services/clinic_service.py",
+   "detected_by": "tests/test_clinic_operations.py::test_ending_a_visit_does_not_give_back_a_revoked_access"
+  },
+  {
+   "id": "NC-59",
+   "broken": "prazo menor encurta o acompanhamento",
+   "file": "backend/app/services/clinic_service.py",
+   "detected_by": "tests/test_clinic_operations.py::test_the_follow_up_expires_and_a_new_visit_renews_it"
+  },
+  {
+   "id": "NC-60",
+   "broken": "outra pessoa encerra o atendimento",
+   "file": "backend/app/services/clinic_service.py",
+   "detected_by": "tests/test_clinic_operations.py::test_only_who_attends_ends_the_visit",
+   "first_pass": "não percebido; o teste foi escrito depois"
+  },
+  {
+   "id": "NC-61",
+   "broken": "série é gravada pela metade",
+   "file": "backend/app/services/clinic_series.py",
+   "detected_by": "tests/test_clinic_series.py::test_a_series_books_every_date_or_none"
+  },
+  {
+   "id": "NC-62",
+   "broken": "série sobrescreve a data mudada à mão",
+   "file": "backend/app/services/clinic_series.py",
+   "detected_by": "tests/test_clinic_series.py::test_moving_the_rest_keeps_the_date_someone_changed_by_hand"
+  },
+  {
+   "id": "NC-63",
+   "broken": "próximas datas vão para um dia que ninguém escolheu",
+   "file": "backend/app/services/clinic_series.py",
+   "detected_by": "tests/test_clinic_series.py::test_the_rest_follows_the_weekday_chosen_from_a_date_changed_by_hand"
+  },
+  {
+   "id": "NC-64",
+   "broken": "disputa pelo horário responde erro interno",
+   "file": "backend/app/services/clinic_series.py",
+   "detected_by": "tests/test_clinic_series.py::test_a_place_taken_at_the_last_instant_refuses_the_move_by_name"
+  },
+  {
+   "id": "NC-65",
+   "broken": "nome lido em dúvida entra como certo",
+   "file": "backend/app/services/patient_history_service.py",
+   "detected_by": "tests/test_scanned_documents.py::test_doubt_about_one_item_does_not_spread_to_the_others"
+  },
+  {
+   "id": "NC-66",
+   "broken": "negação lida em dúvida não avisa",
+   "file": "backend/app/services/patient_history_service.py",
+   "detected_by": "tests/test_scanned_documents.py::test_doubt_about_the_word_that_denies_reaches_the_item"
+  },
+  {
+   "id": "NC-67",
+   "broken": "texto de imagem vai a IA externa",
+   "file": "backend/app/services/patient_history_service.py",
+   "detected_by": "tests/test_scanned_documents.py::test_text_from_an_image_is_never_sent_to_an_external_ai"
+  },
+  {
+   "id": "NC-68",
+   "broken": "resumo não revisado aparece como revisado",
+   "file": "backend/app/services/patient_history_service.py",
+   "detected_by": "tests/test_scanned_documents.py::test_an_unreviewed_line_never_becomes_the_reviewed_summary"
+  },
+  {
+   "id": "NC-69",
+   "broken": "a leitura segura as gravações dos outros",
+   "file": "backend/app/services/patient_history_service.py",
+   "detected_by": "tests/test_scanned_documents.py::test_other_people_can_save_while_a_page_is_being_read"
+  },
+  {
+   "id": "NC-70",
+   "broken": "coluna de respostas perdida em silêncio",
+   "file": "backend/app/services/ocr_worker.py",
+   "detected_by": "tests/test_scanned_documents.py::test_the_answer_column_of_a_form_is_not_lost[300-scanner0]"
+  },
+  {
+   "id": "NC-71",
+   "broken": "página ilegível vira texto",
+   "file": "backend/app/services/scanned_pages.py",
+   "detected_by": "tests/test_scanned_documents.py::test_an_illegible_page_is_reported_and_not_filled_in"
+  },
+  {
+   "id": "NC-72",
+   "broken": "leitor recebe os segredos da aplicação",
+   "file": "backend/app/services/scanned_pages.py",
+   "detected_by": "tests/test_scanned_documents.py::test_the_isolated_reader_never_receives_secrets[PRESCRIPTA_SECRET_KEY]"
+  },
+  {
+   "id": "NC-73",
+   "broken": "página que derruba o leitor trava as seguintes",
+   "file": "backend/app/services/scanned_pages.py",
+   "detected_by": "tests/test_scanned_documents.py::test_a_page_that_breaks_the_reader_does_not_hold_back_the_next_ones[import os; os._exit(9)]"
+  },
+  {
+   "id": "NC-74",
+   "broken": "dado de idioma trocado é aceito",
+   "file": "backend/app/cli/ocr_data.py",
+   "detected_by": "tests/test_scanned_documents.py::test_a_language_file_with_other_content_is_refused"
+  },
+  {
+   "id": "NC-75",
+   "broken": "digitalização em faixas passa por página lida",
+   "file": "backend/app/services/pdf_text_worker.py",
+   "detected_by": "tests/test_clinical_document_ingestion.py::test_a_scan_is_recognized_however_the_scanner_wrote_it[em faixas]"
+  },
+  {
+   "id": "NC-76",
+   "broken": "frase cortada pela margem perde a negação",
+   "file": "backend/app/services/clinical_text_extraction.py",
+   "detected_by": "tests/test_clinical_corpus.py::test_breaking_lines_does_not_change_what_was_said[28]"
+  },
+  {
+   "id": "NC-77",
+   "broken": "resposta \"não\" depois do termo é ignorada",
+   "file": "backend/app/services/clinical_text_extraction.py",
+   "detected_by": "tests/test_clinical_corpus.py::test_what_the_document_does_not_state_is_not_proposed[Alergia a penicilina: n\\xe3o-allergies]"
   }
  ]
 }

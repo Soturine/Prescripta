@@ -7,7 +7,12 @@ export type UserRole =
   | "auditor"
   | "pesquisador"
   | "clinical_safety_officer"
-  | "recepcao";
+  | "recepcao"
+  | "fisioterapeuta"
+  | "fonoaudiologo"
+  | "nutricionista"
+  | "dentista"
+  | "profissional_saude";
 
 export type Profession =
   | "administration"
@@ -18,7 +23,12 @@ export type Profession =
   | "audit"
   | "research"
   | "clinical_safety"
-  | "reception";
+  | "reception"
+  | "physiotherapy"
+  | "speech_therapy"
+  | "nutrition"
+  | "dentistry"
+  | "other_health";
 
 export type Capability =
   | "dashboard.view"
@@ -89,7 +99,11 @@ export type Capability =
   | "schedule.read_unit"
   | "schedule.manage"
   | "schedule.configure"
-  | "encounter.conduct";
+  | "encounter.conduct"
+  | "record.read"
+  | "record.write"
+  | "record.restricted"
+  | "record_template.manage";
 
 export type User = {
   id: number;

@@ -27,6 +27,8 @@ GALLERY = {
     "g6": "audit",
     "g7": "organization",
     "g8": "dashboard-en-US",
+    "g9": "clinical-record",
+    "g10": "scanned-review",
 }
 
 

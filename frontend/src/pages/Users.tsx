@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
+import FollowUps from "../components/FollowUps";
 import Invitations from "../components/Invitations";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
@@ -48,7 +49,7 @@ function initialUser(role: UserRole = "medico"): UserCreatePayload {
 export default function Users() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { user: currentUser } = useAuth();
+  const { can, user: currentUser } = useAuth();
   const [form, setForm] = useState<UserCreatePayload>(() => initialUser());
   const [createOpen, setCreateOpen] = useState(false);
   const [profileUser, setProfileUser] = useState<User | null>(null);
@@ -134,6 +135,7 @@ export default function Users() {
       <StatusPanel title={t("usersPage.leastPrivilege")} tone="info">{t("usersPage.leastPrivilegeBody")}</StatusPanel>
 
       <Invitations />
+      {can("access.manage") ? <FollowUps /> : null}
 
       <section className="surface-card p-4 sm:p-5">
         <label className="grid gap-1.5">

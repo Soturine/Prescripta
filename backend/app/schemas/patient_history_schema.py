@@ -4,7 +4,9 @@ from datetime import datetime
 from pathlib import PurePath
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+
+from app.services import scanned_pages
 
 
 class PatientClinicalDocumentCreate(BaseModel):
@@ -51,6 +53,13 @@ class PatientDocumentFileRead(BaseModel):
     page_manifest: list[dict[str, Any]]
 
 
+class ScansRead(BaseModel):
+    """Páginas digitalizadas à espera de leitura e se este servidor consegue lê-las."""
+
+    pending: list[int]
+    available: bool
+
+
 class PatientClinicalDocumentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -75,6 +84,15 @@ class PatientClinicalDocumentRead(BaseModel):
     file_hash: str | None
     storage_path: str | None
     file: PatientDocumentFileRead | None = None
+
+    @computed_field
+    @property
+    def scans(self) -> ScansRead:
+        manifest = self.file.page_manifest if self.file else []
+        return ScansRead(
+            pending=[page["number"] for page in manifest if page["status"] == "needs_ocr"],
+            available=scanned_pages.available(),
+        )
 
 
 class PatientDocumentExtractionRead(BaseModel):

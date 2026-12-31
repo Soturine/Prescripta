@@ -82,7 +82,7 @@ The interface also works in English; these captures are in Portuguese.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
 
-The [29 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
+The [32 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
 [one-minute captioned video](docs/assets/current/overview.mp4). All of it comes from the real system, through a
 [script](docs/assets/README.md).
 
@@ -96,12 +96,13 @@ The [29 full images](docs/assets/current/) include dark theme, English and mobil
 | Concurrency handled in the database | [Real contention between connections](backend/tests/test_cds_idempotency_concurrency_pg.py) and the [double-booking constraint](docs/architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva) |
 | Security and privacy | [Object-level authorization](backend/app/services/object_authorization.py) and [threat model](docs/security/threat-model.md) |
 | Several clinics in one database | [A row policy on every owned table](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [tested table by table](backend/tests/test_row_level_security.py) |
+| Measured document reading | [Hits and misses by kind of page](docs/validation/document-reading.md), from a clean PDF to a dirty scan |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 970 backend tests, 166 interface tests and 51 browser tests, repeated by
+There are more than 1,200 backend tests, 203 interface tests and 64 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
@@ -118,9 +119,10 @@ The real state of each feature, with its limit and the test that covers it, is i
 
 | Screen | What it is for |
 | --- | --- |
-| [Schedule](docs/user-guide/schedule.md) | Book, reschedule, check in, record no-shows and keep a waitlist. The database prevents two bookings at the same time. |
+| [Schedule](docs/user-guide/schedule.md) | Book, reschedule, check in, record no-shows, keep a waitlist and book repeating visits. The database prevents two bookings at the same time. |
+| [Visit records](docs/user-guide/records.md) | A form for each profession, signed so the text cannot change. A restricted psychology record opens only for its keeper. |
 | [Patients](docs/user-guide/patients.md) | Profile, timeline and care team. Opens only for people with a care relationship. |
-| [Letters and documents](docs/user-guide/clinical-documents.md) | Read a PDF or text and accept it item by item, with the source excerpt. |
+| [Letters and documents](docs/user-guide/clinical-documents.md) | Read a PDF, text or scanned page and accept it item by item, with the source excerpt. |
 | Medications | Catalog by active ingredient, brands, dose policies and a curation queue. |
 | [Clinical check](docs/user-guide/prescription-check.md) | Dose, allergy, interaction, condition, age and coverage in one result. |
 | [Clinical pharmacy](docs/user-guide/pharmacy.md) | Record interventions and review exceptions with a second professional. |
@@ -226,7 +228,7 @@ Details are in [architecture](docs/architecture/overview.md), the
 - It does not cover every drug: the catalog holds a few dozen substances.
 - It is not a FHIR server and does not implement CDS Hooks or SMART App Launch. The OMOP CDM 5.4 adapter is
   partial.
-- It does not read scanned documents.
+- It does not read handwriting. Printed scans are read on the server itself, and each number must be checked.
 - It does not bill, handle insurance or send real messages.
 
 The full list is in [known limitations](docs/product/known-limitations.md). The regulatory context is in the

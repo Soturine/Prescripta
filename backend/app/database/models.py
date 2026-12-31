@@ -41,7 +41,8 @@ class PatientModel(Base):
     name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     age: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    weight_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    # Cadastro administrativo não tem peso; a checagem de prescrição recusa sem ele.
+    weight_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
     height_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
     sex_for_dosing_calculation: Mapped[str | None] = mapped_column(String(20), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(80), nullable=True)

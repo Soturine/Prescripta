@@ -1,3 +1,4 @@
+import json
 from collections.abc import Generator
 from functools import lru_cache
 from pathlib import Path
@@ -71,6 +72,13 @@ def finish_denied_request(db: Session) -> bool:
         for item in pending
     )
     if only_denials and not db.dirty and not db.deleted:
+        # Grava em outra transação: no SQLite, dois pedidos que já leram e agora vão gravar travam
+        # um ao outro, e um deles responderia erro 500 no lugar da recusa.
+        for item in pending:
+            db.expunge(item)
+        db.rollback()
+        reserve_sqlite_writer(db, "POST")
+        db.add_all(pending)
         db.commit()
         db.info.pop("authorization_denials", None)
         return True
@@ -80,7 +88,7 @@ def finish_denied_request(db: Session) -> bool:
 
 
 def init_db() -> None:
-    from app.database import clinic_models, models  # noqa: F401
+    from app.database import clinic_models, models, record_models  # noqa: F401
 
     if not is_local_environment(settings.environment):
         _verify_migration_head()
@@ -238,6 +246,11 @@ def _ensure_sqlite_v04_columns() -> None:
             "source_hash": "VARCHAR(64)",
             "model_name": "VARCHAR(160)",
         },
+        "clinic_appointments": {
+            "series_id": "INTEGER",
+            "series_position": "INTEGER",
+            "series_detached": "BOOLEAN NOT NULL DEFAULT 0",
+        },
         "audit_events": {"institution_id": "VARCHAR(100)"},
         "consent_records": {"institution_id": "VARCHAR(100)"},
         "generated_reports": {"institution_id": "VARCHAR(100)"},
@@ -263,8 +276,15 @@ def _ensure_sqlite_v04_columns() -> None:
                     connection.execute(
                         text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_spec}")
                     )
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_clinic_appointment_series "
+                "ON clinic_appointments (series_id, series_position)"
+            )
+        )
         _allow_unanswered_sqlite_flags(connection)
         _separate_sqlite_identities(connection)
+        _open_sqlite_records(connection)
 
 
 def _separate_sqlite_identities(connection: Connection) -> None:
@@ -330,6 +350,46 @@ def _separate_sqlite_identities(connection: Connection) -> None:
         statements.append("ALTER TABLE mfa_recovery_codes RENAME COLUMN user_id TO identity_id")
     for statement in statements:
         connection.execute(text(statement))
+
+
+# Igual à migração fa1b2c3d4e56: capacidade nova, profissões e o que a conta já precisa ter.
+_RECORD_GRANTS = (
+    ("record.read", {"medicine", "nursing", "pharmacy", "psychology"}, "patient.read"),
+    ("record.write", {"medicine", "nursing", "pharmacy", "psychology"}, "patient.read"),
+    ("record.restricted", {"psychology"}, "psychology.context.write"),
+    ("record_template.manage", {"administration"}, "organization.manage"),
+)
+
+
+def _open_sqlite_records(connection: Connection) -> None:
+    """Mesmo efeito da migração fa1b2c3d4e56. O peso obrigatório marca o arquivo ainda antigo."""
+
+    required = {
+        row[1] for row in connection.execute(text("PRAGMA table_info(patients)")) if row[3]
+    }
+    if "weight_kg" not in required:
+        return
+    for statement in (
+        "ALTER TABLE patients ADD COLUMN weight_kg_optional FLOAT",
+        "UPDATE patients SET weight_kg_optional = weight_kg",
+        "ALTER TABLE patients DROP COLUMN weight_kg",
+        "ALTER TABLE patients RENAME COLUMN weight_kg_optional TO weight_kg",
+    ):
+        connection.execute(text(statement))
+    for user_id, profession, stored in connection.execute(
+        text("SELECT id, profession, capabilities FROM users")
+    ).all():
+        held = json.loads(stored or "[]")
+        new = [
+            name
+            for name, professions, needed in _RECORD_GRANTS
+            if profession in professions and needed in held and name not in held
+        ]
+        if new:
+            connection.execute(
+                text("UPDATE users SET capabilities = :held WHERE id = :id"),
+                {"held": json.dumps([*held, *new]), "id": user_id},
+            )
 
 
 def _allow_unanswered_sqlite_flags(connection: Connection) -> None:

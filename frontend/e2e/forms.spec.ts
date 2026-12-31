@@ -39,8 +39,7 @@ for (const width of [320, 1440]) {
     await page.goto("/patients");
     await page.getByRole("button", { name: "Novo paciente" }).click();
     await page.getByLabel("Nome", { exact: true }).fill("Pessoa Fictícia");
-    await page.getByLabel("Idade", { exact: true }).fill("40");
-    await refused(page, page.getByRole("button", { name: "Criar paciente" }), page.getByLabel("Peso kg"));
+    await refused(page, page.getByRole("button", { name: "Criar paciente" }), page.getByLabel("Idade", { exact: true }));
 
     // A triagem rápida não tem campo obrigatório; vale caber na tela e passar no axe.
     await page.goto("/patients/1");

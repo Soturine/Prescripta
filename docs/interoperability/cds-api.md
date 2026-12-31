@@ -27,6 +27,11 @@ grants individuais podem acrescentar ou remover a capacidade de um usuário.
 | research | não |
 | clinical_safety | não |
 | reception | não |
+| physiotherapy | não |
+| speech_therapy | não |
+| nutrition | não |
+| dentistry | não |
+| other_health | não |
 <!-- cds-capability-matrix:end -->
 
 Administração não recebe a capacidade por padrão (separação entre gestão e decisão clínica).

@@ -47,7 +47,7 @@ describe("cliente HTTP", () => {
       client.quickTriagePatient(7, payload), client.fetchPatientFunctionalProfile(7),
       client.updatePatientFunctionalProfile(7, payload), client.fetchPatientDocuments(7),
       client.createPatientDocument(7, payload), client.extractPatientDocument(7, 3),
-      client.reviewPatientDocumentExtraction(7, 4, payload), client.fetchPatientTimeline(7),
+      client.reviewPatientDocumentExtraction(7, 4, payload), client.fetchCareTimeline(7, { limit: 15, offset: 0 }),
       client.fetchPatientKnowledgeBundle(7),
     ]);
     expect(calls.every((value) => Object.is(value, marker))).toBe(true);

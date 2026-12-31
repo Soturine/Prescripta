@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import i18n from "../i18n";
+import i18n, { currentLocale } from "../i18n";
 import type {
   Appointment,
   AppointmentAction,
@@ -9,11 +9,16 @@ import type {
   ClinicMetrics,
   ClinicSetup,
   DirectoryPatient,
+  PatientRegistration,
   ReasonCode,
   ReschedulePayload,
+  SeriesChange,
+  SeriesDate,
+  SeriesPlan,
   Slot,
   WaitlistEntry,
 } from "../types/clinic";
+import { formatDay } from "../utils/zonedTime";
 import { api } from "./api";
 
 type SetupResource = "locations" | "services" | "resources" | "availabilities" | "blocks";
@@ -43,9 +48,32 @@ export async function searchDirectory(q: string) {
   return (await api.get<DirectoryPatient[]>("/clinic/patients", { params: { q } })).data;
 }
 
+export async function registerPatient(payload: PatientRegistration) {
+  return (await api.post<DirectoryPatient>("/clinic/patients", payload)).data;
+}
+
 export async function bookAppointment(payload: BookingPayload, idempotencyKey: string) {
   const headers = { "Idempotency-Key": idempotencyKey };
   return (await api.post<Appointment>("/clinic/appointments", payload, { headers })).data;
+}
+
+export async function previewSeries(plan: SeriesPlan) {
+  return (await api.post<SeriesDate[]>("/clinic/series/preview", plan)).data;
+}
+
+export async function bookSeries(plan: SeriesPlan, idempotencyKey: string) {
+  const headers = { "Idempotency-Key": idempotencyKey };
+  return (await api.post<{ appointments: Appointment[] }>("/clinic/series", plan, { headers })).data.appointments;
+}
+
+/** Vale para esta data e as próximas da série. */
+export async function changeSeries(
+  appointment: Appointment,
+  action: "move" | "cancel",
+  payload: { reason_code: ReasonCode; starts_at?: string; practitioner_id?: number },
+) {
+  const body = { ...payload, expected_version: appointment.version };
+  return (await api.post<SeriesChange>(`/clinic/appointments/${appointment.id}/series/${action}`, body)).data;
 }
 
 export async function transitionAppointment(
@@ -70,8 +98,11 @@ export async function startEncounter(appointment: Appointment) {
   return (await api.post<Appointment>(`/clinic/appointments/${appointment.id}/encounter`, null, { params })).data;
 }
 
-export async function finishEncounter(id: number, followUpDays: number | null) {
-  return (await api.post<Appointment>(`/clinic/encounters/${id}/finish`, { follow_up_days: followUpDays })).data;
+export async function finishEncounter(
+  id: number,
+  payload: { follow_up_days: number | null; keep_access_days: number | null },
+) {
+  return (await api.post<Appointment>(`/clinic/encounters/${id}/finish`, payload)).data;
 }
 
 export const fetchWaitlist = async () => (await api.get<WaitlistEntry[]>("/clinic/waitlist")).data;
@@ -132,11 +163,17 @@ export function isConflict(error: unknown): boolean {
 }
 
 /** O servidor devolve um código estável; o texto é escolhido no idioma da interface. */
+/** Motivo pelo qual uma data não cabe, com o mesmo texto da marcação avulsa. */
+export const problemText = (code: string) =>
+  i18n.t(i18n.exists(`schedule.errors.${code}`) ? `schedule.errors.${code}` : "schedule.errors.unknown");
+
 export function clinicErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const code: unknown = error.response?.data?.detail?.code;
     if (typeof code === "string" && i18n.exists(`schedule.errors.${code}`)) {
-      return i18n.t(`schedule.errors.${code}`);
+      const dates: { date: string; problem: string }[] = error.response?.data?.detail?.dates ?? [];
+      const named = dates.map((item) => `${formatDay(item.date, currentLocale(), { dateStyle: "short" })}: ${problemText(item.problem)}`);
+      return [i18n.t(`schedule.errors.${code}`), ...named].join(" ");
     }
     const byStatus = { 404: "not_found", 422: "invalid", 429: "throttled" }[error.response?.status ?? 0];
     if (byStatus) return i18n.t(`schedule.errors.${byStatus}`);

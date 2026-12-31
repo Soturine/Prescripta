@@ -22,6 +22,7 @@ import type {
   MedicationCatalogSearchResult,
 } from "../types/catalog";
 import type { ApiHealth } from "../types/health";
+import type { CareTimeline } from "../types/careTimeline";
 import type {
   AdverseEffectTaxonomyEntry,
   Medication,
@@ -284,6 +285,24 @@ export async function fetchPatientCareTeam(patientId: number) {
   return response.data;
 }
 
+export async function fetchFollowUp(patientId: number) {
+  return (await api.get<{ until: string | null }>(`/access/patients/${patientId}/follow-up`)).data;
+}
+
+export type FollowUp = { id: number; professional_name: string; patient_name: string; until: string };
+
+export async function fetchFollowUps() {
+  return (await api.get<FollowUp[]>("/access/follow-ups")).data;
+}
+
+export async function revokeCareTeam(membershipId: number, reason: string) {
+  await api.post(`/access/care-team/${membershipId}/revoke`, { reason });
+}
+
+export async function endFollowUp(patientId: number) {
+  await api.post(`/access/patients/${patientId}/follow-up/end`);
+}
+
 export async function fetchPatientClinicalContext(id: number) {
   const response = await api.get<ClinicalContextGraph>(
     `/patients/${id}/clinical-context`,
@@ -395,6 +414,16 @@ export async function extractPatientDocument(id: number, documentId: number) {
   return response.data;
 }
 
+/** A leitura de imagem roda no servidor e pode levar perto de um minuto. */
+export async function readPatientDocumentScans(id: number, documentId: number) {
+  const response = await api.post<PatientClinicalDocument>(
+    `/patients/${id}/documents/${documentId}/read-scans`,
+    undefined,
+    { timeout: 90_000 },
+  );
+  return response.data;
+}
+
 export async function reviewPatientDocumentExtraction(
   id: number,
   extractionId: number,
@@ -407,11 +436,8 @@ export async function reviewPatientDocumentExtraction(
   return response.data;
 }
 
-export async function fetchPatientTimeline(id: number) {
-  const response = await api.get<Array<Record<string, unknown>>>(
-    `/patients/${id}/timeline`,
-  );
-  return response.data;
+export async function fetchCareTimeline(id: number, params: { limit: number; offset: number }) {
+  return (await api.get<CareTimeline>(`/patients/${id}/care-timeline`, { params })).data;
 }
 
 export async function fetchPatientKnowledgeBundle(id: number) {

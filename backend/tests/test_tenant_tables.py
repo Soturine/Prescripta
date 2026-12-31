@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import row_security, tenant_security
+from conftest import ROW_SECURITY, record_security, tenant_security
 
 from app.database.tenant_tables import (
     BY_PARENT,
@@ -24,7 +24,7 @@ def _with_required_owner() -> set[str]:
 
 
 def _policies() -> set[str]:
-    statements = " ".join((*row_security.protect(), *tenant_security.protect()))
+    statements = " ".join(rule for item in ROW_SECURITY for rule in item.protect())
     return {
         words.split()[0]
         for words in statements.replace("ALTER TABLE ", "\n").split("\n")
@@ -52,7 +52,7 @@ def test_the_database_protects_every_table_that_belongs_to_someone() -> None:
 
 def test_dependent_rows_follow_the_same_parent_in_the_policy_and_in_the_export() -> None:
     by_author = {table: ("user_id", "users") for table in tenant_security.BY_AUTHOR}
-    policies = tenant_security.BY_PARENT | by_author
+    policies = tenant_security.BY_PARENT | record_security.BY_PARENT | by_author
     assert {table: BY_PARENT[table] for table in policies} == policies
 
 

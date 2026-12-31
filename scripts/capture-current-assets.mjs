@@ -34,6 +34,7 @@ const accounts = {
   farmacia: ["farmacia@prescripta.local", "Farmacia@12345"],
   pesquisa: ["pesquisa@prescripta.local", "Pesquisa@12345"],
   recepcao: ["recepcao@prescripta.local", "Recepcao@12345"],
+  fisioterapia: ["fisioterapia@prescripta.local", "Fisioterapia@12345"],
   psicologia: ["psicologia@prescripta.local", "Psicologia@12345"],
   escuta: ["admin.escuta@prescripta.local", "AdminEscuta@12345"],
 };
@@ -44,6 +45,12 @@ const LETTER = `<style>body{font:16px/1.6 Georgia,serif;margin:64px}h1{font-size
   <p>Alergias:</p><p>- Ibuprofeno (urticária em 2019)</p>
   <p>Em uso de sertralina 50 mg pela manhã.</p>
   <p>Mãe com diabetes.</p>`;
+const SCANNED_REPORT = `<style>body{font:26px/1.7 Georgia,serif;margin:110px;transform:rotate(.6deg)}h1{font-size:38px}td{padding:4px 90px 4px 0}</style>
+  <h1>Resultado de exames (documento fictício)</h1>
+  <p>Paciente: Ana Exemplo</p>
+  <table><tr><td>Creatinina</td><td>1,4</td><td>mg/dL</td></tr><tr><td>Potássio</td><td>5,1</td><td>mEq/L</td></tr>
+  <tr><td>Hemoglobina</td><td>11,2</td><td>g/dL</td></tr></table>
+  <p>Nega alergia a penicilina. Em acompanhamento de hipertensão.</p>`;
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -130,6 +137,18 @@ async function makeLetter(context) {
   const buffer = await printer.pdf({ format: "A4" });
   await printer.close();
   return { name: "resumo-ficticio.pdf", mimeType: "application/pdf", buffer };
+}
+
+/** O mesmo laudo como saído de um digitalizador: só imagem, sem texto dentro do arquivo. */
+async function makeScan(context) {
+  const printer = await context.newPage();
+  await printer.setViewportSize({ width: 1240, height: 1754 });
+  await printer.setContent(SCANNED_REPORT);
+  const picture = (await printer.screenshot()).toString("base64");
+  await printer.setContent(`<style>@page{margin:0}body{margin:0}img{width:210mm;display:block}</style><img src="data:image/png;base64,${picture}">`);
+  const buffer = await printer.pdf({ format: "A4" });
+  await printer.close();
+  return { name: "exame-digitalizado-ficticio.pdf", mimeType: "application/pdf", buffer };
 }
 
 async function fillCheck(page, medication, amount) {
@@ -422,6 +441,13 @@ try {
   await documents.getByRole("button", { name: /^Registrar 1 aceitos/ }).click();
   await documents.getByRole("heading", { name: "Aceitos (1)" }).waitFor();
 
+  await documents.getByLabel(/Arquivo PDF, até/).setInputFiles(await makeScan(context));
+  await documents.getByRole("button", { name: "Anexar documento" }).click();
+  await documents.getByRole("button", { name: "Ler 1 página digitalizada" }).click();
+  await documents.getByRole("button", { name: "Extrair itens" }).first().click();
+  await documents.getByRole("heading", { name: "Itens encontrados" }).evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await screenshot(page, "scanned-review");
+
   await navigate(page, "/prescription-check");
   await fillCheck(page, "Ibuvida (ibuprofeno)", "400");
   await screenshot(page, "clinical-check");
@@ -449,6 +475,8 @@ try {
     ["medico", "/protocols", "protocols"],
     ["medico", "/reports", "reports"],
     ["recepcao", "/schedule", "schedule"],
+    ["fisioterapia", "/patients/1/records", "clinical-record"],
+    ["admin", "/record-templates", "record-templates"],
     ["farmacia", "/pharmacy", "pharmacy"],
     ["farmacia", "/clinical-imports", "reconciliation"],
     ["pesquisa", "/evidence", "evidence"],
@@ -464,6 +492,10 @@ try {
     await login(page, role);
     await navigate(page, route);
     if (name === "schedule") await openSeededDay(page);
+    if (name === "clinical-record") {
+      await page.getByRole("main").locator('a[href^="/records/"]').first().click();
+      await page.getByText("Assinado", { exact: true }).waitFor();
+    }
     if (name === "organization-switch") {
       await page.locator("details > summary").first().click();
       await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();

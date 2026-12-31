@@ -5,7 +5,7 @@ SQLAlchemy persiste dados; relatórios compõem EvidenceBundles. Integrações s
 ports descrevem capacidades, adapters mock convertem payloads FHIR-like/JSON/CSV e reconciliação
 grava aceite ou rejeição por item.
 
-Não há scraping de Anvisa, conexão hospitalar real, OCR produtivo ou validação CRM/RQE. Uma fonte
+Não há scraping de Anvisa, conexão hospitalar real, leitura de letra de mão ou validação CRM/RQE. Uma fonte
 futura exige API oficial/contrato, autenticação, consentimento, minimização, criptografia, retenção,
 auditoria e avaliação LGPD. Identificadores externos devem ser mapeados sem substituir dado local
 antes da decisão humana.

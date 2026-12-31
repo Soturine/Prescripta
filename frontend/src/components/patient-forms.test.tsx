@@ -37,11 +37,14 @@ describe("PatientForm", () => {
     render(<PatientForm submitLabel="Cadastrar" onSubmit={onSubmit} />);
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Pessoa Fictícia" } });
     fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40" } });
+    expect(screen.getByLabelText("Peso kg")).toHaveValue(null);
+    expect(screen.getByLabelText("Peso kg")).toHaveAccessibleDescription("Sem o peso, a checagem de medicamentos não é feita.");
+    fireEvent.change(screen.getByLabelText("Peso kg"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
-    expect(await screen.findByText("Informe o peso.")).toBeInTheDocument();
+    expect(await screen.findByText("O peso precisa ser maior que zero.")).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
     // O erro descreve o campo sem mudar o nome dele.
-    expect(screen.getByLabelText("Peso kg")).toHaveAccessibleDescription("Informe o peso.");
+    expect(screen.getByLabelText("Peso kg")).toHaveAccessibleDescription("O peso precisa ser maior que zero.");
     expect(screen.getByLabelText("Peso kg")).toBeInvalid();
 
     fireEvent.change(screen.getByLabelText("Peso kg"), { target: { value: "58" } });
@@ -55,6 +58,16 @@ describe("PatientForm", () => {
     await waitFor(() => expect(screen.getByLabelText("Peso kg")).toHaveValue(null));
     expect(screen.getByLabelText("Idade")).toHaveValue(null);
     expect(screen.getByLabelText("Nome")).toHaveValue("");
+  });
+
+  it("cadastra sem peso e envia ausência, não zero", async () => {
+    const onSubmit = vi.fn();
+    render(<PatientForm submitLabel="Cadastrar" onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Pessoa Fictícia" } });
+    fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(submitted(onSubmit)).toMatchObject({ age: 40, weight_kg: null });
   });
 
   it.each([

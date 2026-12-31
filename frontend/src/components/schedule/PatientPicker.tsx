@@ -1,11 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { currentLocale } from "../../i18n";
-import { searchDirectory } from "../../services/clinic";
+import { clinicErrorMessage, registerPatient, searchDirectory } from "../../services/clinic";
 import type { Named } from "../../types/clinic";
 import { formatDay } from "../../utils/zonedTime";
+import FormField from "../FormField";
 
 const MIN_QUERY = 2;
 
@@ -75,6 +76,43 @@ export default function PatientPicker({ value, onChange }: { value: Named | null
           ))}
         </ul>
       </div>
+      {query.data ? <Registration key={term} name={term} onDone={onChange} /> : null}
     </div>
+  );
+}
+
+/** Fica dentro do formulário de marcação, por isso não é outro `form`. */
+function Registration({ name: typed, onDone }: { name: string; onDone: (patient: Named) => void }) {
+  const { t } = useTranslation();
+  const [form, setForm] = useState({ name: typed, birth_date: "", phone: "", email: "" });
+  const register = useMutation({
+    mutationFn: () => registerPatient({ ...form, phone: form.phone || null, email: form.email || null }),
+    onSuccess: onDone,
+  });
+  const input = (key: keyof typeof form, type: string) => (
+    <input className="field" onChange={(event) => setForm({ ...form, [key]: event.target.value })} type={type} value={form[key]} />
+  );
+  return (
+    <details className="rounded-lg border border-slate-200 px-3">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-ocean">{t("schedule.booking.register")}</summary>
+      <div className="grid gap-3 pb-3">
+        <p className="field-hint">{t("schedule.booking.registerHint")}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FormField label={t("schedule.booking.patientName")}>{input("name", "text")}</FormField>
+          <FormField label={t("schedule.booking.birthDate")}>{input("birth_date", "date")}</FormField>
+          <FormField label={t("schedule.booking.phone")}>{input("phone", "tel")}</FormField>
+          <FormField label={t("schedule.booking.email")}>{input("email", "email")}</FormField>
+        </div>
+        {register.isError ? <p className="field-error" role="alert">{clinicErrorMessage(register.error)}</p> : null}
+        <button
+          className="btn-secondary justify-self-start"
+          disabled={register.isPending || form.name.trim().length < MIN_QUERY || !form.birth_date}
+          onClick={() => register.mutate()}
+          type="button"
+        >
+          {t("schedule.booking.registerSubmit")}
+        </button>
+      </div>
+    </details>
   );
 }

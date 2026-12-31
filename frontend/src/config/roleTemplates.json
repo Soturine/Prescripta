@@ -45,7 +45,8 @@
       "ai.status.view",
       "ai.settings.manage",
       "system.health.view",
-      "schedule.configure"
+      "schedule.configure",
+      "record_template.manage"
     ]
   },
   "medico": {
@@ -67,7 +68,9 @@
       "pharmacy.intervention.decide",
       "ai.status.view",
       "schedule.read_own",
-      "encounter.conduct"
+      "encounter.conduct",
+      "record.read",
+      "record.write"
     ]
   },
   "enfermagem": {
@@ -87,7 +90,9 @@
       "patient.timeline.read",
       "ai.status.view",
       "schedule.read_own",
-      "encounter.conduct"
+      "encounter.conduct",
+      "record.read",
+      "record.write"
     ]
   },
   "farmaceutico": {
@@ -107,7 +112,9 @@
       "patient_guidance.create",
       "break_glass.invoke",
       "patient.timeline.read",
-      "ai.status.view"
+      "ai.status.view",
+      "record.read",
+      "record.write"
     ]
   },
   "psicologo": {
@@ -119,7 +126,12 @@
       "psychology.context.write",
       "break_glass.invoke",
       "schedule.read_own",
-      "encounter.conduct"
+      "encounter.conduct",
+      "patient.create",
+      "patient.write",
+      "record.read",
+      "record.write",
+      "record.restricted"
     ]
   },
   "auditor": {
@@ -205,6 +217,86 @@
     "capabilities": [
       "schedule.read_unit",
       "schedule.manage"
+    ]
+  },
+  "fisioterapeuta": {
+    "profession": "physiotherapy",
+    "capabilities": [
+      "dashboard.view",
+      "patient.create",
+      "patient.read",
+      "patient.write",
+      "patient.timeline.read",
+      "patient_guidance.create",
+      "break_glass.invoke",
+      "schedule.read_own",
+      "encounter.conduct",
+      "record.read",
+      "record.write"
+    ]
+  },
+  "fonoaudiologo": {
+    "profession": "speech_therapy",
+    "capabilities": [
+      "dashboard.view",
+      "patient.create",
+      "patient.read",
+      "patient.write",
+      "patient.timeline.read",
+      "patient_guidance.create",
+      "break_glass.invoke",
+      "schedule.read_own",
+      "encounter.conduct",
+      "record.read",
+      "record.write"
+    ]
+  },
+  "nutricionista": {
+    "profession": "nutrition",
+    "capabilities": [
+      "dashboard.view",
+      "patient.create",
+      "patient.read",
+      "patient.write",
+      "patient.timeline.read",
+      "patient_guidance.create",
+      "break_glass.invoke",
+      "schedule.read_own",
+      "encounter.conduct",
+      "record.read",
+      "record.write"
+    ]
+  },
+  "dentista": {
+    "profession": "dentistry",
+    "capabilities": [
+      "dashboard.view",
+      "patient.create",
+      "patient.read",
+      "patient.write",
+      "patient.timeline.read",
+      "patient_guidance.create",
+      "break_glass.invoke",
+      "schedule.read_own",
+      "encounter.conduct",
+      "record.read",
+      "record.write"
+    ]
+  },
+  "profissional_saude": {
+    "profession": "other_health",
+    "capabilities": [
+      "dashboard.view",
+      "patient.create",
+      "patient.read",
+      "patient.write",
+      "patient.timeline.read",
+      "patient_guidance.create",
+      "break_glass.invoke",
+      "schedule.read_own",
+      "encounter.conduct",
+      "record.read",
+      "record.write"
     ]
   }
 }

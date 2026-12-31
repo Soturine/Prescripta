@@ -8,6 +8,8 @@
 | A versão anterior atualiza sem perda? | Migração com dados da 1.3.1 nos dois bancos, ida e volta, e arquivo SQLite local antigo |
 | A cópia de segurança restaura o isolamento? | Restauração em base vazia, com comparação de contagens e políticas |
 | O fluxo funciona para uma pessoa? | E2E com duas clínicas fictícias, em tela larga e em 320 px, com axe |
+| A leitura de documentos acerta quanto? | Corpus sintético em oito condições de página, com o erro que passaria em bloco contado à parte |
+| O que foi digitado se perde? | Teste de queda de rede, sessão vencida e duas janelas |
 | Os testes percebem um erro? | Cada proteção é quebrada em cópia descartável. Quebra não percebida vira teste |
 
 Um teste passa a valer depois de falhar pelo motivo certo. O PostgreSQL roda a suíte inteira com o usuário comum da

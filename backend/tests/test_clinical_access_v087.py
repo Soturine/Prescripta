@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -437,3 +440,27 @@ def test_denial_audit_never_commits_pending_clinical_work_and_is_rate_limited(
     assert db_session.query(AuditEventModel).filter(
         AuditEventModel.resource_id.like("rate-%")
     ).count() == 20
+
+
+def test_two_denials_at_the_same_time_are_both_answered_and_recorded(
+    concurrent_database, client, auth_headers, create_test_user, db_session: Session, monkeypatch
+) -> None:
+    create_test_user(
+        email="duas-negativas@local.test", password="Doctor@12345", role=UserRole.MEDICO
+    )
+    headers = auth_headers("duas-negativas@local.test", "Doctor@12345")
+    together = Barrier(2)
+    record = ObjectAuthorizationService.record_denied
+
+    def record_when_both_have_read(*args, **values) -> None:
+        together.wait(20)
+        record(*args, **values)
+
+    monkeypatch.setattr(ObjectAuthorizationService, "record_denied", record_when_both_have_read)
+    with ThreadPoolExecutor(2) as pool:
+        answers = pool.map(
+            lambda number: client.get(f"/api/patients/{number}", headers=headers), (901, 902)
+        )
+        assert [answer.status_code for answer in answers] == [404, 404]
+    denied = select(AuditEventModel.resource_id).where(AuditEventModel.status == "denied")
+    assert set(db_session.scalars(denied)) == {"901", "902"}
