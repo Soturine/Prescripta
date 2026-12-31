@@ -22,7 +22,7 @@ import type {
 } from "./types";
 
 /** Cliente próprio: a sessão do paciente e a da equipe nunca compartilham cookie, memória nem saída. */
-const http = axios.create({ baseURL: `${baseURL}/portal`, withCredentials: true });
+export const http = axios.create({ baseURL: `${baseURL}/portal`, withCredentials: true });
 
 // A conta que esta aba mostra. O cookie é do navegador inteiro: outra aba pode ter entrado com outra conta,
 // e o servidor recusa o pedido em vez de agir por ela.

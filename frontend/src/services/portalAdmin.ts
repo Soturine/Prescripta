@@ -16,6 +16,7 @@ import type {
   TermAnswer,
   TermPayload,
 } from "../types/portalAdmin";
+import { publicLink } from "../utils/publicLink";
 import { authErrorCode } from "./account";
 import { api, saveResponse } from "./api";
 
@@ -58,9 +59,8 @@ export const fetchPortalMessages = (status: MessageStatus) => data(api.get<Porta
 export const retryPortalMessage = (id: number) => api.post(`${BASE}/messages/${id}/retry`);
 export const offerInPortal = (serviceId: number, portal_bookable: boolean) => api.patch(`/clinic/services/${serviceId}`, { portal_bookable });
 
-/** O que vem depois do `#` não sai do navegador de quem abre o link. */
 export const portalLink = (institutionId: string, page: "" | "convite" | "senha" = "", token = "") =>
-  `${window.location.origin}/portal/${institutionId}${page && `/${page}`}${token && `#${token}`}`;
+  publicLink(`/portal/${institutionId}${page && `/${page}`}`, token);
 
 export function portalErrorMessage(error: unknown): string {
   const key = `portalAdmin.errors.${authErrorCode(error)}`;

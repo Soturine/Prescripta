@@ -16,6 +16,7 @@ import type {
 } from "../types/organization";
 import type { UserRole } from "../types/user";
 import i18n from "../i18n";
+import { publicLink } from "../utils/publicLink";
 import { authErrorCode } from "./account";
 import { api, saveResponse } from "./api";
 
@@ -91,7 +92,7 @@ export const invitePlatformAdmin = async (id: string, payload: { name: string; e
   (await api.post<InvitationIssued>(`/platform/organizations/${id}/admin-invitation`, payload)).data;
 
 /** O código vai no fragmento, que o navegador não envia ao servidor nem em `Referer`. */
-export const invitationLink = (token: string) => `${window.location.origin}/invite#${token}`;
+export const invitationLink = (token: string) => publicLink("/invite", token);
 
 /** Texto traduzido a partir do código estável do servidor. */
 export function organizationErrorMessage(error: unknown, fallback?: string): string {

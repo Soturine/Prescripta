@@ -19,10 +19,10 @@ async function open(page: Page) {
   return problems;
 }
 
-async function enter(page: Page, account: string) {
+async function enter(page: Page, account: string, first = /^Olá,/) {
   await page.getByRole("button", { name: new RegExp(`${account}@`) }).click();
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /^Olá,/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
 }
 
 const go = (page: Page, route: string) => page.evaluate((hash) => { window.location.hash = hash; }, `#/${route}`);
@@ -89,6 +89,37 @@ test("a mesma psicóloga troca de clínica e o menu muda junto", async ({ page }
   await go(page, "patients");
   await expect(page.getByRole("heading", { level: 1, name: "Pacientes" })).toBeVisible();
   await expect(page.locator("a[href*='/medications']")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test("o mesmo visitante pede como paciente e aprova como recepção", async ({ page }) => {
+  const problems = await open(page);
+  await page.getByRole("link", { name: "Ver como paciente" }).click();
+  await page.getByRole("button", { name: "Preencher com a conta fictícia" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByRole("button", { name: "Li e quero continuar" }).click();
+  await page.getByRole("link", { name: "Pedir um horário" }).click();
+  await page.getByRole("group", { name: "O que você precisa?" }).getByRole("radio").first().check();
+  await page.locator(".slot-chip").first().click();
+  await page.getByRole("button", { name: "Enviar pedido" }).click();
+  await expect(page.getByRole("heading", { name: "Pedido enviado" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Ver como equipe" }).click();
+  await enter(page, "recepcao", /^Agenda/);
+  await go(page, "schedule?tab=requested");
+  const waiting = page.getByRole("button", { name: /Responder/ });
+  await expect(waiting.first()).toBeVisible();
+  const before = await waiting.count();
+  await waiting.first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Aprovar pedido" }).click();
+  await expect(waiting).toHaveCount(before - 1);
+  await page.keyboard.press("Escape");
+
+  // O endereço da tela da equipe abre o portal nesta aba, com a entrada do paciente ainda válida.
+  await go(page, "patient-portal");
+  await page.getByRole("main").getByRole("link", { name: /#\/portal\/demo$/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Horários" })).toBeVisible();
+  await expect(page.getByText("Marcado").first()).toBeAttached();
   expect(problems).toEqual([]);
 });
 

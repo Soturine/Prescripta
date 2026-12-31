@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { CalendarDays, FileText, MessageSquareText, UserRound } from "lucide-react";
-import { startTransition, useState } from "react";
+import { startTransition, useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -23,11 +23,11 @@ import { lastDay } from "./when";
  * Portal do paciente. É outro aplicativo dentro do mesmo pacote: não conhece a sessão da equipe,
  * não monta o menu profissional e só é carregado em endereços que começam com `/portal`.
  */
-export default function PortalApp() {
+export default function PortalApp({ router: Router = BrowserRouter }: { router?: ComponentType<{ children: ReactNode }> }) {
   const [client] = useState(createPortalClient);
   return (
     <QueryClientProvider client={client}>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route element={<AcceptInvitation />} path="/portal/:clinic/convite" />
           <Route element={<ResetPassword />} path="/portal/:clinic/senha" />
@@ -35,7 +35,7 @@ export default function PortalApp() {
           <Route element={<Session />} path="/portal/:clinic/*" />
           <Route element={<NoClinic />} path="*" />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   );
 }

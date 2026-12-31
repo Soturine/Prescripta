@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { bookAppointment, bookSeries, clinicErrorMessage, createInvite, isConflict, joinWaitlist } from "../../services/clinic";
 import type { Appointment, BookingPayload, ClinicLocation, ClinicSetup, Named, SeriesPlan, WaitlistEntry } from "../../types/clinic";
+import { publicLink } from "../../utils/publicLink";
 import FormField from "../FormField";
 import Modal from "../ui/Modal";
 import PatientPicker from "./PatientPicker";
@@ -211,7 +212,7 @@ export default function BookingDialog({
                 className="field"
                 onFocus={(event) => event.target.select()}
                 readOnly
-                value={`${window.location.origin}/booking#${invite.data.token}`}
+                value={publicLink("/booking", invite.data.token)}
               />
               <span className="field-hint">{t("schedule.booking.inviteHint")}</span>
             </label>

@@ -10,6 +10,7 @@ import Rules from "../components/portal/Rules";
 import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../context/AuthContext";
 import { portalLink } from "../services/portalAdmin";
+import { opensNewTab } from "../utils/publicLink";
 
 const PANELS = { access: Access, uploads: ReceivedUploads, requests: ReceivedRequests, messages: Messages, rules: Rules };
 type Panel = keyof typeof PANELS;
@@ -35,7 +36,7 @@ export default function PatientPortal() {
   return (
     <div className="grid gap-6">
       <PageHeader description={t("portalAdmin.description")} title={t("portalAdmin.title")} />
-      <p className="text-sm">{t("portalAdmin.address")} <a className="break-all font-bold text-ocean underline" href={address} rel="noreferrer" target="_blank">{address}</a></p>
+      <p className="text-sm">{t("portalAdmin.address")} <a className="break-all font-bold text-ocean underline" href={address} rel="noreferrer" target={opensNewTab() ? "_blank" : undefined}>{address}</a></p>
       <Tabs label={t("portalAdmin.tabsLabel")} onChange={(value) => setParams({ tab: value }, { replace: true })} options={tabs.map((id) => ({ id, label: t(`portalAdmin.tabs.${id}`) }))} value={tab} />
       <div aria-labelledby={`tab-${tab}`} className="min-w-0" role="tabpanel"><Content /></div>
     </div>
