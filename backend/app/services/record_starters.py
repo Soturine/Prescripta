@@ -296,23 +296,98 @@ _STARTERS: list[Starter] = [
 ]
 
 
+# Só o rótulo muda. As chaves dos campos são as mesmas nos três idiomas.
+_SPANISH = {
+    "Retorno previsto": "Próxima visita prevista",
+    "Plano": "Plan",
+    "Orientações dadas": "Indicaciones dadas",
+    "Relata dor?": "¿Refiere dolor?",
+    "Intensidade relatada, de 0 a 10": "Intensidad referida, de 0 a 10",
+    "Onde dói": "Dónde le duele",
+    "Consulta médica": "Consulta médica",
+    "História": "Historia",
+    "Motivo da consulta": "Motivo de consulta",
+    "História atual": "Enfermedad actual",
+    "Antecedentes": "Antecedentes",
+    "Exame e avaliação": "Exploración y valoración",
+    "Exame físico": "Exploración física",
+    "Avaliação": "Valoración",
+    "Conduta": "Plan de actuación",
+    "Evolução de enfermagem": "Evolución de enfermería",
+    "Atendimento": "Atención",
+    "Cuidados prestados": "Cuidados prestados",
+    "Resposta observada": "Respuesta observada",
+    "Continuidade": "Seguimiento",
+    "Cuidado farmacêutico": "Atención farmacéutica",
+    "Motivo": "Motivo",
+    "Como a pessoa usa os medicamentos": "Cómo usa la persona los medicamentos",
+    "Prontuário psicológico": "Historia clínica de psicología",
+    "Sessão": "Sesión",
+    "Modalidade": "Modalidad",
+    "Presencial": "Presencial",
+    "Remota": "A distancia",
+    "Demanda e objetivos": "Demanda y objetivos",
+    "A pessoa atendida pode pedir cópia deste registro.": (
+        "La persona atendida puede pedir una copia de este registro."
+    ),
+    "Evolução": "Evolución",
+    "Procedimentos": "Procedimientos",
+    "Encaminhamento": "Derivación",
+    "Registro documental restrito": "Notas de psicología restringidas",
+    "Notas": "Notas",
+    "Anotações que não podem ser compartilhadas": "Anotaciones que no se pueden compartir",
+    "Hipóteses em estudo": "Hipótesis de trabajo",
+    "Evolução de fisioterapia": "Evolución de fisioterapia",
+    "Queixa e função": "Motivo y función",
+    "Condutas realizadas": "Técnicas aplicadas",
+    "Resposta à sessão": "Respuesta a la sesión",
+    "Evolução de fonoaudiologia": "Evolución de logopedia",
+    "Áreas trabalhadas": "Áreas trabajadas",
+    "Linguagem": "Lenguaje",
+    "Fala": "Habla",
+    "Voz": "Voz",
+    "Audição": "Audición",
+    "Deglutição": "Deglución",
+    "Outra": "Otra",
+    "Atividades realizadas": "Actividades realizadas",
+    "Consulta de nutrição": "Consulta de nutrición",
+    "Consulta": "Consulta",
+    "Motivo e objetivos": "Motivo y objetivos",
+    "Peso medido": "Peso medido",
+    "Hábito alimentar": "Hábitos alimentarios",
+    "Tem restrição alimentar?": "¿Tiene alguna restricción alimentaria?",
+    "Qual restrição": "Qué restricción",
+    "Atendimento odontológico": "Atención odontológica",
+    "Queixa": "Motivo de consulta",
+    "Exame clínico": "Exploración clínica",
+    "Dentes ou região": "Dientes o zona",
+    "Procedimentos realizados": "Procedimientos realizados",
+    "O que foi feito": "Qué se hizo",
+}
+
+
 def starters(locale: str | None) -> list[StarterRead]:
-    index = 1 if (locale or "").lower().startswith("en") else 0
+    language = (locale or "").lower()[:2]
+
+    def say(text: Pair) -> str:
+        if language == "es":
+            return _SPANISH[text[0]]
+        return text[1 if language == "en" else 0]
 
     def written(field: dict[str, Any]) -> dict[str, Any]:
-        result = field | {"label": field["label"][index]}
+        result = field | {"label": say(field["label"])}
         if "help" in field:
-            result["help"] = field["help"][index]
+            result["help"] = say(field["help"])
         if "options" in field:
             result["options"] = [
-                {"value": value, "label": label[index]} for value, label in field["options"]
+                {"value": value, "label": say(label)} for value, label in field["options"]
             ]
         return result
 
     return [
         StarterRead(
             key=key,
-            title=title[index],
+            title=say(title),
             profession=profession,
             record_class=record_class,
             form=RecordForm.model_validate(
@@ -320,7 +395,7 @@ def starters(locale: str | None) -> list[StarterRead]:
                     "sections": [
                         {
                             "key": section,
-                            "title": name[index],
+                            "title": say(name),
                             "fields": [written(field) for field in fields],
                         }
                         for section, name, fields in sections

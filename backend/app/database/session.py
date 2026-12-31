@@ -261,7 +261,10 @@ def _ensure_sqlite_v04_columns() -> None:
             "series_position": "INTEGER",
             "series_detached": "BOOLEAN NOT NULL DEFAULT 0",
         },
-        "institutions": {"subscribed_until": "DATE"},
+        "institutions": {
+            "subscribed_until": "DATE",
+            "country": "VARCHAR(2) NOT NULL DEFAULT 'BR'",
+        },
         "audit_events": {"institution_id": "VARCHAR(100)"},
         "consent_records": {"institution_id": "VARCHAR(100)"},
         "generated_reports": {"institution_id": "VARCHAR(100)"},

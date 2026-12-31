@@ -145,9 +145,22 @@ class ClinicalDecisionOrchestrator:
             # Dado recebido mas não interpretado pelas regras (ex.: observações no CDS): fica
             # visível na cobertura e impede conclusão favorável (PRE-03b / NEW-12).
             coverage.not_evaluated.append({"module": module, "reason": "recebido e não avaliado"})
+        country = getattr(getattr(user, "institution", None), "country", None)
+        origin = medication.source_jurisdiction
+        foreign = country is not None and origin != country
+        if foreign:
+            # Dose máxima, indicação e nome mudam entre países. A regra de fora serve de alerta,
+            # nunca de conclusão favorável.
+            coverage.not_evaluated.append(
+                {
+                    "module": "source_jurisdiction",
+                    "reason": f"regra de {origin}, organização em {country}",
+                }
+            )
         decision_status = self._decision_status(
-            findings, dose, policy, coverage, missing, unevaluated=bool(unevaluated_inputs)
-        )
+            findings, dose, policy, coverage, missing,
+            unevaluated=bool(unevaluated_inputs) or foreign,
+        )  # fmt: skip
         highest_severity = self._highest_severity(findings)
         legacy_status = self._legacy_status(decision_status)
         required_actions = self._required_actions(findings, coverage, missing)
@@ -470,6 +483,10 @@ class ClinicalDecisionOrchestrator:
         if any(item["module"] == "terminology" for item in coverage.not_evaluated):
             actions.append(
                 "Conferir manualmente os termos do paciente que o catálogo não reconheceu."
+            )
+        if any(item["module"] == "source_jurisdiction" for item in coverage.not_evaluated):
+            actions.append(
+                "Conferir na fonte oficial do país da organização. A regra usada é de outro país."
             )
         if not coverage.sufficient:
             actions.append("Revisar cobertura, fontes e versões com profissional habilitado.")

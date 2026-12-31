@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.database.session import SessionLocal
 from app.database.tenancy import acting_for
+from app.domain.country import Country
 from app.domain.organization import PLANS, OrganizationError, OrganizationKind
 from app.repositories.user_repository import UserRepository
 from app.services.account_security import AccountSecurityService
@@ -38,6 +39,7 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--name", required=True)
     create.add_argument("--kind", default="multiprofessional", choices=list(OrganizationKind))
     create.add_argument("--plan", default="complete", choices=list(PLANS))
+    create.add_argument("--country", default="BR", choices=[item.value for item in Country])
     create.add_argument("--admin-name", required=True)
     create.add_argument("--admin-email", required=True)
     invite = commands.add_parser("invite-admin")
@@ -84,6 +86,7 @@ def run(args: argparse.Namespace, db: Session) -> int:
             name=args.name,
             kind=args.kind,
             plan=args.plan,
+            country=args.country,
             admin_name=args.admin_name,
             admin_email=args.admin_email,
             actor=None,

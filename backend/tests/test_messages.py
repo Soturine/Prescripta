@@ -115,7 +115,7 @@ def test_the_person_chooses_the_language_of_the_messages(portal: Portal) -> None
     assert person.get("/api/portal/me").json()["locale"] == "en-US"
 
 
-@pytest.mark.parametrize("locale", ["pt-BR", "en-US"])
+@pytest.mark.parametrize("locale", ["pt-BR", "en-US", "es-ES"])
 def test_every_text_is_neutral_and_complete(locale: str) -> None:
     for kind in MessageKind:
         text = compose(kind, locale, starts_at=datetime(2027, 1, 4, 9), link="https://x.test/a")

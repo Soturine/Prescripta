@@ -81,9 +81,29 @@ _TEXTS = {
             "If you did not ask for this, ignore it."
         ),
     },
+    "es-ES": {
+        MessageKind.APPOINTMENT_REMINDER: (
+            "Recordatorio de {sender}: tiene una cita el {day} a las {hour}. Más en el portal."
+        ),
+        MessageKind.APPOINTMENT_CHANGED: (
+            "Aviso de {sender}: ha cambiado una de sus citas. Consúltelo en el portal."
+        ),
+        MessageKind.CONTENT_RELEASED: "Aviso de {sender}: tiene algo nuevo en el portal.",
+        MessageKind.CLINIC_ANSWERED: (
+            "Aviso de {sender}: hay una respuesta a lo que envió. Consúltela en el portal."
+        ),
+        MessageKind.PASSWORD_RESET: (
+            "Mensaje de {sender}. Para crear una contraseña nueva, abra {link} antes de 1 hora. "
+            "Si no la ha pedido usted, no haga nada."
+        ),
+    },
 }
-_DATES = {"pt-BR": ("%d/%m/%Y", "%H:%M"), "en-US": ("%m/%d/%Y", "%I:%M %p")}
-_SENDER = {"pt-BR": "sua clínica", "en-US": "your clinic"}
+_DATES = {
+    "pt-BR": ("%d/%m/%Y", "%H:%M"),
+    "en-US": ("%m/%d/%Y", "%I:%M %p"),
+    "es-ES": ("%d/%m/%Y", "%H:%M"),
+}
+_SENDER = {"pt-BR": "sua clínica", "en-US": "your clinic", "es-ES": "su clínica"}
 
 
 def compose(
