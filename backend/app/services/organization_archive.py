@@ -24,6 +24,7 @@ from app.core.version import APP_VERSION
 from app.database.models import InstitutionModel
 from app.database.tenant_tables import TABLES, belongs_to, owned_tables
 from app.domain.organization import OrganizationError, OrganizationStatus
+from app.services.organization_service import refuse_with_subscription
 
 # Bem abaixo do limite de parâmetros de um comando no PostgreSQL e no SQLite.
 BATCH = 10_000
@@ -185,6 +186,7 @@ def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> d
         raise OrganizationError(
             "deletion_waiting", f"O prazo de espera termina em {limit.isoformat()}."
         )
+    refuse_with_subscription(db, institution_id)
     db.flush()
     removed: dict[str, int] = {}
     tables = owned_tables()

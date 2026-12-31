@@ -55,6 +55,7 @@ from app.services.finance_ledger import UNDOABLE, Ledger, not_found, now
 
 RECEIVED = frozenset({EntryKind.RECEIPT, EntryKind.CREDIT_DEPOSIT})
 # Pedido ainda não aceito e reserva cancelada não geram cobrança.
+MAX_BILLABLE = 500
 _NOT_CHARGEABLE = frozenset({AppointmentStatus.REQUESTED, AppointmentStatus.CANCELLED})
 
 
@@ -169,38 +170,55 @@ class Receivables:
                 ),
             )
             .order_by(appointments.starts_at, appointments.id)
-            .limit(500)
+            .limit(MAX_BILLABLE + 1)
         ).all()
-        table, today = self._table(), self.ledger.today()
-        packages = {
-            (package.patient_id, package.service_id): package.id
-            for package in self.db.scalars(
-                select(FinancePackageModel)
-                .where(
-                    FinancePackageModel.institution_id == self.institution_id,
-                    FinancePackageModel.cancelled_at.is_(None),
-                    FinancePackageModel.used < FinancePackageModel.sessions,
+        if len(found) > MAX_BILLABLE:
+            raise FinanceError("too_many", "São atendimentos demais. Escolha um período menor.")
+        table = self._table()
+        packages = self.db.scalars(
+            select(FinancePackageModel)
+            .where(
+                FinancePackageModel.institution_id == self.institution_id,
+                FinancePackageModel.cancelled_at.is_(None),
+                FinancePackageModel.used < FinancePackageModel.sessions,
+            )
+            .order_by(FinancePackageModel.id)
+        ).all()
+
+        def package_for(item: ClinicAppointmentModel, day: date) -> int | None:
+            wanted = (item.patient_id, item.service_id)
+            return next(
+                (
+                    package.id
+                    for package in packages
+                    if (package.patient_id, package.service_id) == wanted
+                    and (package.expires_on is None or day <= package.expires_on)
+                ),
+                None,
+            )
+
+        views = []
+        for item in found:
+            day = local_day(item)
+            price = price_on(table.get(item.service_id, []), day)
+            # Serviço gratuito não vira cobrança.
+            if not since <= day <= until or price == 0:
+                continue
+            views.append(
+                Billable(
+                    appointment_id=item.id,
+                    patient_id=item.patient_id,
+                    patient_name=item.patient.name,
+                    service_id=item.service_id,
+                    service_name=item.service.name,
+                    practitioner_name=item.practitioner.name,
+                    starts_at=item.starts_at,
+                    timezone=item.location.timezone,
+                    price=price,
+                    package_id=package_for(item, day),
                 )
-                .order_by(FinancePackageModel.id.desc())
             )
-            if package.expires_on is None or package.expires_on >= today
-        }
-        return [
-            Billable(
-                appointment_id=item.id,
-                patient_id=item.patient_id,
-                patient_name=item.patient.name,
-                service_id=item.service_id,
-                service_name=item.service.name,
-                practitioner_name=item.practitioner.name,
-                starts_at=item.starts_at,
-                timezone=item.location.timezone,
-                price=price_on(table.get(item.service_id, []), local_day(item)),
-                package_id=packages.get((item.patient_id, item.service_id)),
-            )
-            for item in found
-            if since <= local_day(item) <= until
-        ]
+        return views
 
     def create(
         self, payload: ChargeCreate, key: str | None = None, *, context: str = ""
@@ -293,7 +311,9 @@ class Receivables:
         description = (item.description or "").strip()
         if service_id is not None:
             service = self.service(service_id)
-            day = local_day(appointment) if appointment else issued_on
+            # Só quem administra escolhe a data, e com ela o preço antigo.
+            listed_on = issued_on if self.manages else self.ledger.today()
+            day = local_day(appointment) if appointment else listed_on
             unit = self._unit(service.id, day, item.unit_amount, item.discount)
             description = description or service.name
         else:
@@ -336,8 +356,7 @@ class Receivables:
             day = self.ledger.day(payload.occurred_on)
             if charge.patient_id is None:
                 raise FinanceError("no_credit", "Esta cobrança não é de um paciente.")
-            if payload.amount > self.ledger.credit_of(charge.patient_id):
-                raise FinanceError("no_credit", "O paciente não tem esse crédito.")
+            self.ledger.spend_credit(charge.patient_id, payload.amount, day)
             self.ledger.settle(charge, payload.amount)
             self.ledger.post(
                 EntryKind.CREDIT_USE, payload.amount, day, charge=charge,
@@ -543,8 +562,7 @@ class Receivables:
         patient = self.ledger.patient(patient_id)
         if previous is None:
             day = self.ledger.day(payload.occurred_on)
-            if payload.amount > self.ledger.credit_of(patient.id):
-                raise FinanceError("no_credit", "O paciente não tem esse crédito.")
+            self.ledger.spend_credit(patient.id, payload.amount, day)
             self.ledger.post(
                 EntryKind.CREDIT_RETURN, payload.amount, day, patient_id=patient.id,
                 method=payload.method, reference=payload.reference, key=key, digest=digest,

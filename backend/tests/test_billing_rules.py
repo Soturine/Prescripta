@@ -116,8 +116,9 @@ LATE = date(2026, 3, 1)
 @pytest.mark.parametrize(
     ("status", "cancelling", "until"),
     [
-        (Status.ACTIVE, False, None),
-        (Status.TRIALING, False, None),
+        # Renovação que nunca foi avisada não deixa o acesso aberto para sempre.
+        (Status.ACTIVE, False, date(2026, 3, 20)),
+        (Status.TRIALING, False, date(2026, 3, 20)),
         (Status.ACTIVE, True, END),
         (Status.PAST_DUE, False, date(2026, 3, 11)),
         (Status.UNPAID, False, date(2026, 3, 11)),
@@ -126,7 +127,14 @@ LATE = date(2026, 3, 1)
     ],
 )
 def test_until_when_the_organization_writes(status: Status, cancelling: bool, until) -> None:
-    assert access_until(status, period_end=END, late_since=LATE, cancelling=cancelling) == until
+    late = LATE if status in {Status.PAST_DUE, Status.UNPAID} else None
+    assert access_until(status, period_end=END, late_since=late, cancelling=cancelling) == until
+
+
+@pytest.mark.parametrize("status", [Status.CANCELED, Status.PAUSED])
+def test_ending_for_lack_of_payment_does_not_give_the_unpaid_period(status: Status) -> None:
+    ends = {"period_end": date(2027, 3, 1), "late_since": LATE, "cancelling": False}
+    assert access_until(status, **ends) == date(2026, 3, 11)
 
 
 @pytest.mark.parametrize(

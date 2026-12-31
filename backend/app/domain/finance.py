@@ -147,11 +147,65 @@ def check_open(day: date, closed_through: date | None, *, today: date) -> None:
         raise FinanceError("future_date", "A data não pode ser futura.")
 
 
+_DIGITS = re.compile(r"\d+")
+# Dígitos em grupos, com espaço, ponto, barra ou traço no meio.
+_RUN = re.compile(r"\d+(?:[\s./-]{1,3}\d+)*")
+_CARD_SHAPES = {(4, 4, 4, 4), (4, 6, 5), (4, 6, 4)}
+
+
+def _is_card(number: str) -> bool:
+    digits = [int(character) for character in number]
+    if not 13 <= len(digits) <= 19 or not 2 <= digits[0] <= 6 or _is_cnpj(digits):
+        return False
+    doubled = [value * 2 for value in digits[-2::-2]]
+    return (sum(digits[-1::-2]) + sum(value // 10 + value % 10 for value in doubled)) % 10 == 0
+
+
+def _is_cnpj(digits: list[int]) -> bool:
+    if len(digits) != 14:
+        return False
+    for size in (12, 13):
+        weights = [(size - 1 - place) % 8 + 2 for place in range(size)]
+        rest = sum(value * weight for value, weight in zip(digits, weights, strict=False)) % 11
+        if digits[size] != (0 if rest < 2 else 11 - rest):
+            return False
+    return True
+
+
+def _cards(text: str) -> list[tuple[int, int]]:
+    """Onde há número de cartão: a sequência inteira ou um pedaço com cara de cartão."""
+
+    found = []
+    for run in _RUN.finditer(text):
+        groups = [(run.start() + g.start(), run.start() + g.end(), g[0])
+                  for g in _DIGITS.finditer(run[0])]  # fmt: skip
+        if _is_card("".join(number for _, _, number in groups)):
+            found.append((run.start(), run.end()))
+            continue
+        first = 0
+        while first < len(groups):
+            size = 1
+            for wanted in (1, 3, 4):
+                part = [number for _, _, number in groups[first : first + wanted]]
+                shaped = wanted == 1 or tuple(map(len, part)) in _CARD_SHAPES
+                if shaped and _is_card("".join(part)):
+                    found.append((groups[first][0], groups[first + wanted - 1][1]))
+                    size = wanted
+                    break
+            first += size
+    return found
+
+
 def check_card_data(text: str | None) -> None:
     """Número de cartão não pode ser guardado nem por engano, em campo nenhum."""
 
-    for found in re.findall(r"(?<!\d)\d(?:[ .-]?\d){12,18}(?!\d)", text or ""):
-        digits = [int(character) for character in found if character.isdigit()]
-        doubled = [value * 2 for value in digits[-2::-2]]
-        if (sum(digits[-1::-2]) + sum(value // 10 + value % 10 for value in doubled)) % 10 == 0:
-            raise FinanceError("card_data", "Não escreva número de cartão aqui.")
+    if _cards(text or ""):
+        raise FinanceError("card_data", "Não escreva número de cartão aqui.")
+
+
+def hide_card_data(text: str) -> str:
+    """Para texto que a pessoa não escreveu, como o do banco: esconde em vez de recusar."""
+
+    for start, end in reversed(_cards(text)):
+        text = f"{text[:start]}••••{text[end:]}"
+    return text

@@ -90,7 +90,7 @@ def test_a_use_takes_from_the_lot_that_expires_first(shelf: Shelf) -> None:
     shelf.enter("B", 10, day(90))
     shelf.enter("A", 4, day(5))
     item = shelf.ok(f"items/{shelf.item}/exits", {"quantity": 6}, who="nurse")
-    assert {lot["code"]: lot["quantity"] for lot in item["lots"]} == {"B": 8}
+    assert {lot["code"]: lot["quantity"] for lot in item["lots"]} == {"A": 0, "B": 8}
     assert (item["available"], item["low"]) == (8, False)
     shelf.refused("not_enough", 409, f"items/{shelf.item}/exits", {"quantity": 9})
     assert shelf.ok(f"items/{shelf.item}/exits", {"quantity": 4})["low"] is True
@@ -144,6 +144,39 @@ def test_a_lot_has_one_expiry_and_a_code_has_one_item(shelf: Shelf) -> None:
     path = f"/api/stock/items/{shelf.item}"
     body = {"sku": "luva-m", "name": "Luva M", "unit": "caixa", "archived": True}
     assert shelf.keeper.put(path, json=body).json()["detail"]["code"] == "still_in_stock"
+
+
+def test_a_wrong_expiry_is_corrected_once_the_lot_is_empty(shelf: Shelf) -> None:
+    lot = shelf.enter("A", 5, day(400))["lots"][0]["id"]
+    entry = shelf.keeper.get("/api/stock/movements").json()[0]["id"]
+    shelf.ok(f"movements/{entry}/undo", {"reason": "Validade errada"})
+    fixed = shelf.enter("A", 5, day(40))
+    assert [(item["id"], item["expires_on"], item["quantity"]) for item in fixed["lots"]] == [
+        (lot, day(40), 5)
+    ]
+
+
+def test_an_empty_lot_can_be_counted_until_it_expires(shelf: Shelf) -> None:
+    lot = shelf.enter("A", 2, day(5))["lots"][0]["id"]
+    item = shelf.ok(f"items/{shelf.item}/exits", {"quantity": 2})
+    assert [(found["id"], found["quantity"]) for found in item["lots"]] == [(lot, 0)]
+    count = {"lot_id": lot, "counted": 1, "reason": "Havia uma no armário"}
+    assert shelf.ok(f"items/{shelf.item}/counts", count)["available"] == 1
+    shelf.ok(f"items/{shelf.item}/exits", {"quantity": 1})
+    shelf.db.get(StockLotModel, lot).expires_on = TODAY - timedelta(days=1)
+    shelf.db.commit()
+    assert shelf.keeper.get("/api/stock/items").json()[0]["lots"] == []
+
+
+def test_an_archived_item_never_gets_quantity_back(shelf: Shelf) -> None:
+    lot = shelf.enter("A", 2)["lots"][0]["id"]
+    shelf.ok(f"items/{shelf.item}/exits", {"quantity": 2})
+    gone = shelf.keeper.get("/api/stock/movements").json()[0]["id"]
+    body = {"sku": "luva-m", "name": "Luva M", "unit": "caixa", "archived": True}
+    assert shelf.keeper.put(f"/api/stock/items/{shelf.item}", json=body).status_code == 200
+    shelf.refused("archived", 409, f"movements/{gone}/undo", {"reason": "Engano"})
+    count = {"lot_id": lot, "counted": 1, "reason": "Achei uma"}
+    shelf.refused("archived", 409, f"items/{shelf.item}/counts", count)
 
 
 def test_who_uses_does_not_correct_and_another_organization_sees_nothing(

@@ -315,6 +315,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("institution_id", sa.String(100), nullable=False),
         sa.Column("line_sha256", sa.String(64), nullable=False),
+        sa.Column("account", sa.String(60), nullable=False),
         sa.Column("occurred_on", sa.Date(), nullable=False),
         sa.Column("amount", sa.BigInteger(), nullable=False),
         sa.Column("description", sa.String(200), nullable=False),

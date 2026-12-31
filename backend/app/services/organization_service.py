@@ -66,6 +66,19 @@ def digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def refuse_with_subscription(db: Session, institution_id: str, *, running: bool = False) -> None:
+    if running or db.scalar(
+        select(BillingSubscriptionModel.id).where(
+            BillingSubscriptionModel.institution_id == institution_id,
+            BillingSubscriptionModel.status.in_(LIVE),
+            BillingSubscriptionModel.cancelling.is_(False),
+        )
+    ):
+        raise OrganizationError(
+            "subscription_running", "Cancele a assinatura antes de encerrar a organização."
+        )
+
+
 def access_to(institution: InstitutionModel) -> Access:
     return access_for(
         institution.status,
@@ -306,8 +319,7 @@ class OrganizationService:
             raise OrganizationError(
                 "invalid_transition", "Mudança de estado não permitida a partir do estado atual."
             )
-        if target in {OrganizationStatus.DELETION_REQUESTED, OrganizationStatus.ARCHIVED}:
-            self._refuse_with_subscription(institution.id)
+        self._leave_billing(institution.id, target)
         now = datetime.now(UTC)
         institution.status_before_deletion = (
             current.value if target is OrganizationStatus.DELETION_REQUESTED else None
@@ -327,20 +339,17 @@ class OrganizationService:
         self.db.flush()
         return institution
 
-    def _refuse_with_subscription(self, institution_id: str) -> None:
-        """Sair não pode deixar uma cobrança correndo no fornecedor."""
+    def _leave_billing(self, institution_id: str, target: OrganizationStatus) -> None:
+        """Fora do estado ativo ninguém contrata, e sair não deixa cobrança correndo."""
 
-        running = self.db.scalar(
-            select(BillingSubscriptionModel.id).where(
-                BillingSubscriptionModel.institution_id == institution_id,
-                BillingSubscriptionModel.status.in_(LIVE),
-                BillingSubscriptionModel.cancelling.is_(False),
-            )
-        )
-        if running is not None:
-            raise OrganizationError(
-                "subscription_running", "Cancele a assinatura antes de encerrar a organização."
-            )
+        # A assinatura usa este serviço; importar no topo fecharia um círculo.
+        from app.services.subscription_service import close_pages
+
+        if target is OrganizationStatus.ACTIVE:
+            return
+        paid = close_pages(self.db, institution_id)
+        if target in {OrganizationStatus.DELETION_REQUESTED, OrganizationStatus.ARCHIVED}:
+            refuse_with_subscription(self.db, institution_id, running=paid)
 
     def cancel_deletion(self, actor: UserModel) -> InstitutionModel:
         institution = self.get(lock=True)

@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
 from app.api.pagination import TOTAL_HEADER
 from app.api.routes import (
@@ -55,11 +54,11 @@ from app.core.version import APP_VERSION
 from app.database.models import UserModel
 from app.database.seed import seed_demo_data
 from app.database.session import (
+    DbSession,
     SessionLocal,
     current_revision,
     engine,
     expected_revision,
-    get_db,
     init_db,
 )
 from app.database.tenancy import bypasses_row_security
@@ -70,6 +69,7 @@ from app.domain.portal import PortalError
 from app.domain.stock import StockError
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.billing_providers import ProviderUnavailable
 from app.services.clinical_record_service import RecordError
 from app.services.clinical_snapshot import SnapshotIntegrityError
 
@@ -222,7 +222,7 @@ _FINANCE_ERRORS = {
          "discount_above_total", "card_data", "due_before_issue", "payer_required",
          "line_incomplete", "line_differs", "another_patient", "reason_required", "future_date",
          "before_original", "already_expired", "statement_format", "statement_columns",
-         "statement_date", "statement_amount", "day_not_over"),
+         "statement_date", "statement_amount", "statement_side", "too_many", "day_not_over"),
         status.HTTP_422_UNPROCESSABLE_CONTENT,
     ),
 }  # fmt: skip
@@ -253,6 +253,15 @@ def billing_rule(_request: Request, exc: BillingError) -> JSONResponse:
     return JSONResponse(
         {"detail": {"code": exc.code, "message": str(exc)}},
         status_code=_BILLING_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
+@app.exception_handler(ProviderUnavailable)
+def provider_unavailable(_request: Request, _exc: ProviderUnavailable) -> JSONResponse:
+    message = "O fornecedor de cobrança não respondeu. Tente de novo em alguns minutos."
+    return JSONResponse(
+        {"detail": {"code": "provider_unavailable", "message": message}},
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
     )
 
 
@@ -356,7 +365,7 @@ def metrics(
 
 @app.get(f"{settings.api_prefix}/readiness", tags=["health"])
 def readiness(
-    db: Annotated[Session, Depends(get_db)],
+    db: DbSession,
     _current_user: Annotated[
         UserModel, Depends(require_capabilities(Capability.SYSTEM_HEALTH_VIEW))
     ],

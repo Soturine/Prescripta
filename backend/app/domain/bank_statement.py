@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
-from app.domain.finance import MAX_AMOUNT, FinanceError
+from app.domain.finance import MAX_AMOUNT, FinanceError, hide_card_data
 
 MAX_LINES = 5_000
 _COLUMNS = {
@@ -19,6 +19,13 @@ _COLUMNS = {
     "amount": {"valor", "amount", "importe", "value"},
     "description": {"descricao", "descrição", "description", "historico", "histórico", "concepto"},
 }
+# Alguns bancos escrevem todo valor positivo e dizem o sentido em outra coluna.
+_SIDE_COLUMNS = {
+    "tipo", "type", "natureza", "d/c", "c/d", "dc", "cd", "débito/crédito", "debito/credito",
+    "crédito/débito", "credito/debito", "tipo lancamento", "tipo lançamento",
+}  # fmt: skip
+_SIDES = dict.fromkeys(("d", "deb", "debito", "débito", "debit", "saida", "saída", "cargo"), -1)
+_SIDES |= dict.fromkeys(("c", "cred", "credito", "crédito", "credit", "entrada", "abono"), 1)
 
 
 @dataclass(frozen=True)
@@ -55,13 +62,26 @@ def parse_amount(text: str, exponent: int) -> int | None:
 def _parse_day(text: str) -> date | None:
     for pattern in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y"):
         try:
-            return datetime.strptime(text.strip(), pattern).date()
+            day = datetime.strptime(text.strip(), pattern).date()
         except ValueError:
             continue
+        # Fora disso é erro de digitação, e as contas de dias perto dela estourariam.
+        return day if 2000 <= day.year <= 2100 else None
     return None
 
 
-def parse_statement(content: str, exponent: int) -> list[StatementLine]:
+def _side_of(rows: list[list[str]], names: list[str]) -> int | None:
+    """A coluna que diz débito ou crédito. `tipo` também pode dizer Pix ou TED: aí não serve."""
+
+    for place, name in enumerate(names):
+        if name in _SIDE_COLUMNS and any(
+            len(row) == len(names) and row[place].strip().casefold() in _SIDES for row in rows
+        ):
+            return place
+    return None
+
+
+def parse_statement(content: str, exponent: int, *, account: str = "") -> list[StatementLine]:
     text = content.removeprefix("\ufeff").strip("\r\n")
     header = text.split("\n", 1)[0]
     delimiter = max(";\t,", key=header.count)
@@ -80,6 +100,7 @@ def parse_statement(content: str, exponent: int) -> list[StatementLine]:
         )
     if len(rows) > MAX_LINES + 1:
         raise FinanceError("statement_format", f"Envie até {MAX_LINES} linhas por vez.")
+    side = _side_of(rows[1:], names)
     seen: Counter[tuple] = Counter()
     lines = []
     for number, row in enumerate(rows[1:], start=2):
@@ -89,15 +110,22 @@ def parse_statement(content: str, exponent: int) -> list[StatementLine]:
             raise _fail(number, "columns", "o número de colunas não confere.")
         day = _parse_day(row[places["date"]])
         amount = parse_amount(row[places["amount"]], exponent)
-        description = " ".join(row[places["description"]].split())[:200]
+        description = hide_card_data(" ".join(row[places["description"]].split()))[:200]
         if day is None:
             raise _fail(number, "date", "data não reconhecida.")
         if amount is None or not 0 < abs(amount) <= MAX_AMOUNT:
             raise _fail(number, "amount", "valor não reconhecido.")
+        if side is not None:
+            sign = _SIDES.get(row[side].strip().casefold())
+            if sign is None or (sign > 0 > amount):
+                raise _fail(number, "side", "não dá para saber se é débito ou crédito.")
+            amount = sign * abs(amount)
         # Dois Pix iguais no mesmo dia são dois. O mesmo arquivo trazido de novo, não.
         fact = (day, amount, description.casefold())
         seen[fact] += 1
-        key = "\n".join((*map(str, fact), str(seen[fact])))
+        # A mesma tarifa em duas contas também são duas.
+        origin = " ".join(account.split()).casefold()
+        key = "\n".join((origin, *map(str, fact), str(seen[fact])))
         digest = hashlib.sha256(key.encode()).hexdigest()
         lines.append(StatementLine(day, amount, description, digest))
     if not lines:

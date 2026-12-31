@@ -353,6 +353,8 @@ class FinanceStatementLineModel(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     line_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Qual conta do banco, quando a clínica tem mais de uma. Vazio também vale.
+    account: Mapped[str] = mapped_column(String(60), nullable=False)
     occurred_on: Mapped[date] = mapped_column(Date, nullable=False)
     amount: Mapped[int] = mapped_column(BigInteger, nullable=False)
     description: Mapped[str] = mapped_column(String(200), nullable=False)

@@ -128,6 +128,7 @@ GET,/api/finance/payout-rules,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,na
 POST,/api/finance/payout-rules,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/finance/payouts,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/finance/payouts/preview,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/finance/practitioners,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/finance/prices,sim,nao,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao
 POST,/api/finance/prices,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/finance/problems,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
@@ -400,6 +401,8 @@ GET,/api/subscription,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/subscription/cancel,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/subscription/change,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/subscription/checkouts,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/payment,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/subscription/refresh,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/subscription/resume,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/subscription/simulator/{reference},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/subscription/simulator/{reference},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao

@@ -52,11 +52,10 @@ class Control:
 
     # Extrato ------------------------------------------------------------------------------
 
-    def bring(self, content: str) -> StatementImported:
+    def bring(self, content: str, account: str) -> StatementImported:
         settings = self.ledger.lock()
-        lines = parse_statement(content, EXPONENTS.get(settings.currency, 2))
-        for line in lines:
-            check_card_data(line.description)
+        check_card_data(account)
+        lines = parse_statement(content, EXPONENTS.get(settings.currency, 2), account=account)
         known = set(
             self.db.scalars(
                 select(FinanceStatementLineModel.line_sha256).where(
@@ -69,6 +68,7 @@ class Control:
             FinanceStatementLineModel(
                 institution_id=self.institution_id, line_sha256=line.sha256,
                 occurred_on=line.occurred_on, amount=line.amount, description=line.description,
+                account=account,
             )
             for line in fresh
         )  # fmt: skip
@@ -101,7 +101,7 @@ class Control:
             views.append(
                 StatementLineRead(
                     id=line.id, occurred_on=line.occurred_on, amount=line.amount,
-                    description=line.description, entry_id=line.entry_id,
+                    description=line.description, account=line.account, entry_id=line.entry_id,
                     ignored_reason=line.ignored_reason,
                     status="matched" if line.entry_id
                     else "ignored" if line.ignored_reason else "waiting",
@@ -227,6 +227,7 @@ class Control:
     def reopen(self, reason: str) -> ClosingRead:
         """Só o último fechamento reabre, e o retrato dele continua guardado."""
 
+        check_card_data(reason)
         settings = self.ledger.lock()
         closing = self.db.scalar(
             select(FinanceClosingModel)

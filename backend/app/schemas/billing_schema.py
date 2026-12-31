@@ -75,6 +75,11 @@ class PriceChoice(StrictModel):
 
 
 class CheckoutRead(BaseModel):
+    # Vazio quando uma página anterior já tinha sido paga: a assinatura já vale.
+    url: str | None
+
+
+class PaymentPageRead(BaseModel):
     url: str
 
 

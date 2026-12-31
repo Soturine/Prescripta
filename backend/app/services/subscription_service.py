@@ -7,7 +7,7 @@ Nem a volta da página de pagamento nem o conteúdo de um aviso mudam alguma coi
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -23,6 +23,7 @@ from app.database.billing_models import (
 from app.database.models import InstitutionModel, UserModel
 from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.billing import (
+    LATE,
     LIVE,
     NEVER_STARTED,
     BillingError,
@@ -30,7 +31,12 @@ from app.domain.billing import (
     Status,
     access_until,
 )
-from app.domain.organization import PLANS, effective_limits, effective_modules
+from app.domain.organization import (
+    PLANS,
+    OrganizationStatus,
+    effective_limits,
+    effective_modules,
+)
 from app.schemas.billing_schema import (
     BillingPriceCreate,
     BillingPriceRead,
@@ -78,6 +84,56 @@ def is_live(subscription: BillingSubscriptionModel | None) -> bool:
     return subscription is not None and subscription.status in LIVE
 
 
+def open_pages(db: Session, institution_id: str) -> list[BillingCheckoutModel]:
+    return list(
+        db.scalars(
+            select(BillingCheckoutModel)
+            .where(
+                BillingCheckoutModel.institution_id == institution_id,
+                BillingCheckoutModel.status == "open",
+            )
+            .order_by(BillingCheckoutModel.id.desc())
+        )
+    )
+
+
+def close_pages(db: Session, institution_id: str, provider: Provider | None = None) -> bool:
+    """Fecha as páginas de pagamento. `True` se alguma já foi paga: há assinatura correndo."""
+
+    paid = False
+    for page in open_pages(db, institution_id):
+        if provider is None and provider_name() != "off":
+            provider = provider_for(db)
+        if provider is not None:
+            if provider.subscription_of(page.provider_ref) is not None:
+                paid = True
+                continue
+            provider.expire_checkout(page.provider_ref)
+        page.status = "expired"
+    db.flush()
+    return paid
+
+
+def catch_up(db: Session, institution_id: str, provider: Provider) -> tuple[int, int]:
+    """Consulta a assinatura e as páginas abertas: um aviso perdido não deixa ninguém para trás.
+
+    Chame com a organização travada. Devolve quantas consultou e quantas mudaram.
+    """
+
+    known = current(db, institution_id)
+    references = [known.provider_ref] if known and known.status != Status.CANCELED else []
+    for page in open_pages(db, institution_id):
+        found = provider.subscription_of(page.provider_ref)
+        if found is not None and found not in references:
+            references.append(found)
+    changed = 0
+    for reference in references:
+        view = provider.subscription(reference)
+        if view is not None:
+            changed += _apply(db, institution_id, provider, view)[0]
+    return len(references), changed
+
+
 class SubscriptionService:
     """O lado de quem assina. Age só na organização de quem pediu."""
 
@@ -89,7 +145,7 @@ class SubscriptionService:
     def read(self) -> SubscriptionRead:
         subscription = current(self.db, self.institution_id)
         institution = self.user.institution
-        waiting = self._open_checkout()
+        waiting = next(iter(open_pages(self.db, self.institution_id)), None)
         return SubscriptionRead(
             provider=provider_name(),
             subscription=_state(subscription, institution) if subscription else None,
@@ -130,25 +186,21 @@ class SubscriptionService:
             )
         return options
 
-    def _open_checkout(self) -> BillingCheckoutModel | None:
-        return self.db.scalar(
-            select(BillingCheckoutModel)
-            .where(
-                BillingCheckoutModel.institution_id == self.institution_id,
-                BillingCheckoutModel.status == "open",
-            )
-            .order_by(BillingCheckoutModel.id.desc())
-            .limit(1)
-        )
+    def _start(self, *, staying: bool = False) -> Provider:
+        """Trava a organização: dois cliques nunca abrem duas contratações.
 
-    def _start(self) -> Provider:
-        """Trava a organização: dois cliques nunca abrem duas contratações."""
+        `staying`: o pedido põe ou mantém uma cobrança correndo, e só quem está ativo pode fazer.
+        """
 
         if operates_platform(self.institution_id):
             raise BillingError(
                 "operator_organization", "A organização que opera a instalação não assina."
             )
-        OrganizationService(self.db, self.institution_id).get(lock=True)
+        institution = OrganizationService(self.db, self.institution_id).get(lock=True)
+        if staying and institution.status != OrganizationStatus.ACTIVE:
+            raise BillingError(
+                "organization_not_active", "A organização precisa estar ativa para assinar."
+            )
         return provider_for(self.db)
 
     def _price(self, price_id: int) -> BillingPriceModel:
@@ -157,8 +209,15 @@ class SubscriptionService:
             raise BillingError("price_not_found", "Este preço não está mais disponível.")
         return price
 
-    def checkout(self, price_id: int, key: str) -> str:
-        provider = self._start()
+    def refresh(self) -> None:
+        """Quem já pagou e ainda não viu o plano mudar pede para conferir."""
+
+        catch_up(self.db, self.institution_id, self._start())
+
+    def checkout(self, price_id: int, key: str) -> str | None:
+        """Endereço da página de pagamento, ou `None` se uma página anterior já tinha sido paga."""
+
+        provider = self._start(staying=True)
         known = self.db.scalar(
             select(BillingCheckoutModel).where(
                 BillingCheckoutModel.institution_id == self.institution_id,
@@ -176,10 +235,9 @@ class SubscriptionService:
         if is_live(subscription):
             raise BillingError("already_subscribed", "Já existe uma assinatura. Troque o plano.")
         # Só uma página aberta por vez: pagar duas criaria duas assinaturas.
-        while (open_page := self._open_checkout()) is not None:
-            provider.expire_checkout(open_page.provider_ref)
-            open_page.status = "expired"
-            self.db.flush()
+        if close_pages(self.db, self.institution_id, provider):
+            catch_up(self.db, self.institution_id, provider)
+            return None
         ref, url = provider.open_checkout(
             price, trial=subscription is None, key=f"{self.institution_id}:{key}"
         )
@@ -199,8 +257,8 @@ class SubscriptionService:
         self._audit("subscription.checkout_opened", checkout.id)
         return url
 
-    def _live(self) -> tuple[Provider, BillingSubscriptionModel]:
-        provider = self._start()
+    def _live(self, *, staying: bool = False) -> tuple[Provider, BillingSubscriptionModel]:
+        provider = self._start(staying=staying)
         subscription = current(self.db, self.institution_id)
         if not is_live(subscription):
             raise BillingError("not_subscribed", "Não há assinatura em vigor.")
@@ -209,8 +267,10 @@ class SubscriptionService:
     def change(self, price_id: int, key: str) -> None:
         """Subir vale na hora. Descer ou trocar o intervalo vale no fim do período pago."""
 
-        provider, subscription = self._live()
-        price, now = self._price(price_id), subscription.price
+        provider, subscription = self._live(staying=True)
+        now = subscription.price
+        # Ficar no plano que já tem vale mesmo quando o preço saiu das opções.
+        price = now if price_id == now.id else self._price(price_id)
         if price.id == now.id and subscription.pending_price_id is None:
             return  # Pedido repetido depois de já ter valido.
         if subscription.cancelling:
@@ -228,12 +288,23 @@ class SubscriptionService:
         self._follow(provider, subscription, "subscription.changed")
 
     def cancel(self) -> None:
+        """Em dia, vale até o fim do que foi pago. Com fatura em aberto, encerra e a anula."""
+
         provider, subscription = self._live()
-        provider.cancel(subscription.provider_ref)
+        provider.cancel(subscription.provider_ref, at_once=subscription.status in LATE)
         self._follow(provider, subscription, "subscription.cancelled")
 
-    def resume(self) -> None:
+    def payment(self) -> str:
         provider, subscription = self._live()
+        url = provider.payment_page(subscription.provider_ref)
+        if url is None:
+            raise BillingError("nothing_due", "Não há fatura em aberto.")
+        return url
+
+    def resume(self) -> None:
+        provider, subscription = self._live(staying=True)
+        if subscription.period_end < _today():
+            raise BillingError("subscription_ended", "O período pago já terminou. Assine de novo.")
         provider.resume(subscription.provider_ref)
         self._follow(provider, subscription, "subscription.resumed")
 
@@ -242,7 +313,7 @@ class SubscriptionService:
     ) -> None:
         view = provider.subscription(subscription.provider_ref)
         if view is not None:
-            _apply(self.db, self.institution_id, provider.name, view)
+            _apply(self.db, self.institution_id, provider, view)
         self._audit(action, subscription.id)
 
     def _audit(self, action: str, resource_id: int) -> None:
@@ -315,7 +386,7 @@ class SubscriptionNotices:
         view = provider.subscription(reference)
         if view is None:
             return "unknown_subscription"
-        return _apply(self.db, institution_id, provider.name, view)[1]
+        return _apply(self.db, institution_id, provider, view)[1]
 
     def _owner(self, model, reference: str) -> str | None:
         hashed = digest(reference)
@@ -328,7 +399,7 @@ class SubscriptionNotices:
 
 
 def _apply(
-    db: Session, institution_id: str, provider: str, view: SubscriptionView
+    db: Session, institution_id: str, provider: Provider, view: SubscriptionView
 ) -> tuple[bool, str | None]:
     """Copia o que o fornecedor respondeu. Chame com a organização travada.
 
@@ -353,7 +424,7 @@ def _apply(
         if is_live(latest):
             return False, "second_subscription"
         subscription = BillingSubscriptionModel(
-            institution_id=institution_id, provider=provider,
+            institution_id=institution_id, provider=provider.name,
             provider_ref=view.ref, provider_ref_sha256=hashed,
         )  # fmt: skip
         db.add(subscription)
@@ -375,7 +446,11 @@ def _apply(
     db.refresh(subscription)
     changed |= _copy_invoices(db, institution_id, subscription.id, view)
     _close_checkout(db, institution_id, view.checkout_ref)
-    if subscription is latest and view.status not in NEVER_STARTED:
+    if view.status in LIVE:
+        close_pages(db, institution_id, provider)
+    # Assinatura que já acabou só vale na hora em que acaba: depois, manda o que for combinado.
+    counts = view.status in LIVE or changed
+    if subscription is latest and counts and view.status not in NEVER_STARTED:
         institution = OrganizationService(db, institution_id).get()
         institution.plan = subscription.price.plan
         # O período de avaliação combinado à mão acaba quando a assinatura começa.
@@ -417,6 +492,10 @@ def _copy_invoices(
     return changed
 
 
+def _today() -> date:
+    return datetime.now(UTC).date()
+
+
 def _close_checkout(db: Session, institution_id: str, reference: str) -> None:
     checkout = db.scalar(
         select(BillingCheckoutModel).where(
@@ -432,6 +511,11 @@ def _state(
     subscription: BillingSubscriptionModel, institution: InstitutionModel
 ) -> SubscriptionState:
     pending = subscription.pending_price
+    in_order = (
+        subscription.status in {Status.ACTIVE, Status.TRIALING}
+        and not subscription.cancelling
+        and subscription.period_end >= _today()
+    )
     return SubscriptionState(
         price=read_price(subscription.price),
         pending_price=read_price(pending) if pending else None,
@@ -439,7 +523,7 @@ def _state(
         period_end=subscription.period_end,
         cancelling=subscription.cancelling,
         late_since=subscription.late_since,
-        writes_until=institution.subscribed_until,
+        writes_until=None if in_order else institution.subscribed_until,
         synced_at=subscription.synced_at,
     )
 
@@ -507,18 +591,13 @@ class SubscriptionPlatform:
         provider, checked, changed, unavailable = provider_for(self.db), 0, 0, 0
         for institution in self._institutions():
             with acting_for(self.db, institution.id):
-                item = current(self.db, institution.id)
-                if item is None or item.status == Status.CANCELED:
-                    continue
                 OrganizationService(self.db, institution.id).get(lock=True)
-                checked += 1
                 try:
-                    view = provider.subscription(item.provider_ref)
+                    seen, moved = catch_up(self.db, institution.id, provider)
                 except ProviderUnavailable:
                     unavailable += 1
                     continue
-                if view is not None:
-                    changed += _apply(self.db, institution.id, provider.name, view)[0]
+                checked, changed = checked + seen, changed + moved
         notices = SubscriptionNotices(self.db)
         for event in self.db.scalars(
             select(BillingEventModel)

@@ -25,6 +25,8 @@ from app.domain.user import UserRole
 from app.main import app
 from app.services import billing_providers
 from app.services.billing_providers import ProviderUnavailable, SimulatedProvider
+from app.services.organization_archive import purge
+from app.services.organization_service import OrganizationError
 
 ORG = "clinica-b"
 TODAY = datetime.now(UTC).date()
@@ -235,7 +237,7 @@ def test_when_the_provider_is_down_the_reconciliation_catches_up(shop: Shop, mon
     assert shop.read()["subscription"]["status"] == "active"
     # Aviso perdido: o fornecedor mudou e ninguém contou.
     shop.db.expire_all()
-    SimulatedProvider(shop.db).cancel(shop.reference())
+    SimulatedProvider(shop.db).cancel(shop.reference(), at_once=False)
     shop.db.commit()
     assert shop.read()["subscription"]["cancelling"] is False
     result = _ok(shop.operator.post("/api/platform/billing/reconcile"))
@@ -244,7 +246,94 @@ def test_when_the_provider_is_down_the_reconciliation_catches_up(shop: Shop, mon
     assert _ok(shop.operator.post("/api/platform/billing/reconcile"))["changed"] == 0
 
 
+def _pay_unseen(shop: Shop, url: str, monkeypatch) -> None:
+    """O pagamento acontece, mas o aviso chega com a consulta fora do ar."""
+
+    def down(_self, _ref):
+        raise ProviderUnavailable
+
+    with monkeypatch.context() as patch:
+        patch.setattr(SimulatedProvider, "subscription", down)
+        assert shop.pay(url).status_code == 202
+        assert _code(shop.checkout("clinic", key="contratar-0002")) == "provider_unavailable"
+    assert shop.read()["subscription"] is None
+
+
+def test_a_page_already_paid_is_found_instead_of_opening_another(shop: Shop, monkeypatch) -> None:
+    _pay_unseen(shop, _ok(shop.checkout())["url"], monkeypatch)
+    assert _ok(shop.checkout("clinic", key="contratar-0002"))["url"] is None
+    state = shop.read()
+    assert (state["subscription"]["price"]["plan"], state["waiting_checkout"]) == ("practice", None)
+    kinds = select(func.count()).where(BillingSimulatedModel.kind == "subscription")
+    assert shop.db.scalar(kinds) == 1
+
+
+def test_who_already_paid_can_ask_to_check(shop: Shop, monkeypatch) -> None:
+    _pay_unseen(shop, _ok(shop.checkout())["url"], monkeypatch)
+    state = _ok(shop.admin.post("/api/subscription/refresh"))
+    assert (state["subscription"]["status"], state["waiting_checkout"]) == ("active", None)
+
+
+def test_the_reconciliation_finds_a_subscription_nobody_was_told_about(shop: Shop) -> None:
+    url = _ok(shop.checkout())["url"]
+    SimulatedProvider(shop.db).pay_checkout(url.rsplit("/", 1)[1])
+    shop.db.commit()
+    result = _ok(shop.operator.post("/api/platform/billing/reconcile"))
+    assert (result["checked"], result["changed"]) == (1, 1)
+    assert shop.read()["subscription"]["status"] == "active"
+    # A página que ninguém pagou continua como está.
+    assert _ok(shop.operator.post("/api/platform/billing/reconcile"))["changed"] == 0
+
+
 # Trocar, atrasar e cancelar -------------------------------------------------------------------
+
+
+def test_who_owes_can_pay_the_open_invoice(shop: Shop) -> None:
+    shop.subscribe()
+    assert _code(shop.admin.post("/api/subscription/payment")) == "nothing_due"
+    shop.advance("declined")
+    shop.advance("declined")
+    url = _ok(shop.admin.post("/api/subscription/payment"))["url"]
+    page = _ok(shop.admin.get(f"/api/subscription/simulator/{url.rsplit('/', 1)[1]}"))
+    assert (page["status"], page["amount"], page["trial_days"]) == ("open", 10_000, 0)
+    assert _code(shop.pay(url, "declined")) == "payment_declined"
+    assert shop.pay(url).status_code == 202
+    state = shop.read()
+    assert state["subscription"]["status"] == "active"
+    assert {item["status"] for item in state["invoices"]} == {"paid"}
+    assert _code(shop.pay(url)) == "checkout_closed"
+
+
+def test_cancelling_what_is_not_paid_ends_it_and_lets_start_again(shop: Shop) -> None:
+    shop.subscribe("clinic_year")
+    shop.advance("declined")
+    state = _ok(shop.admin.post("/api/subscription/cancel"))
+    assert state["subscription"]["status"] == "canceled"
+    # O ano que não foi pago não vira acesso: fica só a carência.
+    assert state["subscription"]["writes_until"] == str(TODAY + timedelta(days=10))
+    assert {item["status"] for item in state["invoices"]} == {"paid", "void"}
+    again = _ok(shop.checkout(key="voltar-00001"))["url"]
+    assert shop.pay(again).status_code == 202
+    assert shop.read()["subscription"]["status"] == "active"
+
+
+def test_a_cancellation_is_undone_only_while_the_period_runs(shop: Shop) -> None:
+    shop.subscribe()
+    _ok(shop.admin.post("/api/subscription/cancel"))
+    item = shop.db.scalar(
+        select(BillingSubscriptionModel).execution_options(populate_existing=True)
+    )
+    item.period_end = TODAY - timedelta(days=1)
+    shop.db.commit()
+    assert _code(shop.admin.post("/api/subscription/resume")) == "subscription_ended"
+
+
+def test_a_downgrade_waiting_is_given_up_even_when_the_price_was_retired(shop: Shop) -> None:
+    shop.subscribe("clinic")
+    _ok(shop.change("practice"))
+    _ok(shop.operator.post(f"/api/platform/billing/prices/{shop.prices['clinic']}/retire"))
+    state = _ok(shop.change("clinic", key="trocar-00002"))["subscription"]
+    assert (state["price"]["plan"], state["pending_price"]) == ("clinic", None)
 
 
 def test_going_up_is_immediate_and_going_down_waits_for_the_period(shop: Shop) -> None:
@@ -321,6 +410,38 @@ def test_leaving_the_system_needs_the_subscription_cancelled(shop: Shop) -> None
     assert _code(answer) == "subscription_running", answer.text
     _ok(shop.admin.post("/api/subscription/cancel"))
     assert shop.admin.post("/api/organization/deletion", json=asked).status_code == 200
+    # Desfazer o cancelamento deixaria a cobrança correndo depois da exclusão.
+    assert _code(shop.admin.post("/api/subscription/resume")) == "organization_not_active"
+    refused = shop.checkout(key="contratar-0002")
+    assert _code(refused) == "organization_not_active"
+
+
+def test_asking_to_leave_closes_the_payment_page(shop: Shop) -> None:
+    url = _ok(shop.checkout())["url"]
+    asked = {"password": "Admin@12345", "confirmation": ORG, "reason": "Fechando"}
+    assert shop.admin.post("/api/organization/deletion", json=asked).status_code == 200
+    assert _code(shop.pay(url)) == "checkout_closed"
+
+
+def test_what_was_paid_before_asking_to_leave_still_needs_cancelling(shop: Shop) -> None:
+    """O aviso não chegou, mas a página já foi paga: há uma assinatura correndo."""
+
+    url = _ok(shop.checkout())["url"]
+    SimulatedProvider(shop.db).pay_checkout(url.rsplit("/", 1)[1])
+    shop.db.commit()
+    asked = {"password": "Admin@12345", "confirmation": ORG, "reason": "Fechando"}
+    answer = shop.admin.post("/api/organization/deletion", json=asked)
+    assert _code(answer) == "subscription_running"
+
+
+def test_nothing_is_erased_while_a_subscription_would_go_on(shop: Shop) -> None:
+    shop.subscribe()
+    organization = shop.organization()
+    organization.status, organization.purge_after = "deletion_requested", datetime.now(UTC)
+    shop.db.commit()
+    with pytest.raises(OrganizationError, match="assinatura"):
+        purge(shop.db, ORG)
+    shop.db.rollback()
 
 
 # Quem pode ------------------------------------------------------------------------------------
@@ -352,6 +473,29 @@ def test_the_operator_does_not_change_by_hand_a_plan_that_is_subscribed(shop: Sh
     assert _code(answer) == "plan_from_subscription"
     kept = shop.operator.put(path, json={"plan": "practice", "limits": {"users": 9}})
     assert kept.status_code == 200, kept.text
+
+
+def test_after_the_subscription_ends_the_operator_can_agree_a_plan_by_hand(shop: Shop) -> None:
+    shop.subscribe()
+    _ok(shop.admin.post("/api/subscription/cancel"))
+    shop.advance()
+    write = {"name": "Clínica B"}
+    assert _code(shop.admin.patch("/api/organization", json=write)) == "organization_read_only"
+    path = f"/api/platform/organizations/{ORG}/plan"
+    assert shop.operator.put(path, json={"plan": "complete"}).status_code == 200
+    assert shop.admin.patch("/api/organization", json=write).status_code == 200
+    # Um aviso atrasado da assinatura que acabou não desfaz o combinado.
+    assert _send(*shop.notice()).status_code == 200
+    assert shop.organization().plan == "complete"
+    assert shop.admin.patch("/api/organization", json=write).status_code == 200
+
+
+def test_with_billing_off_the_plan_goes_back_to_the_operator(shop: Shop, monkeypatch) -> None:
+    shop.subscribe()
+    monkeypatch.setattr(billing_providers, "settings", replace(settings, billing_provider="off"))
+    path = f"/api/platform/organizations/{ORG}/plan"
+    assert shop.operator.put(path, json={"plan": "complete"}).status_code == 200
+    assert shop.organization().subscribed_until is None
 
 
 def test_a_retired_price_leaves_the_options_and_keeps_who_has_it(shop: Shop) -> None:

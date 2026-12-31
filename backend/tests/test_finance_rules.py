@@ -113,14 +113,20 @@ def test_a_closed_month_takes_no_entry() -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["4111 1111 1111 1111", "cartão 5555-5555-5555-4444", "pago 378282246310005 ok"]
+    "text", ["4111 1111 1111 1111", "cartão 5555-5555-5555-4444", "pago 378282246310005 ok",
+             "4111\u00a01111  1111/1111"]
 )
 def test_a_card_number_is_never_kept(text: str) -> None:
     _refused(lambda: check_card_data(text), "card_data")
 
 
 @pytest.mark.parametrize(
-    "text", [None, "", "NSU 004512", "E1234567820261231abcdef", "4111 1111 1111 1112"]
+    "text",
+    [
+        None, "", "NSU 004512", "E1234567820261231abcdef", "4111 1111 1111 1112",
+        # CNPJ que passa na conta do cartão: 14 dígitos só são cartão com começo de cartão.
+        "29141777000158",
+    ],  # fmt: skip
 )
 def test_a_common_reference_is_accepted(text: str | None) -> None:
     check_card_data(text)

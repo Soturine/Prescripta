@@ -20,9 +20,10 @@ from app.database.clinic_models import ClinicAppointmentModel
 from app.database.finance_models import (
     FinanceChargeModel,
     FinanceEntryModel,
+    FinancePackageModel,
     FinancePostingModel,
 )
-from app.database.models import AuditEventModel, InstitutionModel
+from app.database.models import AuditEventModel, InstitutionModel, UserModel
 from app.services.organization_archive import export_bytes, purge
 
 TODAY = datetime.now(SP).date()
@@ -224,6 +225,30 @@ def test_the_desk_charges_the_list_price_and_nothing_else(money: Money) -> None:
                         lines=[visit | {"unit_amount": 15_000}])["total"] == 15_000  # fmt: skip
 
 
+def test_the_desk_never_reaches_back_for_an_older_price(money: Money) -> None:
+    money.price(18_000, days_ago=1)
+    line = {"service_id": money.clinic.ids["service"]}
+    body = {"issued_on": day(-10), "due_on": day(1), "payer_name": "Escola", "lines": [line]}
+    assert money.ok("POST", "charges", body, who="reception")["total"] == 18_000
+    assert money.ok("POST", "charges", body)["total"] == 15_000
+
+
+def test_a_visit_that_costs_nothing_does_not_wait_to_be_charged(money: Money) -> None:
+    money.price(0)
+    money.visit()
+    assert money.ok("GET", f"billable?since={day(-5)}&until={day(0)}") == []
+
+
+def test_a_period_with_too_many_visits_says_so_instead_of_hiding_some(
+    money: Money, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.services.finance_receivables.MAX_BILLABLE", 1)
+    money.visit(hour=8)
+    assert len(money.ok("GET", f"billable?since={day(-5)}&until={day(0)}")) == 1
+    money.visit(hour=9)
+    money.refused("too_many", 422, "GET", f"billable?since={day(-5)}&until={day(0)}")
+
+
 def test_a_service_without_a_price_waits_for_one(money: Money) -> None:
     old = money.visit(days_ago=80)
     body = {"due_on": day(1), "lines": [{"appointment_id": old}]}
@@ -257,7 +282,7 @@ def test_a_card_number_is_refused_wherever_text_goes_in(money: Money) -> None:
             "description": "x"}]}),
         ("bills", bill | {"payee_name": CARD}),
         ("bills", bill | {"description": CARD}),
-        ("statement", {"content": f"data;valor;descrição\n01/01/2026;1,00;{CARD}\n"}),
+        ("statement", {"content": "data;valor;descrição\n01/01/2026;1,00;x\n", "account": CARD}),
     ):  # fmt: skip
         money.refused("card_data", 422, "POST", route, body)
     assert "4111" not in money.call("GET", path).text
@@ -304,6 +329,31 @@ def _package(money: Money, who: str = "reception", **extra: Any) -> dict:
     body = {"patient_id": ids["patient"], "service_id": ids["service"], "sessions": 2,
             "due_on": day(5)}  # fmt: skip
     return money.ok("POST", "packages", body | extra, who=who)
+
+
+def test_credit_is_never_spent_before_it_arrived(money: Money) -> None:
+    patient = f"patients/{money.clinic.ids['patient']}/credit"
+    charge = money.charge(issued_on=day(-6))
+    money.ok("POST", patient, {"amount": 5_000, "method": "pix", "occurred_on": day(-2)})
+    path, early = f"charges/{charge['id']}/credit", {"amount": 1, "occurred_on": day(-3)}
+    money.refused("no_credit", 409, "POST", path, early)
+    money.refused("no_credit", 409, "POST", f"{patient}/returns", early | {"method": "pix"})
+    money.ok("POST", path, {"amount": 4_000})
+    # O que já foi gasto depois também conta para uma data anterior.
+    money.refused("no_credit", 409, "POST", path, {"amount": 1_001, "occurred_on": day(-1)})
+    money.ok("POST", path, {"amount": 1_000, "occurred_on": day(-1)})
+
+
+def test_a_package_that_covered_the_day_of_the_visit_is_offered_after_it_expires(
+    money: Money,
+) -> None:
+    package = _package(money, expires_on=day(0))
+    money.db.get(FinancePackageModel, package["id"]).expires_on = TODAY - timedelta(days=1)
+    money.db.commit()
+    money.visit(days_ago=3)
+    money.visit(days_ago=0, hour=0)
+    found = money.ok("GET", f"billable?since={day(-5)}&until={day(0)}")
+    assert [item["package_id"] for item in found] == [package["id"], None]
 
 
 def test_a_package_counts_sessions_and_the_visit_is_not_charged_again(money: Money) -> None:
@@ -433,6 +483,17 @@ def test_a_rule_for_the_service_wins_over_the_general_one(money: Money) -> None:
     assert _preview(money)["total"] == 1_500
 
 
+def test_who_left_the_clinic_still_gets_the_last_payout(money: Money) -> None:
+    money.pay(money.charge(), 15_000)
+    _rule(money)
+    doctor = money.db.get(UserModel, money.clinic.ids["doctor"])
+    doctor.is_active = False
+    money.db.commit()
+    left = {"id": doctor.id, "name": doctor.name, "active": False}
+    assert left in money.ok("GET", "practitioners")
+    assert _pay_out(money, 9_000)["total"] == 9_000
+
+
 # Extrato --------------------------------------------------------------------------------------
 
 
@@ -459,6 +520,15 @@ def test_the_statement_only_joins_what_a_person_confirms(money: Money) -> None:
     assert money.ok("POST", f"statement/{line['id']}/reopen")["status"] == "waiting"
 
 
+def test_each_bank_account_keeps_its_own_lines(money: Money) -> None:
+    content = f"data;valor;descrição\n{day(0)};-9,90;TARIFA\n"
+    for account in ("Banco A", "Banco B"):
+        body = {"content": content, "account": account}
+        assert money.ok("POST", "statement", body) == {"added": 1, "repeated": 0}
+        assert money.ok("POST", "statement", body) == {"added": 0, "repeated": 1}
+    assert {line["account"] for line in money.ok("GET", "statement")} == {"Banco A", "Banco B"}
+
+
 # Fechamento, indicadores e exportação ---------------------------------------------------------
 
 
@@ -473,6 +543,7 @@ def test_a_closed_period_takes_no_more_entries_and_reopens_with_a_reason(money: 
     money.refused("period_closed", 409, "POST", f"charges/{charge['id']}/receipts", late)
     money.pay(charge, 1)
     assert money.clean()
+    money.refused("card_data", 422, "POST", "closings/reopen", {"reason": CARD})
     money.ok("POST", "closings/reopen", {"reason": "Faltou um recibo"})
     money.ok("POST", f"charges/{charge['id']}/receipts", late)
     money.refused("nothing_closed", 409, "POST", "closings/reopen", {"reason": "De novo"})
@@ -601,7 +672,14 @@ def test_without_the_module_there_is_no_finance(money: Money) -> None:
 
 
 def test_the_currency_is_chosen_before_the_first_entry(money: Money) -> None:
+    content = f"data;valor;descrição\n{day(0)};-9,90;TARIFA\n"
+    money.ok("POST", "statement", {"content": content})
     assert money.ok("PUT", "settings", {"currency": "EUR"})["currency"] == "EUR"
+    # 150,00 reais não viram 150,00 euros: preço e extrato da moeda anterior saem.
+    assert money.ok("GET", "prices") == money.ok("GET", "statement") == []
+    money.price()
+    assert money.ok("PUT", "settings", {"currency": "EUR"})["currency"] == "EUR"
+    assert len(money.ok("GET", "prices")) == 1
     money.charge()
     money.refused("currency_locked", 409, "PUT", "settings", {"currency": "BRL"})
     settings = money.ok("GET", "settings", who="reception")

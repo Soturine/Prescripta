@@ -4837,8 +4837,15 @@
       "CheckoutRead": {
         "properties": {
           "url": {
-            "title": "Url",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
           }
         },
         "required": [
@@ -8643,6 +8650,29 @@
         ],
         "title": "FieldType",
         "type": "string"
+      },
+      "FinancePractitioner": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active"
+        ],
+        "title": "FinancePractitioner",
+        "type": "object"
       },
       "FinanceProblem": {
         "properties": {
@@ -18250,6 +18280,19 @@
         "title": "PatientUpdate",
         "type": "object"
       },
+      "PaymentPageRead": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "PaymentPageRead",
+        "type": "object"
+      },
       "PayoutCreate": {
         "additionalProperties": false,
         "properties": {
@@ -26263,6 +26306,12 @@
       "StatementImport": {
         "additionalProperties": false,
         "properties": {
+          "account": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Account",
+            "type": "string"
+          },
           "content": {
             "maxLength": 500000,
             "minLength": 1,
@@ -26296,6 +26345,10 @@
       },
       "StatementLineRead": {
         "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
           "amount": {
             "title": "Amount",
             "type": "integer"
@@ -26357,6 +26410,7 @@
           "occurred_on",
           "amount",
           "description",
+          "account",
           "status",
           "ignored_reason",
           "entry_id",
@@ -39547,6 +39601,65 @@
           }
         ],
         "summary": "Preview Payout",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/finance/practitioners": {
+      "get": {
+        "description": "Inclui quem já saiu e ainda pode ter repasse a receber.",
+        "operationId": "list_practitioners_api_finance_practitioners_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FinancePractitioner"
+                  },
+                  "title": "Response List Practitioners Api Finance Practitioners Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Practitioners",
         "tags": [
           "finance"
         ]
@@ -58427,6 +58540,115 @@
           }
         ],
         "summary": "Open Checkout",
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/subscription/payment": {
+      "post": {
+        "operationId": "open_payment_page_api_subscription_payment_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentPageRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Payment Page",
+        "tags": [
+          "subscription"
+        ]
+      }
+    },
+    "/api/subscription/refresh": {
+      "post": {
+        "description": "Consulta o fornecedor na hora, para quem pagou e o aviso não chegou.",
+        "operationId": "refresh_subscription_api_subscription_refresh_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh Subscription",
         "tags": [
           "subscription"
         ]

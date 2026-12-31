@@ -65,7 +65,8 @@ class StockService:
                 expired=is_expired(lot.expires_on, today),
             )
             for lot in item.lots
-            if lot.quantity
+            # Lote zerado ainda pode ser contado, enquanto não vence.
+            if lot.quantity or not is_expired(lot.expires_on, today)
         ]  # fmt: skip
         available = sum(lot.quantity for lot in lots if not lot.expired)
         return StockItemRead(
@@ -155,8 +156,7 @@ class StockService:
 
     def enter(self, item_id: int, payload: StockEntry, key: str | None) -> StockItemRead:
         def act(item: StockItemModel, stamp: dict) -> None:
-            if item.archived:
-                raise StockError("archived", "Este item está arquivado.")
+            self._refuse_archived(item)
             if is_expired(payload.expires_on, self.today()):
                 raise StockError("already_expired", "Este lote já venceu.")
             lot = next((lot for lot in item.lots if lot.code == payload.lot), None)
@@ -167,7 +167,13 @@ class StockService:
                 self.db.add(lot)
                 self.db.flush()
             elif lot.expires_on != payload.expires_on:
-                raise StockError("lot_differs", "Este lote já está registrado com outra validade.")
+                if lot.quantity:
+                    raise StockError(
+                        "lot_differs", "Este lote já está registrado com outra validade."
+                    )
+                # Vazio, dá para corrigir a validade digitada errado.
+                lot.expires_on = payload.expires_on
+                self._audit("stock.lot.expiry_corrected", lot.id)
             self._move(lot, Move.ENTRY, payload.quantity, stamp)
 
         return self._once(item_id, key, f"entry {payload.model_dump_json()}", act)
@@ -183,6 +189,13 @@ class StockService:
                 self._move(lots[lot_id], Move.EXIT, -part, stamp, reason=payload.reason)
 
         return self._once(item_id, key, f"exit {payload.model_dump_json()}", act)
+
+    @staticmethod
+    def _refuse_archived(item: StockItemModel) -> None:
+        """Voltaria a ter quantidade fora da lista que todos veem."""
+
+        if item.archived:
+            raise StockError("archived", "Este item está arquivado.")
 
     @staticmethod
     def _lot(item: StockItemModel, lot_id: int) -> StockLotModel:
@@ -202,6 +215,7 @@ class StockService:
 
     def count(self, item_id: int, payload: StockCount, key: str | None) -> StockItemRead:
         def act(item: StockItemModel, stamp: dict) -> None:
+            self._refuse_archived(item)
             lot = self._lot(item, payload.lot_id)
             if payload.counted == lot.quantity:
                 raise StockError("count_matches", "A contagem é igual ao registrado.")
@@ -225,6 +239,7 @@ class StockService:
             select(StockMovementModel.id).where(StockMovementModel.reverses_id == movement.id)
         ):
             raise StockError("already_undone", "Este movimento já foi desfeito.")
+        self._refuse_archived(item)
         lot = self._lot(item, movement.lot_id)
         if lot.quantity < movement.quantity:
             raise StockError("not_enough", "Parte desta entrada já saiu.")

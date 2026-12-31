@@ -32,9 +32,11 @@ from app.domain.finance import (
     split,
     state_of,
 )
+from app.domain.user import Capability
 from app.schemas.finance_schema import (
     BillCreate,
     BillRead,
+    FinancePractitioner,
     PayoutCreate,
     PayoutItemRead,
     PayoutPreview,
@@ -218,6 +220,22 @@ class Payables:
         if found is None:
             raise FinanceError("practitioner_not_found", "Profissional não encontrado.")
         return found
+
+    def practitioners(self) -> list[FinancePractitioner]:
+        attended = select(ClinicAppointmentModel.practitioner_id).where(
+            ClinicAppointmentModel.institution_id == self.institution_id
+        )
+        served = set(self.db.scalars(attended.distinct()))
+        return [
+            FinancePractitioner(id=person.id, name=person.name, active=person.is_active)
+            for person in self.db.scalars(
+                select(UserModel)
+                .where(UserModel.institution_id == self.institution_id)
+                .order_by(UserModel.is_active.desc(), UserModel.name)
+            )
+            if person.id in served
+            or (person.is_active and Capability.ENCOUNTER_CONDUCT in (person.capabilities or []))
+        ]
 
     def rules(self) -> list[PayoutRuleRead]:
         return [

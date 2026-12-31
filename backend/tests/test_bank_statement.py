@@ -78,7 +78,15 @@ def test_two_equal_payments_are_two_and_the_same_file_is_the_same() -> None:
         ('data;valor;descrição\n"02/01/2026;1,00;x\n', "statement_format"),
         ("data;valor;descrição\n02/01/2026;1,00\n", "statement_columns"),
         ("data;valor;descrição\n31/02/2026;1,00;x\n", "statement_date"),
+        ("data;valor;descrição\n31/12/9999;1,00;x\n", "statement_date"),
+        ("data;valor;descrição\n01/01/0001;1,00;x\n", "statement_date"),
         ("data;valor;descrição\n02/01/2026;1.234;x\n", "statement_amount"),
+        # O tipo diz crédito e o valor diz débito; ou só parte das linhas diz o tipo.
+        ("data;valor;descrição;tipo\n02/01/2026;-1,00;x;C\n", "statement_side"),
+        (
+            "data;valor;descrição;tipo\n02/01/2026;1,00;x;PIX\n02/01/2026;1,00;x;D\n",
+            "statement_side",
+        ),
         ("data;valor;descrição\n02/01/2026;0,00;x\n", "statement_amount"),
     ],
 )
@@ -87,3 +95,28 @@ def test_a_file_with_a_problem_changes_nothing(content: str, code: str) -> None:
         parse_statement(content, 2)
     assert refused.value.code == code
     assert refused.value.line == (None if code == "statement_format" else 2)
+
+
+def test_a_column_that_says_debit_gives_the_sign() -> None:
+    content = (
+        "data;valor;descrição;tipo\n02/01/2026;50,00;ENERGIA;D\n02/01/2026;-9,90;TARIFA;Débito\n"
+        "03/01/2026;20,00;PIX ANA;c\n"
+    )
+    assert [line.amount for line in parse_statement(content, 2)] == [-5_000, -990, 2_000]
+
+
+def test_a_column_about_the_channel_says_nothing_about_the_sign() -> None:
+    content = "data;valor;descrição;tipo\n02/01/2026;50,00;ANA;PIX\n02/01/2026;-3,00;LUZ;TED\n"
+    assert [line.amount for line in parse_statement(content, 2)] == [5_000, -300]
+
+
+def test_a_card_number_written_by_the_bank_is_hidden_and_the_file_still_comes_in() -> None:
+    content = "data;valor;descrição\n02/01/2026;50,00;COMPRA 4111 1111 1111 1111 LOJA\n"
+    assert parse_statement(content, 2)[0].description == "COMPRA •••• LOJA"
+
+
+def test_the_same_movement_in_two_accounts_is_two() -> None:
+    content = "data;valor;descrição\n02/01/2026;-9,90;TARIFA\n"
+    first, second = (parse_statement(content, 2, account=name)[0] for name in ("Banco A", "B"))
+    assert first.sha256 != second.sha256
+    assert parse_statement(content, 2, account=" banco  a ")[0].sha256 == first.sha256

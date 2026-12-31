@@ -3,12 +3,11 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query, status
-from sqlalchemy.orm import Session
 
 from app.api.pagination import PageParams
 from app.core.auth import require_any_capability, require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.stock_schema import (
     StockCount,
@@ -24,7 +23,6 @@ from app.schemas.stock_schema import (
 from app.services.stock_service import StockService
 
 router = APIRouter(prefix="/stock", tags=["stock"])
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _user(

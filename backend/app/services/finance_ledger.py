@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -21,7 +21,9 @@ from app.database.finance_models import (
     FinanceChargeModel,
     FinanceEntryModel,
     FinancePostingModel,
+    FinancePriceModel,
     FinanceSettingsModel,
+    FinanceStatementLineModel,
 )
 from app.database.models import PatientModel, UserModel
 from app.domain.finance import (
@@ -89,8 +91,13 @@ class Ledger:
 
     def choose_currency(self, currency: str) -> FinanceSettingsModel:
         settings = self.lock()
-        if currency != settings.currency and self.has_entries():
+        if currency == settings.currency:
+            return settings
+        if self.has_entries():
             raise FinanceError("currency_locked", "Já há lançamentos. A moeda não muda mais.")
+        # Um valor guardado não sabe a própria moeda: 150,00 reais virariam 150,00 euros.
+        for model in (FinancePriceModel, FinanceStatementLineModel):
+            self.db.execute(delete(model).where(model.institution_id == self.institution_id))
         settings.currency = currency
         self.audit("finance.settings.changed", "finance_settings", self.institution_id)
         return settings
@@ -263,6 +270,29 @@ class Ledger:
                 FinancePostingModel.account == Account.PATIENT_CREDIT,
             )
         )
+
+    def spend_credit(self, patient_id: int, amount: int, day: date) -> None:
+        """O crédito precisa existir naquele dia e continuar cobrindo o que veio depois."""
+
+        moved = self.db.execute(
+            select(FinanceEntryModel.occurred_on, -func.sum(FinancePostingModel.amount))
+            .join(FinancePostingModel.entry)
+            .where(
+                FinanceEntryModel.institution_id == self.institution_id,
+                FinanceEntryModel.patient_id == patient_id,
+                FinancePostingModel.account == Account.PATIENT_CREDIT,
+            )
+            .group_by(FinanceEntryModel.occurred_on)
+            .order_by(FinanceEntryModel.occurred_on)
+        ).all()
+        held = sum(value for when, value in moved if when <= day)
+        lowest = held
+        for when, value in moved:
+            if when > day:
+                held += value
+                lowest = min(lowest, held)
+        if amount > lowest:
+            raise FinanceError("no_credit", "O paciente não tinha esse crédito nesta data.")
 
     # Conferência --------------------------------------------------------------------------
 

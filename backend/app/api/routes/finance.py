@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.pagination import PageParams
 from app.core.auth import require_any_capability, require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.reports.csv_exporter import export_csv_bytes
 from app.schemas.clinic_schema import ScheduleDate
@@ -26,6 +26,7 @@ from app.schemas.finance_schema import (
     ClosingCreate,
     ClosingRead,
     Explained,
+    FinancePractitioner,
     FinanceProblem,
     FinanceReport,
     FinanceSettingsRead,
@@ -53,7 +54,6 @@ from app.services.finance_payables import Payables
 from app.services.finance_receivables import Receivables
 
 router = APIRouter(prefix="/finance", tags=["finance"])
-DbSession = Annotated[Session, Depends(get_db)]
 _any = require_any_capability(Capability.FINANCE_RECEIVE, Capability.FINANCE_MANAGE)
 _manage = require_capabilities(Capability.FINANCE_MANAGE)
 
@@ -257,6 +257,13 @@ def cancel_bill(bill_id: int, payload: Explained, bills: Bills) -> BillRead:
     return bills.read(bills.cancel(bill_id, payload.reason))
 
 
+@router.get("/practitioners")
+def list_practitioners(bills: Bills) -> list[FinancePractitioner]:
+    """Inclui quem já saiu e ainda pode ter repasse a receber."""
+
+    return bills.practitioners()
+
+
 @router.get("/payout-rules")
 def list_payout_rules(bills: Bills) -> list[PayoutRuleRead]:
     return bills.rules()
@@ -279,7 +286,7 @@ def create_payout(payload: PayoutCreate, bills: Bills, key: Key = None) -> BillR
 
 @router.post("/statement", status_code=CREATED)
 def import_statement(payload: StatementImport, checks: Checks) -> StatementImported:
-    return checks.bring(payload.content)
+    return checks.bring(payload.content, payload.account)
 
 
 @router.get("/statement")

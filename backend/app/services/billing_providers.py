@@ -72,11 +72,18 @@ class Provider(Protocol):
 
     def expire_checkout(self, ref: str) -> None: ...
 
+    def subscription_of(self, checkout_ref: str) -> str | None:
+        """A assinatura que nasceu desta página, se alguém já pagou."""
+
     def subscription(self, ref: str) -> SubscriptionView | None: ...
 
     def change(self, ref: str, price: BillingPriceModel, *, at_once: bool, key: str) -> None: ...
 
-    def cancel(self, ref: str) -> None: ...
+    def cancel(self, ref: str, *, at_once: bool) -> None:
+        """No fim do período ou já. Encerrar já anula a fatura em aberto."""
+
+    def payment_page(self, ref: str) -> str | None:
+        """Endereço para pagar a fatura em aberto, se houver."""
 
     def resume(self, ref: str) -> None: ...
 
@@ -128,6 +135,10 @@ class SimulatedProvider:
         if item is not None and item.data["status"] == "open":
             self._save(item, status="expired")
 
+    def subscription_of(self, checkout_ref: str) -> str | None:
+        item = self.db.get(BillingSimulatedModel, checkout_ref, populate_existing=True)
+        return item.data.get("subscription") if item else None
+
     def subscription(self, ref: str) -> SubscriptionView | None:
         # Sem trava: quem chama já está com a organização travada, e a ordem inversa daria impasse.
         item = self.db.get(BillingSimulatedModel, ref, populate_existing=True)
@@ -173,8 +184,22 @@ class SimulatedProvider:
 
         self._once(key, ["change", ref, price.id, at_once], apply)
 
-    def cancel(self, ref: str) -> None:
-        self._save(self._existing(ref), cancelling=True, pending=None)
+    def cancel(self, ref: str, *, at_once: bool) -> None:
+        item = self._existing(ref)
+        if not at_once:
+            self._save(item, cancelling=True, pending=None)
+            return
+        rows = [
+            row | {"status": "void"} if row["status"] == "open" else row
+            for row in item.data["invoices"]
+        ]
+        self._save(item, status=Status.CANCELED, pending=None, invoices=rows)
+
+    def payment_page(self, ref: str) -> str | None:
+        invoice = next(
+            (row for row in self._existing(ref).data["invoices"] if row["status"] == "open"), None
+        )
+        return f"/simulated-checkout/{invoice['ref']}" if invoice else None
 
     def resume(self, ref: str) -> None:
         self._save(self._existing(ref), cancelling=False)
@@ -184,6 +209,21 @@ class SimulatedProvider:
     def checkout(self, ref: str) -> dict[str, Any] | None:
         item = self._get(ref, "checkout")
         return dict(item.data) if item else None
+
+    def invoice(self, ref: str, invoice_ref: str) -> dict[str, Any]:
+        data = self._existing(ref).data
+        row = next(row for row in data["invoices"] if row["ref"] == invoice_ref)
+        return {"status": row["status"], "price": data["price"] | {"amount": row["amount"]},
+                "trial": False}  # fmt: skip
+
+    def pay_invoice(self, ref: str, invoice_ref: str) -> None:
+        if self.invoice(ref, invoice_ref)["status"] != "open":
+            raise BillingError("checkout_closed", "Esta página de pagamento não vale mais.")
+        self._settle(self._existing(ref))
+
+    def _settle(self, item: BillingSimulatedModel) -> None:
+        rows = [_settled(row, _today()) for row in item.data["invoices"]]
+        self._save(item, status=Status.ACTIVE, late=None, invoices=rows)
 
     def pay_checkout(self, ref: str) -> str:
         """Quem está na página confirma. Nasce a assinatura e sai o aviso."""
@@ -212,7 +252,7 @@ class SimulatedProvider:
             "invoices": [] if trial else [_invoice(price, price["amount"], today)],
         }
         self.db.add(BillingSimulatedModel(ref=subscription, kind="subscription", data=data))
-        self._save(item, status="complete")
+        self._save(item, status="complete", subscription=subscription)
         return subscription
 
     def advance(self, ref: str, *, paid: bool) -> None:
@@ -227,8 +267,7 @@ class SimulatedProvider:
                 self._slide(item, (late - today).days + GRACE_DAYS + 1)
                 self._save(item, status=Status.UNPAID)
                 return
-            rows = [_settled(row, today) for row in item.data["invoices"]]
-            self._save(item, status=Status.ACTIVE, late=None, invoices=rows)
+            self._settle(item)
             return
         if status not in {Status.ACTIVE, Status.TRIALING}:
             raise BillingError("subscription_ended", "Esta assinatura já terminou.")

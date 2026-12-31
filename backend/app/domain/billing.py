@@ -44,6 +44,8 @@ class Status(StrEnum):
 LIVE = frozenset({Status.TRIALING, Status.ACTIVE, Status.PAST_DUE, Status.UNPAID, Status.PAUSED})
 # Nunca chegou a valer: não mexe no plano que a organização já tinha.
 NEVER_STARTED = frozenset({Status.INCOMPLETE, Status.INCOMPLETE_EXPIRED})
+# Há fatura em aberto.
+LATE = frozenset({Status.PAST_DUE, Status.UNPAID})
 
 
 class Interval(StrEnum):
@@ -136,14 +138,17 @@ def read_asaas(body: bytes) -> Notice:
 
 def access_until(
     status: Status, *, period_end: date, late_since: date | None, cancelling: bool
-) -> date | None:
+) -> date:
     """Último dia em que a organização grava. Depois dele ela continua lendo e exportando tudo."""
 
+    grace = timedelta(days=GRACE_DAYS)
     if status in {Status.ACTIVE, Status.TRIALING}:
-        return period_end if cancelling else None
-    if status in {Status.PAST_DUE, Status.UNPAID}:
-        return (late_since or period_end) + timedelta(days=GRACE_DAYS)
-    return period_end
+        # Sem cancelamento a renovação empurra esta data. Se ela não vier, o acesso não fica aberto.
+        return period_end if cancelling else period_end + grace
+    if status in LATE:
+        return (late_since or period_end) + grace
+    # Quem saiu devendo não ganha o período que não pagou.
+    return min(period_end, late_since + grace) if late_since else period_end
 
 
 def next_period(start: date, interval: str, anchor: int) -> date:

@@ -226,6 +226,12 @@ class BillRead(BaseModel):
     items: list[PayoutItemRead] = []
 
 
+class FinancePractitioner(BaseModel):
+    id: int
+    name: str
+    active: bool
+
+
 class PayoutRuleWrite(StrictModel):
     practitioner_id: int
     service_id: int | None = None
@@ -264,6 +270,7 @@ class PayoutCreate(StrictModel):
 
 class StatementImport(StrictModel):
     content: str = Field(min_length=1, max_length=500_000)
+    account: str = Field(default="", max_length=60)
 
 
 class StatementImported(BaseModel):
@@ -285,6 +292,7 @@ class StatementLineRead(BaseModel):
     occurred_on: date
     amount: int
     description: str
+    account: str
     status: Literal["waiting", "matched", "ignored"]
     ignored_reason: str | None
     entry_id: int | None
