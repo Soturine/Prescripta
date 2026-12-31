@@ -26,7 +26,7 @@ def canonical(name: str) -> str:
 
 def main() -> int:
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
-    pinned = re.findall(r"^([\w.-]+)==([^\s;]+)", REQUIREMENTS.read_text(encoding="utf-8"), re.M)
+    pinned = re.findall(r"^([\w.-]+)==([^\s;]+)", REQUIREMENTS.read_text(encoding="utf-8"), re.MULTILINE)
     wanted = {canonical(name): version for name, version in pinned}
     changed = 0
     for wheel in lock["wheels"]:
