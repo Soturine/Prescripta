@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site"
 ASSETS = ROOT / "docs" / "assets" / "current"
+DEMO = ROOT / "_demo"
 REPO = "https://github.com/Soturine/Prescripta"
 SITE = "https://soturine.github.io/Prescripta"
 STEPS = {"s1": "schedule", "s2": "document-review", "s3": "clinical-result", "s4": "reports"}
@@ -70,6 +71,7 @@ def render(index: int, content: dict[str, list[str]]) -> str:
         "docs": f"{REPO}/blob/main/docs/",
         "site": SITE,
         "url": f"{SITE}/" if index == 0 else f"{SITE}/en/",
+        "demo_url": f"{base}demo/?lang={('pt-BR', 'en-US')[index]}",
         "other_url": "en/" if index == 0 else "../",
         "lang_file": ("pt-BR", "en-US")[index],
         "lang_name": ("Português", "English")[index],
@@ -133,14 +135,22 @@ def problems(output: Path) -> list[str]:
                 if not (ROOT / link.removeprefix(f"{REPO}/blob/main/")).exists():
                     found.append(f"{name}: missing repository file {link}")
             elif not link.startswith("https://"):
-                target = (page.parent / link).resolve()
+                target = (page.parent / link.split("?")[0]).resolve()
+                if target == (output / "demo").resolve() and not target.exists():
+                    continue  # Montada à parte; a publicação exige que ela exista.
                 if not (target / "index.html" if target.is_dir() else target).is_file():
                     found.append(f"{name}: missing file {link}")
     return found
 
 
 def main() -> int:
-    output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
+    arguments = sys.argv[1:]
+    with_demo = "--with-demo" in arguments
+    paths = [item for item in arguments if item != "--with-demo"]
+    output = Path(paths[0]) if paths else ROOT / "_site"
+    if with_demo and not (DEMO / "index.html").is_file():
+        print("Build the demo first: node scripts/build_demo.mjs")
+        return 1
     content = json.loads((SOURCE / "content.json").read_text(encoding="utf-8"))
     incomplete = [key for key, pair in content.items() if len(pair) != 2 or not all(pair)]
     if incomplete:
@@ -161,6 +171,8 @@ def main() -> int:
         shutil.copyfile(ASSETS / name, output / "video" / name)
     for name in ("atkinson-latin.woff2", "OFL.txt"):
         shutil.copyfile(SOURCE / "fonts" / name, output / "fonts" / name)
+    if with_demo:
+        shutil.copytree(DEMO, output / "demo")
     (output / ".nojekyll").touch()
     (output / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
     (output / "index.html").write_text(render(0, content), encoding="utf-8", newline="\n")

@@ -7,7 +7,7 @@
 
 **Confere uma prescrição, mostra a regra que usou e avisa quando falta informação.**
 
-[**Ver o site**](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md)
+[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/) | [Ver o site](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
@@ -22,6 +22,11 @@ para responder. Em todos os casos, mostra por quê.
 
 <p align="center">
   <img src="docs/assets/readme/demo.gif" width="566" alt="Um laudo fictício é anexado, a alergia a ibuprofeno é aceita e a prescrição de ibuprofeno é bloqueada">
+</p>
+
+<p align="center">
+  <a href="https://soturine.github.io/Prescripta/demo/"><b>Abra a demonstração</b></a>: entre como médico, farmácia
+  ou recepção e mexa à vontade, sem instalar nada.<br>São cerca de 20 MB na primeira vez, e o que você fizer some ao recarregar.
 </p>
 
 > **Não use com pacientes.** O Prescripta não é dispositivo médico, não tem validação clínica nem
@@ -92,8 +97,8 @@ As [26 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
 São mais de 850 testes no backend, 151 na interface e 48 no navegador, repetidos pela
-[CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. O
-[site](https://soturine.github.io/Prescripta/) deixa experimentar alguns casos sem instalar nada.
+[CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
+[demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
 ## O que tem dentro
 

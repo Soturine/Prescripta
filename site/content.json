@@ -13,6 +13,8 @@
   "theme": ["Tema escuro", "Dark theme"],
   "h1": ["A checagem de prescrição que diz o que não sabe", "The prescription check that says what it does not know"],
   "lead": ["O Prescripta aplica regras de segurança a pacientes fictícios. Quando bloqueia, mostra a regra. Quando faltam dados, diz quais. É um projeto educacional de código aberto.", "Prescripta applies safety rules to fictional patients. When it blocks, it shows the rule. When data is missing, it says which. It is an open-source educational project."],
+  "cta_demo": ["Experimentar no navegador", "Try it in your browser"],
+  "cta_demo_b": ["Entre como médico, farmácia ou recepção e mexa à vontade, sem instalar. São cerca de 20 MB, com dados fictícios que somem ao recarregar.", "Sign in as a physician, pharmacist or front desk and explore freely, with nothing to install. It is about 20 MB, with made-up data that is gone when you reload."],
   "cta_code": ["Ver o código no GitHub", "See the code on GitHub"],
   "cta_install": ["Instalar no seu computador", "Install it on your computer"],
   "try_title": ["Escolha uma prescrição", "Pick a prescription"],

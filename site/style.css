@@ -79,6 +79,7 @@ h1 { font-size: clamp(2.6rem, 1.2rem + 5.4vw, 5.4rem); font-weight: 800; line-he
 .button { padding: 0.8rem 1.25rem; border-radius: 0.4rem; background: var(--on-field); font-weight: 700; text-decoration: none; }
 .field .button { color: #143d8d; }
 .button:hover { text-decoration: underline; }
+.fine { max-width: 46ch; margin-top: 1rem; font-size: 0.95rem; }
 
 .check { --band: var(--blocked); background: var(--surface); padding-bottom: clamp(3rem, 6vw, 5rem); }
 .check[data-state="missing"] { --band: var(--missing); }
