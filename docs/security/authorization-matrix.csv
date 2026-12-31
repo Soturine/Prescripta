@@ -29,6 +29,7 @@ POST,/api/auth/mfa/disable,propria conta,propria conta,propria conta,propria con
 POST,/api/auth/mfa/enrollment,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/mfa/enrollment/confirm,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/mfa/recovery-codes,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
+POST,/api/auth/password,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/sessions/end-others,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/switch,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/cds/prescription-check,nao,sim,sim,sim,nao,nao,nao,nao,nao

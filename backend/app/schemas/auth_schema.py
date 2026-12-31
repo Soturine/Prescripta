@@ -37,6 +37,13 @@ class PasswordAndCode(PasswordConfirmation):
     code: str = Field(min_length=6, max_length=24)
 
 
+class PasswordChange(PasswordConfirmation):
+    new_password: str = Field(min_length=8, max_length=128)
+    code: str | None = Field(
+        default=None, min_length=6, max_length=24, description="Exigido com segundo fator ativo."
+    )
+
+
 class MfaStatus(BaseModel):
     enabled: bool
     recovery_codes_remaining: int

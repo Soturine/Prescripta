@@ -278,6 +278,9 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("email", sa.String(220), nullable=False, unique=True),
         sa.Column("hashed_password", sa.String(512), nullable=False),
+        sa.Column(
+            "password_set_by_other", sa.Boolean(), server_default=sa.false(), nullable=False
+        ),
         sa.Column("mfa_enabled", sa.Boolean(), nullable=False),
         sa.Column("mfa_secret_encrypted", sa.String(512), nullable=True),
         sa.Column("mfa_last_counter", sa.BigInteger(), nullable=True),
@@ -285,9 +288,10 @@ def upgrade() -> None:
         _moment("created_at", nullable=False),
     )
     op.execute(
-        "INSERT INTO identities (id, email, hashed_password, mfa_enabled, mfa_secret_encrypted, "
-        "mfa_last_counter, created_at) SELECT id, email, hashed_password, mfa_enabled, "
-        "mfa_secret_encrypted, mfa_last_counter, created_at FROM users"
+        # Antes não havia troca de senha: toda conta usa a que a administração escolheu.
+        "INSERT INTO identities (id, email, hashed_password, password_set_by_other, mfa_enabled, "
+        "mfa_secret_encrypted, mfa_last_counter, created_at) SELECT id, email, hashed_password, "
+        "true, mfa_enabled, mfa_secret_encrypted, mfa_last_counter, created_at FROM users"
     )
     if postgres:
         op.execute(
@@ -389,6 +393,16 @@ def downgrade() -> None:
         for statement in _unprotect():
             op.execute(statement)
     op.drop_table("institution_invitations")
+    # A versão anterior mostra a todas as instituições o evento sem autoria e sem dona declarada.
+    owned = (
+        "(details::jsonb || jsonb_build_object('institution_id', institution_id))::json"
+        if bind.dialect.name == "postgresql"
+        else "json_set(details, '$.institution_id', institution_id)"
+    )
+    op.execute(
+        f"UPDATE audit_events SET details = {owned} "
+        "WHERE user_id IS NULL AND institution_id IS NOT NULL"
+    )
     for table in ("consent_records", "generated_reports", "audit_events"):
         op.drop_index(f"ix_{table}_institution_id", table_name=table)
         with op.batch_alter_table(table) as batch:

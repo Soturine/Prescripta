@@ -238,6 +238,7 @@ def create_test_user(db_session: Session) -> Callable[..., UserModel]:
             capabilities=capabilities,
             is_active=is_active,
             institution_id=institution_id,
+            set_by_other=False,
         )
         db_session.commit()
         return user

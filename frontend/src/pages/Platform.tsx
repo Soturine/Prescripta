@@ -226,7 +226,7 @@ function ManageOrganization({ onChange, organization, plans }: { onChange: () =>
         </div>
       )}
 
-      {organization.access === "full" ? (
+      {organization.access === "full" && !organization.usage.users ? (
         <div className="grid gap-4 border-t border-slate-200 pt-6">
           <h3 className="font-bold">{t("platform.inviteAdmin")}</h3>
           {invite.data ? <InvitationLink email={invite.data.invitation.email} token={invite.data.token} /> : (

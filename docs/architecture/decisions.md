@@ -299,6 +299,8 @@ Consequências:
 
 - Conta que já existe entra em outra organização por convite, com a própria senha e o segundo fator. A administração
   não define senha nem remove o segundo fator de quem também trabalha em outro lugar.
+- Conta criada pela administração nasce com uma senha que outra pessoa conhece. Ela só entra em outra organização
+  depois de trocá-la, e a troca encerra todas as sessões. As contas da 1.3.1 estão nesse caso.
 - O convite vale 7 dias e uma vez; o banco guarda só o hash do código. Nenhum e-mail é enviado, então receber o
   endereço é a única prova de posse daquele e-mail.
 - Organização, pessoa jurídica, unidade de atendimento e vínculo com o paciente continuam conceitos separados.
@@ -349,7 +351,8 @@ Contexto: alguém precisa criar organizações, mudar planos e suspender, sem ga
 
 Decisão: o console só existe para a organização operadora (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`). Ele mostra cadastro,
 plano, estado e contagens, nunca nomes de pacientes ou profissionais. Criar uma organização não dá vínculo com ela.
-Não há acesso de suporte ao conteúdo nem entrada em nome de outra pessoa; a organização pode convidar quem quiser. As
+Não há acesso de suporte ao conteúdo nem entrada em nome de outra pessoa; a organização pode convidar quem quiser. O
+console só convida enquanto ninguém entrou. Depois disso, recuperar a administração exige o dono do banco. As
 mudanças ficam nas duas trilhas de auditoria, e a organização afetada não recebe o nome de quem operou.
 
 Ciclo de vida: a administração exporta tudo em um ZIP com um arquivo por tabela, os documentos e um manifesto com

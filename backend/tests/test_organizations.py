@@ -11,13 +11,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 
 from app.cli.organization import main as organization_cli
 from app.core import security
 from app.core.config import settings
 from app.core.security import encrypt_mfa_secret
 from app.database.models import (
+    AIProviderSettingsModel,
     AuditEventModel,
     IdentityModel,
     InstitutionInvitationModel,
@@ -674,3 +675,205 @@ def test_a_new_unit_starts_with_the_time_zone_of_its_organization(clinic_admin) 
     )
     assert inherited.json()["timezone"] == "America/Manaus"
     assert chosen.json()["timezone"] == "America/Rio_Branco"
+
+
+# Achados da revisão independente -------------------------------------------------------------
+
+
+def test_the_operator_cannot_invite_someone_into_an_organization_in_use(
+    operator, clinic_admin
+) -> None:
+    path = "/api/platform/organizations/clinica-b/admin-invitation"
+    who = {"name": "Quem Opera", "email": "operator@test.local"}
+    refused = operator.post(path, json=who)
+    assert (refused.status_code, _code(refused)) == (409, "organization_in_use")
+    assert clinic_admin.get("/api/organization/invitations").json() == []
+    # A trilha da clínica não registra convite que não aconteceu.
+    actions = [item["action"] for item in clinic_admin.get("/api/audit").json()["items"]]
+    assert "organization.invitation.created" not in actions
+
+
+def test_the_server_owner_can_invite_an_administrator_when_nobody_can_enter(
+    clinic_admin, db_session, capsys
+) -> None:
+    arguments = ["invite-admin", "clinica-b", "--name", "Pessoa Nova", "--email", "nova@test.local"]
+    assert organization_cli([*arguments, "--confirm", "outra"], db_session) == 1
+    assert organization_cli([*arguments, "--confirm", "clinica-b"], db_session) == 0
+    token = next(line for line in capsys.readouterr().out.splitlines() if len(line) == 43)
+    browser, answer = _accept(token)
+    assert answer.status_code == 200
+    assert "user.manage" in browser.get("/api/auth/me").json()["capabilities"]
+
+
+GIVEN, OWN = "Senha-dada-1", "Senha-propria-1"
+
+
+@pytest.fixture
+def given_account(operator) -> Person:
+    """Conta cuja senha foi escolhida por quem administra outra organização."""
+
+    created = operator.post(
+        "/api/users",
+        json={
+            "name": "Pessoa",
+            "email": "p@test.local",
+            "password": GIVEN,
+            "role": "psicologo",
+            "capabilities": [],
+        },
+    )
+    assert created.status_code == 201, created.text
+    return Person("p@test.local", GIVEN)
+
+
+def test_a_password_chosen_by_someone_else_does_not_reach_another_organization(
+    given_account, clinic_admin
+) -> None:
+    token = _invite(clinic_admin, "p@test.local", role="admin")
+    assert _code(_accept(token, GIVEN)[1]) == "new_password_required"
+    assert _code(_accept(token, OWN, new_password=OWN)[1]) == "wrong_password"
+    assert _code(_accept(token, GIVEN, new_password=GIVEN)[1]) == "same_password"
+    joined, answer = _accept(token, GIVEN, new_password=OWN)
+    assert answer.status_code == 200, answer.text
+    assert joined.get("/api/organization").json()["id"] == "clinica-b"
+    # Quem escolheu a senha antiga não entra mais, nem pela sessão que já estava aberta.
+    assert given_account.get("/api/auth/me").status_code == 401
+    login = Person().post("/api/auth/login", json={"email": "p@test.local", "password": GIVEN})
+    assert login.status_code == 401
+    assert Person("p@test.local", OWN).get("/api/auth/me").status_code == 200
+
+
+def test_a_person_changes_the_password_and_other_sessions_end(given_account, clinic_admin) -> None:
+    other = Person("p@test.local", GIVEN)
+    wrong = given_account.post(
+        "/api/auth/password", json={"password": "errada-123", "new_password": OWN}
+    )
+    assert (wrong.status_code, _code(wrong)) == (403, "reauthentication_failed")
+    same = given_account.post(
+        "/api/auth/password", json={"password": GIVEN, "new_password": GIVEN}
+    )
+    assert (same.status_code, _code(same)) == (422, "same_password")
+    changed = given_account.post(
+        "/api/auth/password", json={"password": GIVEN, "new_password": OWN}
+    )
+    assert changed.status_code == 204, changed.text
+    assert given_account.get("/api/auth/me").status_code == 200
+    assert other.get("/api/auth/me").status_code == 401
+    # A senha agora é da pessoa: o convite não pede outra.
+    token = _invite(clinic_admin, "p@test.local")
+    assert _accept(token, OWN)[1].status_code == 200
+
+
+def test_changing_the_password_needs_the_second_factor_when_there_is_one(
+    create_test_user, db_session, monkeypatch
+) -> None:
+    user = create_test_user(email="mfa@test.local")
+    person = Person("mfa@test.local")
+    user.identity.mfa_enabled = True
+    user.identity.mfa_secret_encrypted = encrypt_mfa_secret(RFC_SECRET)
+    db_session.commit()
+    body = {"password": PASSWORD, "new_password": OWN}
+    assert _code(person.post("/api/auth/password", json=body)) == "reauthentication_failed"
+    counters = {"287082": 1}
+    monkeypatch.setattr(
+        "app.services.account_security.matching_totp_counter",
+        lambda code, _secret: counters.get(code),
+    )
+    assert person.post("/api/auth/password", json=body | {"code": "287082"}).status_code == 204
+
+
+def _meanwhile(db, statement: str) -> None:
+    """O que outra transação já gravou, sem o ORM desta sessão saber."""
+
+    db.connection().exec_driver_sql(statement)
+
+
+def test_a_suspension_during_the_deletion_request_is_not_undone(
+    operator, clinic_admin, monkeypatch
+) -> None:
+    import app.api.routes.organization as routes
+
+    real = routes.confirm_identity
+
+    def slow(db, *args, **kwargs) -> None:
+        real(db, *args, **kwargs)
+        _meanwhile(db, "UPDATE institutions SET status = 'suspended' WHERE id = 'clinica-b'")
+
+    monkeypatch.setattr(routes, "confirm_identity", slow)
+    body = {"password": PASSWORD, "reason": "Encerramento"}
+    assert clinic_admin.post("/api/organization/deletion", json=body).status_code == 200
+    assert clinic_admin.post("/api/organization/deletion/cancel").json()["status"] == "suspended"
+
+
+def test_an_invitation_revoked_while_being_accepted_is_refused(clinic_admin, monkeypatch) -> None:
+    import app.api.routes.auth as routes
+
+    token, real = _invite(clinic_admin, "r@test.local"), routes._reject_if_locked
+
+    def slow(throttle, email) -> None:
+        real(throttle, email)
+        _meanwhile(throttle.db, "UPDATE institution_invitations SET revoked_at = expires_at")
+
+    monkeypatch.setattr(routes, "_reject_if_locked", slow)
+    assert _code(_accept(token)[1]) == "invitation_invalid"
+
+
+def test_no_content_reaches_the_ai_when_the_module_is_off(
+    operator, clinic_admin, db_session, monkeypatch
+) -> None:
+    from app.services.ai_settings import AISettingsService
+
+    db_session.add(
+        AIProviderSettingsModel(
+            provider="ollama", selected_model="modelo-local", enable_external_calls=True
+        )
+    )
+    db_session.commit()
+    sent = []
+    monkeypatch.setattr(
+        AISettingsService,
+        "_external_completion_with_retry",
+        lambda _self, _config, _system, payload, purpose: sent.append(purpose) or "{}",
+    )
+    listed = clinic_admin.get("/api/protocols").json()
+    protocol = (listed if isinstance(listed, list) else listed["items"])[0]["id"]
+
+    def explain() -> int:
+        body = {"context": {}, "question": "texto livre"}
+        return clinic_admin.post(f"/api/protocols/{protocol}/explain", json=body).status_code
+
+    assert _plan(operator, "clinica-b", plan="clinic").status_code == 200
+    assert explain() == 200
+    assert sent == []
+    assert _plan(operator, "clinica-b", plan="complete").status_code == 200
+    assert explain() == 200
+    assert len(sent) == 1
+
+
+def test_a_long_history_can_be_erased(clinic_admin, db_session, monkeypatch) -> None:
+    import app.services.organization_archive as archive
+
+    monkeypatch.setattr(archive, "BATCH", 7)
+    db_session.add_all(
+        AuditEventModel(
+            action="teste", resource_type="teste", institution_id="clinica-b", details={}
+        )
+        for _ in range(40)
+    )
+    clinic = db_session.get(InstitutionModel, "clinica-b")
+    clinic.status, clinic.purge_after = "deletion_requested", datetime.now(UTC)
+    db_session.commit()
+    largest = 0
+
+    def measure(_connection, _cursor, _statement, parameters, *_rest) -> None:
+        nonlocal largest
+        largest = max(largest, len(parameters))
+
+    event.listen(db_session.get_bind(), "before_cursor_execute", measure)
+    try:
+        removed = purge(db_session, "clinica-b", now=datetime.now(UTC) + timedelta(days=1))
+    finally:
+        event.remove(db_session.get_bind(), "before_cursor_execute", measure)
+    assert removed["audit_events"] > 40
+    assert _remaining(db_session, "clinica-b") == {}
+    assert largest <= 14

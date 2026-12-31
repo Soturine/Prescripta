@@ -27,7 +27,7 @@ from app.repositories.user_repository import UserRepository
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.organization_archive import purge, write_export
-from app.services.organization_service import create_organization
+from app.services.organization_service import OrganizationService, create_organization
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -40,6 +40,11 @@ def _parser() -> argparse.ArgumentParser:
     create.add_argument("--plan", default="complete", choices=list(PLANS))
     create.add_argument("--admin-name", required=True)
     create.add_argument("--admin-email", required=True)
+    invite = commands.add_parser("invite-admin")
+    invite.add_argument("id")
+    invite.add_argument("--name", required=True)
+    invite.add_argument("--email", required=True)
+    invite.add_argument("--confirm", required=True, help="Repita o identificador.")
     export = commands.add_parser("export")
     export.add_argument("id")
     export.add_argument("--output", type=Path, required=True)
@@ -87,6 +92,18 @@ def run(args: argparse.Namespace, db: Session) -> int:
         print(f"Organização {args.id} criada. Convite da administração, válido por 7 dias:")
         print(token)
         print("Abra na interface o endereço /invite# seguido desse código.")
+    elif args.command == "invite-admin":
+        if args.confirm != args.id:
+            raise OrganizationError("confirmation", "O identificador repetido não confere.")
+        organization = OrganizationService(db, args.id)
+        organization.get()
+        with acting_for(db, args.id):
+            _invitation, token = organization.invite_administrator(
+                name=args.name, email=args.email
+            )
+        db.commit()
+        print(f"Convite da administração de {args.id}, válido por 7 dias:")
+        print(token)
     elif args.command == "export":
         # `x` não sobrescreve um arquivo existente.
         with args.output.open("xb") as target:

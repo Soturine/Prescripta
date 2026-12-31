@@ -17,8 +17,14 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import encrypt_mfa_secret, matching_totp_counter
+from app.core.security import (
+    encrypt_mfa_secret,
+    hash_password,
+    matching_totp_counter,
+    verify_password,
+)
 from app.database.models import IdentityModel, MfaRecoveryCodeModel, UserModel
+from app.domain.organization import OrganizationError
 from app.services.audit_service import AuditService
 
 RECOVERY_CODE_COUNT = 10
@@ -129,6 +135,17 @@ class AccountSecurityService:
         user.identity.mfa_last_counter = None
         self._drop_codes(user.identity_id)
         self.end_sessions(user)
+
+    def change_password(self, user: UserModel, new_password: str) -> None:
+        """Encerra todas as sessões: quem sabia a senha anterior perde o acesso."""
+
+        identity = user.identity
+        if verify_password(new_password, identity.hashed_password):
+            raise OrganizationError("same_password", "Escolha uma senha diferente da atual.")
+        identity.hashed_password = hash_password(new_password)
+        identity.password_set_by_other = False
+        self.end_sessions(user)
+        self._audit(user, "auth.password_changed")
 
     def end_sessions(self, user: UserModel) -> None:
         """Encerra as sessões da pessoa em todas as organizações."""

@@ -24,6 +24,7 @@ from app.schemas.auth_schema import (
     MfaEnrollment,
     MfaStatus,
     PasswordAndCode,
+    PasswordChange,
     PasswordConfirmation,
     RecoveryCodes,
     TokenResponse,
@@ -217,7 +218,9 @@ def accept_invitation(
     email, institution_id = invitation.email, invitation.institution_id
     _reject_if_locked(throttle, email)
     try:
-        member = acceptance.accept(payload.token, payload.password, payload.mfa_code)
+        member = acceptance.accept(
+            payload.token, payload.password, payload.mfa_code, payload.new_password
+        )
     except OrganizationError as exc:
         if exc.code in {"wrong_password", "mfa_invalid"}:
             throttle.failure(
@@ -373,6 +376,17 @@ def disable_mfa(
     _require_mfa(current_user, True)
     confirm_identity(db, current_user, payload.password, payload.code, need_code=True)
     AccountSecurityService(db).disable(current_user, actor=current_user)
+    _open_session(response, current_user)
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    payload: PasswordChange, current_user: CurrentUser, db: DbSession, response: Response
+) -> None:
+    confirm_identity(
+        db, current_user, payload.password, payload.code, need_code=current_user.mfa_enabled
+    )
+    AccountSecurityService(db).change_password(current_user, payload.new_password)
     _open_session(response, current_user)
 
 

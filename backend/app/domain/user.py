@@ -85,7 +85,7 @@ class Capability(StrEnum):
     BREAK_GLASS_INVOKE = "break_glass.invoke"
     USER_MANAGE = "user.manage"
     ORGANIZATION_MANAGE = "organization.manage"
-    # Leva o prontuário inteiro da organização: dada pessoa a pessoa e com nova senha a cada uso.
+    # Leva o prontuário inteiro da organização: nova senha a cada uso, e cada uso na auditoria.
     ORGANIZATION_EXPORT = "organization.export"
     # Só tem efeito para quem é da organização operadora.
     PLATFORM_MANAGE = "platform.manage"
