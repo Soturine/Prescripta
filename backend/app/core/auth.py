@@ -35,7 +35,7 @@ ENDS_ACCESS = tuple(
 )
 
 
-def _check_organization(user: UserModel, request: Request) -> None:
+def check_organization(user: UserModel, request: Request) -> None:
     access = access_to(user.institution)
     if access is Access.CLOSED:
         raise HTTPException(
@@ -117,7 +117,7 @@ def get_current_user(
         user_id=None,
         platform="on" if operates_platform(user.institution_id) else None,
     )
-    _check_organization(user, request)
+    check_organization(user, request)
     return user
 
 

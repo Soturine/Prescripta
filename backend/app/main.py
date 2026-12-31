@@ -17,13 +17,16 @@ from app.api.routes import (
     auth,
     billing,
     cds,
+    cds_hooks,
     clinic,
     clinical_protocols,
     clinical_records,
+    connections,
     dashboard,
     data_quality,
     evidence,
     exports,
+    fhir,
     finance,
     integrations,
     medication_catalog,
@@ -63,6 +66,7 @@ from app.database.session import (
 )
 from app.database.tenancy import bypasses_row_security
 from app.domain.billing import BillingError
+from app.domain.connection import ConnectionProblem
 from app.domain.finance import FinanceError
 from app.domain.organization import Module, OrganizationError
 from app.domain.portal import PortalError
@@ -279,6 +283,20 @@ def stock_rule(_request: Request, exc: StockError) -> JSONResponse:
     )
 
 
+_CONNECTION_ERRORS = {
+    "not_found": status.HTTP_404_NOT_FOUND,
+    "scope_above_person": status.HTTP_403_FORBIDDEN,
+}
+
+
+@app.exception_handler(ConnectionProblem)
+def connection_rule(_request: Request, exc: ConnectionProblem) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_CONNECTION_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
 # Módulo de cada grupo de rotas. Sem módulo, a rota faz parte do núcleo e não se desliga.
 _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (auth.router, None),
@@ -305,6 +323,10 @@ _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (exports.router, Module.RECORDS),
     (users.router, None),
     (integrations.router, Module.RECORDS),
+    (connections.router, None),
+    # Outro sistema não tem sessão: cada rota confere a conexão, o escopo e o módulo.
+    (fhir.router, None),
+    (cds_hooks.router, None),
     (clinic.router, Module.SCHEDULING),
     (clinic.public_router, None),
     (portal.router, Module.PORTAL),

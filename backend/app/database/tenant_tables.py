@@ -11,6 +11,7 @@ from sqlalchemy import ColumnElement, Table, or_, select
 from app.database import (  # noqa: F401  (registra as tabelas)
     billing_models,
     clinic_models,
+    connection_models,
     finance_models,
     message_models,
     portal_models,

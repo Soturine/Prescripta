@@ -90,6 +90,7 @@ message_security = _migration("de5f60718293_patient_messages")
 finance_security = _migration("ef60718293a4_clinic_finance")
 billing_security = _migration("f0718293a4b5_subscriptions")
 stock_security = _migration("0718293a4b5c_stock")
+connection_security = _migration("293a4b5c6d7e_api_connections")
 ROW_SECURITY = (
     row_security,
     tenant_security,
@@ -101,6 +102,7 @@ ROW_SECURITY = (
     finance_security,
     billing_security,
     stock_security,
+    connection_security,
 )
 
 # Views criadas por migração Alembic (não por `create_all`). No modo PostgreSQL o harness as recria
