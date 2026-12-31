@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.3.1. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.4.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
