@@ -9,6 +9,7 @@ export const credentials = {
   psicologo: ["psicologia@prescripta.local", "Psicologia@12345"],
   safety: ["safety@prescripta.local", "Safety@12345"],
   recepcao: ["recepcao@prescripta.local", "Recepcao@12345"],
+  fisioterapia: ["fisioterapia@prescripta.local", "Fisioterapia@12345"],
   pesquisador: ["pesquisa@prescripta.local", "Pesquisa@12345"],
 } as const;
 

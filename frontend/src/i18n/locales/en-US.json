@@ -60,7 +60,9 @@
     "help": "Help and getting started",
     "schedule": "Schedule",
     "organization": "Organization",
-    "platform": "Platform"
+    "platform": "Platform",
+    "records": "My records",
+    "recordTemplates": "Record templates"
   },
   "shell": {
     "skipContent": "Skip to content",
@@ -233,7 +235,12 @@
     "auditor": "Audit",
     "pesquisador": "Research",
     "clinical_safety_officer": "Clinical safety officer",
-    "recepcao": "Reception"
+    "recepcao": "Reception",
+    "fisioterapeuta": "Physiotherapy",
+    "fonoaudiologo": "Speech therapy",
+    "nutricionista": "Nutrition",
+    "dentista": "Dentistry",
+    "profissional_saude": "Other health professional"
   },
   "help": {
     "title": "Help and getting started",
@@ -928,7 +935,9 @@
       "above_maximum": "Above the maximum",
       "above_procedure_maximum": "Above the procedure maximum",
       "above_cumulative_maximum": "Above the cumulative maximum"
-    }
+    },
+    "weightRequiredTitle": "The patient's weight is missing",
+    "weightRequiredBody": "Add the weight to the patient's file to run the check."
   },
   "patients": {
     "title": "Patients",
@@ -1017,9 +1026,10 @@
     "clinicalNotes": "Clinical notes",
     "errors": {
       "name": "Enter the name.",
-      "weight": "Enter the weight.",
+      "weight": "The weight must be greater than zero.",
       "ageOrBirth": "Enter an age or date of birth."
-    }
+    },
+    "weightHint": "Without a weight, medications cannot be checked."
   },
   "clinicalVocabulary": {
     "not_reported": "Not reported",
@@ -1370,7 +1380,21 @@
     "platform_organization_created": "Created an organization",
     "platform_organization_plan_changed": "Changed an organization's plan",
     "platform_organization_status_changed": "Changed an organization's status",
-    "platform_organization_admin_invited": "Invited an organization administrator"
+    "platform_organization_admin_invited": "Invited an organization administrator",
+    "clinic_patient_registered": "Registered patient from the schedule",
+    "record_template_created": "Created record template",
+    "record_template_draft_saved": "Saved template draft",
+    "record_template_published": "Published record template",
+    "record_template_archived": "Took template out of use",
+    "record_template_restored": "Put template back in use",
+    "record_template_retention_changed": "Changed retention period",
+    "clinical_record_created": "Started visit record",
+    "clinical_record_read": "Read visit record",
+    "clinical_record_signed": "Signed visit record",
+    "clinical_record_discarded": "Discarded record draft",
+    "clinical_record_addendum": "Added addendum to record",
+    "clinical_record_correction": "Corrected signed record",
+    "clinical_record_custody_transferred": "Transferred custody of restricted record"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -1441,7 +1465,11 @@
     "research_agent_use": "Use the research agent",
     "organization_manage": "Manage the organization",
     "organization_export": "Export all data or request deletion of the organization",
-    "platform_manage": "Operate the platform (operator organization only)"
+    "platform_manage": "Operate the platform (operator organization only)",
+    "record_read": "Read visit records",
+    "record_write": "Write and sign records",
+    "record_restricted": "Keep restricted psychology records",
+    "record_template_manage": "Create and publish record templates"
   },
   "profileDescriptions": {
     "admin": "System administration without automatic clinical access.",
@@ -1452,7 +1480,12 @@
     "auditor": "Audit trails, evidence, and research without implicit care access.",
     "pesquisador": "Synthetic studies with aggregate results, without access to patients.",
     "clinical_safety_officer": "Hazards, rulesets, protocols, evidence, and clinical governance.",
-    "recepcao": "Schedule and minimal registration data, with no access to patient records."
+    "recepcao": "Schedule and minimal registration data, with no access to patient records.",
+    "fisioterapeuta": "Own schedule, patients under care and physiotherapy records.",
+    "fonoaudiologo": "Own schedule, patients under care and speech therapy records.",
+    "nutricionista": "Own schedule, patients under care and nutrition records.",
+    "dentista": "Own schedule, patients under care and dental records.",
+    "profissional_saude": "Own schedule, patients under care and visit records."
   },
   "compatibility": {
     "alta": "High compatibility",
@@ -2125,7 +2158,9 @@
       "treatment": "treatment",
       "nursing_care": "nursing care",
       "medication_safety": "medication safety"
-    }
+    },
+    "records": "Visit records",
+    "noWeight": "Weight not recorded"
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Local text, no AI",
@@ -2299,7 +2334,8 @@
       "keepsOldSlot": "The current time is only released once the new one is accepted.",
       "encounterOpen": "Access to the record lasts until the visit is finished, for up to 12 hours.",
       "openChart": "Open record",
-      "followUpDays": "Follow-up in how many days (optional)"
+      "followUpDays": "Follow-up in how many days (optional)",
+      "record": "Write visit record"
     },
     "slots": {
       "legend": "Time ({{zone}})",
@@ -2330,7 +2366,14 @@
       "done": "Booked: {{name}}, {{day}} at {{time}}.",
       "invite": "Create invite",
       "inviteLink": "Single-use invite",
-      "inviteHint": "Copy it now: this address will not be shown again. The request still needs approval."
+      "inviteHint": "Copy it now: this address will not be shown again. The request still needs approval.",
+      "register": "Register patient",
+      "registerHint": "Administrative data only. The clinical part is up to whoever sees the patient.",
+      "patientName": "Full name",
+      "birthDate": "Birth date",
+      "phone": "Phone",
+      "email": "Email",
+      "registerSubmit": "Register and select"
     },
     "waitlist": {
       "description": "First come, first served. Booking from here closes the request.",
@@ -2414,7 +2457,8 @@
       "waitlist_closed": "This waitlist request is already closed.",
       "idempotency_key_reused": "This request has changed. Try again.",
       "stale_version": "Someone just changed this appointment. The details are now up to date; review and try again.",
-      "outside_availability": "The practitioner is not available here at this time."
+      "outside_availability": "The practitioner is not available here at this time.",
+      "duplicate_patient": "Someone with this name and birth date already exists. Look for them in the list."
     }
   },
   "publicBooking": {
@@ -2687,5 +2731,222 @@
     "invalid_transition": "The status changed while you were deciding. Open the organization again.",
     "deletion_not_requested": "There is no open deletion request.",
     "invalid_profile": "The permissions do not fit the chosen role."
+  },
+  "professions": {
+    "administration": "Administration",
+    "medicine": "Medicine",
+    "nursing": "Nursing",
+    "pharmacy": "Pharmacy",
+    "psychology": "Psychology",
+    "physiotherapy": "Physiotherapy",
+    "speech_therapy": "Speech therapy",
+    "nutrition": "Nutrition",
+    "dentistry": "Dentistry",
+    "other_health": "Other health profession",
+    "audit": "Audit",
+    "research": "Research",
+    "clinical_safety": "Clinical safety",
+    "reception": "Reception"
+  },
+  "records": {
+    "title": "My records",
+    "description": "What you started and what you have signed.",
+    "loadError": "The records could not be loaded.",
+    "own": {
+      "draft": "Drafts",
+      "signed": "Signed",
+      "draftEmpty": "No open drafts",
+      "draftEmptyHint": "To start a record, open the patient and choose a template.",
+      "signedEmpty": "No signed records",
+      "signedEmptyHint": "Records you sign appear here."
+    },
+    "patientTitle": "Patient records",
+    "patientDescription": "Everything on record that your access lets you read.",
+    "new": "New record",
+    "template": "Template",
+    "start": "Start record",
+    "noTemplate": "No published template for your profession. Ask your organization's administrator.",
+    "history": "Previous records",
+    "empty": "No records yet",
+    "allOfPatient": "See all for this patient",
+    "noAccess": "You do not have access to this patient's records",
+    "noAccessHint": "Access depends on a visit in progress or a care relationship.",
+    "notFound": "Record not found",
+    "writtenBy": "{{name}}, {{profession}}",
+    "formVersion": "Template version {{number}}",
+    "status": {
+      "draft": "Draft",
+      "signed": "Signed",
+      "discarded": "Discarded"
+    },
+    "classes": {
+      "chart": "Chart",
+      "restricted": "Restricted record"
+    },
+    "keptFor_one": "Keep for {{count}} year",
+    "keptFor_other": "Keep for {{count}} years",
+    "hiddenFields_one": "{{count}} field in this record is reserved for another profession",
+    "hiddenFields_other": "{{count}} fields in this record are reserved for another profession",
+    "restrictedTitle": "Only you can read this record",
+    "restrictedBody": "It is not shown to the rest of the team or to administrators.",
+    "brokenTitle": "The content does not match the signature",
+    "brokenBody": "The text changed after signing. Do not rely on this record and tell your system administrator.",
+    "optional": "optional",
+    "noAnswer": "If there is no answer, say why",
+    "noAnswerFor": "Reason for no answer: {{field}}",
+    "clearAnswer": "Clear",
+    "absences": {
+      "none": "Choose the reason",
+      "not_asked": "Not asked",
+      "unknown": "The person does not know",
+      "declined": "Preferred not to answer"
+    },
+    "problems": {
+      "required": "Answer, or say why there is no answer.",
+      "wrong_type": "This value does not fit the field.",
+      "too_long": "The text is too long.",
+      "out_of_range": "Value outside the accepted range.",
+      "unknown_option": "Choose one of the options.",
+      "unknown_field": "This field no longer exists in the template.",
+      "not_applicable": "This field does not apply to the answers given.",
+      "answered_and_absent": "Clear either the answer or the reason for no answer.",
+      "unknown_absence": "Unknown reason."
+    },
+    "saveDraft": "Save draft",
+    "saved": "Draft saved",
+    "unsaved": "Unsaved changes",
+    "sign": "Sign record",
+    "signHint": "Once signed, the text no longer changes. Corrections and additions are kept beside it, with author and date.",
+    "confirmSign": "Sign this record? The text can no longer be changed.",
+    "discard": "Discard draft",
+    "confirmDiscard": "Discard this draft? This cannot be undone.",
+    "signatureMeaning": "The signature proves the text has not changed since. It does not replace a certificate-based digital signature.",
+    "addSomething": "Add or correct",
+    "add": "Save entry",
+    "addenda": "Additions and corrections",
+    "addendaCount_one": "{{count}} addition",
+    "addendaCount_other": "{{count}} additions",
+    "addedBy": "{{name}}, {{date}}",
+    "kind": "Type",
+    "kinds": {
+      "addendum": "Addendum",
+      "correction": "Correction"
+    },
+    "onlyAuthorCorrects": "Only the person who signed can correct it.",
+    "aboutField": "About",
+    "wholeRecord": "The whole record",
+    "text": "Text",
+    "reason": "Reason",
+    "reasonGiven": "Reason: {{reason}}",
+    "errors": {
+      "generic": "The action could not be completed. Try again.",
+      "form_incomplete": "Some fields still need an answer. They are marked above.",
+      "form_invalid": "Check the marked fields.",
+      "record_not_found": "Record not found.",
+      "template_not_found": "Template not found.",
+      "nothing_to_publish": "There is no draft to publish.",
+      "restricted_is_psychology": "Restricted records exist only for psychology.",
+      "duplicate_title": "A template with this name already exists.",
+      "patient_not_found": "Patient not found or outside your access.",
+      "encounter_not_found": "Visit not found or already closed.",
+      "template_unavailable": "This template is not available to you.",
+      "record_not_signed": "Sign the record before adding to it.",
+      "only_the_author_corrects": "Only the person who signed can correct it. Use an addendum.",
+      "unknown_field": "This field is not part of the record.",
+      "custody_forbidden": "Only the keeper can transfer these records.",
+      "keeper_is_active": "The keeper is active and decides.",
+      "invalid_keeper": "Choose another active psychology professional.",
+      "record_signed": "The record is already signed. Use an addendum.",
+      "record_changed": "This draft changed in another window. Copy what you need and reload the page.",
+      "unknown_document": "One of the documents is not this patient's.",
+      "member_not_found": "Person not found."
+    },
+    "startedBy": "Started by {{name}} ({{profession}}) on {{date}}",
+    "signedBy": "Signed by {{name}} ({{profession}}) on {{date}}",
+    "patient": "Patient: {{name}}",
+    "unanswered": "No answer",
+    "titleOf": "Records for {{name}}"
+  },
+  "templates": {
+    "title": "Record templates",
+    "description": "The forms each profession fills in during a visit.",
+    "create": "Create template",
+    "own": "Your organization's templates",
+    "empty": "No templates yet",
+    "emptyHint": "Start from a ready-made template or create your own.",
+    "starters": "Ready-made templates",
+    "startersHint": "Starting points, not yet reviewed by specialists. Adapt them to your clinic before use.",
+    "use": "Use",
+    "useStarter": "Use {{title}}",
+    "fieldCount_one": "{{count}} field",
+    "fieldCount_other": "{{count}} fields",
+    "anyProfession": "All professions",
+    "archived": "Not in use",
+    "archive": "Take out of use",
+    "restore": "Use again",
+    "publishedVersion": "Version {{number}} in use",
+    "draftVersion": "Version {{number}} is a draft",
+    "publish": "Publish",
+    "edit": "Edit",
+    "editHint": "The new version applies to future records. Existing ones keep the version they were written with.",
+    "name": "Template name",
+    "profession": "Profession",
+    "recordClass": "Who can read",
+    "classHints": {
+      "chart": "The patient's care team can read it.",
+      "restricted": "Only the psychologist who wrote it can read it."
+    },
+    "saveDraft": "Save draft",
+    "noRetention": "Retention period not set",
+    "retentionHint": "The period depends on the profession and on local law. Prescripta shows it and never deletes records by itself.",
+    "retentionYears": "Years",
+    "retentionBasis": "Rule or regulation",
+    "saveRetention": "Save period",
+    "section": "Section {{number}}",
+    "firstSection": "Visit",
+    "sectionTitle": "Section title",
+    "addSection": "Add section",
+    "removeSection": "Remove section",
+    "newField": "New field",
+    "addFieldLabel": "New field's question",
+    "addField": "Add field",
+    "moveUp": "Move {{field}} up",
+    "moveDown": "Move {{field}} down",
+    "removeField": "Remove {{field}}",
+    "fieldLabel": "Question",
+    "fieldType": "Answer type",
+    "types": {
+      "text": "Short text",
+      "long_text": "Long text",
+      "number": "Number",
+      "date": "Date",
+      "yes_no": "Yes or no",
+      "choice": "One option",
+      "multi_choice": "Several options"
+    },
+    "options": "Options",
+    "optionsHint": "One per line.",
+    "unit": "Unit",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "help": "Help text",
+    "required": "Required",
+    "reserved": "Reserved",
+    "mustAnswer": "Answer required",
+    "showWhen": "Show depending on the answer to",
+    "always": "Always show",
+    "isAnyOf": "When the answer is",
+    "visibleTo": "Who can read this field",
+    "visibleToHint": "If none is selected, the whole care team can read it.",
+    "custody": "Custody of restricted records",
+    "custodyHint": "Only the number is shown here. The content is read only by its keeper.",
+    "custodyCount_one": "{{count}} record",
+    "custodyCount_other": "{{count}} records",
+    "left": "Left the organization",
+    "newKeeper": "New keeper",
+    "choose": "Choose",
+    "noKeeper": "There is no other active psychology professional to receive these records.",
+    "transfer": "Transfer custody",
+    "loadError": "The templates could not be loaded."
   }
 }

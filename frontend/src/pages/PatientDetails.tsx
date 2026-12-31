@@ -50,6 +50,7 @@ export default function PatientDetails() {
   const canManagePatient = can("patient.write");
   const canReadPsychology = can("patient.sensitive_psychology.read");
   const canWritePsychology = can("psychology.context.write");
+  const canReadTimeline = can("patient.timeline.read");
   const canManageAccess = can("access.manage");
   const queryClient = useQueryClient();
   const params = useParams();
@@ -72,7 +73,7 @@ export default function PatientDetails() {
   const { data: timeline = [] } = useQuery({
     queryKey: ["patients", patientId, "timeline"],
     queryFn: () => fetchPatientTimeline(patientId),
-    enabled: Number.isFinite(patientId),
+    enabled: Number.isFinite(patientId) && canReadTimeline,
   });
   const { data: knowledgeBundle } = useQuery({
     queryKey: ["patients", patientId, "knowledge-bundle"],
@@ -177,10 +178,13 @@ export default function PatientDetails() {
     <div className="grid gap-6">
       <PageHeader
         actions={
-          <Link className="btn-secondary w-fit" to="/patients">
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            {t("patients.backList")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link className="btn-secondary w-fit" to="/patients">
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              {t("patients.backList")}
+            </Link>
+            {can("record.read") ? <Link className="btn-primary w-fit" to={`/patients/${patientId}/records`}>{t("patientDetails.records")}</Link> : null}
+          </div>
         }
         description={t("patients.workspaceDescription")}
         title={patient.name}
@@ -233,7 +237,7 @@ export default function PatientDetails() {
             </div>
             <div>
               <dt className="label">{t("protocolsPage.weight")}</dt>
-              <dd className="mt-1 font-semibold text-ink">{patient.weight_kg} kg</dd>
+              <dd className="mt-1 font-semibold text-ink">{patient.weight_kg === null ? t("patientDetails.noWeight") : `${patient.weight_kg} kg`}</dd>
             </div>
             <div>
               <dt className="label">{t("patientForm.allergies")}</dt>
@@ -279,18 +283,20 @@ export default function PatientDetails() {
               </div>
             </dl>
           </section>
-          <section className="surface-card p-5">
-            <h2 className="text-lg font-bold text-ink">{t("documents.timeline")}</h2>
-            <ol className="mt-3 grid gap-3 border-l-2 border-slate-200 pl-4 text-sm">
-              {timeline.slice(0, 8).map((event, index) => (
-                <li key={`${event.id ?? index}-${event.title}`}>
-                  <p className="font-semibold text-ink">{String(event.title ?? "-")}</p>
-                  {event.summary ? <p className="mt-0.5 text-slate-600">{String(event.summary)}</p> : null}
-                </li>
-              ))}
-            </ol>
-            {!timeline.length ? <p className="text-sm text-slate-600">{t("documents.timelineEmpty")}</p> : null}
-          </section>
+          {canReadTimeline ? (
+            <section className="surface-card p-5">
+              <h2 className="text-lg font-bold text-ink">{t("documents.timeline")}</h2>
+              <ol className="mt-3 grid gap-3 border-l-2 border-slate-200 pl-4 text-sm">
+                {timeline.slice(0, 8).map((event, index) => (
+                  <li key={`${event.id ?? index}-${event.title}`}>
+                    <p className="font-semibold text-ink">{String(event.title ?? "-")}</p>
+                    {event.summary ? <p className="mt-0.5 text-slate-600">{String(event.summary)}</p> : null}
+                  </li>
+                ))}
+              </ol>
+              {!timeline.length ? <p className="text-sm text-slate-600">{t("documents.timelineEmpty")}</p> : null}
+            </section>
+          ) : null}
         </aside>
       </div>
 

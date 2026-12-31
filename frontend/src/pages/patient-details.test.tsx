@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import i18n from "../i18n";
 import type { Patient } from "../types/patient";
 import PatientDetails from "./PatientDetails";
 
@@ -65,6 +66,16 @@ beforeEach(() => {
 });
 
 describe("workspace do paciente", () => {
+  it("não pede nem mostra como vazio o histórico que a pessoa não pode ler", async () => {
+    apiMocks.fetchPatientTimeline.mockClear();
+    authMock.mockReturnValue({ can: (capability: string) => capability !== "patient.timeline.read" });
+    renderPage();
+    expect(await screen.findByRole("link", { name: "Registros de atendimento" })).toHaveAttribute("href", "/patients/7/records");
+    expect(await screen.findByText("Laudo fictício")).toBeVisible();
+    expect(apiMocks.fetchPatientTimeline).not.toHaveBeenCalled();
+    expect(screen.queryByText(i18n.t("documents.timelineEmpty"))).toBeNull();
+  });
+
   it("segmenta perfil, documentos, contexto sensível e vínculo", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Paciente Workspace" })).toBeVisible();

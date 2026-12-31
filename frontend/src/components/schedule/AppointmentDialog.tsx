@@ -166,6 +166,11 @@ export default function AppointmentDialog({
               <Link className="font-bold text-ocean underline" to={`/patients/${appointment.patient.id}`}>
                 {t("schedule.detail.openChart")}
               </Link>
+              {can("record.write") ? (
+                <Link className="ml-4 font-bold text-ocean underline" to={`/patients/${appointment.patient.id}/records?encounter=${appointment.encounter.id}`}>
+                  {t("schedule.detail.record")}
+                </Link>
+              ) : null}
             </p>
             <label className="grid gap-1">
               <span className="label">{t("schedule.detail.followUpDays")}</span>

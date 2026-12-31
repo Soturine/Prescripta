@@ -60,7 +60,9 @@
     "help": "Ajuda e primeiros passos",
     "schedule": "Agenda",
     "organization": "Organização",
-    "platform": "Plataforma"
+    "platform": "Plataforma",
+    "records": "Meus registros",
+    "recordTemplates": "Modelos de registro"
   },
   "shell": {
     "skipContent": "Pular para o conteúdo",
@@ -233,7 +235,12 @@
     "auditor": "Auditoria",
     "pesquisador": "Pesquisa",
     "clinical_safety_officer": "Responsável por segurança clínica",
-    "recepcao": "Recepção"
+    "recepcao": "Recepção",
+    "fisioterapeuta": "Fisioterapia",
+    "fonoaudiologo": "Fonoaudiologia",
+    "nutricionista": "Nutrição",
+    "dentista": "Odontologia",
+    "profissional_saude": "Outro profissional de saúde"
   },
   "help": {
     "title": "Ajuda e primeiros passos",
@@ -928,7 +935,9 @@
       "above_maximum": "Acima do máximo",
       "above_procedure_maximum": "Acima do máximo para o procedimento",
       "above_cumulative_maximum": "Acima do máximo acumulado"
-    }
+    },
+    "weightRequiredTitle": "Falta o peso do paciente",
+    "weightRequiredBody": "Registre o peso no cadastro do paciente para fazer a checagem."
   },
   "patients": {
     "title": "Pacientes",
@@ -1017,9 +1026,10 @@
     "clinicalNotes": "Observações clínicas",
     "errors": {
       "name": "Informe o nome.",
-      "weight": "Informe o peso.",
+      "weight": "O peso precisa ser maior que zero.",
       "ageOrBirth": "Informe idade ou data de nascimento."
-    }
+    },
+    "weightHint": "Sem o peso, a checagem de medicamentos não é feita."
   },
   "clinicalVocabulary": {
     "not_reported": "Não informado",
@@ -1370,7 +1380,21 @@
     "platform_organization_created": "Criou uma organização",
     "platform_organization_plan_changed": "Mudou o plano de uma organização",
     "platform_organization_status_changed": "Mudou o estado de uma organização",
-    "platform_organization_admin_invited": "Convidou a administração de uma organização"
+    "platform_organization_admin_invited": "Convidou a administração de uma organização",
+    "clinic_patient_registered": "Cadastrou paciente pela agenda",
+    "record_template_created": "Criou modelo de registro",
+    "record_template_draft_saved": "Salvou rascunho de modelo",
+    "record_template_published": "Publicou modelo de registro",
+    "record_template_archived": "Tirou modelo de uso",
+    "record_template_restored": "Voltou a usar modelo",
+    "record_template_retention_changed": "Mudou prazo de guarda",
+    "clinical_record_created": "Começou registro de atendimento",
+    "clinical_record_read": "Leu registro de atendimento",
+    "clinical_record_signed": "Assinou registro de atendimento",
+    "clinical_record_discarded": "Descartou rascunho de registro",
+    "clinical_record_addendum": "Acrescentou adendo ao registro",
+    "clinical_record_correction": "Corrigiu registro assinado",
+    "clinical_record_custody_transferred": "Transferiu guarda de registro restrito"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -1441,7 +1465,11 @@
     "research_agent_use": "Usar agente de pesquisa",
     "organization_manage": "Administrar a organização",
     "organization_export": "Exportar todos os dados ou pedir a exclusão da organização",
-    "platform_manage": "Operar a plataforma (só na organização operadora)"
+    "platform_manage": "Operar a plataforma (só na organização operadora)",
+    "record_read": "Ler registros de atendimento",
+    "record_write": "Escrever e assinar registros",
+    "record_restricted": "Guardar registros restritos da psicologia",
+    "record_template_manage": "Criar e publicar modelos de registro"
   },
   "profileDescriptions": {
     "admin": "Administração do sistema sem acesso clínico automático.",
@@ -1452,7 +1480,12 @@
     "auditor": "Trilhas, evidência e pesquisa sem acesso assistencial implícito.",
     "pesquisador": "Estudos sintéticos com resultados agregados, sem acesso a pacientes.",
     "clinical_safety_officer": "Hazards, rulesets, protocolos, evidência e governança clínica.",
-    "recepcao": "Agenda e cadastro mínimo da unidade, sem acesso ao prontuário."
+    "recepcao": "Agenda e cadastro mínimo da unidade, sem acesso ao prontuário.",
+    "fisioterapeuta": "Agenda própria, pacientes em cuidado e registro de fisioterapia.",
+    "fonoaudiologo": "Agenda própria, pacientes em cuidado e registro de fonoaudiologia.",
+    "nutricionista": "Agenda própria, pacientes em cuidado e registro de nutrição.",
+    "dentista": "Agenda própria, pacientes em cuidado e registro de odontologia.",
+    "profissional_saude": "Agenda própria, pacientes em cuidado e registro de atendimento."
   },
   "compatibility": {
     "alta": "Compatibilidade alta",
@@ -2125,7 +2158,9 @@
       "treatment": "tratamento",
       "nursing_care": "cuidado de enfermagem",
       "medication_safety": "segurança medicamentosa"
-    }
+    },
+    "records": "Registros de atendimento",
+    "noWeight": "Peso não informado"
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Texto local, sem IA",
@@ -2299,7 +2334,8 @@
       "keepsOldSlot": "O horário atual só é liberado quando o novo for aceito.",
       "encounterOpen": "O acesso ao prontuário vale até o encerramento, por no máximo 12 horas.",
       "openChart": "Abrir prontuário",
-      "followUpDays": "Retorno em quantos dias (opcional)"
+      "followUpDays": "Retorno em quantos dias (opcional)",
+      "record": "Registrar atendimento"
     },
     "slots": {
       "legend": "Horário ({{zone}})",
@@ -2330,7 +2366,14 @@
       "done": "Horário marcado: {{name}}, {{day}} às {{time}}.",
       "invite": "Gerar convite",
       "inviteLink": "Convite de uso único",
-      "inviteHint": "Copie agora: o endereço não será mostrado de novo. O pedido ainda passa por aprovação."
+      "inviteHint": "Copie agora: o endereço não será mostrado de novo. O pedido ainda passa por aprovação.",
+      "register": "Cadastrar paciente",
+      "registerHint": "Só dados administrativos. A parte clínica fica para quem atende.",
+      "patientName": "Nome completo",
+      "birthDate": "Data de nascimento",
+      "phone": "Telefone",
+      "email": "E-mail",
+      "registerSubmit": "Cadastrar e escolher"
     },
     "waitlist": {
       "description": "Por ordem de chegada. Marcar um horário a partir daqui encerra o pedido.",
@@ -2414,7 +2457,8 @@
       "waitlist_closed": "Este pedido de espera já foi encerrado.",
       "idempotency_key_reused": "Este pedido mudou. Tente de novo.",
       "stale_version": "Alguém alterou este compromisso agora há pouco. Os dados foram atualizados; confira e repita.",
-      "outside_availability": "O profissional não atende nesta unidade neste horário."
+      "outside_availability": "O profissional não atende nesta unidade neste horário.",
+      "duplicate_patient": "Já existe alguém com este nome e esta data de nascimento. Procure na lista."
     }
   },
   "publicBooking": {
@@ -2687,5 +2731,222 @@
     "invalid_transition": "O estado mudou enquanto você decidia. Abra a organização de novo.",
     "deletion_not_requested": "Não há pedido de exclusão aberto.",
     "invalid_profile": "As permissões não cabem ao papel escolhido."
+  },
+  "professions": {
+    "administration": "Administração",
+    "medicine": "Medicina",
+    "nursing": "Enfermagem",
+    "pharmacy": "Farmácia",
+    "psychology": "Psicologia",
+    "physiotherapy": "Fisioterapia",
+    "speech_therapy": "Fonoaudiologia",
+    "nutrition": "Nutrição",
+    "dentistry": "Odontologia",
+    "other_health": "Outra profissão de saúde",
+    "audit": "Auditoria",
+    "research": "Pesquisa",
+    "clinical_safety": "Segurança clínica",
+    "reception": "Recepção"
+  },
+  "records": {
+    "title": "Meus registros",
+    "description": "O que você começou e o que já assinou.",
+    "loadError": "Não foi possível carregar os registros.",
+    "own": {
+      "draft": "Rascunhos",
+      "signed": "Assinados",
+      "draftEmpty": "Nenhum rascunho em aberto",
+      "draftEmptyHint": "Para começar um registro, abra o paciente e escolha um modelo.",
+      "signedEmpty": "Nenhum registro assinado",
+      "signedEmptyHint": "Os registros que você assinar aparecem aqui."
+    },
+    "patientTitle": "Registros do paciente",
+    "patientDescription": "Tudo o que foi registrado e que o seu acesso permite ler.",
+    "new": "Novo registro",
+    "template": "Modelo",
+    "start": "Começar registro",
+    "noTemplate": "Nenhum modelo publicado para a sua profissão. Peça a quem administra a organização.",
+    "history": "Registros anteriores",
+    "empty": "Nenhum registro ainda",
+    "allOfPatient": "Ver todos deste paciente",
+    "noAccess": "Você não tem acesso aos registros deste paciente",
+    "noAccessHint": "O acesso depende de um atendimento em curso ou de um vínculo de cuidado.",
+    "notFound": "Registro não encontrado",
+    "writtenBy": "{{name}}, {{profession}}",
+    "formVersion": "Versão {{number}} do modelo",
+    "status": {
+      "draft": "Rascunho",
+      "signed": "Assinado",
+      "discarded": "Descartado"
+    },
+    "classes": {
+      "chart": "Prontuário",
+      "restricted": "Registro restrito"
+    },
+    "keptFor_one": "Guardar por {{count}} ano",
+    "keptFor_other": "Guardar por {{count}} anos",
+    "hiddenFields_one": "{{count}} campo deste registro é reservado a outra profissão",
+    "hiddenFields_other": "{{count}} campos deste registro são reservados a outra profissão",
+    "restrictedTitle": "Só você lê este registro",
+    "restrictedBody": "Ele não aparece para o resto da equipe nem para a administração.",
+    "brokenTitle": "O conteúdo não confere com a assinatura",
+    "brokenBody": "O texto mudou depois de assinado. Não use este registro e avise quem administra o sistema.",
+    "optional": "opcional",
+    "noAnswer": "Se ficar sem resposta, diga por quê",
+    "noAnswerFor": "Motivo para deixar sem resposta: {{field}}",
+    "clearAnswer": "Limpar",
+    "absences": {
+      "none": "Escolha o motivo",
+      "not_asked": "Não perguntado",
+      "unknown": "A pessoa não sabe",
+      "declined": "Preferiu não responder"
+    },
+    "problems": {
+      "required": "Responda ou diga por que ficou sem resposta.",
+      "wrong_type": "Este valor não serve para o campo.",
+      "too_long": "Texto longo demais.",
+      "out_of_range": "Valor fora do intervalo aceito.",
+      "unknown_option": "Escolha uma das opções.",
+      "unknown_field": "Este campo não existe mais no modelo.",
+      "not_applicable": "Este campo não se aplica às respostas dadas.",
+      "answered_and_absent": "Apague a resposta ou o motivo da falta dela.",
+      "unknown_absence": "Motivo desconhecido."
+    },
+    "saveDraft": "Salvar rascunho",
+    "saved": "Rascunho salvo",
+    "unsaved": "Alterações não salvas",
+    "sign": "Assinar registro",
+    "signHint": "Depois de assinado, o texto não muda mais. Correções e acréscimos ficam ao lado, com autor e data.",
+    "confirmSign": "Assinar este registro? O texto não poderá mais ser alterado.",
+    "discard": "Descartar rascunho",
+    "confirmDiscard": "Descartar este rascunho? Não dá para desfazer.",
+    "signatureMeaning": "A assinatura prova que o texto não mudou desde então. Ela não substitui a assinatura digital com certificado.",
+    "addSomething": "Acrescentar ou corrigir",
+    "add": "Registrar",
+    "addenda": "Acréscimos e correções",
+    "addendaCount_one": "{{count}} acréscimo",
+    "addendaCount_other": "{{count}} acréscimos",
+    "addedBy": "{{name}}, {{date}}",
+    "kind": "Tipo",
+    "kinds": {
+      "addendum": "Adendo",
+      "correction": "Correção"
+    },
+    "onlyAuthorCorrects": "Só quem assinou pode corrigir.",
+    "aboutField": "Sobre",
+    "wholeRecord": "O registro inteiro",
+    "text": "Texto",
+    "reason": "Motivo",
+    "reasonGiven": "Motivo: {{reason}}",
+    "errors": {
+      "generic": "Não foi possível concluir. Tente de novo.",
+      "form_incomplete": "Falta responder alguns campos. Eles estão marcados acima.",
+      "form_invalid": "Confira os campos marcados.",
+      "record_not_found": "Registro não encontrado.",
+      "template_not_found": "Modelo não encontrado.",
+      "nothing_to_publish": "Não há rascunho para publicar.",
+      "restricted_is_psychology": "Registro restrito existe só para psicologia.",
+      "duplicate_title": "Já existe um modelo com este nome.",
+      "patient_not_found": "Paciente não encontrado ou fora do seu acesso.",
+      "encounter_not_found": "Atendimento não encontrado ou já encerrado.",
+      "template_unavailable": "Este modelo não está disponível para você.",
+      "record_not_signed": "Assine o registro antes de acrescentar algo.",
+      "only_the_author_corrects": "Só quem assinou corrige. Use um adendo.",
+      "unknown_field": "Este campo não faz parte do registro.",
+      "custody_forbidden": "Só quem guarda os registros pode transferi-los.",
+      "keeper_is_active": "Quem guarda os registros está em atividade e decide.",
+      "invalid_keeper": "Escolha outra pessoa da psicologia, em atividade.",
+      "record_signed": "O registro já foi assinado. Use um adendo.",
+      "record_changed": "Este rascunho mudou em outra janela. Copie o que precisar e recarregue a página.",
+      "unknown_document": "Um dos documentos não é deste paciente.",
+      "member_not_found": "Pessoa não encontrada."
+    },
+    "startedBy": "Começado por {{name}} ({{profession}}) em {{date}}",
+    "signedBy": "Assinado por {{name}} ({{profession}}) em {{date}}",
+    "patient": "Paciente: {{name}}",
+    "unanswered": "Sem resposta",
+    "titleOf": "Registros de {{name}}"
+  },
+  "templates": {
+    "title": "Modelos de registro",
+    "description": "Os formulários que cada profissão preenche no atendimento.",
+    "create": "Criar modelo",
+    "own": "Modelos da organização",
+    "empty": "Nenhum modelo ainda",
+    "emptyHint": "Comece por um modelo pronto ou crie o seu.",
+    "starters": "Modelos prontos",
+    "startersHint": "Pontos de partida, ainda sem revisão de especialista. Ajuste ao jeito da clínica antes de usar.",
+    "use": "Usar",
+    "useStarter": "Usar {{title}}",
+    "fieldCount_one": "{{count}} campo",
+    "fieldCount_other": "{{count}} campos",
+    "anyProfession": "Todas as profissões",
+    "archived": "Fora de uso",
+    "archive": "Tirar de uso",
+    "restore": "Voltar a usar",
+    "publishedVersion": "Versão {{number}} em uso",
+    "draftVersion": "Versão {{number}} em rascunho",
+    "publish": "Publicar",
+    "edit": "Editar",
+    "editHint": "A versão nova vale para registros futuros. Os já feitos continuam com a versão em que foram escritos.",
+    "name": "Nome do modelo",
+    "profession": "Profissão",
+    "recordClass": "Quem lê",
+    "classHints": {
+      "chart": "A equipe que cuida do paciente lê.",
+      "restricted": "Só a psicóloga ou o psicólogo que escreveu lê."
+    },
+    "saveDraft": "Salvar rascunho",
+    "noRetention": "Prazo de guarda não definido",
+    "retentionHint": "O prazo depende da profissão e da lei local. O Prescripta mostra o prazo e nunca apaga registros sozinho.",
+    "retentionYears": "Anos",
+    "retentionBasis": "Norma ou regra",
+    "saveRetention": "Salvar prazo",
+    "section": "Seção {{number}}",
+    "firstSection": "Atendimento",
+    "sectionTitle": "Título da seção",
+    "addSection": "Adicionar seção",
+    "removeSection": "Remover seção",
+    "newField": "Novo campo",
+    "addFieldLabel": "Pergunta do novo campo",
+    "addField": "Adicionar campo",
+    "moveUp": "Subir {{field}}",
+    "moveDown": "Descer {{field}}",
+    "removeField": "Remover {{field}}",
+    "fieldLabel": "Pergunta",
+    "fieldType": "Tipo de resposta",
+    "types": {
+      "text": "Texto curto",
+      "long_text": "Texto longo",
+      "number": "Número",
+      "date": "Data",
+      "yes_no": "Sim ou não",
+      "choice": "Uma opção",
+      "multi_choice": "Várias opções"
+    },
+    "options": "Opções",
+    "optionsHint": "Uma por linha.",
+    "unit": "Unidade",
+    "minimum": "Mínimo",
+    "maximum": "Máximo",
+    "help": "Texto de ajuda",
+    "required": "Obrigatório",
+    "reserved": "Reservado",
+    "mustAnswer": "Resposta obrigatória",
+    "showWhen": "Mostrar conforme a resposta de",
+    "always": "Mostrar sempre",
+    "isAnyOf": "Quando a resposta for",
+    "visibleTo": "Quem lê este campo",
+    "visibleToHint": "Sem marcar ninguém, toda a equipe de cuidado lê.",
+    "custody": "Guarda dos registros restritos",
+    "custodyHint": "Aqui aparece só a quantidade. O conteúdo é lido apenas por quem guarda.",
+    "custodyCount_one": "{{count}} registro",
+    "custodyCount_other": "{{count}} registros",
+    "left": "Saiu da organização",
+    "newKeeper": "Nova pessoa responsável",
+    "choose": "Escolha",
+    "noKeeper": "Não há outra pessoa da psicologia em atividade para receber os registros.",
+    "transfer": "Transferir guarda",
+    "loadError": "Não foi possível carregar os modelos."
   }
 }

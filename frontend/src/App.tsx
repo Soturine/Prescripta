@@ -21,12 +21,16 @@ const Login = lazy(() => import("./pages/Login"));
 const Medications = lazy(() => import("./pages/Medications"));
 const Organization = lazy(() => import("./pages/Organization"));
 const PatientDetails = lazy(() => import("./pages/PatientDetails"));
+const PatientRecords = lazy(() => import("./pages/PatientRecords"));
 const Patients = lazy(() => import("./pages/Patients"));
 const Pharmacy = lazy(() => import("./pages/Pharmacy"));
 const Platform = lazy(() => import("./pages/Platform"));
 const PrescriptionCheck = lazy(() => import("./pages/PrescriptionCheck"));
 const Protocols = lazy(() => import("./pages/Protocols"));
 const PublicBooking = lazy(() => import("./pages/PublicBooking"));
+const RecordPage = lazy(() => import("./pages/RecordPage"));
+const Records = lazy(() => import("./pages/Records"));
+const RecordTemplates = lazy(() => import("./pages/RecordTemplates"));
 const Reports = lazy(() => import("./pages/Reports"));
 const Research = lazy(() => import("./pages/Research"));
 const Schedule = lazy(() => import("./pages/Schedule"));
@@ -64,6 +68,15 @@ export default function App() {
             <Route element={<ProtectedRoute capabilities={["patient.read"]} />}>
               <Route path="patients" element={<Patients />} />
               <Route path="patients/:patientId" element={<PatientDetails />} />
+            </Route>
+            {/* Sem exigir vínculo com o paciente: quem atendeu continua lendo o que assinou. */}
+            <Route element={<ProtectedRoute capabilities={["record.read"]} />}>
+              <Route path="records" element={<Records />} />
+              <Route path="records/:recordId" element={<RecordPage />} />
+              <Route path="patients/:patientId/records" element={<PatientRecords />} />
+            </Route>
+            <Route element={<ProtectedRoute capabilities={["record_template.manage"]} />}>
+              <Route path="record-templates" element={<RecordTemplates />} />
             </Route>
             <Route element={<ProtectedRoute capabilities={["medication.read"]} />}>
               <Route path="medications" element={<Medications />} />

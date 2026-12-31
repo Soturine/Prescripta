@@ -47,6 +47,7 @@ import {
   fetchPatients,
   requestDecisionOverride,
 } from "../services/api";
+import { authErrorCode } from "../services/account";
 import type {
   FunctionalContextSummary,
   MissingDataMode,
@@ -89,6 +90,7 @@ export default function PrescriptionCheck() {
       await queryClient.invalidateQueries({ queryKey: ["audit"] });
     },
   });
+  const noWeight = checkMutation.isError && authErrorCode(checkMutation.error) === "weight_required";
   const auditId = checkMutation.data?.audit_id ?? null;
   const reportPreviewQuery = useQuery({
     queryKey: ["prescription-report-preview", auditId, anonymizedReport],
@@ -220,7 +222,7 @@ export default function PrescriptionCheck() {
             patients={patients}
           />
         ) : null}
-        {checkMutation.isError ? <div className="mt-4"><StatusPanel title={t("prescription.errorTitle")} tone="danger">{t("prescription.errorBody")}</StatusPanel></div> : null}
+        {checkMutation.isError ? <div className="mt-4"><StatusPanel title={t(noWeight ? "prescription.weightRequiredTitle" : "prescription.errorTitle")} tone={noWeight ? "warning" : "danger"}>{t(noWeight ? "prescription.weightRequiredBody" : "prescription.errorBody")}</StatusPanel></div> : null}
       </section>
 
       {checkMutation.data ? (

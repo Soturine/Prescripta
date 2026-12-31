@@ -9,6 +9,7 @@ import type {
   ClinicMetrics,
   ClinicSetup,
   DirectoryPatient,
+  PatientRegistration,
   ReasonCode,
   ReschedulePayload,
   Slot,
@@ -41,6 +42,10 @@ export async function fetchSlots(params: {
 
 export async function searchDirectory(q: string) {
   return (await api.get<DirectoryPatient[]>("/clinic/patients", { params: { q } })).data;
+}
+
+export async function registerPatient(payload: PatientRegistration) {
+  return (await api.post<DirectoryPatient>("/clinic/patients", payload)).data;
 }
 
 export async function bookAppointment(payload: BookingPayload, idempotencyKey: string) {

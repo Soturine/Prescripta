@@ -71,6 +71,26 @@ beforeEach(() => {
 });
 
 describe("agenda", () => {
+  it("cadastra na recepção quem ainda não existe, só com dados administrativos", async () => {
+    vi.mocked(clinic.searchDirectory).mockResolvedValue([]);
+    vi.mocked(clinic.registerPatient)
+      .mockRejectedValueOnce(conflict("duplicate_patient"))
+      .mockResolvedValue({ id: 31, name: "Bia Fictícia", birth_date: "1990-02-03" });
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: "Marcar horário" }));
+    fireEvent.change(await screen.findByRole("searchbox"), { target: { value: "Bia Fictícia" } });
+    fireEvent.click(await screen.findByText("Cadastrar paciente"));
+    expect(screen.getByLabelText("Nome completo")).toHaveValue("Bia Fictícia");
+    const submit = screen.getByRole("button", { name: "Cadastrar e escolher" });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Data de nascimento"), { target: { value: "1990-02-03" } });
+    fireEvent.click(submit);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Já existe alguém com este nome");
+    fireEvent.click(submit);
+    expect(await screen.findByRole("button", { name: "Trocar paciente" })).toBeVisible();
+    expect(clinic.registerPatient).toHaveBeenLastCalledWith({ name: "Bia Fictícia", birth_date: "1990-02-03", phone: null, email: null });
+  });
+
   it("mostra a hora da unidade e pede o dia inteiro no fuso dela", async () => {
     show(["schedule.read_unit", "schedule.manage"]);
     const entry = await screen.findByRole("button", { name: /Ana Fictícia/ });

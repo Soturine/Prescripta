@@ -466,7 +466,7 @@ function ContextPanel({
                 {t("protocolsPage.patientOption", {
                   name: patient.name,
                   age: patient.age ?? "?",
-                  weight: patient.weight_kg,
+                  weight: patient.weight_kg ?? "?",
                 })}
               </option>
             ))}

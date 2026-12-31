@@ -13,7 +13,7 @@ export type Patient = {
   name: string;
   birth_date: string | null;
   age: number | null;
-  weight_kg: number;
+  weight_kg: number | null;
   height_cm: number | null;
   sex_for_dosing_calculation: "male" | "female" | null;
   phone: string | null;

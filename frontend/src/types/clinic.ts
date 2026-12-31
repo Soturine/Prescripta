@@ -58,6 +58,7 @@ export type ClinicSetup = {
 };
 
 export type DirectoryPatient = Named & { birth_date: string | null };
+export type PatientRegistration = { name: string; birth_date: string; phone: string | null; email: string | null };
 export type Slot = { starts_at: string; ends_at: string; practitioner: Named };
 
 export type Appointment = {
