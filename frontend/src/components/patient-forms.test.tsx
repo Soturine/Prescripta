@@ -73,6 +73,15 @@ describe("PatientForm", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("explica que a idade é um número inteiro", async () => {
+    const onSubmit = vi.fn();
+    render(<PatientForm initialPatient={{ ...patient, birth_date: null }} submitLabel="Salvar" onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByText(i18n.t("validation.integer"))).toBeVisible();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("salvar sem mexer preserva o que estava registrado", async () => {
     const onSubmit = vi.fn();
     render(<PatientForm initialPatient={patient} submitLabel="Salvar" onSubmit={onSubmit} />);

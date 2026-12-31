@@ -7,6 +7,8 @@ snapshot, relatório e migração.
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -18,12 +20,13 @@ from sqlalchemy import create_engine, text
 
 from app.database.models import PatientModel, PrescriptionAuditModel
 from app.domain.alert import PrescriptionStatus
-from app.domain.clinical_state import ClinicalState, clinical_states, state_of
+from app.domain.clinical_state import ClinicalState, clinical_states, snapshot_states, state_of
 from app.domain.document_review import states_pregnancy
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.domain.user import UserRole
 from app.reports.evidence_bundle import ReportEvidenceBundleBuilder
+from app.services.ai_explainer import AIExplainer
 from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.risk_engine import RiskEngine
 from tests.test_age_risk_composition import evaluate, medication, user
@@ -310,6 +313,46 @@ def test_stated_none_is_stored_as_confirmed_absence(client, headers) -> None:
     assert created["clinical_states"]["current_medications"] == "unknown"
 
 
+@pytest.mark.parametrize(
+    ("sent", "field", "stored", "state"),
+    [
+        ({"allergies": ["Não informado"]}, "allergies", [], "unknown"),
+        ({"allergies": ["dipirona", "não sabe"]}, "allergies", ["dipirona"], "present"),
+        ({"allergies": ["Nega alergia"]}, "allergies", [], "confirmed_absent"),
+        ({"allergies": ["Não possui alergias"]}, "allergies", [], "confirmed_absent"),
+        ({"allergies": ["Nega alergias medicamentosas"]}, "allergies", [], "confirmed_absent"),
+        (
+            {"allergies": ["Nega alergia a penicilina"]},
+            "allergies",
+            ["nega alergia a penicilina"],
+            "present",
+        ),
+        (
+            {"current_medications": ["Não usa medicamentos"]},
+            "current_medications",
+            [],
+            "confirmed_absent",
+        ),
+        (
+            {"hepatic_condition": "Sem doença hepática"},
+            "hepatic_condition",
+            "sem_doenca_hepatica_conhecida",
+            "confirmed_absent",
+        ),
+        (
+            {"renal_condition": "Nega problemas renais"},
+            "renal_condition",
+            "sem_doenca_renal_conhecida",
+            "confirmed_absent",
+        ),
+    ],
+)
+def test_a_denial_or_a_missing_answer_in_words(client, headers, sent, field, stored, state) -> None:
+    created = _create(client, headers, **sent)
+    assert created[field] == stored
+    assert created["clinical_states"][field] == state
+
+
 def test_contradiction_is_refused_and_a_new_item_undoes_the_confirmation(client, headers) -> None:
     body = {"name": "Paciente Ficticio", "age": 40, "weight_kg": 70}
     refused = client.post(
@@ -406,10 +449,16 @@ def test_the_same_state_reaches_decision_snapshot_and_report(client, headers, db
 def test_old_snapshot_false_is_read_as_unknown() -> None:
     """Na v1 o `false` era o valor padrão; o relatório não pode apresentá-lo como resposta."""
 
-    from app.reports.evidence_bundle import _snapshot_states
-
-    states = _snapshot_states({"hypertension": False, "diabetes": True, "allergies": ["x"]})
+    states = snapshot_states({"hypertension": False, "diabetes": True, "allergies": ["x"]})
     assert (states["hypertension"], states["diabetes"]) == ("unknown", "present")
+
+
+def test_the_model_does_not_receive_an_old_false_as_an_answer(db_session) -> None:
+    given = AIExplainer(db_session)._minimized_snapshot(
+        {"patient": {"hypertension": False, "diabetes": True}}, "medico"
+    )["patient_context"]
+    assert (given["hypertension"], given["diabetes"]) == (None, True)
+    assert given["clinical_states"]["hypertension"] == "unknown"
 
 
 def test_import_that_contradicts_a_confirmed_absence_is_a_conflict(client, headers) -> None:
@@ -553,3 +602,39 @@ def test_record_and_domain_entity_agree_on_every_state() -> None:
     )
     entity = Patient.from_record(record)
     assert clinical_states(record) == entity.states == replace(entity, name="G").states
+
+
+def test_a_local_database_from_1_2_1_accepts_a_patient_without_answers(tmp_path: Path) -> None:
+    """O modo local não usa migração: abrir a versão nova sobre o arquivo antigo tem de bastar."""
+
+    backend = Path(__file__).parents[1]
+    url = f"sqlite:///{(tmp_path / 'local.db').as_posix()}"
+    env = os.environ | {
+        "PRESCRIPTA_ENV": "test",
+        "PRESCRIPTA_AUTO_SEED": "false",
+        "PRESCRIPTA_DATABASE_URL": url,
+    }
+    _alembic(backend, env, "upgrade", "f45e60718293")
+    engine = create_engine(url)
+    insert = text(
+        "INSERT INTO patients (id, institution_id, name, weight_kg, allergies, comorbidities,"
+        " current_medications, mental_health_factors, reproductive_gynecologic_factors,"
+        " adverse_reactions, hypertension, diabetes, clinical_profile_completeness_score)"
+        " VALUES (:id, 'demo', 'F', 70, '[]', '[]', '[]', '[]', '[]', '[]', :h, :d, 50.0)"
+    )
+    with engine.begin() as connection:
+        connection.execute(insert, {"id": 1, "h": True, "d": False})
+    script = "from app.database.session import init_db; init_db()"
+    for _ in range(2):
+        subprocess.run([sys.executable, "-c", script], cwd=backend, env=env, check=True)
+    with engine.begin() as connection:
+        connection.execute(insert, {"id": 2, "h": None, "d": None})
+        rows = connection.execute(
+            text(
+                "SELECT hypertension, diabetes, clinical_profile_completeness_score"
+                " FROM patients ORDER BY id"
+            )
+        ).all()
+    engine.dispose()
+    assert tuple(rows[0][:2]) == (1, None) and tuple(rows[1][:2]) == (None, None)
+    assert rows[0][2] == pytest.approx(50 - 100 / 11, abs=0.02)

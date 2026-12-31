@@ -2,7 +2,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.domain.clinical_state import ABSENT_CODES, NONE_STATED, UNKNOWN_CODE, UNKNOWN_STATED
+from app.domain.clinical_state import (
+    ABSENT_CODES,
+    NONE_STATED,
+    UNKNOWN_CODE,
+    UNKNOWN_STATED,
+    states_none,
+)
 from app.services.normalizer import normalize_text, plain_text
 
 
@@ -273,7 +279,7 @@ def normalize_condition(field: str, value: str | None) -> str | None:
     code = normalize_clinical_code(CATEGORY_FIELD_MAP[field], value)
     if code != UNKNOWN_CODE or not value or value == UNKNOWN_CODE:
         return code
-    if normalize_text(value) in NONE_STATED:
+    if states_none(field, value):
         return ABSENT_CODES[field]
     return _kept_text(value)
 

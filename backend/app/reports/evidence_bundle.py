@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from datetime import UTC, datetime
 from decimal import Decimal
-from types import SimpleNamespace
 from typing import Any
 
 from sqlalchemy import select
@@ -19,7 +18,13 @@ from app.database.models import (
     PatientModel,
     PrescriptionAuditModel,
 )
-from app.domain.clinical_state import ABSENT_CODES, clinical_states, is_known, present_condition
+from app.domain.clinical_state import (
+    ABSENT_CODES,
+    clinical_states,
+    is_known,
+    present_condition,
+    snapshot_states,
+)
 from app.domain.dose_units import format_clinical_decimal
 from app.domain.patient import age_in_years
 from app.integrations.services.clinical_reconciliation_service import ClinicalReconciliationService
@@ -131,7 +136,7 @@ class ReportEvidenceBundleBuilder:
                 if patient.get("pregnancy_or_lactation") is None
                 else "not_applicable_or_negative"
             ),
-            clinical_profile=_clinical_profile(patient, _snapshot_states(patient)),
+            clinical_profile=_clinical_profile(patient, snapshot_states(patient)),
             missing_data=missing_data,
         )
         return ReportEvidenceBundle(
@@ -494,22 +499,6 @@ class ReportEvidenceBundleBuilder:
             else:
                 redacted[key] = value
         return redacted
-
-
-def _snapshot_states(patient: dict) -> dict[str, str]:
-    """Estados gravados na decisão. Na v1 do snapshot, `false` não distinguia "não tem" de
-    "não informado", então só pode ser lido como desconhecido."""
-
-    recorded = patient.get("clinical_states")
-    if recorded:
-        return dict(recorded)
-    legacy = SimpleNamespace(
-        **{
-            field: patient.get(field) or None if field in {"hypertension", "diabetes"} else value
-            for field, value in patient.items()
-        }
-    )
-    return clinical_states(legacy)
 
 
 def _clinical_profile(values: dict, states: dict[str, str]) -> dict[str, str]:

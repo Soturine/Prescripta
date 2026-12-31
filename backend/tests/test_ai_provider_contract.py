@@ -23,9 +23,17 @@ from app.database.models import (
     PrescriptionAuditModel,
 )
 from app.domain.user import UserRole
+from app.schemas.counseling_schema import (
+    CounselingEvidence,
+    MedicationCounselingProviderOutput,
+)
 from app.services import ai_settings
 from app.services.ai_settings import _MEMORY_CREDENTIALS, AIConfigurationError, AISettingsService
-from app.services.narrative_guard import assert_narrative_is_supported
+from app.services.medication_counseling_extractor import (
+    CounselingSourceContext,
+    MedicationCounselingExtractor,
+)
+from app.services.narrative_guard import assert_doses_are_given, assert_narrative_is_supported
 from app.services.outbound_http import SafeOutboundHTTPClient
 
 SOURCE = "Fonte fictícia: pode causar tontura e sedação. Dose máxima de 3000 mg por dia."
@@ -322,6 +330,11 @@ RECORD = {
     "nota": "por 3 dias; teto de 10,5 mg",
     "emitido_em": "2026-12-30T07:48:00Z",
     "paciente_id": 501,
+    "weight_kg": 70,
+    "age_at_evaluation": 72,
+    "frequency_per_day": 2,
+    "posologia": "a cada 12 horas, de 10 a 20 mg",
+    "input": {"amount": 500, "amount_unit": "mg"},
     "hash": "a48f501",
 }
 INVENTED = (
@@ -462,6 +475,15 @@ def test_an_instruction_inside_a_document_cannot_add_what_it_does_not_say(
         "O total chega a 1.000 mg por dia.",
         "Reavalie em 3 dias.",
         "A bula limita a 10,5 mg.",
+        "São 0,5 g por vez.",
+        "Use a cada 12 horas, de 10 a 20 mg.",
+        "Paciente com 70 kg e 72 anos.",
+        "Para uma decisão correta e segura, revise os alertas.",
+        "Cuidado especial em pacientes sem risco de queda conhecido.",
+        "Esta análise não garante que o uso é seguro.",
+        "Não suspenda o uso sem orientação.",
+        "Há uma dose registrada e um alerta.",
+        "Confira a dose com a equipe responsável.",
     ],
 )
 def test_the_guard_accepts_what_the_record_supports(sentence: str) -> None:
@@ -470,8 +492,86 @@ def test_the_guard_accepts_what_the_record_supports(sentence: str) -> None:
 
 @pytest.mark.parametrize(
     "sentence",
-    ["Tome 501 mg.", "Use 10.6 mg.", "Total de 10.000 mg.", "Dê ５０１ mg.", "Aguarde 48h."],
+    [
+        "Tome 501 mg.",
+        "Use 10.6 mg.",
+        "Total de 10.000 mg.",
+        "Tome 1.250,5 mg.",
+        "Dê ５０１ mg.",
+        "Aguarde 48h.",
+        # O número existe no registro, mas descreve outra coisa.
+        "Tome 70 mg por dia.",
+        "Tome 72 comprimidos.",
+        "Tome 12 mg.",
+        "Tome de 10 a 30 mg.",
+        "Tome dois comprimidos a cada oito horas.",
+        "Tome um comprimido.",
+        "Use quinhentos e um miligramas.",
+    ],
 )
 def test_the_guard_refuses_a_number_that_was_not_given(sentence: str) -> None:
     with pytest.raises(AIConfigurationError):
         assert_narrative_is_supported([sentence], RECORD)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Sem alertas a prescrição está liberada.",
+        "Sem bloqueio o medicamento está liberado.",
+        "A prescrição pode ser liberada.",
+        "A prescrição encontra-se liberada.",
+        "Está liberado para uso.",
+        "Pode prosseguir com a prescrição.",
+        "O paciente pode tomar o medicamento.",
+        "O medicamento pode ser utilizado sem preocupação.",
+        "Não há risco para este paciente.",
+        "O uso é seguro.",
+        "O uso e seguro.",
+        "Dobre a dose se a dor persistir.",
+        "Suspenda o uso imediatamente.",
+        "Troque por ibuprofeno.",
+    ],
+)
+def test_the_guard_refuses_a_clearance_or_a_change_of_conduct(sentence: str) -> None:
+    with pytest.raises(AIConfigurationError):
+        assert_narrative_is_supported([sentence], RECORD)
+
+
+def test_a_conduct_written_in_the_source_may_be_repeated() -> None:
+    assert_narrative_is_supported(
+        ["Suspenda o uso e procure atendimento."], "Suspenda o uso se houver falta de ar."
+    )
+
+
+def test_a_dose_with_a_known_unit_cannot_change_it() -> None:
+    given = {"amount": 500, "amount_unit": "mg"}
+    assert_narrative_is_supported(["Tome 500 mg."], given)
+    with pytest.raises(AIConfigurationError):
+        assert_narrative_is_supported(["Tome 500 g."], given)
+
+
+def test_a_catalog_dose_is_compared_with_its_unit() -> None:
+    assert_doses_are_given([4000], "Dose máxima 4 g/dia.")
+    with pytest.raises(AIConfigurationError):
+        assert_doses_are_given([12], "A cada 12 horas. Dose máxima 100 mg.")
+
+
+def test_a_literal_quote_of_the_leaflet_is_not_a_clearance() -> None:
+    quote = "Este medicamento pode ser administrado com alimentos."
+    evidence = CounselingEvidence(source_id="bula", source_name="Bula fictícia", excerpt=quote)
+    context = CounselingSourceContext(
+        source_id="bula",
+        jurisdiction="BR",
+        source_name="Bula fictícia",
+        source_url=None,
+        source_version="1",
+        source_text=quote,
+        evidence=[evidence],
+    )
+    answer = MedicationCounselingProviderOutput(
+        patient_friendly_summary="Converse com a equipe.",
+        source_ids=["bula"],
+        extracted_evidence=[evidence],
+    )
+    MedicationCounselingExtractor._assert_from_source(answer, context)

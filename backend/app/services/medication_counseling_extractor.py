@@ -441,7 +441,10 @@ class MedicationCounselingExtractor:
         text = " ".join(context.source_text.split())
         if any(" ".join(item.excerpt.split()) not in text for item in output.extracted_evidence):
             raise AIConfigurationError("Resposta de IA citou trecho que não está na fonte.")
-        assert_narrative_is_supported(output.model_dump(), context.source_text)
+        # O trecho já foi conferido letra por letra; recusar a própria bula não protege ninguém.
+        assert_narrative_is_supported(
+            output.model_dump(exclude={"extracted_evidence"}), context.source_text
+        )
 
     def validate_output(self, raw_output: dict) -> MedicationCounselingProviderOutput:
         output = MedicationCounselingProviderOutput.model_validate(raw_output)

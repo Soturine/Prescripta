@@ -263,3 +263,25 @@ def _ensure_sqlite_v04_columns() -> None:
                     connection.execute(
                         text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_spec}")
                     )
+        _allow_unanswered_sqlite_flags(connection)
+
+
+def _allow_unanswered_sqlite_flags(connection: Connection) -> None:
+    """Mesmo efeito da migração a56b7c8d9e01, para o arquivo local que não passa pelo Alembic."""
+
+    required = {
+        row[1] for row in connection.execute(text("PRAGMA table_info(patients)")) if row[3]
+    }
+    for flag in ("hypertension", "diabetes"):
+        if flag not in required:
+            continue
+        # O `false` antigo era o padrão que ninguém respondeu; sai também da completude (11 itens).
+        for statement in (
+            f"ALTER TABLE patients ADD COLUMN {flag}_answer BOOLEAN",
+            f"UPDATE patients SET {flag}_answer = 1 WHERE {flag} = 1",
+            "UPDATE patients SET clinical_profile_completeness_score ="
+            f" MAX(clinical_profile_completeness_score - 100.0 / 11, 0) WHERE {flag} = 0",
+            f"ALTER TABLE patients DROP COLUMN {flag}",
+            f"ALTER TABLE patients RENAME COLUMN {flag}_answer TO {flag}",
+        ):
+            connection.execute(text(statement))

@@ -29,7 +29,7 @@ const createPatientSchema = (t: TFunction) => z
   .object({
     name: z.string().min(2, t("patientForm.errors.name")),
     birth_date: z.string().optional(),
-    age: z.number().min(0).max(130).optional(),
+    age: z.number().int().min(0).max(130).optional(),
     weight_kg: z.number({ error: t("patientForm.errors.weight") }).positive(t("patientForm.errors.weight")),
     height_cm: z.number().min(1).max(260).optional(),
     sex_for_dosing_calculation: z.enum(["male", "female"]).or(z.literal("")).optional(),

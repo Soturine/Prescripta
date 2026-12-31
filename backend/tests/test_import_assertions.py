@@ -101,6 +101,73 @@ def test_refuted_and_stopped_records_never_become_current(importer) -> None:
         assert after[field] == before[field], field
 
 
+def _statement(text: str, **extra) -> dict:
+    return {
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "medicationCodeableConcept": {"text": text},
+    } | extra
+
+
+def _allergy(text: str, **extra) -> dict:
+    return {
+        "resourceType": "AllergyIntolerance",
+        "verificationStatus": _status("confirmed"),
+        "code": {"text": text},
+    } | extra
+
+
+@pytest.mark.parametrize(
+    "resource",
+    [
+        _statement("varfarina", status="on-hold"),
+        _statement("sertralina", status="intended"),
+        _statement("losartana", status="unknown"),
+        _statement("varfarina", resourceType="MedicationRequest", status="draft"),
+        _statement("metformina", resourceType="MedicationRequest", doNotPerform=True),
+        _allergy("dipirona", clinicalStatus={"text": "Resolved"}),
+        _allergy("dipirona", clinicalStatus="resolved"),
+        _allergy("Nega alergia a penicilina"),
+        {
+            "resourceType": "Condition",
+            "code": {"text": "gastrite"},
+            "verificationStatus": _status("confirmed"),
+            "abatementDateTime": "2020-01-01",
+        },
+        {
+            "resourceType": "MedicationStatement",
+            "status": "active",
+            "medicationReference": {"reference": "Medication/1"},
+        },
+    ],
+    ids=lambda item: item["resourceType"],
+)
+def test_a_record_that_is_not_current_waits_for_a_person(importer, resource: dict) -> None:
+    record, items, accept = importer("fhir", _bundle(resource))
+    before = record()
+    assert accept().status_code == 200
+    (item,) = items()
+    assert item["decision"] is None and item["field_path"].startswith("source.")
+    assert record() == before
+
+
+def test_a_referenced_medication_is_read_by_its_name(importer) -> None:
+    resource = {
+        "resourceType": "MedicationStatement",
+        "status": "active",
+        "medicationReference": {"reference": "Medication/1", "display": "losartana"},
+    }
+    record, _, accept = importer("fhir", _bundle(resource))
+    assert accept().status_code == 200
+    assert record()["current_medications"] == ["losartana"]
+
+
+@pytest.mark.parametrize("text", ["Nega alergia medicamentosa", "Não possui alergias"])
+def test_a_denial_in_other_words_is_not_the_name_of_an_allergy(importer, text: str) -> None:
+    _, items, _ = importer("json", {"payload": {"allergies": [text]}})
+    assert [item["field_path"] for item in items()] == ["confirmed_absent.allergies"]
+
+
 def test_active_records_are_still_imported(importer) -> None:
     record, _, accept = importer(
         "fhir",

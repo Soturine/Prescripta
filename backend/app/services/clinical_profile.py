@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
 
-from app.domain.clinical_state import LIST_FIELDS, NONE_STATED, is_known
+from app.domain.clinical_state import LIST_FIELDS, UNKNOWN_STATED, is_known, states_none
 from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.normalizer import dedupe_terms, normalize_text
 
@@ -57,8 +57,15 @@ def normalize_patient_payload(values: dict, current: Any | None = None) -> dict:
 
     stated_none = set()
     for field in LIST_FIELDS:
-        values_given = normalized.get(field)
-        if values_given and all(normalize_text(item) in NONE_STATED for item in values_given):
+        # "Não informado" não é item: some da lista e o campo segue desconhecido.
+        values_given = [
+            item
+            for item in normalized.get(field) or ()
+            if normalize_text(item) not in UNKNOWN_STATED
+        ]
+        if normalized.get(field):
+            normalized[field] = values_given
+        if values_given and all(states_none(field, item) for item in values_given):
             normalized[field] = []
             stated_none.add(field)
     if stated_none:

@@ -801,7 +801,7 @@ class ClinicalReconciliationService:
                 imported.get("mapped_code")
                 or imported.get("normalized_value")
                 or imported.get("original_value")
-                or imported
+                or ""
             )
         return str(imported)
 

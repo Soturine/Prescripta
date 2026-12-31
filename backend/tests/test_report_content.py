@@ -71,6 +71,13 @@ def test_report_shows_what_is_missing_and_what_was_denied(checked) -> None:
     assert "O que a equipe ainda precisa confirmar" in guidance
 
 
+def test_report_names_the_condition_instead_of_its_code(checked) -> None:
+    _, page, pdf, _ = checked(renal_condition="drc_estagio_3")
+    for text in (page, pdf):
+        assert "drc_estagio_3" not in text
+        assert re.search(r"Doença renal:? Doença renal crônica estágio 3", text)
+
+
 def test_report_uses_words_and_brazilian_numbers(checked) -> None:
     _, *texts = checked()
     for text in texts:

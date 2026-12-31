@@ -6,6 +6,9 @@ from app.integrations.mapping.terminology_mapper import TerminologyMapper
 
 def _coding_text(resource: dict) -> str:
     code = resource.get("code") or resource.get("medicationCodeableConcept") or {}
+    reference = resource.get("medicationReference")
+    if not code and isinstance(reference, dict):
+        return str(reference.get("display") or "")
     if isinstance(code, str):
         return code
     if code.get("text"):

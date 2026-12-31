@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.domain.clinical_state import ABSENT_CODES
+from app.domain.clinical_state import ABSENT_CODES, denies
 from app.integrations.mapping.assertion import assertion_from_text
 from app.integrations.services.clinical_deduplication_service import ClinicalDeduplicationService
 from app.services.controlled_vocabulary import (
@@ -17,16 +17,21 @@ class TerminologyMapper:
 
     def medication(self, value: str) -> dict:
         return self.deduplication.deduplicate_medication(value).to_dict() | {
-            "assertion": assertion_from_text(value)
+            "assertion": assertion_from_text("current_medications", value)
         }
 
     def condition(self, value: str) -> dict:
         mapped = self.deduplication.deduplicate_condition(value).to_dict()
         for field, absent in ABSENT_CODES.items():
             category = category_for_patient_field(field)
-            if mapped["mapped_code"] is None and normalize_clinical_code(category, value) == absent:
+            denied = normalize_clinical_code(category, value) == absent or denies(field, value)
+            if mapped["mapped_code"] is None and denied:
                 mapped |= {"mapped_code": absent, "clinical_category": category}
-        return mapped | {"assertion": assertion_from_text(value, mapped_code=mapped["mapped_code"])}
+        return mapped | {
+            "assertion": assertion_from_text(
+                "comorbidities", value, mapped_code=mapped["mapped_code"]
+            )
+        }
 
     def allergy(self, value: str) -> dict:
         normalized = normalize_text(value)
@@ -39,7 +44,7 @@ class TerminologyMapper:
             "mapped_code": medication.mapped_code,
             "confidence": medication.confidence if medication.confidence >= 0.85 else 0.55,
             "requires_review": True,
-            "assertion": assertion_from_text(value),
+            "assertion": assertion_from_text("allergies", value),
         }
 
     def mental_health(self, values: list[str]) -> list[str]:

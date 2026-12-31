@@ -8,6 +8,7 @@ from typing import Any
 
 from app.reports.schemas import ReportEvidenceBundle, ReportNarrativeComposition
 from app.reports.templates import LEGAL_NOTICE, RISK, STATUS
+from app.services.controlled_vocabulary import label_for_code
 
 VALIDATION = {
     "demo": "demonstrativo",
@@ -262,7 +263,7 @@ def _patient_section(bundle: ReportEvidenceBundle) -> Section:
     return Section(
         "Dados do paciente",
         rows=[
-            (PROFILE.get(name, name), STATE.get(str(value), str(value)))
+            (PROFILE.get(name, name), STATE.get(str(value)) or label_for_code(str(value)))
             for name, value in patient.clinical_profile.items()
         ],
     )

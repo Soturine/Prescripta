@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, settings
+from app.domain.clinical_state import ClinicalState, snapshot_states
 from app.schemas.prescription_schema import (
     AlertRead,
     PrescriptionExplainRequest,
@@ -224,6 +225,11 @@ class AIExplainer:
 
     def _minimized_snapshot(self, snapshot: dict[str, Any], requester_role: str) -> dict:
         patient = dict(snapshot.get("patient") or {})
+        states = snapshot_states(patient)
+        patient["clinical_states"] = states
+        for flag in ("hypertension", "diabetes"):
+            if states[flag] == ClinicalState.UNKNOWN:
+                patient[flag] = None
         medication = dict(snapshot.get("medication") or {})
         prescription = dict(snapshot.get("prescription") or {})
         decision = dict(snapshot.get("decision") or {})

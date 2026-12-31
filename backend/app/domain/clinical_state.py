@@ -8,8 +8,10 @@ mesma classificação, para que nenhuma delas transforme uma lacuna em resposta.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from enum import StrEnum
+from types import SimpleNamespace
 from typing import Any, Literal, get_args
 
 from app.services.normalizer import normalize_text
@@ -64,6 +66,39 @@ ABSENT_CODES = {
     "cardiac_condition": "sem_doenca_cardiaca_conhecida",
     "gastrointestinal_history": "sem_historico_gastrointestinal_conhecido",
 }
+# Negação do assunto inteiro em outras palavras. "Nega alergia a penicilina" não entra: fala de um
+# item só, e lê-la como "sem alergias" inventaria uma resposta.
+_SUBJECTS = {
+    "allergies": r"alergias?",
+    "current_medications": r"(?:medicamentos?|medicac(?:ao|oes)|remedios?)",
+    "comorbidities": r"(?:comorbidades?|doencas?|problemas? de saude)",
+    "adverse_reactions": r"reac(?:ao|oes) adversas?",
+    "renal_condition": r"(?:doencas?|problemas?) (?:renal|renais)",
+    "hepatic_condition": r"(?:doencas?|problemas?) hepatic[oa]s?",
+    "cardiac_condition": r"(?:doencas?|problemas?) cardiac[oa]s?",
+    "gastrointestinal_history": r"(?:doencas?|problemas?) gastrointestina(?:l|is)",
+}
+_DENIALS = {
+    field: re.compile(
+        r"(?:paciente )?(?:nega|sem|nao (?:possui|tem|ha|apresenta|relata|refere|usa|toma))"
+        rf" (?:qualquer |nenhuma? |historico de |uso de )?{subject}"
+        r"(?: (?:medicamentosas?|conhecid[oa]s?|previ[oa]s?|em uso|continuos?))*"
+    )
+    for field, subject in _SUBJECTS.items()
+}
+
+
+def denies(field: str, text: str) -> bool:
+    """O texto nega este assunto pelo nome. "Nenhum" sozinho não diz qual."""
+
+    denial = _DENIALS.get(field)
+    return bool(denial and denial.fullmatch(normalize_text(text)))
+
+
+def states_none(field: str, text: str) -> bool:
+    return normalize_text(text) in NONE_STATED or denies(field, text)
+
+
 ClinicalListField = Literal[
     "allergies",
     "current_medications",
@@ -150,8 +185,8 @@ def state_of(source: Any, field: str) -> ClinicalState:
         return (
             ClinicalState.PRESENT if present_condition(field, value) else ClinicalState.UNKNOWN
         )
-    stated = _terms(value) - {""}
-    if stated and stated <= NONE_STATED:
+    stated = _terms(value) - UNKNOWN_STATED - {""}
+    if stated and all(states_none(field, item) for item in stated):
         return ClinicalState.CONFIRMED_ABSENT
     if stated:
         return ClinicalState.CONFLICTING if field in confirmed else ClinicalState.PRESENT
@@ -160,6 +195,16 @@ def state_of(source: Any, field: str) -> ClinicalState:
 
 def clinical_states(source: Any) -> dict[str, str]:
     return {field: state_of(source, field).value for field in STATE_FIELDS}
+
+
+def snapshot_states(patient: dict) -> dict[str, str]:
+    """Estados gravados na decisão. Na v1 do snapshot, `false` não distinguia "não tem" de
+    "não informado", então só pode ser lido como desconhecido."""
+
+    if recorded := patient.get("clinical_states"):
+        return dict(recorded)
+    flags = {field: patient.get(field) or None for field in ("hypertension", "diabetes")}
+    return clinical_states(SimpleNamespace(**(patient | flags)))
 
 
 def is_known(source: Any, field: str) -> bool:

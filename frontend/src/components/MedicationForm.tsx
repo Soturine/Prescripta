@@ -30,7 +30,7 @@ const createMedicationSchema = (t: TFunction) => z.object({
   max_daily_dose_mg: z.number().positive(t("medicationForm.errors.maxDose")),
   dose_mg_per_kg: z.number().positive().optional(),
   dose_by_weight_enabled: z.boolean(),
-  max_duration_days: z.number().positive().optional(),
+  max_duration_days: z.number().int().positive().optional(),
   max_cumulative_dose_mg: z.number().positive().optional(),
   continuous_use: z.boolean(),
   monitoring_required: z.boolean(),
