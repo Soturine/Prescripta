@@ -7,7 +7,7 @@
 
 **Confere uma prescrição, mostra a regra que usou e avisa quando falta informação.**
 
-[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/) | [Ver o site](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md)
+[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/) | [Ver o site](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md) | [Leer en español](README.es.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)

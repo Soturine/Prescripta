@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static site in `site/` as `_site/`, in Portuguese and English. Standard library only."""
+"""Build the static site in `site/` as `_site/`, once per language. Standard library only."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import shutil
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site"
@@ -17,6 +18,26 @@ ASSETS = ROOT / "docs" / "assets" / "current"
 DEMO = ROOT / "_demo"
 REPO = "https://github.com/Soturine/Prescripta"
 SITE = "https://soturine.github.io/Prescripta"
+
+
+class Language(NamedTuple):
+    folder: str  # Onde a página fica no site.
+    code: str  # hreflang e lang.
+    locale: str  # Idioma da demonstração e das legendas.
+    name: str
+
+
+# A ordem é a dos textos em `site/content.json`.
+LANGUAGES = (
+    Language("", "pt-BR", "pt-BR", "Português"),
+    Language("en/", "en", "en-US", "English"),
+    Language("es/", "es-ES", "es-ES", "Español"),
+)
+CAPTIONS = {
+    "pt-BR": ASSETS / "overview.pt-BR.vtt",
+    "en-US": ASSETS / "overview.en-US.vtt",
+    "es-ES": SOURCE / "overview.es-ES.vtt",
+}
 STEPS = {"s1": "schedule", "s2": "document-review", "s3": "clinical-result", "s4": "reports"}
 GALLERY = {
     "g1": "dashboard-dark",
@@ -61,12 +82,13 @@ def shot(base: str, name: str, alt: str, label: str) -> str:
 
 
 def render(index: int, content: dict[str, list[str]]) -> str:
-    base = "" if index == 0 else "../"
+    language = LANGUAGES[index]
+    base = "../" if language.folder else ""
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     evidence = json.loads((SOURCE / "evidence.json").read_text(encoding="utf-8"))
     scenarios = json.loads((SOURCE / "scenarios.json").read_text(encoding="utf-8"))
     package = json.loads((ROOT / "frontend" / "package.json").read_text(encoding="utf-8"))
-    text = {key: pair[index] for key, pair in content.items()}
+    text = {key: texts[index] for key, texts in content.items()}
     date = evidence["date"]
     values = {
         "base": base,
@@ -74,16 +96,16 @@ def render(index: int, content: dict[str, list[str]]) -> str:
         "repo": REPO,
         "docs": f"{REPO}/blob/main/docs/",
         "site": SITE,
-        "url": f"{SITE}/" if index == 0 else f"{SITE}/en/",
-        "demo_url": f"{base}demo/?lang={('pt-BR', 'en-US')[index]}",
-        "other_url": "en/" if index == 0 else "../",
-        "lang_file": ("pt-BR", "en-US")[index],
-        "lang_name": ("Português", "English")[index],
+        "url": f"{SITE}/{language.folder}",
+        "demo_url": f"{base}demo/?lang={language.locale}",
+        "lang": language.code,
+        "lang_file": language.locale,
+        "lang_name": language.name,
         "version": version,
         "node": package["engines"]["node"].removeprefix(">="),
         "sha": evidence["sha"],
         "short": evidence["sha"][:7],
-        "date": "/".join(reversed(date.split("-"))) if index == 0 else date,
+        "date": date if language.code == "en" else "/".join(reversed(date.split("-"))),
         **{f"e_{key}": evidence[key] for key in ("backend", "frontend", "browser")},
     }
 
@@ -116,14 +138,31 @@ def render(index: int, content: dict[str, list[str]]) -> str:
         f"<li>{shot(base, name, text[key], text['zoom'])}<p>{text[key]}</p></li>"
         for key, name in GALLERY.items()
     ]
-    parts = {"picks": picks, "answers": answers, "steps": steps, "gallery": gallery}
+    alternates = [
+        f'<link rel="alternate" hreflang="{item.code}" href="{SITE}/{item.folder}">'
+        for item in LANGUAGES
+    ]
+    switcher = [
+        f'<a href="{base}{item.folder}" hreflang="{item.code}" lang="{item.code}">{item.name}</a>'
+        for item in LANGUAGES
+        if item is not language
+    ]
+    parts = {
+        "picks": picks,
+        "answers": answers,
+        "steps": steps,
+        "gallery": gallery,
+        "alternates": alternates,
+        "switcher": switcher,
+    }
     page = (SOURCE / "template.html").read_text(encoding="utf-8")
     return fill(page, {**values, **text, **{key: "\n".join(rows) for key, rows in parts.items()}})
 
 
 def problems(output: Path) -> list[str]:
     found = []
-    for page in (output / "index.html", output / "en" / "index.html"):
+    for language in LANGUAGES:
+        page = output / language.folder / "index.html"
         name = page.relative_to(output).as_posix()
         parser = References()
         parser.feed(page.read_text(encoding="utf-8"))
@@ -144,6 +183,15 @@ def problems(output: Path) -> list[str]:
                     continue  # Montada à parte; a publicação exige que ela exista.
                 if not (target / "index.html" if target.is_dir() else target).is_file():
                     found.append(f"{name}: missing file {link}")
+    timings = {
+        locale: re.findall(r"^.+ --> .+$", path.read_text(encoding="utf-8"), re.MULTILINE)
+        for locale, path in CAPTIONS.items()
+    }
+    found += [
+        f"{CAPTIONS[locale].name}: timings differ from the Portuguese captions"
+        for locale, cues in timings.items()
+        if cues != timings["pt-BR"]
+    ]
     return found
 
 
@@ -156,7 +204,9 @@ def main() -> int:
         print("Build the demo first: node scripts/build_demo.mjs")
         return 1
     content = json.loads((SOURCE / "content.json").read_text(encoding="utf-8"))
-    incomplete = [key for key, pair in content.items() if len(pair) != 2 or not all(pair)]
+    incomplete = [
+        key for key, texts in content.items() if len(texts) != len(LANGUAGES) or not all(texts)
+    ]
     if incomplete:
         print("Missing translation: " + ", ".join(incomplete))
         return 1
@@ -165,28 +215,29 @@ def main() -> int:
             print(f"{output} is not a previous build. Choose an empty folder.")
             return 1
         shutil.rmtree(output)
-    for folder in ("en", "img", "video", "fonts"):
+    for folder in (*(item.folder for item in LANGUAGES if item.folder), "img", "video", "fonts"):
         (output / folder).mkdir(parents=True)
     for name in ("style.css", "theme.js", "site.js", "favicon.png"):
         shutil.copyfile(SOURCE / name, output / name)
     for name in {*STEPS.values(), *GALLERY.values(), "overview-poster"}:
         shutil.copyfile(ASSETS / f"{name}.png", output / "img" / f"{name}.png")
-    for name in ("overview.mp4", "overview.pt-BR.vtt", "overview.en-US.vtt"):
-        shutil.copyfile(ASSETS / name, output / "video" / name)
+    for source in (ASSETS / "overview.mp4", *CAPTIONS.values()):
+        shutil.copyfile(source, output / "video" / source.name)
     for name in ("atkinson-latin.woff2", "OFL.txt"):
         shutil.copyfile(SOURCE / "fonts" / name, output / "fonts" / name)
     if with_demo:
         shutil.copytree(DEMO, output / "demo")
     (output / ".nojekyll").touch()
     (output / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
-    (output / "index.html").write_text(render(0, content), encoding="utf-8", newline="\n")
-    (output / "en" / "index.html").write_text(render(1, content), encoding="utf-8", newline="\n")
+    for index, language in enumerate(LANGUAGES):
+        page = output / language.folder / "index.html"
+        page.write_text(render(index, content), encoding="utf-8", newline="\n")
     found = problems(output)
     if found:
         print("\n".join(found))
         return 1
     size = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
-    print(f"Site OK: 2 pages, {size / 1_000_000:.1f} MB in {output}.")
+    print(f"Site OK: {len(LANGUAGES)} pages, {size / 1_000_000:.1f} MB in {output}.")
     return 0
 
 

@@ -11,6 +11,7 @@ ser usado em atendimento real.
 - [Docker e Compose](operations/docker.md)
 - [Primeiro acesso](user-guide/getting-started.md)
 - [Solução de problemas](setup/troubleshooting.md)
+- [Guías esenciales en español](es/README.md)
 
 ## Usar
 

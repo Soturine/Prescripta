@@ -7,7 +7,7 @@
 
 **Checks a prescription, shows the rule it used and says when information is missing.**
 
-[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [See the website](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md)
+[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [See the website](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md) | [Leer en español](README.es.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
