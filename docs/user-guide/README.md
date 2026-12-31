@@ -16,6 +16,7 @@ Cada página informa objetivo, acesso, pré-requisitos, passos, persistência, a
 ## Percursos
 
 - [Primeiro acesso](getting-started.md), [navegação](navigation.md) e [segurança da conta](account-security.md)
+- [Organização, convites e troca de clínica](organization.md)
 - [Agenda](schedule.md) e [laudos e documentos](clinical-documents.md)
 - [Dashboard](dashboard.md), [pacientes](patients.md) e [checagem de prescrição](prescription-check.md)
 - [Farmácia clínica](pharmacy.md), [reconciliação](medication-reconciliation.md) e [protocolos](protocols.md)

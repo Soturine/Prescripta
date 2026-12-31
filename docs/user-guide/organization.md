@@ -1,0 +1,43 @@
+# Organização, convites e troca de clínica
+
+Cada clínica ou consultório é uma organização. Pacientes, agenda, equipe e auditoria de uma não aparecem na outra,
+mesmo para quem trabalha nas duas.
+
+## Trocar de organização
+
+Abra o menu do seu nome e escolha a outra organização. A página recarrega com o papel e as permissões que você tem lá.
+Só aparecem as organizações em que você tem vínculo.
+
+## Convidar alguém
+
+1. Em **Usuários**, escolha **Convidar pessoa** e informe nome, e-mail e papel.
+2. Copie o endereço que aparece. Ele só é mostrado uma vez.
+3. Envie por um canal seguro. O sistema não manda e-mail.
+
+O convite vale 7 dias e funciona uma vez. Um convite novo para o mesmo e-mail cancela o anterior.
+
+Quem recebe abre o endereço e cria a senha. Se já tiver conta no Prescripta, usa a senha e o código que já tem.
+
+## Ver módulos e limites
+
+**Organização** mostra os módulos ativos e o uso de cada limite. Quem opera a instalação muda o plano. Passar do limite
+só impede incluir mais; nada é apagado.
+
+## Levar os dados
+
+Em **Organização**, **Exportar tudo** pede a sua senha e baixa um ZIP com todos os registros e documentos. O arquivo contém o
+prontuário inteiro e não é cifrado. Guarde em local seguro.
+
+## Encerrar a organização
+
+O pedido deixa tudo em modo de leitura por 30 dias e pode ser desfeito. Depois do prazo, quem opera a instalação faz a
+exclusão. **Exporte antes.** A lei exige guardar prontuário por muitos anos, e o prazo varia conforme a profissão. O
+sistema não verifica essa obrigação.
+
+## Mensagens comuns
+
+| Mensagem | O que fazer |
+| --- | --- |
+| Este módulo não está ativo na organização | Peça a quem opera a instalação para ligar o módulo |
+| A organização está em modo de leitura | O teste acabou, houve suspensão ou há um pedido de exclusão aberto |
+| Convide outra pessoa para a administração antes desta mudança | A organização não pode ficar sem quem a administre |

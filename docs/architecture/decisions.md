@@ -206,6 +206,8 @@ a pena quando houver mais de um operador real.
 
 ## ADR 023 — Segunda barreira entre instituições no PostgreSQL
 
+Estado: o alcance foi ampliado no ADR 029. O mecanismo descrito aqui continua.
+
 Contexto: um filtro esquecido na aplicação expõe dados de outra instituição. Nesta versão a revisão
 achou um caso real: uma importação podia apontar para o paciente de outra instituição, ler o cadastro
 e gravar nele. O PostgreSQL pode recusar isso sozinho, mas só para um usuário que não seja dono das
@@ -279,3 +281,80 @@ gravada. Os arquivos de terceiros são fixados por hash e servidos pelo próprio
 Consequências: a primeira abertura baixa cerca de 20 MB. Criptografia, processos e bibliotecas estatísticas não
 existem ali e são substituídos ou desligados em `frontend/demo/boot.py`, que não entra na aplicação instalada. A
 demonstração não prova segurança nem desempenho. Detalhes em `docs/product/browser-demo.md`.
+
+## ADR 028 — Organização, pessoa e vínculo são três coisas
+
+Contexto: a instituição era só um texto repetido nas tabelas. Não tinha cadastro, estado nem plano, e um e-mail só
+existia em uma delas. Quem trabalha em duas clínicas precisava de dois e-mails.
+
+Decisão: `institutions` guarda o cadastro. `identities` é a pessoa que entra: e-mail único, senha e segundo fator.
+`users` passa a ser o vínculo dela com uma organização, com papel, permissões e autoria próprios. Os números antigos
+não mudam: prontuário e auditoria continuam apontando para `users`. A sessão vale para um vínculo. Trocar de
+organização confere o vínculo no servidor, encerra a sessão atual e abre outra.
+
+Banco: um só para todas, com políticas por linha (ADR 029). Um banco por organização multiplicaria migração, cópia e
+custo antes de existir quem precise. Quem precisa de separação física instala uma cópia só sua, com o mesmo código.
+
+Consequências:
+
+- Conta que já existe entra em outra organização por convite, com a própria senha e o segundo fator. A administração
+  não define senha nem remove o segundo fator de quem também trabalha em outro lugar.
+- O convite vale 7 dias e uma vez; o banco guarda só o hash do código. Nenhum e-mail é enviado, então receber o
+  endereço é a única prova de posse daquele e-mail.
+- Organização, pessoa jurídica, unidade de atendimento e vínculo com o paciente continuam conceitos separados.
+
+Adiado: login por OIDC. Exige provedor real para testar troca de chaves, vínculo de conta e saída.
+
+## ADR 029 — O banco protege tudo o que tem dono
+
+Contexto: o piloto do ADR 023 cobria 18 tabelas. As tabelas ligadas por outra tabela, a auditoria, a pesquisa e os
+próprios usuários dependiam só do filtro da aplicação. A visão de pesquisa ainda lia com os direitos do dono.
+
+Decisão: toda tabela tem um dono declarado em `app/database/tenant_tables.py`: coluna própria, registro de origem,
+pessoa, catálogo comum ou instalação. A mesma lista serve à política do banco, à exportação e à exclusão, e um teste
+falha se surgir tabela sem classificação. Sem organização declarada na transação, nada aparece.
+
+Antes de saber quem entrou, a sessão só alcança a linha que o pedido prova conhecer: o e-mail digitado, o vínculo do
+token assinado ou o convite do código recebido.
+
+O catálogo de medicamentos e seus tetos de dose valem para todas as organizações. Antes, a administração de qualquer
+uma podia mudá-los para todas. Agora só a organização operadora grava, na aplicação e no banco.
+
+Limites:
+
+- O SQLite não tem políticas. Ele serve ao desenvolvimento e à demonstração.
+- `revoked_access_tokens` não tem política de propósito: linha escondida faria uma sessão encerrada parecer válida.
+- Restrições de unicidade e chaves estrangeiras ignoram políticas no PostgreSQL e podem revelar que um valor existe.
+- Quem controla o dono do banco ignora as políticas.
+
+## ADR 030 — Plano e permissão respondem perguntas diferentes
+
+Contexto: um consultório de psicologia não precisa de medicamentos, e esconder o menu não impede o uso pela API.
+
+Decisão: o plano diz quais módulos a organização tem e quais são os limites. A capacidade diz o que a pessoa pode
+fazer. As duas precisam valer, e as duas são conferidas na API. Desligar um módulo desliga o que depende dele. Os
+planos do código são exemplos, sem preço, e quem opera a instalação pode ligar, desligar ou mudar limites por
+organização. O uso é contado na hora, com trava, para dois pedidos simultâneos não passarem do limite.
+
+Reduzir o plano não apaga nem esconde nada: só impede inclusões. Teste encerrado, suspensão e pedido de exclusão
+deixam a organização em modo de leitura, com exportação liberada. No modo de leitura, toda operação que grava é
+recusada, inclusive checagem e emissão de relatório, porque ambas ficam registradas.
+
+A Anvisa trata bloqueio e recomendação de dose como função de dispositivo médico, e considera a configuração de maior
+risco do software. Poder desligar o módulo separa as funções; não muda o enquadramento do projeto.
+
+## ADR 031 — Quem opera a plataforma não vê o conteúdo
+
+Contexto: alguém precisa criar organizações, mudar planos e suspender, sem ganhar acesso a prontuário.
+
+Decisão: o console só existe para a organização operadora (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`). Ele mostra cadastro,
+plano, estado e contagens, nunca nomes de pacientes ou profissionais. Criar uma organização não dá vínculo com ela.
+Não há acesso de suporte ao conteúdo nem entrada em nome de outra pessoa; a organização pode convidar quem quiser. As
+mudanças ficam nas duas trilhas de auditoria, e a organização afetada não recebe o nome de quem operou.
+
+Ciclo de vida: a administração exporta tudo em um ZIP com um arquivo por tabela, os documentos e um manifesto com
+SHA-256, depois de confirmar a senha. O pedido de exclusão deixa tudo em leitura por 30 dias e pode ser desfeito. A
+exclusão definitiva só roda pela linha de comando, com o dono do banco. Resta um registro vazio com o identificador.
+
+Limites: a exclusão não alcança cópias de segurança, que seguem a retenção de quem opera. O sistema não conhece o
+prazo legal de guarda do prontuário, que muda por profissão: a tela avisa, e a decisão é da organização.
