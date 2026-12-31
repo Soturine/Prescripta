@@ -329,7 +329,9 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "patient_id": s["patient"],
         "name": "Pessoa Ficticia",
         "email": "pessoa@portal.test",
-        "relation": "self",
+        "relation": "authorized",
+        "basis": "Autorização fictícia",
+        "valid_until": (datetime.now(UTC) + timedelta(days=30)).date().isoformat(),
     },
     ("POST", "/api/clinic/invites"): lambda s: {
         "patient_id": s["patient"],

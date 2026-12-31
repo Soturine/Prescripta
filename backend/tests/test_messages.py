@@ -107,6 +107,14 @@ def test_quiet_hours_follow_the_clock_of_who_receives() -> None:
     assert new_york == datetime(2027, 1, 4, 13, tzinfo=UTC)
 
 
+def test_the_person_chooses_the_language_of_the_messages(portal: Portal) -> None:
+    person = portal.enter()
+    _want(person, by_email=True, locale="en-US")
+    assert person.get("/api/portal/me").json()["locale"] == "en-US"
+    _want(person, by_email=True)
+    assert person.get("/api/portal/me").json()["locale"] == "en-US"
+
+
 @pytest.mark.parametrize("locale", ["pt-BR", "en-US"])
 def test_every_text_is_neutral_and_complete(locale: str) -> None:
     for kind in MessageKind:

@@ -94,8 +94,10 @@ def save_preferences(
     before = _channels(chosen)
     if payload.phone != chosen.phone:
         chosen.phone_failed_at = None
-    for name, value in payload.model_dump().items():
+    for name, value in payload.model_dump(exclude={"locale"}).items():
         setattr(chosen, name, value)
+    if payload.locale:
+        account.locale = payload.locale
     db.add(chosen)
     db.flush()
     audit_portal(

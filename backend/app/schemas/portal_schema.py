@@ -124,6 +124,7 @@ class PortalMe(BaseModel):
     locale: str
     institution_id: str
     institution_name: str
+    timezone: str
     contact: str | None
     cancel_notice_hours: int
     password_changed_at: UtcDatetime | None
@@ -414,6 +415,8 @@ class PortalPreferencesWrite(StrictModel):
     timezone: Timezone
     quiet_start: Hour
     quiet_end: Hour
+    # Idioma dos avisos. Sem valor, fica o da conta.
+    locale: Locale | None = None
 
     @model_validator(mode="after")
     def phone_for_phone_channels(self) -> PortalPreferencesWrite:

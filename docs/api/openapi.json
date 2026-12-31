@@ -18140,6 +18140,10 @@
           "read_only": {
             "title": "Read Only",
             "type": "boolean"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
           }
         },
         "required": [
@@ -18148,6 +18152,7 @@
           "locale",
           "institution_id",
           "institution_name",
+          "timezone",
           "contact",
           "cancel_notice_hours",
           "password_changed_at",
@@ -18470,6 +18475,18 @@
             "default": false,
             "title": "By Whatsapp",
             "type": "boolean"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "pattern": "^(pt-BR|en-US)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
           },
           "phone": {
             "anyOf": [

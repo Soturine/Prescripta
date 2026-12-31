@@ -391,6 +391,33 @@ def test_a_request_waits_for_the_clinic_and_the_person_confirms(portal: Portal) 
     assert actions == {"portal.appointment.requested", "portal.appointment.confirm"}
 
 
+def test_every_time_offered_can_really_be_requested(portal: Portal) -> None:
+    """O compromisso da própria pessoa ocupa a hora dela com qualquer profissional."""
+
+    person = portal.enter()
+    portal.offer()
+    base = f"/api/portal/patients/{portal.clinic.ids['patient']}"
+    place = {
+        "service_id": portal.clinic.ids["service"],
+        "location_id": portal.clinic.ids["location"],
+    }
+
+    def offered() -> list[dict]:
+        params = place | {"date_from": str(portal.clinic.day)}
+        return person.get(f"{base}/slots", params=params).json()["slots"]
+
+    before = offered()
+    taken = portal.ask(person, 9).json()["starts_at"]
+    assert {item["starts_at"] for item in before} >= {taken}
+    assert taken not in {item["starts_at"] for item in offered()}
+    # O vizinho mais próximo oferecido tem que caber, com o intervalo que o serviço pede.
+    for _ in range(2):
+        near = offered()[0]
+        chosen = {key: near[key] for key in ("starts_at", "practitioner_id")}
+        answer = person.post(f"{base}/appointments", json=place | chosen)
+        assert answer.status_code == 201, (near, answer.text)
+
+
 def test_nobody_changes_an_appointment_of_someone_else(portal: Portal) -> None:
     other = portal.clinic.book(9, patient_id=portal.clinic.ids["second_patient"]).json()
     person = portal.enter()

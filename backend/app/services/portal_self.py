@@ -43,6 +43,7 @@ class PortalSelf:
             "locale": self.account.locale,
             "institution_id": institution.id,
             "institution_name": institution.name,
+            "timezone": institution.timezone,
             "contact": settings.contact,
             "cancel_notice_hours": settings.cancel_notice_hours,
             "password_changed_at": self.account.password_changed_at,
@@ -193,6 +194,21 @@ class PortalSelf:
             date_from=date_from,
             days=SLOT_DAYS,
         )
+        service = self.db.get_one(ClinicServiceModel, service_id)
+        needed = timedelta(minutes=service.duration_minutes + service.buffer_minutes)
+        # Oferecer uma hora em que a própria pessoa está ocupada seria oferecer uma recusa.
+        busy = [
+            (as_utc(item.starts_at), as_utc(item.occupied_until))
+            for item in (
+                self.db.scalars(
+                    self.clinic.occupying(
+                        found[0]["starts_at"], found[-1]["starts_at"] + needed
+                    ).where(ClinicAppointmentModel.patient_id == patient_id)
+                )
+                if found
+                else ()
+            )
+        ]
         return {
             "timezone": self.db.get_one(ClinicLocationModel, location_id).timezone,
             "slots": [
@@ -202,6 +218,10 @@ class PortalSelf:
                     "practitioner_name": slot["practitioner"].name,
                 }
                 for slot in found
+                if not any(
+                    begin < as_utc(slot["starts_at"]) + needed and as_utc(slot["starts_at"]) < end
+                    for begin, end in busy
+                )
             ],
         }
 

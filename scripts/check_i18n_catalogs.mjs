@@ -126,7 +126,7 @@ for (const file of globSync("frontend/src/**/*.{ts,tsx}", { cwd: root })) {
 }
 // Ação de auditoria sem rótulo chega à tela com o código em inglês.
 for (const file of globSync("backend/app/**/*.py", { cwd: root })) {
-  for (const [, action] of readFileSync(resolve(root, file), "utf8").matchAll(/\baction="([a-z_]+\.[a-z_.]+)"/g)) {
+  for (const [, action] of readFileSync(resolve(root, file), "utf8").matchAll(/(?:\baction=|_?audit\w*\(\s*(?:(?:self\.)?db,\s*)?)"([a-z_]+\.[a-z_.]+)"/g)) {
     const key = `auditActions.${action.replaceAll(".", "_")}`;
     if (!known.has(key)) unknown.push(`${file}: ${key}`);
   }

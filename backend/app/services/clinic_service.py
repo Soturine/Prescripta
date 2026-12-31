@@ -235,7 +235,7 @@ class ClinicService:
         )
         self.db.add(record)
         self.db.flush()
-        statement = self._occupying(record.starts_at, record.ends_at)
+        statement = self.occupying(record.starts_at, record.ends_at)
         if record.location_id is not None:
             statement = statement.where(ClinicAppointmentModel.location_id == record.location_id)
         if record.practitioner_id is not None:
@@ -938,7 +938,7 @@ class ClinicService:
             raise ClinicError("in_the_past", "Escolha um horário futuro.")
         if not fit_in:
             self._require_available(record.practitioner_id, location, (starts_at, ends_at))
-        for other in self.db.scalars(self._occupying(starts_at, occupied_until)):
+        for other in self.db.scalars(self.occupying(starts_at, occupied_until)):
             if other.id == record.id:
                 continue
             if other.practitioner_id == record.practitioner_id:
@@ -1040,7 +1040,7 @@ class ClinicService:
             *self._blocks(practitioner_id, location_id, begin, end),
         ]
 
-    def _occupying(self, begin: datetime, end: datetime):
+    def occupying(self, begin: datetime, end: datetime):
         return select(ClinicAppointmentModel).where(
             ClinicAppointmentModel.institution_id == self.institution_id,
             ClinicAppointmentModel.status.not_in(RELEASED),
