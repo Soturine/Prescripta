@@ -15,7 +15,8 @@ seu perfil. As regras completas estão em [agenda e atendimento](../product/clin
 ## Marcar um horário
 
 1. Escolha **Marcar horário**.
-2. Busque o paciente pelo nome e escolha serviço e profissional.
+2. Busque o paciente pelo nome. Se ele não existir, escolha **Cadastrar paciente** e preencha nome e nascimento.
+   Depois escolha serviço e profissional.
 3. Escolha um dos horários livres. O sistema mostra apenas os que cabem na disponibilidade.
 4. Reserve uma sala se precisar. Marque o lembrete só se o paciente autorizou.
 5. Confirme.

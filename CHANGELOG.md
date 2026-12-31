@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Existing accounts of care professions receive the new record permissions.
+- `weight_kg` can be `null` when reading a patient, and the prescription check answers 422 `weight_required` without
+  it. Clients must not read the absence as zero.
+
+### Added
+
+- Visit records for each profession. Organizations build their own forms on screen, with conditional questions and
+  fields reserved for some professions. A published version never changes, and each record keeps the one it used.
+- Signed records are fixed. Additions and corrections stay beside the text with author, date and reason. The signature
+  shows later changes; it is not a certificate-based digital signature.
+- Restricted psychology records, read only by their keeper. Administrators see how many exist and can hand them to
+  another psychologist when the keeper leaves.
+- Accounts for physiotherapy, speech therapy, nutrition, dentistry and other health professions.
+- Reception can register a patient with name, birth date and contact, without clinical access.
+
+### Changed
+
+- A missing answer says why: not asked, not known or declined. It never becomes "no".
+- The catalog check fails when a screen uses a text that does not exist.
+
+### Fixed
+
+- The patient page asked for the history of care even without permission to read it, and showed the refusal as an empty
+  history.
+
 ## [1.4.0] - 2026-12-31
 
 ### Upgrade notes

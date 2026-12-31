@@ -361,3 +361,37 @@ exclusão definitiva só roda pela linha de comando, com o dono do banco. Resta 
 
 Limites: a exclusão não alcança cópias de segurança, que seguem a retenção de quem opera. O sistema não conhece o
 prazo legal de guarda do prontuário, que muda por profissão: a tela avisa, e a decisão é da organização.
+
+## ADR 032 — Registro de atendimento por modelo versionado
+
+Contexto: cada profissão registra coisas diferentes. Uma tabela por profissão exigiria código e migração para cada
+pergunta nova, e um texto livre único não permite conferir campo obrigatório nem esconder o que é reservado.
+
+Decisão: a organização monta o formulário na tela, com campos tipados e condição sobre uma resposta anterior. Publicar
+congela a versão. O registro guarda a versão usada, então mudar o modelo não muda o passado. Rascunho é só de quem
+escreve. Ao assinar, o texto para de mudar: correção e acréscimo ficam ao lado, com autor, data e motivo. A assinatura
+é um SHA-256 do conteúdo, do formulário, de quem assinou e da data. Ela mostra alteração posterior; não é assinatura
+digital com certificado e não tem o mesmo valor legal.
+
+Resposta que falta tem três nomes: não perguntado, a pessoa não sabe, preferiu não responder. Nenhum deles vira "não".
+
+Leitura: vale o mesmo vínculo de cuidado do resto do prontuário. Um campo pode ser reservado a certas profissões; quem
+não pode ler vê que existe algo reservado, sem saber o conteúdo. Na psicologia, o prontuário segue a regra geral e o
+registro documental é restrito: só quem o guarda lê. A administração vê a quantidade e pode transferir a guarda quando
+a pessoa sai, mas não lê. A exportação da organização leva a linha restrita sem o texto e informa isso no manifesto.
+
+O prazo de guarda é um campo do modelo, vazio de propósito. Muda por profissão e por lei, e o sistema não apaga nada.
+
+Limites:
+
+- Os dez modelos prontos são pontos de partida escritos para a demonstração, sem revisão de especialista.
+- Quem controla o dono do banco lê tudo, inclusive o registro restrito. Não há criptografia por pessoa.
+- O registro não alimenta a checagem de prescrição. Alergia escrita nele precisa ir para o cadastro clínico.
+
+## ADR 033 — Paciente pode existir sem peso
+
+Contexto: a recepção precisa marcar para quem nunca veio. O cadastro exigia peso, que ela não sabe e não deve perguntar,
+e só a medicina podia cadastrar.
+
+Decisão: a recepção cadastra nome, nascimento e contato, e não ganha acesso clínico. O peso passa a ser opcional. A
+checagem de prescrição recusa o pedido sem peso (`weight_required`) em vez de supor um valor.

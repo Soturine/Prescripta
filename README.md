@@ -182,6 +182,7 @@ banco demonstrativo.
 | Médico | `medico@prescripta.local`<br>`Medico@12345` | Pacientes e checagem |
 | Recepção | `recepcao@prescripta.local`<br>`Recepcao@12345` | Agenda |
 | Enfermagem | `enfermagem@prescripta.local`<br>`Enfermagem@12345` | Protocolos |
+| Fisioterapia | `fisioterapia@prescripta.local`<br>`Fisioterapia@12345` | Registros de atendimento |
 | Farmácia | `farmacia@prescripta.local`<br>`Farmacia@12345` | Intervenções |
 | Pesquisa | `pesquisa@prescripta.local`<br>`Pesquisa@12345` | Estudos |
 | Auditoria | `auditor@prescripta.local`<br>`Auditor@12345` | Eventos |

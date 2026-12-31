@@ -64,10 +64,11 @@ O backend rejeita capacidades fora do template.
 | `medico` | paciente relacionado, checagem, relatório/orientação e override conforme grants |
 | `enfermagem` | paciente relacionado e ações permitidas por policy; não prescreve genericamente |
 | `farmaceutico` | catálogo e reconciliação/revisão farmacêutica |
-| `psicologo` | paciente relacionado e segmento psicológico separado |
+| `psicologo` | paciente relacionado, segmento psicológico separado e registro restrito que só quem guarda lê |
+| `fisioterapeuta`, `fonoaudiologo`, `nutricionista`, `dentista`, `profissional_saude` | paciente relacionado e registro de atendimento; sem checagem de prescrição |
 | `auditor` | auditoria/relatórios autorizados, sem alteração clínica |
 | `clinical_safety_officer` | auditoria e governança de segurança, sem acesso a paciente por papel |
-| `recepcao` | agenda da instituição e diretório administrativo de pacientes; nenhuma tela clínica |
+| `recepcao` | agenda da instituição e cadastro administrativo de pacientes; nenhuma tela clínica |
 | `pesquisador` | estudos sintéticos e resultados agregados |
 
 O frontend oculta rotas e ações pela mesma lista de capacidades, mas cada rota FastAPI repete a

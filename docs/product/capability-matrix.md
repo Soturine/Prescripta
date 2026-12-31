@@ -35,6 +35,8 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
 | Laudo em PDF ou texto, revisão por item | Disponível | Sem OCR; tabelas simples | `test_clinical_document_ingestion.py`, E2E `documents.spec.ts` |
+| Registro de atendimento por profissão, com assinatura lógica, adendo e correção | Disponível | Modelos prontos sem revisão de especialista; sem certificado digital | `test_record_form.py`, `test_clinical_records.py`, E2E `records.spec.ts`, ADR 032 |
+| Registro restrito da psicologia | Disponível | Quem controla o dono do banco ainda lê | `test_clinical_records.py` |
 | Perfil funcional e linha do tempo | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
 | Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos; sem servidor FHIR | `test_fhir_interoperability_v010.py`, `test_import_assertions.py` |
 
