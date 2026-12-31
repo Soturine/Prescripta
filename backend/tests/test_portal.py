@@ -14,7 +14,11 @@ from test_clinic_operations import SP, Clinic, _start_a_visit, clinic  # noqa: F
 
 from app.database.clinic_models import ClinicAppointmentModel
 from app.database.models import AuditEventModel, InstitutionModel, PatientModel
-from app.database.portal_models import PortalLinkModel, PortalSessionModel
+from app.database.portal_models import (
+    PortalInvitationModel,
+    PortalLinkModel,
+    PortalSessionModel,
+)
 from app.main import app
 
 BIRTH = date(1990, 5, 20)
@@ -156,6 +160,20 @@ def test_an_invitation_works_once_and_a_new_one_replaces_it(portal: Portal) -> N
     assert portal.accept(first)[1].status_code == 404
     assert portal.accept(second)[1].status_code == 204
     assert portal.accept(second)[1].status_code == 404
+
+
+def test_time_ends_an_invitation_and_a_session(portal: Portal) -> None:
+    late = portal.invite()
+    portal.db.scalars(select(PortalInvitationModel)).one().expires_at = datetime.now(UTC)
+    portal.db.commit()
+    assert portal.accept(late)[1].status_code == 404
+    assert portal.db.scalar(select(PortalLinkModel)) is None
+
+    person = portal.enter()
+    assert person.get("/api/portal/me").status_code == 200
+    portal.db.scalars(select(PortalSessionModel)).one().expires_at = datetime.now(UTC)
+    portal.db.commit()
+    assert person.get("/api/portal/me").status_code == 401
 
 
 def test_the_invitation_alone_is_not_enough(portal: Portal) -> None:
