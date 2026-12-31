@@ -121,7 +121,8 @@ trazem modelos e binários que multiplicariam a imagem.
 Decisão: pypdf (BSD), em um processo filho com tempo, memória e CPU limitados. Página sem texto é
 declarada como pendente de OCR, nunca ignorada.
 
-Consequências: sem OCR e sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`.
+Consequências: sem OCR e sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`. A leitura de imagem veio
+depois, em um segundo processo (ADR 036).
 
 ## ADR 016 — O arquivo original fica no banco
 
@@ -386,6 +387,9 @@ Limites:
 
 - Os dez modelos prontos são pontos de partida escritos para a demonstração, sem revisão de especialista.
 - Quem controla o dono do banco lê tudo, inclusive o registro restrito. Não há criptografia por pessoa.
+- Rascunho não é registro: só quem escreve vê, e o de quem saiu da organização não é transferido nem contado.
+- A auditoria diz que houve um registro restrito, sem dizer de qual paciente. A exportação da organização traz a linha
+  com o paciente e sem o texto.
 - O registro não alimenta a checagem de prescrição. Alergia escrita nele precisa ir para o cadastro clínico.
 
 ## ADR 033 — Paciente pode existir sem peso
@@ -421,3 +425,37 @@ resposta lista os tipos que o perfil não lê. Um registro restrito de outra pes
 Consequência: nada precisa ser sincronizado, e uma correção na fonte vale na hora. A consulta lê todas as fontes do
 paciente antes de paginar, o que serve a prontuários de centenas de itens. A rota `/timeline` continua, marcada como
 obsoleta.
+
+## ADR 036 — Página digitalizada é lida no próprio servidor e conferida número a número
+
+Contexto: a ADR 015 deixou a leitura de imagem de fora por causa do tamanho e da licença dos leitores da época. Laudo
+digitalizado é comum, e copiar à mão também erra. Um serviço externo receberia dado de paciente.
+
+Decisão: Tesseract (Apache-2.0) pelo pacote `tesserocr` (MIT), com `pypdfium2` (BSD-3 e Apache-2.0) para desenhar a
+página. Tudo roda em outro processo, sem segredos no ambiente, com limite de tempo, memória e CPU. Os dados de português,
+inglês e espanhol têm versão fixa e só valem se o SHA-256 conferir. A leitura só acontece quando alguém pede.
+
+O teste inicial mostrou o motor lendo "1,2" como "12" com confiança 97. Por isso a confiança não libera nada: todo item
+de imagem com número ou palavra duvidosa fica fora do "marcar todos" e pede conferência própria. Página ilegível é
+declarada, não preenchida. Texto de imagem nunca vai a um provedor de IA externo, porque um nome lido errado escaparia da
+minimização.
+
+Consequências: a imagem do contêiner cresce, e quem não quiser a função apaga a pasta de dados: a tela passa a dizer que
+o servidor não lê imagem. Letra de mão, carimbo e tabela com células mescladas continuam fora. Os acertos medidos estão
+em [leitura de documentos](../validation/document-reading.md).
+
+## ADR 037 — Acompanhar entre atendimentos é uma escolha com prazo
+
+Contexto: iniciar o atendimento dá acesso à ficha, e encerrar tira. Ao percorrer um consultório de psicologia do início ao
+fim, a pessoa que atende toda semana perdia a ficha entre uma sessão e outra. Restava pedir uma concessão à administração
+a cada semana ou deixar o atendimento aberto, o que falsearia a agenda.
+
+Decisão: ao encerrar, o profissional pode continuar acompanhando por até 180 dias; a tela oferece 30, 90 e 180. O padrão
+continua sendo encerrar. O vínculo usa a tabela de equipe que já existe, com as permissões que o atendimento daria e que
+a pessoa já tem. Ele expira sozinho, fica na auditoria e pode ser encerrado por ela ou pela administração. Escolher um
+prazo menor depois não encurta o maior. Se a administração retirou o acesso durante o atendimento, encerrar não o devolve.
+
+Alternativas: acesso permanente a quem já atendeu seria mais simples e juntaria, com os anos, acesso a gente que ninguém
+mais acompanha. Prender o acesso a horários futuros mudaria a permissão a cada remarcação feita pela recepção.
+
+Limite: o prazo é decidido por quem atende. O sistema não avalia se ele é necessário.

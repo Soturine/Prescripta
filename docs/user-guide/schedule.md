@@ -39,7 +39,11 @@ série.
 
 1. Abra o compromisso e escolha **Registrar chegada** quando o paciente chegar.
 2. O profissional escolhe **Iniciar atendimento**. O prontuário fica acessível para ele.
-3. Ao terminar, o profissional escolhe **Encerrar atendimento**. O acesso termina junto.
+3. Ao terminar, o profissional escolhe **Encerrar atendimento**. O acesso termina junto, a menos que ele mude
+   **Continuar acompanhando esta pessoa** para 30, 90 ou 180 dias.
+
+Quem acompanha vê o prazo no alto da ficha e pode usar **Encerrar acompanhamento** quando quiser. A administração
+vê todos os prazos em **Acessos e perfis** e pode encerrar antes.
 
 **Registrar falta** aparece só depois do horário marcado. **Cancelar horário** pede um motivo da lista.
 

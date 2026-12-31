@@ -18,6 +18,10 @@ veja [Organização](organization.md).
 
 `patient.read` libera leitura de pacientes, mas não autoriza editar ou ver todo paciente. `pharmacy.intervention.read` permite entrar na fila, enquanto decidir exige `.decide`. Ocultar botão no frontend não é controle suficiente.
 
+Ver um paciente exige também um vínculo com ele: um atendimento em curso, a equipe de cuidado, uma concessão ou um
+acompanhamento. O acompanhamento começa quando o profissional encerra o atendimento e escolhe por quantos dias quer
+continuar. Ele não dá nenhuma permissão que a pessoa já não tenha, e termina sozinho na data.
+
 ## Dados, auditoria, IA e autoridade
 
 Usuários, papéis e capacidades são persistidos; alterações e negações relevantes podem ser auditadas. A IA não concede acesso. A decisão do backend sobre a requisição atual é autoritativa.

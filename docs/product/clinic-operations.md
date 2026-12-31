@@ -31,7 +31,9 @@ Solicitado → Marcado → Confirmado → Chegou → Em atendimento → Atendido
 - A falta só pode ser registrada depois do horário marcado.
 - Cancelar exige um motivo de uma lista fechada. O registro continua no histórico.
 - Iniciar o atendimento dá ao profissional acesso ao prontuário daquele paciente por até 12 horas. O
-  acesso termina quando o atendimento é encerrado.
+  acesso termina quando o atendimento é encerrado, a menos que o profissional escolha continuar acompanhando por
+  30, 90 ou 180 dias. A escolha fica na auditoria e aparece para a administração, que pode encerrar antes. Se a
+  administração já tiver retirado o acesso daquele atendimento, continuar é recusado.
 - Encerrar pode registrar um retorno sugerido em dias. O sistema não marca nada sozinho.
 
 Marcar, atender ou encerrar não cria prescrição, não escreve na linha do tempo clínica e não alimenta
@@ -61,7 +63,7 @@ de 1 a 4 semanas. Cada data é um agendamento comum, com estado, versão e hist�
   disponibilidade, feriado ou bloqueio, ou hora que não existe por causa do horário de verão. Uma data só é pulada
   quando alguém decide.
 - **Marcar é tudo ou nada.** Se uma data deixou de caber depois da prévia, nada é gravado e a resposta diz quais.
-- **Remarcar esta e as próximas** desloca todas no mesmo número de dias, na nova hora local. Também é tudo ou nada.
+- **Remarcar esta e as próximas** leva todas ao mesmo dia da semana e à mesma hora local, mantendo o intervalo, também quando a data de partida tinha sido mudada à mão. Também é tudo ou nada.
 - **Remarcar só uma data** a solta da série: mudanças em bloco posteriores não mexem nela.
 - **Cancelar esta e as próximas** inclui as remarcadas à parte. O que já passou, começou ou terminou fica como está.
 - A resposta das mudanças em bloco diz quantas datas mudaram e quais ficaram.
