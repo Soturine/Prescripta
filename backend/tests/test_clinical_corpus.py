@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import time
 
 import pytest
 
 from app.domain.document_review import states_pregnancy
 from app.services.clinical_text_extraction import build_proposal, extract_candidates
-from tests.clinical_corpus import VOCABULARY, measure, summary
+from tests.clinical_corpus import CORPUS, VOCABULARY, measure, summary
 
 
 @pytest.mark.parametrize("split", ["dev", "blind"])
@@ -19,6 +20,14 @@ def test_corpus_floor(split: str) -> None:
     assert precision >= 0.92 and recall >= 0.92, details
     # Alergia que não é proposta pode passar despercebida na revisão.
     assert rows["allergies"][:2] == (1.0, 1.0), details
+
+
+def test_extra_spaces_do_not_change_what_was_said() -> None:
+    """Texto justificado e página digitalizada trazem espaços a mais entre as palavras."""
+
+    for item in json.loads(CORPUS.read_text(encoding="utf-8"))["documents"]:
+        spaced = item["text"].replace(" ", "   ").replace("\n", "\n  ")
+        assert _proposal(spaced) == _proposal(item["text"]), item["text"]
 
 
 @pytest.mark.parametrize("width", [28, 40, 60, 80])
@@ -71,6 +80,12 @@ def _proposal(text: str) -> dict:
         ("Alergias: ninguna conocida", "allergies"),
         ("Le suspendieron la fluoxetina.", "medications"),
         ("Antecedentes: no presenta asma", "conditions"),
+        ("Uso anterior de carbamazepina.", "medications"),
+        ("Previous use of carbamazepine.", "medications"),
+        ("Uso anterior de carbamazepina, sin efecto.", "medications"),
+        # O remédio que causou a reação não está em uso só por ter sido citado nela.
+        ("Reação adversa: náusea com metformina.", "medications"),
+        ("Adverse reaction: nausea with metformin.", "medications"),
     ],
 )
 def test_what_the_document_does_not_state_is_not_proposed(text: str, absent: str) -> None:
@@ -91,6 +106,9 @@ def test_what_the_document_does_not_state_is_not_proposed(text: str, absent: str
         ("Paciente não deixou de tomar losartana.", "medications", ["losartana"]),
         ("PATIENT HAS ASTHMA", "conditions", ["asthma"]),
         ("Paciente com HAS.", "conditions", ["HAS"]),
+        ("Reação adversa: tontura leve, usa losartana.", "medications", ["losartana"]),
+        ("Reação adversa: náusea com metformina. Usa losartana.", "medications", ["losartana"]),
+        ("Uso anterior de carbamazepina.", "past_medications", ["carbamazepina"]),
         ("Medicações suspensas:\n- varfarina\n\nExames:\n- INR 2,0", "medications", None),
         ("TGO 32 U/L, TGP 41 U/L", "lab_results", ["TGO 32 U/L", "TGP 41 U/L"]),
     ],

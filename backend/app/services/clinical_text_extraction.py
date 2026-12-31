@@ -15,7 +15,7 @@ import re
 import unicodedata
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 BASE_MEDICATIONS = (
@@ -174,9 +174,9 @@ _TRIGGERS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "historical",
         re.compile(
             r"\b(?:suspen(?:deu|s[oa]s?|did[oa]s?)|interromp(?:eu|ido|ida)|parou|descontinu(?:ou|"
-            r"ado|ada)|usou|fez uso|uso previo|previamente|anteriormente|no passado|"
+            r"ado|ada)|usou|fez uso|uso (?:previo|anterior)|previamente|anteriormente|no passado|"
             r"ex-?usuari[oa]|teve|previously|formerly|stopped|discontinued|took|used to|"
-            r"no longer|(?<!has )(?<!have )had|past use|"
+            r"no longer|(?<!has )(?<!have )had|(?:past|previous|prior) use|"
             r"suspendi(?:o|eron|d[oa]s?)|interrumpi(?:o|eron|d[oa]s?)|dejo de|ha dejado de|"
             r"tomaba|usaba|tuvo|en el pasado)\b"
         ),
@@ -484,7 +484,29 @@ def _term_pattern(terms: Iterable[str]) -> re.Pattern[str] | None:
     return re.compile(rf"(?<![a-z0-9])(?:{body})(?![a-z0-9])")
 
 
+def _single_spaced(text: str) -> tuple[str, list[int]]:
+    """Texto sem espaço repetido nem recuo, e a posição original de cada caractere."""
+
+    kept = [
+        index
+        for index, char in enumerate(text)
+        if char not in " \t\xa0" or (index and text[index - 1] not in " \t\xa0\n\f")
+    ]
+    return "".join(" " if text[i] in "\t\xa0" else text[i] for i in kept), kept
+
+
 def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[Candidate]:
+    """Itens encontrados, com a posição no texto recebido."""
+
+    # "Uso   prévio", comum em texto justificado e em imagem, precisa valer como "uso prévio".
+    spaced, places = _single_spaced(text)
+    return [
+        replace(item, start=places[item.start], end=places[item.end - 1] + 1)
+        for item in _extract(spaced, medication_terms)
+    ]
+
+
+def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
     joined = _join_wrapped(fold(text), text)
     folded = _DOUBLE_NEGATION.sub(lambda match: " " * len(match.group()), joined)
     clauses = _clauses(folded)
@@ -493,6 +515,7 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
     page_breaks = [match.start() for match in re.finditer("\f", folded)]
     found: list[Candidate] = []
     allergy_spans: list[tuple[int, int]] = []
+    reaction_spans: list[tuple[int, int]] = []
 
     def add(category: str, value: str, start: int, end: int, assertion: str | None = None) -> None:
         clause = _clause_of(clauses, start)
@@ -552,6 +575,8 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
                     folded[match.end() : stop].strip()
                 ):
                     add_allergies_below(match.start(), stop + 1)
+            else:
+                reaction_spans.append((match.start(), stop))
             for part in _LIST_PART.finditer(folded[match.end() : stop]):
                 raw = _LEADING_AND.sub(lambda gap: " " * len(gap.group()), part.group())
                 term = raw.lstrip(" :-")
@@ -571,7 +596,7 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
 
     add_listed("allergies", _ALLERGY)
     add_listed("adverse_reactions", _ADVERSE)
-    inside_allergy = _Spans(allergy_spans)
+    inside_allergy, inside_reaction = _Spans(allergy_spans), _Spans(reaction_spans)
     for category, terms in (
         ("medications", (*BASE_MEDICATIONS, *medication_terms)),
         ("conditions", CONDITIONS),
@@ -582,7 +607,15 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
         for match in pattern.finditer(folded) if pattern else ():
             if category == "medications" and inside_allergy.touches(*match.span()):
                 continue
-            add(category, match.group(), match.start(), match.end())
+            # O remédio citado na reação foi usado; se ainda é usado, o texto não diz.
+            unclear = category == "medications" and inside_reaction.touches(*match.span())
+            add(
+                category,
+                match.group(),
+                match.start(),
+                match.end(),
+                "uncertain" if unclear else None,
+            )
     for match in _ABBREVIATIONS.finditer(text):
         add("conditions", match.group(), match.start(), match.end())
     for match in _LAB.finditer(folded):
