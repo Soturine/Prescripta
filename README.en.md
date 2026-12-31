@@ -82,7 +82,7 @@ The interface also works in English; these captures are in Portuguese.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
 
-The [35 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
+The [39 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
 [one-minute captioned video](docs/assets/current/overview.mp4). All of it comes from the real system, through a
 [script](docs/assets/README.md).
 

@@ -530,7 +530,7 @@ try {
       await page.getByRole("button", { name: /Carlos Demonstração/ }).click();
       await page.getByRole("dialog").getByText("Recebimento", { exact: true }).waitFor();
     }
-    if (name === "subscription") await page.getByRole("region", { name: "Assinatura do Prescripta" }).evaluate((panel) => panel.scrollIntoView());
+    if (name === "subscription") await page.getByRole("region", { name: "Assinatura do Prescripta" }).evaluate((panel) => { panel.scrollIntoView(); window.scrollBy(0, -96); });
     if (name === "organization-switch") {
       await page.locator("details > summary").first().click();
       await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();

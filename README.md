@@ -78,7 +78,7 @@ Todos os nomes abaixo são inventados.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
 
-As [35 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
+As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
 [vídeo de um minuto com legendas](docs/assets/current/overview.mp4). Tudo sai do sistema real, por
 [script](docs/assets/README.md).
 
