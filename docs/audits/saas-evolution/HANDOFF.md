@@ -1,13 +1,13 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, ao fechar a v1.4.0. Para quem for continuar o trabalho, pessoa ou agente.
+Atualizado em 2026-12-31, com a v1.4.0 publicada e a v1.5.0 em andamento no ramo `feat/clinical-records`. Para quem for continuar o trabalho, pessoa ou agente.
 
 ## Estado
 
 | Onda | Situação |
 | --- | --- |
 | v1.4.0: várias organizações na mesma instalação | Concluída. [Pedido e entrega](README.md) |
-| v1.5.0: prontuário por profissão e agenda avançada | Não começou |
+| v1.5.0: prontuário por profissão e agenda avançada | Em andamento. Registros, séries de horários e linha do tempo prontos |
 | v1.6.0: portal do paciente e comunicação | Não começou |
 | v1.7.0: financeiro e cobrança simulada | Não começou |
 | v1.8.0: espanhol e interoperabilidade | Não começou |
@@ -29,14 +29,13 @@ Atualizado em 2026-12-31, ao fechar a v1.4.0. Para quem for continuar o trabalho
 A CI define `PRESCRIPTA_DATABASE_URL` e `PRESCRIPTA_TEST_DATABASE_URL`, as duas em PostgreSQL. Só com a segunda, um teste
 que depende do endereço padrão em SQLite passa aqui e reprova lá.
 
-## Por onde começar a v1.5.0
+## O que falta na v1.5.0
 
-1. Modelos de registro com versão congelada no documento final. Psicologia separa o prontuário, que a pessoa pode pedir,
-   do registro documental restrito. A comparação e as fontes estão em
-   [produtos parecidos](../../benchmark/saas-platform-landscape.md).
-2. Regra de guarda configurável por tipo de registro. Os prazos mudam por profissão; não fixar 20 anos para tudo.
-3. Agenda: recorrência com exceções e mudança de horário de verão. O fuso já existe por unidade.
-4. Leitura de imagem (OCR) local, em processo separado, medida com laudos sintéticos.
+1. Leitura de imagem (OCR) local, em processo separado, medida com laudos sintéticos.
+2. Jornada completa no navegador: consultório de psicologia sem o módulo de medicamentos e clínica multiprofissional.
+3. Controles negativos, revisão independente, dossiê, imagens novas, versão, PR, CI e publicação.
+
+As decisões estão nas ADR 032 a 035.
 
 ## Pendências que dependem de alguém
 

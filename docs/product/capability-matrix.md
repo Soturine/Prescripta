@@ -37,14 +37,16 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Laudo em PDF ou texto, revisão por item | Disponível | Sem OCR; tabelas simples | `test_clinical_document_ingestion.py`, E2E `documents.spec.ts` |
 | Registro de atendimento por profissão, com assinatura lógica, adendo e correção | Disponível | Modelos prontos sem revisão de especialista; sem certificado digital | `test_record_form.py`, `test_clinical_records.py`, E2E `records.spec.ts`, ADR 032 |
 | Registro restrito da psicologia | Disponível | Quem controla o dono do banco ainda lê | `test_clinical_records.py` |
-| Perfil funcional e linha do tempo | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
+| Perfil funcional | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
+| Linha do tempo com todas as fontes | Disponível | Cada perfil vê os tipos que já lê | `test_care_timeline.py` |
 | Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos; sem servidor FHIR | `test_fhir_interoperability_v010.py`, `test_import_assertions.py` |
 
 ## Agenda e atendimento
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Marcação, remarcação, chegada, falta, espera e bloqueio | Disponível | Sem recorrência | `test_clinic_operations.py` nos dois bancos |
+| Marcação, remarcação, chegada, falta, espera e bloqueio | Disponível | Sem calendário externo | `test_clinic_operations.py` nos dois bancos |
+| Séries de horários | Disponível | Repetição semanal, até 60 datas em dois anos | `test_clinic_series.py` nos dois bancos, E2E `schedule.spec.ts` |
 | Atendimento com acesso temporário ao prontuário | Disponível | Até 12 horas | E2E `schedule.spec.ts` |
 | Lembretes | Parcial | Canal simulado | `test_clinic_operations.py` |
 | Pedido de horário pelo paciente | Desligada | Limite por endereço de origem | [agenda](clinic-operations.md) |

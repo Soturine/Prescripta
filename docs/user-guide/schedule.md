@@ -24,6 +24,17 @@ seu perfil. As regras completas estão em [agenda e atendimento](../product/clin
 Se outra pessoa ocupar o horário antes, você vê o conflito e continua no formulário. Um **encaixe**
 ignora a disponibilidade semanal, mas não permite sobreposição.
 
+## Repetir o mesmo horário
+
+1. Escolha o primeiro horário livre.
+2. Em **Repetir**, escolha o intervalo e a **quantidade de datas**.
+3. Confira a lista. Uma data que não cabe mostra o motivo. Marque **Pular** nela ou escolha outro horário.
+4. Confirme. O botão mostra quantos horários serão marcados.
+
+Ao abrir uma data da série, você vê a posição dela, como "Data 3 de 10". Em **Remarcar** e **Cancelar horário**,
+escolha **Só esta data** ou **Esta e as próximas**. Uma data remarcada sozinha não acompanha remarcações futuras da
+série.
+
 ## No dia
 
 1. Abra o compromisso e escolha **Registrar chegada** quando o paciente chegar.

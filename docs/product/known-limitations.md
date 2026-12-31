@@ -47,7 +47,7 @@ clínico.
 
 ## Agenda
 
-- Lembretes usam um canal simulado. Não há recorrência nem calendário externo.
+- Lembretes usam um canal simulado. A repetição é só semanal e não há calendário externo.
 - O pedido público de horário limita tentativas pelo endereço de origem. Atrás de um proxy, o limite
   passa a ser coletivo. Está desligado por padrão.
 

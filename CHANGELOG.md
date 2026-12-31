@@ -16,16 +16,27 @@
   shows later changes; it is not a certificate-based digital signature.
 - Restricted psychology records, read only by their keeper. Administrators see how many exist and can hand them to
   another psychologist when the keeper leaves.
+- Repeating appointments. Reception sees every date and what blocks it before booking, decides what to skip, and can
+  move or cancel one date or all the next ones. Two people booking the same hours never end up with half a series.
+- One timeline per patient, with visits, records, documents, clinical events, prescription checks, protocols and booked
+  hours. Each item names its source and keeps a single copy of the fact. Readers are told which kinds their role does
+  not include.
 - Accounts for physiotherapy, speech therapy, nutrition, dentistry and other health professions.
 - Reception can register a patient with name, birth date and contact, without clinical access.
 
+### Deprecated
+
+- `GET /api/patients/{id}/timeline`. Use `/care-timeline`.
+
 ### Changed
 
+- Booking over a holiday, time off or block now answers `blocked`. It used to answer `outside_availability`.
 - A missing answer says why: not asked, not known or declined. It never becomes "no".
 - The catalog check fails when a screen uses a text that does not exist.
 
 ### Fixed
 
+- The patient timeline followed the order of typing. An old exam imported today looked like the latest news.
 - The patient page asked for the history of care even without permission to read it, and showed the refusal as an empty
   history.
 

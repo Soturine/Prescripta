@@ -19,6 +19,14 @@ Campo obrigatório sem resposta pede o motivo: não perguntado, a pessoa não sa
 O texto assinado não muda. Abra o registro e escolha **Acrescentar ou corrigir**. Qualquer pessoa da equipe pode fazer
 um adendo. Só quem assinou pode corrigir, e a correção pede um motivo.
 
+## Linha do tempo
+
+A ficha do paciente mostra, do mais recente ao mais antigo, atendimentos, registros, documentos, exames importados,
+checagens de prescrição, protocolos e horários marcados. Cada item aponta para a sua origem. Quando ninguém informou a
+data do fato, o item diz isso e mostra a data em que foi registrado.
+
+Cada pessoa vê os tipos que o próprio perfil lê. O rodapé da lista diz quais ficaram de fora.
+
 ## Quem lê
 
 - A equipe que cuida do paciente lê os registros assinados.

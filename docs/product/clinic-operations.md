@@ -52,6 +52,20 @@ O **encaixe** ignora a disponibilidade semanal, mas nunca permite sobreposição
 Um **bloqueio** (férias, feriado, reunião) impede novas marcações. Ele não cancela as que já existem:
 a resposta informa quantas foram afetadas, para que uma pessoa decida.
 
+## Séries
+
+Uma série repete o mesmo horário local a cada 1 a 12 semanas, de 2 a 60 datas, em no máximo dois anos. A tela oferece
+de 1 a 4 semanas. Cada data é um agendamento comum, com estado, versão e histórico próprios.
+
+- **Antes de marcar**, a prévia mostra cada data e o que a impede: profissional, paciente ou sala ocupados, fora da
+  disponibilidade, feriado ou bloqueio, ou hora que não existe por causa do horário de verão. Uma data só é pulada
+  quando alguém decide.
+- **Marcar é tudo ou nada.** Se uma data deixou de caber depois da prévia, nada é gravado e a resposta diz quais.
+- **Remarcar esta e as próximas** desloca todas no mesmo número de dias, na nova hora local. Também é tudo ou nada.
+- **Remarcar só uma data** a solta da série: mudanças em bloco posteriores não mexem nela.
+- **Cancelar esta e as próximas** inclui as remarcadas à parte. O que já passou, começou ou terminou fica como está.
+- A resposta das mudanças em bloco diz quantas datas mudaram e quais ficaram.
+
 ## Horário e fuso
 
 Os instantes são gravados em UTC e cada unidade tem um fuso IANA, por padrão o da organização. A
@@ -85,11 +99,12 @@ denominador aparece como não calculada, não como zero.
 
 ## O que não está incluído
 
-- recorrência de consultas e importação de calendário externo;
+- repetição mensal ou por regra livre e importação de calendário externo;
 - sincronização FHIR `Appointment`/`Slot`: o modelo é compatível em conceito, mas não há adaptador;
 - envio real de mensagens;
 - classificação de urgência. A IA não marca, cancela nem prioriza pessoas.
 
-Veja as decisões [ADR 013](../architecture/decisions.md#adr-013--agenda-como-porta-de-entrada-não-como-erp)
-e [ADR 014](../architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva), e o
+Veja as decisões [ADR 013](../architecture/decisions.md#adr-013--agenda-como-porta-de-entrada-não-como-erp),
+[ADR 014](../architecture/decisions.md#adr-014--o-banco-impede-a-dupla-reserva)
+e [ADR 034](../architecture/decisions.md#adr-034--série-é-um-conjunto-de-agendamentos-não-uma-regra-viva), e o
 [guia de uso](../user-guide/schedule.md).

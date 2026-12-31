@@ -395,3 +395,29 @@ e só a medicina podia cadastrar.
 
 Decisão: a recepção cadastra nome, nascimento e contato, e não ganha acesso clínico. O peso passa a ser opcional. A
 checagem de prescrição recusa o pedido sem peso (`weight_required`) em vez de supor um valor.
+
+## ADR 034 — Série é um conjunto de agendamentos, não uma regra viva
+
+Contexto: terapia e reabilitação repetem o mesmo horário por meses. Uma regra calculada a cada leitura não participa da
+restrição do banco contra dupla reserva, e uma exceção vira caso especial em toda consulta.
+
+Decisão: a série grava todas as datas como agendamentos comuns, na mesma transação. A tabela `clinic_series` guarda só o
+combinado. O horário segue a hora local da unidade. Data impossível nunca é pulada nem deslocada em silêncio: a prévia
+mostra o motivo e uma pessoa decide. Criar e remarcar em bloco valem para todas as datas ou para nenhuma.
+
+Consequência: a série tem fim (60 datas, dois anos) e só repete por semana. Estender é marcar outra série. Repetição
+mensal ficou fora porque o dia 31 e os feriados exigem uma regra que ninguém pediu.
+
+## ADR 035 — A linha do tempo aponta, não copia
+
+Contexto: a linha do tempo antiga lia uma tabela própria, em que documentos e protocolos gravavam um resumo de si mesmos.
+Atendimentos, registros e horários ficavam de fora. A ordem era a de gravação, então um exame antigo importado hoje
+aparecia como novidade.
+
+Decisão: `/care-timeline` junta, na leitura, as tabelas de cada área. Cada item traz a fonte e o identificador. A ordem é
+a do fato; quando a data do fato é desconhecida, o item diz isso. Cada tipo exige a permissão da tela de origem, e a
+resposta lista os tipos que o perfil não lê. Um registro restrito de outra pessoa não aparece nem é mencionado.
+
+Consequência: nada precisa ser sincronizado, e uma correção na fonte vale na hora. A consulta lê todas as fontes do
+paciente antes de paginar, o que serve a prontuários de centenas de itens. A rota `/timeline` continua, marcada como
+obsoleta.
