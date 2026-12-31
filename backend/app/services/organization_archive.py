@@ -1,0 +1,188 @@
+"""Exportar e apagar os dados de uma organização.
+
+A exportação leva tudo o que é da organização, com módulo ligado ou não, inclusive prontuário e
+notas restritas; por isso exige capacidade própria e confirmação de senha. A exclusão definitiva só
+roda pela linha de comando de quem opera o banco, depois do prazo de espera.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import zipfile
+from collections.abc import Iterator
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import IO, Any
+
+from sqlalchemy import Table, delete, func, select, update
+from sqlalchemy.orm import Session
+
+from app.core.version import APP_VERSION
+from app.database.models import InstitutionModel
+from app.database.tenant_tables import TABLES, belongs_to, owned_tables
+from app.domain.organization import OrganizationError, OrganizationStatus
+
+FORMAT = "prescripta-organization-export-v1"
+# Só servem para o sistema reconhecer um código; fora dele não dizem nada e não devem circular.
+OMITTED = {
+    "token_sha256",
+    "key_hash",
+    "request_hash",
+}
+FILES = ("patient_document_files", "content")
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, datetime | date):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
+    if hasattr(value, "isoformat"):  # time
+        return value.isoformat()
+    raise TypeError(type(value).__name__)
+
+
+def _rows(db: Session, table: Table, institution_id: str) -> Iterator[dict[str, Any]]:
+    columns = [column for column in table.columns if column.name not in OMITTED]
+    if table.name == FILES[0]:
+        columns = [column for column in columns if column.name != FILES[1]]
+    key = list(table.primary_key.columns)
+    statement = select(*columns).where(belongs_to(table, institution_id)).order_by(*key)
+    for row in db.execute(statement.execution_options(yield_per=500)).mappings():
+        yield dict(row)
+
+
+def write_export(db: Session, institution_id: str, target: IO[bytes]) -> dict[str, Any]:
+    institution = db.get(InstitutionModel, institution_id)
+    if institution is None:
+        raise OrganizationError("organization_not_found", "Organização não encontrada.")
+    entries: list[dict[str, Any]] = []
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+
+        def add(name: str, lines: Iterator[bytes], **extra: Any) -> None:
+            seen = hashlib.sha256()
+            records = 0
+            with archive.open(name, "w") as stream:
+                for line in lines:
+                    seen.update(line)
+                    stream.write(line)
+                    records += 1
+            entries.append(
+                {"file": name, "sha256": seen.hexdigest(), "records": records} | extra
+            )
+
+        for table in owned_tables():
+            add(
+                f"data/{table.name}.jsonl",
+                (
+                    (json.dumps(row, ensure_ascii=False, default=_plain) + "\n").encode()
+                    for row in _rows(db, table, institution_id)
+                ),
+            )
+        files = TABLES[FILES[0]]
+        for file_id in db.scalars(
+            select(files.c.id).where(belongs_to(files, institution_id)).order_by(files.c.id)
+        ).all():
+            content = db.scalar(select(files.c.content).where(files.c.id == file_id))
+            add(f"files/document-file-{file_id}.pdf", iter((content,)))
+        manifest = {
+            "format": FORMAT,
+            "application_version": APP_VERSION,
+            "exported_at": datetime.now(UTC).isoformat(),
+            "organization": {
+                column.name: getattr(institution, column.name)
+                for column in InstitutionModel.__table__.columns
+            },
+            "entries": entries,
+        }
+        archive.writestr(
+            "manifest.json",
+            json.dumps(manifest, ensure_ascii=False, indent=2, default=_plain),
+        )
+    return manifest
+
+
+def export_bytes(db: Session, institution_id: str) -> tuple[bytes, dict[str, Any]]:
+    buffer = io.BytesIO()
+    manifest = write_export(db, institution_id, buffer)
+    return buffer.getvalue(), manifest
+
+
+def _release_outside_references(db: Session, keys: dict[str, Any]) -> None:
+    """Registros da instalação que citam alguém desta organização continuam, sem a autoria."""
+
+    for table in TABLES.values():
+        if table.name in keys:
+            continue
+        for column in table.columns:
+            for reference in column.foreign_keys:
+                if gone := keys.get(reference.column.table.name):
+                    statement = (
+                        update(table).values({column.name: None})
+                        if column.nullable
+                        else delete(table)
+                    )
+                    db.execute(statement.where(column.in_(gone)))
+
+
+def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> dict[str, int]:
+    """Apaga tudo o que é da organização, com a conexão do dono do banco. Sobra o cadastro vazio."""
+
+    institution = db.scalar(
+        select(InstitutionModel).where(InstitutionModel.id == institution_id).with_for_update()
+    )
+    if institution is None:
+        raise OrganizationError("organization_not_found", "Organização não encontrada.")
+    limit = institution.purge_after
+    if limit is not None and limit.tzinfo is None:
+        limit = limit.replace(tzinfo=UTC)
+    if institution.status != OrganizationStatus.DELETION_REQUESTED or limit is None:
+        raise OrganizationError(
+            "deletion_not_requested", "A exclusão precisa ser pedida pela organização antes."
+        )
+    if (now or datetime.now(UTC)) < limit:
+        raise OrganizationError(
+            "deletion_waiting", f"O prazo de espera termina em {limit.isoformat()}."
+        )
+    db.flush()
+    removed: dict[str, int] = {}
+    tables = owned_tables()
+    users, identities = TABLES["users"], TABLES["identities"]
+    # Chaves são resolvidas antes: apagar o registro de origem primeiro esconderia os dependentes.
+    keys = {
+        table.name: db.scalars(
+            select(next(iter(table.primary_key.columns))).where(belongs_to(table, institution_id))
+        ).all()
+        for table in tables
+    }
+    people = db.scalars(
+        select(users.c.identity_id).where(users.c.institution_id == institution_id)
+    ).all()
+    _release_outside_references(db, keys)
+    for table in reversed(tables):
+        key = next(iter(table.primary_key.columns))
+        if keys[table.name]:
+            result = db.execute(delete(table).where(key.in_(keys[table.name])))
+            removed[table.name] = result.rowcount
+    # A conta de quem também entra em outra organização continua.
+    alone = [
+        identity
+        for identity in people
+        if not db.scalar(
+            select(func.count()).select_from(users).where(users.c.identity_id == identity)
+        )
+    ]
+    if alone:
+        removed["identities"] = db.execute(
+            delete(identities).where(identities.c.id.in_(alone))
+        ).rowcount
+    institution.name = "Organização excluída"
+    institution.status = OrganizationStatus.PURGED.value
+    institution.status_reason = None
+    institution.purge_after = None
+    institution.status_before_deletion = None
+    institution.status_changed_at = now or datetime.now(UTC)
+    db.flush()
+    return removed

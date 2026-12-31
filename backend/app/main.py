@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -27,8 +27,10 @@ from app.api.routes import (
     medication_catalog,
     medications,
     omop,
+    organization,
     patients,
     pharmacy,
+    platform,
     prescriptions,
     protocols,
     reports,
@@ -40,7 +42,7 @@ from app.api.routes import (
 from app.api.routes import (
     settings as settings_routes,
 )
-from app.core.auth import require_capabilities
+from app.core.auth import require_capabilities, require_module
 from app.core.config import is_local_environment, settings, validate_runtime_settings
 from app.core.observability import SafeObservabilityMiddleware, metrics_snapshot
 from app.core.version import APP_VERSION
@@ -55,6 +57,7 @@ from app.database.session import (
     init_db,
 )
 from app.database.tenancy import bypasses_row_security
+from app.domain.organization import Module, OrganizationError
 from app.domain.user import Capability
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.clinical_snapshot import SnapshotIntegrityError
@@ -108,32 +111,67 @@ def snapshot_integrity_failed(_request: Request, exc: SnapshotIntegrityError) ->
     return JSONResponse({"detail": detail}, status_code=status.HTTP_409_CONFLICT)
 
 
-app.include_router(auth.router, prefix=settings.api_prefix)
-app.include_router(access.router, prefix=settings.api_prefix)
-app.include_router(patients.router, prefix=settings.api_prefix)
-app.include_router(medications.router, prefix=settings.api_prefix)
-app.include_router(medication_catalog.router, prefix=settings.api_prefix)
-app.include_router(prescriptions.router, prefix=settings.api_prefix)
-app.include_router(protocols.router, prefix=settings.api_prefix)
-app.include_router(clinical_protocols.router, prefix=settings.api_prefix)
-app.include_router(pharmacy.router, prefix=settings.api_prefix)
-app.include_router(evidence.router, prefix=settings.api_prefix)
-app.include_router(research.router, prefix=settings.api_prefix)
-app.include_router(research_agents.router, prefix=settings.api_prefix)
-app.include_router(terminology.router, prefix=settings.api_prefix)
-app.include_router(omop.router, prefix=settings.api_prefix)
-app.include_router(data_quality.router, prefix=settings.api_prefix)
-app.include_router(ai_tasks.router, prefix=settings.api_prefix)
-app.include_router(cds.router, prefix=settings.api_prefix)
-app.include_router(dashboard.router, prefix=settings.api_prefix)
-app.include_router(audit.router, prefix=settings.api_prefix)
-app.include_router(reports.router, prefix=settings.api_prefix)
-app.include_router(exports.router, prefix=settings.api_prefix)
-app.include_router(users.router, prefix=settings.api_prefix)
-app.include_router(integrations.router, prefix=settings.api_prefix)
-app.include_router(clinic.router, prefix=settings.api_prefix)
-app.include_router(clinic.public_router, prefix=settings.api_prefix)
-app.include_router(settings_routes.router, prefix=settings.api_prefix)
+_ORGANIZATION_ERRORS = {
+    "organization_not_found": status.HTTP_404_NOT_FOUND,
+    "invitation_not_found": status.HTTP_404_NOT_FOUND,
+    "invitation_invalid": status.HTTP_404_NOT_FOUND,
+    "wrong_password": status.HTTP_403_FORBIDDEN,
+    "mfa_invalid": status.HTTP_403_FORBIDDEN,
+    "mfa_required": status.HTTP_403_FORBIDDEN,
+    "unknown_plan": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "unknown_module": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "unknown_limit": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "invalid_profile": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "invalid_limit": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "module_dependency": status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+@app.exception_handler(OrganizationError)
+def organization_rule(_request: Request, exc: OrganizationError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_ORGANIZATION_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
+# Módulo de cada grupo de rotas. Sem módulo, a rota faz parte do núcleo e não se desliga.
+_ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
+    (auth.router, None),
+    (access.router, Module.RECORDS),
+    (patients.router, Module.RECORDS),
+    (medications.router, Module.MEDICATION_SAFETY),
+    (medication_catalog.router, Module.MEDICATION_SAFETY),
+    (prescriptions.router, Module.MEDICATION_SAFETY),
+    (protocols.router, Module.MEDICATION_SAFETY),
+    (clinical_protocols.router, Module.MEDICATION_SAFETY),
+    (pharmacy.router, Module.PHARMACY),
+    (evidence.router, Module.EVIDENCE),
+    (research.router, Module.RESEARCH),
+    (research_agents.router, Module.RESEARCH),
+    (terminology.router, Module.RESEARCH),
+    (omop.router, Module.RESEARCH),
+    (data_quality.router, Module.RESEARCH),
+    (ai_tasks.router, Module.AI),
+    (cds.router, Module.MEDICATION_SAFETY),
+    (dashboard.router, None),
+    (audit.router, None),
+    (reports.router, Module.RECORDS),
+    (exports.router, Module.RECORDS),
+    (users.router, None),
+    (integrations.router, Module.RECORDS),
+    (clinic.router, Module.SCHEDULING),
+    (clinic.public_router, None),
+    (settings_routes.router, None),
+    (organization.router, None),
+    (platform.router, None),
+)
+for router, module in _ROUTERS:
+    app.include_router(
+        router,
+        prefix=settings.api_prefix,
+        dependencies=[Depends(require_module(module))] if module else [],
+    )
 
 
 @app.get("/health", tags=["health"])

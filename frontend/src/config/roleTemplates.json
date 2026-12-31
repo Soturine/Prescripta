@@ -4,6 +4,9 @@
     "capabilities": [
       "dashboard.view",
       "user.manage",
+      "organization.manage",
+      "organization.export",
+      "platform.manage",
       "access.manage",
       "clinical_protocol.read",
       "clinical_protocol.manage",

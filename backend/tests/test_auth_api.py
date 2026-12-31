@@ -38,8 +38,8 @@ def test_password_is_not_stored_as_plain_text(db_session: Session, create_test_u
     stored = UserRepository(db_session).get(user.id)
 
     assert stored is not None
-    assert stored.hashed_password != "Admin@12345"
-    assert "Admin@12345" not in stored.hashed_password
+    assert stored.identity.hashed_password != "Admin@12345"
+    assert "Admin@12345" not in stored.identity.hashed_password
 
 
 def test_inactive_user_cannot_access_protected_route(client: TestClient, create_test_user) -> None:

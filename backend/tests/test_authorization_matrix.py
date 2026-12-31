@@ -47,16 +47,17 @@ REFUSED = {403, 404}
 
 
 def _person(db: Session, name: str, institution: str = "demo", **values: Any) -> dict[str, str]:
-    user = UserModel(
+    from conftest import new_member
+
+    user = new_member(
+        db,
+        f"{name}@example.test",
+        institution,
         name=name,
-        email=f"{name}@example.test",
-        hashed_password="sem-login",
         is_active=True,
-        institution_id=institution,
         capability_policy_version="explicit-v1",
         **values,
     )
-    db.add(user)
     db.commit()
     token = create_access_token(str(user.id), session_version=user.session_version)
     return {"Authorization": f"Bearer {token}", "X-Test-User": str(user.id)}
@@ -497,7 +498,10 @@ def test_extra_fields_cannot_move_a_patient_or_promote_a_person(
 
 
 if __name__ == "__main__":
-    from tests.conftest import TestingSessionLocal, engine
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from conftest import TestingSessionLocal, engine
 
     Base.metadata.create_all(engine)
     with TestingSessionLocal() as session, MATRIX.open("w", encoding="utf-8", newline="\n") as file:

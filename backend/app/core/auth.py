@@ -1,24 +1,57 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Cookie, Depends, HTTPException, status
+from fastapi import Cookie, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import decode_access_token
 from app.database.models import UserModel
 from app.database.session import get_db
-from app.database.tenancy import act_for_institution
+from app.database.tenancy import declare
+from app.domain.organization import Access, Module
 from app.domain.user import Capability
 from app.repositories.user_repository import UserRepository
+from app.services.organization_service import access_to, modules_of, operates_platform
 from app.services.session_revocation import SessionRevocationService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 DbSession = Annotated[Session, Depends(get_db)]
 BearerToken = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)]
 
+# Com a organização em modo de leitura, ainda é preciso cuidar da própria conta, levar os dados
+# embora e desfazer o pedido de exclusão.
+WRITABLE_WHEN_READ_ONLY = (
+    f"{settings.api_prefix}/auth/",
+    f"{settings.api_prefix}/organization/export",
+    f"{settings.api_prefix}/organization/deletion",
+)
+
+
+def _check_organization(user: UserModel, request: Request) -> None:
+    access = access_to(user.institution)
+    if access is Access.CLOSED:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "organization_closed", "message": "Esta organização foi encerrada."},
+        )
+    if (
+        access is Access.READ_ONLY
+        and request.method not in {"GET", "HEAD", "OPTIONS"}
+        and not request.url.path.startswith(WRITABLE_WHEN_READ_ONLY)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "organization_read_only",
+                "message": "A organização está em modo de leitura. Nada pode ser alterado.",
+            },
+        )
+
 
 def get_current_user(
+    request: Request,
     credentials: BearerToken,
     db: DbSession,
     session_cookie: Annotated[str | None, Cookie(alias="prescripta_session")] = None,
@@ -47,6 +80,8 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # O token é assinado: a sessão pode ler este vínculo antes de saber a organização.
+    declare(db, user_id=user_id)
     user = UserRepository(db).get(user_id)
     if user is None:
         raise HTTPException(
@@ -54,7 +89,10 @@ def get_current_user(
             detail="Token inválido.",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    if payload.get("sv", 1) != user.session_version:
+    if (payload.get("sv", 1), payload.get("iv", 1)) != (
+        user.session_version,
+        user.identity.session_version,
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Sessão encerrada.",
@@ -66,7 +104,13 @@ def get_current_user(
             detail="Usuário inativo.",
         )
     db.info["current_user"] = user
-    act_for_institution(db, user.institution_id)
+    declare(
+        db,
+        institution_id=user.institution_id,
+        user_id=None,
+        platform="on" if operates_platform(user.institution_id) else None,
+    )
+    _check_organization(user, request)
     return user
 
 
@@ -89,6 +133,45 @@ def require_capabilities(
                 detail="Capacidade profissional ou institucional ausente.",
             )
         return current_user
+
+    return dependency
+
+
+def require_module(module: Module) -> Callable[[CurrentUser], None]:
+    """O plano da organização inclui isto? Não substitui a checagem de capacidade da pessoa."""
+
+    def dependency(current_user: CurrentUser) -> None:
+        if module not in modules_of(current_user.institution):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "module_disabled",
+                    "message": "Este módulo não está ativo na organização.",
+                    "module": module.value,
+                },
+            )
+
+    return dependency
+
+
+def require_operator(
+    *required_capabilities: Capability,
+) -> Callable[[CurrentUser], UserModel]:
+    """Para o que vale para a instalação inteira: só a organização operadora altera (ADR 022)."""
+
+    check = require_capabilities(*required_capabilities)
+
+    def dependency(current_user: CurrentUser) -> UserModel:
+        user = check(current_user)
+        if not operates_platform(user.institution_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "operator_only",
+                    "message": "Só a organização que opera a instalação altera este conteúdo.",
+                },
+            )
+        return user
 
     return dependency
 

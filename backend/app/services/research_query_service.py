@@ -11,6 +11,7 @@ from sqlglot import exp, parse
 from sqlglot.errors import ParseError
 
 from app.database.models import ResearchQueryPreviewModel, ResearchStudyModel, UserModel
+from app.database.tenancy import SETTING, declared
 from app.schemas.research_v092_schema import ResearchQueryPreviewRequest
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
@@ -294,6 +295,11 @@ class ResearchQueryService:
             raise ResearchQueryPolicyError("PostgreSQL bind ausente.")
         with self.db.bind.connect() as connection, connection.begin():
             connection.execute(text("SET TRANSACTION READ ONLY"))
+            # Conexão própria: sem repetir a declaração, as políticas mostrariam a visão vazia.
+            connection.execute(
+                text("SELECT set_config(:name, :value, true)"),
+                {"name": SETTING, "value": declared(self.db, "institution_id") or ""},
+            )
             connection.execute(
                 text("SELECT set_config('statement_timeout', :value, true)"),
                 {"value": f"{timeout_ms}ms"},

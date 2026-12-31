@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from app.core.auth import require_capabilities
+from app.core.auth import require_capabilities, require_operator
 from app.database.models import UserModel
 from app.database.session import get_db
 from app.domain.user import Capability
@@ -31,17 +31,13 @@ MedicationReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.MEDICATION_READ)),
 ]
-MedicationManager = Annotated[
-    UserModel, Depends(require_capabilities(Capability.MEDICATION_MANAGE))
-]
+# O catálogo e os resumos são os mesmos para todas as organizações, inclusive os tetos de dose.
+MedicationManager = Annotated[UserModel, Depends(require_operator(Capability.MEDICATION_MANAGE))]
 CounselingReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.MEDICATION_READ)),
 ]
-CounselingManager = Annotated[
-    UserModel,
-    Depends(require_capabilities(Capability.MEDICATION_MANAGE)),
-]
+CounselingManager = MedicationManager
 
 
 @router.get("", response_model=list[MedicationRead])
@@ -54,12 +50,21 @@ def list_medications(
     return MedicationRepository(db).list(offset=(page - 1) * page_size, limit=page_size)
 
 
+def _check_owner(payload: MedicationCreate | MedicationUpdate, user: UserModel) -> None:
+    if payload.institution_id not in {None, user.institution_id}:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="O medicamento só pode ser do catálogo comum ou da sua organização.",
+        )
+
+
 @router.post("", response_model=MedicationRead, status_code=status.HTTP_201_CREATED)
 def create_medication(
     payload: MedicationCreate,
     db: DbSession,
     current_user: MedicationManager,
 ) -> MedicationRead:
+    _check_owner(payload, current_user)
     medication = MedicationRepository(db).create(payload)
     AuditService(db).record_action(
         user=current_user,
@@ -246,6 +251,7 @@ def update_medication(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Medicamento não encontrado."
         )
+    _check_owner(payload, current_user)
     updated = repository.update(medication, payload)
     AuditService(db).record_action(
         user=current_user,

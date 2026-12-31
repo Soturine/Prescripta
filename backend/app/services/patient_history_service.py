@@ -28,6 +28,7 @@ from app.domain.document_review import (
     select_accepted_entities,
     states_pregnancy,
 )
+from app.domain.organization import Limit
 from app.domain.patient import age_in_years
 from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
@@ -49,6 +50,7 @@ from app.services.clinical_text_extraction import (
 )
 from app.services.controlled_vocabulary import merge_factors
 from app.services.normalizer import merge_terms
+from app.services.organization_service import OrganizationService
 
 # Recorte enviado ao contexto; o total fora dele é declarado em `omitted`.
 MAX_DOCUMENTS, MAX_HISTORY, MAX_EVENTS = 12, 20, 10
@@ -127,6 +129,8 @@ class PatientHistoryService:
         user: UserModel,
     ) -> PatientClinicalDocumentModel:
         ingested = ingest_pdf(payload.content_base64)
+        size = -(-len(ingested.content) // 1_000_000)
+        OrganizationService(self.db, user.institution_id).reserve(Limit.DOCUMENT_STORAGE_MB, size)
         document = self._store_document(
             patient,
             PatientClinicalDocumentCreate(
