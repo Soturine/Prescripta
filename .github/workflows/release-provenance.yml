@@ -37,7 +37,11 @@ jobs:
           security_run="$(gate_run Security)"
           container_run="$(gate_run Container)"
           qualification_run="$(gate_run Qualification)"
-          test -n "${ci_run}" && test -n "${security_run}" && test -n "${container_run}" && test -n "${qualification_run}"
+          # Uma por linha: em `a && b`, `set -e` não vê a falha de `a` e o vazio seguiria adiante.
+          test -n "${ci_run}"
+          test -n "${security_run}"
+          test -n "${container_run}"
+          test -n "${qualification_run}"
           mkdir dependency-artifacts container-artifacts qualification-artifacts
           gh run download "${security_run}" --repo "${REPOSITORY}" \
             --name cyclonedx-sboms --dir dependency-artifacts
