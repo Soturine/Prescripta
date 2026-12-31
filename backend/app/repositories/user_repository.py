@@ -67,11 +67,14 @@ class UserRepository:
         rqe_demo: str | None = None,
         credential_verification_status: str = "demo_unverified",
         institution_id: str = "demo",
+        set_by_other: bool = True,
     ) -> UserModel:
         address = email.casefold()
         declare(self.db, login_email=address)
         user = UserModel(
-            identity=IdentityModel(email=address, hashed_password=hashed_password),
+            identity=IdentityModel(
+                email=address, hashed_password=hashed_password, password_set_by_other=set_by_other
+            ),
             name=name,
             email=address,
             role=role,

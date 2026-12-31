@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -123,8 +124,22 @@ def test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them(url: str) 
             "VALUES ('nova@test.local', 'x', false, CURRENT_TIMESTAMP) RETURNING id"
         ).scalar_one()
         assert created > 9
+        # Senha da versão anterior foi escolhida por quem administrava.
+        assert connection.exec_driver_sql(
+            "SELECT DISTINCT password_set_by_other FROM identities WHERE id <= 9"
+        ).scalar_one()
+        connection.exec_driver_sql(
+            "INSERT INTO audit_events (id, action, resource_type, institution_id, details, "
+            "created_at) VALUES (30, 'organization.status_changed', 'organization', 'clinica-a', "
+            "'{\"to\": \"suspended\"}', CURRENT_TIMESTAMP)"
+        )
     _run(url, "downgrade", BEFORE)
     with engine.connect() as connection:
+        # A versão anterior mostra a todas as instituições o evento sem autoria e sem dona.
+        details = connection.exec_driver_sql(
+            "SELECT CAST(details AS TEXT) FROM audit_events WHERE id = 30"
+        ).scalar_one()
+        assert json.loads(details) == {"to": "suspended", "institution_id": "clinica-a"}
         users = connection.exec_driver_sql(
             "SELECT id, email, hashed_password, mfa_secret_encrypted FROM users ORDER BY id"
         ).all()

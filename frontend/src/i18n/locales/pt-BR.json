@@ -2429,7 +2429,16 @@
   },
   "account": {
     "title": "Segurança da conta",
-    "description": "Segundo fator e sessões abertas desta conta.",
+    "description": "Senha, segundo fator e sessões abertas desta conta.",
+    "passwordTitle": "Senha",
+    "passwordBody": "Troque a senha se outra pessoa a criou para você ou pode conhecê-la. As outras sessões são encerradas, em todas as suas organizações.",
+    "changePassword": "Trocar senha",
+    "newPassword": "Senha nova",
+    "newPasswordHint": "Pelo menos 8 caracteres.",
+    "repeatPassword": "Repita a senha nova",
+    "passwordsDiffer": "As senhas não são iguais.",
+    "savePassword": "Salvar senha nova",
+    "passwordChanged": "Senha trocada. As outras sessões foram encerradas.",
     "mfaTitle": "Segundo fator",
     "mfaOff": "Com o segundo fator, entrar exige a senha e um código do aplicativo autenticador. Ativar encerra as outras sessões.",
     "mfaOn_one": "Ativo. Resta {{count}} código de recuperação.",
@@ -2455,6 +2464,7 @@
     "error": {
       "reauthentication_failed": "Senha ou código incorreto.",
       "mfa_invalid": "Código incorreto, vencido ou já usado.",
+      "same_password": "A senha nova é igual à atual.",
       "mfa_state": "O segundo fator já mudou em outra janela. Recarregue a página.",
       "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
       "unknown": "Não foi possível concluir. Tente de novo."
@@ -2602,6 +2612,7 @@
     "title": "Entrar em {{organization}}",
     "summary": "Convite para {{name}} como {{role}}. Válido até {{date}}.",
     "passwordHint": "Já tem conta com este e-mail? Use a mesma senha. Se não tem, crie uma com pelo menos 8 caracteres.",
+    "newPasswordHint": "A senha atual foi criada por outra pessoa. A nova vale em todas as suas organizações.",
     "accept": "Aceitar e entrar",
     "entering": "Entrando...",
     "loading": "Abrindo o convite",
@@ -2648,13 +2659,16 @@
       "deletion_requested": "Pedir exclusão",
       "purged": "Excluir"
     },
-    "inviteAdmin": "Convidar outra pessoa para a administração"
+    "inviteAdmin": "Repetir o convite da administração"
   },
   "organizationErrors": {
     "last_administrator": "Convide outra pessoa para a administração antes desta mudança.",
     "other": "Não foi possível concluir. Tente de novo.",
     "locked": "Muitas tentativas. Aguarde 15 minutos.",
     "wrong_password": "Já existe conta com este e-mail. Use a senha dela.",
+    "new_password_required": "Sua senha foi criada por outra pessoa. Escolha uma nova para continuar.",
+    "same_password": "A senha nova precisa ser diferente da atual.",
+    "organization_in_use": "Já há pessoas nesta organização. A administração dela envia os convites.",
     "reauthentication_failed": "Senha ou código incorreto.",
     "mfa_required": "Informe o código do aplicativo autenticador.",
     "mfa_invalid": "Código incorreto ou já usado.",

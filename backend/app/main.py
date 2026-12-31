@@ -118,6 +118,7 @@ _ORGANIZATION_ERRORS = {
     "wrong_password": status.HTTP_403_FORBIDDEN,
     "mfa_invalid": status.HTTP_403_FORBIDDEN,
     "mfa_required": status.HTTP_403_FORBIDDEN,
+    "same_password": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "unknown_plan": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "unknown_module": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "unknown_limit": status.HTTP_422_UNPROCESSABLE_CONTENT,

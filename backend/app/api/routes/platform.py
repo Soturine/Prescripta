@@ -11,7 +11,7 @@ from app.database.models import InstitutionModel, UserModel
 from app.database.session import get_db
 from app.database.tenancy import acting_for
 from app.domain.organization import PLANS, effective_limits
-from app.domain.user import Capability, UserRole
+from app.domain.user import Capability
 from app.schemas.organization_schema import (
     AdminInvitationCreate,
     InvitationIssued,
@@ -170,17 +170,12 @@ def invite_admin(
     operator: Operator,
     response: Response,
 ) -> InvitationIssued:
-    """Para quando o primeiro convite expira ou a organização fica sem administração."""
+    """Para quando o primeiro convite expira. Com gente na organização, só pela linha de comando."""
 
     OrganizationService(db, institution_id).get()
     with acting_for(db, institution_id):
-        invitation, token = OrganizationService(db, institution_id).invite(
-            name=payload.name,
-            email=payload.email,
-            role=UserRole.ADMIN,
-            capabilities=None,
-            specialty_codes=[],
-            actor=None,
+        invitation, token = OrganizationService(db, institution_id).invite_first_administrator(
+            name=payload.name, email=payload.email
         )
     _audit(db, operator, "platform.organization.admin_invited", institution_id)
     response.headers["Cache-Control"] = "no-store"

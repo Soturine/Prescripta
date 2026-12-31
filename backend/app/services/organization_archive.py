@@ -11,7 +11,7 @@ import hashlib
 import io
 import json
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import IO, Any
@@ -24,6 +24,8 @@ from app.database.models import InstitutionModel
 from app.database.tenant_tables import TABLES, belongs_to, owned_tables
 from app.domain.organization import OrganizationError, OrganizationStatus
 
+# Bem abaixo do limite de parâmetros de um comando no PostgreSQL e no SQLite.
+BATCH = 10_000
 FORMAT = "prescripta-organization-export-v1"
 # Só servem para o sistema reconhecer um código; fora dele não dizem nada e não devem circular.
 OMITTED = {
@@ -110,6 +112,12 @@ def export_bytes(db: Session, institution_id: str) -> tuple[bytes, dict[str, Any
     return buffer.getvalue(), manifest
 
 
+def _batches(keys: Sequence[Any]) -> Iterator[Sequence[Any]]:
+    """O banco limita os parâmetros de um comando; a auditoria de anos passa desse limite."""
+
+    return (keys[start : start + BATCH] for start in range(0, len(keys), BATCH))
+
+
 def _release_outside_references(db: Session, keys: dict[str, Any]) -> None:
     """Registros da instalação que citam alguém desta organização continuam, sem a autoria."""
 
@@ -124,7 +132,8 @@ def _release_outside_references(db: Session, keys: dict[str, Any]) -> None:
                         if column.nullable
                         else delete(table)
                     )
-                    db.execute(statement.where(column.in_(gone)))
+                    for batch in _batches(gone):
+                        db.execute(statement.where(column.in_(batch)))
 
 
 def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> dict[str, int]:
@@ -163,9 +172,18 @@ def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> d
     _release_outside_references(db, keys)
     for table in reversed(tables):
         key = next(iter(table.primary_key.columns))
-        if keys[table.name]:
-            result = db.execute(delete(table).where(key.in_(keys[table.name])))
-            removed[table.name] = result.rowcount
+        # Registro que aponta para outro da mesma tabela pode ficar em outro lote.
+        itself = {
+            column.name: None
+            for column in table.columns
+            if any(reference.column.table is table for reference in column.foreign_keys)
+        }
+        if itself:
+            for batch in _batches(keys[table.name]):
+                db.execute(update(table).values(itself).where(key.in_(batch)))
+        for batch in _batches(keys[table.name]):
+            result = db.execute(delete(table).where(key.in_(batch)))
+            removed[table.name] = removed.get(table.name, 0) + result.rowcount
     # A conta de quem também entra em outra organização continua.
     alone = [
         identity
@@ -174,10 +192,9 @@ def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> d
             select(func.count()).select_from(users).where(users.c.identity_id == identity)
         )
     ]
-    if alone:
-        removed["identities"] = db.execute(
-            delete(identities).where(identities.c.id.in_(alone))
-        ).rowcount
+    for batch in _batches(alone):
+        result = db.execute(delete(identities).where(identities.c.id.in_(batch)))
+        removed["identities"] = removed.get("identities", 0) + result.rowcount
     institution.name = "Organização excluída"
     institution.status = OrganizationStatus.PURGED.value
     institution.status_reason = None

@@ -24,6 +24,11 @@ O segundo fator só passa a valer depois do passo 3. O mesmo código não é ace
 Entre com um código de recuperação e ative de novo. Sem códigos, peça a quem administra: redefinir
 encerra as sessões da conta e fica registrada na auditoria.
 
+## Trocar a senha
+
+Escolha **Trocar senha**, informe a atual e a nova duas vezes. Com segundo fator ativo, informe também o código. Troque
+se outra pessoa criou a sua conta ou pode conhecer a senha. As outras sessões são encerradas.
+
 ## O que a administração não pode fazer
 
 Ninguém vê a sua senha, a chave do autenticador ou os códigos de recuperação. Administrar contas também
@@ -31,4 +36,4 @@ não dá acesso ao prontuário.
 
 ## Limitação
 
-Não há troca de senha pela interface nesta versão, nem passkeys ou login corporativo.
+Não há passkeys, login corporativo nem recuperação de senha por e-mail.

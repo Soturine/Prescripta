@@ -17,6 +17,7 @@ Só aparecem as organizações em que você tem vínculo.
 O convite vale 7 dias e funciona uma vez. Um convite novo para o mesmo e-mail cancela o anterior.
 
 Quem recebe abre o endereço e cria a senha. Se já tiver conta no Prescripta, usa a senha e o código que já tem.
+Se a senha atual foi criada por outra pessoa, a tela pede uma nova, que passa a valer em todas as organizações.
 
 ## Ver módulos e limites
 

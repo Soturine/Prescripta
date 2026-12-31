@@ -16,6 +16,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     event,
+    false,
     inspect,
     text,
 )
@@ -751,6 +752,10 @@ class IdentityModel(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     email: Mapped[str] = mapped_column(String(220), nullable=False, unique=True)
     hashed_password: Mapped[str] = mapped_column(String(512), nullable=False)
+    # Senha escolhida por quem criou a conta não pode abrir outra organização.
+    password_set_by_other: Mapped[bool] = mapped_column(
+        default=False, server_default=false(), nullable=False
+    )
     mfa_enabled: Mapped[bool] = mapped_column(default=False, nullable=False)
     mfa_secret_encrypted: Mapped[str | None] = mapped_column(String(512), nullable=True)
     mfa_last_counter: Mapped[int | None] = mapped_column(BigInteger, nullable=True)

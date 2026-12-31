@@ -120,6 +120,21 @@ describe("convites", () => {
     expect(join).toHaveBeenLastCalledWith({ token, password: "Segredo@123", mfa_code: "123456" });
   });
 
+  it("pede uma senha nova quando a atual foi criada por outra pessoa", async () => {
+    vi.mocked(service.previewInvitation).mockResolvedValue({ institution_name: "Clínica B", name: "Pessoa", email: "pessoa@test.local", role: "psicologo", expires_at: invitation.expires_at });
+    const join = vi.mocked(auth.value.joinOrganization as (payload: unknown) => Promise<void>);
+    join.mockRejectedValueOnce(refusal("new_password_required"));
+    show(<InvitationPage />, `/invite#${token}`);
+    fireEvent.change(await screen.findByLabelText("Senha"), { target: { value: "Recebida@123" } });
+    expect(screen.queryByLabelText("Senha nova")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar e entrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("criada por outra pessoa");
+    fireEvent.change(screen.getByLabelText("Senha nova"), { target: { value: "Propria@123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aceitar e entrar" }));
+    expect(await screen.findByText("Início")).toBeVisible();
+    expect(join).toHaveBeenLastCalledWith({ token, password: "Recebida@123", new_password: "Propria@123" });
+  });
+
   it("não relê o convite depois de usado, mesmo com a memória limpa pela entrada", async () => {
     vi.mocked(service.previewInvitation).mockReset()
       .mockResolvedValueOnce({ institution_name: "Clínica B", name: "Pessoa", email: "pessoa@test.local", role: "psicologo", expires_at: invitation.expires_at })

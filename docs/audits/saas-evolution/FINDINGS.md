@@ -17,6 +17,15 @@ problema. "Desta onda" quer dizer que apareceu no código novo e foi corrigido a
 | SAAS-08 | média | Desta onda | Depois de aceitar o convite, a tela relia o código já usado e piscava "Convite indisponível". | Corrigido. Teste de componente e E2E `organizations.spec.ts` |
 | SAAS-09 | média | Desta onda | O painel inicial mostrava pendências e atalhos de medicamentos para clínica sem esse módulo. | Corrigido. Teste em `core-pages.test.tsx` |
 | SAAS-10 | baixa | Desta onda | Uma mensagem mandava procurar um caminho que não existia para refazer o segundo fator de conta compartilhada. | Corrigido: comando `reset-mfa`. `test_the_database_owner_resets_a_second_factor_shared_by_clinics` |
+| SAAS-11 | **crítica** | Desta onda | Quem opera a plataforma podia se convidar para a administração de uma clínica em uso e exportar tudo. | Corrigido: o console só repete o primeiro convite. `test_the_operator_cannot_invite_someone_into_an_organization_in_use` |
+| SAAS-12 | **crítica** | Desta onda | Quem criou a conta de alguém conhecia a senha, que passava a abrir também as outras clínicas da pessoa. Não havia troca de senha. | Corrigido: troca de senha, e senha nova obrigatória ao entrar em outra organização. `test_a_password_chosen_by_someone_else_does_not_reach_another_organization` |
+| SAAS-13 | média | Desta onda | Depois de esperar pela trava, a sessão decidia com o estado antigo. Uma suspensão ou um cancelamento no meio do pedido podia ser ignorado. | Corrigido. `test_a_suspension_during_the_deletion_request_is_not_undone`, `test_an_invitation_revoked_while_being_accepted_is_refused` |
+| SAAS-14 | média | Desta onda | Desligar o módulo de IA fechava só uma rota. Protocolos, relatórios e documentos ainda chamavam o modelo. | Corrigido no ponto único de configuração. `test_no_content_reaches_the_ai_when_the_module_is_off` |
+| SAAS-15 | média | Desta onda | A exclusão definitiva falhava, sem apagar nada, quando uma tabela passava do limite de parâmetros do banco. | Corrigido: apaga em lotes. `test_a_long_history_can_be_erased` |
+| SAAS-16 | baixa | Desta onda | Na volta para a 1.3.1, eventos sem autoria ficavam sem dona e apareceriam para todas as instituições. | Corrigido. `test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them` |
+
+SAAS-11 a SAAS-16 vieram de uma revisão independente do código, feita por outro agente depois dos controles negativos.
+Os testes e os controles não tinham feito essas perguntas.
 
 ## Aceitos e documentados
 
@@ -27,3 +36,5 @@ problema. "Desta onda" quer dizer que apareceu no código novo e foi corrigido a
 | Checagem e relatório recusados no modo de leitura | Os dois gravam auditoria |
 | Exportação em um único ZIP, montado na memória | Bom para clínica pequena. Volume grande usa a linha de comando |
 | Sem OIDC, sem envio de e-mail e sem acesso de suporte | ADR 028 e ADR 031 |
+| Quem administra usuários pode dar a si a permissão de exportar | Administrar usuários já é a permissão mais alta da organização. A concessão fica na auditoria |
+| Quem recebe o endereço do convite cria a conta daquele e-mail | Sem envio de e-mail, o endereço é a única prova de posse. O segundo fator protege a conta depois |

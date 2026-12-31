@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -86,6 +86,13 @@ def describe(institution: InstitutionModel) -> OrganizationRead:
     )
 
 
+def _locked(db: Session, statement: Select) -> Select:
+    """Trava e relê. Sem reler, a sessão devolveria o estado de antes da espera pela trava."""
+
+    db.flush()
+    return statement.with_for_update().execution_options(populate_existing=True)
+
+
 class OrganizationService:
     """Age sobre a organização já declarada na sessão."""
 
@@ -95,7 +102,7 @@ class OrganizationService:
 
     def get(self, *, lock: bool = False) -> InstitutionModel:
         statement = select(InstitutionModel).where(InstitutionModel.id == self.institution_id)
-        institution = self.db.scalar(statement.with_for_update() if lock else statement)
+        institution = self.db.scalar(_locked(self.db, statement) if lock else statement)
         if institution is None:
             raise OrganizationError("organization_not_found", "Organização não encontrada.")
         return institution
@@ -236,6 +243,33 @@ class OrganizationService:
         self._audit(actor, "organization.invitation.created", invitation.id, {"role": role.value})
         return invitation, token
 
+    def invite_first_administrator(
+        self, *, name: str, email: str, actor: UserModel | None = None
+    ) -> tuple[InstitutionInvitationModel, str]:
+        """Quem opera só convida enquanto ninguém entrou: depois disso já pode haver prontuário."""
+
+        self.get(lock=True)
+        if self._count(
+            select(func.count(UserModel.id)).where(UserModel.institution_id == self.institution_id)
+        ):
+            raise OrganizationError(
+                "organization_in_use",
+                "Já há pessoas nesta organização. A administração dela envia os convites.",
+            )
+        return self.invite_administrator(name=name, email=email, actor=actor)
+
+    def invite_administrator(
+        self, *, name: str, email: str, actor: UserModel | None = None
+    ) -> tuple[InstitutionInvitationModel, str]:
+        return self.invite(
+            name=name,
+            email=email,
+            role=UserRole.ADMIN,
+            capabilities=None,
+            specialty_codes=[],
+            actor=actor,
+        )
+
     def revoke_invitation(self, invitation_id: str, actor: UserModel) -> None:
         invitation = self.db.scalar(
             select(InstitutionInvitationModel)
@@ -285,7 +319,7 @@ class OrganizationService:
         return institution
 
     def cancel_deletion(self, actor: UserModel) -> InstitutionModel:
-        institution = self.get()
+        institution = self.get(lock=True)
         if institution.status != OrganizationStatus.DELETION_REQUESTED:
             raise OrganizationError("deletion_not_requested", "Não há exclusão pedida.")
         before = institution.status_before_deletion or OrganizationStatus.ACTIVE
@@ -317,7 +351,7 @@ class InvitationAcceptance:
         statement = select(InstitutionInvitationModel).where(
             InstitutionInvitationModel.token_sha256 == hashed
         )
-        invitation = self.db.scalar(statement.with_for_update() if lock else statement)
+        invitation = self.db.scalar(_locked(self.db, statement) if lock else statement)
         if (
             invitation is None
             or invitation.accepted_at is not None
@@ -333,7 +367,9 @@ class InvitationAcceptance:
             )
         return invitation
 
-    def accept(self, token: str, password: str, code: str | None) -> UserModel:
+    def accept(
+        self, token: str, password: str, code: str | None, new_password: str | None = None
+    ) -> UserModel:
         invitation = self.open(token, lock=True)
         declare(self.db, login_email=invitation.email)
         identity = self.db.scalar(
@@ -348,6 +384,12 @@ class InvitationAcceptance:
         elif not verify_password(password, identity.hashed_password):
             raise OrganizationError(
                 "wrong_password", "Este e-mail já tem conta. Use a senha dela para aceitar."
+            )
+        elif identity.password_set_by_other and not new_password:
+            # Quem escolheu a senha entraria também aqui. Ela precisa ser trocada pela pessoa.
+            raise OrganizationError(
+                "new_password_required",
+                "Sua senha foi criada por outra pessoa. Escolha uma nova para continuar.",
             )
         elif identity.mfa_enabled:
             # Os códigos ficam atrás da política da identidade, então ela é declarada antes.
@@ -377,6 +419,9 @@ class InvitationAcceptance:
         self.db.flush()
         invitation.accepted_at = datetime.now(UTC)
         invitation.accepted_by_user_id = member.id
+        if identity.password_set_by_other:
+            declare(self.db, identity_id=identity.id)
+            AccountSecurityService(self.db).change_password(member, new_password or "")
         AuditService(self.db).record_action(
             user=member,
             action="organization.invitation.accepted",
@@ -427,12 +472,9 @@ def create_organization(
             "organization_exists", "Já existe uma organização com este identificador."
         ) from exc
     with acting_for(db, id):
-        invitation, token = OrganizationService(db, id).invite(
+        invitation, token = OrganizationService(db, id).invite_first_administrator(
             name=admin_name,
             email=admin_email,
-            role=UserRole.ADMIN,
-            capabilities=None,
-            specialty_codes=[],
             actor=actor if actor and actor.institution_id == id else None,
         )
     return institution, invitation, token

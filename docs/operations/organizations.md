@@ -35,9 +35,17 @@ também ficam plano, módulos, limites, período de teste e estado.
 | Exclusão pedida | Consultar, exportar e desfazer o pedido |
 | Arquivada | Ninguém entra |
 
-A última pessoa da administração não consegue sair nem perder a permissão: convide outra antes. Se mesmo assim ninguém
-puder entrar, **Gerenciar** emite outro convite. A operadora não consegue suspender a si
-mesma.
+A última pessoa da administração não consegue sair nem perder a permissão: convide outra antes. A operadora não consegue suspender a si mesma.
+
+Se o primeiro convite vencer antes de alguém entrar, **Gerenciar** emite outro. Depois que há gente na organização, a
+Plataforma não convida ninguém, porque quem opera não pode ganhar acesso ao conteúdo. Se ninguém mais conseguir entrar,
+confirme o pedido por outro canal e rode no servidor:
+
+```bash
+python -m app.cli.organization invite-admin central --name "Pessoa" --email pessoa@exemplo.org --confirm central
+```
+
+O convite aparece na auditoria da organização.
 
 ## Segundo fator perdido
 
@@ -79,7 +87,8 @@ contêm os dados até vencerem. Restaurar uma delas traz a organização de volt
 
 `python -m app.cli.database` aplica a migração e recria as permissões. Cada instituição existente vira uma organização
 ativa no plano completo, com o identificador como nome. Contas, senhas, segundo fator e códigos de recuperação
-continuam valendo. Sessões abertas também.
+continuam valendo. Sessões abertas também. Como as senhas da 1.3.1 foram escolhidas por quem administrava, cada pessoa
+cria uma nova ao entrar em uma segunda organização, ou antes, em **Segurança da conta**.
 
 A volta para a 1.3.1 funciona enquanto ninguém tiver vínculo com duas organizações. Se alguém tiver, ela para antes de
 mudar qualquer coisa. Convites, planos e estados se perdem na volta.

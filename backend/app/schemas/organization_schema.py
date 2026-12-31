@@ -115,6 +115,12 @@ class InvitationToken(BaseModel):
 class InvitationAccept(InvitationToken):
     password: str = Field(min_length=8, max_length=128)
     mfa_code: MfaInput | None = None
+    new_password: str | None = Field(
+        default=None,
+        min_length=8,
+        max_length=128,
+        description="Exigida quando a senha atual foi escolhida por quem criou a conta.",
+    )
 
 
 class InvitationPreview(BaseModel):

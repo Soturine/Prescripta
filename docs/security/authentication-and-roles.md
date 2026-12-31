@@ -25,6 +25,10 @@ A administração cria um convite e envia o endereço por um canal seguro. O có
 não chega ao servidor nem a registros de acesso. Quem já tem conta confirma a própria senha e o segundo fator; quem
 não tem cria a senha. Senha errada conta para o bloqueio da conta. O convite vale 7 dias e uma vez.
 
+A pessoa troca a própria senha em `POST /api/auth/password`, com a senha atual e o segundo fator quando ativo. A troca
+encerra as outras sessões em todas as organizações. Conta com senha escolhida por quem a criou só aceita convite de
+outra organização junto com uma senha nova.
+
 O sistema não envia e-mail nem confirma a posse dele. A pessoa que recebe o endereço é a que entra.
 
 Tokens sem `jti`, emitidos antes da 1.1.0, são recusados. Tokens da 1.1.0 continuam válidos até
