@@ -83,6 +83,20 @@ def test_a_complete_answer_is_accepted() -> None:
     assert problems(GOOD | {"lado": ["direito"], "retorno": "2027-01-20"}) == {}
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"intensidade": 0},
+        {"intensidade": 10},
+        {"motivo": "x" * 20_000},
+        {"observacao": "x" * 500},
+        {"lado": ["esquerdo", "direito"]},
+    ],
+)
+def test_the_limit_itself_is_accepted(change: dict) -> None:
+    assert problems(GOOD | change) == {}
+
+
 def test_a_draft_may_be_incomplete_but_never_malformed() -> None:
     assert problems({"motivo": "Início"}, complete=False) == {}
     assert problems({"intensidade": 4}, complete=False) == {"intensidade": "not_applicable"}
@@ -97,11 +111,15 @@ def test_a_draft_may_be_incomplete_but_never_malformed() -> None:
         ({"intensidade": -1}, {"intensidade": "out_of_range"}),
         ({"intensidade": True}, {"intensidade": "wrong_type"}),
         ({"intensidade": float("nan")}, {"intensidade": "wrong_type"}),
+        ({"intensidade": 10**400}, {"intensidade": "wrong_type"}),
+        ({"motivo": "x" * 20_001}, {"motivo": "too_long"}),
+        ({"observacao": "x" * 501}, {"observacao": "too_long"}),
         ({"dor": "sim"}, {"dor": "wrong_type"}),
         ({"regiao": "cotovelo"}, {"regiao": "unknown_option"}),
         ({"lado": ["direito", "direito"]}, {"lado": "unknown_option"}),
         ({"lado": "direito"}, {"lado": "wrong_type"}),
         ({"retorno": "20/01/2027"}, {"retorno": "wrong_type"}),
+        ({"retorno": "20270120"}, {"retorno": "wrong_type"}),
         ({"retorno": "2027-02-30"}, {"retorno": "wrong_type"}),
         ({"inventado": "x"}, {"inventado": "unknown_field"}),
     ],
@@ -123,7 +141,8 @@ def test_not_informed_is_a_reason_and_never_becomes_a_no() -> None:
 def test_a_hidden_field_hides_the_ones_that_depend_on_it() -> None:
     everything = GOOD | {"lado": ["direito"]}
     assert {"intensidade", "regiao", "lado"} <= shown_fields(form(), everything)
-    assert not {"intensidade", "regiao", "lado"} & shown_fields(form(), everything | {"dor": False})
+    without_pain = shown_fields(form(), everything | {"dor": False})
+    assert without_pain == {"motivo", "dor", "retorno", "observacao"}
 
 
 def test_a_field_reserved_to_a_profession_is_hidden_from_the_others() -> None:
