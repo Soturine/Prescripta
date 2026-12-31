@@ -423,6 +423,7 @@ def test_the_follow_up_has_a_ceiling(clinic: Clinic, days: int) -> None:
         json={"keep_access_days": days},
     )
     assert refused.status_code == 422
+    assert [item["loc"][-1] for item in refused.json()["detail"]] == ["keep_access_days"]
 
 
 def test_overlaps_are_refused_for_practitioner_patient_and_room(clinic: Clinic) -> None:

@@ -1,0 +1,506 @@
+[
+ {
+  "layout": "Uma coluna",
+  "condition": "PDF com texto",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "Digitalizado, 300 ppp",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "Digitalizado, 200 ppp",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "200 ppp com sujeira",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "200 ppp, torto 2°",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   0.993
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "200 ppp, de cabeça para baixo",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "100 ppp",
+  "pages": 87,
+  "unread": 0,
+  "expected": 135,
+  "wrong": 2,
+  "wrong_in_bulk": 2,
+  "total": [
+   0.985,
+   0.985
+  ],
+  "allergies": [
+   0.967,
+   0.967
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Uma coluna",
+  "condition": "60 ppp com sujeira",
+  "pages": 25,
+  "unread": 25,
+  "expected": 38,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   0.0
+  ],
+  "allergies": [
+   1.0,
+   0.0
+  ],
+  "lab_results": [
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "PDF com texto",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "Digitalizado, 300 ppp",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "Digitalizado, 200 ppp",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "200 ppp com sujeira",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "200 ppp, torto 2°",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 1,
+  "wrong_in_bulk": 0,
+  "total": [
+   0.975,
+   0.975
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   0.667,
+   0.667
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "200 ppp, de cabeça para baixo",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "100 ppp",
+  "pages": 14,
+  "unread": 0,
+  "expected": 40,
+  "wrong": 1,
+  "wrong_in_bulk": 0,
+  "total": [
+   0.975,
+   0.975
+  ],
+  "allergies": [
+   0.917,
+   0.917
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Duas colunas",
+  "condition": "60 ppp com sujeira",
+  "pages": 14,
+  "unread": 14,
+  "expected": 40,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   0.0
+  ],
+  "allergies": [
+   1.0,
+   0.0
+  ],
+  "lab_results": [
+   1.0,
+   0.0
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "PDF com texto",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "Digitalizado, 300 ppp",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "Digitalizado, 200 ppp",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "200 ppp com sujeira",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 3,
+  "wrong_in_bulk": 0,
+  "total": [
+   0.939,
+   0.92
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   0.939,
+   0.92
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "200 ppp, torto 2°",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 2,
+  "wrong_in_bulk": 0,
+  "total": [
+   0.96,
+   0.96
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   0.96,
+   0.96
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "200 ppp, de cabeça para baixo",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   1.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "100 ppp",
+  "pages": 5,
+  "unread": 0,
+  "expected": 50,
+  "wrong": 3,
+  "wrong_in_bulk": 0,
+  "total": [
+   0.94,
+   0.94
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   0.94,
+   0.94
+  ]
+ },
+ {
+  "layout": "Tabela de exames",
+  "condition": "60 ppp com sujeira",
+  "pages": 5,
+  "unread": 5,
+  "expected": 50,
+  "wrong": 0,
+  "wrong_in_bulk": 0,
+  "total": [
+   1.0,
+   0.0
+  ],
+  "allergies": [
+   1.0,
+   1.0
+  ],
+  "lab_results": [
+   1.0,
+   0.0
+  ]
+ }
+]
