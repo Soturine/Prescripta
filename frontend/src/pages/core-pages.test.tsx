@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { testOrganization } from "../test/organization";
 import type { DashboardSummary } from "../types/audit";
 import type { Patient } from "../types/patient";
 import type { User } from "../types/user";
@@ -64,6 +65,7 @@ const user = {
   rqe_demo: null,
   credential_verification_status: "demo_unverified",
   institution_id: "demo",
+  organization: testOrganization,
   mfa_enabled: false,
 } as User;
 
@@ -158,6 +160,17 @@ describe("dashboard e estados de acesso", () => {
     expect(screen.getAllByText("Crítico").length).toBeGreaterThan(0);
   });
 
+  it("não fala de medicamentos para organização sem esse módulo", async () => {
+    const organization = { ...testOrganization, modules: ["scheduling", "records"] };
+    authMock.mockReturnValue({ ...authMock(), user: { ...user, organization } });
+    renderPage(<Dashboard />);
+    expect(await screen.findByText("Pacientes atribuídos")).toBeVisible();
+    for (const absent of ["Atenção agora", "Regra de dose pendente", "Medicamentos no catálogo", "Decisões registradas", "Checar prescrição"]) {
+      expect(screen.queryByText(absent)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole("link", { name: /prescrição|protocolo/i })).not.toBeInTheDocument();
+  });
+
   it("não consulta health sem capacidade e oferece retry no erro", async () => {
     apiMocks.fetchDashboard.mockRejectedValue(new Error("offline"));
     authMock.mockReturnValue({ user, isAuthenticated: true, isLoading: false, can: () => false, canAny: () => false });
@@ -216,7 +229,7 @@ describe("perfis profissionais", () => {
     expect(await screen.findByText("Administradora Demo")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Inativar" }));
     await waitFor(() => expect(apiMocks.updateUserStatus).toHaveBeenCalledWith(1, false));
-    fireEvent.change(screen.getAllByLabelText("Papel global")[0], { target: { value: "farmaceutico" } });
+    fireEvent.change(screen.getByLabelText("Papel de Administradora Demo"), { target: { value: "farmaceutico" } });
     await waitFor(() => expect(apiMocks.updateUserRole).toHaveBeenCalledWith(1, "farmaceutico"));
   });
 
@@ -238,7 +251,7 @@ describe("perfis profissionais", () => {
     fireEvent.change(within(dialog).getByLabelText("Nome"), { target: { value: "Psicóloga Demo" } });
     fireEvent.change(within(dialog).getByLabelText("E-mail"), { target: { value: "psicologa@prescripta.local" } });
     fireEvent.change(within(dialog).getByLabelText("Senha inicial"), { target: { value: "Senha@123" } });
-    fireEvent.change(within(dialog).getByLabelText("Papel global"), { target: { value: "psicologo" } });
+    fireEvent.change(within(dialog).getByLabelText("Papel"), { target: { value: "psicologo" } });
     fireEvent.submit(within(dialog).getByRole("button", { name: "Criar usuário" }).closest("form")!);
     await waitFor(() => expect(apiMocks.createUser).toHaveBeenCalled());
     expect(apiMocks.createUser.mock.calls[0][0]).toMatchObject({ name: "Psicóloga Demo", role: "psicologo", profession: "psychology" });

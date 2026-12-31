@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { login, loginWith } from "./helpers";
+import { allowConsoleMessage, login, loginWith } from "./helpers";
 
 async function expectAccessible(page: Page) {
   await expect(page.locator(".page-enter")).toHaveCSS("opacity", "1");
@@ -9,9 +9,9 @@ async function expectAccessible(page: Page) {
   expect(violations.filter((item) => ["serious", "critical"].includes(item.impact ?? "")).map((item) => item.id)).toEqual([]);
 }
 
-/** Pede à API com a sessão da própria página. */
-const status = (page: Page, path: string) =>
-  page.evaluate(async (url) => (await fetch(`http://127.0.0.1:8013/api${url}`, { credentials: "include" })).status, path);
+/** Pede à API com a sessão da página, sem passar pela tela. */
+const status = async (page: Page, path: string) =>
+  (await page.request.get(`http://127.0.0.1:8013/api${path}`)).status();
 
 const menu = (page: Page) => page.locator("details > summary").first();
 
@@ -53,6 +53,7 @@ test("quem opera cria uma clínica, a administração entra pelo convite e só v
   expect(await status(page, "/medications")).toBe(403);
 
   // O mesmo endereço não funciona de novo.
+  allowConsoleMessage(page, /status of 404/);
   await page.goto(invitation);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Convite indisponível" })).toBeVisible();
