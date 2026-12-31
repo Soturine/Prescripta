@@ -100,7 +100,7 @@ As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 1.600 testes no backend, 292 na interface e 74 no navegador, repetidos pela
+São mais de 1.800 testes no backend, 308 na interface e 77 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 

@@ -3,6 +3,54 @@
 **Nativo** quer dizer que a própria ferramenta rodou e gerou o resultado. **Conduzido** quer dizer que um agente aplicou
 o método dela.
 
+## v1.8.0
+
+| Ferramenta | Versão | Uso | Classe | Resultado |
+| --- | --- | --- | --- | --- |
+| Assertiva | 1.10.0 (com a correção do #118) | Auditoria estática das mudanças desde a v1.7.0 | `NATIVE_EXECUTED` | Um sinal verdadeiro: testes de conexão que só conferiam o código HTTP. Agora conferem o motivo e o que ficou gravado |
+| Cosmic Ray | 8.10.0 | 717 trocas na leitura do pedido de outro sistema e nas regras de país | `DIRECT_TOOL_FALLBACK` | Resultado abaixo |
+| Derivanta Engine | 0.1.0 (`809de3c`) | `inspect --maintainability` | `NATIVE_EXECUTED` | 259 sinais. Um útil: a volta do outro prontuário fazia coisas demais em uma função, e foi dividida |
+| Derivanta (framework) | `4858964` | Controles negativos e uma revisão independente | `AGENT_LED_METHOD` | 69 proteções novas, todas vigiadas ao final; a revisão achou 14 problemas |
+| VozNativa, functional-test-designer, functional-test-executor, product-backlog-designer | | Sem pergunta que ajudassem a responder nesta onda | `NOT_APPLICABLE` | |
+
+Nenhum defeito novo nas ferramentas.
+
+### Mutação
+
+| Arquivo | Trocas | Percebidas |
+| --- | ---: | ---: |
+| `cds_hooks.py`, que lê o pedido de prescrição de outro sistema | 489 | 437 |
+| `country.py`, com os documentos de cada país | 228 | 209 |
+
+Das 71 que passaram, 33 estão em anotação de tipo e 38 não mudam o resultado.
+
+Pela API, cada troca levava cerca de um minuto. Um arquivo de testes que chama a regra direto baixou isso para cerca de um
+segundo e ficou no projeto: `test_hook_reader.py`. A primeira passada mostrou beiradas sem teste: dose por dia, peso abaixo
+de 1 kg, idade de 130 anos, lista com exatamente 200 itens e dois pedidos iguais no mesmo envio. O código já estava certo.
+
+Uma das rodadas marcou tudo como percebido porque o arquivo de teste nem abria. O resultado foi descartado e a rodada,
+repetida com a base verde.
+
+### Controles negativos
+
+Oito das 69 proteções foram quebradas sem que nenhum teste reclamasse. Sete ganharam teste. A oitava (NC-247) era uma troca
+que não chegava a mostrar o comentário; o teste passou a conferir o valor exato.
+
+| Controle | O que não era vigiado |
+| --- | --- |
+| NC-221 | Aprovar a conexão de outra organização |
+| NC-238 | Tratar a primeira página como lista inteira |
+| NC-244 | Aceitar peso ainda não confirmado |
+| NC-263 | Levar o segundo fator ligado e sem o segredo, o que tranca a pessoa fora |
+| NC-265 | Levar o documento original junto |
+| NC-266 | Deixar uma conexão atravessar a mudança |
+| NC-269 | Dar tarefas de recepção a quem não atende |
+
+### O que só o navegador mostrou
+
+O axe reprovou a tela de importações (INT-24) porque outro teste tinha deixado um lote esperando. Sozinho, ele nunca abria
+a tela com dados.
+
 ## v1.7.0
 
 | Ferramenta | Versão | Uso | Classe | Resultado |
