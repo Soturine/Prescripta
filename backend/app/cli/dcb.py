@@ -10,8 +10,10 @@ import argparse
 import sys
 from pathlib import Path
 
+from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
+from app.database.models import DcbReleaseModel
 from app.database.session import SessionLocal
 from app.services.dcb_registry import DcbError, DcbRegistry, read_dcb
 
@@ -79,6 +81,11 @@ def main(argv: list[str] | None = None, db: Session | None = None) -> int:
     args = parser.parse_args(argv)
     session = db or SessionLocal()
     try:
+        if not inspect(session.connection()).has_table(DcbReleaseModel.__tablename__):
+            raise DcbError(
+                "O banco ainda não foi criado. Abra o Prescripta uma vez, ou rode a migração, "
+                "e repita o comando."
+            )
         keep = args.run(DcbRegistry(session), args)
         session.commit() if keep else session.rollback()
         return 0

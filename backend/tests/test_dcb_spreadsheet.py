@@ -12,7 +12,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from app.cli.dcb import main
@@ -214,3 +214,13 @@ def test_the_command_reports_what_it_fixed_and_what_it_left_out(
     )
     assert details is not None
     assert (details["cas_repaired"], details["cas_blank"]) == (1, 1)
+
+
+def test_a_database_without_tables_gets_guidance(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    file = tmp_path / "lista.xlsx"
+    file.write_bytes(_official(["1", "fictícia", None]))
+    with Session(create_engine("sqlite://")) as empty:
+        assert main(["import", str(file), "--version", "1", "--reference", "x"], empty) == 1
+    assert "Abra o Prescripta uma vez" in capsys.readouterr().err

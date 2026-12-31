@@ -12,7 +12,8 @@ acesso ao site:
    da Biblioteca Digital da Anvisa.
 2. Entre no item marcado como **VIGENTE** e baixe a planilha. Em 31/12/2026 era a da Instrução Normativa
    473, de 2 de outubro de 2026.
-3. Importe o arquivo como veio, sem abrir e salvar de novo.
+3. Abra o Prescripta ao menos uma vez, para que o banco exista.
+4. Importe o arquivo como veio, sem abrir e salvar de novo.
 
 ```bash
 cd backend
