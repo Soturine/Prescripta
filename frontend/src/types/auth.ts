@@ -1,4 +1,4 @@
-import type { User } from "./user";
+import type { SessionUser } from "./organization";
 
 export type LoginPayload = {
   email: string;
@@ -9,5 +9,5 @@ export type LoginPayload = {
 export type LoginResponse = {
   access_token: string;
   token_type: "bearer";
-  user: User;
+  user: SessionUser;
 };

@@ -2,13 +2,15 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { User } from "../types/user";
+import { testOrganization } from "../test/organization";
+import type { SessionUser } from "../types/organization";
 import Layout from "./Layout";
 import ProtectedRoute from "./ProtectedRoute";
 import Sidebar from "./Sidebar";
 
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("../context/AuthContext", () => ({ useAuth: authMock }));
+vi.mock("./OrganizationSwitcher", () => ({ default: () => null }));
 
 const user = {
   id: 4, name: "Profissional Demo", email: "profissional@prescripta.local", role: "farmaceutico",
@@ -18,7 +20,8 @@ const user = {
   credential_code_demo: "DEMO-123", credential_region: "SP", credential_expires_at: null,
   institutional_policy: {}, sensitive_data_segments: [], crm_demo: null, crm_uf: null, rqe_demo: null,
   credential_verification_status: "demo_only", institution_id: "demo", mfa_enabled: false,
-} satisfies User;
+  organization: testOrganization,
+} satisfies SessionUser;
 
 function renderGuard(auth: Record<string, unknown>, props: React.ComponentProps<typeof ProtectedRoute> = {}) {
   authMock.mockReturnValue(auth);
@@ -77,6 +80,24 @@ describe("shell e autorização de rotas", () => {
     expect(close).toHaveBeenCalledWith(false);
     fireEvent.click(screen.getAllByRole("button", { name: "Fechar navegação" })[0]);
     expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it("avisa quando a organização está só em leitura e barra módulo desligado", () => {
+    const suspended = { ...user, organization: { ...testOrganization, access: "read_only" as const, modules: ["records" as const] } };
+    authMock.mockReturnValue({ ...authMock(), user: suspended });
+    render(
+      <MemoryRouter initialEntries={["/medications"]}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/access-denied" element={<p>Acesso negado destino</p>} />
+            <Route element={<ProtectedRoute capabilities={["medication.read"]} />}><Route path="medications" element={<p>Catálogo</p>} /></Route>
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Acesso negado destino")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("modo de leitura");
+    expect(screen.queryByRole("link", { name: "Medicamentos" })).not.toBeInTheDocument();
   });
 
   it("persiste preferência, informa offline e encerra sessão pelo menu", async () => {
