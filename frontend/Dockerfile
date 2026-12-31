@@ -26,7 +26,7 @@ COPY frontend/nginx.conf scripts/render_nginx_conf.mjs /tmp/prescripta-nginx/
 RUN node /tmp/prescripta-nginx/render_nginx_conf.mjs /tmp/prescripta-nginx/nginx.conf /tmp/nginx.conf
 
 # `alpine-slim` não traz os módulos xslt/image/geoip nem libxml2, que este site estático não usa.
-FROM nginx:1.30.7-alpine-slim@sha256:8c950211a641ec5b23f265450517001f6bcca533666120ebe36cb4cff3d00a55
+FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
 
 # A imagem oficial fica atrás dos pacotes corrigidos do Alpine. As versões mínimas fazem o build
 # falhar, em vez de publicar silenciosamente uma imagem vulnerável.

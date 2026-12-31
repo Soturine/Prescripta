@@ -2,7 +2,7 @@ name: prescripta
 
 services:
   postgres:
-    image: postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f
+    image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
     environment:
       POSTGRES_DB: ${PRESCRIPTA_POSTGRES_DB:-prescripta}
       POSTGRES_USER: ${PRESCRIPTA_POSTGRES_USER:-prescripta}

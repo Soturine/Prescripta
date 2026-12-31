@@ -29,7 +29,7 @@ ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
 
 As exceções **venceram em 2026-11-22** e foram removidas em 2026-12-30, não renovadas. A base
 distroless atual já não apresenta os dois achados no Trivy. No mesmo ciclo o frontend passou a usar
-`nginx:1.30.7-alpine-slim` com versões mínimas de busybox e OpenSSL (29 achados → 0).
+`nginx:1.30.9-alpine-slim` com versões mínimas de busybox e OpenSSL (29 achados → 0).
 
 ### Encerrado: CVE-2026-14456 (OpenSSL QUIC listener)
 
