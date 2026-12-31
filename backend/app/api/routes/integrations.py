@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.pagination import PageParams
 from app.core.auth import require_any_capability, require_capabilities
+from app.core.config import is_local_environment, settings
 from app.database.models import ClinicalImportBatchModel, ClinicalSourceRecordModel, UserModel
 from app.database.session import DbSession
 from app.domain.user import Capability
@@ -18,6 +19,7 @@ from app.integrations.services.clinical_reconciliation_service import (
     ReconciliationConflictError,
 )
 from app.integrations.services.integration_service import IntegrationService
+from app.integrations.services.smart_launch import STATE_SECONDS, SmartLaunch, returning
 from app.schemas.integration_schema import (
     ClinicalImportBatchRead,
     ClinicalReconciliationItemRead,
@@ -28,11 +30,15 @@ from app.schemas.integration_schema import (
     GenericJsonImportRequest,
     ImportReviewRequest,
     ReconciliationDecisionRequest,
+    SmartFinish,
+    SmartStart,
+    SmartStarted,
 )
 from app.services.canonical_json import canonical_sha256
 from app.services.object_authorization import ObjectAuthorizationService
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
+SMART_COOKIE = "prescripta_smart"
 ImportReader = Annotated[
     UserModel,
     Depends(
@@ -114,6 +120,62 @@ def import_csv_payload(
         authorized_by=payload.authorized_by,
         purpose=payload.purpose,
     )
+    return _read_batch(db, batch)
+
+
+@router.get("/smart/issuers")
+def list_smart_issuers(_user: ImportManager) -> list[str]:
+    return sorted(settings.smart_issuers)
+
+
+@router.post("/smart/start")
+def start_smart_launch(
+    payload: SmartStart, db: DbSession, current_user: ImportManager, response: Response
+) -> SmartStarted:
+    _check_target(db, current_user, payload.patient_id)
+    url, sealed = SmartLaunch(payload.issuer).start(
+        user_id=current_user.id,
+        patient_id=payload.patient_id,
+        authorized_by=payload.authorized_by,
+        purpose=payload.purpose,
+        launch=payload.launch,
+    )
+    response.set_cookie(
+        SMART_COOKIE,
+        sealed,
+        max_age=STATE_SECONDS,
+        path=f"{settings.api_prefix}/integrations/smart",
+        httponly=True,
+        secure=not is_local_environment(settings.environment),
+        samesite="lax",
+    )
+    return SmartStarted(authorize_url=url)
+
+
+@router.post("/smart/finish", response_model=ClinicalImportBatchRead)
+def finish_smart_launch(
+    payload: SmartFinish,
+    db: DbSession,
+    current_user: ImportManager,
+    response: Response,
+    sealed: Annotated[str | None, Cookie(alias=SMART_COOKIE)] = None,
+) -> ClinicalImportBatchRead:
+    trip = returning(sealed, payload.state, current_user.id)
+    found = SmartLaunch(trip.issuer).finish(trip, payload.code)
+    batch = _create_import_batch(
+        db,
+        source_system=trip.issuer[:120],
+        source_type="smart_launch",
+        records=found.records,
+        user=current_user,
+        patient_id=trip.patient_id,
+        consent_confirmed=True,
+        authorized_by=trip.authorized_by,
+        purpose=trip.purpose,
+        idempotency_key=trip.state,
+        source_hash=canonical_sha256(found.bundle),
+    )
+    response.delete_cookie(SMART_COOKIE, path=f"{settings.api_prefix}/integrations/smart")
     return _read_batch(db, batch)
 
 
@@ -246,14 +308,17 @@ def _get_batch_or_404(
     return batch
 
 
-def _create_import_batch(db: Session, **kwargs) -> ClinicalImportBatchModel:
-    patient_id = kwargs["patient_id"]
+def _check_target(db: Session, user: UserModel, patient_id: int | None) -> None:
     if patient_id is not None and not ObjectAuthorizationService(db).require_patient(
-        kwargs["user"], patient_id
+        user, patient_id
     ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
         )
+
+
+def _create_import_batch(db: Session, **kwargs) -> ClinicalImportBatchModel:
+    _check_target(db, kwargs["user"], kwargs["patient_id"])
     try:
         return IntegrationService(db).create_import_batch(**kwargs)
     except ValueError as exc:

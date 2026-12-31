@@ -359,12 +359,13 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "due_on": "2099-01-01",
     },
 }
-# Exige horário livre ou crédito; os testes da agenda e do financeiro cobrem com isso montado.
+# Exige horário livre, crédito ou outro prontuário; os testes de cada parte cobrem com isso montado.
 ELSEWHERE = {
     ("POST", "/api/finance/patients/{patient_id}/credit/returns"),
     ("POST", "/api/clinic/appointments"),
     ("POST", "/api/clinic/series"),
     ("POST", "/api/clinic/series/preview"),
+    ("POST", "/api/integrations/smart/start"),
 }
 
 

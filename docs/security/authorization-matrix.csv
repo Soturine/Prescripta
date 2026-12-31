@@ -166,6 +166,9 @@ POST,/api/integrations/imports/{batch_id}/reconciliation/items/{item_id}/accept,
 POST,/api/integrations/imports/{batch_id}/reconciliation/items/{item_id}/reject,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/integrations/imports/{batch_id}/reject,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/integrations/json/import,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/integrations/smart/finish,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/integrations/smart/issuers,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/integrations/smart/start,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/medication-catalog/active-ingredients,sim,sim,sim,sim,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/medication-catalog/active-ingredients/{active_ingredient_id},sim,sim,sim,sim,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/medication-catalog/search,sim,sim,sim,sim,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao

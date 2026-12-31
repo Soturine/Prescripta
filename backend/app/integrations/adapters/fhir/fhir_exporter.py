@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterable
 from typing import Any
+from uuid import uuid4
 
 from app.core.version import APP_VERSION
 from app.database.models import PatientModel
@@ -96,7 +97,9 @@ def searchset(
         for item in resources
     ]
     if notice:
-        entries.append({"resource": notice, "search": {"mode": "outcome"}})
+        entries.append(
+            {"fullUrl": uuid4().urn, "resource": notice, "search": {"mode": "outcome"}}
+        )
     bundle: Resource = {
         "resourceType": "Bundle",
         "type": "searchset",

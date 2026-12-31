@@ -72,6 +72,7 @@ from app.domain.organization import Module, OrganizationError
 from app.domain.portal import PortalError
 from app.domain.stock import StockError
 from app.domain.user import Capability
+from app.integrations.services.smart_launch import SmartProblem
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.billing_providers import ProviderUnavailable
 from app.services.clinical_record_service import RecordError
@@ -294,6 +295,20 @@ def connection_rule(_request: Request, exc: ConnectionProblem) -> JSONResponse:
     return JSONResponse(
         {"detail": {"code": exc.code, "message": str(exc)}},
         status_code=_CONNECTION_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
+_SMART_ERRORS = {
+    "issuer_unknown": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "server_refused": status.HTTP_502_BAD_GATEWAY,
+}
+
+
+@app.exception_handler(SmartProblem)
+def smart_rule(_request: Request, exc: SmartProblem) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_SMART_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
     )
 
 

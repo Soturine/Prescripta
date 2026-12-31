@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -16,6 +17,24 @@ class ImportConsentPayload(BaseModel):
 class FhirBundleImportRequest(ImportConsentPayload):
     idempotency_key: str = Field(min_length=8, max_length=160)
     bundle: dict
+
+
+class SmartStart(BaseModel):
+    issuer: str = Field(min_length=8, max_length=300)
+    launch: str | None = Field(default=None, max_length=2000, description="Vem do outro sistema.")
+    consent_confirmed: Literal[True]
+    purpose: str = Field(min_length=3, max_length=240)
+    authorized_by: str = Field(min_length=2, max_length=160)
+    patient_id: int | None = Field(default=None, gt=0)
+
+
+class SmartStarted(BaseModel):
+    authorize_url: str
+
+
+class SmartFinish(BaseModel):
+    code: str = Field(min_length=1, max_length=4000)
+    state: str = Field(min_length=16, max_length=200)
 
 
 class GenericJsonImportRequest(ImportConsentPayload):

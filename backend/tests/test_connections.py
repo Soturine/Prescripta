@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -271,6 +273,7 @@ def test_unknown_is_not_sent_as_none(outside: Outside) -> None:
         bundle = outside.get(f"AllergyIntolerance?patient=Patient/{patient}").json()
         (entry,) = bundle["entry"]
         assert entry["search"]["mode"] == "outcome"
+        assert entry["fullUrl"].startswith("urn:uuid:")  # Exigido pelo validador oficial (bdl-7).
         return bundle["total"], entry["resource"]["issue"][0]["code"]
 
     assert notice(blank) == (0, "incomplete")
@@ -558,3 +561,26 @@ def test_feedback_keeps_the_outcome_and_not_the_comment(outside, order) -> None:
     ).one()
     assert event.details["items"][0]["outcome"] == "overridden"
     assert "segredo" not in str(event.details)
+
+
+def test_the_example_system_uses_the_whole_contract(outside: Outside, order) -> None:
+    """`scripts/simulate_ehr.py` é documentação que roda: se o contrato mudar, isto quebra."""
+
+    path = Path(__file__).parents[2] / "scripts" / "simulate_ehr.py"
+    spec = importlib.util.spec_from_file_location("simulate_ehr", path)
+    example = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(example)
+    doctor = outside.db.get(UserModel, outside.clinic.ids["doctor"])
+    doctor.capabilities = [*doctor.capabilities, "reconciliation.review"]
+    outside.db.commit()
+    outside.open(scopes=[*ALL, "import/Bundle.c"])
+
+    def call(method, target, body, headers):
+        answer = outside.http.request(method, target, headers=outside.auth() | headers, json=body)
+        return answer.status_code, answer.json()
+
+    said: list[str] = []
+    kept = example.run(call, "ficticina", said.append)
+    assert {"metadata", "patients", "refusal", "receipt"} <= set(kept)
+    assert f"Condition-{outside.patient}" in kept
+    assert outside.db.query(ClinicalImportBatchModel).count() == 1

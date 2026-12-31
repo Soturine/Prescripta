@@ -60,6 +60,7 @@ class SafeOutboundHTTPClient:
         *,
         headers: Mapping[str, str] | None = None,
         json_body: dict[str, Any] | None = None,
+        form_body: Mapping[str, str] | None = None,
         params: Mapping[str, Any] | None = None,
         timeout_seconds: int | float = 10,
         credential_hosts: set[str] | None = None,
@@ -84,6 +85,7 @@ class SafeOutboundHTTPClient:
             target,
             headers=normalized_headers,
             json_body=json_body,
+            form_body=form_body,
             params=params or {},
             timeout=timeout,
         )
@@ -102,6 +104,7 @@ class SafeOutboundHTTPClient:
         json_body: dict[str, Any] | None,
         params: Mapping[str, Any],
         timeout: float,
+        form_body: Mapping[str, str] | None = None,
     ) -> httpx.Response:
         body = None
         if json_body is not None:
@@ -111,6 +114,9 @@ class SafeOutboundHTTPClient:
             if len(body) > MAX_OUTBOUND_REQUEST_BYTES:
                 raise SafeOutboundHTTPError("Payload externo excede o limite permitido.")
             headers.setdefault("Content-Type", "application/json")
+        elif form_body is not None:
+            body = urlencode(form_body).encode("ascii")
+            headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
         headers.setdefault("Accept", "application/json")
         headers.setdefault("User-Agent", "Prescripta/0.9.0")
         headers.setdefault("Connection", "close")
