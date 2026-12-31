@@ -416,7 +416,7 @@ export default function Medications() {
                       copyValue={JSON.stringify(item.extracted_payload, null, 2)}
                       label={t("medicationsPage.extractedData")}
                     >
-                      <pre className="max-h-36 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
+                      <pre className="max-h-36 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700" tabIndex={0}>
                         {JSON.stringify(item.extracted_payload, null, 2)}
                       </pre>
                     </TechnicalDetails>
@@ -574,7 +574,7 @@ export default function Medications() {
             ))}
           </div>
           <div className="hidden overflow-hidden rounded-lg border border-slate-200 bg-surface shadow-sm lg:block">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0}>
               <table className="w-full min-w-[1240px] text-left text-sm">
                 <thead className="bg-slate-50 text-xs font-bold text-slate-500">
                   <tr>

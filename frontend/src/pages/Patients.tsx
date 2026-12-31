@@ -105,7 +105,7 @@ export default function Patients() {
       {!isLoading && !error && visiblePatients.length > 0 ? (
         <section aria-label={t("patients.listLabel")}>
           <div className="hidden table-shell md:block">
-            <div className="max-h-[42rem] overflow-auto">
+            <div className="max-h-[42rem] overflow-auto" tabIndex={0}>
               <table className="data-table min-w-[860px]">
                 <thead><tr><th>{t("patients.patient")}</th><th>{t("patients.context")}</th><th>{t("patients.allergies")}</th><th>{t("patients.continuousUse")}</th><th><span className="sr-only">{t("patients.action")}</span></th></tr></thead>
                 <tbody>

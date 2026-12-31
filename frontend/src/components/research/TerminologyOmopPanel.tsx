@@ -171,7 +171,7 @@ export default function TerminologyOmopPanel(props: Props) {
         </div>
         {!props.cohortRunId ? <p className="mt-3 text-sm font-bold text-amber-700">{t("research.omop.runRequired")}</p> : null}
       </div>
-      <div className="surface-card overflow-x-auto p-5">
+      <div className="surface-card overflow-x-auto p-5" tabIndex={0}>
         <h2 className="font-bold">{t("research.omop.compatibility")}</h2>
         <table className="mt-4 w-full min-w-[720px] text-left text-sm"><thead><tr><th className="p-2">{t("research.omop.target")}</th><th className="p-2">{t("research.omop.level")}</th><th className="p-2">{t("research.omop.proven")}</th><th className="p-2">{t("research.omop.missing")}</th></tr></thead><tbody>{(compatibility.data?.targets ?? []).map((item) => <tr className="border-t border-slate-200" key={item.target}><td className="p-2 font-bold">{item.target}</td><td className="p-2"><Badge>{translateCode("research.omop.levels", item.level)}</Badge></td><td className="p-2">{item.proven}</td><td className="p-2">{item.missing}</td></tr>)}</tbody></table>
       </div>

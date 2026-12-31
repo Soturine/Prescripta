@@ -35,6 +35,22 @@ const accessibilityPlugin = {
         };
       },
     },
+    // Sem foco, quem usa só o teclado não alcança o que ficou fora da área visível.
+    "scroll-requires-focus": {
+      create(context) {
+        return {
+          JSXElement(node) {
+            const opening = node.openingElement;
+            const style = opening.attributes.find((item) => item.name?.name === "className")?.value?.value;
+            const wrapsTable = node.children.some((child) => child.type === "JSXElement" && jsxName(child.openingElement) === "table");
+            const scrolls = typeof style === "string" && /\boverflow-(x-|y-)?auto\b/.test(style);
+            if (scrolls && (jsxName(opening) === "pre" || wrapsTable) && !hasAttribute(opening, "tabIndex")) {
+              context.report({ node: opening, message: "Área com rolagem precisa de tabIndex={0}." });
+            }
+          },
+        };
+      },
+    },
     "button-requires-type": {
       create(context) {
         return {
@@ -68,6 +84,7 @@ export default tseslint.config(
       "prescripta-a11y/img-requires-alt": "error",
       "prescripta-a11y/anchor-requires-href": "error",
       "prescripta-a11y/button-requires-type": "error",
+      "prescripta-a11y/scroll-requires-focus": "error",
     },
   },
   {

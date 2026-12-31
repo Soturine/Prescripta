@@ -273,7 +273,7 @@ function ReportDetail({
 
       <div className="mt-4">
         <TechnicalDetails copyValue={JSON.stringify(report.metadata_json, null, 2)}>
-          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">
+          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink" tabIndex={0}>
             {JSON.stringify(report.metadata_json, null, 2)}
           </pre>
         </TechnicalDetails>

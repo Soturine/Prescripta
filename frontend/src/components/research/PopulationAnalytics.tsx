@@ -117,7 +117,7 @@ export default function PopulationAnalytics({
 
         <div className="rounded-2xl border border-slate-200 p-4">
           <h3 className="font-bold">{t("research.analytics.table1")}</h3>
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 {t("research.analytics.tableCaption")}

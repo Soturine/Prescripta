@@ -2205,6 +2205,7 @@
     "mappedPayload": "Datos mapeados",
     "acceptImport": "Aceptar importación",
     "rejectImport": "Rechazar importación",
+    "rejectReason": "Motivo del rechazo",
     "accept": "Aceptar",
     "reject": "Rechazar",
     "reconciliation": "Conciliación elemento por elemento",

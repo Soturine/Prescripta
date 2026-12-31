@@ -20,6 +20,9 @@ test("the other record system authorizes and the data waits for review @responsi
 
   await expect(page).toHaveURL(/\/clinical-imports$/);
   await expect(page.getByText("127.0.0.1:8014").first()).toBeVisible();
+  await expect(page.getByLabel("Motivo da recusa").first()).toBeVisible();
+  const review = await new AxeBuilder({ page }).analyze();
+  expect(review.violations).toEqual([]);
   await page.goBack();
   expect(page.url()).not.toContain("code=");
 });

@@ -37,7 +37,7 @@ export default function Charges() {
       <Problem error={query.error} />
       {query.data?.total === 0 ? <EmptyState description={t("finance.charges.emptyHint")} title={t("finance.charges.empty")} /> : null}
       {query.data?.items.length ? (
-        <div className="table-shell overflow-x-auto">
+        <div className="table-shell overflow-x-auto" tabIndex={0}>
           <table className="data-table max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
             <caption className="sr-only">{t("finance.tabs.charges")}</caption>
             <thead><tr>

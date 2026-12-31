@@ -302,7 +302,7 @@ export default function Protocols() {
                 <FileText aria-hidden="true" className="h-5 w-5 text-ocean" />
                 <h2 className="text-lg font-bold text-ink">{t("protocolsPage.preview")}</h2>
               </div>
-              <pre className="mt-4 max-h-96 overflow-auto rounded-lg bg-code p-4 text-xs leading-6 text-code-ink">
+              <pre className="mt-4 max-h-96 overflow-auto rounded-lg bg-code p-4 text-xs leading-6 text-code-ink" tabIndex={0}>
                 {reportMutation.data.report_lines.join("\n")}
               </pre>
             </section>

@@ -445,7 +445,7 @@ export default function ResearchV092Panel({
                     </button>
                   ) : null}
                 </div>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0}>
                   <table className="w-full text-left text-sm">
                     <caption className="sr-only">
                       {t("research.v092.tableOne.caption")}
@@ -492,7 +492,7 @@ export default function ResearchV092Panel({
             </p>
             <div className="mt-4">
               <TechnicalDetails>
-                <pre className="max-h-64 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink">
+                <pre className="max-h-64 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink" tabIndex={0}>
                   {JSON.stringify(sensitivity, null, 2)}
                 </pre>
               </TechnicalDetails>
@@ -599,7 +599,7 @@ export default function ResearchV092Panel({
             {agentRun ? (
               <div className="mt-4">
                 <TechnicalDetails>
-                  <pre className="overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
+                  <pre className="overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink" tabIndex={0}>
                     {JSON.stringify({ budget: agentRun.budgets, usage: agentRun.usage }, null, 2)}
                   </pre>
                 </TechnicalDetails>
@@ -641,7 +641,7 @@ export default function ResearchV092Panel({
             ))}
           </div>
           {copilotOutput ? (
-            <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink">
+            <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-code p-4 text-xs text-code-ink" tabIndex={0}>
               {JSON.stringify(copilotOutput, null, 2)}
             </pre>
           ) : null}
@@ -681,12 +681,12 @@ export default function ResearchV092Panel({
                 <p className="mt-3 text-xs text-slate-500">
                   {t("research.v092.query.cost", { cost: queryPreview.estimated_cost })}
                 </p>
-                <pre className="mt-3 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
+                <pre className="mt-3 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink" tabIndex={0}>
                   {queryPreview.normalized_query}
                 </pre>
                 <div className="mt-3">
                   <TechnicalDetails>
-                    <pre className="overflow-auto rounded-xl bg-slate-100 p-3 text-xs text-slate-800">
+                    <pre className="overflow-auto rounded-xl bg-slate-100 p-3 text-xs text-slate-800" tabIndex={0}>
                       {JSON.stringify(
                         asRecord(asRecord(queryPreview.structured_interpretation).planner),
                         null,
@@ -758,7 +758,7 @@ function MethodCard({
           );
         })}
       </div>
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0}>
         <table className="w-full text-left text-xs">
           <caption className="sr-only">
             {t("research.v092.methods.balanceTable", { method })}

@@ -44,7 +44,7 @@ export default function Stock() {
       {query.isError ? <p className="field-error" role="alert">{stockErrorMessage(query.error)}</p> : null}
       {query.data?.length === 0 ? <EmptyState description={search || show ? undefined : t("stock.emptyHint")} title={t(search || show ? "stock.noMatch" : "stock.empty")} /> : null}
       {query.data?.length ? (
-        <div className="table-shell overflow-x-auto">
+        <div className="table-shell overflow-x-auto" tabIndex={0}>
           <table className="data-table max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
             <caption className="sr-only">{t("stock.title")}</caption>
             <thead><tr><th scope="col">{t("stock.item")}</th><th scope="col">{t("stock.situation")}</th><th className="text-right" scope="col">{t("stock.available")}</th><th className="text-right max-sm:hidden" scope="col">{t("stock.minimum")}</th></tr></thead>

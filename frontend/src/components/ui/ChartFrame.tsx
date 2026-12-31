@@ -20,7 +20,7 @@ export default function ChartFrame({
         <p className="mt-1 text-xs text-slate-600" id={descriptionId}>{description}</p>
       </figcaption>
       <div aria-hidden="true" className="mt-4">{children}</div>
-      <div className="mt-4 overflow-x-auto">{fallback}</div>
+      <div className="mt-4 overflow-x-auto" tabIndex={0}>{fallback}</div>
     </figure>
   );
 }
