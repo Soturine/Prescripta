@@ -157,6 +157,26 @@ def test_a_wrong_answer_imports_nothing(doctor, chart, db_session, how) -> None:
     assert db_session.scalars(select(ClinicalImportBatchModel)).all() == []
 
 
+def test_what_did_not_come_is_said(doctor, chart) -> None:
+    notice = {"severity": "warning", "code": "incomplete", "diagnostics": "Alergias restritas."}
+    chart.resources["AllergyIntolerance"]["entry"] = [
+        {"resource": {"resourceType": "OperationOutcome", "issue": [notice]}}
+    ]
+    _, asked = _start(doctor, chart)
+    batch = _finish(doctor, asked["state"], chart.code).json()
+    assert {item["record_type"] for item in batch["records"]} == {"patient"}
+    said = " ".join(batch["errors"])
+    assert "Alergias restritas." in said
+    assert all(name in said for name in ("alergias", "condições", "medicamentos em uso"))
+
+
+def test_a_refusal_with_status_200_is_not_an_empty_list(doctor, chart, db_session) -> None:
+    chart.resources["AllergyIntolerance"] = {"resourceType": "OperationOutcome", "issue": []}
+    _, asked = _start(doctor, chart)
+    assert _finish(doctor, asked["state"], chart.code).status_code == 502
+    assert db_session.scalars(select(ClinicalImportBatchModel)).all() == []
+
+
 def test_the_sandbox_does_not_start_outside_a_local_environment() -> None:
     production = Settings(
         environment="production", smart_issuers={"https://x.test/fhir": "a"}, auto_seed=False

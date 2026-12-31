@@ -2,29 +2,39 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import zipfile
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from time import perf_counter
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
-from app.cli.organization import main
+from app.cli.organization import _one_moment, main
+from app.core import security
+from app.core.config import settings
 from app.database.models import (
     AuditEventModel,
     Base,
+    DcbEntryModel,
+    DcbReleaseModel,
     IdentityModel,
     InstitutionModel,
     MedicationModel,
+    PatientIdentifierModel,
     UserModel,
 )
 from app.database.record_models import ClinicalRecordModel
 from app.database.seed import seed_demo_data
+from app.database.tenant_tables import CATALOG, TABLES
 from app.domain.organization import OrganizationError
 from app.services.organization_archive import LEFT_BEHIND, write_export
-from app.services.organization_transfer import receive
+from app.services.organization_transfer import _ordered, _typed, receive
 
 
 def _leave(db: Session, institution_id: str = "demo") -> bytes:
@@ -168,3 +178,133 @@ def test_the_whole_chart_never_goes_to_an_open_file(
     assert main(asked, db_session) == 1
     assert "cifra" in capsys.readouterr().err
     assert not target.exists()
+
+
+def test_not_even_when_the_shell_sends_the_output_to_a_file(
+    db_session: Session, leaving: bytes, tmp_path, capsys, monkeypatch
+) -> None:
+    with (tmp_path / "aberto.zip").open("w") as target:
+        monkeypatch.setattr("sys.stdout", target)
+        assert main(["export", "demo", "--transfer", "--output", "-"], db_session) == 1
+        assert target.buffer.tell() == 0
+    assert "cifra" in capsys.readouterr().err
+
+
+def _with(content: bytes, table: str, change) -> io.BytesIO:
+    """O arquivo com uma tabela mudada e o resumo dela refeito."""
+
+    parts = _parts(content)
+    rows = [json.loads(line) for line in parts[table].splitlines()]
+    change(rows)
+    parts[table] = b"".join(json.dumps(row).encode() + b"\n" for row in rows)
+    manifest = json.loads(zipfile.ZipFile(io.BytesIO(content)).read("manifest.json"))
+    for entry in manifest["entries"]:
+        entry["sha256"] = hashlib.sha256(parts[entry["file"]]).hexdigest()
+    target = io.BytesIO()
+    with zipfile.ZipFile(target, "w") as new:
+        new.writestr("manifest.json", json.dumps(manifest))
+        for name, body in parts.items():
+            new.writestr(name, body)
+    return target
+
+
+def test_a_lost_link_is_never_erased_in_silence(db_session: Session, leaving: bytes) -> None:
+    """Só a autoria de alguém de fora pode sair. Paciente que falta é arquivo com defeito."""
+
+    _new_installation(db_session)
+
+    def lose(rows: list[dict]) -> None:
+        next(row for row in rows if row["patient_id"])["patient_id"] = 999_999
+
+    with pytest.raises(OrganizationError, match="Falta a origem"):
+        receive(db_session, _with(leaving, "data/finance_charges.jsonl", lose))
+
+
+def test_the_old_subscription_does_not_close_the_new_installation(db_session: Session) -> None:
+    seed_demo_data(db_session)
+    institution = db_session.get(InstitutionModel, "demo")
+    institution.subscribed_until = datetime.now(UTC) - timedelta(days=1)
+    db_session.commit()
+    content = _leave(db_session)
+    _new_installation(db_session)
+    receive(db_session, io.BytesIO(content))
+    assert db_session.get(InstitutionModel, "demo").subscribed_until is None
+
+
+def test_documents_that_will_not_be_recognized_are_counted(
+    db_session: Session, monkeypatch
+) -> None:
+    """O número não é guardado, só um resumo feito com a chave da instalação."""
+
+    seed_demo_data(db_session)
+    kept = db_session.scalar(select(func.count()).select_from(PatientIdentifierModel))
+    assert kept
+    content = _leave(db_session)
+    _new_installation(db_session)
+    assert receive(db_session, io.BytesIO(content))["documents_to_type_again"] == 0
+    db_session.rollback()
+    monkeypatch.setattr(security, "settings", replace(settings, secret_key="outra-chave" * 4))
+    assert receive(db_session, io.BytesIO(content))["documents_to_type_again"] == kept
+
+
+def test_the_common_catalog_goes_whole(db_session: Session, leaving: bytes) -> None:
+    def sizes() -> dict[str, int]:
+        return {
+            name: db_session.scalar(select(func.count()).select_from(TABLES[name]))
+            for name in CATALOG
+        }
+
+    before = sizes()
+    assert before["medications"] > 20 and before["clinical_vocabulary"]
+    _new_installation(db_session)
+    receive(db_session, io.BytesIO(leaving))
+    assert sizes() == before
+
+
+def test_a_time_without_zone_is_utc() -> None:
+    row = {"created_at": "2026-12-31T22:32:49.825550"}
+    assert _typed(TABLES["users"], row)["created_at"].tzinfo is UTC
+
+
+def test_many_linked_entries_do_not_take_minutes() -> None:
+    table = TABLES["finance_entries"]
+    (link,) = [
+        c.name for c in table.columns if any(r.column.table is table for r in c.foreign_keys)
+    ]
+    rows = [{"id": n, link: n - 1 if n % 2 else None} for n in range(1, 30_001)]
+    start = perf_counter()
+    done = [row["id"] for row in _ordered(table, rows)]
+    assert perf_counter() - start < 3
+    assert sorted(done) == [row["id"] for row in rows]
+
+
+def test_an_export_reads_a_single_moment(db_session: Session) -> None:
+    """No PostgreSQL, quem grava no meio da exportação não aparece pela metade."""
+
+    if db_session.get_bind().dialect.name != "postgresql":
+        pytest.skip("O SQLite local não tem duas pessoas gravando.")
+    _one_moment(db_session)
+    assert db_session.scalar(text("SHOW transaction_isolation")) == "repeatable read"
+
+
+def test_the_same_dcb_list_on_both_sides_is_not_a_difference(db_session: Session) -> None:
+    """Cada linha da lista tem duas chaves; comparar só a primeira acusaria diferença falsa."""
+
+    seed_demo_data(db_session)
+    db_session.add(DcbReleaseModel(id="lista", version="1", reference="teste", entry_count=2,
+                                   artifact_name="lista.csv", sha256="a" * 64))  # fmt: skip
+    db_session.flush()
+    for number in ("00001", "00002"):
+        name = f"nome {number}"
+        db_session.add(DcbEntryModel(release_id="lista", number=number, name=name,
+                                     normalized_name=name, base_name=name))  # fmt: skip
+    db_session.commit()
+    content = _leave(db_session)
+    lists = {"dcb_releases", "dcb_entries"}
+    db_session.expunge_all()
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name not in lists:
+            db_session.execute(delete(table))
+    db_session.commit()
+    receive(db_session, io.BytesIO(content))
+    assert db_session.scalar(select(func.count()).select_from(DcbEntryModel)) == 2

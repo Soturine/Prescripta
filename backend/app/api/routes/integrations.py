@@ -174,6 +174,7 @@ def finish_smart_launch(
         purpose=trip.purpose,
         idempotency_key=trip.state,
         source_hash=canonical_sha256(found.bundle),
+        notices=found.notices,
     )
     response.delete_cookie(SMART_COOKIE, path=f"{settings.api_prefix}/integrations/smart")
     return _read_batch(db, batch)

@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import secrets
+import stat
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import TextIO
 
 from sqlalchemy.orm import Session
 
@@ -74,6 +77,20 @@ def _parser() -> argparse.ArgumentParser:
     password.add_argument("email")
     password.add_argument("--confirm", required=True, help="Repita o e-mail.")
     return parser
+
+
+def _is_open(output: TextIO) -> bool:
+    """Tela ou arquivo comum. Só um outro programa, que cifra, pode receber."""
+
+    return output.isatty() or stat.S_ISREG(os.fstat(output.fileno()).st_mode)
+
+
+def _one_moment(db: Session) -> None:
+    """A clínica continua trabalhando: sem isto, um registro novo citaria um paciente que já ficou
+    de fora do arquivo."""
+
+    if db.get_bind().dialect.name == "postgresql" and not db.in_transaction():
+        db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
 
 
 def _reset_second_factor(db: Session, person: UserModel) -> None:
@@ -126,15 +143,14 @@ def run(args: argparse.Namespace, db: Session) -> int:
         organization = OrganizationService(db, args.id)
         organization.get()
         with acting_for(db, args.id):
-            _invitation, token = organization.invite_administrator(
-                name=args.name, email=args.email
-            )
+            _invitation, token = organization.invite_administrator(name=args.name, email=args.email)
         db.commit()
         print(f"Convite da administração de {args.id}, válido por 7 dias:")
         print(token)
     elif args.command == "export":
+        _one_moment(db)
         if args.transfer:
-            if str(args.output) != "-" or sys.stdout.isatty():
+            if str(args.output) != "-" or _is_open(sys.stdout):
                 raise OrganizationError(
                     "transfer_open",
                     "A transferência leva o prontuário inteiro. Use `--output -` e passe a saída "
@@ -155,6 +171,11 @@ def run(args: argparse.Namespace, db: Session) -> int:
         db.commit()
         print(f"{result['records']} registros recebidos em {result['organization']}.")
         print(f"{result['released_references']} referências a pessoas de fora ficaram sem autoria.")
+        if again := result["documents_to_type_again"]:
+            print(
+                f"{again} documentos de pacientes não serão reconhecidos, porque a chave desta "
+                "instalação é outra. Digite cada um de novo no cadastro."
+            )
         print(f"{result['people']} pessoas sem senha. Para cada uma: new-password E-MAIL.")
     elif args.command in {"reset-mfa", "new-password"}:
         if args.confirm != args.email:

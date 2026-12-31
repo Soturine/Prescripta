@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -21,13 +21,16 @@ from app.database.models import (
     BreakGlassAccessModel,
     CareTeamMembershipModel,
     ClinicalImportBatchModel,
+    ConsentRecordModel,
     InstitutionModel,
     MedicationModel,
     PatientAccessGrantModel,
     PatientModel,
     UserModel,
 )
-from app.integrations.adapters.fhir.cds_hooks import SERVICE_ID
+from app.integrations.adapters.fhir.cds_hooks import SERVICE_ID, HookReader
+from app.integrations.adapters.fhir.fhir_exporter import patient_resource
+from app.integrations.mapping.fhir_mapper import FhirMappingService
 from app.integrations.services.integration_service import IntegrationService
 from app.main import app
 
@@ -143,9 +146,10 @@ def test_a_connection_falls_with_what_sustained_it(outside: Outside, why: str) -
     clinic_record = outside.db.get(InstitutionModel, "demo")
     if why == "revoked":
         mine = outside.clinic.headers["doctor"]
-        assert outside.clinic.client.delete(
-            f"/api/connections/{outside.id}", headers=mine
-        ).status_code == 204
+        assert (
+            outside.clinic.client.delete(f"/api/connections/{outside.id}", headers=mine).status_code
+            == 204
+        )
     elif why == "expired":
         connection.expires_at = datetime.now(UTC) - timedelta(seconds=1)
     elif why == "inactive":
@@ -174,9 +178,9 @@ def test_only_the_owner_and_who_manages_see_and_end_a_connection(outside: Outsid
         ended = client.delete(f"/api/connections/{outside.id}", headers=headers[who])
         assert ended.status_code == 404
     assert outside.get("Patient").status_code == 200
-    assert client.delete(
-        f"/api/connections/{outside.id}", headers=headers["admin"]
-    ).status_code == 204
+    assert (
+        client.delete(f"/api/connections/{outside.id}", headers=headers["admin"]).status_code == 204
+    )
     assert outside.get("Patient").status_code == 401
 
 
@@ -217,9 +221,13 @@ def test_emergency_access_is_not_inherited(outside: Outside) -> None:
         )
     )  # fmt: skip
     outside.db.commit()
-    assert outside.clinic.client.get(
-        f"/api/patients/{outside.clinic.ids['patient']}", headers=outside.clinic.headers["doctor"]
-    ).status_code == 200
+    assert (
+        outside.clinic.client.get(
+            f"/api/patients/{outside.clinic.ids['patient']}",
+            headers=outside.clinic.headers["doctor"],
+        ).status_code
+        == 200
+    )
     assert outside.get(f"Patient/{outside.clinic.ids['patient']}").status_code == 404
 
 
@@ -228,9 +236,7 @@ def test_losing_the_patient_ends_the_reading(outside: Outside) -> None:
     assert outside.get(f"Patient/{outside.patient}").status_code == 200
     now = datetime.now(UTC)
     for model in (CareTeamMembershipModel, PatientAccessGrantModel):
-        for record in outside.db.scalars(
-            select(model).where(model.patient_id == outside.patient)
-        ):
+        for record in outside.db.scalars(select(model).where(model.patient_id == outside.patient)):
             record.revoked_at = now
     outside.db.commit()
     assert outside.get(f"Patient/{outside.patient}").status_code == 404
@@ -321,9 +327,10 @@ def test_what_leaves_can_come_back_for_review(outside: Outside) -> None:
     assert send(changed, "envio-0002", params={"patient": outside.clinic.ids["foreign_patient"]}
                 ).status_code == 404  # fmt: skip
     assert send({"resourceType": "Bundle", "type": "batch"}, "envio-0003").status_code == 400
-    assert outside.http.post(
-        "/api/fhir/r4/Bundle", headers=outside.auth(), json=bundle
-    ).status_code == 400
+    assert (
+        outside.http.post("/api/fhir/r4/Bundle", headers=outside.auth(), json=bundle).status_code
+        == 400
+    )
     reviewed = outside.clinic.client.get(
         f"/api/integrations/imports/{batch.id}", headers=outside.clinic.headers["doctor"]
     )
@@ -333,6 +340,42 @@ def test_what_leaves_can_come_back_for_review(outside: Outside) -> None:
     assert {
         ("allergy", "penicilina"), ("condition", "asma"), ("current_medication", "losartana"),
     } <= {(kind, str(text).lower()) for kind, text in found}  # fmt: skip
+
+
+def test_the_name_survives_between_two_installations() -> None:
+    patient = patient_resource(PatientModel(id=1, name="Eva Fictícia"))
+    assert FhirMappingService().map_resource(patient)["mapped_payload"]["name"] == "Eva Fictícia"
+
+
+def test_two_equal_sends_at_the_same_time_become_one_batch(outside, monkeypatch) -> None:
+    """O segundo não vê o primeiro ao procurar, mas o banco recusa a repetição."""
+
+    doctor = outside.db.get(UserModel, outside.clinic.ids["doctor"])
+    doctor.capabilities = [*doctor.capabilities, "reconciliation.review"]
+    outside.db.commit()
+    outside.open(scopes=[*READ, "import/Bundle.c"])
+    patient = outside.get(f"Patient/{outside.patient}").json()
+    bundle = {"resourceType": "Bundle", "type": "collection", "entry": [{"resource": patient}]}
+    find, calls = IntegrationService._previous, []
+
+    def late(self, *args):
+        calls.append(args)
+        return None if len(calls) == 2 else find(self, *args)
+
+    monkeypatch.setattr(IntegrationService, "_previous", late)
+    headers = outside.auth(**{"Idempotency-Key": "envio-0001"})
+    answers = [
+        outside.http.post("/api/fhir/r4/Bundle", headers=headers, json=bundle) for _ in range(2)
+    ]
+    assert [answer.status_code for answer in answers] == [202, 202], answers[1].text
+    assert answers[0].json() == answers[1].json()
+    assert len(outside.db.scalars(select(ClinicalImportBatchModel)).all()) == 1
+
+
+def test_the_purpose_fits_where_it_is_kept(outside: Outside) -> None:
+    room = ConsentRecordModel.__table__.c.purpose.type.length
+    assert outside.ask(purpose="x" * room).status_code == 201
+    assert outside.ask(purpose="x" * (room + 1)).status_code == 422
 
 
 def test_the_statement_promises_only_what_exists(client: TestClient) -> None:
@@ -499,6 +542,36 @@ def test_hours_become_times_a_day() -> None:
     assert dose(2, 12, "h")["frequency_per_day"] == 4
     week = dose(3, 1, "d", boundsDuration={"value": 7, "code": "d"})
     assert (week["frequency_per_day"], week["duration_days"]) == (3, 7)
+
+
+def test_two_orders_in_the_same_call_are_checked_against_each_other(outside, order) -> None:
+    for name in ("varfarina", "ibuprofeno"):
+        outside.db.add(
+            MedicationModel(
+                brand_name=name.title(), active_ingredient=name, therapeutic_class="teste",
+                max_daily_dose_mg=3000, allowed_routes=["oral"], contraindications=[],
+            )
+        )  # fmt: skip
+    outside.db.commit()
+    entries = order["context"]["draftOrders"]["entry"]
+    entries.append(copy.deepcopy(entries[0]))
+    for entry, name in zip(entries, ("varfarina", "ibuprofeno"), strict=True):
+        entry["resource"]["medicationCodeableConcept"]["text"] = name
+
+    def interactions(call: str) -> list[str]:
+        order["hookInstance"] = f"chamada-{call}"
+        cards = _send(outside, order).json()["cards"]
+        return [card["summary"] for card in cards if "Interação" in card["summary"]]
+
+    assert {text.split(":")[0] for text in interactions("juntas")} == {"varfarina", "ibuprofeno"}
+    # A lista de uso que não veio continua desconhecida, e o par continua avisado.
+    del order["prefetch"]["medications"]
+    assert interactions("sem-lista")
+    check = HookReader(date(2026, 12, 31)).read(order).orders[0].check
+    assert (check.current_medications, check.medications_in_play()) == (None, ["ibuprofeno"])
+    # Pedido para não dar não conta como medicamento.
+    entries[1]["resource"]["doNotPerform"] = True
+    assert interactions("nao-dar") == []
 
 
 @pytest.mark.parametrize("key", ["patient", "weight"])

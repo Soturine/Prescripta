@@ -23,7 +23,11 @@ from app.services.outbound_http import SafeOutboundHTTPClient, SafeOutboundHTTPE
 from app.services.safe_url import UnsafeOutboundURLError
 
 STATE_SECONDS = 600
-KINDS = ("AllergyIntolerance", "Condition", "MedicationStatement")
+KINDS = {
+    "AllergyIntolerance": "alergias",
+    "Condition": "condições",
+    "MedicationStatement": "medicamentos em uso",
+}
 SCOPES = " ".join(["launch/patient", *(f"patient/{kind}.rs" for kind in ("Patient", *KINDS))])
 _LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 _ID = re.compile(r"[A-Za-z0-9\-.]{1,64}")
@@ -53,6 +57,8 @@ class Trip:
 class Found:
     bundle: dict[str, Any]
     records: list[dict[str, Any]]
+    # O que não veio, para quem revisa não ler silêncio como "não tem".
+    notices: list[str]
 
 
 def redirect_uri() -> str:
@@ -139,8 +145,11 @@ class SmartLaunch:
         resources = [self._read(f"Patient/{patient}", token)]
         if (resources[0].get("resourceType"), resources[0].get("id")) != ("Patient", patient):
             raise SmartProblem("server_refused", "O outro prontuário respondeu outro paciente.")
-        for kind in KINDS:
+        notices = []
+        for kind, label in KINDS.items():
             page = self._read(kind, token, patient=patient)
+            if page.get("resourceType") != "Bundle":
+                raise SmartProblem("server_refused", f"O outro prontuário não enviou {label}.")
             if any(link.get("relation") == "next" for link in page.get("link") or []):
                 # Metade de uma lista de alergias parece uma lista inteira.
                 raise SmartProblem("too_many", "Há registros demais para trazer de uma vez.")
@@ -149,13 +158,21 @@ class SmartLaunch:
                 if resource.get("resourceType") == kind:
                     self._about(resource, patient)
                     resources.append(resource)
+                elif resource.get("resourceType") == "OperationOutcome":
+                    notices += [
+                        f"Aviso do outro prontuário sobre {label}: {text[:200]}"
+                        for issue in resource.get("issue") or []
+                        if (text := str(issue.get("diagnostics") or issue.get("code") or ""))
+                    ]
+            if resources[-1]["resourceType"] != kind:
+                notices.append(f"Não veio nada sobre {label}. Isso não quer dizer que não há.")
         bundle = {
             "resourceType": "Bundle",
             "type": "collection",
             "entry": [{"resource": item} for item in resources],
         }
         try:
-            return Found(bundle, FhirBundleImporter().import_bundle(bundle))
+            return Found(bundle, FhirBundleImporter().import_bundle(bundle), notices)
         except ValueError as exc:
             raise SmartProblem("server_refused", f"A resposta não pôde ser lida: {exc}") from exc
 

@@ -20,9 +20,10 @@ from typing import IO, Any
 from sqlalchemy import Select, Table, delete, func, select, update
 from sqlalchemy.orm import Session
 
+from app.core.security import secret_fingerprint
 from app.core.version import APP_VERSION
 from app.database.models import InstitutionModel
-from app.database.tenant_tables import TABLES, belongs_to, owned_tables
+from app.database.tenant_tables import CATALOG, TABLES, belongs_to, owned_tables
 from app.domain.organization import OrganizationError, OrganizationStatus
 from app.services.organization_service import refuse_with_subscription
 
@@ -108,19 +109,19 @@ def _rows(
 def _shared_rows(
     db: Session, cited: dict[str, set[Any]]
 ) -> Iterator[tuple[Table, list[dict[str, Any]]]]:
-    """O que é comum a todas as organizações e esta cita: sem isso, a cópia não fecha."""
+    """O catálogo inteiro e o mais que esta organização cita, como as contas das pessoas."""
 
-    # O medicamento comum cita o princípio ativo, por isso ele vem primeiro.
-    tables = ["medications", *sorted(set(cited) - {"medications", "institutions"})]
-    if "active_ingredients" not in tables:
-        tables.append("active_ingredients")
-    for name in tables:
+    # O catálogo primeiro: ele também cita.
+    for name in [*sorted(CATALOG), *sorted(set(cited) - CATALOG - {"institutions"})]:
         table = TABLES[name]
         columns = [column for column in table.columns if column.name not in TRANSFER_OMITTED]
-        statement = select(*columns).where(table.c.id.in_(cited.get(name, set())))
+        key = next(iter(table.primary_key.columns))
+        statement = select(*columns).order_by(key)
+        if name not in CATALOG:
+            statement = statement.where(key.in_(cited[name]))
         if name == "medications":
             statement = statement.where(table.c.institution_id.is_(None))
-        rows = [dict(row) for row in db.execute(statement.order_by(table.c.id)).mappings()]
+        rows = [dict(row) for row in db.execute(statement).mappings()]
         for row in rows:
             _note_references(table, row, cited)
         yield table, rows
@@ -140,7 +141,7 @@ def _note_references(table: Table, row: dict[str, Any], cited: dict[str, set[Any
 def write_export(
     db: Session, institution_id: str, target: IO[bytes], *, transfer: bool = False
 ) -> dict[str, Any]:
-    """`transfer` leva também o texto restrito e o que é comum e foi citado, para outra instalação.
+    """`transfer` leva também o texto restrito e o catálogo comum, para outra instalação.
 
     Só a linha de comando oferece essa forma, e só para uma saída que segue direto para a cifra.
     """
@@ -159,9 +160,7 @@ def write_export(
                     seen.update(line)
                     stream.write(line)
                     records += 1
-            entries.append(
-                {"file": name, "sha256": seen.hexdigest(), "records": records} | extra
-            )
+            entries.append({"file": name, "sha256": seen.hexdigest(), "records": records} | extra)
 
         cited: dict[str, set[Any]] = {}
 
@@ -197,6 +196,8 @@ def write_export(
                 for column in InstitutionModel.__table__.columns
             },
             "entries": entries,
+            # Os documentos são reconhecidos por um resumo feito com a chave da instalação.
+            **({"secret_fingerprint": secret_fingerprint()} if transfer else {}),
             "withheld": {
                 "restricted_records": (
                     0 if transfer else len(db.scalars(_restricted(institution_id)).all())

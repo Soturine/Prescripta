@@ -19,7 +19,7 @@ from typing import IO, Any
 from sqlalchemy import Integer, LargeBinary, Table, func, insert, select, text
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.core.security import hash_password, secret_fingerprint
 from app.core.version import APP_VERSION
 from app.database.models import Base, InstitutionModel
 from app.database.tenant_tables import TABLES, owned_tables
@@ -89,6 +89,9 @@ def _typed(table: Table, row: Row) -> Row:
     for name, value in row.items():
         if isinstance(value, str) and (parse := _PARSE.get(table.c[name].type.python_type)):
             row[name] = parse(value)
+            # O SQLite exporta sem fuso, e o PostgreSQL leria como hora local.
+            if getattr(table.c[name].type, "timezone", False) and row[name].tzinfo is None:
+                row[name] = row[name].replace(tzinfo=UTC)
     return row
 
 
@@ -106,7 +109,7 @@ def _ordered(table: Table, rows: list[Row]) -> Iterator[Row]:
     key = next(iter(table.primary_key.columns)).name
     waiting = {row[key]: row for row in rows}
     while waiting:
-        ready = [k for k, row in waiting.items() if not {row[c] for c in itself} & set(waiting)]
+        ready = [k for k, row in waiting.items() if not any(row[c] in waiting for c in itself)]
         if not ready:
             raise _refuse("transfer_damaged", f"Referência em círculo em {table.name}.")
         for number in ready:
@@ -153,6 +156,8 @@ def receive(db: Session, source: IO[bytes]) -> dict[str, Any]:
         "status_changed_at": datetime.now(UTC),
         "status_before_deletion": None,
         "purge_after": None,
+        # A assinatura fica para trás, e o prazo dela fecharia a instalação nova.
+        "subscribed_until": None,
     }
     db.execute(insert(home), [organization])
     unusable = hash_password(secrets.token_urlsafe(32))
@@ -175,9 +180,9 @@ def receive(db: Session, source: IO[bytes]) -> dict[str, Any]:
             for column, other in links:
                 if row[column.name] is None or row[column.name] in kept.get(other, set()):
                     continue
-                if not column.nullable:
+                # Só pode faltar gente de quem opera a instalação antiga, por exemplo na auditoria.
+                if not column.nullable or other not in {"users", "identities"}:
                     raise _refuse("transfer_damaged", f"Falta a origem de {table.name}.")
-                # Gente de quem opera a instalação antiga, por exemplo na auditoria.
                 row[column.name] = None
                 released += 1
             if "hashed_password" in table.columns:
@@ -187,7 +192,7 @@ def receive(db: Session, source: IO[bytes]) -> dict[str, Any]:
             if table.name in FILES:
                 row["content"] = archive.file(table.name, row[key.name])
         if table.name not in owned or table.name == "medications":
-            rows = _new_shared(db, table, key.name, rows)
+            rows = _new_shared(db, table, rows)
         ready = list(_ordered(table, rows))
         # Linhas com as mesmas colunas: o que falta em todas fica com o valor padrão do banco.
         for start in range(0, len(ready), BATCH):
@@ -198,17 +203,24 @@ def receive(db: Session, source: IO[bytes]) -> dict[str, Any]:
         "organization": organization["id"],
         "records": sum(counts.values()),
         "released_references": released,
+        "documents_to_type_again": (
+            0
+            if archive.manifest.get("secret_fingerprint") == secret_fingerprint()
+            else counts.get("patient_identifiers", 0)
+        ),
         "people": counts.get("identities", 0),
         "tables": counts,
     }
 
 
-def _new_shared(db: Session, table: Table, key: str, rows: list[Row]) -> list[Row]:
+def _new_shared(db: Session, table: Table, rows: list[Row]) -> list[Row]:
     """O catálogo que já existe aqui precisa ser igual ao de lá; nunca é sobrescrito."""
 
+    keys = list(table.primary_key.columns)
     missing = []
     for row in rows:
-        found = db.execute(select(table).where(table.c[key] == row[key])).mappings().first()
+        same = [key == row[key.name] for key in keys]
+        found = db.execute(select(table).where(*same)).mappings().first()
         if found is None:
             missing.append(row)
         elif any(
@@ -217,7 +229,8 @@ def _new_shared(db: Session, table: Table, key: str, rows: list[Row]) -> list[Ro
         ):
             raise _refuse(
                 "catalog_differs",
-                f"O catálogo desta instalação difere do arquivo em {table.name} {row[key]}.",
+                f"O catálogo desta instalação difere do arquivo em {table.name} "
+                f"{row[keys[0].name]}.",
             )
     return missing
 

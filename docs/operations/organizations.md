@@ -82,11 +82,16 @@ python -m app.cli.organization export central --transfer --output - | gpg -c -o 
 gpg -d central.gpg | python -m app.cli.organization import -
 ```
 
-- Vai tudo, inclusive o texto restrito da psicologia, que a exportação comum esconde. Trate o arquivo como o próprio banco.
+- Vai tudo da organização, inclusive o texto restrito da psicologia, que a exportação comum esconde, e o catálogo comum. Trate
+  o arquivo como o próprio banco.
+- No PostgreSQL, a exportação lê um único momento. O que for gravado depois do início fica na antiga: ponha a organização em
+  leitura antes, ou exporte fora do horário.
 - Os números dos registros continuam os mesmos, e por isso só uma instalação vazia aceita.
 - O arquivo é conferido por inteiro antes de gravar. Catálogo diferente do de lá é recusado, nunca sobrescrito.
 - Não vão: senhas, segundo fator, convites, conexões de outros sistemas e assinatura. Dê uma senha provisória a cada pessoa com
   `new-password`, por um canal seguro. Pacientes pedem outra pelo portal.
+- Documentos de pacientes são guardados como um resumo feito com `PRESCRIPTA_SECRET_KEY`. Se a chave da instalação nova for outra,
+  o comando diz quantos precisam ser digitados de novo. Até lá, uma importação não reconhece a pessoa pelo documento.
 - Confira a organização nova antes de encerrar a antiga. A antiga não é apagada por este comando.
 
 ## Senha perdida

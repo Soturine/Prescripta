@@ -18,6 +18,10 @@ concurrency:
 jobs:
   final-only:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Com o nome escrito, o GitHub liga pipefail: `falhou | tee` reprova o passo.
+        shell: bash
     services:
       postgres:
         image: postgres:17-alpine

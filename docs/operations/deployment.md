@@ -44,7 +44,7 @@ Tudo entra por variável de ambiente; [.env.example](../../.env.example) lista c
 `PRESCRIPTA_AUTO_SEED=false`. A API não inicia com valor inseguro e diz qual é.
 
 Guarde os segredos no cofre da sua infraestrutura, com uma cópia fora dela. Sem `PRESCRIPTA_SECRET_KEY`, o segundo fator de
-todas as pessoas precisa ser refeito.
+todas as pessoas precisa ser refeito, e nenhum paciente é mais reconhecido pelo documento.
 
 Documentos ficam no próprio banco, até 10 MB cada. Assim a cópia do banco é a cópia de tudo. Armazenamento de objetos
 externo não existe: ele traria outra permissão, outra cópia e outra exclusão para manter em acordo com o banco.

@@ -6730,7 +6730,7 @@
           },
           "purpose": {
             "description": "Para quê, e com que base.",
-            "maxLength": 300,
+            "maxLength": 240,
             "minLength": 5,
             "title": "Purpose",
             "type": "string"

@@ -9,7 +9,7 @@ from app.domain.connection import MAX_DAYS, ConnectionScope, ConnectionStatus
 
 class ConnectionRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120, description="O sistema que vai se conectar.")
-    purpose: str = Field(min_length=5, max_length=300, description="Para quê, e com que base.")
+    purpose: str = Field(min_length=5, max_length=240, description="Para quê, e com que base.")
     scopes: list[ConnectionScope] = Field(min_length=1, max_length=len(ConnectionScope))
     days: int = Field(default=90, ge=1, le=MAX_DAYS)
 

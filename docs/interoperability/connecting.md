@@ -59,7 +59,7 @@ Se a resposta não chegar, mande de novo **com a mesma chave**: o lote não se r
 
 `GET /api/cds-services` descreve o serviço e o que ele precisa em `prefetch`. O Prescripta nunca chama de volta o endereço em
 `fhirServer`. Se faltar algum dado, um cartão diz o que faltou, e a resposta não é favorável. Ausência de cartão não quer dizer
-que a prescrição é segura.
+que a prescrição é segura. Pedidos enviados juntos também são conferidos entre si.
 
 ## Ver funcionando
 
@@ -79,7 +79,7 @@ python scripts/smart_sandbox.py --port 8090
 ```
 
 Abra **Importações clínicas > Buscar em outro prontuário**. O acesso recebido é usado uma vez e descartado: não vai para o banco
-nem para o registro. Fora do modo local a API não inicia com esta opção.
+nem para o registro. O que o outro lado não enviou aparece como aviso no lote. Fora do modo local a API não inicia com esta opção.
 
 ## O que foi conferido
 

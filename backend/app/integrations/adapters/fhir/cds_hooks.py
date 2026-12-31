@@ -15,7 +15,7 @@ from app.integrations.mapping.fhir_mapper import FhirMappingService
 from app.schemas.cds_schema import (
     CDSMedicationRequest,
     CDSPatientContext,
-    CDSPrescriptionCheckRequest,
+    CDSPrescriptionCheckAmongOrders,
 )
 from app.schemas.patient_schema import age_on_date
 
@@ -59,7 +59,7 @@ class HookProblem(ValueError):
 class Order:
     text: str
     # Vazio quando não deu para entender; `problem` diz por quê.
-    check: CDSPrescriptionCheckRequest | None = None
+    check: CDSPrescriptionCheckAmongOrders | None = None
     problem: str | None = None
 
 
@@ -127,9 +127,15 @@ class HookReader:
             raise HookProblem(400, "context.draftOrders não traz MedicationRequest.")
         if len(drafts) > MAX_ORDERS:
             raise HookProblem(400, f"No máximo {MAX_ORDERS} pedidos por vez.")
-        return Reading(
-            [self._order(draft, patient_id, about, history) for draft in drafts], unclear
-        )
+        orders = [self._order(draft, patient_id, about, history) for draft in drafts]
+        for order in orders:
+            if order.check:
+                order.check.other_orders = [
+                    other.text
+                    for other, draft in zip(orders, drafts, strict=True)
+                    if other is not order and other.text and not draft.get("doNotPerform")
+                ]
+        return Reading(orders, unclear)
 
     def _age(self, patient: dict) -> int:
         try:
@@ -201,7 +207,7 @@ class HookReader:
             return order
         try:
             dose = _simple_dose(draft)
-            order.check = CDSPrescriptionCheckRequest(
+            order.check = CDSPrescriptionCheckAmongOrders(
                 patient=about,
                 medication_request=CDSMedicationRequest(active_ingredient=order.text, **dose),
                 **history,

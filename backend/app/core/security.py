@@ -102,6 +102,12 @@ def matching_totp_counter(code: str | None, encrypted_secret: str | None) -> int
     return None
 
 
+def secret_fingerprint() -> str:
+    """Diz se duas instalações usam a mesma chave, sem mostrar a chave."""
+
+    return hmac.new(settings.secret_key.encode(), b"installation", hashlib.sha256).hexdigest()
+
+
 def seal(text: str) -> str:
     """Cifra o que o navegador só transporta. A hora vai junto, para poder vencer."""
 

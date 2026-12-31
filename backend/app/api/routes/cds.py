@@ -338,7 +338,7 @@ def _patient_from_payload(
             sex_for_dosing_calculation=data.sex_for_dosing_calculation,
             allergies=list(payload.allergies or []),
             comorbidities=list(payload.conditions or []),
-            current_medications=list(payload.current_medications or []),
+            current_medications=payload.medications_in_play(),
             **normalize_patient_clinical_fields(
                 {
                     "renal_condition": data.renal_condition,

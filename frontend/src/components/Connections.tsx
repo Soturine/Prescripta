@@ -73,7 +73,7 @@ export default function Connections({ everyone = false }: { everyone?: boolean }
         <form className="grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2" onSubmit={(event: FormEvent) => { event.preventDefault(); request.mutate(form); }}>
           <FormField label={t("connections.name")}><input className="field" maxLength={120} minLength={2} onChange={(event) => setForm({ ...form, name: event.target.value })} required value={form.name} /></FormField>
           <FormField label={t("connections.days")}><input className="field" max={365} min={1} onChange={(event) => setForm({ ...form, days: event.target.valueAsNumber || 0 })} required type="number" value={form.days || ""} /></FormField>
-          <div className="sm:col-span-2"><FormField hint={t("connections.purposeHint")} label={t("connections.purpose")}><input className="field" maxLength={300} minLength={5} onChange={(event) => setForm({ ...form, purpose: event.target.value })} required value={form.purpose} /></FormField></div>
+          <div className="sm:col-span-2"><FormField hint={t("connections.purposeHint")} label={t("connections.purpose")}><input className="field" maxLength={240} minLength={5} onChange={(event) => setForm({ ...form, purpose: event.target.value })} required value={form.purpose} /></FormField></div>
           <fieldset className="grid gap-2 sm:col-span-2">
             <legend className="label mb-1">{t("connections.may")}</legend>
             {allowed.map((scope) => (
