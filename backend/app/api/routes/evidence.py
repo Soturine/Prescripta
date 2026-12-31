@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.evidence_schema import (
     EvidenceLinkCreate,
@@ -27,7 +26,6 @@ from app.services.evidence_service import EvidenceError, EvidenceService
 from app.services.literature_copilot_service import LiteratureCopilotService
 
 router = APIRouter(prefix="/evidence", tags=["evidence"])
-DbSession = Annotated[Session, Depends(get_db)]
 EvidenceReader = Annotated[
     UserModel,
     Depends(require_any_capability(Capability.EVIDENCE_READ, Capability.EVIDENCE_WRITE)),

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
 from app.database.models import CDSIdempotencyModel, MedicationModel, UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.clinical_state import missing_labels
 from app.domain.dose import MedicationDoseInput
 from app.domain.medication import Medication
@@ -34,7 +34,6 @@ from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.normalizer import normalize_text
 
 router = APIRouter(prefix="/cds", tags=["cds"])
-DbSession = Annotated[Session, Depends(get_db)]
 CDSChecker = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.PRESCRIPTION_CHECK)),

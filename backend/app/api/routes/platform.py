@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import require_operator
 from app.database.models import InstitutionModel, UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.database.tenancy import acting_for
+from app.domain.billing import BillingError
 from app.domain.organization import PLANS, effective_limits
 from app.domain.user import Capability
 from app.schemas.organization_schema import (
@@ -25,6 +26,7 @@ from app.schemas.organization_schema import (
     PlatformStatusChange,
 )
 from app.services.audit_service import AuditService
+from app.services.billing_providers import provider_name
 from app.services.organization_service import (
     OrganizationService,
     access_to,
@@ -32,9 +34,9 @@ from app.services.organization_service import (
     modules_of,
     validate_plan,
 )
+from app.services.subscription_service import current, is_live
 
 router = APIRouter(prefix="/platform", tags=["platform"])
-DbSession = Annotated[Session, Depends(get_db)]
 Operator = Annotated[UserModel, Depends(require_operator(Capability.PLATFORM_MANAGE))]
 
 
@@ -130,10 +132,19 @@ def update_plan(
 
     validate_plan(payload.plan, payload.modules, payload.limits)
     institution = OrganizationService(db, institution_id).get(lock=True)
+    with acting_for(db, institution_id):
+        # Com a cobrança desligada, vale de novo o que for combinado à mão.
+        subscribed = provider_name() != "off" and is_live(current(db, institution_id))
+    if subscribed and payload.plan != institution.plan:
+        raise BillingError(
+            "plan_from_subscription", "O plano vem da assinatura. Troque-o pela assinatura."
+        )
     institution.plan = payload.plan
     institution.module_overrides = payload.modules
     institution.limit_overrides = payload.limits
     institution.trial_ends_on = payload.trial_ends_on
+    if not subscribed:
+        institution.subscribed_until = None
     with acting_for(db, institution_id):
         AuditService(db).record_action(
             user=None,

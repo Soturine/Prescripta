@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.omop_schema import (
     OmopCompatibilityRead,
@@ -15,7 +14,6 @@ from app.schemas.omop_schema import (
 from app.services.omop_adapter_service import OmopAdapterError, OmopAdapterService
 
 router = APIRouter(prefix="/omop", tags=["omop"])
-DbSession = Annotated[Session, Depends(get_db)]
 Previewer = Annotated[
     UserModel, Depends(require_any_capability(Capability.OMOP_PREVIEW))
 ]

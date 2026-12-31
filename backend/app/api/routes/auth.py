@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import BearerToken, CurrentUser
@@ -13,7 +13,7 @@ from app.core.security import (
 )
 from app.database.models import UserModel
 from app.database.seed import DEMO_USERS
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.database.tenancy import act_for_institution
 from app.domain.organization import Access, OrganizationError
 from app.repositories.user_repository import UserRepository
@@ -50,7 +50,6 @@ from app.services.organization_service import (
 from app.services.session_revocation import SessionRevocationService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _reject_if_locked(throttle: LoginThrottle, email: str) -> None:

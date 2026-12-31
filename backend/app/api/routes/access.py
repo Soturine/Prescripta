@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
 from app.database.models import CareEpisodeAssignmentModel, CareTeamMembershipModel, UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.clinic import as_utc
 from app.domain.user import Capability
 from app.repositories.patient_repository import PatientRepository
@@ -28,7 +28,6 @@ from app.services.audit_service import AuditService
 from app.services.clinical_access_service import ClinicalAccessError, ClinicalAccessService
 
 router = APIRouter(prefix="/access", tags=["clinical-access"])
-DbSession = Annotated[Session, Depends(get_db)]
 AccessManager = Annotated[
     UserModel, Depends(require_capabilities(Capability.ACCESS_MANAGE))
 ]

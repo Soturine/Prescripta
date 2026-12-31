@@ -117,6 +117,15 @@ class Capability(StrEnum):
     PORTAL_MANAGE = "portal.manage"
     # Libera ao paciente algo que a própria pessoa já pode ler.
     PORTAL_SHARE = "portal.share"
+    # Cobra e recebe de quem é atendido. Não vê despesa, repasse nem resultado.
+    FINANCE_RECEIVE = "finance.receive"
+    # Preço, estorno, despesa, repasse, conciliação, fechamento e exportação.
+    FINANCE_MANAGE = "finance.manage"
+    # Contrata, troca e cancela a assinatura do Prescripta. Nada a ver com o dinheiro da clínica.
+    SUBSCRIPTION_MANAGE = "subscription.manage"
+    # Insumos: usar registra saída; cuidar recebe, descarta, conta e corrige.
+    STOCK_USE = "stock.use"
+    STOCK_MANAGE = "stock.manage"
 
 
 ROLE_PROFESSION: dict[UserRole, Profession] = {
@@ -202,12 +211,17 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         # Monta o formulário; não lê o que foi escrito nele.
         Capability.RECORD_TEMPLATE_MANAGE,
         Capability.PORTAL_MANAGE,
+        Capability.FINANCE_RECEIVE,
+        Capability.FINANCE_MANAGE,
+        Capability.SUBSCRIPTION_MANAGE,
+        Capability.STOCK_MANAGE,
     ),
     # Só agenda e identificação administrativa: nenhuma capacidade clínica, de pesquisa ou painel.
     Profession.RECEPTION: (
         Capability.SCHEDULE_READ_UNIT,
         Capability.SCHEDULE_MANAGE,
         Capability.PORTAL_MANAGE,
+        Capability.FINANCE_RECEIVE,
     ),
     Profession.MEDICINE: (
         Capability.DASHBOARD_VIEW,
@@ -237,6 +251,7 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.PATIENT_WRITE,
         Capability.ADMINISTRATION_REVIEW,
         Capability.NURSING_PROTOCOL_PRESCRIBE,
+        Capability.STOCK_USE,
         Capability.PRESCRIPTION_CHECK,
         Capability.CLINICAL_PROTOCOL_READ,
         Capability.MEDICATION_READ,
@@ -260,6 +275,7 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
         Capability.PHARMACY_INTERVENTION_WRITE,
         Capability.PHARMACY_RECONCILIATION_WRITE,
         Capability.PHARMACY_FORMULATION_REVIEW,
+        Capability.STOCK_MANAGE,
         Capability.PRESCRIPTION_CHECK,
         Capability.REPORT_READ,
         Capability.REPORT_CREATE,

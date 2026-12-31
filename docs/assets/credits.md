@@ -1,5 +1,10 @@
 # Créditos de Assets
 
+## v1.7.0
+
+Mesmas fontes, ícones e script da v1.6.0. As capturas de `docs/assets/current/` e `docs/assets/v1.7.0/` foram
+refeitas com esta versão e ganharam quatro telas: cobrança, relatório do financeiro, estoque e assinatura.
+
 ## v1.6.0
 
 Mesmas fontes, ícones e script da v1.5.0. As capturas de `docs/assets/current/` e `docs/assets/v1.6.0/` foram

@@ -3,6 +3,43 @@
 **Nativo** quer dizer que a própria ferramenta rodou e gerou o resultado. **Conduzido** quer dizer que um agente aplicou
 o método dela.
 
+## v1.7.0
+
+| Ferramenta | Versão | Uso | Classe | Resultado |
+| --- | --- | --- | --- | --- |
+| Assertiva | 1.10.0 (com a correção do #118) | Auditoria estática das mudanças desde a v1.6.0 | `NATIVE_EXECUTED` | Um sinal verdadeiro nesta onda: o teste da gravação que falha só conferia o código HTTP. Agora confere que nada foi gravado |
+| Cosmic Ray | 8.10.0 | 1.367 trocas nas regras de dinheiro, assinatura, extrato e estoque | `DIRECT_TOOL_FALLBACK` | Resultado abaixo |
+| Derivanta Engine | 0.1.0 (`809de3c`) | `inspect --maintainability` | `NATIVE_EXECUTED` | 245 sinais, 13 em arquivos desta onda. Um verdadeiro: uma constante sem uso, removida |
+| Derivanta (framework) | `4858964` | Controles negativos e duas revisões independentes | `AGENT_LED_METHOD` | 80 proteções novas, todas vigiadas ao final; as revisões acharam FIN-01 a FIN-14, ASS-01 a ASS-08 e EST-01 a EST-04 |
+| VozNativa, functional-test-designer, functional-test-executor, product-backlog-designer | | Sem pergunta que ajudassem a responder nesta onda | `NOT_APPLICABLE` | |
+
+Nenhum defeito novo nas ferramentas.
+
+### Mutação das regras de dinheiro
+
+| Arquivo | Trocas | Percebidas |
+| --- | ---: | ---: |
+| `finance.py` | 708 | 623 |
+| `billing.py` | 330 | 292 |
+| `bank_statement.py` | 286 | 231 |
+| `stock.py` | 43 | 43 |
+
+Das 178 trocas que passaram, 109 estão em anotação de tipo, que o Python não executa. As outras não mudam o resultado
+ou mexem em limites escolhidos, como 5.000 linhas por extrato.
+
+A primeira passada mostrou beiradas sem teste: o mês que começa em novembro, um dia bem anterior ao fechamento, os anos
+2000 e 2100 no extrato, dois horários no mesmo aviso e cartão no meio de outros números. O código já estava certo nesses
+casos. Agora há teste para cada um.
+
+No Windows, a ferramenta precisa de `PYTHONUTF8=1`. Sem isso, uma falha de teste com acento é contada como erro da
+própria ferramenta.
+
+### Controles negativos
+
+Duas das 80 proteções foram quebradas sem que nenhum teste reclamasse: lançamento de outra organização (NC-141) e aviso
+sobre uma assinatura que não começou aqui (NC-181). As proteções já funcionavam. Faltava o teste, e agora existe. A
+NC-136 já era vigiada, mas por um arquivo de testes diferente do escolhido na primeira passada.
+
 ## v1.6.0
 
 | Ferramenta | Versão | Uso | Classe | Resultado |

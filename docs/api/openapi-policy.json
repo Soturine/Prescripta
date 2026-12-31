@@ -1,12 +1,9 @@
 {
-  "baseline_tag": "v1.5.0",
+  "baseline_tag": "v1.6.0",
   "baseline_path": "docs/api/openapi.json",
-  "baseline_sha256": "0972be4fb498112564405fa8f4dff0cea7eebd7dfbe2bb8617b7e265655b10a5",
+  "baseline_sha256": "34a6658a54d44146be7882f595e76389ecae9a867a2d7bc96a32706e02e0841a",
   "reviewed_changes": {
-    "enum_added:/components/schemas/Module/enum/portal": "Módulo novo na lista da organização. Quem só procura os que conhece continua igual.",
-    "new_required:/components/schemas/ReminderDispatchRead/required/failed": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo. `sent` e `cancelled` continuam.",
-    "new_required:/components/schemas/ReminderDispatchRead/required/postponed": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo. `sent` e `cancelled` continuam.",
-    "new_required:/components/schemas/ReminderDispatchRead/required/without_contact": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo. Lembrete combinado com quem não recebe mensagens não conta mais como enviado.",
-    "new_required:/components/schemas/ServiceRead/required/portal_bookable": "Campo novo só na resposta. Quem não conhece o campo pode ignorá-lo."
+    "enum_added:/components/schemas/Module/enum/finance": "Módulo novo na lista da organização. Quem só procura os que conhece continua igual.",
+    "enum_added:/components/schemas/Module/enum/stock": "Módulo novo na lista da organização. Quem só procura os que conhece continua igual."
   }
 }

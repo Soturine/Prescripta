@@ -118,6 +118,12 @@ demonstrativa enquanto não existir validação independente.
 - entregue: pedido de horário, conteúdo liberado item a item, envio de exame com conferência e pedidos sobre dados;
 - entregue: avisos com escolha de canal, silêncio, nova tentativa e confirmação assinada, em canal simulado.
 
+## v1.7.0 — Financeiro, assinatura simulada e estoque
+
+- entregue: cobranças, recebimento em partes, estorno, crédito, pacotes, despesas, repasses, conciliação e fechamento;
+- entregue: assinatura das organizações com fornecedor simulado, avisos assinados e conferência;
+- entregue: insumos por lote e validade, separados do cadastro de medicamentos.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
@@ -138,7 +144,7 @@ seria preciso:
 | Identidade | OIDC, envio de convite por e-mail, prova de posse do e-mail e recuperação de senha da equipe |
 | Ciclo de vida | Prazo de guarda por profissão e exclusão que alcance as cópias de segurança |
 | Operação | Alertas, metas de recuperação medidas em ambiente real e resposta a incidentes |
-| Comercial | Cobrança e contrato |
+| Comercial | Contrato, fornecedor de pagamento real, preços e nota fiscal do serviço |
 
 Validação clínica, enquadramento regulatório, sistema de qualidade, LGPD institucional, teste de
 invasão e conformidade oficial de interoperabilidade são programas externos ao código.

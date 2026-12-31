@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.research_v093_schema import (
     AgentReviewRequest,
@@ -17,7 +16,6 @@ from app.services.agentic_research_service import AgenticResearchService
 from app.services.research_service import ResearchConflict, ResearchNotFound
 
 router = APIRouter(prefix="/research/agents", tags=["research-agents"])
-DbSession = Annotated[Session, Depends(get_db)]
 AgentUser = Annotated[
     UserModel,
     Depends(

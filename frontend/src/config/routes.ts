@@ -1,5 +1,6 @@
 import {
   BookOpenCheck,
+  Boxes,
   Building2,
   CalendarDays,
   CircleHelp,
@@ -19,11 +20,14 @@ import {
   Siren,
   Smartphone,
   Users,
+  Wallet,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 
+import { FINANCE_CAPABILITIES } from "../types/finance";
 import type { Module, Organization } from "../types/organization";
+import { STOCK_CAPABILITIES } from "../types/stock";
 import type { Capability } from "../types/user";
 
 /** Quem tem qualquer uma destas entra na agenda; as abas seguem cada capacidade. */
@@ -42,7 +46,7 @@ export type AppRoute = {
   labelKey: string;
   shortLabelKey?: string;
   icon: LucideIcon;
-  section: "workspace" | "clinical" | "evidence" | "research" | "governance" | "help";
+  section: "workspace" | "clinical" | "administration" | "evidence" | "research" | "governance" | "help";
   capability: Capability | readonly Capability[] | null;
   /** Só aparece quando o plano da organização inclui o módulo. */
   module?: Module;
@@ -60,6 +64,8 @@ export const APP_ROUTES: readonly AppRoute[] = [
   { to: "/prescription-check", labelKey: "nav.prescriptionCheck", icon: ClipboardCheck, section: "clinical", capability: "prescription.check", module: "medication_safety" },
   { to: "/pharmacy", labelKey: "nav.pharmacy", icon: MessagesSquare, section: "clinical", capability: "pharmacy.intervention.read", module: "pharmacy" },
   { to: "/clinical-imports", labelKey: "nav.reconciliation", icon: DatabaseZap, section: "clinical", capability: "reconciliation.review", module: "records" },
+  { to: "/finance", labelKey: "nav.finance", icon: Wallet, section: "administration", capability: FINANCE_CAPABILITIES, module: "finance" },
+  { to: "/stock", labelKey: "nav.stock", icon: Boxes, section: "administration", capability: STOCK_CAPABILITIES, module: "stock" },
   { to: "/protocols", labelKey: "nav.protocols", icon: Siren, section: "evidence", capability: "report.read", module: "medication_safety" },
   { to: "/reports", labelKey: "nav.reports", icon: FileText, section: "evidence", capability: "report.read", module: "records" },
   { to: "/evidence", labelKey: "nav.evidence", icon: BookOpenCheck, section: "evidence", capability: "evidence.read", module: "evidence" },
@@ -76,6 +82,7 @@ export const APP_ROUTES: readonly AppRoute[] = [
 export const NAV_SECTION_KEYS = {
   workspace: "nav.sections.workspace",
   clinical: "nav.sections.clinical",
+  administration: "nav.sections.administration",
   evidence: "nav.sections.evidence",
   research: "nav.sections.research",
   governance: "nav.sections.governance",

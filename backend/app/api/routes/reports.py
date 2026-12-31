@@ -4,12 +4,11 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from sqlalchemy.orm import Session
 
 from app.api.pagination import PageParams
 from app.core.auth import require_capabilities
 from app.database.models import GeneratedReportModel, UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.reports.audit import decision_timeline, evidence_view
 from app.reports.schemas import GeneratedReportRead, ReportMode, ReportPreview
@@ -17,7 +16,6 @@ from app.reports.service import ReportNotFoundError, ReportService
 from app.repositories.audit_repository import AuditRepository
 
 router = APIRouter(prefix="/reports", tags=["reports"])
-DbSession = Annotated[Session, Depends(get_db)]
 ReportReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.REPORT_READ)),

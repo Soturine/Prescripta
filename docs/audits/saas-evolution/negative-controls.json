@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 133,
- "detected": 133,
+ "controls": 213,
+ "detected": 213,
  "items": [
   {
    "id": "NC-01",
@@ -804,6 +804,486 @@
    "broken": "aviso de algo já retirado",
    "file": "backend/app/services/portal_content.py",
    "detected_by": "tests/test_messages.py::test_nobody_is_told_of_what_was_withdrawn"
+  },
+  {
+   "id": "NC-134",
+   "broken": "recebe mais do que falta",
+   "file": "backend/app/domain/finance.py",
+   "detected_by": "tests/test_finance.py::test_nobody_receives_more_than_what_is_left"
+  },
+  {
+   "id": "NC-135",
+   "broken": "lançamento em período fechado",
+   "file": "backend/app/domain/finance.py",
+   "detected_by": "tests/test_finance.py::test_a_closed_period_takes_no_more_entries_and_reopens_with_a_reason"
+  },
+  {
+   "id": "NC-136",
+   "broken": "lançamento com data futura",
+   "file": "backend/app/domain/finance.py",
+   "detected_by": "tests/test_finance_rules.py::test_a_closed_month_takes_no_entry"
+  },
+  {
+   "id": "NC-137",
+   "broken": "número de cartão guardado",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_a_card_number_is_refused_wherever_text_goes_in"
+  },
+  {
+   "id": "NC-138",
+   "broken": "mesma chave conta duas vezes",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_a_request_sent_twice_with_the_same_key_counts_once"
+  },
+  {
+   "id": "NC-139",
+   "broken": "chave repetida com outro pedido",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_a_request_sent_twice_with_the_same_key_counts_once"
+  },
+  {
+   "id": "NC-140",
+   "broken": "moeda muda depois de lançar",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_the_currency_is_chosen_before_the_first_entry"
+  },
+  {
+   "id": "NC-141",
+   "broken": "lançamento de outra organização",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_an_entry_of_another_organization_does_not_exist"
+  },
+  {
+   "id": "NC-142",
+   "broken": "cobrança de outra organização",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_another_organization_finds_nothing"
+  },
+  {
+   "id": "NC-143",
+   "broken": "desfaz duas vezes",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_an_adjustment_lowers_what_is_owed_and_can_be_undone_once"
+  },
+  {
+   "id": "NC-144",
+   "broken": "desfazer não devolve o saldo",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_an_adjustment_lowers_what_is_owed_and_can_be_undone_once"
+  },
+  {
+   "id": "NC-145",
+   "broken": "recebe em cobrança cancelada",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_the_same_visit_is_charged_once_until_the_charge_is_cancelled"
+  },
+  {
+   "id": "NC-146",
+   "broken": "recepção dá desconto e muda preço",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_the_desk_charges_the_list_price_and_nothing_else"
+  },
+  {
+   "id": "NC-147",
+   "broken": "recepção cobra item avulso",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_the_desk_charges_the_list_price_and_nothing_else"
+  },
+  {
+   "id": "NC-148",
+   "broken": "cobrança junta dois pacientes",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_one_charge_never_mixes_two_patients"
+  },
+  {
+   "id": "NC-149",
+   "broken": "cobra pedido ou reserva cancelada",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_what_did_not_happen_is_not_charged[requested]"
+  },
+  {
+   "id": "NC-150",
+   "broken": "cobra o mesmo atendimento duas vezes",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_the_same_visit_is_charged_once_until_the_charge_is_cancelled"
+  },
+  {
+   "id": "NC-151",
+   "broken": "usa crédito que não existe",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_credit_pays_a_charge_and_never_goes_below_zero"
+  },
+  {
+   "id": "NC-152",
+   "broken": "devolve crédito que não existe",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_credit_pays_a_charge_and_never_goes_below_zero"
+  },
+  {
+   "id": "NC-153",
+   "broken": "estorna mais do que recebeu",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_a_refund_goes_back_the_same_way_and_never_twice"
+  },
+  {
+   "id": "NC-154",
+   "broken": "estorno não reabre a cobrança",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_the_same_visit_is_charged_once_until_the_charge_is_cancelled"
+  },
+  {
+   "id": "NC-155",
+   "broken": "cancela cobrança já paga",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_the_same_visit_is_charged_once_until_the_charge_is_cancelled"
+  },
+  {
+   "id": "NC-156",
+   "broken": "pacote serve a outra pessoa",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_a_package_serves_only_its_patient_service_and_time"
+  },
+  {
+   "id": "NC-157",
+   "broken": "pacote vale depois da validade",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_a_package_serves_only_its_patient_service_and_time"
+  },
+  {
+   "id": "NC-158",
+   "broken": "pacote dá mais sessões do que vendeu",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_a_package_counts_sessions_and_the_visit_is_not_charged_again"
+  },
+  {
+   "id": "NC-159",
+   "broken": "estorno oferecido em linha que não é recebimento",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_only_money_received_offers_a_refund"
+  },
+  {
+   "id": "NC-160",
+   "broken": "repasse de cobrança em aberto",
+   "file": "backend/app/services/finance_payables.py",
+   "detected_by": "tests/test_finance.py::test_the_payout_covers_what_was_paid_once_and_takes_back_what_was_refunded"
+  },
+  {
+   "id": "NC-161",
+   "broken": "repasse pago duas vezes",
+   "file": "backend/app/services/finance_payables.py",
+   "detected_by": "tests/test_finance.py::test_the_payout_covers_what_was_paid_once_and_takes_back_what_was_refunded"
+  },
+  {
+   "id": "NC-162",
+   "broken": "repasse muda entre o cálculo e o envio",
+   "file": "backend/app/services/finance_payables.py",
+   "detected_by": "tests/test_finance.py::test_the_payout_covers_what_was_paid_once_and_takes_back_what_was_refunded"
+  },
+  {
+   "id": "NC-163",
+   "broken": "extrato ligado a valor diferente",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_the_statement_only_joins_what_a_person_confirms"
+  },
+  {
+   "id": "NC-164",
+   "broken": "mesmo extrato duplica linhas",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_the_statement_only_joins_what_a_person_confirms"
+  },
+  {
+   "id": "NC-165",
+   "broken": "fecha com o livro errado",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_changing_the_book_behind_the_system_is_noticed"
+  },
+  {
+   "id": "NC-166",
+   "broken": "fecha o dia de hoje",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_a_closed_period_takes_no_more_entries_and_reopens_with_a_reason"
+  },
+  {
+   "id": "NC-167",
+   "broken": "mudança por fora não aparece",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_changing_the_book_behind_the_system_is_noticed"
+  },
+  {
+   "id": "NC-168",
+   "broken": "conta em aberto aparece como despesa paga",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_the_report_adds_up_from_the_book"
+  },
+  {
+   "id": "NC-169",
+   "broken": "arquivo do contador leva o motivo",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_the_export_is_safe_to_open_and_says_nothing_about_health"
+  },
+  {
+   "id": "NC-170",
+   "broken": "aviso antigo é aceito",
+   "file": "backend/app/domain/billing.py",
+   "detected_by": "tests/test_billing_rules.py::test_an_old_notice_is_not_accepted_again[301-False]"
+  },
+  {
+   "id": "NC-171",
+   "broken": "aviso de outro fornecedor é aceito",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_with_billing_off_the_page_explains_and_offers_nothing"
+  },
+  {
+   "id": "NC-172",
+   "broken": "aviso sem assinatura é aceito",
+   "file": "backend/app/domain/billing.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_notice_without_a_good_signature_changes_nothing"
+  },
+  {
+   "id": "NC-173",
+   "broken": "mesma organização com duas assinaturas",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_two_clicks_open_one_page_and_only_the_last_page_works"
+  },
+  {
+   "id": "NC-174",
+   "broken": "duas páginas de pagamento abertas",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_two_clicks_open_one_page_and_only_the_last_page_works"
+  },
+  {
+   "id": "NC-175",
+   "broken": "teste grátis se repete",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_trial_charges_nothing_and_happens_once"
+  },
+  {
+   "id": "NC-176",
+   "broken": "operadora assina o próprio sistema",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_each_side_only_reaches_its_own_part"
+  },
+  {
+   "id": "NC-177",
+   "broken": "plano menor vale antes do fim do período",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_downgrade_waiting_is_given_up_even_when_the_price_was_retired"
+  },
+  {
+   "id": "NC-178",
+   "broken": "atraso nunca vira só leitura",
+   "file": "backend/app/domain/billing.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_declined_payment_gives_time_and_then_only_reading_until_it_is_paid"
+  },
+  {
+   "id": "NC-179",
+   "broken": "cancelada continua gravando",
+   "file": "backend/app/domain/billing.py",
+   "detected_by": "tests/test_subscriptions.py::test_cancelling_keeps_the_paid_period_and_erases_nothing"
+  },
+  {
+   "id": "NC-180",
+   "broken": "simulador aceito fora do ambiente local",
+   "file": "backend/app/core/config.py",
+   "detected_by": "tests/test_subscriptions.py::test_the_simulator_is_refused_outside_a_local_environment"
+  },
+  {
+   "id": "NC-181",
+   "broken": "aviso apaga a assinatura de quem não conhece",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_subscription_that_did_not_start_here_belongs_to_nobody"
+  },
+  {
+   "id": "NC-182",
+   "broken": "lote vencido sai para uso",
+   "file": "backend/app/domain/stock.py",
+   "detected_by": "tests/test_stock.py::test_what_expires_first_leaves_first_and_the_expired_never_leaves"
+  },
+  {
+   "id": "NC-183",
+   "broken": "sai primeiro o que vence depois",
+   "file": "backend/app/domain/stock.py",
+   "detected_by": "tests/test_stock.py::test_what_expires_first_leaves_first_and_the_expired_never_leaves"
+  },
+  {
+   "id": "NC-184",
+   "broken": "retira mais do que há",
+   "file": "backend/app/domain/stock.py",
+   "detected_by": "tests/test_stock.py::test_what_expires_first_leaves_first_and_the_expired_never_leaves"
+  },
+  {
+   "id": "NC-185",
+   "broken": "descarta mais do que o lote tem",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_what_expired_stays_apart_until_it_is_discarded"
+  },
+  {
+   "id": "NC-186",
+   "broken": "movimento desfeito duas vezes",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_a_count_records_the_difference_and_a_movement_is_undone_once"
+  },
+  {
+   "id": "NC-187",
+   "broken": "mesma retirada conta duas vezes",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_the_same_request_counts_once_even_when_it_takes_from_two_lots"
+  },
+  {
+   "id": "NC-188",
+   "broken": "mesmo lote com duas validades",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_a_lot_has_one_expiry_and_a_code_has_one_item"
+  },
+  {
+   "id": "NC-189",
+   "broken": "responde antes de gravar",
+   "file": "backend/app/database/session.py",
+   "detected_by": "tests/test_commit_before_response.py::test_every_route_saves_before_it_answers"
+  },
+  {
+   "id": "NC-190",
+   "broken": "extrato com ano absurdo",
+   "file": "backend/app/domain/bank_statement.py",
+   "detected_by": "tests/test_bank_statement.py::test_a_file_with_a_problem_changes_nothing[data;valor;descri\\xe7\\xe3o\\n31/12/9999;1,00;x\\n-statement_date]"
+  },
+  {
+   "id": "NC-191",
+   "broken": "extrato: débito vira entrada",
+   "file": "backend/app/domain/bank_statement.py",
+   "detected_by": "tests/test_bank_statement.py::test_a_column_that_says_debit_gives_the_sign"
+  },
+  {
+   "id": "NC-192",
+   "broken": "extrato: cartão escrito pelo banco fica guardado",
+   "file": "backend/app/domain/bank_statement.py",
+   "detected_by": "tests/test_bank_statement.py::test_a_card_number_written_by_the_bank_is_hidden_and_the_file_still_comes_in"
+  },
+  {
+   "id": "NC-193",
+   "broken": "extrato: mesma tarifa em duas contas vira uma",
+   "file": "backend/app/domain/bank_statement.py",
+   "detected_by": "tests/test_bank_statement.py::test_the_same_movement_in_two_accounts_is_two"
+  },
+  {
+   "id": "NC-194",
+   "broken": "preço muda de moeda sem mudar de valor",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_the_currency_is_chosen_before_the_first_entry"
+  },
+  {
+   "id": "NC-195",
+   "broken": "crédito gasto antes de existir",
+   "file": "backend/app/services/finance_ledger.py",
+   "detected_by": "tests/test_finance.py::test_credit_is_never_spent_before_it_arrived"
+  },
+  {
+   "id": "NC-196",
+   "broken": "pacote vencido oferecido no atendimento",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_a_package_that_covered_the_day_of_the_visit_is_offered_after_it_expires"
+  },
+  {
+   "id": "NC-197",
+   "broken": "recepção usa preço antigo pela data",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_the_desk_never_reaches_back_for_an_older_price"
+  },
+  {
+   "id": "NC-198",
+   "broken": "lista de atendimentos cortada em silêncio",
+   "file": "backend/app/services/finance_receivables.py",
+   "detected_by": "tests/test_finance.py::test_a_period_with_too_many_visits_says_so_instead_of_hiding_some"
+  },
+  {
+   "id": "NC-199",
+   "broken": "cartão no motivo da reabertura",
+   "file": "backend/app/services/finance_control.py",
+   "detected_by": "tests/test_finance.py::test_a_closed_period_takes_no_more_entries_and_reopens_with_a_reason"
+  },
+  {
+   "id": "NC-200",
+   "broken": "quem saiu some do repasse",
+   "file": "backend/app/services/finance_payables.py",
+   "detected_by": "tests/test_finance.py::test_who_left_the_clinic_still_gets_the_last_payout"
+  },
+  {
+   "id": "NC-201",
+   "broken": "página já paga é ignorada",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_page_already_paid_is_found_instead_of_opening_another"
+  },
+  {
+   "id": "NC-202",
+   "broken": "conferência não olha página aberta",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_page_already_paid_is_found_instead_of_opening_another"
+  },
+  {
+   "id": "NC-203",
+   "broken": "contrata com exclusão pedida",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_leaving_the_system_needs_the_subscription_cancelled"
+  },
+  {
+   "id": "NC-204",
+   "broken": "página de pagamento sobrevive ao pedido de exclusão",
+   "file": "backend/app/services/organization_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_asking_to_leave_closes_the_payment_page"
+  },
+  {
+   "id": "NC-205",
+   "broken": "apaga organização com assinatura correndo",
+   "file": "backend/app/services/organization_archive.py",
+   "detected_by": "tests/test_subscriptions.py::test_nothing_is_erased_while_a_subscription_would_go_on"
+  },
+  {
+   "id": "NC-206",
+   "broken": "plano combinado à mão não devolve a gravação",
+   "file": "backend/app/api/routes/platform.py",
+   "detected_by": "tests/test_subscriptions.py::test_after_the_subscription_ends_the_operator_can_agree_a_plan_by_hand"
+  },
+  {
+   "id": "NC-207",
+   "broken": "aviso atrasado desfaz o combinado",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_after_the_subscription_ends_the_operator_can_agree_a_plan_by_hand"
+  },
+  {
+   "id": "NC-208",
+   "broken": "sair devendo dá o período não pago",
+   "file": "backend/app/domain/billing.py",
+   "detected_by": "tests/test_subscriptions.py::test_cancelling_what_is_not_paid_ends_it_and_lets_start_again"
+  },
+  {
+   "id": "NC-209",
+   "broken": "renovação não avisada deixa o acesso aberto",
+   "file": "backend/app/domain/billing.py",
+   "detected_by": "tests/test_billing_rules.py::test_until_when_the_organization_writes[active-False-until0]"
+  },
+  {
+   "id": "NC-210",
+   "broken": "cancelamento desfeito depois do fim",
+   "file": "backend/app/services/subscription_service.py",
+   "detected_by": "tests/test_subscriptions.py::test_a_cancellation_is_undone_only_while_the_period_runs"
+  },
+  {
+   "id": "NC-211",
+   "broken": "validade errada não se corrige",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_a_wrong_expiry_is_corrected_once_the_lot_is_empty"
+  },
+  {
+   "id": "NC-212",
+   "broken": "lote zerado some da contagem",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_a_use_takes_from_the_lot_that_expires_first"
+  },
+  {
+   "id": "NC-213",
+   "broken": "item arquivado volta a ter quantidade",
+   "file": "backend/app/services/stock_service.py",
+   "detected_by": "tests/test_stock.py::test_an_archived_item_never_gets_quantity_back"
   }
  ]
 }

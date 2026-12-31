@@ -2,7 +2,7 @@
 
 ## Política de diretórios
 
-- `docs/assets/current/` é a vitrine do `main`: 35 imagens, um GIF, um vídeo MP4, legendas em português
+- `docs/assets/current/` é a vitrine do `main`: 39 imagens, um GIF, um vídeo MP4, legendas em português
   e inglês e `manifest.json`.
 - `docs/assets/readme/` guarda o logotipo, os recortes e o GIF curto dos READMEs, com `manifest.json` próprio.
 - `docs/assets/vX.Y.Z/` preserva a vitrine histórica da release publicada correspondente.

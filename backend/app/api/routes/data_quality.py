@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.research_schema import (
     DataQualityAcknowledgeRequest,
@@ -17,7 +16,6 @@ from app.services.data_quality_service import DataQualityService
 
 router = APIRouter(prefix="/data-quality", tags=["data-quality"])
 EMPTY_DQ_RUN_REQUEST = DataQualityRunRequest()
-DbSession = Annotated[Session, Depends(get_db)]
 DQReader = Annotated[
     UserModel,
     Depends(require_any_capability(Capability.DATA_QUALITY_READ, Capability.DATA_QUALITY_RUN)),

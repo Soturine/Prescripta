@@ -9,10 +9,13 @@ from __future__ import annotations
 from sqlalchemy import ColumnElement, Table, or_, select
 
 from app.database import (  # noqa: F401  (registra as tabelas)
+    billing_models,
     clinic_models,
+    finance_models,
     message_models,
     portal_models,
     record_models,
+    stock_models,
 )
 from app.database.models import Base
 
@@ -37,6 +40,10 @@ BY_PARENT: dict[str, tuple[str, str]] = {
     "emergency_protocol_run_reports": ("run_id", "emergency_protocol_runs"),
     "emergency_protocol_run_steps": ("run_id", "emergency_protocol_runs"),
     "emergency_protocol_runs": ("user_id", "users"),
+    "finance_charge_lines": ("charge_id", "finance_charges"),
+    "finance_package_uses": ("package_id", "finance_packages"),
+    "finance_payout_items": ("bill_id", "finance_bills"),
+    "finance_postings": ("entry_id", "finance_entries"),
     "medication_reconciliation_items": ("reconciliation_id", "medication_reconciliations"),
     "patient_clinical_documents": ("patient_id", "patients"),
     "patient_document_extractions": ("patient_id", "patients"),
@@ -62,6 +69,7 @@ BY_PARENT: dict[str, tuple[str, str]] = {
         "institutional_clinical_protocol_versions",
     ),
     "record_template_versions": ("template_id", "record_templates"),
+    "stock_lots": ("item_id", "stock_items"),
     "research_snapshots": ("cohort_run_id", "cohort_runs"),
 }
 # Coluna própria, nula em registro antigo sem dono conhecido e em medicamento do catálogo comum.
@@ -76,6 +84,7 @@ IDENTITY = frozenset({"identities", "mfa_recovery_codes"})
 SHARED = frozenset(
     {
         "active_ingredients",
+        "billing_prices",
         "clinical_vocabulary",
         "dcb_entries",
         "dcb_releases",
@@ -96,6 +105,8 @@ PLATFORM = frozenset(
         "ai_provider_model_cache",
         "ai_provider_runtime_states",
         "ai_provider_settings",
+        "billing_events",
+        "billing_simulated",
         "login_throttles",
         "revoked_access_tokens",
     }

@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolCreate,
@@ -21,7 +20,6 @@ from app.services.institutional_protocol_service import (
 )
 
 router = APIRouter(prefix="/clinical-protocols", tags=["clinical-protocols"])
-DbSession = Annotated[Session, Depends(get_db)]
 ProtocolReader = Annotated[
     UserModel,
     Depends(

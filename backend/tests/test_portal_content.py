@@ -143,7 +143,9 @@ def test_nothing_appears_until_someone_releases_it(desk: Desk) -> None:
     path = f"/patients/{desk.world.patient_id}/shares"
     assert desk.staff("doctor", "GET", path)[0]["first_opened_at"] is not None
     events = desk.world.db.scalars(
-        select(AuditEventModel).where(AuditEventModel.action.like("portal.share.%"))
+        select(AuditEventModel)
+        .where(AuditEventModel.action.like("portal.share.%"))
+        .order_by(AuditEventModel.id)
     ).all()
     assert [event.action for event in events] == [
         "portal.share.created", "portal.share.opened", "portal.share.downloaded",

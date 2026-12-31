@@ -3,12 +3,11 @@ from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import decode_access_token
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.database.tenancy import declare
 from app.domain.organization import Access, Module
 from app.domain.user import Capability
@@ -17,7 +16,6 @@ from app.services.organization_service import access_to, modules_of, operates_pl
 from app.services.session_revocation import SessionRevocationService
 
 bearer_scheme = HTTPBearer(auto_error=False)
-DbSession = Annotated[Session, Depends(get_db)]
 BearerToken = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)]
 
 # Com a organização em modo de leitura, ainda é preciso cuidar da própria conta, levar os dados
@@ -26,6 +24,8 @@ WRITABLE_WHEN_READ_ONLY = (
     f"{settings.api_prefix}/auth/",
     f"{settings.api_prefix}/organization/export",
     f"{settings.api_prefix}/organization/deletion",
+    # Regularizar a assinatura é o que devolve a gravação.
+    f"{settings.api_prefix}/subscription/",
 )
 
 

@@ -3,11 +3,10 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.schemas.ai_settings_schema import (
     AIConnectionTestRequest,
@@ -24,7 +23,6 @@ from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.organization_service import operates_platform
 
 router = APIRouter(prefix="/settings/ai", tags=["ai-settings"])
-DbSession = Annotated[Session, Depends(get_db)]
 AISettingsReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.AI_STATUS_VIEW)),

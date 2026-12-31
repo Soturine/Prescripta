@@ -15,7 +15,7 @@ from app.database.clinic_models import (
     ClinicServiceModel,
 )
 from app.database.models import PatientModel, UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.clinic import (
     AppointmentStatus,
     ClinicError,
@@ -70,7 +70,6 @@ from app.services.clinic_service import SCHEDULE_CAPABILITIES, ClinicNotFoundErr
 
 router = APIRouter(prefix="/clinic", tags=["clinic-operations"])
 public_router = APIRouter(prefix="/public/booking", tags=["clinic-operations"])
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _service(dependency: Callable[..., UserModel]) -> Callable[..., ClinicService]:

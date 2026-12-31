@@ -64,6 +64,8 @@ class Settings:
     public_url: str = os.getenv("PRESCRIPTA_PUBLIC_URL", "")
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
+    # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
+    billing_provider: str = os.getenv("PRESCRIPTA_BILLING_PROVIDER", "")
     # Dados de idioma da leitura de imagem; sem eles, a página digitalizada fica pendente.
     ocr_data_dir: str = os.getenv(
         "PRESCRIPTA_OCR_DATA_DIR", str(Path(__file__).resolve().parents[2] / "ocr-data")
@@ -121,6 +123,8 @@ def validate_runtime_settings(app_settings: Settings) -> None:
         errors.append(
             f"PRESCRIPTA_MESSAGE_WEBHOOK_SECRET precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
         )
+    if app_settings.billing_provider not in {"", "off"}:
+        errors.append("PRESCRIPTA_BILLING_PROVIDER simulado libera plano sem pagamento")
     if app_settings.public_url and not app_settings.public_url.startswith("https://"):
         errors.append("PRESCRIPTA_PUBLIC_URL precisa ser um endereço https")
     if errors:

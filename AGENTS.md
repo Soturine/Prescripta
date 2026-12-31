@@ -14,6 +14,11 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `backend/app/services/portal_access.py`, `portal_self.py` e `portal_content.py`: conta e vínculos do paciente, o que ele
   faz sozinho e o que a equipe libera. O portal nunca lê o prontuário direto.
 - `backend/app/services/message_outbox.py` e `message_channels.py`: caixa de saída e canal, só simulado.
+- `backend/app/services/finance_ledger.py`, `finance_receivables.py`, `finance_payables.py` e `finance_control.py`: livro da
+  clínica. Lançamento não se altera: corrija com lançamento novo. Valor é inteiro na menor unidade.
+- `backend/app/services/subscription_service.py` e `billing_providers.py`: assinatura paga a quem opera, só simulada. Não
+  consulte o financeiro da clínica daqui, nem o contrário.
+- `backend/app/services/stock_service.py`: insumos por lote; separado do cadastro de medicamentos.
 - `backend/app/services/patient_functional_profile.py`: perfil funcional do paciente.
 - `backend/app/services/comparative_analytics_service.py`: cálculos comparativos determinísticos,
   PSM/IPTW experimentais e diagnósticos; IA não calcula.
@@ -121,6 +126,7 @@ powershell -ExecutionPolicy Bypass -File scripts/check-text-quality.ps1
 - Atualize `CHANGELOG.md` em mudanças relevantes.
 - Não versionar `.env`, bancos locais, caches, `node_modules` ou `dist`.
 - Não usar dados sensíveis reais em seeds, testes ou exemplos.
+- Não guardar número de cartão, não mover dinheiro real, não definir preço real e não simular documento fiscal.
 - Não distribuir conteúdo completo/licenciado de SNOMED CT, LOINC, RxNorm, ICD, ATC ou Athena;
   registre licença/checksum e importe apenas artefato autorizado fornecido pelo operador.
 - Busca terminológica e IA apenas sugerem mappings; aprovação exige revisão humana independente.

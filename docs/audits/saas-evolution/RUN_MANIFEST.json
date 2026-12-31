@@ -284,6 +284,115 @@
    "target": "1d17afd",
    "critical": 2,
    "important": 17
+  },
+  {
+   "id": "V17-SQLITE",
+   "tool": "pytest com SQLite",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "341bec2",
+   "passed": 1571,
+   "failed": 0,
+   "skipped": 33
+  },
+  {
+   "id": "V17-PG",
+   "tool": "pytest com PostgreSQL",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "341bec2",
+   "passed": 1604,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "id": "V17-UI",
+   "tool": "vitest",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "15f3de7",
+   "passed": 292,
+   "failed": 0
+  },
+  {
+   "id": "V17-E2E",
+   "tool": "Playwright com axe",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "146f763",
+   "passed": 73,
+   "failed": 1,
+   "skipped": 2,
+   "failure": "seletor ambíguo no próprio teste, corrigido em 2f21260 e repetido"
+  },
+  {
+   "id": "V17-DEMO",
+   "tool": "Playwright na demonstração do navegador",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "5998cb4",
+   "passed": 7,
+   "failed": 0
+  },
+  {
+   "id": "V17-AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "sha": "80fdc5d",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.6.0"
+  },
+  {
+   "id": "V17-CR-MONEY",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "34ecc2f",
+   "modules": {
+    "finance.py": [
+     708,
+     623
+    ],
+    "billing.py": [
+     330,
+     292
+    ],
+    "bank_statement.py": [
+     286,
+     231
+    ],
+    "stock.py": [
+     43,
+     43
+    ]
+   },
+   "planned": 1367,
+   "detected": 1189,
+   "survived_in_annotations": 109,
+   "survived_other": 69
+  },
+  {
+   "id": "V17-DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "duplication": 129,
+    "complexity": 91,
+    "unreferenced": 22,
+    "other": 3
+   }
+  },
+  {
+   "id": "V17-NEG",
+   "tool": "pytest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "341bec2",
+   "controls": 80,
+   "detected_first": 77,
+   "detected": 80,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "V17-REVIEW",
+   "tool": "duas revisões independentes por outros agentes",
+   "class": "AGENT_LED_METHOD",
+   "target": "10047c8",
+   "findings": 26,
+   "high": 6
   }
  ],
  "rebuilt_commits": {

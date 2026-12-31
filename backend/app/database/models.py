@@ -730,6 +730,8 @@ class InstitutionModel(Base):
         DateTime(timezone=True), nullable=True
     )
     trial_ends_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Último dia com gravação segundo a assinatura. Vazio: em dia, ou sem assinatura.
+    subscribed_until: Mapped[date | None] = mapped_column(Date, nullable=True)
     purge_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     timezone: Mapped[str] = mapped_column(String(64), default="America/Sao_Paulo", nullable=False)
     locale: Mapped[str] = mapped_column(String(10), default="pt-BR", nullable=False)

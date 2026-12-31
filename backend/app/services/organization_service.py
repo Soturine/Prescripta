@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import hash_password, verify_password
+from app.database.billing_models import BillingSubscriptionModel
 from app.database.models import (
     IdentityModel,
     InstitutionInvitationModel,
@@ -23,6 +24,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.tenancy import act_for_institution, acting_for, declare
+from app.domain.billing import LIVE
 from app.domain.organization import (
     PLANS,
     TRANSITIONS,
@@ -64,8 +66,26 @@ def digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def refuse_with_subscription(db: Session, institution_id: str, *, running: bool = False) -> None:
+    if running or db.scalar(
+        select(BillingSubscriptionModel.id).where(
+            BillingSubscriptionModel.institution_id == institution_id,
+            BillingSubscriptionModel.status.in_(LIVE),
+            BillingSubscriptionModel.cancelling.is_(False),
+        )
+    ):
+        raise OrganizationError(
+            "subscription_running", "Cancele a assinatura antes de encerrar a organização."
+        )
+
+
 def access_to(institution: InstitutionModel) -> Access:
-    return access_for(institution.status, institution.trial_ends_on, datetime.now(UTC).date())
+    return access_for(
+        institution.status,
+        datetime.now(UTC).date(),
+        institution.trial_ends_on,
+        institution.subscribed_until,
+    )
 
 
 def modules_of(institution: InstitutionModel) -> frozenset[Module]:
@@ -299,6 +319,7 @@ class OrganizationService:
             raise OrganizationError(
                 "invalid_transition", "Mudança de estado não permitida a partir do estado atual."
             )
+        self._leave_billing(institution.id, target)
         now = datetime.now(UTC)
         institution.status_before_deletion = (
             current.value if target is OrganizationStatus.DELETION_REQUESTED else None
@@ -317,6 +338,18 @@ class OrganizationService:
         )
         self.db.flush()
         return institution
+
+    def _leave_billing(self, institution_id: str, target: OrganizationStatus) -> None:
+        """Fora do estado ativo ninguém contrata, e sair não deixa cobrança correndo."""
+
+        # A assinatura usa este serviço; importar no topo fecharia um círculo.
+        from app.services.subscription_service import close_pages
+
+        if target is OrganizationStatus.ACTIVE:
+            return
+        paid = close_pages(self.db, institution_id)
+        if target in {OrganizationStatus.DELETION_REQUESTED, OrganizationStatus.ARCHIVED}:
+            refuse_with_subscription(self.db, institution_id, running=paid)
 
     def cancel_deletion(self, actor: UserModel) -> InstitutionModel:
         institution = self.get(lock=True)

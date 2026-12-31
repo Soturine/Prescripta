@@ -499,6 +499,10 @@ try {
     ["escuta", "/organization", "organization"],
     ["psicologia", "/", "organization-switch"],
     ["fisioterapia", "/patients/1", "portal-release"],
+    ["recepcao", "/finance?tab=charges", "finance-charge"],
+    ["admin", "/finance?tab=reports", "finance-report"],
+    ["admin", "/stock", "stock"],
+    ["escuta", "/organization", "subscription"],
   ]) {
     await login(page, role);
     await navigate(page, route);
@@ -522,6 +526,11 @@ try {
       await documents.locator("li").filter({ hasText: title }).getByRole("button", { name: "Liberar no portal" }).click();
       await page.getByRole("dialog").getByText(/^Quem vai ler/).waitFor();
     }
+    if (name === "finance-charge") {
+      await page.getByRole("button", { name: /Carlos Demonstração/ }).click();
+      await page.getByRole("dialog").getByText("Recebimento", { exact: true }).waitFor();
+    }
+    if (name === "subscription") await page.getByRole("region", { name: "Assinatura do Prescripta" }).evaluate((panel) => { panel.scrollIntoView(); window.scrollBy(0, -96); });
     if (name === "organization-switch") {
       await page.locator("details > summary").first().click();
       await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();

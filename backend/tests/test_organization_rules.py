@@ -16,7 +16,7 @@ from app.domain.organization import (
     effective_modules,
 )
 
-BASE = {Module.SCHEDULING, Module.RECORDS, Module.PORTAL}
+BASE = {Module.SCHEDULING, Module.RECORDS, Module.PORTAL, Module.FINANCE}
 
 
 @pytest.mark.parametrize(
@@ -27,7 +27,7 @@ BASE = {Module.SCHEDULING, Module.RECORDS, Module.PORTAL}
         ("complete", None, set(Module)),
         ("plano-antigo", {}, set()),
         ("practice", {"evidence": True}, BASE | {Module.EVIDENCE}),
-        # Sem agenda não há portal.
+        # Sem agenda não há portal nem cobrança.
         ("practice", {"scheduling": False}, {Module.RECORDS}),
         ("practice", {"telepatia": True, "ai": True}, BASE | {Module.AI}),
         # Ligar um módulo não liga em silêncio o que ele exige.
@@ -38,7 +38,8 @@ BASE = {Module.SCHEDULING, Module.RECORDS, Module.PORTAL}
          set(Module) - {Module.MEDICATION_SAFETY, Module.PHARMACY}),
         ("complete", {"evidence": False}, set(Module) - {Module.EVIDENCE, Module.RESEARCH}),
         ("complete", {"records": False},
-         {Module.SCHEDULING, Module.PORTAL, Module.EVIDENCE, Module.RESEARCH, Module.AI}),
+         {Module.SCHEDULING, Module.PORTAL, Module.FINANCE, Module.STOCK, Module.EVIDENCE,
+          Module.RESEARCH, Module.AI}),
     ],
 )
 def test_modules_of_a_plan(plan, overrides, expected) -> None:
@@ -79,7 +80,7 @@ def test_limits_can_be_changed_or_removed_for_one_organization() -> None:
     ],
 )
 def test_access_by_status(status, trial, expected) -> None:
-    assert access_for(status, trial, date(2027, 1, 1)) is expected
+    assert access_for(status, date(2027, 1, 1), trial) is expected
 
 
 def test_no_state_leads_to_erasure_or_back_from_it() -> None:

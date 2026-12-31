@@ -47,7 +47,11 @@
       "system.health.view",
       "schedule.configure",
       "record_template.manage",
-      "portal.manage"
+      "portal.manage",
+      "finance.receive",
+      "finance.manage",
+      "subscription.manage",
+      "stock.manage"
     ]
   },
   "medico": {
@@ -83,6 +87,7 @@
       "patient.write",
       "administration.review",
       "nursing.protocol_prescribe",
+      "stock.use",
       "prescription.check",
       "clinical_protocol.read",
       "medication.read",
@@ -109,6 +114,7 @@
       "pharmacy.intervention.write",
       "pharmacy.reconciliation.write",
       "pharmacy.formulation.review",
+      "stock.manage",
       "prescription.check",
       "report.read",
       "report.create",
@@ -222,7 +228,8 @@
     "capabilities": [
       "schedule.read_unit",
       "schedule.manage",
-      "portal.manage"
+      "portal.manage",
+      "finance.receive"
     ]
   },
   "fisioterapeuta": {

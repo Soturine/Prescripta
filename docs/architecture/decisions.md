@@ -522,3 +522,64 @@ avisos desligados e fora do horário, porque foi a pessoa quem pediu.
 
 Consequência: sem o comando rodando, nada é enviado. O que um canal real exige está em
 [mensagens](../operations/messages.md).
+
+## ADR 042 — Dinheiro do paciente e dinheiro do sistema são dois assuntos
+
+Contexto: a clínica cobra pacientes, e quem opera a instalação cobra clínicas. As duas coisas usam as mesmas palavras:
+fatura, plano, pagamento, atraso. Juntas, um atraso da clínica poderia esconder a conta de um paciente, e quem opera veria
+quem é atendido.
+
+Decisão: tabelas, serviços, telas e permissões separados. `finance.*` é o caixa da clínica e pertence à organização.
+`subscription.manage` cuida da assinatura e não abre o financeiro. Quem opera vê plano, valor e estado da assinatura, e
+nunca uma cobrança de paciente. Um lado não consulta o outro. O único ponto comum é a organização.
+
+Consequência: algumas palavras aparecem duas vezes no código. Cada tela diz de qual dinheiro fala. A ADR 013 deixava
+financeiro e estoque fora do escopo. Isso muda para o registro administrativo de um e o controle simples do outro.
+Convênio, nota fiscal e telemedicina continuam fora.
+
+## ADR 043 — O livro da clínica só cresce
+
+Contexto: um saldo editável esconde quem mudou o quê. Número com vírgula em ponto flutuante perde centavos.
+
+Decisão: todo valor é um inteiro na menor unidade da moeda, e a quantidade de casas vem da moeda. Cada fato gera um
+lançamento com duas contas que se anulam. Lançamento não é alterado nem apagado: estorno, abatimento e desfazer entram
+como lançamento novo, com motivo. Saldo negativo e baixa acima do que falta são recusados no serviço e também por
+restrição do banco. Pedido repetido com a mesma chave devolve a mesma resposta. Operações da mesma organização esperam
+uma pela outra.
+
+O fechamento soma o livro inteiro e guarda um resumo criptográfico do período. Se alguém mudar uma linha por fora do sistema, a tela
+de fechamento acusa. O resumo mostra a mudança; não a impede.
+
+O arquivo do contador leva valores e contas. Serviço e motivo ficam de fora, porque diriam algo da saúde da pessoa.
+
+Consequência: uma organização trabalha com uma moeda, fixada no primeiro lançamento. Antes dele, trocar a moeda apaga os
+preços e as linhas de extrato, porque um valor guardado não sabe a própria moeda.
+
+## ADR 044 — O estado da assinatura vem de uma pergunta, não de um aviso
+
+Contexto: fornecedores repetem avisos, entregam fora de ordem e às vezes não entregam. A volta do navegador da página de
+pagamento pode ser forjada por quem a abre.
+
+Decisão: o aviso assinado só diz que algo mudou. O sistema guarda o identificador, pergunta o estado atual ao fornecedor
+e grava a resposta. Aviso perdido é recuperado por uma conferência que faz a mesma pergunta, inclusive sobre páginas de
+pagamento ainda abertas: uma delas pode ter sido paga. Voltar da página de pagamento não muda nada. Atraso, ou renovação
+que ninguém confirmou, dá dez dias de uso normal; depois dele, e depois do fim de uma assinatura cancelada, a organização
+continua lendo e exportando tudo. Nenhum caminho apaga dado.
+
+O único fornecedor ligado é um simulador que passa pela mesma porta assinada. Fora do ambiente local, a API recusa
+iniciar com ele, porque simular pagamento seria liberar plano de graça. O projeto não define preço: quem opera cadastra.
+
+Consequência: um fornecedor real exige contrato, credencial e os passos em
+[assinatura das organizações](../operations/subscriptions.md).
+
+## ADR 045 — Documento fiscal não é simulado
+
+Contexto: nota de serviço no Brasil, guia de convênio e fatura na União Europeia têm formato, credencial e regra próprios, que mudam
+por lugar e por ano. Uma nota de mentira parece verdadeira.
+
+Decisão: o sistema não emite documento fiscal, não calcula imposto e não oferece tela que pareça fazê-lo. O recibo é
+interno e diz que não é nota. Não há sequer interface vazia para um futuro emissor: ela seria desenhada sem fonte. O que
+existe é o arquivo para o contador, com contas, valores e moeda.
+
+Consequência: um emissor entra por país, com fonte oficial vigente, ambiente de teste do órgão, credencial de quem emite e
+versão da regra gravada em cada documento.

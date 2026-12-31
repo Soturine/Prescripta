@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.6.0.
+Estado do código na versão 1.7.0.
 
 **Como ler o estado**
 
@@ -50,7 +50,20 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Séries de horários | Disponível | Repetição semanal, até 60 datas em dois anos | `test_clinic_series.py` nos dois bancos, E2E `schedule.spec.ts` |
 | Atendimento com acesso temporário ao prontuário | Disponível | Até 12 horas | E2E `schedule.spec.ts` |
 | Convite avulso para pedir horário, sem conta | Desligada | Limite por endereço de origem | [agenda](clinic-operations.md) |
-| Cobrança, convênio, telemedicina | Fora do escopo | Sem previsão | ADR 013 |
+| Convênio e telemedicina | Fora do escopo | Sem previsão | ADR 013 |
+
+## Financeiro, assinatura e estoque
+
+| Capacidade | Estado | Limite | Evidência |
+| --- | --- | --- | --- |
+| Cobrança, recebimento em partes, estorno, abatimento e crédito | Disponível | Registra o que aconteceu fora; não move dinheiro | `test_finance.py` nos dois bancos, E2E `finance.spec.ts`, ADR 043 |
+| Pacotes de sessões e repasse a quem atendeu | Disponível | Percentual sobre o que foi pago | `test_finance.py` |
+| Conciliação com extrato em CSV | Disponível | Uma pessoa confirma cada linha; sem leitura direta do banco | `test_bank_statement.py`, `test_finance.py` |
+| Fechamento de período e arquivo para o contador | Disponível | Não é contabilidade fiscal | `test_finance.py`, E2E `finance.spec.ts` |
+| Nota fiscal, guia de convênio e imposto | Fora do escopo | Exige fonte oficial e credencial por país | ADR 045 |
+| Assinatura paga pela organização: teste, troca, atraso, cancelamento | Parcial | Só fornecedor simulado; nenhum dinheiro | `test_subscriptions.py`, E2E `finance.spec.ts`, ADR 044 |
+| Conferência dos avisos da Stripe e do Asaas | Parcial | Exemplos montados pela documentação; sem conta nem chamada real | `test_billing_rules.py` |
+| Estoque de insumos por lote e validade | Disponível | Sem compras, custo ou código de barras | `test_stock.py` nos dois bancos, E2E `finance.spec.ts` |
 
 ## Portal do paciente
 

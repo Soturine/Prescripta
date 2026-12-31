@@ -2,9 +2,10 @@ import json
 from collections.abc import Generator, Iterable
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Request
-from sqlalchemy import Connection, Engine, create_engine, event, text
+from fastapi import Depends, Request
+from sqlalchemy import Connection, Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.core.config import is_local_environment, settings
@@ -57,6 +58,11 @@ def get_db(request: Request) -> Generator[Session, None, None]:
         db.close()
 
 
+# `function`: confirma a gravação antes de responder. No padrão do FastAPI a resposta sai primeiro,
+# e quem recebeu "deu certo" poderia nunca saber que o banco recusou.
+DbSession = Annotated[Session, Depends(get_db, scope="function")]
+
+
 def finish_denied_request(db: Session) -> bool:
     """Persiste somente auditorias de negação quando a UoW segue imaculada.
 
@@ -88,20 +94,18 @@ def finish_denied_request(db: Session) -> bool:
 
 
 def init_db() -> None:
-    from app.database import (  # noqa: F401
-        clinic_models,
-        message_models,
-        models,
-        portal_models,
-        record_models,
-    )
+    from app.database import tenant_tables  # noqa: F401  (registra todas as tabelas)
 
     if not is_local_environment(settings.environment):
         _verify_migration_head()
         return
+    before = set(inspect(engine).get_table_names())
     Base.metadata.create_all(bind=engine)
     if settings.database_url.startswith("sqlite"):
         _ensure_sqlite_v04_columns()
+        if "users" in before and "finance_settings" not in before:
+            with engine.begin() as connection:
+                _grant_sqlite(connection, _FINANCE_GRANTS)
 
 
 @lru_cache
@@ -257,6 +261,7 @@ def _ensure_sqlite_v04_columns() -> None:
             "series_position": "INTEGER",
             "series_detached": "BOOLEAN NOT NULL DEFAULT 0",
         },
+        "institutions": {"subscribed_until": "DATE"},
         "audit_events": {"institution_id": "VARCHAR(100)"},
         "consent_records": {"institution_id": "VARCHAR(100)"},
         "generated_reports": {"institution_id": "VARCHAR(100)"},
@@ -392,6 +397,19 @@ _PORTAL_GRANTS = (
     ("portal.manage", None, "schedule.manage"),
     ("portal.manage", None, "organization.manage"),
     ("portal.share", None, "record.write"),
+)
+
+
+# Igual às migrações ef60718293a4, f0718293a4b5 e 0718293a4b5c. A tabela que falta marca o
+# arquivo antigo.
+_FINANCE_GRANTS = (
+    ("finance.receive", None, "schedule.manage"),
+    ("finance.receive", None, "organization.manage"),
+    ("finance.manage", None, "organization.manage"),
+    ("subscription.manage", None, "organization.manage"),
+    ("stock.manage", None, "organization.manage"),
+    ("stock.manage", {"pharmacy"}, "patient.read"),
+    ("stock.use", {"nursing"}, "patient.read"),
 )
 
 

@@ -123,6 +123,31 @@ test("o mesmo visitante pede como paciente e aprova como recepção", async ({ p
   expect(problems).toEqual([]);
 });
 
+test("a recepção cobra um atendimento e uma clínica assina com pagamento simulado", async ({ page }) => {
+  const problems = await open(page);
+  await enter(page, "recepcao", /^Agenda/);
+  await go(page, "finance");
+  await page.getByRole("checkbox", { name: /Ana Exemplo/ }).check();
+  await page.getByRole("button", { name: "Criar cobrança" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Registrar recebimento" }).click();
+  await expect(page.getByRole("dialog").getByText("Quitada")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.locator("details > summary").first().click();
+  await page.getByRole("button", { name: "Encerrar sessão" }).click();
+
+  await page.getByLabel(/e-mail/i).fill("admin.escuta@prescripta.local");
+  await page.getByLabel(/senha/i).fill("AdminEscuta@12345");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Olá,/ })).toBeVisible();
+  await go(page, "organization");
+  await page.getByRole("button", { name: /^Assinar: Clínica/ }).click();
+  await page.getByRole("button", { name: "Simular pagamento aprovado" }).click();
+  await expect(page.getByText("Período de teste", { exact: true })).toBeVisible();
+  await go(page, "stock");
+  await expect(page.getByRole("heading", { level: 1, name: "Estoque de insumos" })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test("o site abre a demonstração em inglês", async ({ page }) => {
   await page.goto("./?lang=en-US");
   await expect(page.getByRole("heading", { name: "Preparing the demo" })).toBeVisible();

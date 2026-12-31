@@ -4,17 +4,15 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.reports.service import ReportNotFoundError, ReportService
 from app.repositories.audit_repository import AuditRepository
 
 router = APIRouter(prefix="/exports", tags=["exports"])
-DbSession = Annotated[Session, Depends(get_db)]
 ClinicalExporter = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.REPORT_READ)),

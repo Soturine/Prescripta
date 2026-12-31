@@ -26,6 +26,10 @@ O portal do paciente tem duas permissões. `portal.manage` cuida de convites, ac
 clínico. `portal.share` libera conteúdo e confere arquivos, só de pacientes com quem a pessoa tem vínculo. O paciente não
 tem permissão nenhuma daqui: a conta dele é outra.
 
+O dinheiro tem três permissões separadas. `finance.receive` cobra pela tabela e recebe. `finance.manage` faz o resto do
+financeiro: preços, descontos, estornos, despesas, repasses e fechamento. `subscription.manage` cuida do que a
+organização paga pelo Prescripta. No estoque de insumos, `stock.use` retira e `stock.manage` cuida do cadastro.
+
 ## Dados, auditoria, IA e autoridade
 
 Usuários, papéis e capacidades são persistidos; alterações e negações relevantes podem ser auditadas. A IA não concede acesso. A decisão do backend sobre a requisição atual é autoritativa.

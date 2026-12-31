@@ -1,11 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
 
 from app.core.auth import require_capabilities, require_operator
 from app.database.models import UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.repositories.medication_repository import MedicationRepository
 from app.schemas.counseling_schema import (
@@ -26,7 +25,6 @@ from app.services.medication_counseling_service import MedicationCounselingServi
 from app.services.medication_knowledge_service import MedicationKnowledgeService
 
 router = APIRouter(prefix="/medications", tags=["medications"])
-DbSession = Annotated[Session, Depends(get_db)]
 MedicationReader = Annotated[
     UserModel,
     Depends(require_capabilities(Capability.MEDICATION_READ)),

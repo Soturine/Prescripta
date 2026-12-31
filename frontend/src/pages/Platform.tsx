@@ -2,7 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
+import PlatformBilling from "../components/billing/PlatformBilling";
 import FormField from "../components/FormField";
 import InvitationLink from "../components/InvitationLink";
 import LoadingState from "../components/LoadingState";
@@ -11,6 +13,7 @@ import PlanUsageMeter from "../components/PlanUsageMeter";
 import Badge from "../components/ui/Badge";
 import Modal from "../components/ui/Modal";
 import StatusPanel from "../components/ui/StatusPanel";
+import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../context/AuthContext";
 import {
   createPlatformOrganization,
@@ -45,14 +48,29 @@ const NEXT: Record<OrganizationStatus, OrganizationStatus[]> = {
 const TONES = { active: "success", suspended: "warning", archived: "neutral", deletion_requested: "danger", purged: "neutral" } as const;
 const NEW = { id: "", name: "", kind: "multiprofessional" as OrganizationKind, plan: "clinic", admin_name: "", admin_email: "" };
 
+const TABS = ["organizations", "billing"] as const;
+
 export default function Platform() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "billing" ? "billing" : "organizations";
+  const plans = useQuery({ queryKey: ["platform-plans"], queryFn: fetchPlans, staleTime: Infinity });
+  return (
+    <div className="grid gap-6">
+      <PageHeader description={t("platform.description")} title={t("platform.title")} />
+      <Tabs label={t("billing.platform.tabsLabel")} onChange={(value) => setParams({ tab: value }, { replace: true })} options={TABS.map((id) => ({ id, label: t(`billing.platform.${id === "billing" ? "tab" : "organizations"}`) }))} value={tab} />
+      <div aria-labelledby={`tab-${tab}`} className="min-w-0" role="tabpanel">{tab === "billing" ? <PlatformBilling plans={plans.data ?? []} /> : <Organizations plans={plans.data ?? []} />}</div>
+    </div>
+  );
+}
+
+function Organizations({ plans }: { plans: Plan[] }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [managedId, setManagedId] = useState<string | null>(null);
-  const plans = useQuery({ queryKey: ["platform-plans"], queryFn: fetchPlans, staleTime: Infinity });
   const list = useQuery({
     queryKey: ["platform-organizations", search, page],
     queryFn: () => fetchPlatformOrganizations(search, page),
@@ -63,16 +81,14 @@ export default function Platform() {
   const managed = list.data?.items.find((item) => item.id === managedId);
 
   return (
-    <div className="grid gap-6 lg:gap-8">
-      <PageHeader
-        actions={<button className="btn-primary" onClick={() => setCreating(true)} type="button"><Plus aria-hidden="true" className="h-4 w-4" />{t("platform.new")}</button>}
-        description={t("platform.description")}
-        title={t("platform.title")}
-      />
-      <label className="grid max-w-xl gap-1.5">
-        <span className="label">{t("platform.search")}</span>
-        <input className="field" maxLength={100} onChange={(event) => { setSearch(event.target.value); setPage(1); }} type="search" value={search} />
-      </label>
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <label className="grid min-w-0 max-w-xl flex-1 basis-64 gap-1.5">
+          <span className="label">{t("platform.search")}</span>
+          <input className="field" maxLength={100} onChange={(event) => { setSearch(event.target.value); setPage(1); }} type="search" value={search} />
+        </label>
+        <button className="btn-primary" onClick={() => setCreating(true)} type="button"><Plus aria-hidden="true" className="h-4 w-4" />{t("platform.new")}</button>
+      </div>
       {list.isPending ? <LoadingState label={t("common.loading")} /> : null}
       {list.isError ? <StatusPanel actions={<button className="btn-secondary" onClick={() => void list.refetch()} type="button">{t("common.tryAgain")}</button>} title={t("platform.loadError")} tone="danger" /> : null}
       {list.data?.items.length === 0 ? <p>{t("platform.empty")}</p> : null}
@@ -100,10 +116,10 @@ export default function Platform() {
       ) : null}
 
       <Modal description={t("platform.newDescription")} onClose={() => setCreating(false)} open={creating} title={t("platform.new")}>
-        {creating ? <CreateOrganization onChange={refresh} plans={plans.data ?? []} /> : null}
+        {creating ? <CreateOrganization onChange={refresh} plans={plans} /> : null}
       </Modal>
       <Modal onClose={() => setManagedId(null)} open={Boolean(managed)} title={managed?.name ?? ""}>
-        {managed && plans.data ? <ManageOrganization key={managed.id} onChange={refresh} organization={managed} plans={plans.data} /> : null}
+        {managed && plans.length ? <ManageOrganization key={managed.id} onChange={refresh} organization={managed} plans={plans} /> : null}
       </Modal>
     </div>
   );

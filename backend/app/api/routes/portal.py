@@ -34,7 +34,7 @@ from app.database.portal_models import (
     PortalUploadModel,
 )
 from app.database.seed import DEMO_INSTITUTION, PORTAL_ACCOUNT
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.messaging import MessageStatus
 from app.domain.organization import Access
 from app.domain.portal import SESSION_VALID_FOR, PortalError
@@ -107,7 +107,6 @@ from app.services.portal_self import PortalSelf
 
 COOKIE = "prescripta_portal"
 COOKIE_PATH = f"{settings.api_prefix}/portal"
-DbSession = Annotated[Session, Depends(get_db)]
 
 router = APIRouter(prefix="/portal-admin", tags=["portal"])
 self_router = APIRouter(prefix="/portal", tags=["portal"])

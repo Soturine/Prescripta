@@ -105,7 +105,12 @@ export type Capability =
   | "record.read"
   | "record.write"
   | "record.restricted"
-  | "record_template.manage";
+  | "record_template.manage"
+  | "finance.receive"
+  | "finance.manage"
+  | "subscription.manage"
+  | "stock.use"
+  | "stock.manage";
 
 export type User = {
   id: number;

@@ -37,6 +37,8 @@ class Module(StrEnum):
     SCHEDULING = "scheduling"
     RECORDS = "records"
     PORTAL = "portal"
+    FINANCE = "finance"
+    STOCK = "stock"
     MEDICATION_SAFETY = "medication_safety"
     PHARMACY = "pharmacy"
     EVIDENCE = "evidence"
@@ -52,6 +54,7 @@ class Limit(StrEnum):
 
 MODULE_REQUIRES: dict[Module, tuple[Module, ...]] = {
     Module.PORTAL: (Module.SCHEDULING,),
+    Module.FINANCE: (Module.SCHEDULING,),
     Module.MEDICATION_SAFETY: (Module.RECORDS,),
     Module.PHARMACY: (Module.RECORDS, Module.MEDICATION_SAFETY),
     Module.RESEARCH: (Module.EVIDENCE,),
@@ -67,7 +70,7 @@ class Plan:
 
 PLANS: dict[str, Plan] = {
     "practice": Plan(
-        frozenset({Module.SCHEDULING, Module.RECORDS, Module.PORTAL}),
+        frozenset({Module.SCHEDULING, Module.RECORDS, Module.PORTAL, Module.FINANCE}),
         {Limit.USERS: 5, Limit.PATIENTS: 500, Limit.DOCUMENT_STORAGE_MB: 500},
     ),
     "clinic": Plan(
@@ -79,6 +82,8 @@ PLANS: dict[str, Plan] = {
                 Module.PHARMACY,
                 Module.EVIDENCE,
                 Module.PORTAL,
+                Module.FINANCE,
+                Module.STOCK,
             }
         ),
         {Limit.USERS: 40, Limit.PATIENTS: 10_000, Limit.DOCUMENT_STORAGE_MB: 10_000},
@@ -124,11 +129,14 @@ class Access(StrEnum):
     CLOSED = "closed"
 
 
-def access_for(status: str, trial_ends_on: date | None, today: date) -> Access:
-    """Suspender nunca esconde o prontuário de quem já podia lê-lo; só arquivar fecha a entrada."""
+def access_for(status: str, today: date, *limits: date | None) -> Access:
+    """Suspender nunca esconde o prontuário de quem já podia lê-lo; só arquivar fecha a entrada.
+
+    `limits` são os últimos dias com gravação: o fim do período de avaliação e o da assinatura.
+    """
 
     if status == OrganizationStatus.ACTIVE:
-        ended = trial_ends_on is not None and today > trial_ends_on
+        ended = any(limit is not None and today > limit for limit in limits)
         return Access.READ_ONLY if ended else Access.FULL
     if status in {OrganizationStatus.SUSPENDED, OrganizationStatus.DELETION_REQUESTED}:
         return Access.READ_ONLY

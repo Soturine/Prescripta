@@ -82,7 +82,7 @@ The interface also works in English; these captures are in Portuguese.
 
 <img src="docs/assets/readme/missing-data.png" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
 
-The [35 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
+The [39 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
 [one-minute captioned video](docs/assets/current/overview.mp4). All of it comes from the real system, through a
 [script](docs/assets/README.md).
 
@@ -97,13 +97,14 @@ The [35 full images](docs/assets/current/) include dark theme, English and mobil
 | Security and privacy | [Object-level authorization](backend/app/services/object_authorization.py) and [threat model](docs/security/threat-model.md) |
 | Several clinics in one database | [A row policy on every owned table](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [tested table by table](backend/tests/test_row_level_security.py) |
 | A patient portal with no shortcut into the record | [Only what someone released appears](docs/architecture/decisions.md#adr-040--só-aparece-o-que-alguém-liberou), with [swapped-access attempts](backend/tests/test_portal_content.py) |
+| Money kept as entries nobody can edit | [The clinic ledger only grows](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), with [simultaneous payments on PostgreSQL](backend/tests/test_finance.py) |
 | Measured document reading | [Hits and misses by kind of page](docs/validation/document-reading.md), from a clean PDF to a dirty scan |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 1,300 backend tests, 237 interface tests and 71 browser tests, repeated by
+There are more than 1,600 backend tests, 292 interface tests and 74 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
@@ -123,6 +124,7 @@ The real state of each feature, with its limit and the test that covers it, is i
 | [Schedule](docs/user-guide/schedule.md) | Book, reschedule, check in, record no-shows, keep a waitlist and book repeating visits. The database prevents two bookings at the same time. |
 | [Visit records](docs/user-guide/records.md) | A form for each profession, signed so the text cannot change. A restricted psychology record opens only for its keeper. |
 | [Patient portal](docs/user-guide/patient-portal.md) | Invite who gets in, release each document and answer requests. Patients have [their own address and account](docs/user-guide/portal-for-patients.md). |
+| [Finance](docs/user-guide/finance.md) | Charge a visit, receive in parts, refund and close the month. History is never erased. No money moves through the system. |
 | [Patients](docs/user-guide/patients.md) | Profile, timeline and care team. Opens only for people with a care relationship. |
 | [Letters and documents](docs/user-guide/clinical-documents.md) | Read a PDF, text or scanned page and accept it item by item, with the source excerpt. |
 | Medications | Catalog by active ingredient, brands, dose policies and a curation queue. |
@@ -233,7 +235,9 @@ Details are in [architecture](docs/architecture/overview.md), the
 - It is not a FHIR server and does not implement CDS Hooks or SMART App Launch. The OMOP CDM 5.4 adapter is
   partial.
 - It does not read handwriting. Printed scans are read on the server itself, and each number must be checked.
-- It does not bill or handle insurance. Notices to patients are simulated: no message goes out.
+- It does not move money, issue tax documents or handle insurance. Finance records what was already paid, and the
+  subscription to the system itself is simulated.
+- Notices to patients are simulated: no message goes out.
 
 The full list is in [known limitations](docs/product/known-limitations.md). The regulatory context is in the
 [external references](docs/benchmark/external-references-2026-12.md).

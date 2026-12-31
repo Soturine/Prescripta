@@ -13,7 +13,7 @@ o ponto de retomada.
 | [Manifesto](RUN_MANIFEST.json) | Comandos, versões e resultados |
 | [Comparação com outros produtos](../../benchmark/saas-platform-landscape.md) | O que foi aproveitado como ideia |
 
-As decisões estão nas ADR 028 a 041 em [decisões](../../architecture/decisions.md).
+As decisões estão nas ADR 028 a 045 em [decisões](../../architecture/decisions.md).
 
 ## v1.4.0: pedido e entrega
 
@@ -81,6 +81,24 @@ As decisões estão nas ADR 028 a 041 em [decisões](../../architecture/decision
 | Calendário | Entregue como arquivo | O paciente salva o horário no telefone. Não há sincronização |
 | Fluxo completo, com tentativa de acesso trocado | Entregue | `frontend/e2e/patient-portal.spec.ts` e `test_portal_content.py` |
 | Portal na demonstração do navegador | Entregue | Mesma aba e mesmo banco |
+
+## v1.7.0: pedido e entrega
+
+| Pedido | Situação | Onde está |
+| --- | --- | --- |
+| Separar dinheiro da clínica e dinheiro do sistema | Entregue | ADR 042. Tabelas, permissões e telas próprias |
+| Preços, contas a receber e a pagar, recibo interno | Entregue | [Financeiro](../../user-guide/finance.md) |
+| Pagamento em partes, estorno, crédito, pacotes e repasses | Entregue | ADR 043. Correção só por lançamento novo |
+| Conciliação e fechamento | Entregue | Extrato em CSV, confirmado por uma pessoa |
+| Moeda e valor inteiro, saldo nunca negativo, sem baixa dupla | Entregue | Serviço e restrição do banco, com pagamentos simultâneos nos testes do PostgreSQL |
+| Indicadores e exportação auditável | Entregue | Totais saem do livro. O arquivo do contador não diz o serviço |
+| Plano, assinatura, teste, fatura, troca e cancelamento | Entregue com fornecedor simulado | ADR 044 e [assinatura](../../operations/subscriptions.md) |
+| Aviso assinado, repetido, atrasado e fora de ordem | Entregue | `test_subscriptions.py` |
+| Integração real com Stripe, Asaas ou Mercado Pago | Não ligada | Não havia credencial de teste autorizada. Stripe e Asaas têm conferência de aviso por documentação |
+| Nota fiscal, guia de convênio e imposto | Não existe | ADR 045. Exige fonte oficial e credencial por país |
+| Estoque por lote e validade | Entregue | [Estoque](../../user-guide/stock.md), separado dos medicamentos |
+| Duas organizações, plano limitado e amplo, do teste ao cancelamento sem perda | Entregue | `frontend/e2e/finance.spec.ts` |
+| Demonstração do navegador | Entregue | `frontend/demo/e2e/demo.spec.ts` |
 
 ## O que esta evidência não prova
 

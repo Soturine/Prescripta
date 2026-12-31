@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-31
+
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Administration and reception accounts receive the finance permissions; nursing,
+  pharmacy and administration receive the stock ones.
+- Organizations whose plan includes finance or stock see the new modules. The operator can turn them off in
+  **Platform**.
+- `PRESCRIPTA_BILLING_PROVIDER` is new. Leave it empty: the simulator runs only locally, and any other environment has no
+  online subscription.
+
+### Added
+
+- Clinic finance: price list by service, charges from the schedule, partial payments, refunds, discounts, patient
+  credit, session packages, expenses, payouts to professionals, matching with a bank statement, period closing and a
+  file for the accountant. No money moves through the system and no tax document is issued.
+- Every amount is a whole number in the smallest unit of the currency, and every fact is an entry that is never edited.
+  Corrections are new entries with a reason.
+- Subscriptions paid by each organization, with a simulated provider: trial, monthly or yearly, upgrade, downgrade, late
+  payment and cancellation. The state always comes from asking the provider, so repeated or late notices do no harm.
+  Reading and exporting data is never blocked.
+- Supplies stock by lot and expiry date, kept apart from the medication catalog. What expires first leaves first, and
+  an expired lot cannot be used.
+
+### Changed
+
+- The tab strip keeps the open tab in view on narrow screens.
+- Buttons with a longer spoken name now always contain the visible text, so voice control finds them.
+
+### Fixed
+
+- The API now finishes saving before it answers. Until v1.6.0 the answer left first, so a save the database refused at the
+  last moment was reported as done, and an immediate second request could miss what had just been saved.
+
 ## [1.6.0] - 2026-12-31
 
 ### Upgrade notes

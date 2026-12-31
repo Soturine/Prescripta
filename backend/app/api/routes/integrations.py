@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.pagination import PageParams
 from app.core.auth import require_any_capability, require_capabilities
 from app.database.models import ClinicalImportBatchModel, ClinicalSourceRecordModel, UserModel
-from app.database.session import get_db
+from app.database.session import DbSession
 from app.domain.user import Capability
 from app.integrations.adapters.csv.csv_importer import CsvImporter
 from app.integrations.adapters.fhir.fhir_bundle_importer import FhirBundleImporter
@@ -33,7 +33,6 @@ from app.services.canonical_json import canonical_sha256
 from app.services.object_authorization import ObjectAuthorizationService
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
-DbSession = Annotated[Session, Depends(get_db)]
 ImportReader = Annotated[
     UserModel,
     Depends(
