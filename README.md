@@ -94,10 +94,10 @@ As [29 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Várias clínicas no mesmo banco | [Uma política de linha em cada tabela com dono](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [testada tabela por tabela](backend/tests/test_row_level_security.py) |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
-| Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
+| Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 850 testes no backend, 151 na interface e 48 no navegador, repetidos pela
+São mais de 970 testes no backend, 166 na interface e 53 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 

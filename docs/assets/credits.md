@@ -1,5 +1,10 @@
 # Créditos de Assets
 
+## v1.4.0
+
+Mesmas fontes, ícones e script da v1.3.1. As capturas de `docs/assets/current/` e `docs/assets/v1.4.0/` foram
+refeitas com esta versão e ganharam três telas: plataforma, organização e troca de organização.
+
 ## v1.3.1
 
 Mesmas fontes, ícones e script da v1.3.0. As capturas de `docs/assets/current/` e `docs/assets/v1.3.1/` foram
