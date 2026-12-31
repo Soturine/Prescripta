@@ -239,6 +239,11 @@ def _ensure_sqlite_v04_columns() -> None:
             "source_hash": "VARCHAR(64)",
             "model_name": "VARCHAR(160)",
         },
+        "clinic_appointments": {
+            "series_id": "INTEGER",
+            "series_position": "INTEGER",
+            "series_detached": "BOOLEAN NOT NULL DEFAULT 0",
+        },
         "audit_events": {"institution_id": "VARCHAR(100)"},
         "consent_records": {"institution_id": "VARCHAR(100)"},
         "generated_reports": {"institution_id": "VARCHAR(100)"},
@@ -264,6 +269,12 @@ def _ensure_sqlite_v04_columns() -> None:
                     connection.execute(
                         text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_spec}")
                     )
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_clinic_appointment_series "
+                "ON clinic_appointments (series_id, series_position)"
+            )
+        )
         _allow_unanswered_sqlite_flags(connection)
         _separate_sqlite_identities(connection)
         _open_sqlite_records(connection)

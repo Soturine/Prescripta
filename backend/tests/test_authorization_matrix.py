@@ -310,8 +310,12 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "practitioner_id": s["doctor"],
     },
 }
-# Exige horário livre; `test_clinic_operations` cobre a instituição com a agenda montada.
-ELSEWHERE = {("POST", "/api/clinic/appointments")}
+# Exige horário livre; `test_clinic_operations` e `test_clinic_series` cobrem com a agenda montada.
+ELSEWHERE = {
+    ("POST", "/api/clinic/appointments"),
+    ("POST", "/api/clinic/series"),
+    ("POST", "/api/clinic/series/preview"),
+}
 
 
 def _touches_a_patient(path: str, operation: dict) -> bool:

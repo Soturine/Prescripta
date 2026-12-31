@@ -12,6 +12,7 @@ from app.database.clinic_models import (
     ClinicAvailabilityModel,
     ClinicLocationModel,
     ClinicResourceModel,
+    ClinicSeriesModel,
     ClinicServiceModel,
 )
 from app.database.models import (
@@ -1730,13 +1731,24 @@ def _seed_clinic(db: Session) -> None:
     day = today + timedelta(days=1)
     while day.weekday() > 4:
         day += timedelta(days=1)
-    for patient, practitioner, service, clock, status in (
-        (patients[0], doctor, consultation, time(9), "scheduled"),
-        (patients[1], doctor, follow_up, time(10), "confirmed"),
-        (patients[1], psychologist, consultation, time(14), "scheduled"),
-        (patients[0], psychologist, follow_up, time(15), "requested"),
+    weekly = ClinicSeriesModel(
+        institution_id="demo",
+        every_weeks=1,
+        count=4,
+        first_date=day,
+        created_by_user_id=reception.id,
+    )
+    db.add(weekly)
+    db.flush()
+    for patient, practitioner, service, clock, status, position in (
+        (patients[0], doctor, consultation, time(9), "scheduled", None),
+        (patients[1], doctor, follow_up, time(10), "confirmed", None),
+        (patients[1], psychologist, consultation, time(14), "scheduled", None),
+        (patients[0], psychologist, follow_up, time(15), "requested", None),
+        *((patients[0], psychologist, consultation, time(16), "scheduled", n) for n in range(1, 5)),
     ):
-        starts_at = datetime.combine(day, clock, tzinfo=tz).astimezone(UTC)
+        date_ = day + timedelta(weeks=(position or 1) - 1)
+        starts_at = datetime.combine(date_, clock, tzinfo=tz).astimezone(UTC)
         ends_at = starts_at + timedelta(minutes=service.duration_minutes)
         appointment = ClinicAppointmentModel(
             institution_id="demo",
@@ -1748,6 +1760,8 @@ def _seed_clinic(db: Session) -> None:
             ends_at=ends_at,
             occupied_until=ends_at + timedelta(minutes=service.buffer_minutes),
             status=status,
+            series_id=weekly.id if position else None,
+            series_position=position,
             created_by_user_id=reception.id,
         )
         db.add(appointment)

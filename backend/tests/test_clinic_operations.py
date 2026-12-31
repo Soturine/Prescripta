@@ -334,7 +334,7 @@ def test_block_hides_slots_and_reports_existing_bookings(clinic: Clinic) -> None
         "/api/clinic/slots", headers=clinic.headers["reception"], params=params
     ).json()
     assert {slot["practitioner"]["id"] for slot in slots} == {clinic.ids["other_doctor"]}
-    assert clinic.book(10).json()["detail"]["code"] == "outside_availability"
+    assert clinic.book(10).json()["detail"]["code"] == "blocked"
 
 
 def test_failed_reschedule_keeps_the_old_slot(clinic: Clinic) -> None:

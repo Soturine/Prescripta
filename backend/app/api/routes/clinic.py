@@ -16,7 +16,12 @@ from app.database.clinic_models import (
 )
 from app.database.models import PatientModel, UserModel
 from app.database.session import get_db
-from app.domain.clinic import AppointmentStatus, ClinicError, SlotConflictError
+from app.domain.clinic import (
+    AppointmentStatus,
+    ClinicError,
+    SeriesConflictError,
+    SlotConflictError,
+)
 from app.domain.user import Capability
 from app.schemas.clinic_schema import (
     AppointmentCreate,
@@ -46,6 +51,12 @@ from app.schemas.clinic_schema import (
     ResourceRead,
     ScheduleDate,
     ScheduleInstant,
+    SeriesCancel,
+    SeriesChange,
+    SeriesDateRead,
+    SeriesMove,
+    SeriesPlan,
+    SeriesRead,
     ServiceCreate,
     ServiceRead,
     SlotRead,
@@ -53,6 +64,7 @@ from app.schemas.clinic_schema import (
     WaitlistRead,
 )
 from app.services.auth_throttle import LoginThrottle
+from app.services.clinic_series import ClinicSeries
 from app.services.clinic_service import SCHEDULE_CAPABILITIES, ClinicNotFoundError, ClinicService
 
 router = APIRouter(prefix="/clinic", tags=["clinic-operations"])
@@ -95,6 +107,11 @@ def _http_errors() -> Generator[None, None, None]:
         yield
     except ClinicNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except SeriesConflictError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={"code": exc.code, "message": str(exc), "dates": exc.dates},
+        ) from exc
     except SlotConflictError as exc:
         raise HTTPException(
             status.HTTP_409_CONFLICT, detail={"code": exc.code, "message": str(exc)}
@@ -247,6 +264,38 @@ def book_appointment(
 ) -> Any:
     with _http_errors():
         return service.book(payload, idempotency_key)
+
+
+@router.post("/series/preview", response_model=list[SeriesDateRead])
+def preview_series(payload: SeriesPlan, service: Manager) -> Any:
+    """Diz data por data o que impede a série. Não grava nada."""
+
+    with _http_errors():
+        return ClinicSeries(service).preview(payload)
+
+
+@router.post("/series", response_model=SeriesRead, status_code=status.HTTP_201_CREATED)
+def book_series(
+    payload: SeriesPlan,
+    service: Manager,
+    idempotency_key: Annotated[
+        str | None, Header(alias="Idempotency-Key", min_length=8, max_length=160)
+    ] = None,
+) -> Any:
+    with _http_errors():
+        return {"appointments": ClinicSeries(service).create(payload, idempotency_key)}
+
+
+@router.post("/appointments/{appointment_id}/series/move", response_model=SeriesChange)
+def move_series(appointment_id: int, payload: SeriesMove, service: Manager) -> Any:
+    with _http_errors():
+        return ClinicSeries(service).move(appointment_id, payload)
+
+
+@router.post("/appointments/{appointment_id}/series/cancel", response_model=SeriesChange)
+def cancel_series(appointment_id: int, payload: SeriesCancel, service: Manager) -> Any:
+    with _http_errors():
+        return ClinicSeries(service).cancel(appointment_id, payload)
 
 
 @router.post("/appointments/{appointment_id}/transition", response_model=AppointmentRead)

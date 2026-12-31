@@ -74,6 +74,14 @@ class SlotConflictError(ClinicError):
     """O horário já está ocupado, ou o registro mudou desde a leitura."""
 
 
+class SeriesConflictError(SlotConflictError):
+    """Nada foi marcado: quem chama decide o que fazer com cada data."""
+
+    def __init__(self, dates: list[dict[str, str]]) -> None:
+        super().__init__("series_conflict", "Algumas datas da série não podem ser marcadas.")
+        self.dates = dates
+
+
 def next_status(current: str, action: str) -> str:
     target = TRANSITIONS.get((current, action))
     if target is None:
@@ -104,6 +112,15 @@ def local_instant(day: date, clock: time, tz: ZoneInfo) -> datetime | None:
     return instant if instant.astimezone(tz).replace(tzinfo=None) == datetime.combine(
         day, clock
     ) else None
+
+
+def series_dates(
+    first: date, clock: time, *, every_weeks: int, count: int, tz: ZoneInfo
+) -> list[tuple[date, datetime | None]]:
+    """Mesma hora local em toda data. None marca o dia em que essa hora não existe."""
+
+    days = (first + timedelta(weeks=every_weeks * index) for index in range(count))
+    return [(day, local_instant(day, clock, tz)) for day in days]
 
 
 @dataclass(frozen=True)

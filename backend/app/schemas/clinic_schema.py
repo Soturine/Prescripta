@@ -201,6 +201,68 @@ class AppointmentCreate(StrictModel):
     waitlist_id: int | None = None
 
 
+MAX_SERIES_WEEKS = 104
+
+
+class SeriesPlan(StrictModel):
+    """Repetição semanal. Encaixe fica de fora: uma série precisa caber na disponibilidade."""
+
+    patient_id: int
+    practitioner_id: int
+    location_id: int
+    service_id: int
+    resource_id: int | None = None
+    starts_at: ScheduleInstant
+    reminder_opt_in: bool = False
+    every_weeks: int = Field(ge=1, le=12)
+    count: int = Field(ge=2, le=60, description="Datas previstas, contando as puladas.")
+    skip_dates: list[ScheduleDate] = Field(
+        default_factory=list,
+        max_length=60,
+        description="Datas que quem marca decidiu pular. O servidor nunca pula sozinho.",
+    )
+
+    @model_validator(mode="after")
+    def bounded(self) -> SeriesPlan:
+        if self.every_weeks * (self.count - 1) > MAX_SERIES_WEEKS:
+            raise ValueError("A série não pode passar de dois anos.")
+        return self
+
+
+class SeriesDateRead(BaseModel):
+    date: ScheduleDate
+    starts_at: UtcDatetime | None = Field(description="Nulo quando a hora não existe nesse dia.")
+    problem: str | None
+
+
+class SeriesMove(StrictModel):
+    starts_at: ScheduleInstant = Field(description="Novo horário desta data.")
+    practitioner_id: int | None = None
+    expected_version: int = Field(ge=1)
+    reason_code: ReasonCode
+
+
+class SeriesCancel(StrictModel):
+    expected_version: int = Field(ge=1)
+    reason_code: ReasonCode
+
+
+class SeriesChange(BaseModel):
+    changed: int
+    kept: list[int] = Field(
+        description="Compromissos da série que ficaram como estavam: já começaram, já passaram ou "
+        "foram remarcados um a um."
+    )
+
+
+class SeriesPlace(BaseModel):
+    id: int
+    every_weeks: int
+    count: int
+    position: int
+    detached: bool
+
+
 class AppointmentTransition(StrictModel):
     action: Literal["approve", "confirm", "check_in", "cancel", "no_show"]
     expected_version: int = Field(ge=1)
@@ -240,6 +302,11 @@ class AppointmentRead(BaseModel):
     service: ServiceRead
     resource: ResourceRead | None
     encounter: EncounterRead | None
+    series: SeriesPlace | None
+
+
+class SeriesRead(BaseModel):
+    appointments: list[AppointmentRead]
 
 
 class AppointmentEventRead(BaseModel):

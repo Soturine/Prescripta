@@ -109,6 +109,12 @@ def test_the_local_file_receives_the_same_change_once(tmp_path, monkeypatch) -> 
     )
     session_module.init_db()
     _check_new(engine)
+    inspector = sa.inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("clinic_appointments")}
+    assert {"series_id", "series_position", "series_detached"} <= columns
+    assert "uq_clinic_appointment_series" in {
+        index["name"] for index in inspector.get_indexes("clinic_appointments")
+    }
     # O que a administração tirar depois continua fora ao abrir de novo.
     with engine.begin() as connection:
         connection.exec_driver_sql("UPDATE users SET capabilities = '[]' WHERE id = 1")
