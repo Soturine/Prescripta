@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.6.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.7.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -60,6 +60,18 @@ clínico.
 - Pedido de exclusão é respondido por uma pessoa. Nada é apagado sozinho.
 - Foto em HEIC só é aceita quando o próprio navegador sabe abri-la.
 
+## Financeiro, assinatura e estoque
+
+- Nenhum dinheiro passa pelo sistema. O financeiro registra o que já aconteceu no banco, no caixa ou na maquininha.
+- Não emite nota fiscal, guia de convênio nem cálculo de imposto. O recibo é interno.
+- Cada organização usa uma moeda, fixada no primeiro lançamento. Não há câmbio.
+- A conciliação lê só CSV com data, valor e descrição. OFX e conexão com banco não existem.
+- A conta de assinatura é simulada. Os exemplos de aviso da Stripe e do Asaas foram montados pela documentação, sem
+  conta nem chamada real.
+- A conferência das assinaturas depende de alguém acionar. Não há tarefa periódica.
+- O resumo do período fechado acusa mudança feita por fora. Quem controla o banco pode refazê-lo.
+- O estoque não dá baixa sozinho pelo atendimento e não tem compras nem custo.
+
 ## Agenda
 
 - A repetição é só semanal e não há calendário externo.
@@ -81,7 +93,7 @@ clínico.
   isolamento é só da aplicação.
 - Convites não são enviados por e-mail, e a posse do e-mail não é confirmada.
 - Sem login por SSO ou OIDC. Quem opera a plataforma não tem acesso de suporte ao conteúdo.
-- Planos e limites são exemplos sem preço. Não há cobrança.
+- Planos e limites são exemplos. O projeto não define preço, e a cobrança da assinatura é simulada.
 - Apagar uma organização não alcança cópias de segurança, e o sistema não controla o prazo legal de guarda.
 - O hash da decisão revela alteração acidental ou parcial. Quem controla o banco pode trocar o registro e
   recalcular o hash.

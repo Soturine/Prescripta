@@ -93,6 +93,7 @@ As [35 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Segurança e privacidade | [Autorização por objeto](backend/app/services/object_authorization.py) e [modelo de ameaça](docs/security/threat-model.md) |
 | Várias clínicas no mesmo banco | [Uma política de linha em cada tabela com dono](docs/architecture/decisions.md#adr-029--o-banco-protege-tudo-o-que-tem-dono), [testada tabela por tabela](backend/tests/test_row_level_security.py) |
 | Portal do paciente sem atalho para o prontuário | [Só aparece o que alguém liberou](docs/architecture/decisions.md#adr-040--só-aparece-o-que-alguém-liberou), com [tentativas de acesso trocado](backend/tests/test_portal_content.py) |
+| Dinheiro em lançamentos que não se apagam | [O livro da clínica só cresce](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), com [pagamentos simultâneos no PostgreSQL](backend/tests/test_finance.py) |
 | Leitura de documentos medida | [Acertos e erros por tipo de página](docs/validation/document-reading.md), do PDF limpo ao digitalizado sujo |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
@@ -119,6 +120,7 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | [Agenda](docs/user-guide/schedule.md) | Marcar, remarcar, registrar chegada e falta, lista de espera e séries que se repetem. O banco impede duas reservas no mesmo horário. |
 | [Registros de atendimento](docs/user-guide/records.md) | O formulário de cada profissão, com assinatura que não deixa o texto mudar. O registro restrito da psicologia só abre para quem o guarda. |
 | [Portal do paciente](docs/user-guide/patient-portal.md) | Convidar quem entra, liberar cada documento e responder pedidos. O paciente tem [endereço e conta próprios](docs/user-guide/portal-for-patients.md). |
+| [Financeiro](docs/user-guide/finance.md) | Cobrar um atendimento, receber em partes, estornar e fechar o mês. O histórico não se apaga. Nenhum dinheiro passa pelo sistema. |
 | [Pacientes](docs/user-guide/patients.md) | Perfil, linha do tempo e equipe. Só abre para quem tem vínculo. |
 | [Laudos e documentos](docs/user-guide/clinical-documents.md) | Ler PDF, texto ou página digitalizada e aceitar item por item, com o trecho de origem. |
 | Medicamentos | Catálogo por princípio ativo, marcas, políticas de dose e fila de curadoria. |
@@ -228,7 +230,9 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 - Não cobre todos os medicamentos: o catálogo tem poucas dezenas de substâncias.
 - Não é um servidor FHIR nem implementa CDS Hooks ou SMART App Launch. O adaptador OMOP CDM 5.4 é parcial.
 - Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
-- Não cobra e não fatura convênio. Os avisos ao paciente são simulados: nenhuma mensagem sai.
+- Não move dinheiro, não emite nota fiscal e não fatura convênio. O financeiro anota o que já foi pago, e a assinatura do
+  próprio sistema é simulada.
+- Os avisos ao paciente são simulados: nenhuma mensagem sai.
 
 As [limitações conhecidas](docs/product/known-limitations.md) trazem a lista completa. O enquadramento
 regulatório está nas [referências externas](docs/benchmark/external-references-2026-12.md).

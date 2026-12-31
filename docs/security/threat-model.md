@@ -69,6 +69,13 @@ API ── policy + autorização por objeto ── PostgreSQL
 | conteúdo sai do prontuário sem querer | portal só lê liberações; campo reservado e complemento posterior ficam fora; registro restrito é recusado (ADR 040) | quem libera pode escolher o item errado |
 | mensagem revela que a pessoa é paciente | texto neutro, sem serviço, profissional, paciente ou conteúdo; nome do remetente definido pela clínica | o nome que a clínica escolhe pode revelar a especialidade |
 | confirmação de entrega falsa ou repetida | HMAC do corpo com horário, evento único, recusa sem segredo configurado (ADR 041) | segredo compartilhado com o fornecedor |
+| recepção dá desconto, muda preço ou devolve dinheiro sem autorização | valor vem da tabela no servidor; desconto, preço e estorno exigem outra permissão; cada lançamento tem autor e auditoria | quem administra pode tudo dentro da própria clínica |
+| pagamento ou estorno contado duas vezes | chave de idempotência, trava por organização e restrição de saldo no banco (ADR 043) | quem lança duas vezes de propósito com chaves diferentes, até o limite do saldo |
+| alteração do livro direto no banco | duas contas por lançamento e resumo do período fechado | o resumo acusa; quem controla o banco pode refazê-lo |
+| número de cartão digitado em campo livre | sequência válida de cartão é recusada em referência, descrição e motivo | número partido em pedaços |
+| aviso de pagamento falso, repetido ou fora de ordem | assinatura do corpo exato com horário, identificador único e estado lido no fornecedor (ADR 044) | o único fornecedor é o simulador |
+| clínica libera plano para si sem pagar | plano só muda pela resposta do fornecedor; simulador recusado fora do ambiente local | quem opera o servidor local |
+| arquivo do contador revela saúde | sem serviço nem motivo; download na auditoria | o nome de quem pagou continua no arquivo |
 | dado de uma sessão aparece na seguinte | cache do navegador descartado na troca de sessão e entre abas | extensões do navegador estão fora do controle |
 | indisponibilidade/DoS | paginação, limites de payload, timeout/retry/circuit breaker compartilhado | quotas por tenant, fila e testes de carga distribuída pendem |
 | segredo/default em produção | startup falha com segredo demo, SQLite, auto-seed, CORS local ou criptografia ausente | deployment precisa fornecer secret manager, TLS e observabilidade |

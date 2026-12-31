@@ -40,6 +40,8 @@ Nenhum item foi avaliado por comitê clínico externo.
 | H-33 | paciente lê um registro que já foi corrigido | maior | a leitura avisa que existe complemento posterior e a equipe vê o mesmo aviso; `test_portal_content.py` | depende de alguém liberar de novo |
 | H-34 | exame enviado entra no prontuário da pessoa errada | maior | espera conferência humana, com o nome do paciente e de quem enviou; o aceite exige abrir o arquivo na tela | quem confere pode errar |
 | H-35 | lembrete não sai e a pessoa falta | moderada | nova tentativa, lista do que não saiu e aviso de canal simulado na tela | sem o comando de envio rodando, nada sai |
+| H-36 | falta de pagamento impede a equipe de ler o prontuário | catastrófica | atraso, cancelamento e suspensão nunca bloqueiam leitura nem exportação; `test_subscriptions.py`, E2E `finance.spec.ts` | gravar novos registros para depois de 10 dias de atraso |
+| H-37 | material vencido é usado | maior | lote vencido não sai para uso e aparece na lista; `test_stock.py` | depende de a validade ter sido digitada certo |
 
 ## Critério de liberação
 

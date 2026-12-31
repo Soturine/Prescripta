@@ -4,6 +4,7 @@
 - [Docker e Compose](docker.md)
 - [Operar várias organizações](organizations.md)
 - [Mensagens do portal](messages.md)
+- [Assinatura das organizações](subscriptions.md)
 - [Resposta a incidentes](incident-response.md)
 - [Migrations e PostgreSQL](../architecture/transaction-boundaries.md)
 - [Modelo de ameaça](../security/threat-model.md)

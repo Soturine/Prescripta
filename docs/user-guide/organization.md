@@ -24,6 +24,19 @@ Se a senha atual foi criada por outra pessoa, a tela pede uma nova, que passa a 
 **Organização** mostra os módulos ativos e o uso de cada limite. Quem opera a instalação muda o plano. Passar do limite
 só impede incluir mais; nada é apagado.
 
+## Assinatura do Prescripta
+
+Mostra o plano que a organização paga pelo sistema, a data de renovação e as faturas. **O pagamento é simulado:** nenhum
+dinheiro se move e nenhum cartão é pedido.
+
+- Escolher um plano abre a página de pagamento. O plano muda quando o pagamento é confirmado, não ao voltar dela.
+- Plano mais caro vale na hora. Mais barato, no próximo período. Antes de trocar, a tela lista os módulos que deixam de
+  aparecer e os limites que já estão acima.
+- Se um pagamento falhar, dá para trabalhar por mais 10 dias. Depois, só consultar e exportar.
+- Cancelar vale para o fim do período pago. Nada é apagado, e a exportação continua liberada.
+
+O que a clínica cobra dos pacientes fica no [Financeiro](finance.md).
+
 ## Levar os dados
 
 Em **Organização**, **Exportar tudo** pede a sua senha e baixa um ZIP com todos os registros e documentos. O arquivo contém o
@@ -40,5 +53,5 @@ sistema não verifica essa obrigação.
 | Mensagem | O que fazer |
 | --- | --- |
 | Este módulo não está ativo na organização | Peça a quem opera a instalação para ligar o módulo |
-| A organização está em modo de leitura | O teste acabou, houve suspensão ou há um pedido de exclusão aberto |
+| A organização está em modo de leitura | O teste acabou, a assinatura terminou ou está sem pagamento, houve suspensão ou há um pedido de exclusão aberto |
 | Convide outra pessoa para a administração antes desta mudança | A organização não pode ficar sem quem a administre |

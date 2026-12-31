@@ -17,7 +17,7 @@ reprova.
 ```powershell
 python scripts/openapi_contract.py write      # depois de mudar uma rota ou schema
 python scripts/openapi_contract.py compat     # compara com a última release
-python scripts/openapi_contract.py release openapi-v1.6.0.json
+python scripts/openapi_contract.py release openapi-v1.7.0.json
 ```
 
 Depois de publicar uma release, a próxima versão troca `baseline_tag`, `baseline_path` e
