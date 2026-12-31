@@ -2895,7 +2895,7 @@
       "purged": "Excluída"
     },
     "export": "Exportar e encerrar",
-    "exportDescription": "O arquivo reúne tudo o que é da organização: prontuários, notas restritas, documentos, agenda e auditoria. Guarde-o em local protegido. A exportação fica registrada na auditoria.",
+    "exportDescription": "O arquivo reúne tudo o que é da organização: prontuários, documentos, agenda e auditoria. Registros restritos da psicologia saem sem o texto. Guarde-o em local protegido. A exportação fica registrada na auditoria.",
     "passwordHint": "Pedida de novo porque a ação envolve o prontuário inteiro.",
     "exportAction": "Exportar tudo",
     "exporting": "Preparando o arquivo...",

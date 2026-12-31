@@ -36,7 +36,7 @@ LANGUAGES = (
 CAPTIONS = {
     "pt-BR": ASSETS / "overview.pt-BR.vtt",
     "en-US": ASSETS / "overview.en-US.vtt",
-    "es-ES": SOURCE / "overview.es-ES.vtt",
+    "es-ES": ASSETS / "overview.es-ES.vtt",
 }
 STEPS = {"s1": "schedule", "s2": "document-review", "s3": "clinical-result", "s4": "reports"}
 GALLERY = {
@@ -53,6 +53,7 @@ GALLERY = {
     "g11": "portal-release",
     "g12": "finance-charge",
     "g13": "connections",
+    "g14": "dashboard-es-ES",
 }
 
 

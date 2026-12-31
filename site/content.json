@@ -88,6 +88,7 @@
   "g11": ["Fisioterapia: quem vai ler, antes de liberar ao paciente", "Physiotherapy: who will read it, before releasing to the patient", "Fisioterapia: quién lo va a leer, antes de compartirlo con el paciente"],
   "g12": ["Recepção: cobrança paga em parte, com o histórico", "Front desk: a charge paid in part, with its history", "Recepción: cargo cobrado en parte, con su historial"],
   "g13": ["Administração: o que outro sistema poderá ver, antes de aprovar", "Administration: what another system may see, before approving", "Administración: lo que otro sistema podrá ver, antes de aprobar"],
+  "g14": ["Visão geral em espanhol", "Overview in Spanish", "Vista general en español"],
   "zoom": ["Ampliar imagem", "Enlarge image", "Ampliar imagen"],
   "close": ["Fechar", "Close", "Cerrar"],
   "quality_title": ["O que foi verificado", "What was verified", "Lo que se ha verificado"],

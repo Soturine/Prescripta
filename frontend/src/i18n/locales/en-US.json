@@ -2895,7 +2895,7 @@
       "purged": "Deleted"
     },
     "export": "Export and close",
-    "exportDescription": "The file holds everything that belongs to the organization: health records, restricted notes, documents, schedule and audit trail. Keep it in a protected place. The export is recorded in the audit trail.",
+    "exportDescription": "The file holds everything that belongs to the organization: health records, documents, schedule and audit trail. Restricted psychology records leave without their text. Keep it in a protected place. The export is recorded in the audit trail.",
     "passwordHint": "Asked again because this involves every health record.",
     "exportAction": "Export everything",
     "exporting": "Preparing the file...",

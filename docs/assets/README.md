@@ -2,8 +2,8 @@
 
 ## Política de diretórios
 
-- `docs/assets/current/` é a vitrine do `main`: 39 imagens, um GIF, um vídeo MP4, legendas em português
-  e inglês e `manifest.json`.
+- `docs/assets/current/` é a vitrine do `main`: 41 imagens, um GIF, um vídeo MP4, legendas em português,
+  inglês e espanhol e `manifest.json`.
 - `docs/assets/readme/` guarda o logotipo, os recortes e o GIF curto dos READMEs, com `manifest.json` próprio.
 - `docs/assets/vX.Y.Z/` preserva a vitrine histórica da release publicada correspondente.
 - diretórios legados sem manifesto permanecem apenas como registro histórico e não representam o
@@ -28,7 +28,7 @@ Depois de recapturar, refaça os arquivos do README com `node scripts/build-read
 o que está em `current/`, para o texto continuar legível em um celular.
 
 O capturador inicia a aplicação real com banco temporário e seed sintético, aguarda readiness,
-autentica por cookie HttpOnly e captura as telas principais em português, uma em inglês, duas no tema
+autentica por cookie HttpOnly e captura as telas principais em português, uma em inglês, uma em espanhol, duas no tema
 escuro e duas no celular. O vídeo grava uma interação real no navegador, do login à prescrição
 bloqueada, e dele saem o GIF, a capa e as legendas. Leva cerca de três minutos. Ele recusa erros inesperados do navegador; o `401` anônimo inicial de `/api/auth/me`
 é a exceção esperada durante o bootstrap do login.

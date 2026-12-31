@@ -49,8 +49,8 @@ item. Detalhes para a equipe técnica em [conectar outro sistema](../interoperab
 
 ## Levar os dados
 
-Em **Organização**, **Exportar tudo** pede a sua senha e baixa um ZIP com todos os registros e documentos. O arquivo contém o
-prontuário inteiro e não é cifrado. Guarde em local seguro.
+Em **Organização**, **Exportar tudo** pede a sua senha e baixa um ZIP com todos os registros e documentos. Os registros restritos
+da psicologia saem sem o texto. O arquivo não é cifrado. Guarde em local seguro.
 
 Para mudar de instalação, existe outro arquivo, que só quem opera gera. Veja
 [transferir uma organização](../operations/organizations.md).

@@ -2895,7 +2895,7 @@
       "purged": "Eliminada"
     },
     "export": "Exportar y cerrar",
-    "exportDescription": "El archivo reúne todo lo que pertenece a la organización: historias clínicas, notas restringidas, documentos, agenda y auditoría. Guárdelo en un lugar protegido. La exportación queda registrada en la auditoría.",
+    "exportDescription": "El archivo reúne todo lo que pertenece a la organización: historias clínicas, documentos, agenda y auditoría. Los registros restringidos de psicología salen sin el texto. Guárdelo en un lugar protegido. La exportación queda registrada en la auditoría.",
     "passwordHint": "Se pide de nuevo porque la acción afecta a todas las historias clínicas.",
     "exportAction": "Exportar todo",
     "exporting": "Preparando el archivo...",
