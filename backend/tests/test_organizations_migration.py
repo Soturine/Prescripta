@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -173,6 +174,9 @@ def test_an_old_local_file_opens_in_the_new_version(tmp_path, monkeypatch) -> No
     engine = sa.create_engine(url)
     _fill(engine)
     monkeypatch.setattr(session_module, "engine", engine)
+    monkeypatch.setattr(
+        session_module, "settings", replace(session_module.settings, database_url=url)
+    )
     for _ in range(2):  # Abrir de novo não repete nada.
         session_module.init_db()
         _check_new(engine)
