@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-30
+
 ### Upgrade notes
 
 - `hypertension` and `diabetes` accept `null`, which means "not reported". The migration turns every stored `false`
@@ -19,10 +21,11 @@
   and screens. "No known kidney disease" no longer raises kidney alerts, and an empty answer no longer counts as "no".
 - Printed reports list the missing data and what the person denied, use words instead of internal codes, and write
   numbers the Brazilian way. A blocked prescription no longer prints dose and frequency in the patient guidance.
-- Imports read what the source states: refuted, ended or stopped records do not become current data, and "no known
+- Imports read what the source states: refuted, ended, on-hold, not-started or "do not give" records do not become current data, and "no known
   allergies" counts only after a person accepts that item. Bulk acceptance skips them.
 - Labels from the clinical vocabulary are read as themselves. "Cirrhosis" sent as text in Portuguese used to become
   only "liver function to review", with a lower weight.
+- "Nega alergia" and "Não informado" typed in a list are read as an answer and as a gap, not as names of allergies.
 - Substances are matched against the official Brazilian list (DCB) once the operator imports it. "Varfarina 5 mg" is
   recognized, and different inorganic salts are no longer confused.
 
@@ -32,8 +35,8 @@
   the same institution and the care relationship, as do AI tasks about a patient. This also affected 1.2.1.
 - PostgreSQL row-level policies on 18 tables refuse another institution even if a query forgets the filter.
 - An authorization matrix with 248 operations and nine profiles is generated from the running API and tested.
-- AI answers that are cut, filtered or refused are discarded. Text with a quantity or a clearance that is not in the
-  evidence is replaced by the local text.
+- AI answers that are cut, filtered or refused are discarded. Text with a quantity the evidence does not have, or with
+  known phrases of clearance or change of treatment, is replaced by the local text. The list of phrases is finite.
 - Counselling summaries belong to one source text, provider and model, and a review applies to the summary on screen.
 
 ### Fixed

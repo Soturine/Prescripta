@@ -1,5 +1,10 @@
 # Créditos de Assets
 
+## v1.3.0
+
+Mesmas fontes, ícones e script da v1.2.1. As capturas de `docs/assets/current/` e `docs/assets/v1.3.0/` foram
+refeitas com esta versão.
+
 ## v1.2.1
 
 Mesmas fontes, ícones e script da v1.2.0. As capturas de `docs/assets/current/` e `docs/assets/v1.2.1/` foram

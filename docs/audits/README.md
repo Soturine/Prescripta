@@ -8,11 +8,12 @@ Documentação viva do subsistema de auditoria fica em [`docs/auditing`](../audi
 
 Marco corrente:
 
-- [evolução integral 2026-12](2026-12-integral-evolution/README.md), da versão 1.2.0;
-- [auditoria de novembro de 2026](2026-11-prescripta-assurance/README.md), da versão 1.1.0.
+- [consolidação da v1.3](2026-12-v1.3-consolidation/README.md), da versão 1.3.0.
 
 Marcos anteriores:
 
+- [evolução integral 2026-12](2026-12-integral-evolution/README.md), da versão 1.2.0;
+- [auditoria de novembro de 2026](2026-11-prescripta-assurance/README.md), da versão 1.1.0;
 - [gap analysis v0.8.9](v0.8.9-pre-implementation-gap-analysis.md);
 - [matriz de fechamento v0.8.9](v0.8.9-implementation-closure-matrix.md);
 - [relatório do release candidate v0.8.9](v0.8.9-release-candidate-quality-report.md);

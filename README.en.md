@@ -92,10 +92,10 @@ The [26 full images](docs/assets/current/) include dark theme, English and mobil
 | Security and privacy | [Object-level authorization](backend/app/services/object_authorization.py) and [threat model](docs/security/threat-model.md) |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
 | Measured performance | [List of 500 reports: from 1,506 to 3 queries](docs/performance/v1.2.0-http-benchmark.md) |
-| Tests proven to fail | [Protections broken on purpose](docs/audits/2026-12-integral-evolution/README.md#controles-negativos) |
+| Tests proven to fail | [Protections broken on purpose](docs/audits/2026-12-v1.3-consolidation/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 600 backend tests, 139 interface tests and 44 browser tests, repeated by
+There are more than 850 backend tests, 151 interface tests and 48 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [website](https://soturine.github.io/Prescripta/en/) lets you try a few cases without installing anything.
 

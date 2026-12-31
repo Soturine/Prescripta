@@ -33,8 +33,8 @@ clínico.
 
 - Nenhum provedor real foi testado nesta versão: faltam credenciais autorizadas. Os testes simulam as
   respostas na camada de rede.
-- A conferência do texto da IA barra números e liberações sem apoio nas evidências. Ela não reconhece
-  quantidade escrita por extenso.
+- A conferência do texto da IA compara números com unidade e recusa frases conhecidas de liberação ou de
+  mudança de tratamento. A lista é finita: uma frase nova pode passar, e uma frase correta pode ser recusada.
 - Modelos da OpenAI que só aceitam `max_completion_tokens` não são atendidos.
 
 ## Agenda

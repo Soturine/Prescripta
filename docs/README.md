@@ -1,6 +1,6 @@
 # Documentação do Prescripta
 
-Documentação atual do Prescripta 1.2.1. Guias atuais descrevem o `main`; notas e auditorias
+Documentação atual do Prescripta 1.3.0. Guias atuais descrevem o `main`; notas e auditorias
 versionadas preservam a realidade de cada release. O sistema é demonstrativo, sintético e não deve
 ser usado em atendimento real.
 
@@ -69,8 +69,8 @@ ser usado em atendimento real.
 - [Backup e restauração](operations/backup-and-restore.md)
 - [Segurança](security/threat-model.md), [papéis](security/authentication-and-roles.md) e
   [riscos aceitos](security/accepted-risks.md)
-- [Desempenho medido](performance/v1.2.0-http-benchmark.md) e
-  [evolução integral 2026-12](audits/2026-12-integral-evolution/README.md)
+- [Desempenho medido](performance/v1.3.0-http-benchmark.md) e
+  [consolidação da v1.3](audits/2026-12-v1.3-consolidation/README.md)
 - [Auditoria](auditing/README.md) e [relatórios](reports/README.md)
 - [Releases](releases/README.md) e [auditorias históricas](audits/README.md)
 

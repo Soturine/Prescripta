@@ -1,0 +1,98 @@
+{
+ "manifest_version": 2,
+ "date": "2026-12-30",
+ "environment": "Windows 10, Python 3.12, Node 24, PostgreSQL 17 em container",
+ "notes": [
+  "Os originais ficam fora do repositório porque contêm caminhos locais. O SHA-256 permite conferir uma cópia, não dá acesso ao conteúdo.",
+  "<PRESCRIPTA> e <PY> substituem caminhos locais.",
+  "A suíte dividida roda os mesmos arquivos em nove processos. A de processo único repete o que a CI faz."
+ ],
+ "tools": {
+  "assertiva": {
+   "version": "1.10.0",
+   "sha": "80fdc5d67a1878a81bed0d84bb1be0f4bea27a4c"
+  },
+  "derivanta_engine": {
+   "version": "0.1.0",
+   "sha": "809de3c833fb39f3d212a08b093d99b904dd0061"
+  },
+  "derivanta_framework": {
+   "sha": "48589646aa131b809042674741b3bc2e55e4f4d9"
+  }
+ },
+ "runs": [
+  {
+   "id": "AS-DOSE",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "target": "27157eb23110b79e37adb6dbfae79e234408255d",
+   "command": "assertiva audit <PRESCRIPTA> --execute --python <PY> --timeout-s 1800 --mutate backend/app/services/dose_calculator.py --mutate-tests backend/tests/test_dose_calculator.py --mutation-budget time=20m,workers=3",
+   "mutants": 39,
+   "killed": 39,
+   "survived": 0,
+   "suite": "231 de 795 falharam por defeito da própria suíte (CON-36), corrigido em 8a1ff26",
+   "original_sha256": "95c9ef51f07492e0c86b93ee1761bd1a6788ccd54d4dd92d1e737a81887cf4d3"
+  },
+  {
+   "id": "DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "target": "27157eb23110b79e37adb6dbfae79e234408255d",
+   "command": "inspect <PRESCRIPTA>",
+   "signals": {
+    "duplication": 99,
+    "complexity": 79,
+    "unreferenced": 16,
+    "ci_nonblocking": 2,
+    "optional_artifact": 1
+   }
+  },
+  {
+   "id": "NEG",
+   "tool": "pytest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "6fa9284",
+   "controls": 22,
+   "detected_first_pass": 20,
+   "detected_after_new_tests": 22,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "NEG-CHECKERS",
+   "tool": "verificadores do repositório",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "7dede79",
+   "controls": [
+    "rota retirada do contrato",
+    "limite de campo reduzido no contrato",
+    "texto de tela vazio",
+    "imagem fora do manifesto"
+   ],
+   "detected": 4
+  },
+  {
+   "id": "DIFF-120",
+   "tool": "comparação de 720 casos com a v1.2.1",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "identical": 600,
+   "changed": 120,
+   "daily_dose_changed": 0
+  },
+  {
+   "id": "BENCH",
+   "tool": "scripts/benchmark_http.py",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "base": "v1.2.1",
+   "target": "7dede79",
+   "details": "../../performance/v1.3.0-http-benchmark.md"
+  },
+  {
+   "id": "REVIEW",
+   "tool": "agente revisor sem as conclusões anteriores",
+   "class": "AGENT_LED_METHOD",
+   "target": "7dede79",
+   "findings": 10,
+   "fixed_in": "2dadf83"
+  }
+ ]
+}

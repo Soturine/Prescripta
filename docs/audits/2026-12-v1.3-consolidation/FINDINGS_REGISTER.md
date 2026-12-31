@@ -44,7 +44,7 @@ quer dizer que a versão publicada também tem o problema.
 | --- | --- | --- | --- | --- |
 | CON-25 | média | 1.2.1 | Demora ou resposta estranha do provedor virava erro 500. | Corrigido: usa o texto local |
 | CON-26 | alta | 1.2.1 | Resposta cortada, filtrada ou recusada era aceita se o JSON fosse válido. | Corrigido nos três formatos de resposta |
-| CON-27 | alta | 1.2.1 | A narrativa podia trazer quantidade inventada ou frase de liberação. | Corrigido, com limite: número por extenso não é reconhecido |
+| CON-27 | alta | 1.2.1 | A narrativa podia trazer quantidade inventada ou frase de liberação. | Corrigido, com limite: a lista de frases é finita. Ver CON-42 |
 | CON-28 | alta | 1.2.1 | A extração do catálogo aceitava dose e endereço de fonte inventados. | Corrigido |
 
 ## Engenharia
@@ -58,6 +58,28 @@ quer dizer que a versão publicada também tem o problema.
 | CON-33 | baixa | 1.2.1 | Falha ao aceitar ou rejeitar um item importado não aparecia na tela. | Corrigido |
 | CON-34 | baixa | 1.2.1 | As imagens Docker ficavam fora do Dependabot. | Corrigido; nginx e PostgreSQL atualizados |
 | CON-35 | baixa | 1.2.1 | O site pedia Node.js 22; o projeto exige 24. | Corrigido: o número vem do `package.json` |
+| CON-36 | média | esta rodada | Um teste novo carregava a configuração da suíte duas vezes e trocava o banco da API: 231 falhas em processo único. A suíte dividida em partes escondia. | Corrigido, com trava que acusa a segunda carga |
+| CON-37 | média | 1.2.1 | Nenhum teste percebia a perda da trava de reserva dupla na migração, nem a perda de um fato já aceito numa segunda leitura do laudo. | Corrigido. `test_postgres_harness_parity.py`, `test_document_review_integrity.py` |
+| CON-38 | baixa | 1.2.1 | Quatro campos validados não tinham onde mostrar o erro, e algumas mensagens saíam em inglês na tela em português. | Corrigido. `patient-forms.test.tsx`, E2E `forms.spec.ts` |
+
+## Revisão independente antes da versão
+
+Um segundo agente leu a mudança inteira sem conhecer as conclusões anteriores. Não achou vazamento entre
+instituições. Achou dez problemas, todos reproduzidos e corrigidos antes da publicação.
+
+| ID | Sev. | Origem | O que foi encontrado | Situação e evidência |
+| --- | --- | --- | --- | --- |
+| CON-39 | **alta** | esta rodada | O banco local SQLite da 1.2.1 recusava paciente sem resposta de hipertensão e diabetes, e mantinha o "não" antigo. | Corrigido na abertura do banco. `test_clinical_unknown_states.py` |
+| CON-40 | alta | 1.2.1 | Remédio suspenso, não iniciado ou marcado "não dar" entrava como atual na importação. O mesmo com alergia encerrada em texto e doença com data de fim. | Corrigido. `test_import_assertions.py` |
+| CON-41 | alta | 1.2.1 | Remédio citado só por referência gravava uma estrutura interna na lista da pessoa. | Corrigido: usa o nome da referência ou espera revisão |
+| CON-42 | alta | esta rodada | A conferência do texto da IA aceitava frases comuns de liberação e confundia peso ou idade com dose. | Corrigido: compara número com unidade e reconhece mais frases. `test_ai_provider_contract.py` |
+| CON-43 | média | esta rodada | A mesma conferência recusava citação literal da bula. | Corrigido. Das 614 frases dos dados de demonstração, recusa uma |
+| CON-44 | média | esta rodada | O relatório mostrava o código da condição, como `drc_estagio_3`. | Corrigido. `test_report_content.py` |
+| CON-45 | média | 1.2.1 | "Nega alergia" e "Não informado" viravam nome de alergia. | Corrigido. "Nega alergia a penicilina" continua como texto, porque fala de um item só |
+| CON-46 | média | esta rodada | Ao explicar uma decisão antiga, a IA recebia "sem hipertensão" quando ninguém tinha respondido. | Corrigido |
+| CON-47 | baixa | esta rodada | A dose lida para o catálogo era comparada sem a unidade. | Corrigido |
+| CON-48 | baixa | esta rodada | Idade com decimal só era recusada pelo servidor, sem explicação no campo. | Corrigido |
+| CON-49 | baixa | 1.2.1 | Aceitar um laudo trocava códigos de fatores do cadastro por texto solto, e a tela perdia o rótulo. As regras continuavam reconhecendo. Visto ao comparar duas capturas de tela. | Corrigido. `test_document_review_integrity.py` |
 
 ## Abertos por decisão ou dependência externa
 
