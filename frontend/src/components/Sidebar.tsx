@@ -14,7 +14,7 @@ type SidebarProps = {
   onMobileOpenChange: (value: boolean) => void;
 };
 
-const sections = ["workspace", "clinical", "evidence", "research", "governance", "help"] as const;
+const sections = ["workspace", "clinical", "administration", "evidence", "research", "governance", "help"] as const;
 
 export default function Sidebar({ collapsed, mobileOpen, onCollapsedChange, onMobileOpenChange }: SidebarProps) {
   const { canAny, user } = useAuth();

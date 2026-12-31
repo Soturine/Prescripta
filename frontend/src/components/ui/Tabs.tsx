@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 
 export type TabOption = { id: string; label: string; badge?: string | number };
 
@@ -13,6 +13,13 @@ export default function Tabs({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const strip = useRef<HTMLDivElement>(null);
+  // Em tela estreita a faixa rola: a aba aberta pelo endereço ficaria fora da vista.
+  useEffect(() => {
+    const tab = strip.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (strip.current && tab) strip.current.scrollLeft = tab.offsetLeft - strip.current.offsetLeft - (strip.current.clientWidth - tab.offsetWidth) / 2;
+  }, [value]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
@@ -26,7 +33,7 @@ export default function Tabs({
   }
 
   return (
-    <div aria-label={label} className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1" role="tablist">
+    <div aria-label={label} className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1" ref={strip} role="tablist">
       {options.map((option, index) => (
         <button
           aria-selected={value === option.id}

@@ -770,4 +770,19 @@ summary::-webkit-details-marker {
   main {
     padding: 0 !important;
   }
+
+  /* Uma parte pede a folha só para si, como o recibo aberto sobre a cobrança. */
+  body:has([data-print]) * {
+    visibility: hidden;
+  }
+
+  [data-print],
+  [data-print] * {
+    visibility: visible !important;
+  }
+
+  [data-print] {
+    position: fixed;
+    inset: 0;
+  }
 }

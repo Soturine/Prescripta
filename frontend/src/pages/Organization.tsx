@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import SubscriptionPanel from "../components/billing/SubscriptionPanel";
 import FormField from "../components/FormField";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
@@ -81,6 +82,8 @@ export default function Organization() {
           </>
         ) : null}
       </section>
+
+      {can("subscription.manage") && !organization.operates_platform ? <SubscriptionPanel /> : null}
 
       {can("organization.export") ? <DataSection onChange={reload} purgeAfter={plan.data?.purge_after ?? null} /> : null}
     </div>

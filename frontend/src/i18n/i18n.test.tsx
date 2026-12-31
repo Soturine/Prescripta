@@ -46,4 +46,21 @@ describe("locale resolution and presentation", () => {
     expect(formatDateTime("2026-08-09T12:30:00Z")).not.toBe(ptDate);
     expect(formatDose(1234.5)).toContain("mg");
   });
+
+  // Quem usa comando de voz diz o que está escrito no botão (WCAG 2.5.3). O nome longo "xOf" precisa conter o curto "x".
+  it.each(["pt-BR", "en-US"])("keeps the visible label inside the longer spoken name in %s", (locale) => {
+    const titles = ["records.titleOf", "medicationsPage.editOf"]; // um título de página e a dica de um botão que mostra outro texto
+    const broken: string[] = [];
+    const walk = (node: Record<string, unknown>, path: string) => {
+      for (const [key, value] of Object.entries(node)) {
+        if (typeof value === "object" && value) walk(value as Record<string, unknown>, `${path}${key}.`);
+        const visible = node[key.replace(/Of$/, "")];
+        if (!key.endsWith("Of") || typeof value !== "string" || typeof visible !== "string") continue;
+        if (titles.includes(path + key) || value.startsWith("{{action}}")) continue;
+        if (!value.toLowerCase().includes(visible.toLowerCase())) broken.push(`${path}${key}`);
+      }
+    };
+    walk(i18n.getResourceBundle(locale, "translation") as Record<string, unknown>, "");
+    expect(broken).toEqual([]);
+  });
 });

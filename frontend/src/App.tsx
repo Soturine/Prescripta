@@ -6,6 +6,8 @@ import Layout from "./components/Layout";
 import LoadingState from "./components/LoadingState";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { APP_ROUTES, PORTAL_CAPABILITIES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes";
+import { FINANCE_CAPABILITIES } from "./types/finance";
+import { STOCK_CAPABILITIES } from "./types/stock";
 import { useAuth } from "./context/AuthContext";
 
 const AccessDenied = lazy(() => import("./pages/AccessDenied"));
@@ -14,6 +16,7 @@ const AISettings = lazy(() => import("./pages/AISettings"));
 const Audit = lazy(() => import("./pages/Audit"));
 const ClinicalImports = lazy(() => import("./pages/ClinicalImports"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Finance = lazy(() => import("./pages/Finance"));
 const Evidence = lazy(() => import("./pages/Evidence"));
 const Help = lazy(() => import("./pages/Help"));
 const InvitationPage = lazy(() => import("./pages/InvitationPage"));
@@ -35,6 +38,8 @@ const RecordTemplates = lazy(() => import("./pages/RecordTemplates"));
 const Reports = lazy(() => import("./pages/Reports"));
 const Research = lazy(() => import("./pages/Research"));
 const Schedule = lazy(() => import("./pages/Schedule"));
+const SimulatedCheckout = lazy(() => import("./pages/SimulatedCheckout"));
+const Stock = lazy(() => import("./pages/Stock"));
 const Users = lazy(() => import("./pages/Users"));
 
 /** Quem não tem painel (recepção) começa na primeira área que pode usar. */
@@ -68,6 +73,12 @@ export default function App() {
 
             <Route element={<ProtectedRoute capabilities={[...PORTAL_CAPABILITIES]} requireAnyCapability />}>
               <Route path="patient-portal" element={<PatientPortal />} />
+            </Route>
+            <Route element={<ProtectedRoute capabilities={[...FINANCE_CAPABILITIES]} requireAnyCapability />}>
+              <Route path="finance" element={<Finance />} />
+            </Route>
+            <Route element={<ProtectedRoute capabilities={[...STOCK_CAPABILITIES]} requireAnyCapability />}>
+              <Route path="stock" element={<Stock />} />
             </Route>
             <Route element={<ProtectedRoute capabilities={["patient.read"]} />}>
               <Route path="patients" element={<Patients />} />
@@ -120,6 +131,9 @@ export default function App() {
 
             <Route element={<ProtectedRoute capabilities={["organization.manage"]} />}>
               <Route path="organization" element={<Organization />} />
+            </Route>
+            <Route element={<ProtectedRoute capabilities={["subscription.manage"]} />}>
+              <Route path="simulated-checkout/:reference" element={<SimulatedCheckout />} />
             </Route>
             <Route element={<ProtectedRoute capabilities={["platform.manage"]} />}>
               <Route path="platform" element={<Platform />} />
