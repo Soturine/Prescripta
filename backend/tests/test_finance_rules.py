@@ -51,9 +51,13 @@ def test_money_moves_only_when_money_moves() -> None:
     assert postings_for(EntryKind.REFUND, 5)[Account.MONEY] == -5
 
 
-@pytest.mark.parametrize("amount", [0, -1, 100_000_000_000])
+@pytest.mark.parametrize("amount", [0, -1, 10_000_000_000])
 def test_an_entry_needs_a_positive_and_plausible_amount(amount: int) -> None:
     _refused(lambda: postings_for(EntryKind.CHARGE, amount), "invalid_amount")
+
+
+def test_the_largest_amount_is_still_an_amount() -> None:
+    assert postings_for(EntryKind.CHARGE, 9_999_999_999)
 
 
 def test_a_part_never_passes_what_is_left() -> None:
@@ -108,6 +112,7 @@ def test_a_closed_month_takes_no_entry() -> None:
     closed = date(2026, 1, 31)
     check_open(date(2026, 2, 1), closed, today=date(2026, 2, 5))
     check_open(date(2026, 1, 1), None, today=date(2026, 2, 5))
+    check_open(date(2026, 2, 5), closed, today=date(2026, 2, 5))
     for day in (closed, date(2025, 6, 1)):
         _refused(lambda day=day: check_open(day, closed, today=date(2026, 2, 5)), "period_closed")
     _refused(
@@ -130,8 +135,14 @@ def test_a_card_number_is_never_kept(text: str) -> None:
     "text",
     [
         None, "", "NSU 004512", "E1234567820261231abcdef", "4111 1111 1111 1112",
-        # CNPJ que passa na conta do cartão: 14 dígitos só são cartão com começo de cartão.
-        "29141777000158",
+        # CNPJ inventado que também passa na conta do cartão.
+        "30000000979140",
+        "30000000984900",
+        "30000000985469",
+        "30000000993992",
+        "30000000994107",
+        "30000000995260",
+        "30000000999338",
     ],  # fmt: skip
 )
 def test_a_common_reference_is_accepted(text: str | None) -> None:
@@ -145,6 +156,9 @@ def test_a_common_reference_is_accepted(text: str | None) -> None:
         # O cartão vem depois de outros números, ou há mais de um.
         ("NSU 12 98 4111 1111 1111 1111", "NSU 12 98 ••••"),
         ("12 3782 822463 10005 77 de 4222222222222", "12 •••• 77 de ••••"),
+        ("4111 1111 1111 1111 22", "•••• 22"),
+        ("4111111111111111 22", "•••• 22"),
+        ("4222222222222 e 4111 1111 1111 1111", "•••• e ••••"),
         ("NSU 004512", "NSU 004512"),
     ],
 )
@@ -171,6 +185,7 @@ def test_a_balance_has_one_name_at_a_time() -> None:
     def name(settled: int, today: date, cancelled: bool = False) -> str:
         return state_of(100, settled, due, cancelled=cancelled, today=today)
 
+    assert name(0, date(2026, 1, 9)) == "open"
     assert [name(0, before), name(1, before), name(100, after)] == ["open", "partial", "paid"]
     # Vence no dia seguinte ao vencimento, tenha ou não baixa parcial.
     assert [name(0, after), name(99, after)] == ["overdue", "overdue"]

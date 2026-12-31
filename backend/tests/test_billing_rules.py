@@ -70,6 +70,10 @@ def test_a_broken_header_is_refused_without_an_error(header: str) -> None:
     assert not signed_by_stripe(header, BODY, SHARED, NOW)
 
 
+def test_two_moments_in_one_header_are_refused() -> None:
+    assert not signed_by_stripe(f"{_header()},t={NOW}", BODY, SHARED, NOW)
+
+
 def test_without_a_secret_nothing_is_accepted() -> None:
     assert not signed_by_stripe(_header(secret=""), BODY, "", NOW)
     assert not signed_by_asaas("", "")
@@ -105,7 +109,7 @@ def test_the_longest_name_that_fits_is_read_whole() -> None:
 @pytest.mark.parametrize(
     "body",
     [b"", b"[]", b"{", b'{"id": 1, "type": "x"}', b'{"id": "e"}', b"\xff",
-     b'{"id": "", "type": "x"}', b'{"id": "e", "type": "x", "data": []}',
+     b'{"id": "", "type": "x", "data": {"object": {}}}', b'{"id": "e", "type": "x", "data": []}',
      b'{"id": "%s", "type": "x", "data": {"object": {}}}' % (b"e" * 256)],
 )  # fmt: skip
 def test_an_unreadable_notice_is_refused(body: bytes) -> None:
