@@ -296,9 +296,10 @@ def _separate_sqlite_identities(connection: Connection) -> None:
         "'multiprofessional', 'active', 'America/Sao_Paulo', 'pt-BR', 'complete', '{}', '{}', "
         f"CURRENT_TIMESTAMP FROM ({known}) WHERE institution_id IS NOT NULL "
         "AND institution_id NOT IN (SELECT id FROM institutions)",
-        "INSERT INTO identities (id, email, hashed_password, mfa_enabled, mfa_secret_encrypted, "
-        "mfa_last_counter, session_version, created_at) SELECT id, email, hashed_password, "
-        "mfa_enabled, mfa_secret_encrypted, mfa_last_counter, 1, created_at FROM users",
+        "INSERT INTO identities (id, email, hashed_password, password_set_by_other, mfa_enabled, "
+        "mfa_secret_encrypted, mfa_last_counter, session_version, created_at) SELECT id, email, "
+        "hashed_password, 1, mfa_enabled, mfa_secret_encrypted, mfa_last_counter, 1, created_at "
+        "FROM users",
         "ALTER TABLE users ADD COLUMN identity_id INTEGER",
         "UPDATE users SET identity_id = id",
         "DROP INDEX IF EXISTS ix_users_email",

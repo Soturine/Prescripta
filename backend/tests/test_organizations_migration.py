@@ -104,6 +104,8 @@ def _check_new(engine: sa.Engine) -> None:
             (4, 4, "pessoa4@test.local", "hash-4", None),
             (9, 9, "pessoa9@test.local", "hash-9", "cifrado"),
         ]
+        # A versão anterior não tinha troca: a senha foi escolhida por quem administrava.
+        assert rows("SELECT COUNT(*) FROM identities WHERE NOT password_set_by_other") == [(0,)]
         assert rows("SELECT identity_id, code_hash FROM mfa_recovery_codes") == [(9, "a" * 64)]
         assert rows("SELECT id, institution_id FROM consent_records") == [(3, "clinica-b")]
         assert rows("SELECT id, institution_id FROM audit_events ORDER BY id") == [
@@ -124,10 +126,6 @@ def test_upgrade_keeps_accounts_and_audit_and_downgrade_restores_them(url: str) 
             "VALUES ('nova@test.local', 'x', false, CURRENT_TIMESTAMP) RETURNING id"
         ).scalar_one()
         assert created > 9
-        # Senha da versão anterior foi escolhida por quem administrava.
-        assert connection.exec_driver_sql(
-            "SELECT DISTINCT password_set_by_other FROM identities WHERE id <= 9"
-        ).scalar_one()
         connection.exec_driver_sql(
             "INSERT INTO audit_events (id, action, resource_type, institution_id, details, "
             "created_at) VALUES (30, 'organization.status_changed', 'organization', 'clinica-a', "
