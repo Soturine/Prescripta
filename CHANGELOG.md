@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
 ### Upgrade notes
 
 - Run `python -m app.cli.database`. Each existing institution becomes an active organization on the full plan, named
@@ -19,11 +21,13 @@
   second factor. The system does not send e-mail.
 - Each organization has modules and limits, checked by the API separately from personal permissions. Lowering a plan
   never deletes or hides records. The plans are examples without prices.
+- People can change their own password, which ends their other sessions. A password chosen by whoever created the
+  account has to be replaced before it opens a second organization.
 - A platform console shows name, plan, state and counts of each organization, never patients or staff.
 - Administrators can export everything as a ZIP with checksums and request deletion, which waits 30 days and can be
   undone. The final deletion only runs from the command line.
-- `python -m app.cli.organization` creates the first organization of a new installation, exports, deletes and resets a
-  lost second factor.
+- `python -m app.cli.organization` creates the first organization of a new installation, exports, deletes, resets a
+  lost second factor and invites an administrator when nobody can sign in.
 
 ### Security
 
