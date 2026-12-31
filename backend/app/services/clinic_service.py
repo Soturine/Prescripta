@@ -30,7 +30,12 @@ from app.database.clinic_models import (
     ClinicServiceModel,
     ClinicWaitlistModel,
 )
-from app.database.models import CareEpisodeAssignmentModel, PatientModel, UserModel
+from app.database.models import (
+    CareEpisodeAssignmentModel,
+    InstitutionModel,
+    PatientModel,
+    UserModel,
+)
 from app.database.tenancy import act_for_institution, declare
 from app.domain.clinic import (
     RELEASED,
@@ -163,8 +168,12 @@ class ClinicService:
         }
 
     def create_location(self, payload: LocationCreate) -> ClinicLocationModel:
-        zone(payload.timezone)
-        return self._add_named(ClinicLocationModel(**payload.model_dump()), "clinic_location")
+        organization = self.db.get_one(InstitutionModel, self.institution_id)
+        timezone = payload.timezone or organization.timezone
+        zone(timezone)
+        return self._add_named(
+            ClinicLocationModel(name=payload.name, timezone=timezone), "clinic_location"
+        )
 
     def create_service(self, payload: ServiceCreate) -> ClinicServiceModel:
         return self._add_named(ClinicServiceModel(**payload.model_dump()), "clinic_service")

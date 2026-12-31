@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "../../context/AuthContext";
 import { currentLocale } from "../../i18n";
 import { clinicErrorMessage, createSetupItem, dispatchReminders, removeSetupItem } from "../../services/clinic";
 import type { ClinicLocation, ClinicSetup } from "../../types/clinic";
@@ -89,6 +90,7 @@ function Section({
 export default function Configuration({ setup, location }: { setup: ClinicSetup; location: ClinicLocation | null }) {
   const { t } = useTranslation();
   const locale = currentLocale();
+  const { user } = useAuth();
   const reminders = useMutation({ mutationFn: dispatchReminders });
   const nameOf = (id: number | null) => setup.practitioners.find((item) => item.id === id)?.name ?? "";
   // 04/01/2027 é segunda-feira: basta somar o índice do dia.
@@ -106,7 +108,7 @@ export default function Configuration({ setup, location }: { setup: ClinicSetup;
       >
         <Field label={t("schedule.setup.name")}><input className="field" maxLength={120} minLength={2} name="name" required /></Field>
         <Field label={t("schedule.setup.timezone")}>
-          <input className="field" defaultValue="America/Sao_Paulo" list="timezones" name="timezone" required />
+          <input className="field" defaultValue={user?.organization.timezone} list="timezones" name="timezone" required />
         </Field>
         <datalist id="timezones">{TIMEZONES.map((item) => <option key={item} value={item} />)}</datalist>
       </Section>

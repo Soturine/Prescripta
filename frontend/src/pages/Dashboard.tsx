@@ -107,7 +107,7 @@ export default function Dashboard() {
       </section>
 
       <section aria-labelledby="operational-context" className="workstation-section">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="mt-1 text-xl font-bold text-ink" id="operational-context">{t("dashboard.operationalContext")}</h2><p className="mt-1 text-sm text-slate-600">{t("dashboard.operationalDescription")}</p></div><Badge>{t("common.flows", { count: metrics.length })}</Badge></div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="mt-1 text-xl font-bold text-ink" id="operational-context">{t("dashboard.operationalContext")}</h2><p className="mt-1 text-sm text-slate-600">{t("dashboard.operationalDescription")}</p></div></div>
         <div className="mt-5 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
           {metrics.map((metric) => <Link className="flex min-h-28 flex-col bg-surface p-4 hover:bg-cyan-50/40" key={metric.label} to={metric.to}><span className="flex items-center gap-2 text-xs font-bold text-slate-600"><metric.icon aria-hidden="true" className="h-4 w-4 text-ocean" />{metric.label}</span><span className="tabular-number mt-2 text-2xl font-bold text-ink">{metric.value}</span><span className="mt-auto pt-2 text-xs text-slate-600">{metric.detail}</span></Link>)}
         </div>

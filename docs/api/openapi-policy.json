@@ -3,7 +3,11 @@
   "baseline_path": "docs/api/openapi.json",
   "baseline_sha256": "4c6ca458eee405fda5f2c7ca750e3ac3f70cb07c2e0c31c097140a6fef036476",
   "reviewed_changes": {
+    "added_constraint:/components/schemas/LocationCreate/properties/timezone/anyOf": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar.",
     "changed:/components/schemas/TokenResponse/properties/user/$ref": "SessionUserRead repete todos os campos de UserRead e acrescenta a organização atual e as demais da pessoa.",
-    "changed:/paths/~1api~1auth~1me/get/responses/200/content/application/json/schema/$ref": "SessionUserRead repete todos os campos de UserRead e acrescenta a organização atual e as demais da pessoa."
+    "changed:/paths/~1api~1auth~1me/get/responses/200/content/application/json/schema/$ref": "SessionUserRead repete todos os campos de UserRead e acrescenta a organização atual e as demais da pessoa.",
+    "removed:/components/schemas/LocationCreate/properties/timezone/default": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar.",
+    "removed:/components/schemas/LocationCreate/properties/timezone/maxLength": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar.",
+    "removed:/components/schemas/LocationCreate/properties/timezone/type": "Quem envia o fuso continua igual. Sem ele, a unidade passa a usar o fuso da organização, que é America/Sao_Paulo se ninguém mudar."
   }
 }
