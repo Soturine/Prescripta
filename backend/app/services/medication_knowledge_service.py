@@ -19,7 +19,10 @@ from app.schemas.medication_knowledge_schema import (
 )
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
+from app.services.narrative_guard import assert_doses_are_given
 from app.services.normalizer import normalize_text
+
+SOURCE_LIMIT = 12_000
 
 
 class MedicationKnowledgePayload(BaseModel):
@@ -188,13 +191,14 @@ class MedicationKnowledgeService:
         config = AISettingsService(self.db).runtime_config()
         if config.enable_external_calls and payload.source_text:
             try:
+                source_text = payload.source_text[:SOURCE_LIMIT]
                 raw = AISettingsService(self.db).complete_json(
                     system_instructions=_medication_extraction_instructions(),
                     payload={
                         "query": payload.query,
                         "source_name": payload.source_name,
                         "source_url": payload.source_url,
-                        "source_text": payload.source_text[:12000],
+                        "source_text": source_text,
                     },
                     purpose="medication_knowledge_extraction",
                     data_classification="public",
@@ -202,8 +206,16 @@ class MedicationKnowledgeService:
                 )
                 extracted = MedicationKnowledgePayload.model_validate(raw)
                 extracted.validation_status = "pending_review"
-                extracted.source_name = extracted.source_name or payload.source_name
-                extracted.source_url = extracted.source_url or payload.source_url
+                assert_doses_are_given(
+                    [extracted.max_daily_dose, extracted.dose_mg_per_kg], source_text
+                )
+                # A fonte é a que a pessoa informou, nunca a que o modelo diz ter usado.
+                extracted.source_name = payload.source_name
+                extracted.source_url = payload.source_url
+                if len(payload.source_text) > SOURCE_LIMIT:
+                    extracted.limitations.append(
+                        f"Só os primeiros {SOURCE_LIMIT} caracteres da fonte foram lidos."
+                    )
                 return extracted, config.provider, config.model
             except (AIConfigurationError, ValidationError, ValueError):
                 pass

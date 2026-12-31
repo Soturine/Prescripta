@@ -139,10 +139,12 @@ export default function Medications() {
   const reviewCounselingMutation = useMutation({
     mutationFn: (validation_status: "curated" | "validated") =>
       reviewMedicationCounselingSummary(Number(counselingMedication?.id), {
+        summary_id: counselingSummary?.id,
         validation_status,
         justification: "Revisão demonstrativa.",
       }),
-    onSuccess: async () => {
+    // Também na recusa: ela costuma significar que já existe um texto mais novo.
+    onSettled: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["medications", counselingMedication?.id, "counseling-summary"],
       });
@@ -466,6 +468,11 @@ export default function Medications() {
         summary={counselingSummary ?? null}
         taxonomy={adverseEffectTaxonomy}
       />
+      {generateCounselingMutation.isError || reviewCounselingMutation.isError ? (
+        <p className="text-sm font-semibold text-danger" role="alert">
+          {t("medicationsPage.counselingError")}
+        </p>
+      ) : null}
 
       {canManageMedication ? (
         <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">

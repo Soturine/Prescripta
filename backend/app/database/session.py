@@ -237,6 +237,10 @@ def _ensure_sqlite_v04_columns() -> None:
             "related_medications": "JSON DEFAULT '[]'",
             "knowledge_source": "VARCHAR(220)",
         },
+        "medication_counseling_summaries": {
+            "source_hash": "VARCHAR(64)",
+            "model_name": "VARCHAR(160)",
+        },
         "prescription_audits": {
             "duration_days": "INTEGER",
             "indication": "VARCHAR(180)",

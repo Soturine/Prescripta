@@ -13,6 +13,7 @@ from app.schemas.prescription_schema import (
     PrescriptionExplainResponse,
 )
 from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.narrative_guard import assert_narrative_is_supported
 
 EDUCATIONAL_NOTICE = (
     "Resposta gerada como apoio educacional. Ela não substitui avaliação clínica, "
@@ -105,14 +106,15 @@ class AIExplainer:
             config = ai_service.runtime_config()
             if config.enable_external_calls:
                 try:
+                    given = self._build_context(payload, requester_role)
                     raw = ai_service.complete_json(
                         system_instructions=SYSTEM_INSTRUCTIONS,
-                        payload=self._build_context(payload, requester_role),
+                        payload=given,
                         purpose="prescription_explanation",
                         data_classification="sensitive",
                         config=config,
                     )
-                    draft = self._draft_from_json(raw)
+                    draft = self._draft_from_json(raw, given)
                     return self._response(
                         payload=payload,
                         provider=config.provider,
@@ -168,7 +170,7 @@ class AIExplainer:
                         data_classification="sensitive",
                         config=config,
                     )
-                    draft = self._draft_from_json(raw)
+                    draft = self._draft_from_json(raw, context)
                     provider = config.provider
                     model = config.model
                     used_fallback = False
@@ -276,7 +278,7 @@ class AIExplainer:
             "send_identifiable_data": False,
         }
 
-    def _draft_from_json(self, raw: dict) -> ExplanationDraft:
+    def _draft_from_json(self, raw: dict, given: dict) -> ExplanationDraft:
         draft = ExplanationDraft(
             simple_explanation=str(raw.get("simple_explanation") or "").strip(),
             technical_summary=str(raw.get("technical_summary") or "").strip(),
@@ -287,6 +289,9 @@ class AIExplainer:
             raise AIConfigurationError("Resposta de IA incompleta.")
         if not draft.review_questions:
             raise AIConfigurationError("Resposta de IA sem perguntas de revisão.")
+        assert_narrative_is_supported(
+            [draft.simple_explanation, draft.technical_summary, draft.review_questions], given
+        )
         return draft
 
     def _fallback_explanation(

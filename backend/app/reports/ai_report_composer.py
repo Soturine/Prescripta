@@ -12,6 +12,7 @@ from app.reports.schemas import (
 )
 from app.reports.templates import PROMPT_VERSIONS, prompt_for_report_type
 from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.narrative_guard import assert_narrative_is_supported
 
 RESERVED_AI_OUTPUT_FIELDS = {
     "risk_level",
@@ -51,12 +52,13 @@ class AIReportComposer:
         start = time.perf_counter()
         if allow_external and bundle.ai_context.allow_external_ai:
             try:
+                given = self._ai_safe_bundle(bundle)
                 raw = ai_service.complete_json(
                     system_instructions=prompt_for_report_type(bundle.report_type),
                     payload={
                         "prompt_version": prompt_version,
                         "evidence_bundle_hash": bundle.hash(),
-                        "report_evidence_bundle": self._ai_safe_bundle(bundle),
+                        "report_evidence_bundle": given,
                     },
                     purpose=f"report_{bundle.report_type}",
                     # Todo relatório nasce de paciente, importação ou trilha de auditoria.
@@ -66,6 +68,7 @@ class AIReportComposer:
                 self._assert_no_reserved_fields(raw)
                 narrative = ReportNarrativeSchema.model_validate(raw)
                 self._assert_valid_sources(bundle, narrative)
+                assert_narrative_is_supported(narrative.model_dump(exclude={"confidence"}), given)
                 return ReportNarrativeComposition(
                     narrative=narrative,
                     provider=config.provider,

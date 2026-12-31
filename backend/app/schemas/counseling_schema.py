@@ -116,6 +116,8 @@ class MedicationCounselingGenerateRequest(BaseModel):
 
 
 class MedicationCounselingReviewRequest(BaseModel):
+    # O resumo que a pessoa leu. Sem ele, vale o atual, como nas versões anteriores.
+    summary_id: int | None = None
     validation_status: Literal["curated", "validated", "rejected", "obsolete"]
     patient_friendly_summary: str | None = None
     professional_summary: str | None = None

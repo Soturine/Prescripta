@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from app.database.models import MedicationCounselingSummaryModel, MedicationModel
@@ -11,7 +11,11 @@ from app.schemas.counseling_schema import (
     MedicationCounselingSummaryRead,
 )
 from app.services.adverse_effect_taxonomy import normalize_effect_list
-from app.services.medication_counseling_extractor import MedicationCounselingExtractor
+from app.services.canonical_json import canonical_sha256
+from app.services.medication_counseling_extractor import (
+    CounselingSourceContext,
+    MedicationCounselingExtractor,
+)
 
 STATUS_PRIORITY = {
     "validated": 0,
@@ -47,14 +51,11 @@ class MedicationCounselingService:
         )
         if not summaries:
             return None
-        return sorted(
+        # No mesmo estado, o mais novo: é o que a pessoa acabou de gerar e vai revisar.
+        return min(
             summaries,
-            key=lambda item: (
-                STATUS_PRIORITY.get(item.validation_status, 99),
-                item.updated_at,
-            ),
-            reverse=False,
-        )[0]
+            key=lambda item: (STATUS_PRIORITY.get(item.validation_status, 99), -item.id),
+        )
 
     def generate_for_medication(
         self,
@@ -66,8 +67,16 @@ class MedicationCounselingService:
     ) -> MedicationCounselingSummaryModel:
         extractor = MedicationCounselingExtractor(db=self.db)
         context = extractor.build_source_context(medication, source_text=source_text)
+        source_hash = canonical_sha256(context.source_text)
         if not force_regenerate:
-            cached = self._cached_summary(medication, context.source_id, context.source_version)
+            cached = self._cached_summary(
+                medication,
+                context,
+                source_hash=source_hash,
+                provider=extractor.provider.provider_name,
+                model=extractor.model_name,
+                own_text=bool(source_text),
+            )
             if cached is not None:
                 return cached
 
@@ -89,12 +98,26 @@ class MedicationCounselingService:
             source_name=context.source_name,
             source_url=context.source_url,
             source_version=context.source_version,
+            source_hash=source_hash,
             validation_status="pending_review",
             generated_by=generated_by,
             provider_name=provider_name or used_provider,
+            model_name=(
+                extractor.model_name
+                if used_provider == extractor.provider.provider_name
+                else None
+            ),
             confidence=output.confidence,
             requires_review=True,
             **self._summary_fields(output.model_dump()),
+        )
+        self.db.execute(
+            update(MedicationCounselingSummaryModel)
+            .where(
+                MedicationCounselingSummaryModel.medication_id == medication.id,
+                MedicationCounselingSummaryModel.validation_status == "pending_review",
+            )
+            .values(validation_status="obsolete")
         )
         self.db.add(summary)
         self.db.flush()
@@ -146,14 +169,34 @@ class MedicationCounselingService:
     def _cached_summary(
         self,
         medication: MedicationModel,
-        source_id: str,
-        source_version: str | None,
+        context: CounselingSourceContext,
+        *,
+        source_hash: str,
+        provider: str,
+        model: str | None,
+        own_text: bool,
     ) -> MedicationCounselingSummaryModel | None:
-        query = select(MedicationCounselingSummaryModel).where(
-            MedicationCounselingSummaryModel.source_id == source_id,
-            MedicationCounselingSummaryModel.source_version == source_version,
-            MedicationCounselingSummaryModel.validation_status.in_(
-                ["validated", "curated", "pending_review", "generated_by_ai"]
+        """Outro texto, provider ou modelo pede outro resumo; o revisado vale para o mesmo texto."""
+
+        summaries = MedicationCounselingSummaryModel
+        same_text = summaries.source_hash == source_hash
+        same_model = (summaries.provider_name == provider) & (
+            summaries.model_name.is_(None) if model is None else summaries.model_name == model
+        )
+        reviewed = summaries.validation_status.in_(["validated", "curated"])
+        if not own_text:
+            # Revisado antes da 1.3.0: sem o texto registrado, só vale para a fonte do catálogo.
+            reviewed = reviewed & (same_text | summaries.source_hash.is_(None))
+        else:
+            reviewed = reviewed & same_text
+        query = select(summaries).where(
+            summaries.source_id == context.source_id,
+            summaries.source_version == context.source_version,
+            or_(
+                reviewed,
+                summaries.validation_status.in_(["pending_review", "generated_by_ai"])
+                & same_text
+                & same_model,
             ),
         )
         if medication.active_ingredient_id:

@@ -32,6 +32,7 @@ from app.schemas.protocol_schema import (
 )
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.audit_service import AuditService
+from app.services.narrative_guard import assert_narrative_is_supported
 from app.services.object_authorization import ObjectAuthorizationService
 from app.services.patient_history_service import PatientHistoryService
 
@@ -272,14 +273,15 @@ class EmergencyProtocolService:
         provider = config.provider
         model = config.model
         try:
+            given = {
+                "protocol": _protocol_payload(protocol),
+                "context": _safe_context(context),
+                "question": question,
+                "allowed_evidence_refs": sorted(evidence_refs),
+            }
             raw = AISettingsService(self.db).complete_json(
                 system_instructions=_protocol_ai_instructions(),
-                payload={
-                    "protocol": _protocol_payload(protocol),
-                    "context": _safe_context(context),
-                    "question": question,
-                    "allowed_evidence_refs": sorted(evidence_refs),
-                },
+                payload=given,
                 purpose="protocol_explanation",
                 # Contexto e pergunta são texto livre digitado durante um atendimento.
                 data_classification="sensitive" if context or question else "public",
@@ -288,6 +290,7 @@ class EmergencyProtocolService:
             narrative = ProtocolNarrative.model_validate(raw)
             if set(narrative.cited_evidence_refs) - evidence_refs:
                 raise AIConfigurationError("IA citou referência de evidência inexistente.")
+            assert_narrative_is_supported(narrative.model_dump(), given)
             used_fallback = False
         except (AIConfigurationError, ValidationError, ValueError):
             narrative = self._fallback_narrative(protocol, context, question)

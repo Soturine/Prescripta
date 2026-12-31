@@ -8336,6 +8336,17 @@
             ],
             "title": "Red Flags"
           },
+          "summary_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Id"
+          },
           "validation_status": {
             "enum": [
               "curated",

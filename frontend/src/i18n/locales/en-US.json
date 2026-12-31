@@ -1693,6 +1693,7 @@
     }
   },
   "medicationsPage": {
+    "counselingError": "That did not go through. The text was refreshed: check the current version and try again.",
     "description": "Demonstration catalog with active ingredient, aliases, evidence, dose policies, and explicit validation status.",
     "title": "Medications and evidence",
     "governed": "Governed clinical catalog",

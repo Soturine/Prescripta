@@ -238,6 +238,8 @@ class MedicationCounselingSummaryModel(Base):
     source_name: Mapped[str] = mapped_column(String(160), nullable=False)
     source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     source_version: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # Nulo nos resumos anteriores à 1.3.0.
+    source_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     validation_status: Mapped[str] = mapped_column(
         String(40), default="pending_review", nullable=False, index=True
     )
@@ -245,6 +247,7 @@ class MedicationCounselingSummaryModel(Base):
         String(40), default="fallback_deterministic", nullable=False
     )
     provider_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    model_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
     confidence: Mapped[str] = mapped_column(String(40), default="low", nullable=False)
     requires_review: Mapped[bool] = mapped_column(default=True, nullable=False)
     main_adverse_effects: Mapped[list[str]] = mapped_column(JSON, default=list)

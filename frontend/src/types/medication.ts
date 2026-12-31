@@ -135,6 +135,7 @@ export type MedicationCounselingGeneratePayload = {
 };
 
 export type MedicationCounselingReviewPayload = {
+  summary_id?: number;
   validation_status: "curated" | "validated" | "rejected" | "obsolete";
   patient_friendly_summary?: string | null;
   professional_summary?: string | null;

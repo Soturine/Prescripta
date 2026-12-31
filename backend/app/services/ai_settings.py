@@ -102,6 +102,10 @@ class AIConfigurationError(ValueError):
     pass
 
 
+class AIProviderError(AIConfigurationError):
+    """O provider falhou ou respondeu fora do contrato; quem chamou usa o texto local."""
+
+
 class AIDataPolicyError(AIConfigurationError):
     """Classificação de dados não autoriza o provider configurado."""
 
@@ -606,7 +610,10 @@ class AISettingsService:
             safe_error = self._safe_error(exc)
             self._record_outbound_call(config, purpose, "error", safe_error)
             self._record_provider_failure(config.provider, safe_error)
-            raise
+            if isinstance(exc, AIConfigurationError):
+                raise
+            # Rede, HTTP, JSON e formato viram um erro só: consumidor nenhum precisa listar tipos.
+            raise AIProviderError(f"Resposta inutilizável do provider: {safe_error}") from exc
 
     @staticmethod
     def allows_data(config: ActiveAIConfig, data_classification: str) -> bool:
@@ -851,7 +858,9 @@ class AISettingsService:
             timeout_seconds=config.timeout_seconds,
         )
         response.raise_for_status()
-        return str(response.json()["choices"][0]["message"]["content"])
+        choice = response.json()["choices"][0]
+        self._assert_complete(choice.get("finish_reason"), choice["message"].get("refusal"))
+        return str(choice["message"]["content"])
 
     def _gemini_completion(
         self,
@@ -884,7 +893,9 @@ class AISettingsService:
             timeout_seconds=config.timeout_seconds,
         )
         response.raise_for_status()
-        parts = response.json()["candidates"][0]["content"]["parts"]
+        candidate = response.json()["candidates"][0]
+        self._assert_complete(candidate.get("finishReason"))
+        parts = candidate["content"]["parts"]
         return str(parts[0].get("text") or "")
 
     def _ollama_completion(
@@ -918,7 +929,16 @@ class AISettingsService:
             timeout_seconds=config.timeout_seconds,
         )
         response.raise_for_status()
-        return str(response.json()["message"]["content"])
+        answer = response.json()
+        self._assert_complete(answer.get("done_reason"))
+        return str(answer["message"]["content"])
+
+    @staticmethod
+    def _assert_complete(reason: str | None, refusal: str | None = None) -> None:
+        """Texto cortado, filtrado ou recusado não é resposta, mesmo se for JSON válido."""
+
+        if refusal or (reason is not None and reason.lower() != "stop"):
+            raise AIProviderError("Provider recusou ou interrompeu a resposta.")
 
     def _parse_json(self, content: str) -> dict:
         raw = content.strip()

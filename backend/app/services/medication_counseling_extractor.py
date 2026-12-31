@@ -14,7 +14,8 @@ from app.services.adverse_effect_taxonomy import (
     label_for_effect,
     normalize_effect_list,
 )
-from app.services.ai_settings import AISettingsService
+from app.services.ai_settings import AIConfigurationError, AISettingsService
+from app.services.narrative_guard import assert_narrative_is_supported
 from app.services.normalizer import normalize_text
 
 PROVIDER_INSTRUCTIONS = """
@@ -291,6 +292,8 @@ class MedicationCounselingExtractor:
         self.settings = app_settings or settings
         self.db = db
         self.provider = provider or self._provider_from_settings()
+        configured = isinstance(self.provider, ConfiguredAIProvider)
+        self.model_name = self.provider.config.model if configured else None
 
     def extract(
         self,
@@ -313,14 +316,15 @@ class MedicationCounselingExtractor:
         )
         used_provider = self.provider.provider_name
         try:
-            raw_output = self.provider.extract(request)
+            output = self.validate_output(self.provider.extract(request))
+            if isinstance(self.provider, ConfiguredAIProvider):
+                self._assert_from_source(output, context)
         except Exception:
             if not isinstance(self.provider, ConfiguredAIProvider):
                 raise
             fallback = FallbackDeterministicProvider()
-            raw_output = fallback.extract(request)
+            output = self.validate_output(fallback.extract(request))
             used_provider = fallback.provider_name
-        output = self.validate_output(raw_output)
         return output, context, used_provider
 
     def build_source_context(
@@ -425,6 +429,19 @@ class MedicationCounselingExtractor:
             source_text=fallback_text,
             evidence=evidence,
         )
+
+    @staticmethod
+    def _assert_from_source(
+        output: MedicationCounselingProviderOutput, context: CounselingSourceContext
+    ) -> None:
+        known = {context.source_id, *(item.source_id for item in context.evidence)}
+        cited = {*output.source_ids, *(item.source_id for item in output.extracted_evidence)}
+        if cited - known:
+            raise AIConfigurationError("Resposta de IA citou fonte inexistente.")
+        text = " ".join(context.source_text.split())
+        if any(" ".join(item.excerpt.split()) not in text for item in output.extracted_evidence):
+            raise AIConfigurationError("Resposta de IA citou trecho que não está na fonte.")
+        assert_narrative_is_supported(output.model_dump(), context.source_text)
 
     def validate_output(self, raw_output: dict) -> MedicationCounselingProviderOutput:
         output = MedicationCounselingProviderOutput.model_validate(raw_output)
