@@ -665,6 +665,31 @@ def test_another_organization_finds_nothing(money: Money) -> None:
     money.refused("patient_not_found", 404, "POST", "charges", foreign)
 
 
+def test_an_entry_of_another_organization_does_not_exist(
+    money: Money, create_test_user, auth_headers
+) -> None:
+    # Tem as mesmas permissões de quem administra a clínica, só que em outra.
+    create_test_user(email="chefe@outra.local", institution_id="outra")
+    money.clinic.headers["other_admin"] = auth_headers("chefe@outra.local", "Admin@12345")
+    charge = money.pay(money.charge(), 1_000)
+    money.ok("POST", f"charges/{charge['id']}/adjustments", {"amount": 500, "reason": "Combinado"})
+    patient = money.clinic.ids["patient"]
+    money.ok("POST", f"patients/{patient}/credit", {"amount": 700, "method": "pix"})
+    entries = {entry.kind: entry.id for entry in money.db.scalars(select(FinanceEntryModel))}
+    before = money.db.scalar(select(func.count(FinanceEntryModel.id)))
+    reason = {"reason": "Não é minha"}
+    for method, path, body in (
+        ("POST", f"entries/{entries['receipt']}/refunds", {"amount": 1} | reason),
+        ("POST", f"entries/{entries['adjustment']}/undo", reason),
+        # Não é "este não se desfaz": quem está fora nem fica sabendo que existe.
+        ("POST", f"entries/{entries['receipt']}/undo", reason),
+        ("POST", f"entries/{entries['charge']}/refunds", {"amount": 1} | reason),
+        ("GET", f"entries/{entries['credit_deposit']}/receipt", None),
+    ):
+        assert money.call(method, path, body, who="other_admin").status_code == 404, path
+    assert money.db.scalar(select(func.count(FinanceEntryModel.id))) == before
+
+
 def test_without_the_module_there_is_no_finance(money: Money) -> None:
     money.db.get(InstitutionModel, "demo").module_overrides = {"finance": False}
     money.db.commit()
