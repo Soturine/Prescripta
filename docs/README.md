@@ -29,6 +29,7 @@ ser usado em atendimento real.
 
 - [Visão geral](product/product-overview.md)
 - [Tour](product/product-tour.md)
+- [Demonstração no navegador](product/browser-demo.md)
 - [Matriz de capacidades](product/capability-matrix.md): o que existe, o que é parcial e o que não existe
 - [Agenda e atendimento](product/clinic-operations.md) e
   [histórico e documentos](product/patient-history-and-documents.md)

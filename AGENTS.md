@@ -27,6 +27,7 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `backend/app/knowledge`: RAG educacional com busca textual e normalização.
 - `backend/app/api/routes/settings.py`: endpoints de configuração de IA.
 - `backend/tests`: testes unitários e de API.
+- `frontend/demo`: demonstração no navegador; adapta o Python ao navegador sem copiar regra clínica.
 - `frontend/src/pages`: telas de navegação.
 - `frontend/src/pages/AISettings.tsx`: tela de configuração de IA.
 - `frontend/src/pages/Protocols.tsx`: central de protocolos rápidos/emergência.

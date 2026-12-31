@@ -7,7 +7,7 @@
 
 **Checks a prescription, shows the rule it used and says when information is missing.**
 
-[**See the website**](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md)
+[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [See the website](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
@@ -22,6 +22,11 @@ It always shows why.
 
 <p align="center">
   <img src="docs/assets/readme/demo.gif" width="566" alt="A fictional letter is attached, the ibuprofen allergy is accepted and the ibuprofen prescription is blocked">
+</p>
+
+<p align="center">
+  <a href="https://soturine.github.io/Prescripta/demo/?lang=en-US"><b>Open the demo</b></a>: sign in as a physician,
+  pharmacist or front desk and explore freely, with nothing to install.<br>It is about 20 MB the first time, and what you do is gone when you reload.
 </p>
 
 > [!WARNING]
@@ -97,7 +102,7 @@ The [26 full images](docs/assets/current/) include dark theme, English and mobil
 
 There are more than 850 backend tests, 151 interface tests and 48 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
-[website](https://soturine.github.io/Prescripta/en/) lets you try a few cases without installing anything.
+[demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
 ## What is inside
 

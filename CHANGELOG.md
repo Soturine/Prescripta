@@ -4,6 +4,8 @@
 
 ### Added
 
+- A public demo runs the interface and the original Python API inside the browser, with no server and no external
+  requests after loading. Data is fictional and disappears on reload. See `docs/product/browser-demo.md`.
 - The DCB importer reads the spreadsheet as Anvisa publishes it. It undoes CAS numbers that Excel turned into dates
   when the check digit confirms the result, leaves unprovable ones blank and lists them. The operator still downloads
   the official list, which is not part of this repository.
