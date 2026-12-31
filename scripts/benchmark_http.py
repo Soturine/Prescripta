@@ -149,12 +149,13 @@ def main() -> int:
     os.environ["PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS"] = "false"
     sys.path.insert(0, str(args.source_root.resolve() / "backend"))
 
+    from fastapi.testclient import TestClient
+    from sqlalchemy import event, inspect
+
     from app.database.models import AuditEventModel, GeneratedReportModel, PatientModel
     from app.database.seed import seed_demo_data
     from app.database.session import Base, SessionLocal, engine
     from app.main import app
-    from fastapi.testclient import TestClient
-    from sqlalchemy import event, inspect
 
     if inspect(engine).get_table_names():
         raise SystemExit("O banco precisa estar vazio.")
