@@ -49,7 +49,7 @@ def test_common_spreadsheet_exports_are_accepted(encoding: str, delimiter: str) 
     ("content", "message"),
     [
         (b"", "vazio"),
-        (b"PK\x03\x04\x00\x00", "CSV de texto"),
+        (b"\xd0\xcf\x11\xe0\x00", "CSV de texto"),
         (b"a;b;c\n1;2;3\n", "colunas numero"),
         (HEADER.encode(), "nenhuma"),
         ((HEADER + "1;x;29122-68-8\n").encode(), "linha 2: CAS inválido"),

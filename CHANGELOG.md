@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- The DCB importer reads the spreadsheet as Anvisa publishes it. It undoes CAS numbers that Excel turned into dates
+  when the check digit confirms the result, leaves unprovable ones blank and lists them. The operator still downloads
+  the official list, which is not part of this repository.
+
 ### Changed
 
 - Two schedule browser tests no longer depend on the time of day or on how fast the week loads.
