@@ -333,7 +333,7 @@ def finish_encounter(
     encounter_id: int, payload: EncounterFinish, service: Practitioner
 ) -> Any:
     with _http_errors():
-        return service.finish_encounter(encounter_id, payload.follow_up_days)
+        return service.finish_encounter(encounter_id, payload)
 
 
 @router.get("/waitlist", response_model=list[WaitlistRead])

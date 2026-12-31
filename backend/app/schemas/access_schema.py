@@ -60,6 +60,12 @@ class CareTeamMembershipRead(BaseModel):
     revoked_at: datetime | None
 
 
+class FollowUpRead(BaseModel):
+    """Até quando a própria pessoa acompanha o paciente; nulo quando não acompanha."""
+
+    until: datetime | None
+
+
 class CareEpisodeAssignmentCreate(BaseModel):
     user_id: int = Field(gt=0)
     episode_id: str = Field(min_length=3, max_length=80)

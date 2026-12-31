@@ -324,6 +324,8 @@ class AppointmentEventRead(BaseModel):
 
 class EncounterFinish(StrictModel):
     follow_up_days: int | None = Field(default=None, ge=1, le=730)
+    # Sem este prazo, o acesso ao prontuário acaba junto com o atendimento.
+    keep_access_days: int | None = Field(default=None, ge=1, le=180)
 
 
 class WaitlistCreate(StrictModel):

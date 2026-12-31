@@ -33,6 +33,7 @@ from app.database.clinic_models import (
 )
 from app.database.models import (
     CareEpisodeAssignmentModel,
+    CareTeamMembershipModel,
     InstitutionModel,
     PatientModel,
     UserModel,
@@ -63,6 +64,7 @@ from app.schemas.clinic_schema import (
     AppointmentTransition,
     AvailabilityCreate,
     BlockCreate,
+    EncounterFinish,
     InviteCreate,
     LocationCreate,
     PatientRegistration,
@@ -71,6 +73,7 @@ from app.schemas.clinic_schema import (
     WaitlistCreate,
 )
 from app.services.audit_service import AuditService
+from app.services.clinical_access_service import FOLLOW_UP_TEAM
 from app.services.normalizer import normalize_text
 from app.services.organization_service import OrganizationService, access_to, modules_of
 
@@ -583,7 +586,7 @@ class ClinicService:
         return record
 
     def finish_encounter(
-        self, encounter_id: int, follow_up_days: int | None
+        self, encounter_id: int, payload: EncounterFinish
     ) -> ClinicAppointmentModel:
         encounter = self._owned(ClinicEncounterModel, encounter_id)
         if encounter.practitioner_id != self._actor_id():
@@ -592,7 +595,7 @@ class ClinicService:
         if record.status != AppointmentStatus.IN_PROGRESS:
             raise SlotConflictError("invalid_transition", "Este atendimento já foi finalizado.")
         now = datetime.now(UTC)
-        encounter.finished_at, encounter.follow_up_days = now, follow_up_days
+        encounter.finished_at, encounter.follow_up_days = now, payload.follow_up_days
         record.status = AppointmentStatus.COMPLETED.value
         record.version += 1
         assignment = self.db.scalar(
@@ -602,9 +605,54 @@ class ClinicService:
         )
         if assignment is not None:
             assignment.revoked_at = now
+        if payload.keep_access_days:
+            self._keep_following(encounter, now + timedelta(days=payload.keep_access_days), now)
         self._event(record, "finish_encounter", AppointmentStatus.IN_PROGRESS.value)
         self.db.flush()
         return record
+
+    def _keep_following(
+        self, encounter: ClinicEncounterModel, until: datetime, now: datetime
+    ) -> None:
+        """Quem atendeu continua com acesso por um prazo que escolheu e que a administração vê."""
+
+        membership = self.db.scalar(
+            select(CareTeamMembershipModel).where(
+                CareTeamMembershipModel.patient_id == encounter.patient_id,
+                CareTeamMembershipModel.user_id == self._actor_id(),
+                CareTeamMembershipModel.team_code == FOLLOW_UP_TEAM,
+            )
+        )
+        if membership is None:
+            membership = CareTeamMembershipModel(
+                patient_id=encounter.patient_id,
+                user_id=self._actor_id(),
+                institution_id=self.institution_id,
+                team_code=FOLLOW_UP_TEAM,
+                care_role=FOLLOW_UP_TEAM,
+                purpose="treatment",
+            )
+            self.db.add(membership)
+        elif membership.revoked_at is None and membership.expires_at:
+            until = max(until, as_utc(membership.expires_at))
+        membership.capabilities = sorted(
+            ENCOUNTER_CAPABILITIES & set(self.user.capabilities or [])
+        )
+        membership.starts_at, membership.expires_at = now, until
+        membership.revoked_at, membership.granted_by_user_id = None, self._actor_id()
+        self.db.flush()
+        AuditService(self.db, auto_commit=False).record_action(
+            user=self.user,
+            action="care_team.assign",
+            resource_type="care_team_membership",
+            resource_id=str(membership.id),
+            details={
+                "source": "encounter",
+                "encounter_id": encounter.id,
+                "expires_at": until.isoformat(),
+                "capabilities": membership.capabilities,
+            },
+        )
 
     # Espera -------------------------------------------------------------------------------
 

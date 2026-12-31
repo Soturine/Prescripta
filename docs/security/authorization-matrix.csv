@@ -9,6 +9,8 @@ POST,/api/access/patients/{patient_id}/break-glass,nao,sim,sim,sim,sim,nao,nao,n
 POST,/api/access/patients/{patient_id}/care-episodes,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 GET,/api/access/patients/{patient_id}/care-team,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/access/patients/{patient_id}/care-team,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
+GET,/api/access/patients/{patient_id}/follow-up,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
+POST,/api/access/patients/{patient_id}/follow-up/end,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/access/patients/{patient_id}/grants,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/access/patients/{patient_id}/grants,sim,nao,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao
 POST,/api/ai/tasks,sim,nao,nao,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao

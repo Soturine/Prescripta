@@ -6735,6 +6735,19 @@
               }
             ],
             "title": "Follow Up Days"
+          },
+          "keep_access_days": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keep Access Days"
           }
         },
         "title": "EncounterFinish",
@@ -7622,6 +7635,28 @@
         ],
         "title": "FieldType",
         "type": "string"
+      },
+      "FollowUpRead": {
+        "description": "Até quando a própria pessoa acompanha o paciente; nulo quando não acompanha.",
+        "properties": {
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "until"
+        ],
+        "title": "FollowUpRead",
+        "type": "object"
       },
       "FormField": {
         "additionalProperties": false,
@@ -24672,6 +24707,126 @@
           }
         ],
         "summary": "Create Care Team Membership",
+        "tags": [
+          "clinical-access"
+        ]
+      }
+    },
+    "/api/access/patients/{patient_id}/follow-up": {
+      "get": {
+        "operationId": "read_follow_up_api_access_patients__patient_id__follow_up_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUpRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Follow Up",
+        "tags": [
+          "clinical-access"
+        ]
+      }
+    },
+    "/api/access/patients/{patient_id}/follow-up/end": {
+      "post": {
+        "description": "Encerra o acompanhamento de quem pede. Não alcança o vínculo de outra pessoa.",
+        "operationId": "end_follow_up_api_access_patients__patient_id__follow_up_end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Follow Up",
         "tags": [
           "clinical-access"
         ]

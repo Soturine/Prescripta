@@ -208,6 +208,7 @@ BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     # Depois da revisão: uma extração nova substitui a anterior.
     ("POST", "/api/patients/{patient_id}/documents/{document_id}/extract"): lambda s: None,
     ("POST", "/api/patients/{patient_id}/documents/{document_id}/read-scans"): lambda s: None,
+    ("POST", "/api/access/patients/{patient_id}/follow-up/end"): lambda s: None,
     ("PUT", "/api/patients/{patient_id}/functional-profile"): lambda s: {"night_shift": True},
     ("POST", "/api/patients/{patient_id}/identifiers"): lambda s: {
         "identifier_type": "internal_record_number",
@@ -392,7 +393,7 @@ def test_only_the_right_relationship_writes_about_a_patient(
     refused = []
     for method, target, body, _names in writes:
         answer = client.request(method, target, headers=scene["people"]["ligado"], json=body)
-        if answer.status_code not in {200, 201}:
+        if answer.status_code not in {200, 201, 204}:
             refused.append((method, target, answer.status_code, answer.text[:300]))
     assert refused == [], "\n".join(map(str, refused))
 

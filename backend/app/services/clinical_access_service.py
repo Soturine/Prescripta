@@ -22,6 +22,9 @@ from app.schemas.access_schema import (
 )
 from app.services.object_authorization import ObjectAuthorizationService
 
+# Vínculo que o próprio profissional mantém depois de um atendimento, sempre com prazo.
+FOLLOW_UP_TEAM = "follow_up"
+
 
 class ClinicalAccessError(ValueError):
     pass
@@ -129,6 +132,19 @@ class ClinicalAccessService:
         self.db.flush()
         self.db.refresh(membership)
         return membership
+
+    def follow_up(self, patient_id: int, user: UserModel) -> CareTeamMembershipModel | None:
+        now = datetime.now(UTC)
+        return self.db.scalar(
+            select(CareTeamMembershipModel).where(
+                CareTeamMembershipModel.patient_id == patient_id,
+                CareTeamMembershipModel.user_id == user.id,
+                CareTeamMembershipModel.institution_id == user.institution_id,
+                CareTeamMembershipModel.team_code == FOLLOW_UP_TEAM,
+                CareTeamMembershipModel.revoked_at.is_(None),
+                CareTeamMembershipModel.expires_at > now,
+            )
+        )
 
     def create_episode_assignment(
         self,
