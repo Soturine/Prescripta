@@ -234,6 +234,9 @@ class PortalSharing:
     def released(self, patient_id: int) -> list[dict[str, Any]]:
         """Para quem administra o portal: o suficiente para retirar, sem título nem conteúdo."""
 
+        patient = self.db.get(PatientModel, patient_id)
+        if patient is None or patient.institution_id != self.institution_id:
+            raise PortalError("patient_not_found", "Paciente não encontrado.")
         found = self.db.scalars(
             select(PortalShareModel)
             .where(
