@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.user import UserRole
-from app.schemas.user_schema import UserRead
+from app.schemas.organization_schema import SessionUserRead
 
 
 class LoginRequest(BaseModel):
@@ -18,7 +18,7 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    user: UserRead
+    user: SessionUserRead
 
 
 class PasswordConfirmation(BaseModel):

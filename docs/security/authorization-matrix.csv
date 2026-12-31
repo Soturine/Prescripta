@@ -18,15 +18,19 @@ GET,/api/audit/{event_id},sim,nao,nao,nao,nao,sim,nao,sim,nao
 GET,/api/audit/{event_id}/evidence,sim,nao,nao,nao,nao,sim,nao,sim,nao
 GET,/api/audit/{event_id}/timeline,sim,nao,nao,nao,nao,sim,nao,sim,nao
 GET,/api/auth/demo-accounts,publica,publica,publica,publica,publica,publica,publica,publica,publica
+POST,/api/auth/invitations/accept,publica,publica,publica,publica,publica,publica,publica,publica,publica
+POST,/api/auth/invitations/preview,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/auth/login,publica,publica,publica,publica,publica,publica,publica,publica,publica
 POST,/api/auth/logout,publica,publica,publica,publica,publica,publica,publica,publica,publica
 GET,/api/auth/me,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
+GET,/api/auth/memberships,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 GET,/api/auth/mfa,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/mfa/disable,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/mfa/enrollment,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/mfa/enrollment/confirm,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/mfa/recovery-codes,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/auth/sessions/end-others,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
+POST,/api/auth/switch,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta,propria conta
 POST,/api/cds/prescription-check,nao,sim,sim,sim,nao,nao,nao,nao,nao
 GET,/api/clinic/appointments,nao,sim,sim,nao,sim,nao,nao,nao,sim
 POST,/api/clinic/appointments,nao,nao,nao,nao,nao,nao,nao,nao,sim
@@ -115,6 +119,15 @@ POST,/api/omop/preview,sim,nao,nao,nao,nao,nao,sim,sim,nao
 GET,/api/omop/runs,sim,nao,nao,nao,nao,nao,sim,sim,nao
 GET,/api/omop/runs/{run_id},sim,nao,nao,nao,nao,nao,sim,sim,nao
 GET,/api/omop/runs/{run_id}/download,sim,nao,nao,nao,nao,nao,sim,nao,nao
+GET,/api/organization,sim,sim,sim,sim,sim,sim,sim,sim,sim
+PATCH,/api/organization,sim,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/organization/deletion,sim,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/organization/deletion/cancel,sim,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/organization/export,sim,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/organization/invitations,sim,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/organization/invitations,sim,nao,nao,nao,nao,nao,nao,nao,nao
+DELETE,/api/organization/invitations/{invitation_id},sim,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/organization/plan,sim,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/patients,nao,sim,sim,sim,sim,nao,nao,nao,nao
 POST,/api/patients,nao,sim,nao,nao,nao,nao,nao,nao,nao
 GET,/api/patients/{patient_id},nao,sim,sim,sim,sim,nao,nao,nao,nao
@@ -146,6 +159,12 @@ POST,/api/pharmacy/interventions/{intervention_id}/resolve,nao,nao,nao,sim,nao,n
 POST,/api/pharmacy/reconciliation-items/{item_id}/decision,nao,nao,nao,sim,nao,nao,nao,nao,nao
 POST,/api/pharmacy/reconciliations,nao,nao,nao,sim,nao,nao,nao,nao,nao
 GET,/api/pharmacy/reconciliations/{reconciliation_id},nao,sim,nao,sim,nao,nao,nao,nao,nao
+GET,/api/platform/organizations,sim,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/platform/organizations,sim,nao,nao,nao,nao,nao,nao,nao,nao
+POST,/api/platform/organizations/{institution_id}/admin-invitation,sim,nao,nao,nao,nao,nao,nao,nao,nao
+PUT,/api/platform/organizations/{institution_id}/plan,sim,nao,nao,nao,nao,nao,nao,nao,nao
+PUT,/api/platform/organizations/{institution_id}/status,sim,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/platform/plans,sim,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/prescriptions/check,nao,sim,sim,sim,nao,nao,nao,nao,nao
 POST,/api/prescriptions/explain,nao,sim,sim,sim,nao,nao,nao,nao,nao
 POST,/api/prescriptions/overrides/{override_id}/review,nao,sim,nao,nao,nao,nao,nao,nao,nao

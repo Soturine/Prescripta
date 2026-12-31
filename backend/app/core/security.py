@@ -33,7 +33,11 @@ def burn_password_check(password: str) -> None:
 
 
 def create_access_token(
-    subject: str, expires_delta: timedelta | None = None, *, session_version: int = 1
+    subject: str,
+    expires_delta: timedelta | None = None,
+    *,
+    session_version: int = 1,
+    identity_version: int = 1,
 ) -> str:
     expires_at = datetime.now(UTC) + (
         expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
@@ -44,8 +48,9 @@ def create_access_token(
         "iat": datetime.now(UTC),
         # Identificador da sessão: permite revogar este token no logout (PRE-05).
         "jti": uuid4().hex,
-        # Aumentar o número na conta encerra todas as sessões abertas antes.
+        # Aumentar o número encerra as sessões abertas antes: do vínculo (`sv`) ou da pessoa (`iv`).
         "sv": session_version,
+        "iv": identity_version,
     }
     return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
 

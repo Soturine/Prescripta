@@ -32,6 +32,7 @@ def headers(create_test_user, auth_headers, db_session: Session) -> dict[str, st
                     target_type="audit_events",
                     target_id=str(index),
                     generated_by_user_id=user.id,
+                    institution_id=user.institution_id,
                     generated_at=moment,
                     template_version="1",
                     prescripta_version="1",

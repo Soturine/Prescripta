@@ -17,6 +17,7 @@ from app.core import security
 from app.core.config import settings
 from app.database.models import (
     AuditEventModel,
+    InstitutionModel,
     LoginThrottleModel,
     MfaRecoveryCodeModel,
     UserModel,
@@ -198,6 +199,8 @@ def test_account_administration_stays_in_the_institution(
 ) -> None:
     create_test_user(email="adm@example.test", password=PASSWORD, role=UserRole.ADMIN)
     outsider = create_test_user(email="fora@example.test", password=PASSWORD, role=UserRole.MEDICO)
+    db_session.add(InstitutionModel(id="outra", name="Outra"))
+    db_session.flush()
     outsider.institution_id = "outra"
     db_session.commit()
     admin, _ = sign_in(email="adm@example.test")
@@ -325,12 +328,14 @@ def test_two_sessions_ending_the_others_get_different_versions(
         copies = [first.get(UserModel, user_id), second.get(UserModel, user_id)]
         versions = []
         for session, copy in ((first, copies[0]), (second, copies[1])):
+            identity = copy.identity
             session.expunge(copy)
+            session.expunge(identity)
             session.rollback()
             session.add(copy)
         for session, copy in ((first, copies[0]), (second, copies[1])):
             AccountSecurityService(session).end_sessions(copy)
-            versions.append(copy.session_version)
+            versions.append(copy.identity.session_version)
             session.commit()
     assert versions[0] != versions[1]
 

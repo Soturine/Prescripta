@@ -18,8 +18,10 @@ from app.database.models import (
     ActiveIngredientModel,
     ClinicalVocabularyModel,
     DrugProductModel,
+    IdentityModel,
     InstitutionalClinicalProtocolModel,
     InstitutionalClinicalProtocolVersionModel,
+    InstitutionModel,
     MedicationCounselingSummaryModel,
     MedicationKnowledgeSourceModel,
     MedicationModel,
@@ -32,7 +34,7 @@ from app.database.models import (
     SpecialtyModel,
     UserModel,
 )
-from app.database.tenancy import act_for_institution
+from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.user import ROLE_PROFESSION, UserRole
 from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolCreate,
@@ -66,12 +68,21 @@ from app.services.pharmacy_workflow_service import PharmacyWorkflowService
 from app.services.research_analysis_service import ResearchAnalysisService
 from app.services.research_service import ResearchService
 
+DEMO_INSTITUTION = "demo"
+SECOND_INSTITUTION = "espaco-escuta"
+SECOND_CLINIC_ADMIN = (
+    "Administração Espaço Escuta",
+    "admin.escuta@prescripta.local",
+    "AdminEscuta@12345",
+)
 BULARIO_URL = "https://consultas.anvisa.gov.br/#/bulario/"
 DCB_URL = "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/dcb"
 
 
 def seed_demo_data(db: Session) -> None:
-    act_for_institution(db, "demo")
+    act_for_institution(db, DEMO_INSTITUTION)
+    declare(db, platform="on")
+    _seed_institution(db)
     ingredients = _seed_active_ingredients(db)
     _seed_drug_products(db, ingredients)
     _seed_knowledge_sources(db, ingredients)
@@ -97,6 +108,8 @@ def seed_demo_data(db: Session) -> None:
     db.flush()
     _seed_v088_workflows(db)
     _seed_clinic(db)
+    _seed_second_clinic(db)
+    declare(db, platform=None, login_email=None)
     db.commit()
 
 
@@ -1432,13 +1445,18 @@ def _seed_users(db: Session) -> None:
                 specialty_codes=[specialty] if specialty else [],
             )
         )
-        user = db.scalar(select(UserModel).where(UserModel.email == email))
+        user = db.scalar(
+            select(UserModel).where(
+                UserModel.email == email, UserModel.institution_id == DEMO_INSTITUTION
+            )
+        )
         if user is None:
+            declare(db, login_email=email)
             db.add(
                 UserModel(
+                    identity=IdentityModel(email=email, hashed_password=hash_password(password)),
                     name=name,
                     email=email,
-                    hashed_password=hash_password(password),
                     role=role.value,
                     profession=profession.value,
                     capabilities=capabilities,
@@ -1455,6 +1473,8 @@ def _seed_users(db: Session) -> None:
                     credential_verification_status="demo_unverified",
                 )
             )
+            # Grava antes de trocar o e-mail declarado: a política confere um por vez.
+            db.flush()
         else:
             user.profession = profession.value
             user.capabilities = capabilities
@@ -1466,6 +1486,68 @@ def _seed_users(db: Session) -> None:
             if role == UserRole.MEDICO and not user.specialty_code:
                 user.specialty_code = specialty
                 user.credential_verification_status = "demo_unverified"
+
+
+def _demo_user(db: Session, email: str) -> UserModel | None:
+    return db.scalar(
+        select(UserModel).where(
+            UserModel.institution_id == DEMO_INSTITUTION, UserModel.email == email
+        )
+    )
+
+
+def _seed_institution(db: Session) -> None:
+    if db.get(InstitutionModel, DEMO_INSTITUTION) is None:
+        db.add(
+            InstitutionModel(
+                id=DEMO_INSTITUTION, name="Clínica Demonstração", kind="multiprofessional"
+            )
+        )
+        db.flush()
+
+
+def _seed_second_clinic(db: Session) -> None:
+    """Consultório de psicologia sem módulo de medicamentos. A psicóloga atende nos dois lugares."""
+
+    if db.get(InstitutionModel, SECOND_INSTITUTION) is not None:
+        return
+    db.add(
+        InstitutionModel(
+            id=SECOND_INSTITUTION,
+            name="Espaço Escuta (fictício)",
+            kind="psychology",
+            plan="practice",
+        )
+    )
+    db.flush()
+    name, email, password = SECOND_CLINIC_ADMIN
+    declare(db, login_email="psicologia@prescripta.local")
+    psychologist = db.scalar(
+        select(IdentityModel).where(IdentityModel.email == "psicologia@prescripta.local")
+    )
+    with acting_for(db, SECOND_INSTITUTION):
+        declare(db, login_email=email)
+        for identity, member_name, role in (
+            (
+                IdentityModel(email=email, hashed_password=hash_password(password)),
+                name,
+                UserRole.ADMIN,
+            ),
+            (psychologist, "Psicologia demo", UserRole.PSICOLOGO),
+        ):
+            if identity is not None:
+                db.add(
+                    UserModel(
+                        identity=identity,
+                        name=member_name,
+                        email=identity.email,
+                        role=role.value,
+                        profession=ROLE_PROFESSION[role].value,
+                        capabilities=sorted(allowed_capabilities(ROLE_PROFESSION[role])),
+                        institution_id=SECOND_INSTITUTION,
+                    )
+                )
+        db.flush()
 
 
 def _seed_demo_patient_access(db: Session) -> None:
@@ -1517,6 +1599,7 @@ def _seed_clinic(db: Session) -> None:
         user.email: user
         for user in db.scalars(
             select(UserModel).where(
+                UserModel.institution_id == DEMO_INSTITUTION,
                 UserModel.email.in_(
                     [
                         "medico@prescripta.local",
@@ -1602,14 +1685,12 @@ def _seed_clinic(db: Session) -> None:
 def _seed_v088_workflows(db: Session) -> None:
     """Cria o vertical slice v0.8.8 somente com fixtures sintéticas e idempotentes."""
 
-    admin = db.scalar(select(UserModel).where(UserModel.email == "admin@prescripta.local"))
-    reviewer = db.scalar(select(UserModel).where(UserModel.email == "safety@prescripta.local"))
-    researcher = db.scalar(select(UserModel).where(UserModel.email == "pesquisa@prescripta.local"))
-    research_reviewer = db.scalar(
-        select(UserModel).where(UserModel.email == "revisao.pesquisa@prescripta.local")
-    )
-    nurse = db.scalar(select(UserModel).where(UserModel.email == "enfermagem@prescripta.local"))
-    pharmacist = db.scalar(select(UserModel).where(UserModel.email == "farmacia@prescripta.local"))
+    admin = _demo_user(db, "admin@prescripta.local")
+    reviewer = _demo_user(db, "safety@prescripta.local")
+    researcher = _demo_user(db, "pesquisa@prescripta.local")
+    research_reviewer = _demo_user(db, "revisao.pesquisa@prescripta.local")
+    nurse = _demo_user(db, "enfermagem@prescripta.local")
+    pharmacist = _demo_user(db, "farmacia@prescripta.local")
     patient = db.scalar(select(PatientModel).order_by(PatientModel.id))
     medication = db.scalar(select(MedicationModel).order_by(MedicationModel.id))
     if any(

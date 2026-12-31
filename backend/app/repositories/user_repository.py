@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
-from app.database.models import UserModel
+from app.database.models import IdentityModel, UserModel
+from app.database.tenancy import declare
 
 
 class UserRepository:
@@ -22,8 +23,26 @@ class UserRepository:
     def get(self, user_id: int) -> UserModel | None:
         return self.db.get(UserModel, user_id)
 
-    def get_by_email(self, email: str) -> UserModel | None:
-        return self.db.scalar(select(UserModel).where(UserModel.email == email.casefold()))
+    def identity(self, email: str) -> IdentityModel | None:
+        address = email.casefold()
+        declare(self.db, login_email=address)
+        return self.db.scalar(select(IdentityModel).where(IdentityModel.email == address))
+
+    def memberships(self, identity: IdentityModel) -> list[UserModel]:
+        """Vínculos da própria pessoa, em qualquer organização. Só depois de confirmar quem é."""
+
+        declare(self.db, identity_id=identity.id)
+        try:
+            return list(
+                self.db.scalars(
+                    select(UserModel)
+                    .where(UserModel.identity_id == identity.id)
+                    .options(joinedload(UserModel.institution))
+                    .order_by(UserModel.id)
+                )
+            )
+        finally:
+            declare(self.db, identity_id=None)
 
     def create(
         self,
@@ -49,10 +68,12 @@ class UserRepository:
         credential_verification_status: str = "demo_unverified",
         institution_id: str = "demo",
     ) -> UserModel:
+        address = email.casefold()
+        declare(self.db, login_email=address)
         user = UserModel(
+            identity=IdentityModel(email=address, hashed_password=hashed_password),
             name=name,
-            email=email.casefold(),
-            hashed_password=hashed_password,
+            email=address,
             role=role,
             profession=profession,
             capabilities=list(capabilities or []),

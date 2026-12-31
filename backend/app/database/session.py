@@ -144,9 +144,6 @@ def _ensure_sqlite_v04_columns() -> None:
         },
         "users": {
             "institution_id": "VARCHAR(100) NOT NULL DEFAULT 'demo'",
-            "mfa_enabled": "BOOLEAN NOT NULL DEFAULT 0",
-            "mfa_secret_encrypted": "VARCHAR(512)",
-            "mfa_last_counter": "BIGINT",
             "session_version": "INTEGER NOT NULL DEFAULT 1",
             "profession": "VARCHAR(40) NOT NULL DEFAULT 'administration'",
             "capabilities": "JSON NOT NULL DEFAULT '[]'",
@@ -241,6 +238,9 @@ def _ensure_sqlite_v04_columns() -> None:
             "source_hash": "VARCHAR(64)",
             "model_name": "VARCHAR(160)",
         },
+        "audit_events": {"institution_id": "VARCHAR(100)"},
+        "consent_records": {"institution_id": "VARCHAR(100)"},
+        "generated_reports": {"institution_id": "VARCHAR(100)"},
         "prescription_audits": {
             "duration_days": "INTEGER",
             "indication": "VARCHAR(180)",
@@ -264,6 +264,71 @@ def _ensure_sqlite_v04_columns() -> None:
                         text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_spec}")
                     )
         _allow_unanswered_sqlite_flags(connection)
+        _separate_sqlite_identities(connection)
+
+
+def _separate_sqlite_identities(connection: Connection) -> None:
+    """Mesmo efeito da migração e90f1a2b3c45, para o arquivo local que não passa pelo Alembic."""
+
+    names = {row[1] for row in connection.execute(text("PRAGMA table_info(users)"))}
+    if "hashed_password" not in names:
+        return
+    for column, spec in (
+        ("mfa_enabled", "BOOLEAN NOT NULL DEFAULT 0"),
+        ("mfa_secret_encrypted", "VARCHAR(512)"),
+        ("mfa_last_counter", "BIGINT"),
+    ):
+        if column not in names:
+            connection.execute(text(f"ALTER TABLE users ADD COLUMN {column} {spec}"))
+    codes = {row[1] for row in connection.execute(text("PRAGMA table_info(mfa_recovery_codes)"))}
+    owned = [
+        table
+        for (table,) in connection.execute(
+            text("SELECT name FROM sqlite_master WHERE type = 'table'")
+        ).all()
+        if "institution_id"
+        in {row[1] for row in connection.execute(text(f"PRAGMA table_info({table})"))}
+    ]
+    known = " UNION ".join(f"SELECT institution_id FROM {table}" for table in owned)
+    statements = [
+        "INSERT INTO institutions (id, name, kind, status, timezone, locale, plan, "
+        "module_overrides, limit_overrides, created_at) SELECT institution_id, institution_id, "
+        "'multiprofessional', 'active', 'America/Sao_Paulo', 'pt-BR', 'complete', '{}', '{}', "
+        f"CURRENT_TIMESTAMP FROM ({known}) WHERE institution_id IS NOT NULL "
+        "AND institution_id NOT IN (SELECT id FROM institutions)",
+        "INSERT INTO identities (id, email, hashed_password, mfa_enabled, mfa_secret_encrypted, "
+        "mfa_last_counter, session_version, created_at) SELECT id, email, hashed_password, "
+        "mfa_enabled, mfa_secret_encrypted, mfa_last_counter, 1, created_at FROM users",
+        "ALTER TABLE users ADD COLUMN identity_id INTEGER",
+        "UPDATE users SET identity_id = id",
+        "DROP INDEX IF EXISTS ix_users_email",
+        "CREATE INDEX ix_users_email ON users (email)",
+        "CREATE UNIQUE INDEX uq_users_identity_institution "
+        "ON users (identity_id, institution_id)",
+        *(
+            f"ALTER TABLE users DROP COLUMN {column}"
+            for column in (
+                "hashed_password",
+                "mfa_enabled",
+                "mfa_secret_encrypted",
+                "mfa_last_counter",
+            )
+        ),
+        "UPDATE audit_events SET institution_id = "
+        "(SELECT u.institution_id FROM users u WHERE u.id = audit_events.user_id)",
+        "UPDATE generated_reports SET institution_id = (SELECT u.institution_id FROM users u "
+        "WHERE u.id = generated_reports.generated_by_user_id)",
+        "UPDATE consent_records SET institution_id = (SELECT MAX(b.institution_id) "
+        "FROM clinical_import_batches b WHERE b.consent_id = consent_records.id)",
+        "UPDATE audit_events SET institution_id = json_extract(details, '$.institution_id') "
+        "WHERE institution_id IS NULL "
+        "AND json_extract(details, '$.institution_id') IN (SELECT id FROM institutions)",
+    ]
+    if "user_id" in codes:
+        # O número da identidade é o do usuário: os códigos continuam valendo.
+        statements.append("ALTER TABLE mfa_recovery_codes RENAME COLUMN user_id TO identity_id")
+    for statement in statements:
+        connection.execute(text(statement))
 
 
 def _allow_unanswered_sqlite_flags(connection: Connection) -> None:

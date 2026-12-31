@@ -2,9 +2,10 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
+from conftest import new_member
 from sqlalchemy.orm import Session
 
-from app.database.models import AuditEventModel, PatientModel, UserModel
+from app.database.models import AuditEventModel, PatientModel
 from app.repositories.audit_repository import AuditRepository
 from app.schemas.patient_history_schema import PatientClinicalDocumentCreate
 from app.services.dose_intelligence import DoseIntelligenceService
@@ -41,13 +42,8 @@ def test_audit_filters_and_paginates_in_sql(db_session: Session):
 
 def test_clinical_document_duplicate_is_explicit(db_session: Session):
     patient = PatientModel(name="Paciente Demo", weight_kg=70)
-    user = UserModel(
-        name="Médico Demo",
-        email="doctor@demo.local",
-        hashed_password="not-a-real-secret",
-        role="medico",
-    )
-    db_session.add_all([patient, user])
+    user = new_member(db_session, "doctor@demo.local", name="Médico Demo", role="medico")
+    db_session.add(patient)
     db_session.commit()
     payload = PatientClinicalDocumentCreate(
         title="Laudo fictício", raw_text="Conteúdo estritamente demonstrativo."

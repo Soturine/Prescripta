@@ -11,9 +11,23 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
-from app.database.models import Base, PatientMedicationHistoryModel, PatientModel
+from app.database.models import (
+    Base,
+    IdentityModel,
+    InstitutionModel,
+    MedicationModel,
+    PatientMedicationHistoryModel,
+    PatientModel,
+    UserModel,
+)
 from app.database.seed import seed_demo_data
-from app.database.tenancy import SETTING, act_for_institution, bypasses_row_security
+from app.database.tenancy import (
+    SETTING,
+    act_for_institution,
+    bypasses_row_security,
+    declare,
+)
+from app.database.tenant_tables import IDENTITY, TABLES, belongs_to, owned_tables
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "").startswith("postgresql"),
@@ -138,17 +152,7 @@ def test_writes_to_another_institution_are_refused(two_clinics) -> None:
                 db.execute(statement)
 
 
-def test_every_table_about_a_person_is_protected_or_listed_as_pending() -> None:
-    # Risco residual do piloto, descrito no ADR 023. Tabela nova sobre paciente precisa de política.
-    pending = {
-        "break_glass_accesses",
-        "care_episode_assignments",
-        "care_team_memberships",
-        "clinic_booking_invites",
-        "consent_records",
-        "integration_audit_logs",
-        "patient_access_grants",
-    }
+def test_every_table_about_a_person_is_protected() -> None:
     about_a_person = {
         table.name for table in Base.metadata.sorted_tables if "patient_id" in table.columns
     }
@@ -161,7 +165,78 @@ def test_every_table_about_a_person_is_protected_or_listed_as_pending() -> None:
                 )
             )
         )
-    assert about_a_person - protected == pending
+    assert about_a_person - protected == set()
+
+
+def _as(institution: str | None = None, **values) -> Session:
+    db = Session(runtime_engine)
+    declare(db, institution_id=institution, **values)
+    return db
+
+
+def test_without_a_declaration_no_owned_table_shows_anything(two_clinics) -> None:
+    with _as() as db:
+        visible = {
+            table.name: count
+            for table in [*owned_tables(), *(TABLES[name] for name in (*IDENTITY, "institutions"))]
+            if table.name not in {"audit_events", "medications"}
+            and (count := db.scalar(sa.select(sa.func.count()).select_from(table)))
+        }
+    assert visible == {}
+
+
+def test_each_organization_sees_exactly_its_own_rows_in_every_table(two_clinics) -> None:
+    seen = 0
+    for institution in ("demo", "espaco-escuta"):
+        with _as(institution) as db, Session(engine) as owner:
+            for table in owned_tables():
+                if table.name == "medications":
+                    continue
+                visible = db.scalar(sa.select(sa.func.count()).select_from(table))
+                expected = owner.scalar(
+                    sa.select(sa.func.count())
+                    .select_from(table)
+                    .where(belongs_to(table, institution))
+                )
+                assert visible == expected, (institution, table.name)
+                seen += expected
+    assert seen > 100
+
+
+def test_only_the_operator_writes_the_shared_catalog(two_clinics) -> None:
+    raise_ceiling = sa.update(MedicationModel).values(max_daily_dose_mg=9999)
+    with _as("espaco-escuta") as db:
+        assert db.scalar(sa.select(sa.func.count()).select_from(MedicationModel)) > 0
+        assert db.execute(raise_ceiling).rowcount == 0
+        assert db.execute(sa.delete(MedicationModel)).rowcount == 0
+    with _as("demo", platform="on") as db:
+        assert db.execute(raise_ceiling).rowcount > 0
+        db.rollback()
+
+
+def test_the_operator_sees_organizations_but_not_their_content(two_clinics) -> None:
+    with _as("espaco-escuta") as db:
+        assert db.scalars(sa.select(InstitutionModel.id)).all() == ["espaco-escuta"]
+    with _as("demo", platform="on") as db:
+        assert set(db.scalars(sa.select(InstitutionModel.id))) == {"demo", "espaco-escuta"}
+        assert _institutions(db) == {"demo"}
+        assert set(db.scalars(sa.select(UserModel.institution_id))) == {"demo"}
+
+
+def test_a_login_email_opens_one_identity_and_not_the_directory(two_clinics) -> None:
+    with _as(login_email="medico@prescripta.local") as db:
+        assert db.scalars(sa.select(IdentityModel.email)).all() == ["medico@prescripta.local"]
+        assert db.scalars(sa.select(UserModel.id)).all() == []
+
+
+def test_the_aggregate_view_follows_the_reader(two_clinics) -> None:
+    with engine.connect() as connection:
+        options = connection.scalar(
+            sa.text(
+                "SELECT reloptions FROM pg_class WHERE relname = 'research_aggregate_comparisons'"
+            )
+        )
+    assert options == ["security_invoker=true"]
 
 
 def test_the_api_stays_isolated_even_if_the_application_filter_disappears(
