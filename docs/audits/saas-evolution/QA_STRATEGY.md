@@ -12,6 +12,8 @@
 | O que foi digitado se perde? | Teste de queda de rede, sessão vencida e duas janelas |
 | O paciente alcança o que não foi liberado? | Troca de identificadores, códigos e sessões pela API, por pessoa de fora, responsável e conta com acesso encerrado |
 | Uma mensagem sai duas vezes ou na hora errada? | Relógio controlado, falha do canal, repetição da confirmação e assinatura adulterada |
+| Um centavo some ou é contado duas vezes? | Divisões conferidas contra a soma, pagamentos simultâneos, pedido repetido e o livro inteiro somado antes de fechar |
+| Falta de pagamento prende os dados? | Assinatura vencida e cancelada, com leitura e exportação pela tela |
 | Os testes percebem um erro? | Cada proteção é quebrada em cópia descartável. Quebra não percebida vira teste |
 
 Um teste passa a valer depois de falhar pelo motivo certo. O PostgreSQL roda a suíte inteira com o usuário comum da
