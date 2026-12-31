@@ -207,6 +207,7 @@ BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     ),
     # Depois da revisão: uma extração nova substitui a anterior.
     ("POST", "/api/patients/{patient_id}/documents/{document_id}/extract"): lambda s: None,
+    ("POST", "/api/patients/{patient_id}/documents/{document_id}/read-scans"): lambda s: None,
     ("PUT", "/api/patients/{patient_id}/functional-profile"): lambda s: {"night_shift": True},
     ("POST", "/api/patients/{patient_id}/identifiers"): lambda s: {
         "identifier_type": "internal_record_number",

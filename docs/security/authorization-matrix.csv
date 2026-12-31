@@ -147,6 +147,7 @@ POST,/api/patients/{patient_id}/documents/upload,nao,sim,sim,nao,sim,nao,nao,nao
 POST,/api/patients/{patient_id}/documents/{document_id}/extract,nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/documents/{document_id}/extraction,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/documents/{document_id}/file,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
+POST,/api/patients/{patient_id}/documents/{document_id}/read-scans,nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/functional-profile,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 PUT,/api/patients/{patient_id}/functional-profile,nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/identifiers,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim

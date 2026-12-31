@@ -54,6 +54,7 @@ from app.services.patient_history_service import (
     PatientHistoryService,
 )
 from app.services.patient_identifier_service import PatientIdentifierService
+from app.services.scanned_pages import ScanError
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 DbSession = Annotated[Session, Depends(get_db)]
@@ -467,6 +468,33 @@ def read_latest_patient_document_extraction(
             status_code=status.HTTP_404_NOT_FOUND, detail="Extração clínica não encontrada."
         )
     return extraction
+
+
+@router.post(
+    "/{patient_id}/documents/{document_id}/read-scans",
+    response_model=PatientClinicalDocumentRead,
+)
+def read_scanned_pages(
+    patient_id: int,
+    document_id: int,
+    db: DbSession,
+    current_user: PatientManager,
+) -> PatientClinicalDocumentRead:
+    """Lê no próprio servidor as páginas sem texto. O que não couber no tempo segue pendente."""
+
+    patient = PatientRepository(db).get(patient_id, capability="patient.write")
+    document = db.get(PatientClinicalDocumentModel, document_id) if patient else None
+    if document is None or document.patient_id != patient_id:
+        raise HTTPException(status_code=404, detail="Documento não encontrado.")
+    try:
+        return PatientHistoryService(db).read_scans(document, current_user)
+    except ScanError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS
+            if exc.code == "ocr_busy"
+            else status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": exc.code, "message": str(exc)},
+        ) from exc
 
 
 @router.post(

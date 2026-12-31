@@ -13,6 +13,9 @@ import sys
 
 MAX_PAGES = 300
 MAX_CHARACTERS = 500_000
+# Imagem que cobre meia folha com pouco texto por cima: carimbo digital sobre página digitalizada.
+SCAN_SHARE = 0.5
+FEW_CHARACTERS = 200
 
 
 def _limit_resources() -> None:
@@ -66,6 +69,36 @@ def _has_images(page) -> bool:
     return any(str(_resolve(objects[name]).get("/Subtype")) == "/Image" for name in objects)
 
 
+def _image_share(document, index: int) -> float:
+    """Parte da folha coberta pela maior imagem; zero quando não dá para medir."""
+
+    if document is None:
+        return 0.0
+    try:
+        import pypdfium2.raw as raw
+
+        page = document[index]
+        width, height = page.get_size()
+        areas = [
+            (min(right, width) - max(left, 0)) * (min(top, height) - max(bottom, 0))
+            for left, bottom, right, top in (
+                item.get_bounds() for item in page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE])
+            )
+        ]
+        return max(areas, default=0.0) / (width * height)
+    except Exception:
+        return 0.0
+
+
+def _open_for_images(data: bytes):
+    try:
+        import pypdfium2
+
+        return pypdfium2.PdfDocument(data)
+    except Exception:  # Ausente na demonstração do navegador.
+        return None
+
+
 def _page_text(page) -> str:
     try:
         # `layout` mantém valor, unidade e referência na mesma linha da tabela. Texto girado não é
@@ -89,6 +122,7 @@ def extract(data: bytes) -> dict:
     if _has_active_content(reader, selected):
         return {"error": "active_content"}
     pages, used = [], 0
+    images = _open_for_images(data)
     for number, page in enumerate(selected, start=1):
         if used >= MAX_CHARACTERS:
             break
@@ -104,7 +138,13 @@ def extract(data: bytes) -> dict:
         elif used + len(text) > MAX_CHARACTERS:
             text, status = text[: MAX_CHARACTERS - used], "truncated"
         used += len(text)
-        pages.append({"number": number, "status": status, "text": text})
+        entry = {"number": number, "status": status, "text": text}
+        if status == "processed" and _has_images(page):
+            if _image_share(images, number - 1) >= SCAN_SHARE:
+                # Muito texto: a digitalização já trouxe uma leitura, de qualidade desconhecida.
+                few = len(text.strip()) < FEW_CHARACTERS
+                entry |= {"status": "needs_ocr"} if few else {"text_from_scan": True}
+        pages.append(entry)
     return {"pages_total": total, "pages": pages}
 
 

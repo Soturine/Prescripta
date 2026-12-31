@@ -14423,6 +14423,10 @@
             ],
             "title": "Reviewed By"
           },
+          "scans": {
+            "$ref": "#/components/schemas/ScansRead",
+            "readOnly": true
+          },
           "source_system": {
             "anyOf": [
               {
@@ -14503,7 +14507,8 @@
           "reviewed_by",
           "reviewed_at",
           "file_hash",
-          "storage_path"
+          "storage_path",
+          "scans"
         ],
         "title": "PatientClinicalDocumentRead",
         "type": "object"
@@ -20632,6 +20637,28 @@
           "retention_years"
         ],
         "title": "RetentionUpdate",
+        "type": "object"
+      },
+      "ScansRead": {
+        "description": "Páginas digitalizadas à espera de leitura e se este servidor consegue lê-las.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "pending": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Pending",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pending",
+          "available"
+        ],
+        "title": "ScansRead",
         "type": "object"
       },
       "SensitivityAnalysisConfig": {
@@ -34829,6 +34856,79 @@
           }
         ],
         "summary": "Download Patient Document",
+        "tags": [
+          "patients"
+        ]
+      }
+    },
+    "/api/patients/{patient_id}/documents/{document_id}/read-scans": {
+      "post": {
+        "description": "Lê no próprio servidor as páginas sem texto. O que não couber no tempo segue pendente.",
+        "operationId": "read_scanned_pages_api_patients__patient_id__documents__document_id__read_scans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientClinicalDocumentRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Scanned Pages",
         "tags": [
           "patients"
         ]
