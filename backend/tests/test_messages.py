@@ -26,7 +26,7 @@ from app.database.message_models import (
     OutboundMessageModel,
     PortalPreferenceModel,
 )
-from app.database.models import AuditEventModel, InstitutionModel
+from app.database.models import AuditEventModel, InstitutionModel, PatientModel
 from app.database.portal_models import PortalAccountModel, PortalLinkModel, PortalSessionModel
 from app.domain.messaging import MAX_ATTEMPTS, MessageKind, after_quiet_hours, compose
 from app.main import app
@@ -159,6 +159,19 @@ def test_a_reminder_says_only_when_and_goes_once(portal: Portal, sent) -> None:
     )
     assert {item["status"] for item in listed.json()} == {"sent"}
     assert "portal.test" not in listed.text and "999990000" not in listed.text
+
+
+def test_the_same_fact_registered_twice_is_one_message(portal: Portal) -> None:
+    _want(portal.enter(), by_email=True)
+    patient = portal.clinic.ids["patient"]
+    institution = portal.db.get(PatientModel, patient).institution_id
+    outbox = message_outbox.MessageOutbox(portal.db, institution)
+    queued = [
+        outbox.notify(MessageKind.CONTENT_RELEASED, patient, fact) for fact in ("1", "1", "2")
+    ]
+    portal.db.commit()
+    assert queued == [1, 0, 1]
+    assert len(_messages(portal)) == 2
 
 
 def test_the_reminder_follows_what_happened_to_the_visit(
