@@ -2596,7 +2596,7 @@
       "scope": "Aplicar a",
       "onlyThis": "Só esta data",
       "thisAndNext": "Esta e as próximas",
-      "moveHint": "As próximas mudam no mesmo número de dias, com a mesma hora. Se uma não couber, nada muda.",
+      "moveHint": "As próximas vão para o mesmo dia da semana e a mesma hora, com o mesmo intervalo. Se uma não couber, nada muda.",
       "cancelHint": "Inclui as datas remarcadas à parte. O que já aconteceu continua registrado.",
       "moved_one": "{{count}} data remarcada.",
       "moved_other": "{{count}} datas remarcadas.",

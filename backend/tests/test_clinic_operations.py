@@ -303,6 +303,13 @@ def _finish_a_visit(clinic: Clinic, db: Session, hour: int, **choice: Any) -> di
         json=choice,
     )
     assert done.status_code == 200, done.text
+    # Libera o horário de agora: outra visita do mesmo teste também acontece hoje.
+    record = db.scalars(
+        select(ClinicAppointmentModel).order_by(ClinicAppointmentModel.id.desc()).limit(1)
+    ).one()
+    for name in ("starts_at", "ends_at", "occupied_until"):
+        setattr(record, name, as_utc(getattr(record, name)) - timedelta(days=record.id))
+    db.commit()
     return done.json()
 
 
@@ -392,6 +399,9 @@ def test_the_follow_up_expires_and_a_new_visit_renews_it(
     membership.expires_at = datetime.now(UTC) - timedelta(days=1)
     db_session.commit()
     assert clinic.client.get(chart, headers=doctor).status_code == 404
+
+    _finish_a_visit(clinic, db_session, 10, keep_access_days=30)
+    assert clinic.client.get(chart, headers=doctor).status_code == 200
 
 
 @pytest.mark.parametrize("days", [0, 181])

@@ -2596,7 +2596,7 @@
       "scope": "Apply to",
       "onlyThis": "This date only",
       "thisAndNext": "This and the next ones",
-      "moveHint": "The next ones move by the same number of days, at the same time. If one does not fit, nothing changes.",
+      "moveHint": "The next ones move to the same weekday and time, keeping the interval. If one does not fit, nothing changes.",
       "cancelHint": "Includes dates moved on their own. What already happened stays on record.",
       "moved_one": "{{count}} date moved.",
       "moved_other": "{{count}} dates moved.",

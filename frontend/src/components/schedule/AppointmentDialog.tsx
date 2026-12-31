@@ -27,8 +27,9 @@ import Modal from "../ui/Modal";
 import SlotPicker, { type ChosenSlot } from "./SlotPicker";
 import StatusTag from "./StatusTag";
 
-const KEEP_ACCESS_DAYS = [30, 90, 180];
 import { useNow } from "./useNow";
+
+const KEEP_ACCESS_DAYS = [30, 90, 180];
 
 const DIRECT_ACTIONS: Partial<Record<AppointmentStatus, AppointmentAction[]>> = {
   requested: ["approve"],
@@ -95,9 +96,20 @@ export default function AppointmentDialog({
         ].join(" ").trim(),
       );
     },
+    onError: () => queryClient.invalidateQueries({ queryKey: ["clinic"] }),
   });
   const failure = change.error ?? bulk.error;
   const busy = change.isPending || bulk.isPending;
+
+  /** Outra intenção começa do zero: "esta e as próximas" não pode valer de novo sem ser escolhida. */
+  const goBack = () => {
+    setMode("view");
+    setReason("");
+    setSlot(null);
+    setRest(false);
+    change.reset();
+    bulk.reset();
+  };
 
   const manages = can("schedule.manage");
   const conducts = can("encounter.conduct") && user?.id === appointment.practitioner.id;
@@ -307,7 +319,7 @@ export default function AppointmentDialog({
               >
                 {t(mode === "cancel" ? "schedule.actions.confirmCancel" : "schedule.actions.confirmReschedule")}
               </button>
-              <button className="btn-secondary" onClick={() => setMode("view")} type="button">
+              <button className="btn-secondary" onClick={goBack} type="button">
                 {t("schedule.actions.back")}
               </button>
             </div>

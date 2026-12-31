@@ -86,16 +86,21 @@ def read(content: bytes, pages: list[int]) -> dict[int, ScannedPage]:
         output = _run(content, pages[:PAGES_PER_REQUEST])
     finally:
         _slots.release()
+    found = _answers(output)
+    if not found:
+        raise ScanError("ocr_failed")
+    return {number: page for number, page in found.items() if number in pages}
+
+
+def _answers(output: bytes) -> dict[int, ScannedPage]:
     found = {}
     for line in output.splitlines():
         try:
             result = json.loads(line)
             found[int(result["number"])] = _page(result)
-        except (ValueError, KeyError, TypeError):  # Linha cortada pelo fim do tempo.
+        except (ValueError, KeyError, TypeError):  # Aviso de início ou linha cortada pelo tempo.
             continue
-    if not found:
-        raise ScanError("ocr_failed")
-    return {number: page for number, page in found.items() if number in pages}
+    return found
 
 
 def _run(content: bytes, pages: list[int]) -> bytes:
@@ -109,16 +114,24 @@ def _run(content: bytes, pages: list[int]) -> bytes:
         str(SECONDS_PER_REQUEST),
     ]
     try:
-        return subprocess.run(
+        done = subprocess.run(
             command,
             input=content,
             capture_output=True,
             timeout=SECONDS_PER_REQUEST + 20,
             check=False,
             env=worker_environment(),
-        ).stdout
+        )
+        output, stopped = done.stdout, done.returncode != 0
     except subprocess.TimeoutExpired as exc:
-        return exc.stdout or b""
+        output, stopped = exc.stdout or b"", True
+    if stopped and b'"ready"' in output:
+        # A página que derrubou ou prendeu o leitor não pode segurar as seguintes para sempre.
+        answered = _answers(output)
+        broken = next((number for number in pages if number not in answered), None)
+        if broken is not None:
+            output += f'\n{{"number": {broken}, "failed": true}}\n'.encode()
+    return output
 
 
 def _page(result: dict) -> ScannedPage:

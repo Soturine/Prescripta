@@ -13,7 +13,7 @@ import sys
 
 MAX_PAGES = 300
 MAX_CHARACTERS = 500_000
-# Imagem que cobre meia folha com pouco texto por cima: carimbo digital sobre página digitalizada.
+# Imagens que cobrem meia folha com pouco texto por cima: carimbo digital sobre página digitalizada.
 SCAN_SHARE = 0.5
 FEW_CHARACTERS = 200
 
@@ -63,14 +63,22 @@ def _has_active_content(reader, pages) -> bool:
     return False
 
 
-def _has_images(page) -> bool:
-    resources = _resolve(page.get("/Resources")) or {}
+def _has_images(holder, depth: int = 0) -> bool:
+    """Imagem na página ou dentro de um grupo dela, como alguns digitalizadores gravam."""
+
+    resources = _resolve(holder.get("/Resources")) or {}
     objects = _resolve(resources.get("/XObject")) or {}
-    return any(str(_resolve(objects[name]).get("/Subtype")) == "/Image" for name in objects)
+    items = [_resolve(objects[name]) for name in objects]
+    return any(str(item.get("/Subtype")) == "/Image" for item in items) or (
+        depth < 4
+        and any(
+            str(item.get("/Subtype")) == "/Form" and _has_images(item, depth + 1) for item in items
+        )
+    )
 
 
 def _image_share(document, index: int) -> float:
-    """Parte da folha coberta pela maior imagem; zero quando não dá para medir."""
+    """Parte da folha coberta por imagens; zero quando não dá para medir."""
 
     if document is None:
         return 0.0
@@ -79,13 +87,19 @@ def _image_share(document, index: int) -> float:
 
         page = document[index]
         width, height = page.get_size()
-        areas = [
-            (min(right, width) - max(left, 0)) * (min(top, height) - max(bottom, 0))
-            for left, bottom, right, top in (
-                item.get_bounds() for item in page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE])
-            )
-        ]
-        return max(areas, default=0.0) / (width * height)
+        images = [raw.FPDF_PAGEOBJ_IMAGE]
+        area = 0.0
+        # A folha pode vir em várias faixas, ou em um grupo: aí vale o espaço que o grupo ocupa.
+        for item in page.get_objects(filter=[*images, raw.FPDF_PAGEOBJ_FORM], max_depth=1):
+            if item.type == raw.FPDF_PAGEOBJ_FORM and not any(
+                page.get_objects(filter=images, form=item)
+            ):
+                continue
+            left, bottom, right, top = item.get_bounds()
+            across = min(right, width) - max(left, 0)
+            down = min(top, height) - max(bottom, 0)
+            area += max(across, 0) * max(down, 0)
+        return min(area / (width * height), 1.0)
     except Exception:
         return 0.0
 

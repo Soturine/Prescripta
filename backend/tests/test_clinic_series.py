@@ -7,7 +7,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 from test_clinic_operations import (  # noqa: F401  (fixtures)
     NY,
@@ -205,6 +205,65 @@ def test_moving_the_rest_keeps_the_date_someone_changed_by_hand(
     assert hours == [9, 10, 11, 10]
 
 
+def test_the_rest_follows_the_weekday_chosen_from_a_date_changed_by_hand(
+    clinic: Clinic, db_session: Session
+) -> None:
+    for weekday in {(clinic.day.weekday() + days) % 7 for days in (2, 3)}:
+        opened = _post(
+            clinic,
+            "availabilities",
+            {
+                "practitioner_id": clinic.ids["doctor"],
+                "location_id": clinic.ids["location"],
+                "weekday": weekday,
+                "start_time": "08:00",
+                "end_time": "12:00",
+                "valid_from": str(datetime.now(SP).date()),
+            },
+            who="admin",
+        )
+        assert opened.status_code == 201, opened.text
+    booked = _series(clinic)
+    alone = _move_alone(clinic, booked[1], _local(booked[1]) + timedelta(days=2)).json()
+    moved = _move(clinic, alone, _local(alone) + timedelta(days=1))
+    assert moved.json() == {"changed": 3, "kept": []}, moved.text
+    assert [_wall(record).date() for record in _stored(db_session)] == [
+        _day(clinic, 0),
+        *(_day(clinic, week) + timedelta(days=3) for week in (1, 2, 3)),
+    ]
+
+
+def test_a_place_taken_at_the_last_instant_refuses_the_move_by_name(
+    concurrent_database, clinic: Clinic, db_session: Session
+) -> None:
+    """O banco recusa duas datas depois que a checagem do serviço já tinha passado."""
+
+    booked = _series(clinic)
+    ids = f"NEW.id IN ({booked[1]['id']}, {booked[2]['id']})"
+    if POSTGRES:
+        refusal = """CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+            RAISE EXCEPTION 'taken' USING ERRCODE = 'exclusion_violation'; END $$"""
+        db_session.execute(text(refusal))
+        action = f"FOR EACH ROW WHEN ({ids}) EXECUTE FUNCTION refuse()"
+    else:
+        action = f"WHEN {ids} BEGIN SELECT RAISE(ABORT, 'taken'); END"
+    db_session.execute(text(f"CREATE TRIGGER taken BEFORE UPDATE ON clinic_appointments {action}"))
+    db_session.commit()
+    try:
+        refused = _move(clinic, booked[0], _local(booked[0]).replace(hour=10))
+    finally:
+        place = " ON clinic_appointments" if POSTGRES else ""
+        db_session.execute(text(f"DROP TRIGGER taken{place}"))
+        if POSTGRES:
+            db_session.execute(text("DROP FUNCTION refuse()"))
+        db_session.commit()
+    assert refused.status_code == 409, refused.text
+    assert refused.json()["detail"]["dates"] == [
+        {"date": str(_day(clinic, week)), "problem": "slot_taken"} for week in (1, 2)
+    ]
+    assert {_wall(record).hour for record in _stored(db_session)} == {9}
+
+
 @pytest.mark.parametrize("weeks", [1, 2])
 def test_a_series_can_slide_over_its_own_dates(
     clinic: Clinic, db_session: Session, weeks: int
@@ -225,7 +284,7 @@ def test_a_series_can_slide_over_its_own_dates(
 
 
 def test_a_refused_move_changes_nothing_and_names_the_dates(
-    clinic: Clinic, db_session: Session
+    concurrent_database, clinic: Clinic, db_session: Session
 ) -> None:
     booked = _series(clinic)
     clinic.book(9, patient_id=clinic.ids["second_patient"], starts_at=datetime.combine(

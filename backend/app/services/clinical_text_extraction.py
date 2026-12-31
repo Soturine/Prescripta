@@ -316,9 +316,11 @@ class Candidate:
     end: int
     page: int
     excerpt: str
+    # Trecho do texto que decidiu o item: a negação antes dele, a resposta depois.
+    scope: tuple[int, int]
 
 
-class _Spans:
+class Spans:
     """Trechos unidos e ordenados: cada consulta é uma busca, não uma varredura do documento."""
 
     def __init__(self, spans: Iterable[tuple[int, int]]) -> None:
@@ -583,7 +585,12 @@ def extract_candidates(text: str, medication_terms: Iterable[str] = ()) -> list[
     # "Uso   prévio", comum em texto justificado e em imagem, precisa valer como "uso prévio".
     spaced, places = _single_spaced(text)
     return [
-        replace(item, start=places[item.start], end=places[item.end - 1] + 1)
+        replace(
+            item,
+            start=places[item.start],
+            end=places[item.end - 1] + 1,
+            scope=(places[item.scope[0]], places[item.scope[1] - 1] + 1),
+        )
         for item in _extract(spaced, medication_terms)
     ]
 
@@ -616,6 +623,7 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
                 end=end,
                 page=bisect_left(page_breaks, start) + 1,
                 excerpt=" ".join(text[left:right].split()),
+                scope=(left, right),
             )
         )
 
@@ -678,7 +686,7 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
 
     add_listed("allergies", _ALLERGY)
     add_listed("adverse_reactions", _ADVERSE)
-    inside_allergy, inside_reaction = _Spans(allergy_spans), _Spans(reaction_spans)
+    inside_allergy, inside_reaction = Spans(allergy_spans), Spans(reaction_spans)
     for category, terms in (
         ("medications", (*BASE_MEDICATIONS, *medication_terms)),
         ("conditions", CONDITIONS),
@@ -711,7 +719,7 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
 def _add_unrecognized_lines(text: str, found: list[Candidate], add) -> None:
     """Linha sem termo reconhecido vira observação literal, exceto título e pontuação solta."""
 
-    covered = _Spans((item.start, item.end) for item in found)
+    covered = Spans((item.start, item.end) for item in found)
     for match in re.finditer(r"[^\n\f]+", text):
         line = match.group().strip()
         if line.endswith(":") or not any(char.isalnum() for char in line):

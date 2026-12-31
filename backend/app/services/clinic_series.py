@@ -5,7 +5,7 @@ Cada data da série é um agendamento comum. Remarcar uma só a solta das próxi
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from typing import Any
 
 from sqlalchemy import select
@@ -122,7 +122,7 @@ class ClinicSeries:
             next_status(anchor.status, "reschedule")
         tz = zone(anchor.location.timezone)
         target = as_utc(payload.starts_at).astimezone(tz)
-        shift = target.date() - as_utc(anchor.starts_at).astimezone(tz).date()
+        shift = target.date() - self._regular_date(anchor, tz)
         rest, kept = self._rest(anchor)
         moving = [record for record in rest if record is anchor or not record.series_detached]
         kept += [record.id for record in rest if record not in moving]
@@ -138,17 +138,23 @@ class ClinicSeries:
                     "series_id": record.series_id,
                 }
                 day = before.astimezone(tz).date() + shift
-                record.practitioner_id = practitioner.id
+                if record is anchor:
+                    day = target.date()
                 try:
-                    instant = local_instant(day, target.time(), tz)
-                    if instant is None:
-                        raise ClinicError("nonexistent_time", "Este horário não existe nesta data.")
-                    self.clinic._reserve(
-                        record, record.service, record.location, instant, fit_in=False
-                    )
+                    # Se o banco recusar uma data, só ela é desfeita e as outras ainda são
+                    # conferidas: a resposta nomeia todas.
+                    with self.db.begin_nested():
+                        record.practitioner_id = practitioner.id
+                        instant = local_instant(day, target.time(), tz)
+                        if instant is None:
+                            raise ClinicError(
+                                "nonexistent_time", "Este horário não existe nesta data."
+                            )
+                        self.clinic._reserve(
+                            record, record.service, record.location, instant, fit_in=False
+                        )
                 except ClinicError as exc:
                     problems.append({"date": day.isoformat(), "problem": exc.code})
-                    self.db.expire(record)
                     continue
                 self.clinic.moved(record, payload.reason_code, details)
                 record.series_detached = False
@@ -243,6 +249,30 @@ class ClinicSeries:
                 .order_by(ClinicAppointmentModel.series_position)
             )
         )
+
+    def _regular_date(self, anchor: ClinicAppointmentModel, tz: tzinfo) -> date:
+        """Dia que esta data teria na série.
+
+        Uma data mudada à mão saiu do ritmo. Contar o deslocamento a partir dela levaria as próximas
+        a um dia da semana que ninguém escolheu.
+        """
+
+        own = as_utc(anchor.starts_at).astimezone(tz).date()
+        if not anchor.series_detached:
+            return own
+        regular = [item for item in self._members(anchor.series_id) if not item.series_detached]
+        if not regular:
+            return own
+        near = min(
+            regular,
+            key=lambda item: (
+                item.series_position < anchor.series_position,
+                abs(item.series_position - anchor.series_position),
+            ),
+        )
+        weeks = self.db.get_one(ClinicSeriesModel, anchor.series_id).every_weeks
+        gap = (anchor.series_position - near.series_position) * weeks
+        return as_utc(near.starts_at).astimezone(tz).date() + timedelta(weeks=gap)
 
     def _rest(
         self, anchor: ClinicAppointmentModel

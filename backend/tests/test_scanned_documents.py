@@ -8,12 +8,15 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from pypdf import PdfWriter
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from test_clinical_document_ingestion import (  # noqa: F401  (fixtures)
@@ -29,6 +32,8 @@ from app.cli import ocr_data
 from app.database.models import AuditEventModel, PatientDocumentExtractionModel, PatientModel
 from app.services import ocr_worker, scanned_pages
 from app.services.ai_settings import AISettingsService
+from app.services.clinical_text_extraction import as_records, extract_candidates
+from app.services.patient_history_service import _with_reading
 from tests.scans import scan
 
 if os.getenv("PRESCRIPTA_REQUIRE_OCR") == "1":
@@ -84,6 +89,29 @@ def test_a_scanned_report_reaches_the_review_marked_as_read_from_image(
     )
 
 
+FORM = {
+    "Hipertensão": "Sim",
+    "Diabetes": "Não",
+    "Tabagismo": "Não",
+    "Alergia a dipirona": "Sim",
+    "Epilepsia": "Não",
+    "Transfusão": "Sim",
+}
+
+
+@needs_engine
+@pytest.mark.parametrize("scanner", [{"dpi": 200}, {"dpi": 300}, {"dpi": 200, "turn": 90}])
+@pytest.mark.parametrize("answers_at", [300, 450])
+def test_the_answer_column_of_a_form_is_not_lost(answers_at: int, scanner: dict) -> None:
+    text = [(50, 780, "Paciente: Pessoa Fictícia")]
+    for index, (question, answer) in enumerate(FORM.items()):
+        y = 750 - 22 * index
+        text += [(50, y, question), (answers_at, y, answer)]
+    page = scanned_pages.read(scan(make_pdf([{"text": text}]), **scanner), [1])[1]
+    rows = [" ".join(row.split()) for row in page.text.split("\n")]
+    assert [f"{question} {answer}" for question, answer in FORM.items()] == rows[1:]
+
+
 @needs_engine
 def test_an_illegible_page_is_reported_and_not_filled_in(client, headers, patient_id) -> None:
     pdf = scan(make_pdf([{"text": NOTE}, {"text": TABLE}]), dpi=45, noise=60)
@@ -133,6 +161,55 @@ def test_reading_retires_the_proposal_made_without_the_page(client, headers, pat
     assert review.status_code == 409
 
 
+def test_an_unreviewed_line_never_becomes_the_reviewed_summary(
+    client, headers, patient_id, monkeypatch
+) -> None:
+    pages = [{"text": [(50, 700, "Laudo antigo que ficou no arquivo da clínica.")]}, {"text": NOTE}]
+    writer = PdfWriter()
+    for part in (scan(make_pdf(pages[:1])), make_pdf(pages[1:])):
+        writer.append(BytesIO(part))
+    content = BytesIO()
+    writer.write(content)
+    document = _upload(client, headers, patient_id, content.getvalue()).json()
+    monkeypatch.setattr(scanned_pages, "available", lambda: True)
+    answer = {"number": 1, "words": _words(("Laudo", 95), ("antigo", 95)), "dpi": 200}
+    monkeypatch.setattr(scanned_pages, "_run", lambda *_: json.dumps(answer).encode())
+    read = _read(client, headers, patient_id, document["id"])
+    assert read["summary"].startswith("Laudo antigo Nega alergia")
+    extraction = _extract(client, headers, patient_id, document["id"])
+    accepted = client.post(
+        f"/api/patients/{patient_id}/document-extractions/{extraction['id']}/review",
+        headers=headers,
+        json={"decision": "accept", "accepted_entities": {"allergies": ["dipirona"]}},
+    )
+    assert accepted.status_code == 200, accepted.text
+    bundle = client.get(f"/api/patients/{patient_id}/knowledge-bundle", headers=headers).json()
+    assert [item["summary"] for item in bundle["reviewed_documents"]] == [""]
+
+
+def test_other_people_can_save_while_a_page_is_being_read(
+    concurrent_database, client, headers, patient_id, monkeypatch
+) -> None:
+    document = _upload(client, headers, patient_id, scan(make_pdf([{"text": NOTE}]))).json()
+    monkeypatch.setattr(scanned_pages, "available", lambda: True)
+    reading, saved = Event(), Event()
+
+    def slow(*_args) -> bytes:
+        reading.set()
+        assert saved.wait(10), "a leitura segurou o banco"
+        answer = {"number": 1, "words": _words(("dipirona", 95)), "dpi": 200}
+        return json.dumps(answer).encode()
+
+    monkeypatch.setattr(scanned_pages, "_run", slow)
+    with ThreadPoolExecutor(1) as pool:
+        answer = pool.submit(_read, client, headers, patient_id, document["id"])
+        assert reading.wait(20)
+        other = client.post("/api/patients", headers=headers, json={"name": "Outra", "age": 30})
+        saved.set()
+        assert other.status_code == 201, other.text
+        assert answer.result(20)["scans"]["pending"] == []
+
+
 def test_without_the_engine_the_page_stays_pending(
     client, headers, patient_id, monkeypatch
 ) -> None:
@@ -171,6 +248,67 @@ def test_what_was_read_before_the_time_ended_is_kept(monkeypatch) -> None:
     assert {number: page.text for number, page in scanned_pages.read(b"", [1, 2]).items()} == {
         1: "dipirona"
     }
+
+
+def _words(*words: tuple[str, int]) -> list[list]:
+    return [
+        [text, score, 100 * index, 0, 100 * index + 90, 20, 0]
+        for index, (text, score) in enumerate(words)
+    ]
+
+
+def _items(words: list[list]) -> dict[str, bool]:
+    page = scanned_pages._page({"number": 1, "words": words, "dpi": 200})
+    candidates = extract_candidates(page.text)
+    records = _with_reading(as_records(candidates), page.text, {1: page.manifest(1)})
+    return {record["value"]: record["uncertain"] for record in records}
+
+
+def test_doubt_about_the_word_that_denies_reaches_the_item() -> None:
+    rest = [(word, 96) for word in "alergia a penicilina".split()]
+    assert _items(_words(("Mega", 41), *rest)) == {"penicilina": True}
+    assert _items(_words(("Nega", 96), *rest)) == {"penicilina": False}
+    # A resposta depois do termo decide tanto quanto a negação antes dele.
+    assert _items(_words(*rest, (":", 95), ("5im", 40))) == {"penicilina": True}
+
+
+def test_doubt_about_one_item_does_not_spread_to_the_others() -> None:
+    words = _words(("Uso", 95), ("de", 95), ("dipirona", 95), (",", 95), ("sertralina", 50))
+    assert _items(words) == {"dipirona": False, "sertralina": True}
+
+
+@pytest.mark.parametrize("ending", ["import os; os._exit(9)", "import time; time.sleep(30)"])
+def test_a_page_that_breaks_the_reader_does_not_hold_back_the_next_ones(
+    monkeypatch, tmp_path, ending: str
+) -> None:
+    worker = tmp_path / "worker.py"
+    whole = json.dumps({"number": 1, "words": [["dipirona", 95, 0, 0, 80, 20, 0]], "dpi": 200})
+    worker.write_text(f"print('{{\"ready\": true}}')\nprint('{whole}', flush=True)\n{ending}\n")
+    monkeypatch.setattr(scanned_pages, "available", lambda: True)
+    monkeypatch.setattr(scanned_pages, "_WORKER", worker)
+    monkeypatch.setattr(scanned_pages, "SECONDS_PER_REQUEST", -17)
+    pages = scanned_pages.read(b"", [1, 2, 3])
+    assert {number: page.status for number, page in pages.items()} == {
+        1: "read_from_image",
+        2: "unreadable",
+    }
+
+
+def test_a_reader_that_never_starts_blames_no_page(monkeypatch, tmp_path) -> None:
+    worker = tmp_path / "worker.py"
+    worker.write_text("raise SystemExit(1)")
+    monkeypatch.setattr(scanned_pages, "available", lambda: True)
+    monkeypatch.setattr(scanned_pages, "_WORKER", worker)
+    with pytest.raises(scanned_pages.ScanError, match="Não foi possível ler"):
+        scanned_pages.read(b"", [1, 2])
+
+
+def test_the_cleaned_image_is_the_same_when_made_in_bands() -> None:
+    image = np.random.default_rng(3).integers(0, 256, (700, 90), dtype=np.uint8)
+    padded = np.pad(image, 1, mode="edge")
+    near = [padded[y : y + 700, x : x + 90] for y in range(3) for x in range(3)]
+    expected = np.median(np.stack(near), axis=0).astype(np.uint8)
+    assert np.array_equal(ocr_worker._smooth(image, np), expected)
 
 
 def test_doubtful_words_keep_their_place_in_the_text() -> None:
@@ -281,6 +419,8 @@ def test_digital_columns_are_read_in_order(client, headers, patient_id) -> None:
         ([None, None, 63], 0),
         ([None, 90], 90),
         ([60, 70, 40], 70),
+        # A leitura saiu boa, mas não deu tempo de conferir se faltou uma coluna.
+        ([90, None], 0),
     ],
 )
 def test_a_reading_cut_by_time_never_becomes_a_doubtful_text(
@@ -289,9 +429,11 @@ def test_a_reading_cut_by_time_never_becomes_a_doubtful_text(
     answers = iter(
         None if score is None else [["palavra", score, 0, 0, 90, 20, 0]] * 5 for score in readings
     )
-    monkeypatch.setattr(ocr_worker, "_read", lambda *_args: next(answers))
+    monkeypatch.setattr(ocr_worker, "_read", lambda *_args: next(answers, []))
     page = np.full((60, 200), 255, dtype=np.uint8)
-    words = ocr_worker._best_reading(SimpleNamespace(SetVariable=print), None, np, page, 300)
+    engine = SimpleNamespace(SetVariable=print, SetPageSegMode=print)
+    modes = SimpleNamespace(PSM=SimpleNamespace(AUTO=3, SINGLE_BLOCK=6))
+    words = ocr_worker._best_reading(engine, modes, np, page, 300)
     assert ocr_worker._score(words) == expected
 
 

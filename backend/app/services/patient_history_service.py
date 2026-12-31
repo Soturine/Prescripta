@@ -21,6 +21,7 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.database.session import reserve_sqlite_writer
 from app.domain.clinical_state import REQUIRED_CONTEXT, clinical_states, missing_labels
 from app.domain.document_review import (
     ReviewConflictError,
@@ -47,6 +48,7 @@ from app.services.clinical_document_ingestion import (
 from app.services.clinical_profile import refresh_profile
 from app.services.clinical_text_extraction import (
     PROPOSED_LIMIT,
+    Spans,
     as_records,
     build_proposal,
     extract_candidates,
@@ -243,8 +245,12 @@ class PatientHistoryService:
         pending = [page["number"] for page in manifest if page["status"] == "needs_ocr"]
         if not pending:
             return document
-        # A leitura leva segundos e roda sem travar nada; a gravação confere o estado de novo.
-        pages = scanned_pages.read(file.content, pending)
+        content = file.content
+        # A leitura leva segundos: encerra a transação para não segurar as gravações dos outros. A
+        # gravação confere o estado de novo.
+        self.db.commit()
+        pages = scanned_pages.read(content, pending)
+        reserve_sqlite_writer(self.db, "POST")
         self.db.refresh(document, with_for_update=True)
         self.db.refresh(file, attribute_names=["page_manifest"])
         texts = document.raw_text.split(PAGE_BREAK)
@@ -256,8 +262,10 @@ class PatientHistoryService:
                 texts[index] = page.text or texts[index]
             manifest.append(entry)
         file.page_manifest = manifest
+        automatic = not self._reviewed_summary(document)
         document.raw_text = PAGE_BREAK.join(texts)
-        document.summary = document.summary or " ".join(document.raw_text.split())[:240]
+        if automatic:
+            document.summary = " ".join(document.raw_text.split())[:240]
         self._retire_pending(document.id)
         self.db.flush()
         AuditService(self.db).record_action(
@@ -939,15 +947,31 @@ class PatientHistoryService:
 def _with_reading(
     records: list[dict[str, Any]], text: str, images: dict[int, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Diz de cada item se veio de imagem e se alguma palavra dele ficou em dúvida."""
+    """Diz de cada item se veio de imagem e se ficou em dúvida.
+
+    Vale a dúvida nas palavras do item e nas que o decidem: "Nega" lido como "Mega" inverte o
+    sentido sem tocar no nome do remédio. Palavra que pertence a outro item não conta.
+    """
 
     starts = [0, *(match.end() for match in re.finditer(PAGE_BREAK, text))]
+    items = Spans((record["start"], record["end"]) for record in records)
+    doubts = {
+        number: [
+            (starts[number - 1] + first, starts[number - 1] + last)
+            for first, last in page.get("uncertain", [])
+        ]
+        for number, page in images.items()
+    }
+    shared = {
+        number: Spans(span for span in spans if not items.touches(*span))
+        for number, spans in doubts.items()
+    }
+    own = {number: Spans(spans) for number, spans in doubts.items()}
     for record in records:
-        page = images.get(record["page"])
-        start, end = (record[key] - starts[record["page"] - 1] for key in ("start", "end"))
-        record["from_image"] = page is not None
-        record["uncertain"] = page is not None and any(
-            first < end and start < last for first, last in page.get("uncertain", [])
+        scope, page = record.pop("scope"), record["page"]
+        record["from_image"] = page in images
+        record["uncertain"] = page in images and (
+            own[page].touches(record["start"], record["end"]) or shared[page].touches(*scope)
         )
     return records
 

@@ -1,8 +1,8 @@
 """Processo isolado que lê páginas digitalizadas de um PDF não confiável.
 
-Recebe os bytes em stdin e escreve uma linha JSON por página em stdout: se o tempo acabar, o que já
-foi lido se aproveita. Não importa nada da aplicação, não acessa rede nem banco. Em Linux limita a
-própria memória e CPU e não pode criar arquivos.
+Recebe os bytes em stdin e escreve em stdout uma linha JSON quando está pronto e uma por página: se
+o tempo acabar, o que já foi lido se aproveita. Não importa nada da aplicação, não acessa rede nem
+banco. Em Linux limita a própria memória e CPU e não pode criar arquivos.
 
 Uso: ocr_worker.py PASTA_DOS_IDIOMAS IDIOMAS PÁGINAS SEGUNDOS
 """
@@ -56,8 +56,14 @@ def _smooth(image, np):
 
     padded = np.pad(image, 1, mode="edge")
     height, width = image.shape
-    near = [padded[y : y + height, x : x + width] for y in range(3) for x in range(3)]
-    return np.median(np.stack(near), axis=0).astype(np.uint8)
+    clean = np.empty_like(image)
+    for top in range(0, height, 256):  # Em faixas: a página inteira ocuparia nove cópias.
+        rows = min(256, height - top)
+        near = [
+            padded[top + y : top + y + rows, x : x + width] for y in range(3) for x in range(3)
+        ]
+        clean[top : top + rows] = np.partition(np.stack(near), 4, axis=0)[4]
+    return clean
 
 
 def _read(api, tesserocr, image, dpi: int, seconds: float) -> list[list] | None:
@@ -99,12 +105,29 @@ def _score(words: list[list]) -> float:
     return sum(letters) / len(letters) if letters else 0.0
 
 
+def _missed(found: list[list], again: list[list]) -> list[list]:
+    """Palavras que só a segunda leitura viu, em linhas próprias."""
+
+    def overlaps(word, other) -> bool:
+        width = min(word[4], other[4]) - max(word[2], other[2])
+        height = min(word[5], other[5]) - max(word[3], other[3])
+        return width > 0 and height > 0
+
+    first = max((word[6] for word in found), default=-1) + 1
+    return [
+        [*word[:6], first + word[6]]
+        for word in again
+        if not any(overlaps(word, other) for other in found)
+    ]
+
+
 def _best_reading(api, tesserocr, np, image, dpi: int) -> list[list]:
     limit = time.monotonic() + PAGE_SECONDS
     grain = np.median(np.abs(np.diff(image.astype(np.int16), axis=1)))
     # Primeiro como veio; depois sem chuvisco; por fim de cabeça para baixo.
     attempts = [(True, 0), (True, 2)] if grain >= 5 else [(False, 0), (True, 0), (False, 2)]
     best: list[list] = []
+    seen = None
     cut = False
     while attempts:
         smooth, turns = attempts.pop(0)
@@ -119,11 +142,19 @@ def _best_reading(api, tesserocr, np, image, dpi: int) -> list[list]:
         if _lying(words) and not turns:  # As posições só servem com a folha em pé.
             attempts = [(smooth, 1), (smooth, 3)]
             continue
-        best = max(best, words, key=lambda found: _score(found) * len(found) ** 0.5)
+        if not best or _score(words) * len(words) ** 0.5 > _score(best) * len(best) ** 0.5:
+            best, seen = words, view
         if _score(best) >= GOOD_CONFIDENCE or time.monotonic() > limit:
             break
     # A melhor leitura pode ser a que o tempo cortou; o que sobrou só vale se for boa.
-    return [] if cut and _score(best) < GOOD_CONFIDENCE else best
+    if not best or (cut and _score(best) < GOOD_CONFIDENCE):
+        return []
+    # O motor deixa de lado uma coluna curta longe das outras, como as respostas de um formulário.
+    api.SetPageSegMode(tesserocr.PSM.SINGLE_BLOCK)
+    again = _read(api, tesserocr, seen, dpi, PAGE_SECONDS)
+    api.SetPageSegMode(tesserocr.PSM.AUTO)
+    # Sem a segunda leitura não dá para saber se falta algo: ilegível é melhor do que incompleta.
+    return [] if again is None else best + _missed(best, again)
 
 
 def main() -> int:
@@ -139,6 +170,8 @@ def main() -> int:
     deadline = time.monotonic() + int(seconds)
     document = pypdfium2.PdfDocument(content)
     api = tesserocr.PyTessBaseAPI(path=data_dir, lang=languages, psm=tesserocr.PSM.AUTO)
+    # A partir daqui, uma parada é culpa da página que estava sendo lida.
+    print('{"ready": true}', flush=True)
     for number in map(int, pages.split(",")):
         if time.monotonic() > deadline:
             break

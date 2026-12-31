@@ -21,18 +21,26 @@ from app.database.models import (
 from app.domain.user import UserRole
 from app.reports.pdf_renderer import SimplePDFRenderer
 from app.services import clinical_document_ingestion as ingestion
+from app.services import pdf_text_worker
 
 FONT = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
 IMAGE = (
     b"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray "
     b"/BitsPerComponent 8 /Length 1 >>\nstream\n\x00\nendstream"
 )
+GROUP = (
+    b"<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Resources << /XObject << /Im1 4 0 R >> >> "
+    b"/Length 7 >>\nstream\n/Im1 Do\nendstream"
+)
 
 
 def make_pdf(pages: list[dict[str, Any]], catalog_extra: str = "") -> bytes:
-    """`text`: lista de (x, y, conteúdo); `rotate`; `image`: página digitalizada sem texto."""
+    """`text`: lista de (x, y, conteúdo); `rotate`; `image`: página digitalizada sem texto.
 
-    objects = [b"", b"", FONT, IMAGE]
+    `image` também aceita comandos de desenho: /Im1 é a imagem e /Fm1, um grupo com ela dentro.
+    """
+
+    objects = [b"", b"", FONT, IMAGE, GROUP]
     kids = []
     for page in pages:
         page_id = len(objects) + 1
@@ -41,8 +49,11 @@ def make_pdf(pages: list[dict[str, Any]], catalog_extra: str = "") -> bytes:
         for x, y, content in page.get("text", []):
             escaped = content.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
             body += f"1 0 0 1 {x} {y} Tm (".encode() + escaped.encode("cp1252") + b") Tj "
-        body += b"ET" + (b" /Im1 Do" if page.get("image") else b"")
-        images = "/XObject << /Im1 4 0 R >>" if page.get("image") else ""
+        image = page.get("image")
+        drawing = image if isinstance(image, bytes) else b" /Im1 Do" if image else b""
+        names = "/Fm1 5 0 R" if b"/Fm1" in drawing else "/Im1 4 0 R"
+        body += b"ET" + drawing
+        images = f"/XObject << {names} >>" if drawing else ""
         objects.append(
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate {page.get('rotate', 0)} "
             f"/Resources << /Font << /F1 3 0 R >> {images} >> "
@@ -263,3 +274,26 @@ def test_latest_extraction_can_be_resumed_and_respects_patient_scope(
     create_test_user(email="semvinculo@pdf.local", role=UserRole.MEDICO)
     outsider = auth_headers("semvinculo@pdf.local", "Admin@12345")
     assert client.get(url, headers=outsider).status_code == 404
+
+
+WHOLE_PAGE = [
+    b" q 595 0 0 842 0 0 cm /Im1 Do Q",
+    b"".join(b" q 595 0 0 100 0 %d cm /Im1 Do Q" % top for top in range(0, 800, 100)),
+    b" q 595 0 0 842 0 0 cm /Fm1 Do Q",
+]
+
+
+@pytest.mark.parametrize("drawing", WHOLE_PAGE, ids=["inteira", "em faixas", "em grupo"])
+def test_a_scan_is_recognized_however_the_scanner_wrote_it(drawing: bytes) -> None:
+    stamp = [(40, 20, "Assinado digitalmente em 02/03/2026")]
+    body = [(50, 800 - 20 * line, "Texto que o próprio scanner reconheceu.") for line in range(9)]
+    pages = [{"image": drawing, "text": text} for text in ([], stamp, body)]
+    blank, stamped, read = pdf_text_worker.extract(make_pdf(pages))["pages"]
+    assert (blank["status"], stamped["status"]) == ("needs_ocr", "needs_ocr")
+    assert (read["status"], read["text_from_scan"]) == ("processed", True)
+
+
+def test_a_logo_does_not_turn_a_page_into_a_scan() -> None:
+    logos = b" q 90 0 0 60 40 760 cm /Im1 Do Q q 90 0 0 60 400 760 cm /Im1 Do Q"
+    page = pdf_text_worker.extract(make_pdf([{"image": logos, "text": TABLE}]))["pages"][0]
+    assert page["status"] == "processed" and "text_from_scan" not in page
