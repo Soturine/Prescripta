@@ -39,6 +39,12 @@ clínico.
   mudança de tratamento. A lista é finita: uma frase nova pode passar, e uma frase correta pode ser recusada.
 - Modelos da OpenAI que só aceitam `max_completion_tokens` não são atendidos.
 
+## Demonstração no navegador
+
+- Baixa cerca de 20 MB na primeira vez e não foi medida em celulares reais, só em tamanho de tela de celular.
+- As comparações estatísticas da Pesquisa não funcionam nela. O resto usa a API do projeto, com as diferenças
+  descritas em [demonstração no navegador](browser-demo.md).
+
 ## Agenda
 
 - Lembretes usam um canal simulado. Não há recorrência nem calendário externo.

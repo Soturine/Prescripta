@@ -266,3 +266,16 @@ dígito verificador confirma, deixa o resto em branco e relata. A leitura usa a 
 de tamanho e sem DTD, para não acrescentar dependência.
 
 Limites: a DCB identifica a substância; não traz dose, interação nem contraindicação.
+
+## ADR 027 — Demonstração pública roda a API no navegador
+
+Contexto: experimentar o projeto exigia instalar. O GitHub Pages não executa servidor, e hospedar a API traria
+custo, contas e dados de terceiros para guardar.
+
+Decisão: publicar em `demo/` a interface com a API original em Python, executada pelo Pyodide em um worker. A
+interface troca só o transporte HTTP. Regra clínica não é reescrita em JavaScript nem substituída por resposta
+gravada. Os arquivos de terceiros são fixados por hash e servidos pelo próprio site.
+
+Consequências: a primeira abertura baixa cerca de 20 MB. Criptografia, processos e bibliotecas estatísticas não
+existem ali e são substituídos ou desligados em `frontend/demo/boot.py`, que não entra na aplicação instalada. A
+demonstração não prova segurança nem desempenho. Detalhes em `docs/product/browser-demo.md`.

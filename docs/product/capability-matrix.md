@@ -76,6 +76,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Segundo fator, recuperação e encerramento de sessões | Disponível | Sem SSO nem passkeys | `test_account_security.py` |
 | Auditoria, relatórios PDF, JSON e CSV | Disponível | Sem assinatura externa nem WORM | `test_report_emission.py` |
 | Português e inglês, tema claro e escuro | Disponível | Documentação canônica em português | `i18n.test.tsx` |
+| Demonstração no navegador | Disponível | Sem IA externa nem comparações estatísticas; não é evidência de segurança | `demo.spec.ts`, [como funciona](browser-demo.md) |
 | CDS por REST | Parcial | Não é CDS Hooks | `test_cds_contract_hardening.py` |
 | Operação com vários clientes | Planejada | Convite, cota e exportação pendentes; barreira no banco parcial | ADR 023 |
 | Integração hospitalar, RNDS e receita eletrônica | Externa | Exige contrato, credencial e validação | [limitações](known-limitations.md) |

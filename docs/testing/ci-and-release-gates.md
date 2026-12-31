@@ -1,7 +1,8 @@
 # CI e gates de release
 
-O workflow `pages.yml` publica só o site estático de `site/`, depois de validar arquivos e links. Ele não
-recebe segredo nem publica a aplicação.
+O workflow `pages.yml` publica o site estático de `site/` e a [demonstração no navegador](../product/browser-demo.md),
+depois de validar arquivos e links e de abrir a demonstração em Chromium. Ele não recebe segredo nem publica
+servidor. A CI testa a demonstração em Chromium, Firefox e WebKit no job `demo`.
 
 O CI executa qualidade do repositório, backend em Ubuntu e Windows, frontend Linux, regressão visual
 Chromium em Windows, PostgreSQL/Alembic, smoke controlado e um job final `release-readiness`. O backend
