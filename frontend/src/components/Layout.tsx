@@ -79,8 +79,8 @@ export default function Layout() {
 
             <nav aria-label={t("shell.breadcrumb")} className="min-w-0 flex-1">
               <ol className="flex items-center gap-1.5 text-sm">
-                <li className="hidden font-semibold text-slate-500 sm:block">Prescripta</li>
-                <li className="hidden sm:block"><ChevronRight aria-hidden="true" className="h-4 w-4 text-slate-300" /></li>
+                <li className="hidden font-semibold text-slate-500 lg:block">Prescripta</li>
+                <li className="hidden lg:block"><ChevronRight aria-hidden="true" className="h-4 w-4 text-slate-300" /></li>
                 <li aria-current="page" className="truncate font-bold text-ink">
                   {route ? t(route.labelKey) : location.pathname === "/account/security" ? t("account.title") : t("shell.workspaceFallback")}
                 </li>
@@ -88,7 +88,7 @@ export default function Layout() {
             </nav>
 
             {!online ? <Badge tone="warning">{t("common.offline")}</Badge> : null}
-            <span className="hidden sm:inline-flex"><Badge tone="info">{t("common.demoEnvironment")}</Badge></span>
+            <span className="hidden lg:inline-flex"><Badge tone="info">{t("common.demoEnvironment")}</Badge></span>
             <Link aria-label={t("common.help")} className="icon-button hidden sm:inline-flex" to="/help"><CircleHelp aria-hidden="true" className="h-5 w-5" /></Link>
             <QuickOpen />
             <LanguageSelector compact />

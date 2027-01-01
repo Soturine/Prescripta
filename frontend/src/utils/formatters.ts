@@ -19,6 +19,11 @@ export function translateCode(namespace: string, code: string, fallback = humani
   return i18n.exists(key) ? i18n.t(key) : fallback;
 }
 
+/** Sem IA ligada, o servidor responde "fallback": quem faz o trabalho são as regras locais. */
+export function formatAI(code: string | null | undefined) {
+  return !code || code === "fallback" ? i18n.t("aiSettings.localRules") : code;
+}
+
 export function formatRisk(level: RiskLevel | string) {
   return translateCode("risk", level);
 }

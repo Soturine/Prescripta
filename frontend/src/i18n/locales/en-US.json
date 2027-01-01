@@ -162,7 +162,6 @@
     "database": "Database",
     "ai": "AI",
     "unavailable": "Unavailable",
-    "deterministicFallback": "Local rules, no AI",
     "sessionScope": "Session scope",
     "sessionScopeBody": "You only see the modules allowed for your role. Opening a patient also requires a care relationship.",
     "catalogQuality": "Catalog quality",
@@ -424,7 +423,7 @@
     "synthetic": "Synthetic / Demo",
     "aggregate": "Aggregate first",
     "useLimit": "Usage limit",
-    "useLimitBody": "Metrics do not represent a real population and must not be used for clinical inference.",
+    "useLimitBody": "Research uses only synthetic demonstration data. Metrics do not represent a real population and must not be used for clinical inference.",
     "summary": "Research summary",
     "studies": "Studies",
     "conceptSets": "Concept Sets",
@@ -2057,7 +2056,8 @@
       "error": "error",
       "blocked": "blocked",
       "not_persistent": "not persisted"
-    }
+    },
+    "localRules": "Local rules, no AI"
   },
   "reportsPage": {
     "showMore": "Show more ({{shown}} of {{total}})",
@@ -2077,7 +2077,6 @@
     "fallback": "Local text",
     "timeline": "Decision timeline",
     "evidence": "Evidence",
-    "deterministic": "deterministic",
     "evidenceHash": "Evidence verification code: {{hash}}",
     "source": "source",
     "types": {
@@ -2201,7 +2200,11 @@
     "reviewPending": "review pending",
     "pagination": "Catalog pages",
     "reject": "Reject",
-    "reviewError": "The decision was not saved. Refresh the queue and try again."
+    "reviewError": "The decision was not saved. Refresh the queue and try again.",
+    "lookupGuidance": {
+      "local_match": "Found in the local catalog. The external search opens through the official link, and anything created from it stays pending review.",
+      "assisted_lookup": "This version does not assume any official public API. Use the link to search the Anvisa package inserts and review by hand before validating."
+    }
   },
   "medicationForm": {
     "errors": {
@@ -4688,7 +4691,7 @@
   },
   "portugueseText": {
     "title": "Texts in Portuguese",
-    "body": "The explanations of the rules and the reports are written in Portuguese. Codes, doses and units are the same."
+    "body": "The explanations of the rules, the protocols and the reports are written in Portuguese. Codes, doses and units are the same."
   },
   "quickOpen": {
     "title": "Go to",
@@ -5071,5 +5074,19 @@
       "title": "Turn on the second factor",
       "body": "The administration account is the clinic's most targeted one."
     }
+  },
+  "missingItems": {
+    "height_cm": "height",
+    "allergies": "allergies",
+    "current_medications": "current medications",
+    "renal_condition": "renal condition",
+    "hepatic_condition": "hepatic condition",
+    "cardiac_condition": "cardiac condition",
+    "gastrointestinal_history": "gastrointestinal history",
+    "hypertension": "hypertension status",
+    "diabetes": "diabetes status",
+    "pregnancy_or_lactation": "pregnancy or lactation",
+    "reviewed_documents": "reviewed documents",
+    "conflicting": "{{name}} (conflicting records)"
   }
 }

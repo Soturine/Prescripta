@@ -402,7 +402,7 @@ export default function Research() {
       />
       <div className="flex items-center gap-3 text-ocean"><ClinicalPictogram kind="research" /><DemoContext experimental /></div>
       <StatusPanel title={t("research.useLimit")} tone="warning">
-        {workspaceQuery.data.synthetic_demo_notice} {t("research.useLimitBody")}
+        {t("research.useLimitBody")}
       </StatusPanel>
       {searchParams.get("finding") ? (
         <StatusPanel title={t("research.comparative.bridge.title")} tone="info">

@@ -31,7 +31,7 @@ import type {
   AIProviderId,
   AIProviderInfo,
 } from "../types/aiSettings";
-import { formatDateTime, translateCode } from "../utils/formatters";
+import { formatAI, formatDateTime, translateCode } from "../utils/formatters";
 
 const providerOrder: AIProviderId[] = [
   "fallback",
@@ -216,7 +216,7 @@ export default function AISettings() {
                   const info = providers.find((providerItem) => providerItem.provider === item);
                   return (
                     <option key={item} value={item}>
-                      {info?.label ?? item}
+                      {item === "fallback" ? formatAI(item) : info?.label ?? item}
                     </option>
                   );
                 })}
@@ -224,8 +224,8 @@ export default function AISettings() {
             </label>
 
             <div className="grid gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm">
-              <StatusLine label={t("aiSettings.activeProvider")} value={current?.provider ?? "-"} />
-              <StatusLine label={t("aiSettings.activeModel")} value={current?.selected_model ?? "fallback"} />
+              <StatusLine label={t("aiSettings.activeProvider")} value={current ? formatAI(current.provider) : "-"} />
+              <StatusLine label={t("aiSettings.activeModel")} value={formatAI(current?.selected_model)} />
               <StatusLine label={t("aiSettings.externalCalls")} value={current?.enable_external_calls ? t("aiSettings.enabled") : t("aiSettings.disabled")} />
               <StatusLine label={t("aiSettings.savedKey")} value={displayedCredential?.masked_api_key ?? t("aiSettings.keyMissing")} />
               <StatusLine label={t("aiSettings.persistence")} value={displayedCredential?.is_persistent ? t("aiSettings.encrypted") : t("aiSettings.memory")} />
@@ -494,8 +494,8 @@ function AIHealthPanel({ health }: { health: AIHealth | null }) {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <HealthMetric label={t("aiSettings.provider")} value={health?.provider ?? "-"} />
-        <HealthMetric label={t("aiSettings.model")} value={health?.selected_model ?? "fallback"} />
+        <HealthMetric label={t("aiSettings.provider")} value={health ? formatAI(health.provider) : "-"} />
+        <HealthMetric label={t("aiSettings.model")} value={formatAI(health?.selected_model)} />
         <HealthMetric label={t("aiSettings.externalCalls")} value={health?.external_calls_enabled ? t("aiSettings.enabled") : t("aiSettings.disabled")} />
         <HealthMetric label={t("aiSettings.credential")} value={health ? translateCode("aiSettings.credentialStatus", health.credential_status) : "-"} />
         <HealthMetric label={t("aiSettings.modelCache")} value={health ? translateCode("aiSettings.cacheStatus", health.cache_status) : "-"} />

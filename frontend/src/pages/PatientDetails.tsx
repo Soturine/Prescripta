@@ -39,7 +39,7 @@ import type {
   PatientPsychologicalContextPayload,
   QuickTriagePayload,
 } from "../types/patient";
-import { formatPatientList } from "../utils/clinicalAnswers";
+import { formatMissing, formatPatientList } from "../utils/clinicalAnswers";
 
 
 export default function PatientDetails() {
@@ -253,7 +253,7 @@ export default function PatientDetails() {
               ))}
               <div className="py-2.5">
                 <dt className="text-slate-600">{t("documents.missing")}</dt>
-                <dd className="mt-1 font-semibold text-ink">{knowledgeBundle?.missing_data.join(", ") || t("documents.review.none")}</dd>
+                <dd className="mt-1 font-semibold text-ink">{knowledgeBundle?.missing_data.map(formatMissing).join(", ") || t("documents.review.none")}</dd>
               </div>
             </dl>
           </section>

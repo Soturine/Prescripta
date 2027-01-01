@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
+import PortugueseTextNotice from "../components/PortugueseTextNotice";
 import RecordPicker from "../components/RecordPicker";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -153,6 +154,7 @@ export default function Protocols() {
           </div>
         </div>
       </header>
+      <PortugueseTextNotice />
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_1fr]">
         <aside className="grid content-start gap-4">
