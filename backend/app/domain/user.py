@@ -379,6 +379,16 @@ PROFESSION_CAPABILITY_TEMPLATES: dict[Profession, tuple[Capability, ...]] = {
 }
 
 
+# Em consultório pequeno, quem atende também marca, recebe e convida para o portal. Só a
+# administração concede, pessoa por pessoa: nenhuma conta nasce com isso.
+FRONT_DESK = PROFESSION_CAPABILITY_TEMPLATES[Profession.RECEPTION]
+OPTIONAL_CAPABILITIES: dict[Profession, tuple[Capability, ...]] = {
+    profession: FRONT_DESK
+    for profession, template in PROFESSION_CAPABILITY_TEMPLATES.items()
+    if Capability.ENCOUNTER_CONDUCT in template
+}
+
+
 def capability_values(profession: Profession | str) -> list[str]:
     normalized = Profession(profession)
     return [capability.value for capability in PROFESSION_CAPABILITY_TEMPLATES[normalized]]

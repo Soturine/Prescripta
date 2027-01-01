@@ -1,5 +1,6 @@
 # Operações
 
+- [Formas de instalar, homologação e monitoramento](deployment.md)
 - [Backup e restauração](backup-and-restore.md)
 - [Docker e Compose](docker.md)
 - [Operar várias organizações](organizations.md)

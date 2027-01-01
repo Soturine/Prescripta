@@ -10,10 +10,11 @@ o ponto de retomada.
 | [Como cada onda é testada](QA_STRATEGY.md) | Perguntas e provas |
 | [Uso das ferramentas](DOGFOOD.md) | O que Assertiva e Derivanta Engine mostraram |
 | [Controles negativos](negative-controls.json) | Proteções quebradas de propósito e o teste que percebeu |
+| [Além do pedido](BEYOND_THE_REQUEST.md) | O que não foi pedido e apareceu no caminho: defeitos, lacunas e decisões |
 | [Manifesto](RUN_MANIFEST.json) | Comandos, versões e resultados |
 | [Comparação com outros produtos](../../benchmark/saas-platform-landscape.md) | O que foi aproveitado como ideia |
 
-As decisões estão nas ADR 028 a 045 em [decisões](../../architecture/decisions.md).
+As decisões estão nas ADR 028 a 049 em [decisões](../../architecture/decisions.md).
 
 ## v1.4.0: pedido e entrega
 
@@ -99,6 +100,32 @@ As decisões estão nas ADR 028 a 045 em [decisões](../../architecture/decision
 | Estoque por lote e validade | Entregue | [Estoque](../../user-guide/stock.md), separado dos medicamentos |
 | Duas organizações, plano limitado e amplo, do teste ao cancelamento sem perda | Entregue | `frontend/e2e/finance.spec.ts` |
 | Demonstração do navegador | Entregue | `frontend/demo/e2e/demo.spec.ts` |
+
+## v1.8.0: pedido e entrega
+
+| Pedido | Situação | Onde está |
+| --- | --- | --- |
+| Espanhol na interface, no site e nos guias essenciais | Entregue | `es-ES` com as mesmas 3.951 chaves dos outros idiomas, [guias](../../es/README.md) e site |
+| Plural, datas, moeda, fuso e volta ao português | Entregue | `check_i18n_catalogs.mjs` e `i18n.test.tsx` |
+| País separado de idioma, sem exigir CPF | Entregue | ADR 046. Perfis de Brasil, Espanha e Estados Unidos, e um genérico |
+| Regra brasileira não vale como estrangeira | Entregue | Fora do Brasil, nenhum resultado sai favorável |
+| Relatórios e textos das regras em outros idiomas | Não entregue | Só em português, com aviso na tela. Traduzir regra de segurança exige revisão clínica |
+| Legendas jurídicas e revisão por país | Pendente | Depende de profissional e advogado de cada país |
+| FHIR R4, com validador oficial | Entregue | [Conectar outro sistema](../../interoperability/connecting.md). 12 respostas sem erro |
+| CDS Hooks com cliente simulado | Entregue | `scripts/simulate_ehr.py`, o mesmo que os testes rodam |
+| SMART App Launch em teste | Entregue | ADR 048. Só no modo local |
+| Escopos, páginas, repetição segura e revisão humana | Entregue | ADR 047 |
+| OMOP 5.5, DQD, Achilles e ATLAS | Não feito | O adaptador continua 5.4 parcial. A 5.5 não muda as sete tabelas usadas |
+| RNDS, TISS, HL7 v2 e DICOM | Não existe | Exigem parceria. Está escrito o que falta para cada um |
+| SaaS, dedicada e própria | Entregue | [Implantação](../../operations/deployment.md) |
+| Edge e híbrido | Só analisado | Tabela de ameaças, sem código |
+| Storage S3 | Não feito | Documentos ficam no banco. Uma cópia só, uma permissão só |
+| HTTPS, cópia cifrada, restauração medida e alertas | Entregue | `scripts/staging.sh drill` e `deploy/monitoring` |
+| Mudar uma organização de instalação | Entregue | ADR 049 |
+| Imagem menor sem a pesquisa | Entregue | De 716 para 445 MB |
+| Consultório de psicologia na Espanha | Entregue | `test_spanish_practice.py`, com a mudança de hora de outubro |
+| Clínica brasileira com catálogo oficial e revisão | Já existia | Importação da DCB, da v1.3.1 |
+| Sistema externo simulado | Entregue | `frontend/e2e/connections.spec.ts` |
 
 ## O que esta evidência não prova
 

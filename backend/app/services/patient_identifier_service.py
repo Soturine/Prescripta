@@ -7,20 +7,15 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.database.models import PatientIdentifierModel
+from app.domain.country import IDENTIFIER_TYPES, is_well_formed
 
-ALLOWED_IDENTIFIER_TYPES = {
-    "internal_record_number",
-    "hospital_record_number",
-    "insurance_member_number",
-    "CNS",
-    "CPF",
-    "external_system_id",
-}
+ALLOWED_IDENTIFIER_TYPES = IDENTIFIER_TYPES
+_DOCUMENTS = {name for name in IDENTIFIER_TYPES if name.isupper()}
 
 
 def normalize_identifier_type(identifier_type: str) -> str:
     value = identifier_type.strip()
-    if value.upper() in {"CPF", "CNS"}:
+    if value.upper() in _DOCUMENTS:
         return value.upper()
     return value.lower()
 
@@ -53,10 +48,16 @@ class PatientIdentifierService:
         identifier_value: str,
         issuing_system: str | None = None,
         is_primary: bool = False,
+        typed_here: bool = False,
     ) -> PatientIdentifierModel:
+        """`typed_here`: alguém digitou agora e pode corrigir. O que veio de outro sistema entra
+        como veio, depois de revisto."""
+
         normalized_type = normalize_identifier_type(identifier_type)
         if normalized_type not in ALLOWED_IDENTIFIER_TYPES:
             raise ValueError("Tipo de identificador não permitido.")
+        if typed_here and not is_well_formed(normalized_type, identifier_value):
+            raise ValueError(f"Este número não é um {normalized_type} válido. Confira os dígitos.")
         identifier_hash = hash_identifier(normalized_type, identifier_value)
         existing = self.db.scalar(
             select(PatientIdentifierModel).where(

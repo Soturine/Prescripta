@@ -7,7 +7,7 @@
 
 **Confere uma prescrição, mostra a regra que usou e avisa quando falta informação.**
 
-[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/) | [Ver o site](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md)
+[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/) | [Ver o site](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md) | [Leer en español](README.es.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
@@ -100,7 +100,7 @@ As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 1.600 testes no backend, 292 na interface e 74 no navegador, repetidos pela
+São mais de 1.800 testes no backend, 308 na interface e 77 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
@@ -127,6 +127,7 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | [Checagem clínica](docs/user-guide/prescription-check.md) | Dose, alergia, interação, condição, idade e cobertura em um só resultado. |
 | [Farmácia clínica](docs/user-guide/pharmacy.md) | Registrar intervenções e revisar exceções com um segundo profissional. |
 | [Reconciliação](docs/user-guide/medication-reconciliation.md) | Importar JSON, CSV ou um recorte de FHIR R4 e decidir cada diferença. |
+| [Conexões](docs/interoperability/connecting.md) | Deixar outro sistema ler, enviar dados para revisão ou perguntar antes de assinar, por prazo e com aprovação. |
 | [Protocolos](docs/user-guide/protocols.md) | Passos educacionais de emergência, com registro de execução. |
 
 ### Evidência, pesquisa e governança
@@ -228,7 +229,9 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 
 - Não atende pessoas reais, não emite receita e não se conecta à RNDS, ao SNCR ou a hospitais.
 - Não cobre todos os medicamentos: o catálogo tem poucas dezenas de substâncias.
-- Não é um servidor FHIR nem implementa CDS Hooks ou SMART App Launch. O adaptador OMOP CDM 5.4 é parcial.
+- Conversa com outros sistemas em FHIR R4 e CDS Hooks, sem certificado de conformidade e testado só com simuladores. O SMART App
+  Launch funciona apenas para teste local, e o adaptador OMOP CDM 5.4 é parcial.
+- O catálogo e as regras são brasileiros. Fora do Brasil, a conferência não libera nada como adequado.
 - Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
 - Não move dinheiro, não emite nota fiscal e não fatura convênio. O financeiro anota o que já foi pago, e a assinatura do
   próprio sistema é simulada.

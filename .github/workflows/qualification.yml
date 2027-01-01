@@ -18,6 +18,10 @@ concurrency:
 jobs:
   final-only:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Com o nome escrito, o GitHub liga pipefail: `falhou | tee` reprova o passo.
+        shell: bash
     services:
       postgres:
         image: postgres:17-alpine
@@ -68,9 +72,11 @@ jobs:
           docker run --rm --network host \
             --env PRESCRIPTA_BACKUP_SOURCE_URL \
             --env PRESCRIPTA_RESTORE_TARGET_URL \
-            --volume "$PWD/scripts/postgres-backup-restore.sh:/usr/local/bin/postgres-backup-restore.sh:ro" \
+            --volume "$PWD/scripts:/ops:ro" \
             "$(docker compose config --images postgres)" \
-            bash /usr/local/bin/postgres-backup-restore.sh | tee recovery-evidence.json
+            bash /ops/postgres-backup-restore.sh | tee recovery-evidence.json
+      - name: Staging drill over HTTPS with an encrypted copy
+        run: bash scripts/staging.sh drill | tail -n 1 | tee staging-evidence.json
       - name: Bounded synthetic benchmarks
         run: |
           benchmark_script="$(python -c 'import json; print(json.load(open("docs/release-policy.json"))["benchmark_script"])')"
@@ -90,4 +96,5 @@ jobs:
           path: |
             recovery-evidence.json
             benchmark-evidence.json
+            staging-evidence.json
           retention-days: 30

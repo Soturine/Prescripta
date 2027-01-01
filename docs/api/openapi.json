@@ -6624,6 +6624,158 @@
         "title": "ConfirmedRequest",
         "type": "object"
       },
+      "ConnectionIssued": {
+        "properties": {
+          "connection": {
+            "$ref": "#/components/schemas/ConnectionRead"
+          },
+          "token": {
+            "description": "Aparece só agora. O servidor guarda apenas um resumo.",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection",
+          "token"
+        ],
+        "title": "ConnectionIssued",
+        "type": "object"
+      },
+      "ConnectionRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectionScope"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "scopes",
+          "status",
+          "owner",
+          "mine",
+          "created_at",
+          "expires_at",
+          "last_used_at"
+        ],
+        "title": "ConnectionRead",
+        "type": "object"
+      },
+      "ConnectionRequest": {
+        "properties": {
+          "days": {
+            "default": 90,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "name": {
+            "description": "O sistema que vai se conectar.",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "Para quê, e com que base.",
+            "maxLength": 240,
+            "minLength": 5,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectionScope"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "scopes"
+        ],
+        "title": "ConnectionRequest",
+        "type": "object"
+      },
+      "ConnectionScope": {
+        "description": "Escrita dos escopos de recurso do SMART App Launch 2; os dois últimos são do Prescripta.",
+        "enum": [
+          "user/Patient.rs",
+          "user/AllergyIntolerance.rs",
+          "user/Condition.rs",
+          "user/MedicationStatement.rs",
+          "import/Bundle.c",
+          "cds/order-sign"
+        ],
+        "title": "ConnectionScope",
+        "type": "string"
+      },
+      "ConnectionStatus": {
+        "enum": [
+          "waiting",
+          "active",
+          "expired",
+          "revoked"
+        ],
+        "title": "ConnectionStatus",
+        "type": "string"
+      },
       "ContextualQuestion": {
         "properties": {
           "options": {
@@ -6664,6 +6816,85 @@
           "should_ask"
         ],
         "title": "ContextualQuestion",
+        "type": "object"
+      },
+      "Country": {
+        "enum": [
+          "BR",
+          "ES",
+          "US",
+          "ZZ"
+        ],
+        "title": "Country",
+        "type": "string"
+      },
+      "CountryProfilesRead": {
+        "description": "Pontos de partida do cadastro. Não são parecer jurídico nem foram revistos por autoridade.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CountryRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "reviewed": {
+            "default": false,
+            "title": "Reviewed",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "items"
+        ],
+        "title": "CountryProfilesRead",
+        "type": "object"
+      },
+      "CountryRead": {
+        "properties": {
+          "country": {
+            "$ref": "#/components/schemas/Country"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "has_local_catalog": {
+            "title": "Has Local Catalog",
+            "type": "boolean"
+          },
+          "identifiers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Identifiers",
+            "type": "array"
+          },
+          "locale": {
+            "pattern": "^(pt-BR|en-US|es-ES)$",
+            "title": "Locale",
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "locale",
+          "timezone",
+          "currency",
+          "identifiers",
+          "has_local_catalog"
+        ],
+        "title": "CountryRead",
         "type": "object"
       },
       "CsvImportRequest": {
@@ -9296,6 +9527,167 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HookAnswer": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/HookCard"
+            },
+            "title": "Cards",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cards"
+        ],
+        "title": "HookAnswer",
+        "type": "object"
+      },
+      "HookCard": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "indicator": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Indicator",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/HookSource"
+          },
+          "summary": {
+            "maxLength": 140,
+            "title": "Summary",
+            "type": "string"
+          },
+          "uuid": {
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid",
+          "summary",
+          "detail",
+          "indicator",
+          "source"
+        ],
+        "title": "HookCard",
+        "type": "object"
+      },
+      "HookFeedback": {
+        "properties": {
+          "feedback": {
+            "items": {
+              "$ref": "#/components/schemas/HookFeedbackItem"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Feedback",
+            "type": "array"
+          }
+        },
+        "required": [
+          "feedback"
+        ],
+        "title": "HookFeedback",
+        "type": "object"
+      },
+      "HookFeedbackItem": {
+        "properties": {
+          "card": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Card",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "overridden"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "outcomeTimestamp": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcometimestamp"
+          },
+          "overrideReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HookOverride"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "card",
+          "outcome"
+        ],
+        "title": "HookFeedbackItem",
+        "type": "object"
+      },
+      "HookOverride": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HookOverrideCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "HookOverride",
+        "type": "object"
+      },
+      "HookOverrideCode": {
+        "properties": {
+          "code": {
+            "maxLength": 80,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "HookOverrideCode",
+        "type": "object"
+      },
+      "HookSource": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "HookSource",
         "type": "object"
       },
       "IPTWConfig": {
@@ -14952,6 +15344,14 @@
           "access": {
             "$ref": "#/components/schemas/Access"
           },
+          "country": {
+            "$ref": "#/components/schemas/Country"
+          },
+          "has_local_catalog": {
+            "description": "Falso: o catálogo de medicamentos e as doses do sistema são de outro país.",
+            "title": "Has Local Catalog",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -14992,6 +15392,8 @@
           "kind",
           "status",
           "access",
+          "country",
+          "has_local_catalog",
           "timezone",
           "locale",
           "modules",
@@ -15029,6 +15431,16 @@
       "OrganizationUpdate": {
         "additionalProperties": false,
         "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "kind": {
             "anyOf": [
               {
@@ -15042,7 +15454,7 @@
           "locale": {
             "anyOf": [
               {
-                "pattern": "^(pt-BR|en-US)$",
+                "pattern": "^(pt-BR|en-US|es-ES)$",
                 "type": "string"
               },
               {
@@ -19194,6 +19606,10 @@
             "title": "Admin Name",
             "type": "string"
           },
+          "country": {
+            "$ref": "#/components/schemas/Country",
+            "default": "BR"
+          },
           "id": {
             "description": "Identificador permanente, em letras minúsculas, números e hífen.",
             "pattern": "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$",
@@ -19218,10 +19634,17 @@
             "type": "object"
           },
           "locale": {
-            "default": "pt-BR",
-            "pattern": "^(pt-BR|en-US)$",
-            "title": "Locale",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^(pt-BR|en-US|es-ES)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vazio usa o do país.",
+            "title": "Locale"
           },
           "modules": {
             "additionalProperties": {
@@ -19242,10 +19665,17 @@
             "type": "string"
           },
           "timezone": {
-            "default": "America/Sao_Paulo",
-            "maxLength": 64,
-            "title": "Timezone",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vazio usa o do país.",
+            "title": "Timezone"
           },
           "trial_ends_on": {
             "anyOf": [
@@ -19293,6 +19723,9 @@
           "access": {
             "$ref": "#/components/schemas/Access"
           },
+          "country": {
+            "$ref": "#/components/schemas/Country"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -19325,6 +19758,11 @@
             },
             "title": "Limits",
             "type": "object"
+          },
+          "locale": {
+            "pattern": "^(pt-BR|en-US|es-ES)$",
+            "title": "Locale",
+            "type": "string"
           },
           "module_overrides": {
             "additionalProperties": {
@@ -19374,6 +19812,11 @@
             ],
             "title": "Status Reason"
           },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          },
           "trial_ends_on": {
             "anyOf": [
               {
@@ -19406,6 +19849,9 @@
           "id",
           "name",
           "kind",
+          "country",
+          "locale",
+          "timezone",
           "access",
           "created_at",
           "module_overrides",
@@ -19549,7 +19995,7 @@
           },
           "locale": {
             "default": "pt-BR",
-            "pattern": "^(pt-BR|en-US)$",
+            "pattern": "^(pt-BR|en-US|es-ES)$",
             "title": "Locale",
             "type": "string"
           },
@@ -20468,7 +20914,7 @@
           "locale": {
             "anyOf": [
               {
-                "pattern": "^(pt-BR|en-US)$",
+                "pattern": "^(pt-BR|en-US|es-ES)$",
                 "type": "string"
               },
               {
@@ -26192,6 +26638,101 @@
           "practitioner"
         ],
         "title": "SlotRead",
+        "type": "object"
+      },
+      "SmartFinish": {
+        "properties": {
+          "code": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 200,
+            "minLength": 16,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "SmartFinish",
+        "type": "object"
+      },
+      "SmartStart": {
+        "properties": {
+          "authorized_by": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Authorized By",
+            "type": "string"
+          },
+          "consent_confirmed": {
+            "const": true,
+            "title": "Consent Confirmed",
+            "type": "boolean"
+          },
+          "issuer": {
+            "maxLength": 300,
+            "minLength": 8,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "launch": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vem do outro sistema.",
+            "title": "Launch"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "purpose": {
+            "maxLength": 240,
+            "minLength": 3,
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer",
+          "consent_confirmed",
+          "purpose",
+          "authorized_by"
+        ],
+        "title": "SmartStart",
+        "type": "object"
+      },
+      "SmartStarted": {
+        "properties": {
+          "authorize_url": {
+            "title": "Authorize Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authorize_url"
+        ],
+        "title": "SmartStarted",
         "type": "object"
       },
       "StarterRead": {
@@ -32352,6 +32893,125 @@
         ]
       }
     },
+    "/api/cds-services": {
+      "get": {
+        "operationId": "discover_services_api_cds_services_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Discover Services Api Cds Services Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Discover Services",
+        "tags": [
+          "cds-hooks"
+        ]
+      }
+    },
+    "/api/cds-services/prescripta-order-sign": {
+      "post": {
+        "operationId": "check_order_api_cds_services_prescripta_order_sign_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HookAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Order",
+        "tags": [
+          "cds-hooks"
+        ]
+      }
+    },
+    "/api/cds-services/prescripta-order-sign/feedback": {
+      "post": {
+        "operationId": "receive_feedback_api_cds_services_prescripta_order_sign_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HookFeedback"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Receive Feedback Api Cds Services Prescripta Order Sign Feedback Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Receive Feedback",
+        "tags": [
+          "cds-hooks"
+        ]
+      }
+    },
     "/api/cds/prescription-check": {
       "post": {
         "operationId": "cds_prescription_check_api_cds_prescription_check_post",
@@ -35120,6 +35780,245 @@
         ]
       }
     },
+    "/api/connections": {
+      "get": {
+        "operationId": "list_connections_api_connections_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectionRead"
+                  },
+                  "title": "Response List Connections Api Connections Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Connections",
+        "tags": [
+          "connections"
+        ]
+      },
+      "post": {
+        "operationId": "request_connection_api_connections_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionIssued"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Connection",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/connections/{connection_id}": {
+      "delete": {
+        "operationId": "revoke_connection_api_connections__connection_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Connection",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/connections/{connection_id}/approve": {
+      "post": {
+        "operationId": "approve_connection_api_connections__connection_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Connection",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/dashboard": {
       "get": {
         "operationId": "get_dashboard_api_dashboard_get",
@@ -37058,6 +37957,399 @@
         "summary": "Export Generated Report Json",
         "tags": [
           "exports"
+        ]
+      }
+    },
+    "/api/fhir/r4/AllergyIntolerance": {
+      "get": {
+        "operationId": "search_allergies_api_fhir_r4_AllergyIntolerance_get",
+        "parameters": [
+          {
+            "description": "Patient/12 ou 12",
+            "in": "query",
+            "name": "patient",
+            "required": true,
+            "schema": {
+              "description": "Patient/12 ou 12",
+              "pattern": "^(Patient/)?[0-9]{1,9}$",
+              "title": "Patient",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Allergies Api Fhir R4 Allergyintolerance Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Allergies",
+        "tags": [
+          "fhir"
+        ]
+      }
+    },
+    "/api/fhir/r4/Bundle": {
+      "post": {
+        "description": "Nada entra no prontuário por aqui: fica esperando uma pessoa revisar item a item.",
+        "operationId": "send_bundle_api_fhir_r4_Bundle_post",
+        "parameters": [
+          {
+            "description": "Paciente daqui, quando já se sabe.",
+            "in": "query",
+            "name": "patient",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(Patient/)?[0-9]{1,9}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Paciente daqui, quando já se sabe.",
+              "title": "Patient"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Bundle",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Send Bundle Api Fhir R4 Bundle Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Bundle",
+        "tags": [
+          "fhir"
+        ]
+      }
+    },
+    "/api/fhir/r4/Condition": {
+      "get": {
+        "operationId": "search_conditions_api_fhir_r4_Condition_get",
+        "parameters": [
+          {
+            "description": "Patient/12 ou 12",
+            "in": "query",
+            "name": "patient",
+            "required": true,
+            "schema": {
+              "description": "Patient/12 ou 12",
+              "pattern": "^(Patient/)?[0-9]{1,9}$",
+              "title": "Patient",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Conditions Api Fhir R4 Condition Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Conditions",
+        "tags": [
+          "fhir"
+        ]
+      }
+    },
+    "/api/fhir/r4/MedicationStatement": {
+      "get": {
+        "operationId": "search_medications_api_fhir_r4_MedicationStatement_get",
+        "parameters": [
+          {
+            "description": "Patient/12 ou 12",
+            "in": "query",
+            "name": "patient",
+            "required": true,
+            "schema": {
+              "description": "Patient/12 ou 12",
+              "pattern": "^(Patient/)?[0-9]{1,9}$",
+              "title": "Patient",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Medications Api Fhir R4 Medicationstatement Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Medications",
+        "tags": [
+          "fhir"
+        ]
+      }
+    },
+    "/api/fhir/r4/Patient": {
+      "get": {
+        "operationId": "search_patients_api_fhir_r4_Patient_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "_count",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": " Count",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Vem pronto no link `next`.",
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "Vem pronto no link `next`.",
+              "minimum": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": " Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Patients Api Fhir R4 Patient Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Patients",
+        "tags": [
+          "fhir"
+        ]
+      }
+    },
+    "/api/fhir/r4/Patient/{patient_id}": {
+      "get": {
+        "operationId": "read_patient_api_fhir_r4_Patient__patient_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "title": "Patient Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Patient Api Fhir R4 Patient  Patient Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Patient",
+        "tags": [
+          "fhir"
+        ]
+      }
+    },
+    "/api/fhir/r4/metadata": {
+      "get": {
+        "operationId": "read_metadata_api_fhir_r4_metadata_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Read Metadata Api Fhir R4 Metadata Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Metadata",
+        "tags": [
+          "fhir"
         ]
       }
     },
@@ -41191,6 +42483,208 @@
         ]
       }
     },
+    "/api/integrations/smart/finish": {
+      "post": {
+        "operationId": "finish_smart_launch_api_integrations_smart_finish_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_smart",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Smart"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartFinish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalImportBatchRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finish Smart Launch",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/integrations/smart/issuers": {
+      "get": {
+        "operationId": "list_smart_issuers_api_integrations_smart_issuers_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response List Smart Issuers Api Integrations Smart Issuers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Smart Issuers",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/api/integrations/smart/start": {
+      "post": {
+        "operationId": "start_smart_launch_api_integrations_smart_start_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmartStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Smart Launch",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/api/medication-catalog/active-ingredients": {
       "get": {
         "operationId": "list_active_ingredients_api_medication_catalog_active_ingredients_get",
@@ -42870,6 +44364,60 @@
           }
         ],
         "summary": "Update Organization",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/api/organization/countries": {
+      "get": {
+        "operationId": "read_countries_api_organization_countries_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountryProfilesRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Countries",
         "tags": [
           "organization"
         ]

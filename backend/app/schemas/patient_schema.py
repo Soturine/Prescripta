@@ -11,6 +11,16 @@ def age_on_date(birth_date: date, clinical_date: date | None = None) -> int:
     return age_in_years(birth_date, None, clinical_date)
 
 
+def _check_birth(birth_date: date | None, age: int | None) -> None:
+    if birth_date is None:
+        return
+    calculated = age_on_date(birth_date)
+    if calculated < 0:
+        raise ValueError("A data de nascimento não pode estar no futuro.")
+    if age is not None and age != calculated:
+        raise ValueError("Idade divergente da data de nascimento na data clínica atual.")
+
+
 class PatientBase(BaseModel):
     name: str = Field(min_length=2, max_length=160)
     birth_date: date | None = None
@@ -40,23 +50,14 @@ class PatientBase(BaseModel):
     # Listas que alguém confirmou estarem vazias ("sem alergias conhecidas").
     confirmed_absent: list[ClinicalListField] = Field(default_factory=list)
 
-    @model_validator(mode="after")
-    def ensure_age_or_birth_date(self) -> "PatientBase":
-        if self.age is None and self.birth_date is None:
-            raise ValueError("Informe idade ou data de nascimento.")
-        if self.birth_date is not None:
-            calculated_age = age_on_date(self.birth_date)
-            if calculated_age < 0:
-                raise ValueError("A data de nascimento não pode estar no futuro.")
-            if self.age is not None and self.age != calculated_age:
-                raise ValueError(
-                    "Idade divergente da data de nascimento na data clínica atual."
-                )
-        return self
-
 
 class PatientCreate(PatientBase):
-    pass
+    @model_validator(mode="after")
+    def ensure_age_or_birth_date(self) -> "PatientCreate":
+        if self.age is None and self.birth_date is None:
+            raise ValueError("Informe idade ou data de nascimento.")
+        _check_birth(self.birth_date, self.age)
+        return self
 
 
 class PatientUpdate(BaseModel):
@@ -87,11 +88,7 @@ class PatientUpdate(BaseModel):
 
     @model_validator(mode="after")
     def reject_divergent_age(self) -> "PatientUpdate":
-        if self.birth_date is not None and self.age is not None:
-            if self.age != age_on_date(self.birth_date):
-                raise ValueError(
-                    "Idade divergente da data de nascimento na data clínica atual."
-                )
+        _check_birth(self.birth_date, self.age)
         return self
 
 
@@ -114,6 +111,7 @@ class PatientIdentifierRead(BaseModel):
 
 
 class PatientRead(PatientBase):
+    # Mostra o que está gravado. Quem confere é a escrita: recusar aqui derrubaria a lista toda.
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -123,6 +121,14 @@ class PatientRead(PatientBase):
 
     identifiers: list[PatientIdentifierRead] = Field(default_factory=list)
     possible_duplicate_matches: list[dict] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def birth_date_wins(self) -> "PatientRead":
+        # A idade gravada envelhece; com a data, ela se calcula na hora.
+        if self.birth_date is not None:
+            calculated = age_on_date(self.birth_date)
+            self.age = calculated if calculated >= 0 else None
+        return self
 
     @computed_field
     @property

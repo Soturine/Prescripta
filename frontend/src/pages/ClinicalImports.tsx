@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import LoadingState from "../components/LoadingState";
 import RiskBadge from "../components/RiskBadge";
@@ -36,6 +37,7 @@ import {
   rejectClinicalImport,
   rejectClinicalReconciliationItem,
 } from "../services/api";
+import { fetchSmartIssuers } from "../services/connections";
 import type {
   ClinicalImportBatch,
   ClinicalReconciliation,
@@ -92,6 +94,7 @@ export default function ClinicalImports() {
     queryFn: () => fetchClinicalReconciliation(Number(selected?.id)),
     enabled: Boolean(selected),
   });
+  const issuers = useQuery({ queryKey: ["smart-issuers"], queryFn: fetchSmartIssuers, enabled: canReview });
   const importMutation = useMutation({
     mutationFn: async () => {
       const consent: ImportConsentPayload = {
@@ -225,6 +228,7 @@ export default function ClinicalImports() {
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {t("importsPage.description")}
         </p>
+        {issuers.data?.length ? <Link className="btn-secondary mt-4" to="/connect/smart">{t("smart.title")}</Link> : null}
       </header>
 
       <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-900">
@@ -545,7 +549,7 @@ function ImportDetail({
             </div>
             <div className="mt-3">
               <TechnicalDetails label={t("importsPage.mappedPayload")} copyValue={JSON.stringify(record.mapped_payload, null, 2)}>
-                <pre className="max-h-52 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700">
+                <pre className="max-h-52 overflow-auto rounded-lg bg-surface p-3 text-xs text-slate-700" tabIndex={0}>
                   {JSON.stringify(record.mapped_payload, null, 2)}
                 </pre>
               </TechnicalDetails>
@@ -577,6 +581,7 @@ function ImportDetail({
             {t("importsPage.accept")}
           </button>
           <input
+            aria-label={t("importsPage.rejectReason")}
             className="field sm:max-w-md"
             value={rejectReason}
             onChange={(event) => setRejectReason(event.target.value)}
@@ -659,7 +664,7 @@ function ReconciliationPanel({
         ))}
       </div>
       <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full min-w-[980px] text-left text-sm">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500">
               <tr>
@@ -729,7 +734,7 @@ function ReconciliationPanel({
 
 function JsonValue({ value }: { value: unknown }) {
   return (
-    <div className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
+    <div className="whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-xs text-slate-700">
       {readableValue(value)}
     </div>
   );

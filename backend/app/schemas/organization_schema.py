@@ -4,6 +4,7 @@ from zoneinfo import available_timezones
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from app.domain.country import Country
 from app.domain.organization import Access, Module, OrganizationKind, OrganizationStatus
 from app.domain.user import UserRole
 from app.schemas.user_schema import UserRead
@@ -18,7 +19,7 @@ def _known_timezone(value: str) -> str:
 Email = Annotated[str, Field(min_length=5, max_length=220, pattern=r"^[^@\s]+@[^@\s]+$")]
 Name = Annotated[str, Field(min_length=2, max_length=160)]
 Reason = Annotated[str, Field(min_length=3, max_length=300)]
-Locale = Annotated[str, Field(pattern=r"^(pt-BR|en-US)$")]
+Locale = Annotated[str, Field(pattern=r"^(pt-BR|en-US|es-ES)$")]
 Timezone = Annotated[str, Field(max_length=64), AfterValidator(_known_timezone)]
 # O código sai de `token_urlsafe(32)`.
 Token = Annotated[str, Field(min_length=43, max_length=43, pattern=r"^[A-Za-z0-9_-]+$")]
@@ -46,6 +47,10 @@ class OrganizationRead(BaseModel):
     kind: OrganizationKind
     status: OrganizationStatus
     access: Access
+    country: Country
+    has_local_catalog: bool = Field(
+        description="Falso: o catálogo de medicamentos e as doses do sistema são de outro país."
+    )
     timezone: str
     locale: str
     modules: list[Module]
@@ -63,8 +68,26 @@ class OrganizationUpdate(BaseModel):
 
     name: Name | None = None
     kind: OrganizationKind | None = None
+    country: Country | None = None
     timezone: Timezone | None = None
     locale: Locale | None = None
+
+
+class CountryRead(BaseModel):
+    country: Country
+    locale: Locale
+    timezone: Timezone
+    currency: str
+    identifiers: list[str]
+    has_local_catalog: bool
+
+
+class CountryProfilesRead(BaseModel):
+    """Pontos de partida do cadastro. Não são parecer jurídico nem foram revistos por autoridade."""
+
+    version: str
+    reviewed: bool = False
+    items: list[CountryRead]
 
 
 class PlanUsageRead(BaseModel):
@@ -152,8 +175,9 @@ class PlatformOrganizationCreate(BaseModel):
     plan: str = Field(max_length=40)
     modules: dict[str, bool] = Field(default_factory=dict)
     limits: dict[str, int | None] = Field(default_factory=dict)
-    timezone: Timezone = "America/Sao_Paulo"
-    locale: Locale = "pt-BR"
+    country: Country = Country.BR
+    timezone: Timezone | None = Field(default=None, description="Vazio usa o do país.")
+    locale: Locale | None = Field(default=None, description="Vazio usa o do país.")
     trial_ends_on: date | None = None
     admin_name: Name
     admin_email: Email
@@ -179,6 +203,9 @@ class PlatformOrganizationRead(PlanUsageRead):
     id: str
     name: str
     kind: OrganizationKind
+    country: Country
+    locale: Locale
+    timezone: Timezone
     access: Access
     created_at: datetime
     module_overrides: dict[str, bool]

@@ -24,6 +24,8 @@ import DoseAccumulationCard from "../components/DoseAccumulationCard";
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
 import MedicationOrganProcessingCard from "../components/MedicationOrganProcessingCard";
+import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
+import PortugueseTextNotice from "../components/PortugueseTextNotice";
 import PageHeader from "../components/PageHeader";
 import PatientRiskFactorsCard from "../components/PatientRiskFactorsCard";
 import PrescriptionForm from "../components/PrescriptionForm";
@@ -204,6 +206,8 @@ export default function PrescriptionCheck() {
         title={t("prescription.title")}
         description={t("prescription.description")}
       />
+      <ForeignCatalogNotice />
+      <PortugueseTextNotice />
 
       <section className="surface-card p-4 sm:p-6">
         {isLoading ? <LoadingState label={t("prescription.loading")} /> : null}
@@ -626,7 +630,7 @@ function ClinicalIntelligenceCards({
           {dose.calculated_unit}
         </p>
         <p className="mt-3 text-xs leading-5 text-slate-500">{dose.educational_notice}</p>
-        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(dose, null, 2)}</pre> : null}
+        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink" tabIndex={0}>{JSON.stringify(dose, null, 2)}</pre> : null}
       </section>
       <section className="rounded-lg border border-violet-100 bg-surface p-5 shadow-sm">
         <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.psychotropic")}</h2>
@@ -634,14 +638,14 @@ function ClinicalIntelligenceCards({
         <ul className="mt-3 grid gap-2 text-sm text-slate-700">
           {psychotropic.slice(0, 4).map((signal) => <li key={signal.code}>{signal.title}</li>)}
         </ul>
-        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(psychotropic, null, 2)}</pre> : null}
+        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink" tabIndex={0}>{JSON.stringify(psychotropic, null, 2)}</pre> : null}
       </section>
       <section className="rounded-lg border border-amber-100 bg-surface p-5 shadow-sm">
         <h2 className="text-lg font-bold text-ink">{t("prescriptionCheckPage.policy")}</h2>
         <p className="mt-2 text-sm font-semibold text-slate-700">{t(`prescription.policyStatus.${policy.status}`, { defaultValue: formatStatus(policy.status) })}</p>
         <p className="mt-2 text-sm text-slate-600">{t("prescriptionCheckPage.requiresReview")}: {policy.requires_human_review ? t("common.yes") : t("common.no")}</p>
         {policy.warnings.map((warning) => <p className="mt-2 text-xs text-amber-900" key={warning}>{warning}</p>)}
-        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink">{JSON.stringify(policy, null, 2)}</pre> : null}
+        {technical ? <pre className="mt-3 overflow-auto rounded bg-code p-3 text-xs text-code-ink" tabIndex={0}>{JSON.stringify(policy, null, 2)}</pre> : null}
       </section>
     </div>
   );

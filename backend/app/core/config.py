@@ -1,3 +1,4 @@
+import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -5,6 +6,15 @@ from pathlib import Path
 
 def _split_origins(raw_value: str) -> list[str]:
     return [origin.strip() for origin in raw_value.split(",") if origin.strip()]
+
+
+def _issuers(raw_value: str) -> dict[str, str]:
+    """Servidor FHIR → identificador deste aplicativo nele. Só quem opera escreve esta lista."""
+
+    parsed = json.loads(raw_value) if raw_value.strip() else {}
+    if not isinstance(parsed, dict) or not all(isinstance(item, str) for item in parsed.values()):
+        raise ValueError("PRESCRIPTA_SMART_ISSUERS precisa ser {\"servidor\": \"client_id\"}.")
+    return {issuer.rstrip("/"): client_id for issuer, client_id in parsed.items()}
 
 
 @dataclass(frozen=True)
@@ -62,10 +72,16 @@ class Settings:
     )
     # Endereço que a pessoa abre, no aviso de senha nova. Vazio: a primeira origem do CORS.
     public_url: str = os.getenv("PRESCRIPTA_PUBLIC_URL", "")
+    # Vazia, `/metrics` não existe.
+    metrics_token: str = field(default=os.getenv("PRESCRIPTA_METRICS_TOKEN", ""), repr=False)
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
     # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
     billing_provider: str = os.getenv("PRESCRIPTA_BILLING_PROVIDER", "")
+    # Prontuários de teste que podem abrir o Prescripta (SMART App Launch). Vazio: desligado.
+    smart_issuers: dict[str, str] = field(
+        default_factory=lambda: _issuers(os.getenv("PRESCRIPTA_SMART_ISSUERS", ""))
+    )
     # Dados de idioma da leitura de imagem; sem eles, a página digitalizada fica pendente.
     ocr_data_dir: str = os.getenv(
         "PRESCRIPTA_OCR_DATA_DIR", str(Path(__file__).resolve().parents[2] / "ocr-data")
@@ -123,8 +139,15 @@ def validate_runtime_settings(app_settings: Settings) -> None:
         errors.append(
             f"PRESCRIPTA_MESSAGE_WEBHOOK_SECRET precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
         )
+    metrics_token = app_settings.metrics_token
+    if metrics_token and len(metrics_token.encode("utf-8")) < MIN_SECRET_KEY_LENGTH:
+        errors.append(
+            f"PRESCRIPTA_METRICS_TOKEN precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
+        )
     if app_settings.billing_provider not in {"", "off"}:
         errors.append("PRESCRIPTA_BILLING_PROVIDER simulado libera plano sem pagamento")
+    if app_settings.smart_issuers:
+        errors.append("PRESCRIPTA_SMART_ISSUERS é só para teste com dados fictícios")
     if app_settings.public_url and not app_settings.public_url.startswith("https://"):
         errors.append("PRESCRIPTA_PUBLIC_URL precisa ser um endereço https")
     if errors:

@@ -7,10 +7,13 @@ from app.api.routes.auth import confirm_identity
 from app.core.auth import CurrentUser, require_capabilities
 from app.database.models import UserModel
 from app.database.session import DbSession
+from app.domain.country import PROFILES, PROFILES_VERSION
 from app.domain.organization import OrganizationStatus, effective_limits
 from app.domain.user import Capability
 from app.schemas.organization_schema import (
     ConfirmedRequest,
+    CountryProfilesRead,
+    CountryRead,
     DeletionRequest,
     InvitationCreate,
     InvitationIssued,
@@ -55,6 +58,20 @@ def update_organization(
     )
     db.flush()
     return describe(institution)
+
+
+@router.get("/countries", response_model=CountryProfilesRead)
+def read_countries(_current_user: CurrentUser) -> CountryProfilesRead:
+    return CountryProfilesRead(
+        version=PROFILES_VERSION,
+        items=[
+            CountryRead(
+                **{**vars(profile), "identifiers": list(profile.identifiers)},
+                has_local_catalog=profile.has_local_catalog,
+            )
+            for profile in PROFILES.values()
+        ],
+    )
 
 
 @router.get("/plan", response_model=PlanUsageRead)

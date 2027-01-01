@@ -49,7 +49,7 @@ export default function Prices() {
         <Problem error={save.error ?? prices.error} />
         {prices.isPending ? <LoadingState /> : null}
         {prices.data?.length ? (
-          <div className="table-shell overflow-x-auto">
+          <div className="table-shell overflow-x-auto" tabIndex={0}>
             <table className="data-table">
               <caption className="sr-only">{t("finance.tabs.prices")}</caption>
               <thead><tr><th scope="col">{t("finance.service")}</th><th scope="col">{t("finance.validFrom")}</th><th className="text-right" scope="col">{t("finance.unitAmount")}</th></tr></thead>

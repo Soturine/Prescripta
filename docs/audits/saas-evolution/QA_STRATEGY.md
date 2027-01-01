@@ -14,6 +14,11 @@
 | Uma mensagem sai duas vezes ou na hora errada? | Relógio controlado, falha do canal, repetição da confirmação e assinatura adulterada |
 | Um centavo some ou é contado duas vezes? | Divisões conferidas contra a soma, pagamentos simultâneos, pedido repetido e o livro inteiro somado antes de fechar |
 | Falta de pagamento prende os dados? | Assinatura vencida e cancelada, com leitura e exportação pela tela |
+| Um sistema conectado alcança mais do que a pessoa? | Pedido por operação e por paciente fora do vínculo, conexão vencida, encerrada e sem aprovação, pessoa que perdeu acesso |
+| O FHIR que sai é válido? | Validador oficial sobre respostas reais, guardadas pelo cliente simulado |
+| A regra brasileira libera algo em outro país? | Mesmo caso em organização do Brasil e da Espanha, com resultado favorável recusado na segunda |
+| O horário sobrevive à mudança de hora? | Série de sessões em Madri que atravessa outubro, conferida em hora local |
+| A cópia cifrada volta de verdade? | Ensaio em Qualification: copia, altera um byte, tenta senha errada, restaura em outro banco e compara linhas e políticas |
 | Os testes percebem um erro? | Cada proteção é quebrada em cópia descartável. Quebra não percebida vira teste |
 
 Um teste passa a valer depois de falhar pelo motivo certo. O PostgreSQL roda a suíte inteira com o usuário comum da

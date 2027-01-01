@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import Connections from "../components/Connections";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PasswordForm from "../components/PasswordForm";
@@ -148,6 +149,8 @@ export default function AccountSecurity() {
         {endOthers.isSuccess ? <p className="text-sm font-semibold text-emerald-800" role="status">{t("account.endedOthers")}</p> : null}
         {endOthers.isError ? <p className="field-error" role="alert">{t("account.error.unknown")}</p> : null}
       </section>
+
+      <Connections />
     </div>
   );
 }

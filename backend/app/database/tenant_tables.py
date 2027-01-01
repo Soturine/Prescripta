@@ -11,6 +11,7 @@ from sqlalchemy import ColumnElement, Table, or_, select
 from app.database import (  # noqa: F401  (registra as tabelas)
     billing_models,
     clinic_models,
+    connection_models,
     finance_models,
     message_models,
     portal_models,
@@ -73,9 +74,7 @@ BY_PARENT: dict[str, tuple[str, str]] = {
     "research_snapshots": ("cohort_run_id", "cohort_runs"),
 }
 # Coluna própria, nula em registro antigo sem dono conhecido e em medicamento do catálogo comum.
-OPTIONAL_OWNER = frozenset(
-    {"audit_events", "consent_records", "generated_reports", "medications"}
-)
+OPTIONAL_OWNER = frozenset({"audit_events", "consent_records", "generated_reports", "medications"})
 # Tratadas à parte: o cadastro da organização e o registro de integração com dois donos possíveis.
 SPECIAL = frozenset({"institutions", "integration_audit_logs"})
 # Pertencem à pessoa que entra, que pode ter vínculo com outras organizações.
@@ -96,6 +95,9 @@ SHARED = frozenset(
         "specialties",
     }
 )
+# O que uma clínica usa do comum. Vai inteiro para outra instalação: só o citado deixaria a nova sem
+# reconhecer quase nenhum medicamento.
+CATALOG = SHARED - {"billing_prices", "medication_knowledge_curation_queue"} | {"medications"}
 # Funcionamento da instalação. `revoked_access_tokens` fica sem política de propósito: uma linha
 # escondida faria uma sessão encerrada parecer válida.
 PLATFORM = frozenset(

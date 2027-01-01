@@ -76,7 +76,9 @@ export function SettlementForm({ start, submit, busy, error, onSend, children }:
 }) {
   const { t } = useTranslation();
   const book = useBook();
-  const [form, setForm] = useState({ amount: start === null ? "" : book.text(start), method: "pix" as Method, reference: "", day: book.today });
+  // Pix é do Banco Central do Brasil: só faz sentido em reais.
+  const methods = METHODS.filter((method) => method !== "pix" || book.currency === "BRL");
+  const [form, setForm] = useState({ amount: start === null ? "" : book.text(start), method: methods[0] as Method, reference: "", day: book.today });
   const [wrong, setWrong] = useState(false);
   const change = (next: Partial<typeof form>) => { setWrong(false); setForm({ ...form, ...next }); };
   const send = (event: FormEvent) => {
@@ -92,7 +94,7 @@ export function SettlementForm({ start, submit, busy, error, onSend, children }:
         <MoneyField label={t("finance.amount")} onChange={(amount) => change({ amount })} value={form.amount} wrong={wrong} />
         <FormField label={t("finance.method")}>
           <select className="field" onChange={(event) => change({ method: event.target.value as Method })} value={form.method}>
-            {METHODS.map((method) => <option key={method} value={method}>{t(`finance.methods.${method}`)}</option>)}
+            {methods.map((method) => <option key={method} value={method}>{t(`finance.methods.${method}`)}</option>)}
           </select>
         </FormField>
         <DayField label={t("finance.occurredOn")} max={book.today} onChange={(value) => change({ day: value })} value={form.day} />

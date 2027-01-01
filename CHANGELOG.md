@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-31
+
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Every existing organization is recorded as Brazilian, and nothing changes for it.
+- Going back to v1.7.0 ends every connection, and is refused while there is an organization outside Brazil or in Spanish.
+- `PRESCRIPTA_METRICS_TOKEN` and `PRESCRIPTA_SMART_ISSUERS` are new and optional. The API does not start with the second one
+  outside a local environment.
+
+### Added
+
+- Spanish in the interface, the site, the README and the essential guides, with its own dates, numbers and plurals.
+- A country for each organization, apart from language. It sets which documents are checked and suggests currency and time
+  zone. A document is never required.
+- Brazilian rules never give a favorable answer in an organization of another country. Blocks and alerts still appear.
+- Connections for other systems, asked for by a person, approved by an administrator and ending on a date. They read
+  patients and lists in FHIR R4, send data for review and ask before signing over CDS Hooks 2.0.
+- A SMART App Launch client for local testing, and two example systems in `scripts`.
+- `export --transfer` and `import` move an organization to another installation. `new-password` replaces a lost one.
+- `scripts/staging.sh drill` rehearses an installation over HTTPS, with an encrypted copy, a restore and measured times.
+- Scripts that copy and restore PostgreSQL with encryption, and refuse a file that was altered.
+- `/metrics` for Prometheus behind its own key, with alert rules and tests for them.
+- `PRESCRIPTA_RESEARCH=false` builds an image 270 MB smaller, without the statistical comparison.
+- Professionals can also run the front desk when an administrator allows it, so one person can run a practice.
+
+### Fixed
+
+- The patient list failed for everyone once a patient stored with both an age and a birth date had a birthday. This
+  reached every demonstration installed in 2026, from January 1, 2027. Upgrading is enough to fix it. The API now
+  answers with the age of the day when there is a birth date.
+- Accepting an imported value now follows the rules of the patient form, and "accept all" leaves refused values for review.
+- Pix is offered only to organizations that work in Brazilian reais.
+- Metrics could grow without limit when a client invented HTTP methods.
+
 ## [1.7.0] - 2026-12-31
 
 ### Upgrade notes

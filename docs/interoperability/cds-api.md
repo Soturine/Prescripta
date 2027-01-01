@@ -6,8 +6,8 @@ Endpoint:
 POST /api/cds/prescription-check
 ```
 
-API própria e demonstrativa. Não implementa HL7 CDS Hooks (sem discovery, hooks, prefetch ou
-feedback); os `cards` apenas se inspiram no formato.
+API própria, usada pela interface; os `cards` apenas se inspiram no CDS Hooks. Para um sistema de fora, use o serviço
+CDS Hooks 2.0 descrito em [conectar outro sistema](connecting.md).
 
 ## Autorização
 

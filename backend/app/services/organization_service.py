@@ -25,6 +25,7 @@ from app.database.models import (
 )
 from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.billing import LIVE
+from app.domain.country import profile_of
 from app.domain.organization import (
     PLANS,
     TRANSITIONS,
@@ -99,6 +100,8 @@ def describe(institution: InstitutionModel) -> OrganizationRead:
         kind=institution.kind,
         status=institution.status,
         access=access_to(institution),
+        country=institution.country,
+        has_local_catalog=profile_of(institution.country).has_local_catalog,
         timezone=institution.timezone,
         locale=institution.locale,
         modules=sorted(modules_of(institution)),
@@ -478,13 +481,15 @@ def create_organization(
     actor: UserModel | None,
     modules: dict[str, bool] | None = None,
     limits: dict[str, int | None] | None = None,
-    timezone: str = "America/Sao_Paulo",
-    locale: str = "pt-BR",
+    country: str = "BR",
+    timezone: str | None = None,
+    locale: str | None = None,
     trial_ends_on: date | None = None,
 ) -> tuple[InstitutionModel, InstitutionInvitationModel, str]:
     """Cadastro e convite da administração nascem juntos ou não nascem."""
 
     validate_plan(plan, modules or {}, limits or {})
+    profile = profile_of(country)
     try:
         with db.begin_nested():
             institution = InstitutionModel(
@@ -494,8 +499,9 @@ def create_organization(
                 plan=plan,
                 module_overrides=modules or {},
                 limit_overrides=limits or {},
-                timezone=timezone,
-                locale=locale,
+                country=profile.country,
+                timezone=timezone or profile.timezone,
+                locale=locale or profile.locale,
                 trial_ends_on=trial_ends_on,
             )
             db.add(institution)

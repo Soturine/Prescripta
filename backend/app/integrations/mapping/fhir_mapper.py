@@ -104,7 +104,7 @@ class FhirMappingService:
             first = names[0]
             family = first.get("family") or ""
             given = " ".join(first.get("given") or [])
-            name = f"{given} {family}".strip() or name
+            name = f"{given} {family}".strip() or str(first.get("text") or "").strip() or name
         identifiers = [
             {
                 "identifier_type": item.get("type", {}).get("text")

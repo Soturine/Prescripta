@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,7 @@ from app.schemas.integration_schema import (
     ClinicalReconciliationItemRead,
     ClinicalReconciliationRead,
 )
+from app.schemas.patient_schema import PatientFunctionalProfileUpdate, PatientUpdate
 from app.services.audit_service import AuditService
 from app.services.clinical_profile import refresh_profile
 from app.services.controlled_vocabulary import category_for_patient_field, merge_factors
@@ -46,6 +48,7 @@ CONDITION_CATEGORY_FIELDS = {
 
 
 ABSENT_PATH = "confirmed_absent."
+PROFILE_FIELDS = PatientFunctionalProfileUpdate.model_fields
 
 
 class ReconciliationConflictError(ValueError):
@@ -66,6 +69,18 @@ class ReconciliationDraftItem:
     badge: str
     suggestion: str
     conflict: bool
+
+
+def _as_typed(schema: type[BaseModel], field: str, imported: Any) -> Any:
+    """As regras são as do formulário: o que ele recusa não entra por importação."""
+
+    try:
+        return getattr(schema.model_validate({field: imported}), field)
+    except ValidationError:
+        # O erro original repete o valor recebido.
+        raise ReconciliationConflictError(
+            "O valor importado não serve para este campo do cadastro."
+        ) from None
 
 
 class ClinicalReconciliationService:
@@ -319,7 +334,9 @@ class ClinicalReconciliationService:
                 continue
             current = getattr(patient, field, None) if patient else None
             imported = payload.get(field)
-            badge, suggestion, conflict = self._compare_scalar(current, imported)
+            badge, suggestion, conflict = self._compare_field(
+                PatientUpdate, field, current, imported
+            )
             items.append(
                 self._item(
                     batch,
@@ -513,10 +530,12 @@ class ClinicalReconciliationService:
         payload = record.mapped_payload or {}
         items: list[ReconciliationDraftItem] = []
         for field, imported in payload.items():
-            if field in {"source", "notes"}:
+            if field in {"source", "notes"} or field not in PROFILE_FIELDS:
                 continue
             current = getattr(profile, field, None) if profile else None
-            badge, suggestion, conflict = self._compare_scalar(current, imported)
+            badge, suggestion, conflict = self._compare_field(
+                PatientFunctionalProfileUpdate, field, current, imported
+            )
             items.append(
                 self._item(
                     batch,
@@ -575,6 +594,17 @@ class ClinicalReconciliationService:
             suggestion=suggestion,
             conflict=conflict,
         )
+
+    def _compare_field(
+        self, schema: type[BaseModel], field: str, current: Any, imported: Any
+    ) -> tuple[str, str, bool]:
+        """Valor que o cadastro não aceita espera uma pessoa, e não entra no aceite em bloco."""
+
+        try:
+            _as_typed(schema, field, imported)
+        except ReconciliationConflictError:
+            return "revisao_necessaria", "review_manually", False
+        return self._compare_scalar(current, imported)
 
     def _compare_scalar(self, current: Any, imported: Any) -> tuple[str, str, bool]:
         if current is None or current == "" or current == []:
@@ -758,9 +788,9 @@ class ClinicalReconciliationService:
         elif item.field_path.startswith("patient."):
             field = item.field_path.removeprefix("patient.")
             if hasattr(patient, field) and not field.startswith("identifiers"):
-                if field == "birth_date" and isinstance(imported, str):
-                    imported = date.fromisoformat(imported)
-                setattr(patient, field, imported)
+                setattr(patient, field, _as_typed(PatientUpdate, field, imported))
+                if field == "birth_date":
+                    patient.age = None
         elif item.field_path.startswith("functional_profile."):
             field = item.field_path.removeprefix("functional_profile.")
             service = PatientFunctionalProfileService(self.db)
@@ -774,7 +804,9 @@ class ClinicalReconciliationService:
                 self.db.add(profile)
                 self.db.flush()
             if hasattr(profile, field):
-                setattr(profile, field, imported)
+                setattr(
+                    profile, field, _as_typed(PatientFunctionalProfileUpdate, field, imported)
+                )
         refresh_profile(patient)
 
     def _apply_identifier(self, patient: PatientModel, imported: Any) -> None:

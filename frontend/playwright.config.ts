@@ -36,9 +36,15 @@ export default defineConfig({
         PRESCRIPTA_DATABASE_URL: "sqlite:///./playwright-v088.db",
         PRESCRIPTA_CORS_ORIGINS: "http://127.0.0.1:5177",
         PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false",
+        PRESCRIPTA_SMART_ISSUERS: '{"http://127.0.0.1:8014/fhir": "prescripta-teste"}',
       },
       reuseExistingServer: false,
       timeout: 120_000,
+    },
+    {
+      command: `${python} ../scripts/smart_sandbox.py --port 8014`,
+      url: "http://127.0.0.1:8014/fhir/.well-known/smart-configuration",
+      reuseExistingServer: false,
     },
     {
       command: "npm run dev -- --host 127.0.0.1 --port 5177",

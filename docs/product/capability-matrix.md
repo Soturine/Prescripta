@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.7.0.
+Estado do código na versão 1.8.0.
 
 **Como ler o estado**
 
@@ -40,7 +40,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Registro restrito da psicologia | Disponível | Quem controla o dono do banco ainda lê | `test_clinical_records.py` |
 | Perfil funcional | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
 | Linha do tempo com todas as fontes | Disponível | Cada perfil vê os tipos que já lê | `test_care_timeline.py` |
-| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos; sem servidor FHIR | `test_fhir_interoperability_v010.py`, `test_import_assertions.py` |
+| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos | `test_fhir_interoperability_v010.py`, `test_import_assertions.py` |
 
 ## Agenda e atendimento
 
@@ -107,8 +107,15 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Console da plataforma, exportação e exclusão | Disponível | Sem acesso de suporte; exclusão só por linha de comando | `test_organizations.py`, ADR 031 |
 | Segundo fator, recuperação e encerramento de sessões | Disponível | Sem SSO nem passkeys | `test_account_security.py` |
 | Auditoria, relatórios PDF, JSON e CSV | Disponível | Sem assinatura externa nem WORM | `test_report_emission.py` |
-| Português e inglês, tema claro e escuro | Disponível | Documentação canônica em português | `i18n.test.tsx` |
+| Português, inglês e espanhol, tema claro e escuro | Disponível | Texto das regras, relatórios e documentação completa só em português | `i18n.test.tsx`, `check_i18n_catalogs.mjs` |
+| País da organização, documentos e moeda | Disponível | Perfis de BR, ES e EUA, sem revisão profissional; catálogo só do Brasil | `test_countries.py`, `test_spanish_practice.py`, ADR 046 |
+| Conexões de outros sistemas, por prazo e com aprovação | Disponível | Só vê o que a pessoa vê | `test_connections.py`, E2E `connections.spec.ts`, ADR 047 |
+| Saída em FHIR R4 | Parcial | Quatro recursos, só leitura e envio para revisão; sem perfis nacionais | [Conectar](../interoperability/connecting.md) |
+| CDS Hooks 2.0, `order-sign` | Parcial | Só com cliente simulado; catálogo do Brasil | `test_connections.py` |
+| Busca em outro prontuário por SMART | Experimental | Só no modo local | `test_smart_launch.py`, ADR 048 |
+| Transferência entre instalações | Disponível | Exige instalação vazia da mesma versão | `test_organization_transfer.py`, ADR 049 |
+| Ensaio com HTTPS, cópia cifrada e monitoramento | Disponível | Em um computador, com poucos dados | `scripts/staging.sh drill`, [implantação](../operations/deployment.md) |
 | Demonstração no navegador | Disponível | Sem IA externa nem comparações estatísticas; não é evidência de segurança | `demo.spec.ts`, [como funciona](browser-demo.md) |
-| CDS por REST | Parcial | Não é CDS Hooks | `test_cds_contract_hardening.py` |
-| Operação com vários clientes | Planejada | Convite, cota e exportação pendentes; barreira no banco parcial | ADR 023 |
+| CDS por REST | Parcial | API própria, usada pela interface | `test_cds_contract_hardening.py` |
+| Operação com clientes reais | Planejada | Exige OIDC, e-mail, cobrança real, contrato e resposta a incidentes | [Caminho](../ROADMAP.md) |
 | Integração hospitalar, RNDS e receita eletrônica | Externa | Exige contrato, credencial e validação | [limitações](known-limitations.md) |

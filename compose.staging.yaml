@@ -1,0 +1,76 @@
+# Homologação local com HTTPS: o mesmo stack, configurado como fora do modo local.
+#   bash scripts/staging.sh up       (docs/operations/deployment.md)
+# Os segredos e o certificado de teste ficam em .staging/, que o Git ignora.
+name: prescripta-staging
+
+services:
+  postgres:
+    secrets:
+      - backup_passphrase
+    volumes:
+      - ./scripts:/ops:ro
+
+  migrate:
+    environment: &staging-environment
+      PRESCRIPTA_ENV: staging
+      PRESCRIPTA_SECRET_KEY: ${PRESCRIPTA_SECRET_KEY:?rode scripts/staging.sh}
+      PRESCRIPTA_AUTO_SEED: "false"
+      PRESCRIPTA_CORS_ORIGINS: ${PRESCRIPTA_PUBLIC_URL:?rode scripts/staging.sh}
+      PRESCRIPTA_PLATFORM_INSTITUTION_ID: ${PRESCRIPTA_PLATFORM_INSTITUTION_ID-}
+
+  backend:
+    environment: *staging-environment
+    # Só o proxy alcança esta porta, então o endereço de origem que ele informa é confiável.
+    command: ["--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+    ports: !reset []
+
+  frontend:
+    build:
+      args:
+        VITE_API_URL: ${PRESCRIPTA_PUBLIC_URL}/api
+    ports: !reset []
+
+  proxy:
+    # A imagem do frontend é um Nginx sem privilégio e já corrigido. Aqui só muda a configuração.
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: ${PRESCRIPTA_PUBLIC_URL}/api
+    depends_on:
+      frontend:
+        condition: service_healthy
+    ports:
+      - "${PRESCRIPTA_BIND_ADDRESS:-127.0.0.1}:${PRESCRIPTA_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./deploy/staging/nginx.conf:/etc/nginx/nginx.conf:ro
+    secrets:
+      - source: tls_certificate
+        target: tls.crt
+      - source: tls_key
+        target: tls.key
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - app
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+
+secrets:
+  backup_passphrase:
+    file: ${PRESCRIPTA_STAGING_DIR:-.staging}/backup-passphrase
+  tls_certificate:
+    file: ${PRESCRIPTA_STAGING_DIR:-.staging}/tls.crt
+  tls_key:
+    file: ${PRESCRIPTA_STAGING_DIR:-.staging}/tls.key

@@ -22,7 +22,7 @@ export default function AlternativeMedicationsCard({
         {t("alternatives.title")}
       </h2>
       <p className="mt-1 text-sm text-slate-600">{t("alternatives.notice")}</p>
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0}>
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-slate-50 text-xs font-bold text-slate-500">
             <tr>

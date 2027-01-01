@@ -31,7 +31,6 @@ from app.schemas.research_v092_schema import (
 )
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256, json_compatible
-from app.services.comparative_analytics_service import ComparativeAnalyticsEngine
 from app.services.research_service import ResearchConflict, ResearchNotFound
 from app.services.terminology_registry_service import USABLE_RELEASE_STATUSES
 
@@ -143,6 +142,13 @@ class ResearchV092Service:
                 "configuration": payload.model_dump(exclude={"records"}),
             }
         )
+        try:
+            # Só esta análise usa a biblioteca estatística, que a imagem leve não traz.
+            from app.services.comparative_analytics_service import ComparativeAnalyticsEngine
+        except ModuleNotFoundError as exc:
+            raise ResearchConflict(
+                "Esta instalação usa a imagem sem a análise comparativa de pesquisa."
+            ) from exc
         results, diagnostics, provenance = ComparativeAnalyticsEngine().calculate(payload)
         configuration = json_compatible(payload.model_dump(exclude={"records"}))
         content = {

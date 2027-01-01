@@ -7,7 +7,7 @@
 
 **Checks a prescription, shows the rule it used and says when information is missing.**
 
-[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [See the website](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md)
+[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [See the website](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md) | [Leer en español](README.es.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
@@ -104,7 +104,7 @@ The [39 full images](docs/assets/current/) include dark theme, English and mobil
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 1,600 backend tests, 292 interface tests and 74 browser tests, repeated by
+There are more than 1,800 backend tests, 308 interface tests and 77 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
@@ -232,8 +232,9 @@ Details are in [architecture](docs/architecture/overview.md), the
 
 - It does not serve real people, issue prescriptions or connect to Brazil's RNDS or SNCR, or to hospitals.
 - It does not cover every drug: the catalog holds a few dozen substances.
-- It is not a FHIR server and does not implement CDS Hooks or SMART App Launch. The OMOP CDM 5.4 adapter is
-  partial.
+- It talks to other systems over FHIR R4 and CDS Hooks, with no conformance certificate and tested only against simulators.
+  SMART App Launch works for local testing only, and the OMOP CDM 5.4 adapter is partial.
+- The catalog and the rules are Brazilian. Outside Brazil, the check never clears anything as suitable.
 - It does not read handwriting. Printed scans are read on the server itself, and each number must be checked.
 - It does not move money, issue tax documents or handle insurance. Finance records what was already paid, and the
   subscription to the system itself is simulated.

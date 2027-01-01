@@ -8,9 +8,10 @@ import { formatDateTime, translateCode } from "../utils/formatters";
 
 type ClinicalProfileCardProps = {
   patient: Patient;
+  onAddIdentifier?: () => void;
 };
 
-export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProps) {
+export default function ClinicalProfileCard({ onAddIdentifier, patient }: ClinicalProfileCardProps) {
   const { t } = useTranslation();
   const rows = [
     [t("patientForm.renal"), formatClinicalValue(patient.renal_condition || "not_reported")],
@@ -67,6 +68,7 @@ export default function ClinicalProfileCard({ patient }: ClinicalProfileCardProp
             <span className="text-sm text-slate-500">{t("clinicalProfile.noIdentifiers")}</span>
           )}
         </div>
+        {onAddIdentifier ? <button className="btn-secondary mt-3" onClick={onAddIdentifier} type="button">{t("identifiers.add")}</button> : null}
       </div>
       <p className="mt-3 text-xs font-medium text-slate-500">
         {t("clinicalProfile.lastReview", {

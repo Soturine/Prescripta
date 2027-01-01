@@ -52,11 +52,16 @@ PUBLIC = {
     ("POST", "/api/portal/login"),
     ("POST", "/api/portal/password/forgotten"),
     ("POST", "/api/portal/password/reset"),
+    # Descrevem o serviço, sem dado nenhum.
+    ("GET", "/api/fhir/r4/metadata"),
+    ("GET", "/api/cds-services"),
 }
 # Pedem a assinatura do fornecedor; `test_messages` e `test_subscriptions` cobrem quem é ouvido.
 SIGNED = {("POST", "/api/messages/receipts"), ("POST", "/api/billing/webhooks/{provider}")}
 # Pedem a sessão do paciente, que é outra: nenhuma conta da clínica entra.
 PATIENT_ONLY = "/api/portal/"
+# Pedem o código de uma conexão; `test_connections` cobre o que cada uma alcança.
+MACHINE_ONLY = ("/api/fhir/r4/", "/api/cds-services/")
 
 
 def _filled(path: str, value: str = "1") -> str:
@@ -150,7 +155,8 @@ def test_another_institution_reads_nothing_about_a_patient(
     leaked = [
         (path, answer.status_code)
         for method, path, operation in OPERATIONS
-        if method == "GET" and "{patient_id}" in path and not path.startswith(PATIENT_ONLY)
+        if method == "GET" and "{patient_id}" in path
+        and not path.startswith((PATIENT_ONLY, *MACHINE_ONLY))
         for answer in [browser.get(_filled(path), params=_required_query(operation))]
         if answer.status_code not in {403, 404}
     ]

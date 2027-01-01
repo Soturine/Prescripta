@@ -6,6 +6,7 @@ import i18n, {
   LOCALE_STORAGE_KEY,
   resolveLocale,
   selectLocale,
+  SUPPORTED_LOCALES,
 } from ".";
 import { formatDateTime, formatDose, formatStatus } from "../utils/formatters";
 
@@ -19,7 +20,8 @@ describe("locale resolution and presentation", () => {
     expect(resolveLocale({ manual: "en-US", persisted: "pt-BR", languages: ["pt-BR"] })).toBe("en-US");
     expect(resolveLocale({ persisted: "pt_BR", languages: ["en-US"] })).toBe("pt-BR");
     expect(resolveLocale({ languages: ["fr-FR", "en-GB"], language: "pt-BR" })).toBe("en-US");
-    expect(resolveLocale({ languages: ["es-419"], language: "de-DE" })).toBe("pt-BR");
+    expect(resolveLocale({ languages: ["es-419"], language: "de-DE" })).toBe("es-ES");
+    expect(resolveLocale({ languages: ["fr-FR"], language: "de-DE" })).toBe("pt-BR");
   });
 
   it("persists an accessible manual selection without health data", async () => {
@@ -47,8 +49,23 @@ describe("locale resolution and presentation", () => {
     expect(formatDose(1234.5)).toContain("mg");
   });
 
+  it("loads Spanish when asked and writes numbers and dates the Spanish way", async () => {
+    await selectLocale("es-ES");
+    expect(document.documentElement.lang).toBe("es-ES");
+    expect(i18n.t("identifiers.save")).toBe("Guardar documento");
+    expect(formatStatus("allowed_with_warning")).toBe("Permitido con advertencias");
+    expect(formatDose(1234.5)).toMatch(/1\.?234,5\smg/);
+  });
+
+  it("keeps the last choice when two languages are asked for in a row", async () => {
+    await Promise.all([selectLocale("es-ES"), selectLocale("en-US")]);
+    expect(i18n.resolvedLanguage).toBe("en-US");
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("en-US");
+  });
+
   // Quem usa comando de voz diz o que está escrito no botão (WCAG 2.5.3). O nome longo "xOf" precisa conter o curto "x".
-  it.each(["pt-BR", "en-US"])("keeps the visible label inside the longer spoken name in %s", (locale) => {
+  it.each(SUPPORTED_LOCALES)("keeps the visible label inside the longer spoken name in %s", async (locale) => {
+    await selectLocale(locale);
     const titles = ["records.titleOf", "medicationsPage.editOf"]; // um título de página e a dica de um botão que mostra outro texto
     const broken: string[] = [];
     const walk = (node: Record<string, unknown>, path: string) => {

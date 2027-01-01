@@ -7,6 +7,8 @@ export const testOrganization: Organization = {
   kind: "multiprofessional",
   status: "active",
   access: "full",
+  country: "BR",
+  has_local_catalog: true,
   timezone: "America/Sao_Paulo",
   locale: "pt-BR",
   modules: [...MODULES],

@@ -1,6 +1,6 @@
 {
-  "previous_stable_version": "1.6.0",
-  "target_version": "1.7.0",
-  "alembic_baseline_revision": "de5f60718293",
+  "previous_stable_version": "1.7.0",
+  "target_version": "1.8.0",
+  "alembic_baseline_revision": "0718293a4b5c",
   "benchmark_script": "scripts/benchmark_v010.py"
 }

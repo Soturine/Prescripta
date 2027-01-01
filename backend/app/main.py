@@ -1,11 +1,12 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from hmac import compare_digest
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -17,13 +18,16 @@ from app.api.routes import (
     auth,
     billing,
     cds,
+    cds_hooks,
     clinic,
     clinical_protocols,
     clinical_records,
+    connections,
     dashboard,
     data_quality,
     evidence,
     exports,
+    fhir,
     finance,
     integrations,
     medication_catalog,
@@ -49,7 +53,11 @@ from app.api.routes import (
 )
 from app.core.auth import require_capabilities, require_module
 from app.core.config import is_local_environment, settings, validate_runtime_settings
-from app.core.observability import SafeObservabilityMiddleware, metrics_snapshot
+from app.core.observability import (
+    SafeObservabilityMiddleware,
+    metrics_snapshot,
+    prometheus_text,
+)
 from app.core.version import APP_VERSION
 from app.database.models import UserModel
 from app.database.seed import seed_demo_data
@@ -63,11 +71,13 @@ from app.database.session import (
 )
 from app.database.tenancy import bypasses_row_security
 from app.domain.billing import BillingError
+from app.domain.connection import ConnectionProblem
 from app.domain.finance import FinanceError
 from app.domain.organization import Module, OrganizationError
 from app.domain.portal import PortalError
 from app.domain.stock import StockError
 from app.domain.user import Capability
+from app.integrations.services.smart_launch import SmartProblem
 from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.billing_providers import ProviderUnavailable
 from app.services.clinical_record_service import RecordError
@@ -279,6 +289,34 @@ def stock_rule(_request: Request, exc: StockError) -> JSONResponse:
     )
 
 
+_CONNECTION_ERRORS = {
+    "not_found": status.HTTP_404_NOT_FOUND,
+    "scope_above_person": status.HTTP_403_FORBIDDEN,
+}
+
+
+@app.exception_handler(ConnectionProblem)
+def connection_rule(_request: Request, exc: ConnectionProblem) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_CONNECTION_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
+_SMART_ERRORS = {
+    "issuer_unknown": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "server_refused": status.HTTP_502_BAD_GATEWAY,
+}
+
+
+@app.exception_handler(SmartProblem)
+def smart_rule(_request: Request, exc: SmartProblem) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_SMART_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
+
+
 # Módulo de cada grupo de rotas. Sem módulo, a rota faz parte do núcleo e não se desliga.
 _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (auth.router, None),
@@ -305,6 +343,10 @@ _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (exports.router, Module.RECORDS),
     (users.router, None),
     (integrations.router, Module.RECORDS),
+    (connections.router, None),
+    # Outro sistema não tem sessão: cada rota confere a conexão, o escopo e o módulo.
+    (fhir.router, None),
+    (cds_hooks.router, None),
     (clinic.router, Module.SCHEDULING),
     (clinic.public_router, None),
     (portal.router, Module.PORTAL),
@@ -340,18 +382,36 @@ def health() -> dict[str, object]:
 def ready(response: Response) -> dict[str, str]:
     """Pode receber tráfego? Sem autenticação e sem detalhes: só responde sim ou não."""
 
+    usable = _usable()
+    if not usable:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return {"status": "ready" if usable else "unavailable"}
+
+
+def _usable() -> bool:
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
             revision = current_revision(connection)
         # Banco local criado pelos modelos não tem revisão registrada.
         unversioned = revision is None and is_local_environment(settings.environment)
-        usable = unversioned or revision == expected_revision()
+        return unversioned or revision == expected_revision()
     except SQLAlchemyError:
-        usable = False
-    if not usable:
-        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    return {"status": "ready" if usable else "unavailable"}
+        return False
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics_for_monitoring(request: Request) -> PlainTextResponse:
+    """Para o Prometheus, por dentro da rede. Fica fora de `/api`, que é o que o proxy publica."""
+
+    given = request.headers.get("authorization", "").removeprefix("Bearer ")
+    expected = settings.metrics_token
+    if not expected or not compare_digest(given.encode(), expected.encode()):
+        # Sem a chave, este endereço não existe.
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
+    return PlainTextResponse(
+        prometheus_text(ready=_usable()), media_type="text/plain; version=0.0.4"
+    )
 
 
 @app.get(f"{settings.api_prefix}/metrics", tags=["health"])

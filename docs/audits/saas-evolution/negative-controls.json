@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282) e 0e04b83 (NC-283 a NC-290)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 213,
- "detected": 213,
+ "controls": 290,
+ "detected": 290,
  "items": [
   {
    "id": "NC-01",
@@ -1284,6 +1284,468 @@
    "broken": "item arquivado volta a ter quantidade",
    "file": "backend/app/services/stock_service.py",
    "detected_by": "tests/test_stock.py::test_an_archived_item_never_gets_quantity_back"
+  },
+  {
+   "id": "NC-214",
+   "broken": "conexão encerrada continua valendo",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_a_connection_falls_with_what_sustained_it[revoked]"
+  },
+  {
+   "id": "NC-215",
+   "broken": "conexão vencida continua valendo",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_a_connection_falls_with_what_sustained_it[expired]"
+  },
+  {
+   "id": "NC-216",
+   "broken": "conexão funciona antes da aprovação",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_the_code_only_works_after_someone_approves"
+  },
+  {
+   "id": "NC-217",
+   "broken": "quem não administra vê as conexões dos outros",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_only_the_owner_and_who_manages_see_and_end_a_connection"
+  },
+  {
+   "id": "NC-218",
+   "broken": "pede escopo que não tem",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_nobody_gives_a_connection_more_than_they_have"
+  },
+  {
+   "id": "NC-219",
+   "broken": "colega encerra a conexão de outro",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_only_the_owner_and_who_manages_see_and_end_a_connection"
+  },
+  {
+   "id": "NC-220",
+   "broken": "administração aprova conexão já encerrada",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_the_code_only_works_after_someone_approves"
+  },
+  {
+   "id": "NC-221",
+   "broken": "aprova conexão de outra organização",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_an_administrator_decides_only_inside_the_own_organization"
+  },
+  {
+   "id": "NC-222",
+   "broken": "código guardado como veio",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_connections.py::test_the_code_only_works_after_someone_approves"
+  },
+  {
+   "id": "NC-223",
+   "broken": "pessoa desligada mantém a conexão",
+   "file": "backend/app/core/connection_auth.py",
+   "detected_by": "tests/test_connections.py::test_a_connection_falls_with_what_sustained_it[inactive]"
+  },
+  {
+   "id": "NC-224",
+   "broken": "escopo não é conferido",
+   "file": "backend/app/core/connection_auth.py",
+   "detected_by": "tests/test_connections.py::test_a_missing_scope_is_refused"
+  },
+  {
+   "id": "NC-225",
+   "broken": "pessoa perde a permissão e a conexão não",
+   "file": "backend/app/core/connection_auth.py",
+   "detected_by": "tests/test_connections.py::test_a_connection_falls_with_what_sustained_it[capability]"
+  },
+  {
+   "id": "NC-226",
+   "broken": "módulo desligado continua aberto à conexão",
+   "file": "backend/app/core/connection_auth.py",
+   "detected_by": "tests/test_connections.py::test_a_connection_falls_with_what_sustained_it[module]"
+  },
+  {
+   "id": "NC-227",
+   "broken": "organização encerrada continua respondendo",
+   "file": "backend/app/core/connection_auth.py",
+   "detected_by": "tests/test_connections.py::test_a_connection_falls_with_what_sustained_it[closed]"
+  },
+  {
+   "id": "NC-228",
+   "broken": "conexão herda acesso de emergência",
+   "file": "backend/app/api/routes/fhir.py",
+   "detected_by": "tests/test_connections.py::test_emergency_access_is_not_inherited"
+  },
+  {
+   "id": "NC-229",
+   "broken": "leitura por fora sem trilha",
+   "file": "backend/app/api/routes/fhir.py",
+   "detected_by": "tests/test_connections.py::test_every_reading_leaves_a_trail"
+  },
+  {
+   "id": "NC-230",
+   "broken": "última página diz que há outra",
+   "file": "backend/app/api/routes/fhir.py",
+   "detected_by": "tests/test_connections.py::test_pages_follow_each_other_without_repeating"
+  },
+  {
+   "id": "NC-231",
+   "broken": "página corta sem avisar",
+   "file": "backend/app/api/routes/fhir.py",
+   "detected_by": "tests/test_connections.py::test_pages_follow_each_other_without_repeating"
+  },
+  {
+   "id": "NC-232",
+   "broken": "mesma chave com outro conteúdo é aceita",
+   "file": "backend/app/api/routes/fhir.py",
+   "detected_by": "tests/test_connections.py::test_what_leaves_can_come_back_for_review"
+  },
+  {
+   "id": "NC-233",
+   "broken": "pacote enviado para paciente fora do alcance",
+   "file": "backend/app/api/routes/fhir.py",
+   "detected_by": "tests/test_connections.py::test_what_leaves_can_come_back_for_review"
+  },
+  {
+   "id": "NC-234",
+   "broken": "lista não informada sai como vazia",
+   "file": "backend/app/integrations/adapters/fhir/fhir_exporter.py",
+   "detected_by": "tests/test_connections.py::test_unknown_is_not_sent_as_none"
+  },
+  {
+   "id": "NC-235",
+   "broken": "aviso do pacote sem endereço próprio",
+   "file": "backend/app/integrations/adapters/fhir/fhir_exporter.py",
+   "detected_by": "tests/test_connections.py::test_unknown_is_not_sent_as_none"
+  },
+  {
+   "id": "NC-236",
+   "broken": "histórico de outro paciente é aceito",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_data_of_another_patient_is_refused"
+  },
+  {
+   "id": "NC-237",
+   "broken": "paciente diferente do contexto",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_data_of_another_patient_is_refused"
+  },
+  {
+   "id": "NC-238",
+   "broken": "primeira página vira lista inteira",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_hook_reader.py::test_silence_is_never_a_no[sent3-None-unclear3]"
+  },
+  {
+   "id": "NC-239",
+   "broken": "pacote vazio vira não tem",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_two_orders_in_the_same_call_are_checked_against_each_other"
+  },
+  {
+   "id": "NC-240",
+   "broken": "item não entendido some sem aviso",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_silence_about_allergies_is_not_a_no[unclear]"
+  },
+  {
+   "id": "NC-241",
+   "broken": "dose com condição extra é lida como simples",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_a_dose_that_is_not_plain_is_not_interpreted[where0-True]"
+  },
+  {
+   "id": "NC-242",
+   "broken": "dose em outra unidade lida como mg",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_a_dose_that_is_not_plain_is_not_interpreted[where3-value3]"
+  },
+  {
+   "id": "NC-243",
+   "broken": "horário que não divide o dia é arredondado",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_a_dose_that_is_not_plain_is_not_interpreted[where6-value6]"
+  },
+  {
+   "id": "NC-244",
+   "broken": "peso sem unidade ou não confirmado",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_hook_reader.py::test_what_is_essential_or_mixed_is_refused[412-peso-change7]"
+  },
+  {
+   "id": "NC-245",
+   "broken": "pedido para não dar é conferido como dose",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_what_is_not_understood_is_said_and_not_guessed[change3]"
+  },
+  {
+   "id": "NC-246",
+   "broken": "item não conferido sem cartão",
+   "file": "backend/app/api/routes/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_what_is_not_understood_is_said_and_not_guessed[change0]"
+  },
+  {
+   "id": "NC-247",
+   "broken": "motivo escrito na resposta vai para a trilha",
+   "file": "backend/app/api/routes/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_feedback_keeps_the_outcome_and_not_the_comment"
+  },
+  {
+   "id": "NC-248",
+   "broken": "prontuário fora da lista",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_only_a_known_server_is_called"
+  },
+  {
+   "id": "NC-249",
+   "broken": "código entregue a outro endereço",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_a_server_that_points_elsewhere_is_refused[changes0]"
+  },
+  {
+   "id": "NC-250",
+   "broken": "servidor sem PKCE",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_a_server_that_points_elsewhere_is_refused[changes3]"
+  },
+  {
+   "id": "NC-251",
+   "broken": "volta com outro state",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_the_return_belongs_to_who_left[state]"
+  },
+  {
+   "id": "NC-252",
+   "broken": "volta aproveitada por outra pessoa",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_the_return_belongs_to_who_left[person]"
+  },
+  {
+   "id": "NC-253",
+   "broken": "servidor devolve outro paciente",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_a_wrong_answer_imports_nothing[another_patient]"
+  },
+  {
+   "id": "NC-254",
+   "broken": "lista com item de outro paciente",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_a_wrong_answer_imports_nothing[mixed]"
+  },
+  {
+   "id": "NC-255",
+   "broken": "metade da lista de alergias importada",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_a_wrong_answer_imports_nothing[first_page]"
+  },
+  {
+   "id": "NC-256",
+   "broken": "regra brasileira conclui na Espanha",
+   "file": "backend/app/services/clinical_decision_orchestrator.py",
+   "detected_by": "tests/test_countries.py::test_a_rule_from_another_country_never_concludes_that_all_is_well"
+  },
+  {
+   "id": "NC-257",
+   "broken": "CPF com dígito errado",
+   "file": "backend/app/domain/country.py",
+   "detected_by": "tests/test_countries.py::test_the_check_digit_of_each_document[CPF-529.982.247-24-False]"
+  },
+  {
+   "id": "NC-258",
+   "broken": "DNI com letra errada",
+   "file": "backend/app/domain/country.py",
+   "detected_by": "tests/test_countries.py::test_the_check_digit_of_each_document[DNI-12345678A-False]"
+  },
+  {
+   "id": "NC-259",
+   "broken": "arquivo alterado entra",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_a_changed_file_is_refused_before_writing[part]"
+  },
+  {
+   "id": "NC-260",
+   "broken": "arquivo de outra versão entra",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_a_changed_file_is_refused_before_writing[version]"
+  },
+  {
+   "id": "NC-261",
+   "broken": "entra em instalação com dados",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_an_installation_in_use_refuses"
+  },
+  {
+   "id": "NC-262",
+   "broken": "senha antiga continua valendo na instalação nova",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_everything_arrives_the_same_and_nobody_else_comes"
+  },
+  {
+   "id": "NC-263",
+   "broken": "segundo fator ligado sem segredo",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_the_second_factor_does_not_lock_the_person_out"
+  },
+  {
+   "id": "NC-264",
+   "broken": "catálogo diferente é aceito em silêncio",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_a_different_catalog_is_never_overwritten"
+  },
+  {
+   "id": "NC-265",
+   "broken": "PDF não vem junto",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_the_original_document_arrives_byte_by_byte"
+  },
+  {
+   "id": "NC-266",
+   "broken": "conexões atravessam a mudança",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_a_connection_put_in_the_file_does_not_open_a_door"
+  },
+  {
+   "id": "NC-267",
+   "broken": "medidas abertas sem chave",
+   "file": "backend/app/main.py",
+   "detected_by": "tests/test_observability_v010.py::test_monitoring_reads_only_with_its_own_key"
+  },
+  {
+   "id": "NC-268",
+   "broken": "método inventado cria contador",
+   "file": "backend/app/core/observability.py",
+   "detected_by": "tests/test_observability_v010.py::test_an_invented_method_does_not_create_a_counter"
+  },
+  {
+   "id": "NC-269",
+   "broken": "recepção dada a quem não conduz atendimento",
+   "file": "backend/app/services/capability_policy.py",
+   "detected_by": "tests/test_role_templates_parity.py::test_only_who_conducts_care_may_also_run_the_front_desk[admin-administration]"
+  },
+  {
+   "id": "NC-270",
+   "broken": "pedidos juntos não são conferidos entre si",
+   "file": "backend/app/schemas/cds_schema.py",
+   "detected_by": "tests/test_connections.py::test_two_orders_in_the_same_call_are_checked_against_each_other"
+  },
+  {
+   "id": "NC-271",
+   "broken": "pedido para não dar conta como medicamento",
+   "file": "backend/app/integrations/adapters/fhir/cds_hooks.py",
+   "detected_by": "tests/test_connections.py::test_two_orders_in_the_same_call_are_checked_against_each_other"
+  },
+  {
+   "id": "NC-272",
+   "broken": "envio simultâneo igual vira erro",
+   "file": "backend/app/integrations/services/integration_service.py",
+   "detected_by": "tests/test_connections.py::test_two_equal_sends_at_the_same_time_become_one_batch"
+  },
+  {
+   "id": "NC-273",
+   "broken": "aviso do outro prontuário some",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_what_did_not_come_is_said"
+  },
+  {
+   "id": "NC-274",
+   "broken": "lista vazia sem aviso",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_what_did_not_come_is_said"
+  },
+  {
+   "id": "NC-275",
+   "broken": "recusa com código 200 vira lista vazia",
+   "file": "backend/app/integrations/services/smart_launch.py",
+   "detected_by": "tests/test_smart_launch.py::test_a_refusal_with_status_200_is_not_an_empty_list"
+  },
+  {
+   "id": "NC-276",
+   "broken": "ligação perdida é apagada em silêncio",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_a_lost_link_is_never_erased_in_silence"
+  },
+  {
+   "id": "NC-277",
+   "broken": "prazo da assinatura antiga fecha a instalação nova",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_the_old_subscription_does_not_close_the_new_installation"
+  },
+  {
+   "id": "NC-278",
+   "broken": "documento não reconhecido sem aviso",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_documents_that_will_not_be_recognized_are_announced"
+  },
+  {
+   "id": "NC-279",
+   "broken": "catálogo vai só com o citado",
+   "file": "backend/app/services/organization_archive.py",
+   "detected_by": "tests/test_organization_transfer.py::test_everything_arrives_the_same_and_nobody_else_comes"
+  },
+  {
+   "id": "NC-280",
+   "broken": "prontuário inteiro aberto por redirecionamento",
+   "file": "backend/app/cli/organization.py",
+   "detected_by": "tests/test_organization_transfer.py::test_not_even_when_the_shell_sends_the_output_to_a_file"
+  },
+  {
+   "id": "NC-281",
+   "broken": "horário sem fuso lido como local",
+   "file": "backend/app/services/organization_transfer.py",
+   "detected_by": "tests/test_organization_transfer.py::test_a_time_without_zone_is_utc"
+  },
+  {
+   "id": "NC-282",
+   "broken": "nome do paciente perdido na chegada",
+   "file": "backend/app/integrations/mapping/fhir_mapper.py",
+   "detected_by": "tests/test_connections.py::test_the_name_survives_between_two_installations"
+  },
+  {
+   "id": "NC-283",
+   "broken": "a leitura volta a mostrar a idade gravada",
+   "file": "backend/app/schemas/patient_schema.py",
+   "detected_by": "tests/test_patient_reading.py::test_what_is_stored_never_breaks_the_list"
+  },
+  {
+   "id": "NC-284",
+   "broken": "a leitura volta a conferir a idade",
+   "file": "backend/app/schemas/patient_schema.py",
+   "detected_by": "tests/test_patient_reading.py::test_what_is_stored_never_breaks_the_list"
+  },
+  {
+   "id": "NC-285",
+   "broken": "a edição aceita nascimento no futuro",
+   "file": "backend/app/schemas/patient_schema.py",
+   "detected_by": "tests/test_patient_reading.py::test_a_birth_date_in_the_future_is_refused_when_editing"
+  },
+  {
+   "id": "NC-286",
+   "broken": "a importação mantém a idade antiga",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_an_imported_birth_date_replaces_the_stored_age"
+  },
+  {
+   "id": "NC-287",
+   "broken": "a importação não passa pelas regras do cadastro",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_an_imported_value_the_form_would_refuse_is_refused"
+  },
+  {
+   "id": "NC-288",
+   "broken": "o aceite em bloco leva valor recusado pelo cadastro",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_accepting_everything_leaves_what_the_form_would_refuse"
+  },
+  {
+   "id": "NC-289",
+   "broken": "o lote escolhe de quem é o perfil funcional",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_an_import_only_reaches_the_answers_of_the_functional_profile"
+  },
+  {
+   "id": "NC-290",
+   "broken": "a demonstração grava idade e nascimento",
+   "file": "backend/app/database/seed.py",
+   "detected_by": "tests/test_patient_reading.py::test_the_demo_still_opens_next_year"
   }
  ]
 }

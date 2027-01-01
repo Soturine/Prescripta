@@ -155,8 +155,7 @@ class PortalSelf:
 
         record = self._appointment(appointment_id)
         settings = portal_settings(self.db, self.institution_id)
-        english = self.account.locale == "en-US"
-        title = "Appointment" if english else "Compromisso"
+        title = {"en-US": "Appointment", "es-ES": "Cita"}.get(self.account.locale, "Compromisso")
         cancelled = record.status == AppointmentStatus.CANCELLED
         moments = {
             "DTSTAMP": datetime.now(UTC),

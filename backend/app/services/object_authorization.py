@@ -84,7 +84,11 @@ class ObjectAuthorizationService:
         *,
         capability: str = "patient.read",
         purpose: str = "treatment",
+        emergency: bool = True,
     ):
+        """`emergency=False` deixa de fora o acesso de emergência, que é da pessoa e daquele
+        momento: outro sistema não o herda."""
+
         if purpose not in self.VALID_PURPOSES or not self.has_capability(user, capability):
             return false()
         now = datetime.now(UTC)
@@ -143,7 +147,7 @@ class ObjectAuthorizationService:
                 PatientModel.id.in_(grants),
                 PatientModel.id.in_(teams),
                 PatientModel.id.in_(episodes),
-                PatientModel.id.in_(break_glass),
+                *([PatientModel.id.in_(break_glass)] if emergency else []),
             ),
         )
 

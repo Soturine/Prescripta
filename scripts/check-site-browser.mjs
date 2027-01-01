@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* global console, document, innerWidth, process */
-// Abre o site construído em navegador real: axe nos dois idiomas e temas, reflow, teclado e console limpo.
+// Abre o site construído em navegador real: axe em cada idioma e tema, reflow, teclado e console limpo.
 // Uso: node scripts/check-site-browser.mjs [pasta-de-capturas]
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -30,8 +30,8 @@ const base = `http://127.0.0.1:${server.address().port}/Prescripta/`;
 const failures = [];
 const browser = await chromium.launch();
 try {
-  for (const lang of ["", "en/"]) for (const scheme of ["light", "dark"]) for (const width of [320, 768, 1440]) {
-    const name = `${lang ? "en" : "pt"}-${scheme}-${width}`;
+  for (const lang of ["", "en/", "es/"]) for (const scheme of ["light", "dark"]) for (const width of [320, 768, 1440]) {
+    const name = `${lang.slice(0, 2) || "pt"}-${scheme}-${width}`;
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce" });
     const page = await context.newPage();
     page.on("console", (message) => { if (["error", "warning"].includes(message.type())) failures.push(`${name}: ${message.text()}`); });
@@ -70,4 +70,4 @@ try {
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;
-} else console.log("Site em navegador OK: 2 idiomas, 2 temas, 3 larguras, teclado e modo sem JavaScript.");
+} else console.log("Site em navegador OK: 3 idiomas, 2 temas, 3 larguras, teclado e modo sem JavaScript.");

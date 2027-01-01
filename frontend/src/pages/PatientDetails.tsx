@@ -8,6 +8,7 @@ import ClinicalContextGraphCard from "../components/ClinicalContextGraphCard";
 import ClinicalProfileCard from "../components/ClinicalProfileCard";
 import FollowUpNotice from "../components/FollowUpNotice";
 import FunctionalProfileCard from "../components/FunctionalProfileCard";
+import IdentifierDialog from "../components/IdentifierDialog";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PatientDocuments from "../components/PatientDocuments";
@@ -56,6 +57,7 @@ export default function PatientDetails() {
   const queryClient = useQueryClient();
   const params = useParams();
   const patientId = Number(params.patientId);
+  const [addingIdentifier, setAddingIdentifier] = useState(false);
   const { data: patient, isLoading } = useQuery({
     queryKey: ["patients", patientId],
     queryFn: () => fetchPatient(patientId),
@@ -204,7 +206,8 @@ export default function PatientDetails() {
         </div>
       </nav>
 
-      <ClinicalProfileCard patient={patient} />
+      <ClinicalProfileCard onAddIdentifier={canManagePatient ? () => setAddingIdentifier(true) : undefined} patient={patient} />
+      {addingIdentifier ? <IdentifierDialog onClose={() => setAddingIdentifier(false)} patientId={patientId} /> : null}
 
       <section className="scroll-mt-28 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm" id="profile">
         {canManagePatient ? (

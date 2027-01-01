@@ -144,7 +144,7 @@ export default function Audit() {
       ) : null}
       {!isLoading && records.length > 0 ? (
         <section className="overflow-hidden rounded-lg border border-slate-200 bg-surface shadow-sm">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-bold text-slate-500">
                 <tr>
@@ -354,7 +354,7 @@ function AuditDetail({
           </div>
         </div>
       </div>
-      <details className="mt-4"><summary className="cursor-pointer text-sm font-bold text-ocean">{t("audit.rawDetails")}</summary><pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">{JSON.stringify(record.details, null, 2)}</pre></details>
+      <details className="mt-4"><summary className="cursor-pointer text-sm font-bold text-ocean">{t("audit.rawDetails")}</summary><pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink" tabIndex={0}>{JSON.stringify(record.details, null, 2)}</pre></details>
     </section>
   );
 }

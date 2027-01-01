@@ -86,6 +86,7 @@ describe("importações clínicas", () => {
     fireEvent.click(within(row).getByRole("button", { name: "Rejeitar" }));
     fireEvent.click(within(section).getByTitle("Aceitar importação"));
     fireEvent.change(within(section).getAllByRole("textbox").at(-1) as HTMLElement, { target: { value: "Fonte externa inconsistente" } });
+    expect(within(section).getByLabelText("Motivo da recusa")).toHaveValue();
     fireEvent.click(within(section).getByTitle("Rejeitar importação"));
     fireEvent.click(within(section).getByRole("button", { name: "Baixar relatório de reconciliação" }));
     fireEvent.click(within(section).getByRole("button", { name: "Exportar JSON" }));

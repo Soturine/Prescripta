@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from app.database.models import UserModel
 from app.domain.user import (
+    OPTIONAL_CAPABILITIES,
     PROFESSION_CAPABILITY_TEMPLATES,
     ROLE_PROFESSION,
     Capability,
@@ -79,8 +80,10 @@ def validate_professional_profile(
         raise InvalidProfessionalProfile(
             f"Capacidades desconhecidas: {', '.join(sorted(unknown))}."
         )
-    excessive = set(capabilities) - allowed_capabilities(
-        normalized_profession, specialty_codes=specialty_codes
+    excessive = (
+        set(capabilities)
+        - allowed_capabilities(normalized_profession, specialty_codes=specialty_codes)
+        - {item.value for item in OPTIONAL_CAPABILITIES.get(normalized_profession, ())}
     )
     if excessive:
         raise InvalidProfessionalProfile(

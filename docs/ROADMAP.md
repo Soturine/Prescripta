@@ -124,6 +124,13 @@ demonstrativa enquanto não existir validação independente.
 - entregue: assinatura das organizações com fornecedor simulado, avisos assinados e conferência;
 - entregue: insumos por lote e validade, separados do cadastro de medicamentos.
 
+## v1.8.0 — Outros países, outros sistemas e implantação
+
+- entregue: interface, site e guias essenciais em espanhol; país da organização separado do idioma;
+- entregue: conexões com prazo e aprovação, saída em FHIR R4, CDS Hooks 2.0 e cliente SMART para teste;
+- entregue: ensaio com HTTPS, cópia cifrada e restauração medida, monitoramento e imagem sem a análise estatística;
+- entregue: transferência de uma organização entre instalações.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
@@ -132,7 +139,7 @@ Em ordem de valor. Nenhum tem data.
    catálogo que diferem dela. Identidade oficial não cria regra clínica.
 2. **Revisão por especialistas** das regras de idade, dose e psicotrópicos.
 3. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
-4. **CDS Hooks 2.0.1** com cliente simulado.
+4. **Aplicativo instalável** no celular e no computador, sem guardar dado de saúde no aparelho.
 
 ## Caminho para operar com vários clientes
 
@@ -143,7 +150,7 @@ seria preciso:
 | --- | --- |
 | Identidade | OIDC, envio de convite por e-mail, prova de posse do e-mail e recuperação de senha da equipe |
 | Ciclo de vida | Prazo de guarda por profissão e exclusão que alcance as cópias de segurança |
-| Operação | Alertas, metas de recuperação medidas em ambiente real e resposta a incidentes |
+| Operação | Metas de recuperação medidas em ambiente real, plantão e resposta a incidentes |
 | Comercial | Contrato, fornecedor de pagamento real, preços e nota fiscal do serviço |
 
 Validação clínica, enquadramento regulatório, sistema de qualidade, LGPD institucional, teste de

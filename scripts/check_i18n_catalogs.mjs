@@ -5,6 +5,7 @@ const root = resolve(import.meta.dirname, "..");
 const catalogs = {
   "pt-BR": JSON.parse(readFileSync(resolve(root, "frontend/src/i18n/locales/pt-BR.json"), "utf8")),
   "en-US": JSON.parse(readFileSync(resolve(root, "frontend/src/i18n/locales/en-US.json"), "utf8")),
+  "es-ES": JSON.parse(readFileSync(resolve(root, "frontend/src/i18n/locales/es-ES.json"), "utf8")),
 };
 
 function flatten(value, prefix = "", result = new Map()) {
@@ -23,20 +24,24 @@ function placeholders(value) {
 
 const flat = Object.fromEntries(Object.entries(catalogs).map(([locale, value]) => [locale, flatten(value)]));
 const referenceKeys = [...flat["pt-BR"].keys()].sort();
-const comparedKeys = [...flat["en-US"].keys()].sort();
-if (JSON.stringify(referenceKeys) !== JSON.stringify(comparedKeys)) {
-  const missing = referenceKeys.filter((key) => !flat["en-US"].has(key));
-  const orphan = comparedKeys.filter((key) => !flat["pt-BR"].has(key));
-  throw new Error(`Catalog key mismatch. missing=${missing.join(",")} orphan=${orphan.join(",")}`);
-}
-
-for (const key of referenceKeys) {
-  const expected = placeholders(flat["pt-BR"].get(key));
-  const actual = placeholders(flat["en-US"].get(key));
-  if (JSON.stringify(expected) !== JSON.stringify(actual)) {
-    throw new Error(`Placeholder mismatch at ${key}: pt-BR=${expected} en-US=${actual}`);
+for (const locale of Object.keys(catalogs).slice(1)) {
+  const comparedKeys = [...flat[locale].keys()].sort();
+  if (JSON.stringify(referenceKeys) !== JSON.stringify(comparedKeys)) {
+    const missing = referenceKeys.filter((key) => !flat[locale].has(key));
+    const orphan = comparedKeys.filter((key) => !flat["pt-BR"].has(key));
+    throw new Error(`Catalog key mismatch in ${locale}. missing=${missing.join(",")} orphan=${orphan.join(",")}`);
+  }
+  for (const key of referenceKeys) {
+    const expected = placeholders(flat["pt-BR"].get(key));
+    const actual = placeholders(flat[locale].get(key));
+    if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+      throw new Error(`Placeholder mismatch at ${key}: pt-BR=${expected} ${locale}=${actual}`);
+    }
   }
 }
+// "ã", "õ" e "ç" não existem em espanhol: são sinal de texto que ficou sem traduzir.
+const untranslated = referenceKeys.filter((key) => key !== "locale.pt-BR" && /[ãõç]/i.test(flat["es-ES"].get(key)));
+if (untranslated.length) throw new Error(`Portuguese left in es-ES: ${untranslated.join(", ")}`);
 
 const migratedFiles = [
   "frontend/src/components/Layout.tsx",

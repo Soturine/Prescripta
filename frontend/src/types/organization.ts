@@ -42,6 +42,17 @@ export const ORGANIZATION_KINDS = [
 ] as const;
 export type OrganizationKind = (typeof ORGANIZATION_KINDS)[number];
 
+export const COUNTRIES = ["BR", "ES", "US", "ZZ"] as const;
+export type Country = (typeof COUNTRIES)[number];
+export type CountryProfile = {
+  country: Country;
+  locale: string;
+  timezone: string;
+  currency: string;
+  identifiers: string[];
+  has_local_catalog: boolean;
+};
+
 export type OrganizationStatus = "active" | "suspended" | "archived" | "deletion_requested" | "purged";
 
 export type Organization = {
@@ -50,6 +61,9 @@ export type Organization = {
   kind: OrganizationKind;
   status: OrganizationStatus;
   access: "full" | "read_only" | "closed";
+  country: Country;
+  /** Falso: o catálogo de medicamentos e as doses do sistema são de outro país. */
+  has_local_catalog: boolean;
   timezone: string;
   locale: string;
   modules: Module[];
@@ -116,6 +130,7 @@ export type PlatformOrganizationCreate = PlanChoice & {
   id: string;
   name: string;
   kind: OrganizationKind;
+  country: Country;
   admin_name: string;
   admin_email: string;
 };

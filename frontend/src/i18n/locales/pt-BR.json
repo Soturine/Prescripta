@@ -34,7 +34,8 @@
   "locale": {
     "pt-BR": "Português (Brasil)",
     "en-US": "English (United States)",
-    "selectorLabel": "Selecionar idioma"
+    "selectorLabel": "Selecionar idioma",
+    "es-ES": "Español (España)"
   },
   "nav": {
     "sections": {
@@ -1583,7 +1584,12 @@
     "subscription_synced": "Assinatura atualizada pelo fornecedor",
     "platform_billing_price_added": "Criou um preço de plano",
     "platform_billing_price_retired": "Retirou um preço de plano",
-    "platform_billing_reconciled": "Conferiu as assinaturas com o fornecedor"
+    "platform_billing_reconciled": "Conferiu as assinaturas com o fornecedor",
+    "connection_requested": "Pediu conexão de outro sistema",
+    "connection_approved": "Aprovou conexão de outro sistema",
+    "connection_revoked": "Encerrou conexão de outro sistema",
+    "connection_read": "Outro sistema leu dados de paciente",
+    "connection_feedback": "Outro sistema informou o que fez com o alerta"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -1807,7 +1813,9 @@
     "capabilitiesOf": "Permissões de {{name}}",
     "user": "usuário",
     "resetMfa": "Redefinir segundo fator",
-    "confirmMfaReset": "Redefinir o segundo fator de {{name}}? As sessões abertas dessa conta serão encerradas e o login voltará a pedir só a senha."
+    "confirmMfaReset": "Redefinir o segundo fator de {{name}}? As sessões abertas dessa conta serão encerradas e o login voltará a pedir só a senha.",
+    "frontDesk": "Também cuida da recepção",
+    "frontDeskBody": "Para consultório pequeno, em que quem atende também marca, recebe e convida para o portal. Quem marca vê a agenda de toda a equipe."
   },
   "aiSettings": {
     "title": "Configurações de IA",
@@ -2197,6 +2205,7 @@
     "mappedPayload": "Dados mapeados",
     "acceptImport": "Aceitar importação",
     "rejectImport": "Rejeitar importação",
+    "rejectReason": "Motivo da recusa",
     "accept": "Aceitar",
     "reject": "Rejeitar",
     "reconciliation": "Reconciliação granular",
@@ -2794,7 +2803,13 @@
     "internal_record_number": "Registro interno",
     "external_system_id": "Sistema externo",
     "CPF": "CPF",
-    "CNS": "CNS"
+    "CNS": "CNS",
+    "hospital_record_number": "Registro do hospital",
+    "insurance_member_number": "Número do convênio",
+    "passport": "Passaporte",
+    "DNI": "DNI",
+    "NIE": "NIE",
+    "CIP": "CIP (cartão sanitário)"
   },
   "clinicalStates": {
     "present": "Sim",
@@ -2881,7 +2896,7 @@
       "purged": "Excluída"
     },
     "export": "Exportar e encerrar",
-    "exportDescription": "O arquivo reúne tudo o que é da organização: prontuários, notas restritas, documentos, agenda e auditoria. Guarde-o em local protegido. A exportação fica registrada na auditoria.",
+    "exportDescription": "O arquivo reúne tudo o que é da organização: prontuários, documentos, agenda e auditoria. Registros restritos da psicologia saem sem o texto. Guarde-o em local protegido. A exportação fica registrada na auditoria.",
     "passwordHint": "Pedida de novo porque a ação envolve o prontuário inteiro.",
     "exportAction": "Exportar tudo",
     "exporting": "Preparando o arquivo...",
@@ -2891,7 +2906,9 @@
     "undoDeletion": "Desfazer o pedido",
     "reason": "Motivo",
     "askDeletion": "Pedir a exclusão",
-    "confirmDeletion": "Pedir a exclusão de {{name}}? Ninguém poderá alterar nada enquanto o pedido estiver aberto."
+    "confirmDeletion": "Pedir a exclusão de {{name}}? Ninguém poderá alterar nada enquanto o pedido estiver aberto.",
+    "country": "País",
+    "countryHint": "Define os documentos do paciente. Não muda idioma, fuso nem moeda já escolhidos."
   },
   "invitations": {
     "title": "Convites",
@@ -2961,7 +2978,8 @@
       "deletion_requested": "Pedir exclusão",
       "purged": "Excluir"
     },
-    "inviteAdmin": "Repetir o convite da administração"
+    "inviteAdmin": "Repetir o convite da administração",
+    "countryHint": "Sugere idioma, fuso e moeda. A organização pode trocar depois."
   },
   "organizationErrors": {
     "last_administrator": "Convide outra pessoa para a administração antes desta mudança.",
@@ -4417,5 +4435,92 @@
     "confirmLater": "Trocar para {{plan}}, {{price}}? Vale a partir de {{date}}, quando termina o período já pago.",
     "confirmEnd": "Cancelar agora? Como o pagamento não passou, a assinatura encerra agora e anula a fatura em aberto. Dá para criar e alterar até {{date}}; depois, só leitura e exportação.",
     "unconfirmed": "A renovação ainda não foi confirmada"
+  },
+  "countries": {
+    "BR": "Brasil",
+    "ES": "Espanha",
+    "US": "Estados Unidos",
+    "ZZ": "Outro país"
+  },
+  "foreignCatalog": {
+    "title": "Medicamentos e doses são do Brasil",
+    "body": "Nomes, apresentações e limites de dose mudam entre países. Confira na fonte oficial do seu país: aqui, uma prescrição com regra brasileira nunca aparece como permitida sem revisão."
+  },
+  "identifiers": {
+    "add": "Adicionar documento",
+    "title": "Adicionar documento",
+    "hint": "Nenhum documento é obrigatório. Depois de salvo, só o final do número aparece.",
+    "type": "Tipo",
+    "value": "Número",
+    "save": "Salvar documento",
+    "refused": "O documento não foi salvo. Confira o tipo e os dígitos."
+  },
+  "connections": {
+    "title": "Conexões com outros sistemas",
+    "mineDescription": "Um sistema conectado age em seu nome: vê só os seus pacientes e só o que você marcar. Acesso de emergência não vale para ele.",
+    "allDescription": "Nenhuma conexão funciona antes da sua aprovação. Cada leitura fica na auditoria.",
+    "loadError": "Não foi possível carregar as conexões",
+    "empty": "Nenhum sistema conectado.",
+    "about": "Em nome de {{owner}}, até {{date}}.",
+    "used": "Último uso: {{date}}.",
+    "neverUsed": "Ainda não foi usada.",
+    "states": {
+      "waiting": "Aguardando aprovação",
+      "active": "Ativa",
+      "expired": "Vencida",
+      "revoked": "Encerrada"
+    },
+    "ask": "Pedir conexão",
+    "name": "Nome do outro sistema",
+    "days": "Validade, em dias",
+    "purpose": "Para que serve",
+    "purposeHint": "Diga a finalidade e a autorização que existe para isso.",
+    "may": "O sistema poderá",
+    "send": "Enviar pedido",
+    "token": "Código de acesso",
+    "tokenHint": "Copie agora: ele não aparece de novo. Só funciona depois que a administração aprovar.",
+    "approve": "Aprovar",
+    "approveOf": "Aprovar {{name}}",
+    "revoke": "Encerrar",
+    "revokeOf": "Encerrar {{name}}",
+    "confirmRevoke": "Encerrar {{name}}? O código para de funcionar na hora e não volta.",
+    "scopes": {
+      "user_Patient_rs": "Ler nome e data de nascimento",
+      "user_AllergyIntolerance_rs": "Ler alergias",
+      "user_Condition_rs": "Ler condições de saúde",
+      "user_MedicationStatement_rs": "Ler medicamentos em uso",
+      "import_Bundle_c": "Enviar dados para a equipe revisar",
+      "cds_order_sign": "Conferir uma prescrição antes da assinatura"
+    },
+    "errors": {
+      "scope_above_person": "A conexão não pode fazer o que você mesmo não pode.",
+      "not_waiting": "Esta conexão já foi aprovada, venceu ou foi encerrada.",
+      "not_found": "Conexão não encontrada.",
+      "invalid": "Confira os campos e tente de novo.",
+      "unknown": "Não foi possível concluir. Tente de novo."
+    }
+  },
+  "smart": {
+    "title": "Buscar em outro prontuário",
+    "description": "Você entra no outro sistema, escolhe o paciente e autoriza. Os dados voltam para revisão e nada entra no prontuário sozinho. Só para teste, com dados fictícios.",
+    "issuer": "Outro sistema",
+    "go": "Ir ao outro prontuário",
+    "back": "Voltar às importações",
+    "receiving": "Recebendo os dados do outro sistema",
+    "denied": "O outro sistema não autorizou. Nada foi trazido.",
+    "off": "Nenhum sistema de teste foi configurado nesta instalação.",
+    "errors": {
+      "issuer_unknown": "Este sistema não está na lista de teste desta instalação.",
+      "server_refused": "O outro sistema não respondeu como esperado. Nada foi trazido.",
+      "trip_invalid": "A autorização venceu ou começou em outra aba. Comece de novo.",
+      "no_patient": "O outro sistema não disse qual é o paciente.",
+      "too_many": "Há registros demais para trazer de uma vez. Nada foi trazido.",
+      "invalid": "Confira os campos e tente de novo.",
+      "unknown": "Não foi possível concluir. Comece de novo."
+    }
+  },
+  "portugueseText": {
+    "title": "Textos em português",
+    "body": "As explicações das regras e os relatórios são escritos em português."
   }
 }

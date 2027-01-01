@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -176,6 +177,19 @@ def test_comparison_persists_only_aggregates_and_v3_package_is_reproducible(
     assert package.files["limitations.json"]["patient_rows_included"] is False
     assert "E-00" not in str(package.files)
     assert ResearchAnalysisService(db_session).verify_package(package.id, actor)["valid"] is True
+
+
+def test_the_lean_image_says_that_the_analysis_is_not_installed(
+    db_session: Session, create_test_user, monkeypatch
+) -> None:
+    actor = create_test_user(email="v092-lean@example.test", role=UserRole.PESQUISADOR)
+    study, fixture = _comparison_fixture(db_session, actor)
+    monkeypatch.delitem(
+        sys.modules, "app.services.comparative_analytics_service", raising=False
+    )
+    monkeypatch.setitem(sys.modules, "sklearn", None)
+    with pytest.raises(ResearchConflict, match="imagem sem a análise comparativa"):
+        ResearchV092Service(db_session).execute_comparison(study.id, fixture["payload"], actor)
 
 
 def test_comparison_and_literature_are_tenant_scoped_and_injection_is_data(

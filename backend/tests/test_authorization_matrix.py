@@ -12,7 +12,7 @@ import re
 from base64 import b64encode
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +39,7 @@ from app.database.seed import seed_demo_data
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
 from tests.test_api_surface import (
+    MACHINE_ONLY,
     OPERATIONS,
     PATIENT_ONLY,
     PUBLIC,
@@ -92,11 +93,13 @@ def _matrix(client: TestClient, db: Session) -> str:
         if path.startswith(OWN_ACCOUNT):
             writer.writerow([method, path, *("propria conta" for _ in people)])
             continue
-        if path.startswith(PATIENT_ONLY) or (method, path) in SIGNED:
+        machine = path.startswith(MACHINE_ONLY)
+        if machine or path.startswith(PATIENT_ONLY) or (method, path) in SIGNED:
             for headers in people.values():
                 answer = client.request(method, _filled(path), headers=headers)
                 assert answer.status_code == 401, (method, path)
             who = "so o fornecedor" if (method, path) in SIGNED else "so paciente"
+            who = "so conexao" if machine else who
             writer.writerow([method, path, *(who for _ in people)])
             continue
         # Identificador malformado e corpo vazio: a capacidade é conferida antes dos dois, e a
@@ -129,7 +132,6 @@ def scene(db_session: Session) -> dict[str, Any]:
     seed_demo_data(db)
     patient = db.scalar(sa.select(PatientModel).where(PatientModel.institution_id == "demo"))
     patient.name = "Marcador Zyx"
-    patient.birth_date = date(datetime.now(UTC).year - patient.age, 1, 1)
     everything = sorted(item.value for item in Capability)
     now = datetime.now(UTC)
     values = {
@@ -356,12 +358,13 @@ BY_INSTITUTION: dict[tuple[str, str], Callable[[dict], dict | None]] = {
         "due_on": "2099-01-01",
     },
 }
-# Exige horário livre ou crédito; os testes da agenda e do financeiro cobrem com isso montado.
+# Exige horário livre, crédito ou outro prontuário; os testes de cada parte cobrem com isso montado.
 ELSEWHERE = {
     ("POST", "/api/finance/patients/{patient_id}/credit/returns"),
     ("POST", "/api/clinic/appointments"),
     ("POST", "/api/clinic/series"),
     ("POST", "/api/clinic/series/preview"),
+    ("POST", "/api/integrations/smart/start"),
 }
 
 
@@ -381,7 +384,7 @@ def test_every_write_about_a_patient_has_a_declared_rule() -> None:
         if method != "GET"
         and _touches_a_patient(path, operation)
         # A conta do paciente segue o próprio vínculo; `test_portal` cobre.
-        and not path.startswith(PATIENT_ONLY)
+        and not path.startswith((PATIENT_ONLY, *MACHINE_ONLY))
     }
     assert writes == {*BY_LINK, *BY_INSTITUTION, *ELSEWHERE}
 
@@ -456,7 +459,8 @@ def test_only_a_current_relationship_reads_a_patient(client: TestClient, scene) 
     reads = [
         (path, _required_query(operation))
         for method, path, operation in OPERATIONS
-        if method == "GET" and "{patient_id}" in path and not path.startswith(PATIENT_ONLY)
+        if method == "GET" and "{patient_id}" in path
+        and not path.startswith((PATIENT_ONLY, *MACHINE_ONLY))
     ]
     assert len(reads) > 5
     opened, refused = [], []

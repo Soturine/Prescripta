@@ -187,11 +187,17 @@ export default function Users() {
       <Modal description={t("usersPage.capabilitiesDescription")} onClose={() => setProfileUser(null)} open={Boolean(profileUser)} title={t("usersPage.capabilitiesOf", { name: profileUser?.name ?? t("usersPage.user") })}>
         {profileUser ? (
           <div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {PROFESSIONAL_TEMPLATES[profileUser.role].capabilities.map((capability) => (
-                <label className="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm" key={capability}><input checked={profileCapabilities.includes(capability)} className="mt-0.5 h-4 w-4 accent-ocean" onChange={() => toggleCapability(capability)} type="checkbox" /><span><span className="block font-bold text-ink">{formatCapability(capability)}</span><span className="mt-0.5 block text-xs text-slate-500">{capability}</span></span></label>
-              ))}
-            </div>
+            {[PROFESSIONAL_TEMPLATES[profileUser.role].capabilities, PROFESSIONAL_TEMPLATES[profileUser.role].optional].map((group, index) => group.length ? (
+              <fieldset className={index ? "mt-5" : ""} key={index}>
+                {index ? <legend className="text-sm font-bold text-ink">{t("usersPage.frontDesk")}</legend> : null}
+                {index ? <p className="mb-3 mt-1 text-xs leading-5 text-slate-600">{t("usersPage.frontDeskBody")}</p> : null}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {group.map((capability) => (
+                    <label className="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 p-3 text-sm" key={capability}><input checked={profileCapabilities.includes(capability)} className="mt-0.5 h-4 w-4 accent-ocean" onChange={() => toggleCapability(capability)} type="checkbox" /><span><span className="block font-bold text-ink">{formatCapability(capability)}</span><span className="mt-0.5 block text-xs text-slate-500">{capability}</span></span></label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null)}
             {isMedicalProfile ? <div className="mt-4"><Field label={t("usersPage.specialties")}><input className="field" onChange={(event) => setSpecialties(event.target.value)} value={specialties} /></Field></div> : null}
             {profileMutation.isError ? <p className="field-error mt-3" role="alert">{organizationErrorMessage(profileMutation.error, t("usersPage.profileError"))}</p> : null}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button className="btn-secondary" onClick={() => setProfileUser(null)} type="button">{t("common.cancel")}</button><button className="btn-primary" disabled={profileMutation.isPending} onClick={() => profileMutation.mutate({ user: profileUser, capabilities: profileCapabilities, specialty_codes: specialties.split(",").map((item) => item.trim()).filter(Boolean) })} type="button"><ShieldCheck aria-hidden="true" className="h-4 w-4" />{t("usersPage.save")}</button></div>

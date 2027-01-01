@@ -134,6 +134,42 @@ lançamento desequilibrado nem saldo negativo com pedidos simultâneos. FIN-15 v
 | EST-03 | baixa | Desta onda | Item arquivado podia voltar a ter quantidade, fora da lista que todos veem. | `test_an_archived_item_never_gets_quantity_back` |
 | EST-04 | baixa | Desta onda | Depois de uma retirada recusada, a janela mostrava o saldo antigo. | `stock-and-subscription.test.tsx`, "mostra o saldo novo" |
 
+## v1.8.0
+
+Todos foram corrigidos antes de publicar. INT-01 a INT-14 vêm de uma revisão independente, que não achou vazamento entre
+organizações ou pacientes nem conexão com mais acesso do que a pessoa. Os outros apareceram no validador oficial do FHIR, no
+ensaio de implantação, no contrato da API e nas telas.
+
+| ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- | --- |
+| INT-01 | alta | Desta onda | Exportar para outra instalação com a clínica em uso podia deixar um registro sem o paciente dele, e a chegada apagava a ligação sem avisar. | `test_an_export_reads_a_single_moment`, `test_a_lost_link_is_never_erased_in_silence` |
+| INT-02 | alta | Desta onda | A data da assinatura antiga ia junto e deixava a instalação nova só para leitura. | `test_the_old_subscription_does_not_close_the_new_installation` |
+| INT-03 | alta | Desta onda | Com outra chave na instalação nova, o paciente deixava de ser reconhecido pelo documento, sem aviso. | `test_documents_that_will_not_be_recognized_are_announced`. O número não é guardado, então a pessoa digita de novo |
+| INT-04 | alta | Desta onda | Dois medicamentos que interagem, pedidos juntos por outro sistema, não eram conferidos entre si. | `test_two_orders_in_the_same_call_are_checked_against_each_other` |
+| INT-05 | alta | Existente antes | A validação final ficava verde mesmo se o exercício de restauração falhasse. | `pipefail` ligado em `qualification.yml` |
+| INT-06 | média | Desta onda | Na busca por SMART, um aviso de "dado restrito" do outro prontuário sumia, e a lista parecia vazia. | `test_what_did_not_come_is_said`, `test_a_refusal_with_status_200_is_not_an_empty_list` |
+| INT-07 | média | Desta onda | A transferência levava só 1 dos 40 medicamentos do catálogo. | `test_the_common_catalog_goes_whole` |
+| INT-08 | média | Desta onda | Conexão com finalidade longa era aprovada e depois falhava em todo envio no PostgreSQL. | `test_the_purpose_fits_where_it_is_kept` |
+| INT-09 | média | Desta onda | A chave do monitoramento não chegava à API pelo Compose. | `docker compose config` |
+| INT-10 | média | Desta onda | Receber uma organização com muitos lançamentos levava minutos. Antes, 40 mil linhas pediam 73 s só para ordenar; agora 30 mil pedem menos de 3 s. | `test_many_linked_entries_do_not_take_minutes` |
+| INT-11 | média | Existente antes | Dois envios iguais ao mesmo tempo: o segundo recebia erro interno. | `test_two_equal_sends_at_the_same_time_become_one_batch` |
+| INT-12 | baixa | Desta onda | Redirecionar a saída gravava o prontuário inteiro sem cifra. | `test_not_even_when_the_shell_sends_the_output_to_a_file` |
+| INT-13 | baixa | Existente antes | O nome do paciente se perdia quando o outro sistema mandava só o texto completo. | `test_the_name_survives_between_two_installations` |
+| INT-14 | baixa | Desta onda | Horários vindos do SQLite chegariam três horas deslocados no PostgreSQL. | `test_a_time_without_zone_is_utc` |
+| INT-15 | média | Desta onda | Os avisos dos pacotes FHIR não tinham endereço próprio, exigido pela norma. | Validador oficial da HL7 e `test_unknown_is_not_sent_as_none` |
+| INT-16 | média | Desta onda | Um tipo novo mudou o nome de outro já publicado na API do portal. Clientes gerados quebrariam. | `openapi_contract.py compat` |
+| INT-17 | alta | Desta onda | Voltar para a v1.7.0 trataria a regra brasileira como local em uma clínica de outro país. | `test_country_migration.py`: a volta é recusada |
+| INT-18 | média | Existente antes | Cada método HTTP inventado criava um contador novo, sem limite. | `test_observability_v010.py` |
+| INT-19 | média | Existente antes | Quem trabalha sozinho não conseguia marcar a própria sessão. | `test_spanish_practice.py`. Permissão opcional de recepção |
+| INT-20 | baixa | Existente antes | A tela dizia que a exportação leva as notas restritas. Elas saem sem o texto. | Texto corrigido nos três idiomas |
+| INT-21 | baixa | Existente antes | Pix era oferecido em clínica que trabalha em euro. | `finance.test.tsx` |
+| INT-22 | baixa | Desta onda | O alerta de entrada recusada observava uma rota que não existe nas medidas. | `alerts.test.yml`, com `promtool` |
+| INT-23 | média | Desta onda | A mesma lista DCB nas duas instalações era vista como diferente, e a transferência era recusada. | `test_the_same_dcb_list_on_both_sides_is_not_a_difference` |
+| INT-24 | média | Publicado antes | Na revisão de importações, o motivo da recusa não tinha nome para leitor de tela. Em 30 pontos do sistema, uma área com rolagem não recebia o teclado. Só aparecia com um lote esperando revisão, e nenhum teste abria a tela assim. | `connections.spec.ts` passa o axe na tela com lote; a regra de lint `scroll-requires-focus` cobre as próximas telas |
+| INT-25 | média | Desta onda | `new-password` mostrava a senha provisória na tela, e ela podia ficar no registro do terminal ou do contêiner. Achado pelo CodeQL no PR. | `test_the_person_enters_with_a_password_given_by_the_operator`: quem opera digita a senha, e nada sai na tela |
+| INT-26 | alta | Publicado antes | Paciente com idade e data de nascimento gravadas derrubava a lista inteira, com erro 500, assim que fazia aniversário. Os pacientes da demonstração tinham as duas, com nascimento em 1º de janeiro: toda instalação criada em 2026 quebraria em 2027. Aceitar uma data de nascimento importada quebrava na hora. Achado porque a suíte do PostgreSQL passou da meia-noite UTC de 2026-12-31. | `test_patient_reading.py`: a leitura mostra o que está gravado, e quem confere é a escrita |
+| INT-27 | média | Publicado antes | O que vinha de uma importação aceita entrava no cadastro sem as regras do formulário: nascimento no futuro, nome de uma letra, telefone de 200 dígitos. | `test_an_imported_value_the_form_would_refuse_is_refused` e `test_accepting_everything_leaves_what_the_form_would_refuse` |
+
 ## Aceitos e documentados
 
 | Tema | Por que fica |

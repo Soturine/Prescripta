@@ -1,9 +1,23 @@
 {
-  "baseline_tag": "v1.6.0",
+  "baseline_tag": "v1.7.0",
   "baseline_path": "docs/api/openapi.json",
-  "baseline_sha256": "34a6658a54d44146be7882f595e76389ecae9a867a2d7bc96a32706e02e0841a",
+  "baseline_sha256": "62a240d921ac7ac6a5d88736346e56b72757165bc44abdba4a4637354b6a47bf",
   "reviewed_changes": {
-    "enum_added:/components/schemas/Module/enum/finance": "Módulo novo na lista da organização. Quem só procura os que conhece continua igual.",
-    "enum_added:/components/schemas/Module/enum/stock": "Módulo novo na lista da organização. Quem só procura os que conhece continua igual."
+    "added_constraint:/components/schemas/PlatformOrganizationCreate/properties/locale/anyOf": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "added_constraint:/components/schemas/PlatformOrganizationCreate/properties/timezone/anyOf": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "changed:/components/schemas/OrganizationUpdate/properties/locale/anyOf": "Aceita também es-ES. Os idiomas anteriores continuam válidos.",
+    "changed:/components/schemas/PortalAccept/properties/locale/pattern": "Aceita também es-ES. Os idiomas anteriores continuam válidos.",
+    "changed:/components/schemas/PortalPreferencesWrite/properties/locale/anyOf": "Aceita também es-ES. Os idiomas anteriores continuam válidos.",
+    "new_required:/components/schemas/OrganizationRead/required/country": "Campo novo em resposta. Quem lê só os que conhece continua igual.",
+    "new_required:/components/schemas/OrganizationRead/required/has_local_catalog": "Campo novo em resposta. Quem lê só os que conhece continua igual.",
+    "new_required:/components/schemas/PlatformOrganizationRead/required/country": "Campo novo em resposta. Quem lê só os que conhece continua igual.",
+    "new_required:/components/schemas/PlatformOrganizationRead/required/locale": "Campo novo em resposta. Quem lê só os que conhece continua igual.",
+    "new_required:/components/schemas/PlatformOrganizationRead/required/timezone": "Campo novo em resposta. Quem lê só os que conhece continua igual.",
+    "removed:/components/schemas/PlatformOrganizationCreate/properties/locale/default": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "removed:/components/schemas/PlatformOrganizationCreate/properties/locale/pattern": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "removed:/components/schemas/PlatformOrganizationCreate/properties/locale/type": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "removed:/components/schemas/PlatformOrganizationCreate/properties/timezone/default": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "removed:/components/schemas/PlatformOrganizationCreate/properties/timezone/maxLength": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual.",
+    "removed:/components/schemas/PlatformOrganizationCreate/properties/timezone/type": "Sem idioma ou fuso no pedido, valem os do país. Sem país, é o Brasil, com o mesmo resultado de antes. Quem já envia os dois continua igual."
   }
 }

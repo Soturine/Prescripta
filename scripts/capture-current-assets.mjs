@@ -25,7 +25,7 @@ const viteEntry = path.join(root, "frontend", "node_modules", "vite", "bin", "vi
 const { chromium } = await import(pathToFileURL(playwrightModule).href);
 const children = [];
 
-const overview = { gif: "overview.gif", video: "overview.mp4", poster: "overview-poster.png", captions: ["overview.pt-BR.vtt", "overview.en-US.vtt"] };
+const overview = { gif: "overview.gif", video: "overview.mp4", poster: "overview-poster.png", captions: ["overview.pt-BR.vtt", "overview.en-US.vtt", "overview.es-ES.vtt"] };
 const images = [];
 const accounts = {
   admin: ["admin@prescripta.local", "Admin@12345"],
@@ -191,7 +191,7 @@ async function record(page, story) {
   });
   await session.send("Page.startScreencast", { format: "png", maxWidth: 1280, maxHeight: 800 });
   const started = Date.now();
-  await story((pt, en) => captions.push({ at: (Date.now() - started) / 1000, pt, en }));
+  await story((pt, en, es) => captions.push({ at: (Date.now() - started) / 1000, pt, en, es }));
   const total = (Date.now() - started) / 1000;
   await session.send("Page.stopScreencast");
   if (frames.length < 20 || seconds() < 30) throw new Error("A gravação ficou curta demais.");
@@ -219,7 +219,7 @@ async function writeOverview({ listPath, captions, total }) {
   ffmpeg([...input, "-vf", "fps=24,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-movflags", "+faststart", "-an", path.join(stageDir, overview.video)]);
   ffmpeg(["-ss", String(captions.at(-2).at + 2), "-i", path.join(stageDir, overview.video), "-frames:v", "1", path.join(stageDir, overview.poster)]);
   const clock = (value) => `00:${String(Math.floor(value / 60)).padStart(2, "0")}:${(value % 60).toFixed(3).padStart(6, "0")}`;
-  for (const [index, language] of ["pt", "en"].entries()) {
+  for (const [index, language] of ["pt", "en", "es"].entries()) {
     const cues = captions.map((item, position) =>
       `${clock(item.at)} --> ${clock(captions[position + 1]?.at ?? total)}\n${item[language]}`);
     await fs.writeFile(path.join(stageDir, overview.captions[index]), `WEBVTT\n\n${cues.join("\n\n")}\n`, "utf8");
@@ -256,7 +256,7 @@ async function press(page, locator) {
 }
 
 async function overviewStory(page, letter, caption) {
-  caption("O médico entra com uma conta de demonstração.", "The physician signs in with a demo account.");
+  caption("O médico entra com uma conta de demonstração.", "The physician signs in with a demo account.", "El médico inicia sesión con una cuenta de demostración.");
   await page.goto(`${frontendUrl}/login`);
   await wait(1500);
   const [email, password] = accounts.medico;
@@ -268,12 +268,12 @@ async function overviewStory(page, letter, caption) {
   await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
   await wait(3000);
   const menu = page.getByRole("navigation").first();
-  caption("A agenda mostra os horários da própria equipe.", "The schedule shows the team's own appointments.");
+  caption("A agenda mostra os horários da própria equipe.", "The schedule shows the team's own appointments.", "La agenda muestra las citas de su propio equipo.");
   await press(page, menu.getByRole("link", { name: "Agenda" }));
   await settle(page);
   await openSeededDay(page);
   await wait(3200);
-  caption("No prontuário sintético, um laudo em PDF é anexado e lido.", "In the synthetic record, a PDF letter is attached and read.");
+  caption("No prontuário sintético, um laudo em PDF é anexado e lido.", "In the synthetic record, a PDF letter is attached and read.", "En la historia clínica sintética se adjunta y se lee un informe en PDF.");
   await press(page, menu.getByRole("link", { name: "Pacientes" }));
   await settle(page);
   await wait(1200);
@@ -288,7 +288,7 @@ async function overviewStory(page, letter, caption) {
   await press(page, documents.getByRole("button", { name: "Extrair itens" }));
   const allergy = documents.getByRole("checkbox", { name: /^ibuprofeno/i });
   await allergy.waitFor();
-  caption("Cada item vem com o trecho de origem. Nada é aceito sozinho.", "Each item comes with its source excerpt. Nothing is accepted on its own.");
+  caption("Cada item vem com o trecho de origem. Nada é aceito sozinho.", "Each item comes with its source excerpt. Nothing is accepted on its own.", "Cada elemento viene con su fragmento de origen. Nada se acepta solo.");
   await pointAt(page, allergy);
   await wait(3500);
   await allergy.click();
@@ -297,7 +297,7 @@ async function overviewStory(page, letter, caption) {
   await documents.getByRole("heading", { name: "Aceitos (1)" }).waitFor();
   await pointAt(page, documents.getByRole("heading", { name: "Aceitos (1)" }));
   await wait(3000);
-  caption("Agora uma checagem de ibuprofeno para a mesma pessoa.", "Now an ibuprofen check for the same person.");
+  caption("Agora uma checagem de ibuprofeno para a mesma pessoa.", "Now an ibuprofen check for the same person.", "Ahora, una comprobación de ibuprofeno para la misma persona.");
   await press(page, menu.getByRole("link", { name: "Checagem clínica" }));
   await settle(page);
   await wait(1200);
@@ -307,12 +307,12 @@ async function overviewStory(page, letter, caption) {
   await press(page, page.getByRole("button", { name: "Executar checagem" }));
   const blocked = page.getByRole("heading", { name: "Prescrição bloqueada" });
   await blocked.waitFor();
-  caption("A alergia recém-aceita bloqueia a prescrição, com a regra e a fonte.", "The allergy just accepted blocks the prescription, with its rule and source.");
+  caption("A alergia recém-aceita bloqueia a prescrição, com a regra e a fonte.", "The allergy just accepted blocks the prescription, with its rule and source.", "La alergia recién aceptada bloquea la prescripción, con su regla y su fuente.");
   await pointAt(page, blocked);
   await wait(5000);
   await page.mouse.wheel(0, 420);
   await wait(4500);
-  caption("O mesmo sistema em tema escuro.", "The same system in the dark theme.");
+  caption("O mesmo sistema em tema escuro.", "The same system in the dark theme.", "El mismo sistema en tema oscuro.");
   await page.evaluate(() => scrollTo({ top: 0, behavior: "smooth" }));
   await wait(600);
   await press(page, page.locator("details > summary").first());
@@ -433,7 +433,10 @@ try {
   await page.getByLabel("Selecionar idioma").selectOption("en-US");
   await page.getByRole("heading", { name: /^Hello,/ }).waitFor();
   await screenshot(page, "dashboard-en-US");
-  await page.getByLabel("Select language").selectOption("pt-BR");
+  await page.getByLabel("Select language").selectOption("es-ES");
+  await page.getByRole("heading", { name: /^Hola,/ }).waitFor();
+  await screenshot(page, "dashboard-es-ES");
+  await page.getByLabel("Seleccionar idioma").selectOption("pt-BR");
   await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
 
   await navigate(page, "/patients/1");
@@ -503,6 +506,8 @@ try {
     ["admin", "/finance?tab=reports", "finance-report"],
     ["admin", "/stock", "stock"],
     ["escuta", "/organization", "subscription"],
+    ["farmacia", "/account/security", "connection-request"],
+    ["admin", "/organization", "connections"],
   ]) {
     await login(page, role);
     await navigate(page, route);
@@ -531,6 +536,17 @@ try {
       await page.getByRole("dialog").getByText("Recebimento", { exact: true }).waitFor();
     }
     if (name === "subscription") await page.getByRole("region", { name: "Assinatura do Prescripta" }).evaluate((panel) => { panel.scrollIntoView(); window.scrollBy(0, -96); });
+    if (name === "connection-request") {
+      // O código aparece nesta tela: preenche o pedido, sem guardar a imagem dela.
+      await page.getByRole("button", { name: "Pedir conexão" }).click();
+      await page.getByLabel("Nome do outro sistema").fill("Prontuário Simulado");
+      await page.getByLabel("Para que serve").fill("Conferir prescrições de teste antes de assinar");
+      for (const box of await page.getByRole("region", { name: "Conexões com outros sistemas" }).getByRole("checkbox").all()) await box.check();
+      await page.getByRole("button", { name: "Enviar pedido" }).click();
+      await page.getByLabel("Código de acesso").waitFor();
+      continue;
+    }
+    if (name === "connections") await page.getByRole("button", { name: "Aprovar Prontuário Simulado" }).evaluate((button) => button.scrollIntoView({ block: "center" }));
     if (name === "organization-switch") {
       await page.locator("details > summary").first().click();
       await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();

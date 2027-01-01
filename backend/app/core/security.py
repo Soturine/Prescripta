@@ -8,7 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 import jwt
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from jwt import InvalidTokenError
 from pwdlib import PasswordHash
 
@@ -100,3 +100,22 @@ def matching_totp_counter(code: str | None, encrypted_secret: str | None) -> int
         if hmac.compare_digest(f"{value:06d}", code):
             return counter + offset
     return None
+
+
+def secret_fingerprint() -> str:
+    """Diz se duas instalações usam a mesma chave, sem mostrar a chave."""
+
+    return hmac.new(settings.secret_key.encode(), b"installation", hashlib.sha256).hexdigest()
+
+
+def seal(text: str) -> str:
+    """Cifra o que o navegador só transporta. A hora vai junto, para poder vencer."""
+
+    return _sensitive_fernet().encrypt(text.encode()).decode("ascii")
+
+
+def unseal(sealed: str, max_age_seconds: int) -> str:
+    try:
+        return _sensitive_fernet().decrypt(sealed.encode(), ttl=max_age_seconds).decode()
+    except InvalidToken as exc:
+        raise ValueError("Conteúdo inválido ou vencido.") from exc

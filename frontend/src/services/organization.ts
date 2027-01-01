@@ -2,6 +2,7 @@ import axios from "axios";
 
 import type { LoginResponse } from "../types/auth";
 import type {
+  CountryProfile,
   Invitation,
   InvitationIssued,
   InvitationPreview,
@@ -33,8 +34,11 @@ export const previewInvitation = async (token: string) =>
 export const acceptInvitation = async (payload: Confirmation & { token: string; new_password?: string }) =>
   (await api.post<LoginResponse>("/auth/invitations/accept", payload)).data;
 
-export const updateOrganization = async (payload: Pick<Organization, "name" | "kind" | "timezone" | "locale">) =>
+export const updateOrganization = async (payload: Pick<Organization, "name" | "kind" | "country" | "timezone" | "locale">) =>
   (await api.patch<Organization>("/organization", payload)).data;
+
+export const fetchCountries = async () =>
+  (await api.get<{ version: string; reviewed: boolean; items: CountryProfile[] }>("/organization/countries")).data;
 
 export const fetchPlanUsage = async () => (await api.get<PlanUsage>("/organization/plan")).data;
 

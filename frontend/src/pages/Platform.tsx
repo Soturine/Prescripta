@@ -26,9 +26,11 @@ import {
   updatePlatformStatus,
 } from "../services/organization";
 import {
+  COUNTRIES,
   LIMITS,
   MODULES,
   ORGANIZATION_KINDS,
+  type Country,
   type Module,
   type OrganizationKind,
   type OrganizationStatus,
@@ -46,7 +48,7 @@ const NEXT: Record<OrganizationStatus, OrganizationStatus[]> = {
   purged: [],
 };
 const TONES = { active: "success", suspended: "warning", archived: "neutral", deletion_requested: "danger", purged: "neutral" } as const;
-const NEW = { id: "", name: "", kind: "multiprofessional" as OrganizationKind, plan: "clinic", admin_name: "", admin_email: "" };
+const NEW = { id: "", name: "", kind: "multiprofessional" as OrganizationKind, country: "BR" as Country, plan: "clinic", admin_name: "", admin_email: "" };
 
 const TABS = ["organizations", "billing"] as const;
 
@@ -147,6 +149,11 @@ function CreateOrganization({ onChange, plans }: { onChange: () => Promise<void>
       <FormField label={t("organization.kind")}>
         <select className="field" onChange={(event) => setForm({ ...form, kind: event.target.value as OrganizationKind })} value={form.kind}>
           {ORGANIZATION_KINDS.map((kind) => <option key={kind} value={kind}>{t(`organization.kinds.${kind}`)}</option>)}
+        </select>
+      </FormField>
+      <FormField hint={t("platform.countryHint")} label={t("organization.country")}>
+        <select className="field" onChange={(event) => setForm({ ...form, country: event.target.value as Country })} value={form.country}>
+          {COUNTRIES.map((country) => <option key={country} value={country}>{t(`countries.${country}`)}</option>)}
         </select>
       </FormField>
       <PlanSelect onChange={(plan) => setForm({ ...form, plan })} plans={plans} value={form.plan} />

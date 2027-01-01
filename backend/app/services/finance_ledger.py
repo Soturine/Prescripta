@@ -26,6 +26,7 @@ from app.database.finance_models import (
     FinanceStatementLineModel,
 )
 from app.database.models import PatientModel, UserModel
+from app.domain.country import profile_of
 from app.domain.finance import (
     Account,
     EntryKind,
@@ -58,7 +59,10 @@ class Ledger:
 
     def settings(self) -> FinanceSettingsModel:
         return self.db.get(FinanceSettingsModel, self.institution_id) or FinanceSettingsModel(
-            institution_id=self.institution_id, currency="BRL", last_number=0, closed_through=None
+            institution_id=self.institution_id,
+            currency=profile_of(self.user.institution.country).currency,
+            last_number=0,
+            closed_through=None,
         )
 
     def lock(self) -> FinanceSettingsModel:

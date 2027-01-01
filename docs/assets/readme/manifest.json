@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "1.8.0",
   "generator": "scripts/build-readme-assets.mjs",
   "assets": [
     {
@@ -11,10 +11,10 @@
     },
     {
       "file": "demo.gif",
-      "bytes": 1279705,
+      "bytes": 1490030,
       "width": 566,
       "height": 560,
-      "sha256": "4e1dbde9f0d7702d645d444b52b6786afc4f1c0eb2119a5681ef7dba7fdbc9dd"
+      "sha256": "07a9e52f76867d236131ffbbb7dc9f924e6d85e244cee027467e82792254697c"
     },
     {
       "file": "document-review.png",

@@ -7,7 +7,7 @@ import { config as configureZod } from "zod";
 
 import App from "../src/App";
 import { AuthProvider } from "../src/context/AuthContext";
-import i18n, { normalizeLocale, selectLocale } from "../src/i18n";
+import i18n, { currentLocale, localeReady, normalizeLocale, selectLocale } from "../src/i18n";
 import "../src/i18n/validation";
 import { http as portalApi } from "../src/portal/client";
 import PortalApp from "../src/portal/PortalApp";
@@ -51,6 +51,22 @@ const TEXT = {
     site: "Back to the website",
     licenses: "Licenses of what is downloaded",
   },
+  es: {
+    label: "Aviso de la demostración",
+    notice: "Demostración: no introduzca datos reales.",
+    restart: "Empezar de nuevo",
+    asPatient: "Ver como paciente",
+    asStaff: "Ver como equipo",
+    title: "Preparando la demostración",
+    about: "El sistema entero funciona en esta pestaña, sin servidor. Lo que haga se queda aquí y desaparece al recargar. Es un proyecto educativo: no lo use para decidir un tratamiento.",
+    download: "Descargando el sistema, unos 20 MB la primera vez",
+    start: "Poniendo en marcha las reglas y creando los pacientes ficticios",
+    failed: "La demostración no se ha abierto en este navegador",
+    failedHint: "Compruebe la conexión, actualice el navegador o pruebe en un ordenador.",
+    retry: "Intentar de nuevo",
+    site: "Volver al sitio",
+    licenses: "Licencias de lo que se descarga",
+  },
 };
 
 // A política de segurança desta página não permite gerar código.
@@ -60,9 +76,9 @@ watchTheme();
 // O site abre a demonstração no idioma da página de origem; depois vale a escolha feita aqui dentro.
 const asked = normalizeLocale(new URLSearchParams(window.location.search).get("lang") ?? "");
 if (asked) {
-  void selectLocale(asked);
+  await selectLocale(asked).catch(() => undefined);
   window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-}
+} else await localeReady;
 document.documentElement.lang = i18n.resolvedLanguage ?? "pt-BR";
 
 type State = { step: "download"; percent: number } | { step: "start" | "ready" | "failed" };
@@ -104,9 +120,9 @@ function trackHeight(bar: HTMLElement | null) {
 }
 
 function Demo() {
-  const { i18n: { language } } = useTranslation();
-  const english = language.startsWith("en");
-  const text = english ? TEXT.en : TEXT.pt;
+  useTranslation();
+  const language = currentLocale().slice(0, 2) as keyof typeof TEXT;
+  const text = TEXT[language];
   const [state, setState] = useState<State>({ step: "download", percent: 0 });
   const portal = useSyncExternalStore(watchAddress, onPortal);
 
@@ -142,7 +158,7 @@ function Demo() {
               </div>
             )}
           <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <a className="underline underline-offset-4" href={english ? "../en/" : "../"}>{text.site}</a>
+            <a className="underline underline-offset-4" href={language === "pt" ? "../" : `../${language}/`}>{text.site}</a>
             <a className="underline underline-offset-4" href="./licenses/demo.txt">{text.licenses}</a>
           </p>
         </main>

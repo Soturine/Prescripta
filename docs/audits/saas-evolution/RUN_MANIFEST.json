@@ -393,6 +393,105 @@
    "target": "10047c8",
    "findings": 26,
    "high": 6
+  },
+  {
+   "id": "V18-SQLITE",
+   "tool": "pytest com SQLite",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "0e04b83, com a data UTC já em 2027",
+   "passed": 1870,
+   "failed": 0,
+   "skipped": 35
+  },
+  {
+   "id": "V18-PG",
+   "tool": "pytest com PostgreSQL 18.7",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "0e04b83, com a data UTC já em 2027",
+   "passed": 1905,
+   "failed": 0,
+   "failure": "A rodada anterior passou da meia-noite UTC de 2026-12-31 e teve 7 erros: INT-26. Depois da correção, 5 testes de um arquivo que repetia o defeito no preparo foram corrigidos e rodados de novo."
+  },
+  {
+   "id": "V18-UI",
+   "tool": "vitest com cobertura",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "695a76a",
+   "passed": 308,
+   "failed": 0
+  },
+  {
+   "id": "V18-E2E",
+   "tool": "Playwright com axe",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "6972308",
+   "passed": 75,
+   "failed": 2,
+   "skipped": 2,
+   "failure": "INT-24, corrigido em 695a76a; os cinco testes das telas mudadas foram repetidos e passaram"
+  },
+  {
+   "id": "V18-DEMO",
+   "tool": "Playwright na demonstração do navegador",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "6972308",
+   "passed": 7,
+   "failed": 0
+  },
+  {
+   "id": "V18-AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "sha": "80fdc5d",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.7.0"
+  },
+  {
+   "id": "V18-CR",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "modules": {
+    "cds_hooks.py": [
+     489,
+     437
+    ],
+    "country.py": [
+     228,
+     209
+    ]
+   },
+   "planned": 717,
+   "detected": 646,
+   "survived_in_annotations": 33,
+   "survived_other": 38
+  },
+  {
+   "id": "V18-DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "duplication": 134,
+    "complexity": 98,
+    "unreferenced": 25,
+    "other": 2
+   }
+  },
+  {
+   "id": "V18-NEG",
+   "tool": "pytest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "b5dc9a0",
+   "controls": 69,
+   "detected_first": 61,
+   "detected": 69,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "V18-REVIEW",
+   "tool": "revisão independente por outro agente",
+   "class": "AGENT_LED_METHOD",
+   "target": "a830599",
+   "findings": 14
   }
  ],
  "rebuilt_commits": {

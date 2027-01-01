@@ -34,7 +34,8 @@
   "locale": {
     "pt-BR": "Português (Brasil)",
     "en-US": "English (United States)",
-    "selectorLabel": "Select language"
+    "selectorLabel": "Select language",
+    "es-ES": "Español (España)"
   },
   "nav": {
     "sections": {
@@ -1583,7 +1584,12 @@
     "subscription_synced": "Subscription updated by the provider",
     "platform_billing_price_added": "Created a plan price",
     "platform_billing_price_retired": "Retired a plan price",
-    "platform_billing_reconciled": "Checked subscriptions with the provider"
+    "platform_billing_reconciled": "Checked subscriptions with the provider",
+    "connection_requested": "Requested a connection for another system",
+    "connection_approved": "Approved a connection for another system",
+    "connection_revoked": "Ended a connection of another system",
+    "connection_read": "Another system read patient data",
+    "connection_feedback": "Another system reported what it did with the alert"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -1807,7 +1813,9 @@
     "capabilitiesOf": "Permissions of {{name}}",
     "user": "user",
     "resetMfa": "Reset second factor",
-    "confirmMfaReset": "Reset the second factor for {{name}}? Open sessions for that account will end and sign-in will ask only for the password."
+    "confirmMfaReset": "Reset the second factor for {{name}}? Open sessions for that account will end and sign-in will ask only for the password.",
+    "frontDesk": "Also runs the front desk",
+    "frontDeskBody": "For a small practice, where the professional also books, takes payments and invites patients to the portal. Whoever books sees the schedule of the whole team."
   },
   "aiSettings": {
     "title": "AI settings",
@@ -2197,6 +2205,7 @@
     "mappedPayload": "Mapped data",
     "acceptImport": "Accept import",
     "rejectImport": "Reject import",
+    "rejectReason": "Reason for rejecting",
     "accept": "Accept",
     "reject": "Reject",
     "reconciliation": "Item-by-item reconciliation",
@@ -2794,7 +2803,13 @@
     "internal_record_number": "Internal record",
     "external_system_id": "External system",
     "CPF": "CPF",
-    "CNS": "CNS"
+    "CNS": "CNS",
+    "hospital_record_number": "Hospital record",
+    "insurance_member_number": "Insurance member number",
+    "passport": "Passport",
+    "DNI": "DNI",
+    "NIE": "NIE",
+    "CIP": "CIP (health card)"
   },
   "clinicalStates": {
     "present": "Yes",
@@ -2881,7 +2896,7 @@
       "purged": "Deleted"
     },
     "export": "Export and close",
-    "exportDescription": "The file holds everything that belongs to the organization: health records, restricted notes, documents, schedule and audit trail. Keep it in a protected place. The export is recorded in the audit trail.",
+    "exportDescription": "The file holds everything that belongs to the organization: health records, documents, schedule and audit trail. Restricted psychology records leave without their text. Keep it in a protected place. The export is recorded in the audit trail.",
     "passwordHint": "Asked again because this involves every health record.",
     "exportAction": "Export everything",
     "exporting": "Preparing the file...",
@@ -2891,7 +2906,9 @@
     "undoDeletion": "Undo the request",
     "reason": "Reason",
     "askDeletion": "Request deletion",
-    "confirmDeletion": "Request deletion of {{name}}? Nobody will be able to change anything while the request is open."
+    "confirmDeletion": "Request deletion of {{name}}? Nobody will be able to change anything while the request is open.",
+    "country": "Country",
+    "countryHint": "Sets the patient documents. It does not change the language, time zone or currency already chosen."
   },
   "invitations": {
     "title": "Invitations",
@@ -2961,7 +2978,8 @@
       "deletion_requested": "Request deletion",
       "purged": "Delete"
     },
-    "inviteAdmin": "Send the administrator invitation again"
+    "inviteAdmin": "Send the administrator invitation again",
+    "countryHint": "Suggests language, time zone and currency. The organization can change them later."
   },
   "organizationErrors": {
     "last_administrator": "Invite another administrator before making this change.",
@@ -4417,5 +4435,92 @@
     "confirmLater": "Change to {{plan}}, {{price}}? It applies from {{date}}, when the paid period ends.",
     "confirmEnd": "Cancel now? Since the payment did not go through, the subscription ends now and the open invoice is voided. You can create and change things until {{date}}; after that, only reading and exporting.",
     "unconfirmed": "The renewal has not been confirmed yet"
+  },
+  "countries": {
+    "BR": "Brazil",
+    "ES": "Spain",
+    "US": "United States",
+    "ZZ": "Another country"
+  },
+  "foreignCatalog": {
+    "title": "Medications and doses are from Brazil",
+    "body": "Names, presentations and dose limits differ between countries. Check the official source of your country: here, a prescription based on a Brazilian rule never shows as allowed without review."
+  },
+  "identifiers": {
+    "add": "Add document",
+    "title": "Add document",
+    "hint": "No document is required. Once saved, only the end of the number is shown.",
+    "type": "Type",
+    "value": "Number",
+    "save": "Save document",
+    "refused": "The document was not saved. Check the type and the digits."
+  },
+  "connections": {
+    "title": "Connections with other systems",
+    "mineDescription": "A connected system acts on your behalf: it sees only your patients and only what you tick. Emergency access does not apply to it.",
+    "allDescription": "No connection works before you approve it. Every reading is kept in the audit log.",
+    "loadError": "The connections could not be loaded",
+    "empty": "No connected system.",
+    "about": "On behalf of {{owner}}, until {{date}}.",
+    "used": "Last used: {{date}}.",
+    "neverUsed": "Not used yet.",
+    "states": {
+      "waiting": "Waiting for approval",
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Ended"
+    },
+    "ask": "Request a connection",
+    "name": "Name of the other system",
+    "days": "Valid for, in days",
+    "purpose": "What it is for",
+    "purposeHint": "State the purpose and the authorization behind it.",
+    "may": "The system will be able to",
+    "send": "Send request",
+    "token": "Access code",
+    "tokenHint": "Copy it now: it is not shown again. It only works after the administration approves it.",
+    "approve": "Approve",
+    "approveOf": "Approve {{name}}",
+    "revoke": "End",
+    "revokeOf": "End {{name}}",
+    "confirmRevoke": "End {{name}}? The code stops working at once and cannot be restored.",
+    "scopes": {
+      "user_Patient_rs": "Read name and date of birth",
+      "user_AllergyIntolerance_rs": "Read allergies",
+      "user_Condition_rs": "Read health conditions",
+      "user_MedicationStatement_rs": "Read current medications",
+      "import_Bundle_c": "Send data for the team to review",
+      "cds_order_sign": "Check a prescription before it is signed"
+    },
+    "errors": {
+      "scope_above_person": "The connection cannot do what you cannot do yourself.",
+      "not_waiting": "This connection was already approved, has expired or was ended.",
+      "not_found": "Connection not found.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Try again."
+    }
+  },
+  "smart": {
+    "title": "Fetch from another record system",
+    "description": "You sign in to the other system, choose the patient and authorize. The data comes back for review and nothing enters the chart by itself. For testing only, with made-up data.",
+    "issuer": "Other system",
+    "go": "Go to the other system",
+    "back": "Back to imports",
+    "receiving": "Receiving data from the other system",
+    "denied": "The other system did not authorize it. Nothing was fetched.",
+    "off": "No test system is configured in this installation.",
+    "errors": {
+      "issuer_unknown": "This system is not in the test list of this installation.",
+      "server_refused": "The other system did not answer as expected. Nothing was fetched.",
+      "trip_invalid": "The authorization expired or started in another tab. Start again.",
+      "no_patient": "The other system did not say which patient it is.",
+      "too_many": "There are too many records to fetch at once. Nothing was fetched.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Start again."
+    }
+  },
+  "portugueseText": {
+    "title": "Texts in Portuguese",
+    "body": "The explanations of the rules and the reports are written in Portuguese. Codes, doses and units are the same."
   }
 }

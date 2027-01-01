@@ -22,6 +22,7 @@ pedir um horário como paciente, voltar e aprovar como recepção. As duas entra
 | Banco | SQLite na memória, com os pacientes fictícios do projeto |
 | IA externa | Desligada; ninguém consegue gravar chave ou trocar de provedor |
 | Comparações estatísticas da Pesquisa | Indisponíveis: as bibliotecas são pesadas demais para a página |
+| Conexões com outros sistemas | Dá para pedir, aprovar e encerrar. O código não funciona, porque não há servidor para recebê-lo |
 | Endereços de convite | Só funcionam na mesma aba: outra aba é outro banco |
 | Leitura de PDF | O mesmo leitor, isolado pela aba em vez de um processo separado |
 | Criptografia de campos | Sem sigilo, porque só há dado fictício na memória da própria pessoa |

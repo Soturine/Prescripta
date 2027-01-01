@@ -547,7 +547,7 @@ export default function Research() {
                       />
                     </div>
                     <TechnicalDetails label={t("research.advancedJson")} copyValue={JSON.stringify(cohort, null, 2)}>
-                      <pre className="mt-2 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
+                      <pre className="mt-2 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink" tabIndex={0}>
                         {JSON.stringify(cohort, null, 2)}
                       </pre>
                     </TechnicalDetails>
@@ -1227,7 +1227,7 @@ function EvidencePanel({
             <summary className="cursor-pointer text-sm font-bold text-emerald-900">
               {t("research.packageReady")}: {item.content_hash.slice(0, 12)}
             </summary>
-            <pre className="mt-2 overflow-auto text-xs">
+            <pre className="mt-2 overflow-auto text-xs" tabIndex={0}>
               {JSON.stringify(item.manifest, null, 2)}
             </pre>
           </details>
@@ -1236,7 +1236,7 @@ function EvidencePanel({
           <summary className="cursor-pointer text-sm font-bold text-ocean">
             {t("research.provenance")}
           </summary>
-          <pre className="mt-2 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
+          <pre className="mt-2 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink" tabIndex={0}>
             {JSON.stringify(
               workspace.analysis_runs[0]?.provenance ?? {},
               null,
@@ -1276,7 +1276,7 @@ function EvidencePanel({
           {t("research.generateProposal")}
         </button>
         {copilotResult ? (
-          <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink">
+          <pre className="mt-4 max-h-80 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink" tabIndex={0}>
             {JSON.stringify(copilotResult, null, 2)}
           </pre>
         ) : null}

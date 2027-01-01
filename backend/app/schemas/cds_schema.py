@@ -70,6 +70,18 @@ class CDSPrescriptionCheckRequest(BaseModel):
     observations: list[dict] = Field(default_factory=list, max_length=100)
     persist: bool = False
 
+    def medications_in_play(self) -> list[str]:
+        return list(self.current_medications or [])
+
+
+class CDSPrescriptionCheckAmongOrders(CDSPrescriptionCheckRequest):
+    """Pedido assinado junto com outros. Eles contam na interação e não preenchem a lista de uso."""
+
+    other_orders: list[str] = Field(default_factory=list)
+
+    def medications_in_play(self) -> list[str]:
+        return [*super().medications_in_play(), *self.other_orders]
+
 
 class CDSObservationsEvaluation(BaseModel):
     status: Literal["none_received", "not_evaluated"]

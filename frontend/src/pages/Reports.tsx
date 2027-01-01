@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
+import PortugueseTextNotice from "../components/PortugueseTextNotice";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import {
   downloadAuditReport,
@@ -94,6 +95,7 @@ export default function Reports() {
           {t("reportsPage.description")}
         </p>
       </header>
+      <PortugueseTextNotice />
 
       {isLoading ? <LoadingState label={t("reportsPage.loading")} /> : null}
       {!isLoading && reports.length === 0 ? (
@@ -271,7 +273,7 @@ function ReportDetail({
 
       <div className="mt-4">
         <TechnicalDetails copyValue={JSON.stringify(report.metadata_json, null, 2)}>
-          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink">
+          <pre className="max-h-64 overflow-auto rounded-lg bg-code p-4 text-xs text-code-ink" tabIndex={0}>
             {JSON.stringify(report.metadata_json, null, 2)}
           </pre>
         </TechnicalDetails>

@@ -583,3 +583,48 @@ existe é o arquivo para o contador, com contas, valores e moeda.
 
 Consequência: um emissor entra por país, com fonte oficial vigente, ambiente de teste do órgão, credencial de quem emite e
 versão da regra gravada em cada documento.
+
+## ADR 046 — País não é idioma, e regra estrangeira não conclui
+
+Contexto: o catálogo de medicamentos é brasileiro. Traduzir a tela para o espanhol não o torna válido na Espanha, e quem
+trabalha em Madri pode preferir a interface em inglês.
+
+Decisão: a organização tem um país, separado de idioma, fuso e moeda. O país só sugere os outros três na criação e define os
+documentos conferidos. Os perfis têm versão e dizem que ninguém da área os revisou. Quando a regra vem de um país diferente do
+da organização, a conferência marca a origem como não avaliada: bloqueios continuam valendo, mas nenhum resultado sai
+favorável. Documento nunca é obrigatório; o dígito é conferido só quando uma pessoa digita.
+
+Consequência: fora do Brasil o sistema serve hoje para agenda, registros e financeiro. Um catálogo de outro país exige fonte
+oficial, licença e revisão profissional de lá. O que cada profissão pode prescrever também não é presumido.
+
+## ADR 047 — Outro sistema age em nome de uma pessoa
+
+Contexto: uma chave de API da organização alcançaria todos os pacientes, e ninguém saberia quem responde por ela.
+
+Decisão: quem pede a conexão empresta a ela, no máximo, o que já pode fazer. A administração aprova, há prazo, e o código
+aparece uma vez; o banco guarda só o resumo. A cada pedido o acesso da pessoa é conferido de novo, e acesso de emergência não
+passa para a conexão. O que chega de fora entra como proposta para revisão. Em dado que falta, a resposta diz que falta.
+
+Consequência: quem sai da equipe leva junto as conexões que pediu. Um serviço que precise continuar deve ser pedido de novo por
+outra pessoa.
+
+## ADR 048 — SMART App Launch só para teste
+
+Contexto: buscar dados em outro prontuário exige registro do aplicativo, contrato e avaliação de segurança em cada
+instituição.
+
+Decisão: o cliente existe, com PKCE, endereços fixos na configuração e volta presa à pessoa e ao navegador que saiu. O acesso
+recebido é usado uma vez e descartado. Fora do modo local, a API não inicia com ele ligado. Não há alegação de conformidade.
+
+Consequência: dá para desenvolver e testar o caminho inteiro. Ligá-lo a um prontuário real é outra decisão.
+
+## ADR 049 — Mudar de instalação mantém os números
+
+Contexto: há referências a registros em textos, na auditoria e em resumos criptográficos. Renumerar na chegada quebraria essas
+ligações sem avisar.
+
+Decisão: a transferência mantém os números e por isso só entra em instalação vazia, da mesma versão. Ela leva também o texto
+restrito, porque perder parte do prontuário na mudança seria pior; em troca, só sai para outro comando, que deve cifrar. Senhas,
+segundo fator, conexões e assinatura ficam. Quem recebe confere tudo antes de gravar.
+
+Consequência: não dá para juntar duas organizações vindas de lugares diferentes em uma instalação já em uso.
