@@ -97,6 +97,7 @@ def test_what_it_does_not_understand_is_refused(manager: Clinic, changes: dict[s
 def test_only_who_manages_templates_adds_or_takes_a_pack(clinic: Clinic) -> None:  # noqa: F811
     assert _install(clinic, _pack("A")).status_code == 403
     assert _install(clinic, _pack("A"), "reception").status_code == 403
+    assert "A" not in _titles(clinic)
 
 
 def test_what_leaves_can_enter_somewhere_else(manager: Clinic) -> None:

@@ -28,6 +28,7 @@ from app.cli.webhooks import send_all
 from app.database.connection_models import ApiConnectionModel
 from app.database.models import (
     AuditEventModel,
+    BreakGlassAccessModel,
     CareTeamMembershipModel,
     ClinicalImportBatchModel,
     PatientAccessGrantModel,
@@ -177,6 +178,8 @@ def test_only_the_administration_chooses_where_notices_go(
         ("https://ehr.example.org/avisos#x", "address_invalid"),
         ("https://[ehr.example.org/avisos", "address_invalid"),
         ("ftp://ehr.example.org/avisos", "address_invalid"),
+        ("https://ehr.example.org/notificações", "address_invalid"),
+        ("https://ehr.example.org/meus avisos", "address_invalid"),
     ],
 )
 def test_the_address_must_be_one_the_operator_allowed(
@@ -226,9 +229,14 @@ def test_another_organization_does_not_reach_this_one(notices: Notices) -> None:
     db.get(WebhookModel, 1).institution_id = "outra"
     db.get(ApiConnectionModel, notices.outside.id).institution_id = "outra"
     db.commit()
-    assert notices.save().status_code == 404
+    assert notices.save(url=notices.receiver.url + "/outro").status_code == 404
     assert notices.call("GET", "/deliveries").status_code == 404
     assert notices.call("DELETE").status_code == 404
+    clinic_ = notices.outside.clinic
+    listed = clinic_.client.get("/api/connections/webhooks", headers=clinic_.headers["admin"])
+    assert listed.json()["webhooks"] == []
+    db.expire_all()
+    assert db.get(WebhookModel, 1).url == notices.receiver.url
 
 
 # Fila -------------------------------------------------------------------------------------
@@ -274,6 +282,19 @@ def test_the_sender_of_a_batch_learns_it_was_reviewed(notices: Notices) -> None:
         batch.status = "accepted"
     db.commit()
     assert [item.subject for item in notices.queue()] == [f"import/{mine.id}"]
+    # Quem pediu a conexão já não revisa envios.
+    connection.user.capabilities = ["patient.read"]
+    db.commit()
+    assert notices.send() == {"dropped": 1}
+    assert notices.queue()[0].problem == "no_access"
+
+
+def test_what_nobody_asked_for_does_not_enter_the_queue(notices: Notices) -> None:
+    db = notices.outside.db
+    db.scalar(select(WebhookModel)).events = ["import.reviewed"]
+    db.commit()
+    notices.change_patient(allergies=["Dipirona"])
+    assert notices.queue() == []
 
 
 # Entrega ----------------------------------------------------------------------------------
@@ -367,6 +388,8 @@ def test_gone_means_stop_at_once(notices: Notices) -> None:
         ("capability", "no_access"),
         ("patient", "no_access"),
         ("scope", "no_access"),
+        ("module", "no_access"),
+        ("emergency", "no_access"),
         ("age", "too_old"),
     ],
 )
@@ -386,6 +409,8 @@ def test_losing_access_ends_the_notice_too(notices: Notices, ends: str, problem:
         connection.user.capabilities = ["prescription.check"]
     elif ends == "scope":
         connection.scopes = ["cds/order-sign"]
+    elif ends == "module":
+        connection.user.institution.module_overrides = {"records": False}
     elif ends == "age":
         notices.queue()[0].created_at = now - timedelta(days=8)
     else:
@@ -394,6 +419,17 @@ def test_losing_access_ends_the_notice_too(notices: Notices, ends: str, problem:
                 select(model).where(model.patient_id == notices.outside.patient)
             ):
                 record.revoked_at = now
+        if ends == "emergency":
+            # A pessoa ainda vê o paciente por alguns minutos. O outro sistema, não.
+            db.add(
+                BreakGlassAccessModel(
+                    institution_id="demo", user_id=connection.user_id,
+                    patient_id=notices.outside.patient, capability="patient.read",
+                    purpose="treatment", reason="Urgência fictícia", status="active",
+                    started_at=now - timedelta(minutes=1), expires_at=now + timedelta(minutes=15),
+                    idempotency_key="urgencia-ficticia",
+                )
+            )  # fmt: skip
     db.commit()
     assert notices.send() == {"dropped": 1}
     assert (notices.queue()[0].problem, notices.receiver.received) == (problem, [])
@@ -620,6 +656,7 @@ def test_a_key_that_looks_like_a_connection_is_refused_and_never_breaks_a_review
         },
     )  # fmt: skip
     assert answer.status_code == 422
+    assert "idempotency_key" in answer.text
     # Um lote antigo pode ter uma chave assim.
     batch = ClinicalImportBatchModel(
         institution_id="demo", source_system="x", source_type="fhir_bundle",
