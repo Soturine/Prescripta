@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.database.models import AuditEventModel
+from app.database.models import AuditEventModel, PatientModel
 from app.domain.user import UserRole
 from app.repositories.audit_repository import AuditRepository
 from app.schemas.patient_schema import PatientCreate, age_on_date
@@ -58,7 +58,7 @@ def test_patient_and_medication_lists_are_server_paginated(
 
 
 def test_birth_date_removes_redundant_stored_age(
-    client: TestClient, create_test_user, auth_headers
+    client: TestClient, create_test_user, auth_headers, db_session
 ) -> None:
     create_test_user(role=UserRole.ADMIN)
     headers = auth_headers("admin@test.local", "Admin@12345")
@@ -82,7 +82,8 @@ def test_birth_date_removes_redundant_stored_age(
     )
 
     assert created.status_code == 201
-    assert created.json()["age"] is None
+    assert created.json()["age"] == 35
+    assert db_session.get(PatientModel, created.json()["id"]).age is None
     assert divergent_update.status_code == 422
 
 

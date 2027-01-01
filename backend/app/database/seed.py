@@ -1685,7 +1685,7 @@ def _seed_portal(db: Session) -> None:
     now = datetime.now(UTC)
     for patient in patients:
         if patient.birth_date is None and patient.age is not None:
-            patient.birth_date = date(now.year - patient.age, 1, 1)
+            patient.birth_date, patient.age = date(now.year - patient.age, 1, 1), None
     for service in db.scalars(
         select(ClinicServiceModel).where(ClinicServiceModel.institution_id == DEMO_INSTITUTION)
     ):

@@ -12,7 +12,7 @@ import re
 from base64 import b64encode
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -132,7 +132,6 @@ def scene(db_session: Session) -> dict[str, Any]:
     seed_demo_data(db)
     patient = db.scalar(sa.select(PatientModel).where(PatientModel.institution_id == "demo"))
     patient.name = "Marcador Zyx"
-    patient.birth_date = date(datetime.now(UTC).year - patient.age, 1, 1)
     everything = sorted(item.value for item in Capability)
     now = datetime.now(UTC)
     values = {
