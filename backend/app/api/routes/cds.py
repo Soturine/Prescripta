@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Annotated
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
@@ -57,7 +58,9 @@ def cds_prescription_check(
         )
 
     request_hash = canonical_sha256(payload.model_dump(mode="json"))
-    effective_key = (idempotency_key or f"auto-{request_hash}").strip()
+    # Sem chave, cada pedido é avaliado de novo: a mesma resposta guardada continuaria valendo
+    # depois de o catálogo ou a regra mudar.
+    effective_key = (idempotency_key or f"auto-{uuid4().hex}").strip()
     if not effective_key or len(effective_key) > 160:
         raise HTTPException(status_code=422, detail="Idempotency-Key inválida.")
     previous = _find_idempotent_response(db, current_user.id, effective_key)

@@ -17,6 +17,7 @@ from app.schemas.clinical_protocol_schema import (
 from app.services.institutional_protocol_service import (
     InstitutionalClinicalProtocolService,
     InstitutionalProtocolError,
+    ProtocolVersionClosedError,
 )
 
 router = APIRouter(prefix="/clinical-protocols", tags=["clinical-protocols"])
@@ -39,7 +40,13 @@ ProtocolReviewer = Annotated[
 
 
 def _unprocessable(exc: InstitutionalProtocolError) -> HTTPException:
-    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
+    closed = isinstance(exc, ProtocolVersionClosedError)
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT
+        if closed
+        else status.HTTP_422_UNPROCESSABLE_CONTENT,
+        detail=str(exc),
+    )
 
 
 @router.post(

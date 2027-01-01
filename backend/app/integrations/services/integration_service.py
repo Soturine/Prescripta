@@ -10,7 +10,12 @@ from sqlalchemy.orm import Session
 from app.database.models import (
     ClinicalImportBatchModel,
     ClinicalSourceRecordModel,
+    ConsentRecordModel,
     UserModel,
+)
+from app.integrations.services.clinical_reconciliation_service import (
+    ClinicalReconciliationService,
+    ReconciliationConflictError,
 )
 from app.integrations.services.consent_service import ConsentService
 from app.integrations.services.integration_audit_service import IntegrationAuditService
@@ -176,14 +181,49 @@ class IntegrationService:
             )
         )
 
+    def link_patient(
+        self, batch: ClinicalImportBatchModel, patient_id: int, user: UserModel
+    ) -> ClinicalImportBatchModel:
+        """Um lote recebido sem paciente espera alguém dizer de quem ele é."""
+
+        ClinicalReconciliationService(self.db).reserve(batch)
+        if batch.patient_id is not None:
+            raise ReconciliationConflictError("Este lote já pertence a um paciente.")
+        batch.patient_id = patient_id
+        if batch.consent_id and (
+            consent := self.db.get(ConsentRecordModel, batch.consent_id)
+        ):
+            consent.patient_id = patient_id
+        self.audit.record(
+            user=user,
+            patient_id=patient_id,
+            batch_id=batch.id,
+            action="clinical_import.linked",
+            source_system=batch.source_system,
+            details={},
+        )
+        self.db.flush()
+        return batch
+
     def accept_batch(
         self, batch: ClinicalImportBatchModel, user: UserModel
     ) -> ClinicalImportBatchModel:
+        """Encerra a revisão. O que entrou no cadastro foi decidido item a item."""
+
+        review = ClinicalReconciliationService(self.db)
+        review.reserve(batch)
+        items = review.build(batch).items if batch.patient_id else []
+        if waiting := sum(item.decision is None for item in items):
+            raise ReconciliationConflictError(
+                f"Falta decidir {waiting} item(ns) antes de encerrar o lote."
+            )
         batch.status = "accepted"
         batch.finished_at = datetime.now(UTC)
+        refused = {item.source_record_id for item in items if item.decision == "rejected"}
+        refused -= {item.source_record_id for item in items if item.decision == "accepted"}
         for record in self.list_records(batch.id):
-            record.accepted_by_user = True
-            record.rejected_reason = None
+            record.accepted_by_user = record.id not in refused
+            record.rejected_reason = "Itens recusados na revisão." if record.id in refused else None
         self.audit.record(
             user=user,
             patient_id=batch.patient_id,
@@ -203,6 +243,12 @@ class IntegrationService:
         *,
         reason: str | None = None,
     ) -> ClinicalImportBatchModel:
+        review = ClinicalReconciliationService(self.db)
+        review.reserve(batch)
+        if "accepted" in review.decisions(batch).values():
+            raise ReconciliationConflictError(
+                "Parte do lote já entrou no cadastro. Recuse os itens que faltam e encerre o lote."
+            )
         batch.status = "rejected"
         batch.finished_at = datetime.now(UTC)
         for record in self.list_records(batch.id):

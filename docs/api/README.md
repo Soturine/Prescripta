@@ -8,6 +8,14 @@ API. O contrato com o número real vai anexado à release do GitHub, com SHA-256
 A rota de checagem de prescrição recebe a posologia no objeto `dose` (quantidade, unidade, frequência, via e duração). Os
 campos estão em `MedicationDoseInputSchema`, no contrato, e em `backend/app/schemas/prescription_schema.py`.
 
+## Listas
+
+Lista que cresce vem em páginas (`page` e `page_size`, ou `limit` e `offset`), com o total no cabeçalho `X-Total-Count`.
+Em `GET /patients` e `GET /medications`, `q` procura sem diferenciar acento ou maiúscula.
+
+`PatientRead.revision` muda a cada gravação. Devolva-a em `expected_revision` ao editar: se a ficha mudou, a resposta é 409
+e nada é gravado.
+
 ## Compatibilidade
 
 `openapi-policy.json` aponta a tag de comparação e o hash do contrato dela. Rota, operação, schema, campo opcional ou

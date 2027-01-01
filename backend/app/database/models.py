@@ -26,6 +26,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.version import CLINICAL_POLICY_VERSION
 from app.database.session import Base
 from app.domain.document_review import rejected_entities
+from app.services.canonical_json import canonical_sha256
 
 
 class PatientModel(Base):
@@ -72,6 +73,14 @@ class PatientModel(Base):
     clinical_profile_completeness_score: Mapped[float] = mapped_column(
         Float, default=0, nullable=False
     )
+
+    @property
+    def revision(self) -> str:
+        """Impressão do que está gravado. Muda com qualquer edição, venha de onde vier."""
+
+        return canonical_sha256(
+            {column.name: getattr(self, column.name) for column in self.__table__.columns}
+        )[:16]
 
 
 class PatientPsychologicalContextModel(Base):

@@ -114,7 +114,7 @@ def test_fhir_import_is_idempotent_and_rejects_key_reuse(
     assert first.status_code == second.status_code == 200
     assert first.json()["id"] == second.json()["id"]
 
-    payload["bundle"]["entry"][0]["resource"]["id"] = "patient-2"
+    payload["bundle"]["entry"][0]["resource"]["birthDate"] = "1981-02-03"
     conflict = client.post("/api/integrations/fhir/import-bundle", headers=headers, json=payload)
     assert conflict.status_code == 400
     assert "Idempotency key" in conflict.json()["detail"]

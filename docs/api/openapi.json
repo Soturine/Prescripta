@@ -9737,6 +9737,20 @@
         "title": "IPTWConfig",
         "type": "object"
       },
+      "ImportPatientLink": {
+        "properties": {
+          "patient_id": {
+            "minimum": 1.0,
+            "title": "Patient Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "ImportPatientLink",
+        "type": "object"
+      },
       "ImportReviewRequest": {
         "properties": {
           "reason": {
@@ -18356,6 +18370,10 @@
             "title": "Reproductive Gynecologic Factors",
             "type": "array"
           },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
           "sex_for_dosing_calculation": {
             "anyOf": [
               {
@@ -18388,6 +18406,7 @@
         "required": [
           "name",
           "id",
+          "revision",
           "clinical_states"
         ],
         "title": "PatientRead",
@@ -18602,6 +18621,19 @@
               }
             ],
             "title": "Email"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`revision` lida antes de editar. Se o cadastro mudou depois, responde 409.",
+            "title": "Expected Revision"
           },
           "gastrointestinal_history": {
             "anyOf": [
@@ -19341,9 +19373,31 @@
             ],
             "title": "Medication Id"
           },
+          "medication_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication Name"
+          },
           "patient_id": {
             "title": "Patient Id",
             "type": "integer"
+          },
+          "patient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Name"
           },
           "pharmacist_user_id": {
             "title": "Pharmacist User Id",
@@ -30409,6 +30463,29 @@
                 }
               ],
               "title": "Review Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           },
           {
@@ -43254,6 +43331,79 @@
         ]
       }
     },
+    "/api/integrations/imports/{batch_id}/patient": {
+      "post": {
+        "operationId": "link_import_to_patient_api_integrations_imports__batch_id__patient_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPatientLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalImportBatchRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Import To Patient",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/api/integrations/imports/{batch_id}/reconciliation": {
       "get": {
         "operationId": "get_import_reconciliation_api_integrations_imports__batch_id__reconciliation_get",
@@ -44141,6 +44291,42 @@
         "operationId": "list_medications_api_medications_get",
         "parameters": [
           {
+            "description": "Marca, princípio ativo, outro nome ou classe.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Marca, princípio ativo, outro nome ou classe.",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "validation_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Validation Status"
+            }
+          },
+          {
             "in": "query",
             "name": "page",
             "required": false,
@@ -44424,6 +44610,29 @@
                 }
               ],
               "title": "Review Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           },
           {
@@ -46034,6 +46243,45 @@
       "get": {
         "operationId": "list_patients_api_patients_get",
         "parameters": [
+          {
+            "description": "Nome, alergia ou medicamento em uso.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nome, alergia ou medicamento em uso.",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "incomplete",
+                    "allergies"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filter"
+            }
+          },
           {
             "in": "query",
             "name": "page",
@@ -47823,6 +48071,29 @@
                 }
               ],
               "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           },
           {

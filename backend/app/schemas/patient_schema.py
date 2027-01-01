@@ -85,6 +85,11 @@ class PatientUpdate(BaseModel):
     adverse_reactions: list[str] | None = None
     clinical_notes: str | None = None
     confirmed_absent: list[ClinicalListField] | None = None
+    expected_revision: str | None = Field(
+        default=None,
+        max_length=64,
+        description="`revision` lida antes de editar. Se o cadastro mudou depois, responde 409.",
+    )
 
     @model_validator(mode="after")
     def reject_divergent_age(self) -> "PatientUpdate":
@@ -115,6 +120,7 @@ class PatientRead(PatientBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    revision: str
     clinical_profile_reviewed_at: datetime | None = None
     clinical_profile_completeness_score: float = 0
     clinical_profile_badge: str = "Perfil clínico incompleto"

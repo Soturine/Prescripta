@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -23,6 +23,14 @@ from app.services.narrative_guard import assert_doses_are_given
 from app.services.normalizer import normalize_text
 
 SOURCE_LIMIT = 12_000
+
+
+# O que o preenchimento sem IA escreve quando não sabe a classe. Nunca vira classe do catálogo.
+PENDING_CLASS = "pendente_de_revisao"
+
+
+class KnowledgeAlreadyReviewedError(ValueError):
+    pass
 
 
 class MedicationKnowledgePayload(BaseModel):
@@ -136,15 +144,16 @@ class MedicationKnowledgeService:
         )
         return created
 
-    def list_queue(
+    def queue_query(
         self, review_status: str | None = None
-    ) -> list[MedicationKnowledgeCurationModel]:
+    ) -> Select[tuple[MedicationKnowledgeCurationModel]]:
         stmt = select(MedicationKnowledgeCurationModel).order_by(
-            MedicationKnowledgeCurationModel.created_at.desc()
+            MedicationKnowledgeCurationModel.created_at.desc(),
+            MedicationKnowledgeCurationModel.id.desc(),
         )
         if review_status:
             stmt = stmt.where(MedicationKnowledgeCurationModel.review_status == review_status)
-        return list(self.db.scalars(stmt))
+        return stmt
 
     def review(
         self,
@@ -153,9 +162,11 @@ class MedicationKnowledgeService:
         *,
         user: UserModel,
     ) -> MedicationKnowledgeCurationModel:
-        item = self.db.get(MedicationKnowledgeCurationModel, item_id)
+        item = self.db.get(MedicationKnowledgeCurationModel, item_id, with_for_update=True)
         if item is None:
             raise ValueError("Item de curadoria não encontrado.")
+        if item.review_status != "pending_review":
+            raise KnowledgeAlreadyReviewedError("Este item já foi revisado.")
         final_payload = payload.edited_payload or item.extracted_payload or {}
         if payload.decision == "approve":
             item.review_status = "approved"
@@ -231,8 +242,8 @@ class MedicationKnowledgeService:
             dcb_name=payload.query.strip(),
             synonyms=aliases[:8],
             brand_names=[],
-            therapeutic_class="pendente_de_revisao",
-            therapeutic_classes=["pendente_de_revisao"],
+            therapeutic_class=PENDING_CLASS,
+            therapeutic_classes=[PENDING_CLASS],
             jurisdiction="BR",
             source_name=payload.source_name,
             source_url=payload.source_url,
@@ -284,9 +295,12 @@ class MedicationKnowledgeService:
         existing = self.db.scalar(
             select(ActiveIngredientModel).where(ActiveIngredientModel.normalized_name == normalized)
         )
-        therapeutic_classes = _as_list(payload.get("therapeutic_classes")) or _as_list(
-            payload.get("therapeutic_class")
-        )
+        therapeutic_classes = [
+            item
+            for item in _as_list(payload.get("therapeutic_classes"))
+            or _as_list(payload.get("therapeutic_class"))
+            if item != PENDING_CLASS
+        ]
         if existing is None:
             self.db.add(
                 ActiveIngredientModel(
@@ -301,9 +315,15 @@ class MedicationKnowledgeService:
                 )
             )
             return
-        existing.synonyms = _as_list(payload.get("synonyms"))
-        existing.therapeutic_classes = therapeutic_classes
-        existing.common_brands = _as_list(payload.get("brand_names"))
+        # A fonte nova acrescenta. O que ela não cita continua valendo: tirar um sinônimo ou uma
+        # classe faria o remédio deixar de ser reconhecido na alergia de alguém.
+        existing.synonyms = _with_new(existing.synonyms, _as_list(payload.get("synonyms")))
+        existing.therapeutic_classes = _with_new(
+            existing.therapeutic_classes, therapeutic_classes
+        )
+        existing.common_brands = _with_new(
+            existing.common_brands, _as_list(payload.get("brand_names"))
+        )
         existing.source = str(payload.get("source_name") or existing.source)
         existing.validation_status = "curated"
 
@@ -330,6 +350,15 @@ def _as_list(value: Any) -> list[str]:
     if not text:
         return []
     return [item.strip()[:180] for item in text.replace(";", ",").split(",") if item.strip()]
+
+
+def _with_new(existing: list[str] | None, incoming: list[str]) -> list[str]:
+    """Sem repetir o mesmo nome, e com cada um escrito como estava."""
+
+    names: dict[str, str] = {}
+    for item in [*(existing or []), *incoming]:
+        names.setdefault(normalize_text(item), item)
+    return list(names.values())
 
 
 def _number(value: Any) -> float | None:

@@ -412,8 +412,15 @@ class InvitationAcceptance:
             identity = IdentityModel(
                 email=invitation.email, hashed_password=hash_password(password)
             )
-            self.db.add(identity)
-            self.db.flush()
+            try:
+                with self.db.begin_nested():
+                    self.db.add(identity)
+            except IntegrityError as exc:
+                # A mesma pessoa aceitou outro convite neste instante. A senha de lá é a que vale.
+                raise OrganizationError(
+                    "account_just_created",
+                    "Este e-mail acabou de ganhar uma conta. Tente de novo com a senha dela.",
+                ) from exc
         elif not verify_password(password, identity.hashed_password):
             raise OrganizationError(
                 "wrong_password", "Este e-mail já tem conta. Use a senha dela para aceitar."

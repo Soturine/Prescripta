@@ -298,12 +298,6 @@ def test_granular_reconciliation_detects_conflict_and_records_item_decisions(
     assert payload["summary"]["conflicts"] >= 1
     assert any(item["badge"] == "conflito" for item in payload["items"])
 
-    safe = client.post(
-        f"/api/integrations/imports/{batch_id}/reconciliation/accept-safe",
-        headers=headers,
-    )
-    assert safe.status_code == 200
-
     conflict = next(item for item in payload["items"] if item["badge"] == "conflito")
     rejected = client.post(
         f"/api/integrations/imports/{batch_id}/reconciliation/items/{conflict['item_id']}/reject",
@@ -323,6 +317,12 @@ def test_granular_reconciliation_detects_conflict_and_records_item_decisions(
     )
     assert accepted.status_code == 200
     assert accepted.json()["decision"] == "accepted"
+
+    safe = client.post(
+        f"/api/integrations/imports/{batch_id}/reconciliation/accept-safe",
+        headers=headers,
+    )
+    assert safe.status_code == 200
 
     audit = client.get("/api/audit", headers=headers)
     assert any(

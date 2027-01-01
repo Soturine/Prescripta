@@ -265,7 +265,7 @@ BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     ("POST", "/api/integrations/json/import"): lambda s: IMPORT
     | {"patient_id": s["patient"], "payload": {"patient": {"name": "Pessoa Ficticia"}}},
     ("POST", "/api/integrations/csv/import"): lambda s: IMPORT
-    | {"patient_id": s["patient"], "csv_text": "name\nPessoa Ficticia\n"},
+    | {"patient_id": s["patient"], "csv_text": "record_type,value\nallergy,dipirona"},
     ("POST", "/api/integrations/fhir/import-bundle"): lambda s: IMPORT
     | {
         "patient_id": s["patient"],
@@ -363,6 +363,7 @@ ELSEWHERE = {
     ("POST", "/api/clinic/series"),
     ("POST", "/api/clinic/series/preview"),
     ("POST", "/api/integrations/smart/start"),
+    ("POST", "/api/integrations/imports/{batch_id}/patient"),
 }
 
 
@@ -512,6 +513,7 @@ def test_an_import_batch_does_not_open_the_patient_it_points_to(
             for method, path, body in (
                 ("GET", base, None),
                 ("GET", f"{base}/reconciliation", None),
+                ("POST", f"{base}/patient", {"patient_id": scene["patient"]}),
                 ("POST", f"{base}/accept", None),
                 ("POST", f"{base}/reject", {"reason": "teste de acesso"}),
                 ("POST", f"{base}/reconciliation/accept-safe", None),

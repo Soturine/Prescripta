@@ -57,6 +57,10 @@ class ImportReviewRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
 
 
+class ImportPatientLink(BaseModel):
+    patient_id: int = Field(ge=1)
+
+
 class ClinicalSourceRecordRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
