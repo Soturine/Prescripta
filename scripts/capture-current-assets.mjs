@@ -393,6 +393,7 @@ async function startBackend(database) {
       PRESCRIPTA_DATABASE_URL: `sqlite:///${path.join(tempDir, database).replaceAll("\\", "/")}`,
       PRESCRIPTA_CORS_ORIGINS: frontendUrl,
       PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false",
+      PRESCRIPTA_WEBHOOK_HOSTS: "ehr.exemplo.org",
     },
   });
   await waitFor(`${apiUrl}/health`);
@@ -475,6 +476,12 @@ try {
     await screenshot(page, file);
     if (file === "clinical-result") await generateReport(page);
   }
+  await navigate(page, "/");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Ir para" }).fill("ana");
+  await page.getByRole("option", { name: /Ana Exemplo/ }).waitFor();
+  await screenshot(page, "quick-open");
+  await page.keyboard.press("Escape");
   await setTheme(page, "dark");
   await navigate(page, "/");
   await screenshot(page, "dashboard-dark");
@@ -552,6 +559,16 @@ try {
       await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();
     }
     await screenshot(page, name);
+    if (name === "connections") {
+      const connection = page.getByRole("listitem").filter({ hasText: "Prontuário Simulado" });
+      await page.getByRole("button", { name: "Aprovar Prontuário Simulado" }).click();
+      await connection.getByRole("button", { name: "Enviar avisos a Prontuário Simulado" }).click();
+      const address = connection.getByLabel("Endereço que recebe os avisos");
+      await address.fill("https://ehr.exemplo.org/avisos");
+      // O segredo só aparece depois de salvar: a imagem é feita antes.
+      await address.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await screenshot(page, "signed-notices");
+    }
     if (name !== "research-workspace") continue;
     await page.getByRole("tab", { name: "Análise" }).click();
     await page.getByRole("tab", { name: "Comparação e métodos" }).waitFor();

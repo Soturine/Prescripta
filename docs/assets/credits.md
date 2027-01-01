@@ -1,5 +1,15 @@
 # Créditos de Assets
 
+## v1.9.0
+
+Mesmas fontes, ícones e script da v1.8.0. As capturas de `docs/assets/current/` e `docs/assets/v1.9.0/` foram
+refeitas com esta versão e ganharam duas telas: ida rápida a um paciente e avisos a outro sistema.
+
+## v1.8.0
+
+Mesmas fontes, ícones e script da v1.7.0. As capturas de `docs/assets/current/` e `docs/assets/v1.8.0/` foram
+refeitas com esta versão.
+
 ## v1.7.0
 
 Mesmas fontes, ícones e script da v1.6.0. As capturas de `docs/assets/current/` e `docs/assets/v1.7.0/` foram
