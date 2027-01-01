@@ -1,7 +1,7 @@
 # Ponto de retomada
 
-Atualizado em 2027-01-01, com a v2.0.0 pronta para publicar. Para quem for
-continuar o trabalho, pessoa ou agente.
+A v2.0.0 foi publicada em 2027-01-01. O que veio depois está em [da v2.0.1 à v2.1.0](../v2.1/README.md). O que esta página diz
+sobre como as partes funcionam continua valendo.
 
 ## Estado
 
