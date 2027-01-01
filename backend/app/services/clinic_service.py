@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 from statistics import median
 from typing import Any, TypeVar
@@ -904,8 +905,8 @@ class ClinicService:
 
     # Lembretes ----------------------------------------------------------------------------
 
-    def dispatch_reminders(self) -> dict[str, int]:
-        return MessageOutbox(self.db, self.institution_id, self.user).dispatch()
+    def dispatch_reminders(self, checkpoint: Callable[[], None]) -> dict[str, int]:
+        return MessageOutbox(self.db, self.institution_id, self.user).dispatch(checkpoint)
 
     def _tell(self, record: ClinicAppointmentModel) -> None:
         """Avisa quem usa o portal, quando a mudança veio da clínica."""

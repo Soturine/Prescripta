@@ -25,6 +25,12 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
 
 
+def digest(token: str) -> str:
+    """Códigos sorteados são guardados assim: quem lê o banco não consegue usá-los."""
+
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
 _ABSENT_USER_HASH = password_hash.hash(uuid4().hex)
 
 

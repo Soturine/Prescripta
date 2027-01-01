@@ -79,7 +79,9 @@ OPTIONAL_OWNER = frozenset({"audit_events", "consent_records", "generated_report
 # Tratadas à parte: o cadastro da organização e o registro de integração com dois donos possíveis.
 SPECIAL = frozenset({"institutions", "integration_audit_logs"})
 # Pertencem à pessoa que entra, que pode ter vínculo com outras organizações.
-IDENTITY = frozenset({"identities", "mfa_recovery_codes"})
+IDENTITY = frozenset(
+    {"identities", "identity_logins", "identity_tokens", "mfa_recovery_codes"}
+)
 # Conteúdo de referência, igual para todas as organizações. Só quem opera a instalação grava.
 SHARED = frozenset(
     {

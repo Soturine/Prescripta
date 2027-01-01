@@ -27,6 +27,7 @@ from app.schemas.organization_schema import (
 )
 from app.services.audit_service import AuditService
 from app.services.billing_providers import provider_name
+from app.services.message_channels import mail_is_on
 from app.services.organization_service import (
     OrganizationService,
     access_to,
@@ -119,7 +120,7 @@ def create(
     return PlatformOrganizationCreated(
         organization=_read(db, institution),
         admin_invitation=InvitationIssued(
-            invitation=InvitationRead.model_validate(invitation), token=token
+            invitation=InvitationRead.model_validate(invitation), token=token, emailed=mail_is_on()
         ),
     )
 
@@ -193,7 +194,9 @@ def invite_admin(
         )
     _audit(db, operator, "platform.organization.admin_invited", institution_id)
     response.headers["Cache-Control"] = "no-store"
-    return InvitationIssued(invitation=InvitationRead.model_validate(invitation), token=token)
+    return InvitationIssued(
+        invitation=InvitationRead.model_validate(invitation), token=token, emailed=mail_is_on()
+    )
 
 
 def _audit(db: Session, operator: UserModel, action: str, institution_id: str) -> None:

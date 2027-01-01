@@ -21,6 +21,7 @@ from app.database.portal_models import (
     PortalSettingsModel,
 )
 from app.domain.clinic import RESCHEDULABLE, AppointmentStatus, zone
+from app.domain.ical import Event, calendar
 from app.domain.instant import as_utc
 from app.domain.portal import OPEN_REQUESTS, PortalError, Scope
 from app.schemas.clinic_schema import AppointmentTransition
@@ -167,26 +168,16 @@ class PortalSelf:
         settings = self.settings
         title = {"en-US": "Appointment", "es-ES": "Cita"}.get(self.account.locale, "Compromisso")
         cancelled = record.status == AppointmentStatus.CANCELLED
-        moments = {
-            "DTSTAMP": datetime.now(UTC),
-            "DTSTART": as_utc(record.starts_at),
-            "DTEND": as_utc(record.ends_at),
-        }
-        lines = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//Prescripta//Portal//PT",
-            "BEGIN:VEVENT",
-            f"UID:prescripta-{record.id}@portal.invalid",
-            f"SEQUENCE:{record.version}",
-            *(f"{name}:{value:%Y%m%dT%H%M%SZ}" for name, value in moments.items()),
-            f"SUMMARY:{_ics(settings.sender_name or title)}",
-            f"LOCATION:{_ics(record.location.name)}",
-            f"STATUS:{'CANCELLED' if cancelled else 'CONFIRMED'}",
-            "END:VEVENT",
-            "END:VCALENDAR",
-        ]
-        return "\r\n".join([*lines, ""])
+        event = Event(
+            uid=f"prescripta-{record.id}@portal.invalid",
+            version=record.version,
+            starts_at=as_utc(record.starts_at),
+            ends_at=as_utc(record.ends_at),
+            title=settings.sender_name or title,
+            place=record.location.name,
+            cancelled=cancelled,
+        )
+        return calendar([event], now=datetime.now(UTC))
 
     def options(self, patient_id: int) -> dict[str, object]:
         link_to(self.db, self.account, patient_id, Scope.APPOINTMENTS)
@@ -342,8 +333,3 @@ class PortalSelf:
         audit_portal(self.db, action, kind, resource_id, account=self.account, **details)
 
 
-def _ics(value: str) -> str:
-    """O nome é digitado pela clínica: sem escapar, uma quebra de linha criaria outro campo."""
-
-    clean = " ".join(value.split())
-    return clean.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")

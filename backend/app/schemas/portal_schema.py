@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-from app.domain.messaging import Channel, MessageKind, MessageStatus
+from app.domain.messaging import Channel, ChannelState, MessageKind, MessageStatus
 from app.domain.portal import (
     Relation,
     RequestKind,
@@ -37,6 +37,7 @@ class PortalInvite(StrictModel):
 class PortalInviteRead(BaseModel):
     token: str
     expires_at: UtcDatetime
+    emailed: bool = Field(default=False, description="O convite também vai por e-mail.")
 
 
 class PortalAccessRead(BaseModel):
@@ -87,6 +88,9 @@ class PortalInvitationPreview(BaseModel):
 
 class PortalAccept(StrictModel):
     token: Token
+    mail_proof: str | None = Field(
+        default=None, max_length=64, description="Parte do endereço que só vai no e-mail."
+    )
     birth_date: date
     password: str = Field(min_length=8, max_length=128)
     locale: Locale = "pt-BR"
@@ -474,6 +478,10 @@ class PortalPreferencesRead(BaseModel):
     quiet_end: int
     email_failed_at: UtcDatetime | None
     phone_failed_at: UtcDatetime | None
+    channels: dict[str, ChannelState] = Field(
+        default_factory=dict,
+        description="Por canal: entrega de verdade, simulação local ou desligado.",
+    )
 
 
 class PortalPasswordForgotten(StrictModel):

@@ -1710,7 +1710,13 @@
     "ai_configuration_model_list_refreshed": "Atualizou a lista de modelos de IA",
     "ai_configuration_connection_tested": "Testou a conexão com a IA",
     "research_patient_journey_read": "Leu a linha do tempo de um paciente fictício",
-    "clinical_import_linked": "Ligou importação a um paciente"
+    "clinical_import_linked": "Ligou importação a um paciente",
+    "auth_password_link_requested": "Pediu senha nova por e-mail",
+    "auth_email_link_requested": "Pediu para confirmar o e-mail",
+    "auth_password_reset": "Criou senha nova pelo e-mail",
+    "auth_email_confirmed": "Confirmou o e-mail",
+    "calendar_feed_created": "Criou um endereço de calendário",
+    "calendar_feed_removed": "Desligou o endereço de calendário"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",

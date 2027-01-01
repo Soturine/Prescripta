@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import secrets
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -13,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import hash_password, verify_password
+from app.core.security import digest, hash_password, verify_password
 from app.database.billing_models import BillingSubscriptionModel
 from app.database.models import (
     IdentityModel,
@@ -24,6 +23,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.tenancy import act_for_institution, acting_for, declare
+from app.domain.account_mail import AccountMailKind
 from app.domain.billing import LIVE
 from app.domain.country import profile_of
 from app.domain.instant import as_utc
@@ -41,6 +41,7 @@ from app.domain.organization import (
 )
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole
 from app.schemas.organization_schema import OrganizationRead
+from app.services.account_mail import AccountMailer, confirm_identity_by_mail
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.capability_policy import (
@@ -58,10 +59,6 @@ def operates_platform(institution_id: str) -> bool:
 
     platform = settings.platform_institution_id.strip()
     return bool(platform) and institution_id == platform
-
-
-def digest(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def refuse_with_subscription(db: Session, institution_id: str, *, running: bool = False) -> None:
@@ -245,6 +242,7 @@ class OrganizationService:
             )
         ):
             pending.revoked_at = now
+            self._withdraw_mail(pending)
         token = secrets.token_urlsafe(32)
         invitation = InstitutionInvitationModel(
             id=str(uuid4()),
@@ -260,6 +258,14 @@ class OrganizationService:
         )
         self.db.add(invitation)
         self.db.flush()
+        AccountMailer(self.db, self.institution_id).invite(
+            AccountMailKind.TEAM_INVITATION,
+            address,
+            "/invite",
+            token,
+            reference=invitation.id,
+            expires_at=invitation.expires_at,
+        )
         self._audit(actor, "organization.invitation.created", invitation.id, {"role": role.value})
         return invitation, token
 
@@ -302,7 +308,20 @@ class OrganizationService:
         if invitation is None or invitation.accepted_at is not None:
             raise OrganizationError("invitation_not_found", "Convite não encontrado ou já aceito.")
         invitation.revoked_at = invitation.revoked_at or datetime.now(UTC)
+        self._withdraw_mail(invitation)
         self._audit(actor, "organization.invitation.revoked", invitation.id)
+
+    def _withdraw_mail(self, invitation: InstitutionInvitationModel) -> None:
+        AccountMailer(self.db, self.institution_id).withdraw(
+            AccountMailKind.TEAM_INVITATION, invitation.id
+        )
+
+    def invitation_mail(self, invitations: list[InstitutionInvitationModel]) -> dict[str, str]:
+        """Em que pé está o e-mail de cada convite. Sem entrada: não foi por e-mail."""
+
+        return AccountMailer(self.db, self.institution_id).last_states(
+            AccountMailKind.TEAM_INVITATION, [item.id for item in invitations]
+        )
 
     # Estado --------------------------------------------------------------------------------
 
@@ -401,7 +420,12 @@ class InvitationAcceptance:
         return invitation
 
     def accept(
-        self, token: str, password: str, code: str | None, new_password: str | None = None
+        self,
+        token: str,
+        password: str,
+        code: str | None,
+        new_password: str | None = None,
+        mail_proof: str | None = None,
     ) -> UserModel:
         invitation = self.open(token, lock=True)
         declare(self.db, login_email=invitation.email)
@@ -439,6 +463,7 @@ class InvitationAcceptance:
                     "mfa_invalid" if code else "mfa_required",
                     "Informe o código do aplicativo autenticador.",
                 )
+        confirm_identity_by_mail(identity, token, mail_proof)
         organization = OrganizationService(self.db, invitation.institution_id)
         organization.reserve(Limit.USERS)
         role = UserRole(invitation.role)

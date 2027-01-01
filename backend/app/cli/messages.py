@@ -1,10 +1,10 @@
-"""Envia o que está na caixa de saída de todas as organizações com portal.
+"""Envia o que está nas caixas de saída: e-mails de conta e avisos do portal, de todas as clínicas.
 
     python -m app.cli.messages
     python -m app.cli.messages --every 60
 
 Use o mesmo usuário do banco que a aplicação usa. Dois processos ao mesmo tempo não repetem envio:
-cada um pula o que o outro está tratando. Hoje o único canal é o simulador, e nada sai da máquina.
+cada um pula o que o outro está tratando. Sem `PRESCRIPTA_MAIL_URL`, nada sai da máquina.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import logging
 import time
+from collections import Counter
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -19,32 +20,43 @@ from sqlalchemy.orm import Session
 from app.database.models import InstitutionModel
 from app.database.session import SessionLocal
 from app.database.tenancy import act_for_institution, declare
-from app.domain.organization import Access, Module
+from app.domain.organization import Access
+from app.services.account_mail import send_account_mail
+from app.services.message_channels import mail_is_on
 from app.services.message_outbox import MessageOutbox
-from app.services.organization_service import access_to, modules_of
+from app.services.organization_service import access_to
 
 logger = logging.getLogger("prescripta.messages")
+# Uma organização com fila grande não faz as outras esperarem até o fim dela.
+PER_ROUND = 200
 
 
-def dispatch_all(db: Session) -> dict[str, dict[str, int]]:
-    """Uma organização por transação: a falha de uma não segura as outras."""
+def send_all(db: Session) -> dict[str, dict[str, int]]:
+    """Uma organização por vez: a falha de uma não segura as outras."""
 
     declare(db, platform="on")
-    open_ones = [
-        item.id
+    access = {
+        item.id: access_to(item)
         for item in db.scalars(select(InstitutionModel).order_by(InstitutionModel.id))
-        if access_to(item) is Access.FULL and Module.PORTAL in modules_of(item)
-    ]
+    }
     declare(db, platform=None)
+    db.commit()
     results = {}
-    for institution_id in open_ones:
+    for institution_id, allowed in access.items():
+        if allowed is Access.CLOSED:
+            continue
         act_for_institution(db, institution_id)
+        counts: Counter[str] = Counter()
         try:
-            results[institution_id] = MessageOutbox(db, institution_id).dispatch()
-            db.commit()
+            # Conta primeiro: quem pediu uma senha nova está esperando agora.
+            counts.update(send_account_mail(db, institution_id, db.commit, PER_ROUND))
+            if allowed is Access.FULL:
+                counts.update(MessageOutbox(db, institution_id).dispatch(db.commit))
+                db.commit()
         except Exception:
             db.rollback()
             logger.exception("Envio interrompido em %s", institution_id)
+        results[institution_id] = {name: count for name, count in counts.items() if count}
     return results
 
 
@@ -55,10 +67,12 @@ def main(argv: list[str] | None = None) -> int:
     if options.every is not None and options.every < 10:
         parser.error("Use ao menos 10 segundos.")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    if not mail_is_on():
+        logger.info("Sem PRESCRIPTA_MAIL_URL: nenhum e-mail sai desta máquina.")
     while True:
         with SessionLocal() as db:
-            for institution_id, counts in dispatch_all(db).items():
-                if any(counts.values()):
+            for institution_id, counts in send_all(db).items():
+                if counts:
                     logger.info("%s %s", institution_id, counts)
         if options.every is None:
             return 0

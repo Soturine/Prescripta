@@ -779,6 +779,49 @@ class IdentityModel(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
     )
+    # Alguém abriu um endereço que só foi a esta caixa de entrada.
+    email_confirmed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class IdentityTokenModel(Base):
+    """Endereço de uso único enviado por e-mail: senha nova ou confirmação. Só o hash fica aqui."""
+
+    __tablename__ = "identity_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    identity_id: Mapped[int] = mapped_column(
+        ForeignKey("identities.id"), nullable=False, index=True
+    )
+    purpose: Mapped[str] = mapped_column(String(20), nullable=False)
+    token_sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class IdentityLoginModel(Base):
+    """Entrada por um provedor externo, ligada pela própria pessoa já dentro da conta.
+
+    A ligação é pelo par emissor e identificador. O e-mail que o provedor informa nunca liga contas.
+    """
+
+    __tablename__ = "identity_logins"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    identity_id: Mapped[int] = mapped_column(
+        ForeignKey("identities.id"), nullable=False, index=True
+    )
+    issuer: Mapped[str] = mapped_column(String(300), nullable=False)
+    # Hash de emissor e identificador: acha a pessoa antes de haver sessão.
+    login_sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class UserModel(Base):

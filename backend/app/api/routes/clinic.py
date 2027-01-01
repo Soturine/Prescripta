@@ -4,7 +4,7 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.auth import require_any_capability, require_capabilities
@@ -33,6 +33,8 @@ from app.schemas.clinic_schema import (
     AvailabilityRead,
     BlockCreate,
     BlockRead,
+    CalendarFeedIssued,
+    CalendarFeedRead,
     ClinicMetricsRead,
     ClinicSetupRead,
     DirectoryPatientRead,
@@ -65,6 +67,7 @@ from app.schemas.clinic_schema import (
     WaitlistRead,
 )
 from app.services.auth_throttle import LoginThrottle
+from app.services.calendar_feed import CalendarFeed
 from app.services.clinic_series import ClinicSeries
 from app.services.clinic_service import SCHEDULE_CAPABILITIES, ClinicNotFoundError, ClinicService
 
@@ -385,9 +388,33 @@ def read_metrics(
         )
 
 
+@router.get("/calendar-feed", response_model=CalendarFeedRead)
+def read_calendar_feed(service: AnyScheduler) -> CalendarFeedRead:
+    feed = CalendarFeed(service.db).current(service.user)
+    if feed is None:
+        return CalendarFeedRead(active=False)
+    return CalendarFeedRead(
+        active=True, created_at=feed.created_at, last_read_at=feed.last_read_at
+    )
+
+
+@router.post(
+    "/calendar-feed", response_model=CalendarFeedIssued, status_code=status.HTTP_201_CREATED
+)
+def create_calendar_feed(service: AnyScheduler, response: Response) -> CalendarFeedIssued:
+    response.headers["Cache-Control"] = "no-store"
+    return CalendarFeedIssued(token=CalendarFeed(service.db).create(service.user))
+
+
+@router.delete("/calendar-feed", status_code=status.HTTP_204_NO_CONTENT)
+def remove_calendar_feed(service: AnyScheduler) -> None:
+    CalendarFeed(service.db).remove(service.user)
+
+
 @router.post("/reminders/dispatch", response_model=ReminderDispatchRead)
 def dispatch_reminders(service: Configurator) -> dict[str, int]:
-    return service.dispatch_reminders()
+    # Cada mensagem é confirmada sozinha: uma falha no meio não repete as que já saíram.
+    return service.dispatch_reminders(service.db.commit)
 
 
 def _require_public_booking() -> None:

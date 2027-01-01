@@ -93,7 +93,7 @@ def _migration(name: str):
 
 schema = _migration("a20000000000_schema")
 # Migração nova que criar tabela de uma organização entra aqui.
-ROW_SECURITY = (schema,)
+ROW_SECURITY = (schema, _migration("a20100000000_operational_readiness"))
 
 # Visões criadas pela migração, não por `create_all`: sem elas o banco de teste ficaria incompleto.
 MIGRATION_VIEWS = {schema.VIEW: schema.CREATE_VIEW}

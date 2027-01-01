@@ -17,6 +17,13 @@ class Channel(StrEnum):
     WHATSAPP = "whatsapp"
 
 
+class ChannelState(StrEnum):
+    REAL = "real"
+    # Só no ambiente local: a mensagem é registrada e não sai da máquina.
+    SIMULATED = "simulated"
+    OFF = "off"
+
+
 class MessageKind(StrEnum):
     APPOINTMENT_REMINDER = "appointment_reminder"
     APPOINTMENT_CHANGED = "appointment_changed"
@@ -103,6 +110,11 @@ _DATES = {
     "en-US": ("%m/%d/%Y", "%I:%M %p"),
     "es-ES": ("%d/%m/%Y", "%H:%M"),
 }
+_SUBJECTS = {
+    "pt-BR": "Mensagem de {sender}",
+    "en-US": "Message from {sender}",
+    "es-ES": "Mensaje de {sender}",
+}
 _SENDER = {"pt-BR": "sua clínica", "en-US": "your clinic", "es-ES": "su clínica"}
 
 
@@ -124,6 +136,13 @@ def compose(
         hour=starts_at.strftime(hour) if starts_at else "",
         link=link,
     )
+
+
+def subject_for(locale: str, sender: str | None) -> str:
+    """O mesmo para todo aviso: o assunto aparece na tela bloqueada do telefone."""
+
+    language = locale if locale in _SUBJECTS else "pt-BR"
+    return _SUBJECTS[language].format(sender=" ".join((sender or _SENDER[language]).split()))
 
 
 def after_quiet_hours(moment: datetime, tz: ZoneInfo, start: int, end: int) -> datetime:

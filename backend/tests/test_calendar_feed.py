@@ -1,0 +1,140 @@
+"""Calendário da equipe: um endereço secreto, só leitura, sem nada sobre o paciente."""
+
+# As fixtures `clinic` e outras vêm de outros testes e reaparecem como parâmetro.
+# ruff: noqa: F811
+
+from __future__ import annotations
+
+import logging
+import os
+import subprocess
+import sys
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from test_clinic_operations import Clinic, clinic  # noqa: F401  (fixture)
+
+from app.database.clinic_models import CalendarFeedModel
+from app.database.models import InstitutionModel, UserModel
+from app.domain.ical import Event, calendar, fold
+from app.main import app
+
+PATH = "/api/clinic/calendar-feed"
+
+
+def _create(clinic: Clinic, who: str = "doctor") -> str:
+    answer = clinic.client.post(PATH, headers=clinic.headers[who])
+    assert answer.status_code == 201, answer.text
+    assert answer.headers["cache-control"] == "no-store"
+    return answer.json()["token"]
+
+
+def _read(token: str):
+    return TestClient(app).get(f"/api/calendar/{token}.ics")
+
+
+def test_lines_are_folded_without_cutting_a_letter() -> None:
+    line = "LOCATION:" + "São João " * 20
+    parts = fold(line).split("\r\n")
+    assert all(len(part.encode()) <= 75 for part in parts)
+    assert all(part.startswith(" ") for part in parts[1:])
+    assert parts[0] + "".join(part[1:] for part in parts[1:]) == line
+
+
+def test_a_name_cannot_create_another_field() -> None:
+    now = datetime(2027, 1, 4, 12, tzinfo=UTC)
+    text = calendar([Event("a@b", 1, now, now, "Casa; Azul, 2\nX:1", "")], now=now)
+    assert "SUMMARY:Casa\\; Azul\\, 2 X:1\r\n" in text
+
+
+def test_the_calendar_shows_only_the_own_appointments_and_no_patient(clinic: Clinic) -> None:
+    mine = clinic.book(9).json()
+    cancelled = clinic.book(11).json()
+    clinic.act(cancelled, "cancel", reason_code="clinic_unavailable")
+    token = _create(clinic)
+    answer = _read(token)
+    assert answer.status_code == 200
+    assert answer.headers["content-type"].startswith("text/calendar")
+    assert answer.headers["cache-control"] == "private, no-store"
+    text = answer.text
+    assert f"UID:prescripta-{mine['id']}@" in text
+    assert text.count("BEGIN:VEVENT") == 2 and "STATUS:CANCELLED" in text
+    for secret in ("Ana Ficticia", "Consulta"):
+        assert secret not in text
+    # Outra pessoa da equipe recebe só os dela.
+    assert "BEGIN:VEVENT" not in _read(_create(clinic, "reception")).text
+
+
+def test_a_new_address_turns_off_the_older_one_and_it_can_be_removed(clinic: Clinic) -> None:
+    older, newer = _create(clinic), _create(clinic)
+    assert _read(older).status_code == 404
+    assert _read(newer).status_code == 200
+    headers = clinic.headers["doctor"]
+    state = clinic.client.get(PATH, headers=headers).json()
+    assert state["active"] is True and state["last_read_at"]
+    assert clinic.client.delete(PATH, headers=headers).status_code == 204
+    assert _read(newer).status_code == 404
+    assert clinic.client.get(PATH, headers=headers).json() == {
+        "active": False, "created_at": None, "last_read_at": None,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("change", ["inactive", "module", "closed"])
+def test_losing_access_closes_the_calendar(clinic: Clinic, db_session, change: str) -> None:
+    token = _create(clinic)
+    feed = db_session.scalars(select(CalendarFeedModel)).one()
+    institution = db_session.get_one(InstitutionModel, feed.institution_id)
+    if change == "inactive":
+        db_session.get_one(UserModel, feed.user_id).is_active = False
+    elif change == "module":
+        institution.module_overrides = {"scheduling": False}
+    else:
+        institution.status = "archived"
+    db_session.commit()
+    assert _read(token).status_code == 404
+
+
+def test_the_code_is_kept_only_as_a_hash_and_reading_writes_little(
+    clinic: Clinic, db_session
+) -> None:
+    token = _create(clinic)
+    _read(token)
+    feed = db_session.scalars(select(CalendarFeedModel)).one()
+    assert token not in str(vars(feed))
+    first = feed.last_read_at
+    _read(token)
+    db_session.expire_all()
+    assert db_session.scalars(select(CalendarFeedModel)).one().last_read_at == first
+    feed.last_read_at = datetime.now(UTC) - timedelta(hours=2)
+    db_session.commit()
+    _read(token)
+    db_session.expire_all()
+    assert db_session.scalars(select(CalendarFeedModel)).one().last_read_at != first
+
+
+def test_the_own_request_log_appears_and_never_has_an_identifier(tmp_path) -> None:
+    """Num processo só dele: a suíte já instala os próprios coletores de registro."""
+
+    script = (
+        "from fastapi.testclient import TestClient\n"
+        "from app.main import app\n"
+        "with TestClient(app) as client:\n"
+        "    client.get('/api/calendar/segredo-do-calendario.ics')\n"
+        "    client.get('/api/patients/4711')\n"
+    )
+    database = f"sqlite:///{(tmp_path / 'log.db').as_posix()}"
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=os.environ
+        | {"PRESCRIPTA_DATABASE_URL": database, "PRESCRIPTA_AUTO_SEED": "false"},
+    )
+    written = result.stdout + result.stderr
+    assert '"event":"http_request_complete"' in written, written[-2000:]
+    assert "/patients/{patient_id}" in written
+    assert "segredo-do-calendario" not in written and "4711" not in written
+    assert logging.getLogger("prescripta.http").propagate

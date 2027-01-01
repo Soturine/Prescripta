@@ -20,6 +20,7 @@ from app.database.portal_models import (
     PortalSettingsModel,
 )
 from app.database.tenancy import act_for_institution, declare
+from app.domain.account_mail import AccountMailKind
 from app.domain.instant import as_utc
 from app.domain.organization import Access, Module
 from app.domain.portal import (
@@ -33,6 +34,7 @@ from app.domain.portal import (
     link_is_active,
 )
 from app.schemas.portal_schema import PortalAccept, PortalInvite, PortalSettingsWrite
+from app.services.account_mail import AccountMailer, came_by_mail
 from app.services.audit_service import AuditService
 from app.services.organization_service import OrganizationService, access_to, digest, modules_of
 
@@ -144,6 +146,7 @@ class PortalAdministration:
         for pending in self._invitations(patient.id):
             if pending.email == payload.email:
                 pending.revoked_at = now
+                self._withdraw_mail(pending)
         token = secrets.token_urlsafe(32)
         invitation = PortalInvitationModel(
             institution_id=self.institution_id,
@@ -160,6 +163,14 @@ class PortalAdministration:
         )
         self.db.add(invitation)
         self.db.flush()
+        AccountMailer(self.db, self.institution_id).invite(
+            AccountMailKind.PORTAL_INVITATION,
+            payload.email,
+            f"/portal/{self.institution_id}/convite",
+            token,
+            reference=str(invitation.id),
+            expires_at=invitation.expires_at,
+        )
         self._audit(
             "portal.invitation.created",
             "portal_invitation",
@@ -168,6 +179,11 @@ class PortalAdministration:
             relation=invitation.relation,
         )
         return token, invitation.expires_at
+
+    def _withdraw_mail(self, invitation: PortalInvitationModel) -> None:
+        AccountMailer(self.db, self.institution_id).withdraw(
+            AccountMailKind.PORTAL_INVITATION, str(invitation.id)
+        )
 
     def access(self, patient_id: int) -> list[dict[str, object]]:
         self._patient(patient_id)
@@ -221,6 +237,7 @@ class PortalAdministration:
         if invitation is None:
             raise PortalError("access_not_found", "Convite não encontrado ou já usado.")
         invitation.revoked_at = datetime.now(UTC)
+        self._withdraw_mail(invitation)
         self._audit(
             "portal.invitation.revoked",
             "portal_invitation",
@@ -330,6 +347,8 @@ class PortalEntry:
             raise PortalError(
                 "wrong_password", "Este e-mail já tem conta no portal. Use a senha dela."
             )
+        if came_by_mail(payload.token, payload.mail_proof):
+            account.email_confirmed_at = account.email_confirmed_at or now
         link = PortalLinkModel(
             institution_id=invitation.institution_id,
             account=account,

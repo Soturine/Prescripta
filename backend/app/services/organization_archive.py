@@ -41,6 +41,7 @@ OMITTED = {
     "provider_ref_sha256",
     "event_sha256",
     "secret_encrypted",
+    "link_encrypted",
 }
 # Arquivos saem à parte, como PDF. O enviado pelo paciente só existe enquanto espera conferência.
 FILES = {"patient_document_files": "document-file", "portal_uploads": "portal-upload"}
@@ -54,10 +55,12 @@ WRITTEN = {
 # Do outro lado não valem: a conta com quem opera, os códigos e as sessões ficam para trás.
 LEFT_BEHIND = frozenset(
     {
+        "account_mails",
         "api_connections",
         "billing_checkouts",
         "billing_invoices",
         "billing_subscriptions",
+        "calendar_feeds",
         "cds_idempotency",
         "clinic_booking_invites",
         "clinic_idempotency",
@@ -71,7 +74,13 @@ LEFT_BEHIND = frozenset(
 )
 TRANSFER_FORMAT = "prescripta-organization-transfer-v1"
 # Senha não vai. `login_sha256` é só o e-mail do paciente resumido, e sem ele o portal não o acha.
-TRANSFER_OMITTED = {"hashed_password", "mfa_secret_encrypted", "mfa_last_counter"}
+# Quem confirmou o e-mail foi a outra instalação: aqui ele é confirmado de novo.
+TRANSFER_OMITTED = {
+    "hashed_password",
+    "mfa_secret_encrypted",
+    "mfa_last_counter",
+    "email_confirmed_at",
+}
 
 
 def _plain(value: Any) -> Any:

@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -74,6 +75,9 @@ class Settings:
     public_url: str = os.getenv("PRESCRIPTA_PUBLIC_URL", "")
     # Vazia, `/metrics` não existe.
     metrics_token: str = field(default=os.getenv("PRESCRIPTA_METRICS_TOKEN", ""), repr=False)
+    # Servidor de e-mail: `smtp://usuario:senha@servidor:587` ou `smtps://...`. Vazio: nada sai.
+    mail_url: str = field(default=os.getenv("PRESCRIPTA_MAIL_URL", ""), repr=False)
+    mail_from: str = os.getenv("PRESCRIPTA_MAIL_FROM", "")
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
     # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
@@ -158,6 +162,13 @@ def validate_runtime_settings(app_settings: Settings) -> None:
         errors.append("PRESCRIPTA_SMART_ISSUERS é só para teste com dados fictícios")
     if app_settings.public_url and not app_settings.public_url.startswith("https://"):
         errors.append("PRESCRIPTA_PUBLIC_URL precisa ser um endereço https")
+    if app_settings.mail_url:
+        if not app_settings.mail_url.startswith(("smtp://", "smtps://")):
+            errors.append("PRESCRIPTA_MAIL_URL precisa começar com smtp:// ou smtps://")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+", app_settings.mail_from):
+            errors.append("PRESCRIPTA_MAIL_FROM precisa ser o e-mail de quem envia")
+        if not app_settings.public_url:
+            errors.append("PRESCRIPTA_PUBLIC_URL é necessário para os endereços dos e-mails")
     if errors:
         raise UnsafeRuntimeConfiguration(
             "Configuração insegura para ambiente não local: " + "; ".join(errors)

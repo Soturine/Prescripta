@@ -24,6 +24,19 @@ _duration_ms: Counter[tuple[str, str]] = Counter()
 _logger = logging.getLogger("prescripta.http")
 
 
+def show_own_log() -> None:
+    """Sem isto o registro próprio se perde: o Uvicorn só configura o dele.
+
+    O dele traz o endereço inteiro, com o número do paciente. Por isso a imagem o desliga.
+    """
+
+    if not (_logger.hasHandlers() or _logger.isEnabledFor(logging.INFO)):
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        _logger.addHandler(handler)
+        _logger.setLevel(logging.INFO)
+
+
 class SafeObservabilityMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         supplied = request.headers.get("x-request-id", "")

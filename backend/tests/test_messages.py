@@ -18,7 +18,7 @@ from sqlalchemy import select
 from test_clinic_operations import _start_a_visit, clinic  # noqa: F401  (fixture)
 from test_portal import PASSWORD, Portal, portal  # noqa: F401  (fixture)
 
-from app.cli.messages import dispatch_all
+from app.cli.messages import send_all
 from app.core.config import settings
 from app.database.clinic_models import ClinicReminderModel
 from app.database.message_models import (
@@ -380,10 +380,10 @@ def test_the_command_covers_every_open_clinic(portal: Portal) -> None:
     _cancelled_by_the_clinic(portal, 9)
     portal.db.get_one(InstitutionModel, "demo").status = "suspended"
     portal.db.commit()
-    assert "demo" not in dispatch_all(portal.db)
+    assert send_all(portal.db)["demo"] == {}
     portal.db.get_one(InstitutionModel, "demo").status = "active"
     portal.db.commit()
-    assert dispatch_all(portal.db)["demo"]["sent"] == 1
+    assert send_all(portal.db)["demo"]["sent"] == 1
 
 
 # Aviso de entrega --------------------------------------------------------------------------------

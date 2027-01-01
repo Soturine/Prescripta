@@ -18,6 +18,7 @@ from app.api.routes import (
     audit,
     auth,
     billing,
+    calendar,
     cds,
     cds_hooks,
     clinic,
@@ -59,6 +60,7 @@ from app.core.observability import (
     SafeObservabilityMiddleware,
     metrics_snapshot,
     prometheus_text,
+    show_own_log,
 )
 from app.core.version import APP_VERSION
 from app.database.models import UserModel
@@ -91,6 +93,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     validate_runtime_settings(settings)
+    show_own_log()
     init_db()
     with engine.connect() as connection:
         if bypasses_row_security(connection):
@@ -148,6 +151,7 @@ _ORGANIZATION_ERRORS = {
     "wrong_password": status.HTTP_403_FORBIDDEN,
     "mfa_invalid": status.HTTP_403_FORBIDDEN,
     "mfa_required": status.HTTP_403_FORBIDDEN,
+    "reset_invalid": status.HTTP_404_NOT_FOUND,
     "same_password": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "unknown_plan": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "unknown_module": status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -211,6 +215,7 @@ _PORTAL_ERRORS = {
     "reset_invalid": status.HTTP_404_NOT_FOUND,
     "notice_is_required": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "restricted_never_leaves": status.HTTP_403_FORBIDDEN,
+    "channel_off": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "download_expired": status.HTTP_410_GONE,
     "file_size": status.HTTP_413_CONTENT_TOO_LARGE,
     **dict.fromkeys(
@@ -360,6 +365,7 @@ _ROUTERS: tuple[tuple[APIRouter, Module | None], ...] = (
     (cds_hooks.router, None),
     (clinic.router, Module.SCHEDULING),
     (clinic.public_router, None),
+    (calendar.router, None),
     (portal.router, Module.PORTAL),
     (finance.router, Module.FINANCE),
     (stock.router, Module.STOCK),

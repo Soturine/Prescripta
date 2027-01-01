@@ -1710,7 +1710,13 @@
     "ai_configuration_model_list_refreshed": "Refreshed the AI model list",
     "ai_configuration_connection_tested": "Tested the AI connection",
     "research_patient_journey_read": "Read a fictional patient's timeline",
-    "clinical_import_linked": "Linked an import to a patient"
+    "clinical_import_linked": "Linked an import to a patient",
+    "auth_password_link_requested": "Asked for a new password by e-mail",
+    "auth_email_link_requested": "Asked to confirm the e-mail address",
+    "auth_password_reset": "Created a new password from the e-mail",
+    "auth_email_confirmed": "Confirmed the e-mail address",
+    "calendar_feed_created": "Created a calendar address",
+    "calendar_feed_removed": "Turned off the calendar address"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",

@@ -15,18 +15,24 @@ from app.database.models import UserModel
 from app.database.seed import DEMO_USERS
 from app.database.session import DbSession
 from app.database.tenancy import act_for_institution
+from app.domain.account_mail import TokenPurpose
+from app.domain.messaging import Channel
 from app.domain.organization import Access, OrganizationError
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth_schema import (
     DemoAccount,
     LoginRequest,
+    MailedToken,
     MfaCode,
     MfaEnrollment,
     MfaStatus,
     PasswordAndCode,
     PasswordChange,
     PasswordConfirmation,
+    PasswordForgotten,
+    PasswordReset,
     RecoveryCodes,
+    SignInOptions,
     TokenResponse,
 )
 from app.schemas.organization_schema import (
@@ -38,9 +44,11 @@ from app.schemas.organization_schema import (
     SessionUserRead,
 )
 from app.schemas.user_schema import UserRead
+from app.services.account_mail import AccountTokens
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.auth_throttle import LoginThrottle
+from app.services.message_channels import channel_state, mail_is_on
 from app.services.organization_service import (
     InvitationAcceptance,
     OrganizationService,
@@ -85,7 +93,11 @@ def _usable(user: UserModel) -> bool:
 
 def session_user(user: UserModel) -> SessionUserRead:
     person = UserRead.model_validate(user).model_dump()
-    return SessionUserRead(**person, organization=describe(user.institution))
+    return SessionUserRead(
+        **person,
+        organization=describe(user.institution),
+        email_confirmed=user.identity.email_confirmed_at is not None,
+    )
 
 
 def _enter(db: Session, response: Response, user: UserModel) -> TokenResponse:
@@ -141,6 +153,46 @@ def login(payload: LoginRequest, db: DbSession, response: Response) -> TokenResp
             },
         )
     return _enter(db, response, user)
+
+
+# Por e-mail ------------------------------------------------------------------------------------
+
+
+@router.get("/options", response_model=SignInOptions)
+def sign_in_options() -> SignInOptions:
+    return SignInOptions(mail=channel_state(Channel.EMAIL), password_recovery=mail_is_on())
+
+
+@router.post("/password/forgotten", status_code=status.HTTP_204_NO_CONTENT)
+def forgot_password(payload: PasswordForgotten, db: DbSession) -> None:
+    """Não diz se a conta existe: quem pede recebe sempre a mesma resposta."""
+
+    if not mail_is_on():
+        raise OrganizationError("mail_off", "Esta instalação não envia e-mail.")
+    repository = UserRepository(db)
+    identity = repository.identity(payload.email)
+    memberships = repository.memberships(identity) if identity else []
+    user = next(filter(_usable, memberships), None)
+    if user is not None:
+        act_for_institution(db, user.institution_id)
+        AccountTokens(db).ask(user, TokenPurpose.PASSWORD)
+
+
+@router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(payload: PasswordReset, db: DbSession) -> None:
+    AccountTokens(db).reset_password(payload.token, payload.new_password)
+
+
+@router.post("/email/confirmation", status_code=status.HTTP_204_NO_CONTENT)
+def ask_to_confirm_email(current_user: CurrentUser, db: DbSession) -> None:
+    if current_user.identity.email_confirmed_at is not None:
+        raise OrganizationError("already_confirmed", "Este e-mail já foi confirmado.")
+    AccountTokens(db).ask(current_user, TokenPurpose.EMAIL)
+
+
+@router.post("/email/confirm", status_code=status.HTTP_204_NO_CONTENT)
+def confirm_email(payload: MailedToken, db: DbSession) -> None:
+    AccountTokens(db).confirm_email(payload.token)
 
 
 # Organizações da pessoa ------------------------------------------------------------------------
@@ -218,7 +270,11 @@ def accept_invitation(
     _reject_if_locked(throttle, email)
     try:
         member = acceptance.accept(
-            payload.token, payload.password, payload.mfa_code, payload.new_password
+            payload.token,
+            payload.password,
+            payload.mfa_code,
+            payload.new_password,
+            payload.mail_proof,
         )
     except OrganizationError as exc:
         if exc.code in {"wrong_password", "mfa_invalid"}:
