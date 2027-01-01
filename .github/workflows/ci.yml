@@ -237,7 +237,7 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Controlled API smoke
         working-directory: backend
-        run: python -m pytest tests/test_product_readiness_v081.py tests/test_auth_api.py --maxfail=1
+        run: python -m pytest tests/test_product_readiness.py tests/test_auth_api.py --maxfail=1
 
   release-readiness:
     needs: [repository-quality, backend, frontend, frontend-visual, demo, postgres, smoke]

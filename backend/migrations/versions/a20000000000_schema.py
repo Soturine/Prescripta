@@ -1,9 +1,9 @@
 """The whole schema, in one step.
 
-Revision ID: 3a4b5c6d7e8f
+Revision ID: a20000000000
 Revises:
 
-Keeps the identifier of the last v1.9.0 migration: a v1.9.0 database continues from here unchanged.
+Databases of the 1.x versions are not converted: recreate the fictional data.
 """
 
 from collections.abc import Iterator, Sequence
@@ -11,7 +11,7 @@ from collections.abc import Iterator, Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "3a4b5c6d7e8f"
+revision: str = "a20000000000"
 down_revision: str | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -66,7 +66,6 @@ BY_INSTITUTION = (
     "concept_set_versions",
     "concept_sets",
     "consent_records",
-    "covariate_definitions",
     "data_quality_findings",
     "data_quality_runs",
     "evidence_acquisition_runs",
@@ -341,7 +340,6 @@ TABLES = (
     "cohort_definitions",
     "concept_set_versions",
     "consent_records",
-    "covariate_definitions",
     "emergency_protocol_runs",
     "evidence_extractions",
     "evidence_links",
@@ -1224,8 +1222,6 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("institution_id", sa.String(length=100), nullable=True),
         sa.Column("user_id", sa.Integer(), nullable=True),
-        sa.Column("user_name", sa.String(length=160), nullable=True),
-        sa.Column("user_email", sa.String(length=220), nullable=True),
         sa.Column("user_role", sa.String(length=40), nullable=True),
         sa.Column("action", sa.String(length=80), nullable=False),
         sa.Column("resource_type", sa.String(length=80), nullable=False),
@@ -1762,7 +1758,7 @@ def upgrade() -> None:
         sa.Column("source_name", sa.String(length=160), nullable=False),
         sa.Column("source_url", sa.String(length=500), nullable=True),
         sa.Column("source_version", sa.String(length=120), nullable=True),
-        sa.Column("source_hash", sa.String(length=64), nullable=True),
+        sa.Column("source_hash", sa.String(length=64), nullable=False),
         sa.Column("validation_status", sa.String(length=40), nullable=False),
         sa.Column("generated_by", sa.String(length=40), nullable=False),
         sa.Column("provider_name", sa.String(length=80), nullable=True),
@@ -2731,38 +2727,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_table(
-        "covariate_definitions",
-        sa.Column("id", sa.String(length=36), nullable=False),
-        sa.Column("study_id", sa.String(length=36), nullable=False),
-        sa.Column("institution_id", sa.String(length=100), nullable=False),
-        sa.Column("name", sa.String(length=220), nullable=False),
-        sa.Column("definition", sa.JSON(), nullable=False),
-        sa.Column("definition_hash", sa.String(length=64), nullable=False),
-        sa.Column("status", sa.String(length=40), nullable=False),
-        sa.Column("created_by_user_id", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["created_by_user_id"],
-            ["users.id"],
-        ),
-        sa.ForeignKeyConstraint(
-            ["study_id"],
-            ["research_studies.id"],
-        ),
-        sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_covariate_definitions_institution_id"),
-        "covariate_definitions",
-        ["institution_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_covariate_definitions_study_id"),
-        "covariate_definitions",
-        ["study_id"],
-        unique=False,
-    )
-    op.create_table(
         "emergency_protocol_runs",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("protocol_version_id", sa.Integer(), nullable=False),
@@ -3724,12 +3688,8 @@ def upgrade() -> None:
         sa.Column("patient_id", sa.Integer(), nullable=True),
         sa.Column("medication_id", sa.Integer(), nullable=True),
         sa.Column("user_id", sa.Integer(), nullable=True),
-        sa.Column("user_name", sa.String(length=160), nullable=True),
-        sa.Column("user_email", sa.String(length=220), nullable=True),
         sa.Column("patient_name", sa.String(length=160), nullable=False),
         sa.Column("medication_name", sa.String(length=160), nullable=False),
-        sa.Column("dose_mg", sa.Float(), nullable=True),
-        sa.Column("frequency_per_day", sa.Integer(), nullable=True),
         sa.Column("route", sa.String(length=80), nullable=False),
         sa.Column("duration_days", sa.Integer(), nullable=True),
         sa.Column("indication", sa.String(length=180), nullable=True),
@@ -5995,13 +5955,12 @@ def upgrade() -> None:
         "data_quality_runs",
         sa.Column("id", sa.String(length=36), nullable=False),
         sa.Column("institution_id", sa.String(length=100), nullable=False),
-        sa.Column("study_id", sa.String(length=36), nullable=True),
-        sa.Column("cohort_run_id", sa.String(length=36), nullable=True),
-        sa.Column("data_snapshot_marker", sa.String(length=160), nullable=True),
-        sa.Column("data_snapshot_hash", sa.String(length=64), nullable=True),
+        sa.Column("study_id", sa.String(length=36), nullable=False),
+        sa.Column("cohort_run_id", sa.String(length=36), nullable=False),
+        sa.Column("data_snapshot_marker", sa.String(length=160), nullable=False),
+        sa.Column("data_snapshot_hash", sa.String(length=64), nullable=False),
         sa.Column("terminology_snapshot", sa.JSON(), nullable=False),
         sa.Column("ruleset_version", sa.String(length=80), nullable=False),
-        sa.Column("scope_status", sa.String(length=40), nullable=False),
         sa.Column("status", sa.String(length=40), nullable=False),
         sa.Column("summary", sa.JSON(), nullable=False),
         sa.Column("content_hash", sa.String(length=64), nullable=False),
@@ -6049,12 +6008,6 @@ def upgrade() -> None:
         op.f("ix_data_quality_runs_institution_id"),
         "data_quality_runs",
         ["institution_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_data_quality_runs_scope_status"),
-        "data_quality_runs",
-        ["scope_status"],
         unique=False,
     )
     op.create_index(
@@ -6245,7 +6198,7 @@ def upgrade() -> None:
         sa.Column("version", sa.Integer(), nullable=False),
         sa.Column("cohort_run_id", sa.String(length=36), nullable=True),
         sa.Column("comparator_cohort_run_id", sa.String(length=36), nullable=True),
-        sa.Column("data_quality_run_id", sa.String(length=36), nullable=True),
+        sa.Column("data_quality_run_id", sa.String(length=36), nullable=False),
         sa.Column("objectives", sa.JSON(), nullable=False),
         sa.Column("variables", sa.JSON(), nullable=False),
         sa.Column("steps", sa.JSON(), nullable=False),
@@ -6317,7 +6270,7 @@ def upgrade() -> None:
     op.create_table(
         "data_quality_findings",
         sa.Column("id", sa.String(length=36), nullable=False),
-        sa.Column("run_id", sa.String(length=36), nullable=True),
+        sa.Column("run_id", sa.String(length=36), nullable=False),
         sa.Column("institution_id", sa.String(length=100), nullable=False),
         sa.Column("rule", sa.String(length=100), nullable=False),
         sa.Column("severity", sa.String(length=30), nullable=False),
@@ -6413,7 +6366,7 @@ def upgrade() -> None:
         sa.Column("study_id", sa.String(length=36), nullable=False),
         sa.Column("analysis_plan_id", sa.String(length=36), nullable=False),
         sa.Column("cohort_run_id", sa.String(length=36), nullable=False),
-        sa.Column("data_quality_run_id", sa.String(length=36), nullable=True),
+        sa.Column("data_quality_run_id", sa.String(length=36), nullable=False),
         sa.Column("institution_id", sa.String(length=100), nullable=False),
         sa.Column("data_snapshot_marker", sa.String(length=160), nullable=False),
         sa.Column("status", sa.String(length=40), nullable=False),

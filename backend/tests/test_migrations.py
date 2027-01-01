@@ -82,6 +82,26 @@ def test_the_schema_goes_up_down_and_matches_the_models(url: str) -> None:
     engine.dispose()
 
 
+def test_a_database_of_another_version_is_refused_untouched(url: str) -> None:
+    engine = sa.create_engine(url)
+    with engine.begin() as connection:
+        connection.exec_driver_sql("CREATE TABLE alembic_version (version_num VARCHAR(32))")
+        connection.exec_driver_sql("INSERT INTO alembic_version VALUES ('3a4b5c6d7e8f')")
+    completed = subprocess.run(
+        [sys.executable, "-m", "app.cli.database"],
+        cwd=BACKEND,
+        env=os.environ | {"PRESCRIPTA_ENV": "test", "PRESCRIPTA_DATABASE_URL": url},
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    assert completed.returncode == 1
+    assert "outra vers" in completed.stderr and "Traceback" not in completed.stderr
+    assert sa.inspect(engine).get_table_names() == ["alembic_version"]
+    engine.dispose()
+
+
 def test_nobody_but_the_patient_enters_without_a_basis_and_an_end(url: str) -> None:
     """A regra também está no banco: um caminho novo não consegue abrir acesso sem prazo."""
 

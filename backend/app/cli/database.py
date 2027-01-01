@@ -12,6 +12,8 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from psycopg import sql
 from sqlalchemy import Engine
 
@@ -59,10 +61,24 @@ def ensure_runtime_role(owner: Engine, password: str, role: str = RUNTIME_ROLE) 
                     )
 
 
+def refuse_another_version(owner: Engine, config: Config) -> None:
+    """Sem isto, o banco de outra versão aparece como um erro interno do Alembic."""
+
+    with owner.connect() as connection:
+        found = MigrationContext.configure(connection).get_current_revision()
+    known = {item.revision for item in ScriptDirectory.from_config(config).walk_revisions()}
+    if found is not None and found not in known:
+        raise SystemExit(
+            f"O banco {owner.url.database} é de outra versão ({found}) e não foi alterado. "
+            "Use um banco vazio; no Docker local, `docker compose down --volumes` apaga o atual."
+        )
+
+
 def main() -> int:
     backend = Path(__file__).parents[2]
     config = Config(str(backend / "alembic.ini"))
     config.set_main_option("script_location", str(backend / "migrations").replace("%", "%%"))
+    refuse_another_version(engine, config)
     command.upgrade(config, "head")
     password = os.getenv("PRESCRIPTA_RUNTIME_DATABASE_PASSWORD", "")
     if password and engine.dialect.name == "postgresql":
