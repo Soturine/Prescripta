@@ -41,7 +41,6 @@ TASK_TEMPLATE_VERSIONS = {
     "cohort_drafting": "cohort-draft-v1",
     "analysis_plan_draft": "analysis-plan-draft-v1",
     "results_explanation": "results-explanation-v1",
-    "cohort_draft": "cohort-draft-v1",
     "evidence_summary": "evidence-summary-v1",
     "evidence_extraction": "evidence-extraction-v2",
     "evidence_synthesis": "evidence-synthesis-v2",
@@ -55,10 +54,6 @@ OUTPUT_CONTRACTS = {
     "research_question_structuring": {
         "required": {"proposal", "unresolved_questions", "status"},
         "allowed": {"proposal", "unresolved_questions", "status"},
-    },
-    "cohort_draft": {
-        "required": {"definition", "unresolved_questions", "status"},
-        "allowed": {"definition", "unresolved_questions", "status"},
     },
     "cohort_drafting": {
         "required": {"definition", "unresolved_questions", "status"},
@@ -323,10 +318,16 @@ class AITaskRouter:
                 ],
                 "status": "proposal_only_not_executed",
             }
-        if request.task_type in {"cohort_draft", "cohort_drafting"}:
+        if request.task_type == "cohort_drafting":
             return {
                 "definition": request.input.get("definition")
-                or {"all": [{"criterion": "age", "operator": "gte", "value": 18}]},
+                or {
+                    "schema_version": "2",
+                    "inclusion": {
+                        "operator": "all",
+                        "items": [{"criterion": "age", "operator": "gte", "value": 18}],
+                    },
+                },
                 "unresolved_questions": ["Confirmar concept sets e fontes."],
                 "status": "proposal_only_not_executed",
             }
@@ -399,18 +400,6 @@ class AITaskRouter:
     ) -> dict:
         if not isinstance(output, dict):
             raise AITaskError("Saída de IA não atende ao schema estruturado.")
-        v2_tasks = {
-            "study_protocol_draft",
-            "concept_set_suggestion",
-            "evidence_extraction",
-            "evidence_synthesis",
-            "comparative_analysis_interpretation",
-            "causal_methods_checklist",
-        }
-        if request.schema_version != "v1" and not (
-            request.schema_version == "v2" and request.task_type in v2_tasks
-        ):
-            raise AITaskError("Versão de schema não suportada para a tarefa de IA.")
         contract = OUTPUT_CONTRACTS.get(request.task_type, DEFAULT_OUTPUT_CONTRACT)
         keys = set(output)
         missing = contract["required"] - keys
@@ -426,7 +415,7 @@ class AITaskRouter:
         status = output.get("status")
         if not isinstance(status, str) or not status:
             raise AITaskError("Saída de IA contém status inválido.")
-        if request.task_type in {"cohort_draft", "cohort_drafting"}:
+        if request.task_type == "cohort_drafting":
             definition = output.get("definition")
             try:
                 CohortDSLValidator(self.db, actor.institution_id).validate(definition)
@@ -500,7 +489,7 @@ class AITaskRouter:
         return json_compatible(output)
 
     def _accept_as_draft(self, interaction: AIInteractionModel, actor: UserModel) -> dict:
-        if interaction.task_type in {"cohort_draft", "cohort_drafting"}:
+        if interaction.task_type == "cohort_drafting":
             version = ResearchService(self.db).create_cohort_version(
                 interaction.study_id or "",
                 CohortDefinitionCreate(

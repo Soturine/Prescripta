@@ -980,8 +980,8 @@
             "type": "boolean"
           },
           "schema_version": {
+            "const": "v1",
             "default": "v1",
-            "maxLength": 40,
             "title": "Schema Version",
             "type": "string"
           },
@@ -1020,7 +1020,6 @@
               "cohort_drafting",
               "analysis_plan_draft",
               "results_explanation",
-              "cohort_draft",
               "evidence_summary",
               "evidence_extraction",
               "evidence_synthesis",

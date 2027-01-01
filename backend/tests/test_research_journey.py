@@ -361,9 +361,28 @@ def test_deterministic_analysis_package_and_synthetic_journey(
         analysis.patient_journey(other_study.id, patient.id, author)
 
 
+# A tela não manda definição: o texto padrão também precisa ser uma coorte que o sistema aceita.
+@pytest.mark.parametrize(
+    "given",
+    [
+        {},
+        {
+            "definition": {
+                "schema_version": "2",
+                "inclusion": {
+                    "operator": "all",
+                    "items": [{"criterion": "age", "operator": "gte", "value": 18}],
+                },
+                "exclusion": {"operator": "any", "items": []},
+            }
+        },
+    ],
+    ids=["texto-padrao", "definicao-da-pessoa"],
+)
 def test_research_copilot_acceptance_creates_an_unreviewed_draft(
     create_test_user,
     db_session: Session,
+    given: dict,
 ) -> None:
     author = create_test_user(email="copilot-author@example.test", role=UserRole.PESQUISADOR)
     reviewer = create_test_user(email="copilot-reviewer@example.test", role=UserRole.PESQUISADOR)
@@ -387,16 +406,7 @@ def test_research_copilot_acceptance_creates_an_unreviewed_draft(
             preferred_provider="fallback",
             allowed_providers=["fallback"],
             purpose="bounded_cohort_proposal",
-            input={
-                "definition": {
-                    "schema_version": "2",
-                    "inclusion": {
-                        "operator": "all",
-                        "items": [{"criterion": "age", "operator": "gte", "value": 18}],
-                    },
-                    "exclusion": {"operator": "any", "items": []},
-                }
-            },
+            input=given,
         ),
         author,
     )

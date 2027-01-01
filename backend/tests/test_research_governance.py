@@ -340,7 +340,6 @@ def test_copilot_v2_blocks_numeric_fabrication_and_ungrounded_extraction(
         study_id="s" * 36,
         preferred_provider="fallback",
         allowed_providers=["fallback"],
-        schema_version="v2",
         purpose="explain deterministic comparison",
         input={"numeric_refs": ["2.0", "3.0"]},
     )
@@ -362,7 +361,6 @@ def test_copilot_v2_blocks_numeric_fabrication_and_ungrounded_extraction(
         AIRequestSchema(
             task_type="evidence_extraction",
             data_classification="public",
-            schema_version="v2",
             source_grounding_required=True,
             purpose="extract registered evidence",
             input={},
@@ -371,7 +369,6 @@ def test_copilot_v2_blocks_numeric_fabrication_and_ungrounded_extraction(
         AIRequestSchema(
             task_type="evidence_synthesis",
             data_classification="synthetic",
-            schema_version="v2",
             local_only=True,
             allowed_providers=["openai"],
             purpose="local synthesis",

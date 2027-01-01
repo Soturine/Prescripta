@@ -83,12 +83,8 @@ def test_ai_request_and_output_contracts_are_strict(
             {"claims": [], "status": "needs_review", "source_ids": [], "decision": "allow"},
             actor,
         )
-    with pytest.raises(AITaskError, match="Versão de schema"):
-        router._validate_output(
-            _ai_request(schema_version="v2"),
-            {"claims": [], "status": "needs_review", "source_ids": []},
-            actor,
-        )
+    with pytest.raises(ValueError, match="schema_version"):
+        _ai_request(schema_version="v2")
     with pytest.raises(AITaskError, match="alterou as fontes"):
         router._validate_output(
             _ai_request(source_ids=["source-a"]),
