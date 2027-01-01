@@ -1,0 +1,189 @@
+{
+  "format": "prescripta.pack/1",
+  "id": "org.prescripta.examples.nutrition",
+  "version": "1.0.0",
+  "name": "Nutrição: primeira consulta e retorno",
+  "publisher": "Exemplos do Prescripta",
+  "license": "Apache-2.0",
+  "locale": "pt-BR",
+  "description": "Exemplo de pacote. Não foi revisado por nutricionista: confira e adapte antes de publicar.",
+  "templates": [
+    {
+      "title": "Nutrição: primeira consulta",
+      "profession": "nutrition",
+      "form": {
+        "sections": [
+          {
+            "key": "historia",
+            "title": "História",
+            "fields": [
+              {
+                "key": "motivo",
+                "label": "Motivo da consulta",
+                "type": "long_text",
+                "required": true
+              },
+              {
+                "key": "rotina",
+                "label": "Rotina alimentar relatada",
+                "type": "long_text"
+              },
+              {
+                "key": "restricao",
+                "label": "Segue alguma restrição alimentar?",
+                "type": "yes_no",
+                "required": true
+              },
+              {
+                "key": "restricao_qual",
+                "label": "Qual restrição",
+                "type": "text",
+                "show_if": {
+                  "field": "restricao",
+                  "is_any_of": [
+                    true
+                  ]
+                }
+              },
+              {
+                "key": "motivo_restricao",
+                "label": "Por que segue",
+                "type": "multi_choice",
+                "options": [
+                  {
+                    "value": "saude",
+                    "label": "Saúde"
+                  },
+                  {
+                    "value": "crenca",
+                    "label": "Crença ou religião"
+                  },
+                  {
+                    "value": "escolha",
+                    "label": "Escolha pessoal"
+                  }
+                ],
+                "show_if": {
+                  "field": "restricao",
+                  "is_any_of": [
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "key": "medidas",
+            "title": "Medidas do dia",
+            "fields": [
+              {
+                "key": "peso",
+                "label": "Peso",
+                "type": "number",
+                "unit": "kg",
+                "minimum": 0,
+                "maximum": 700
+              },
+              {
+                "key": "altura",
+                "label": "Altura",
+                "type": "number",
+                "unit": "cm",
+                "minimum": 0,
+                "maximum": 300
+              }
+            ]
+          },
+          {
+            "key": "plano",
+            "title": "Plano",
+            "fields": [
+              {
+                "key": "combinado",
+                "label": "O que foi combinado",
+                "type": "long_text",
+                "required": true
+              },
+              {
+                "key": "retorno",
+                "label": "Retorno previsto",
+                "type": "date"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "Nutrição: retorno",
+      "profession": "nutrition",
+      "form": {
+        "sections": [
+          {
+            "key": "evolucao",
+            "title": "Desde a última consulta",
+            "fields": [
+              {
+                "key": "seguiu",
+                "label": "Conseguiu seguir o combinado?",
+                "type": "choice",
+                "required": true,
+                "options": [
+                  {
+                    "value": "sim",
+                    "label": "Sim"
+                  },
+                  {
+                    "value": "em_parte",
+                    "label": "Em parte"
+                  },
+                  {
+                    "value": "nao",
+                    "label": "Não"
+                  }
+                ]
+              },
+              {
+                "key": "dificuldades",
+                "label": "Dificuldades relatadas",
+                "type": "long_text",
+                "show_if": {
+                  "field": "seguiu",
+                  "is_any_of": [
+                    "em_parte",
+                    "nao"
+                  ]
+                }
+              },
+              {
+                "key": "peso",
+                "label": "Peso",
+                "type": "number",
+                "unit": "kg",
+                "minimum": 0,
+                "maximum": 700
+              }
+            ]
+          },
+          {
+            "key": "plano",
+            "title": "Plano",
+            "fields": [
+              {
+                "key": "combinado",
+                "label": "O que foi combinado",
+                "type": "long_text",
+                "required": true
+              },
+              {
+                "key": "retorno",
+                "label": "Retorno previsto",
+                "type": "date"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

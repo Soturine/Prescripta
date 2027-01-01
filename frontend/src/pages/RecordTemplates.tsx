@@ -6,6 +6,7 @@ import EmptyState from "../components/EmptyState";
 import FormField from "../components/FormField";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
+import TemplatePacks from "../components/records/TemplatePacks";
 import FormBuilder, { RECORDING_PROFESSIONS } from "../components/records/FormBuilder";
 import Badge from "../components/ui/Badge";
 import StatusPanel from "../components/ui/StatusPanel";
@@ -52,6 +53,7 @@ export default function RecordTemplates() {
             {templates.data?.map((template) => <TemplateRow key={template.id} onEdit={() => setEditing(template)} template={template} />)}
           </section>
           <Starters taken={(templates.data ?? []).map((item) => item.title)} />
+          <TemplatePacks templates={templates.data ?? []} />
           {can("organization.manage") ? <CustodySection /> : null}
         </>
       )}

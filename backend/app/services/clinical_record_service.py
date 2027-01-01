@@ -28,6 +28,8 @@ from app.domain.user import Capability, Profession
 from app.schemas.clinical_record_schema import (
     AddendumCreate,
     CustodyTransfer,
+    PackExport,
+    PackTemplate,
     RecordClass,
     RecordCreate,
     RecordDraft,
@@ -35,6 +37,7 @@ from app.schemas.clinical_record_schema import (
     RetentionUpdate,
     TemplateBase,
     TemplateCreate,
+    TemplatePack,
 )
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
@@ -139,6 +142,41 @@ class ClinicalRecordService:
         self._publish(template)
         self._audit("record_template.created", "record_template", template.id, {"starter": key})
         return template
+
+    def add_pack(self, pack: TemplatePack) -> list[RecordTemplateModel]:
+        """Entra como rascunho: ninguém usa um modelo de fora antes de alguém daqui publicar."""
+
+        added = []
+        with self.db.begin_nested():
+            for item in pack.templates:
+                template = self._new_template(TemplateBase(**item.model_dump(exclude={"form"})))
+                self._save_draft(template, item.form)
+                added.append(template)
+        self._audit(
+            "record_template.pack_added",
+            "record_template",
+            added[0].id,
+            {"pack": pack.id, "version": pack.version, "templates": [item.id for item in added]},
+        )
+        return added
+
+    def export_pack(self, request: PackExport) -> TemplatePack:
+        templates = [self._template(item) for item in dict.fromkeys(request.template_ids)]
+        if any(template.published is None for template in templates):
+            raise RecordError("not_published", "Só modelo publicado sai em um pacote.")
+        return TemplatePack(
+            format="prescripta.pack/1",
+            templates=[
+                PackTemplate(
+                    title=item.title,
+                    profession=item.profession,
+                    record_class=item.record_class,
+                    form=item.published.form,
+                )
+                for item in templates
+            ],
+            **request.model_dump(exclude={"template_ids"}),
+        )
 
     def save_template_draft(
         self, template_id: int, form: RecordForm, based_on: str

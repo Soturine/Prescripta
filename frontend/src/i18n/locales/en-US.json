@@ -1608,7 +1608,8 @@
     "webhook_saved": "Notices to another system saved",
     "webhook_removed": "Notices to another system removed",
     "webhook_resumed": "Notices to another system resumed",
-    "webhook_paused": "Notices to another system paused after failures"
+    "webhook_paused": "Notices to another system paused after failures",
+    "record_template_pack_added": "Added a template pack"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -3157,7 +3158,8 @@
       "record_changed": "This draft changed in another window. Copy what you need and reload the page.",
       "unknown_document": "One of the documents is not this patient's.",
       "member_not_found": "Person not found.",
-      "template_changed": "Someone else changed this form after you opened it. Copy what you need, cancel and open it again."
+      "template_changed": "Someone else changed this form after you opened it. Copy what you need, cancel and open it again.",
+      "not_published": "Only a published template can leave in a pack."
     },
     "startedBy": "Started by {{name}} ({{profession}}) on {{date}}",
     "signedBy": "Signed by {{name}} ({{profession}}) on {{date}}",
@@ -4616,5 +4618,23 @@
       "invalid": "Check the fields and try again.",
       "unknown": "It could not be completed. Try again."
     }
+  },
+  "packs": {
+    "title": "Template packs",
+    "hint": "A pack is a file with ready-made templates, from here or from another clinic. It carries no code, and the templates come in as drafts.",
+    "file": "Pack file",
+    "invalid": "This file is not a Prescripta template pack, or it comes from a newer version.",
+    "about": "Version {{version}}, by {{publisher}}. License {{license}}.",
+    "add": "Add as drafts",
+    "added": "Templates added. Check them and publish the ones you will use.",
+    "export": "Export templates",
+    "which": "Templates to include",
+    "name": "Pack name",
+    "id": "Identifier",
+    "idHint": "Like an address backwards: org.example.nutrition.",
+    "publisher": "Publisher",
+    "version": "Version",
+    "license": "License",
+    "download": "Download pack"
   }
 }

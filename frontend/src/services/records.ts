@@ -14,7 +14,7 @@ import type {
   TemplatePayload,
   TemplateStarter,
 } from "../types/record";
-import { api } from "./api";
+import { api, saveResponse } from "./api";
 
 export const fetchTemplates = async () => (await api.get<RecordTemplate[]>("/record-templates")).data;
 export const fetchStarters = async () => (await api.get<TemplateStarter[]>("/record-templates/starters")).data;
@@ -28,6 +28,13 @@ export const changeTemplate = async (id: number, action: "publish" | "archive" |
   (await api.post<RecordTemplate>(`/record-templates/${id}/${action}`)).data;
 export const changeRetention = async (id: number, retention_years: number | null, retention_basis: string | null) =>
   (await api.put<RecordTemplate>(`/record-templates/${id}/retention`, { retention_years, retention_basis })).data;
+
+type PackAbout = { id: string; version: string; name: string; publisher: string; license: string; locale: string; description?: string | null };
+/** Modelos em um arquivo, sem código: docs/extending.md. */
+export type TemplatePack = PackAbout & { format: "prescripta.pack/1"; templates: { title: string }[] };
+export const addPack = async (pack: TemplatePack) => (await api.post<RecordTemplate[]>("/record-templates/packs", pack)).data;
+export const exportPack = async (request: PackAbout & { template_ids: number[] }) =>
+  saveResponse(await api.post<Blob>("/record-templates/packs/export", request, { responseType: "blob" }), `${request.id}-${request.version}.json`);
 
 export const OWN_RECORDS_PAGE = 100;
 export const fetchOwnRecords = async (status: "draft" | "signed", offset = 0) =>

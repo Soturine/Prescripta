@@ -1608,7 +1608,8 @@
     "webhook_saved": "Avisos a otro sistema guardados",
     "webhook_removed": "Avisos a otro sistema retirados",
     "webhook_resumed": "Avisos a otro sistema reanudados",
-    "webhook_paused": "Avisos a otro sistema en pausa por fallos"
+    "webhook_paused": "Avisos a otro sistema en pausa por fallos",
+    "record_template_pack_added": "Añadió un paquete de modelos"
   },
   "capabilities": {
     "dashboard_view": "Ver el panel",
@@ -3157,7 +3158,8 @@
       "record_changed": "Este borrador ha cambiado en otra ventana. Copie lo que necesite y recargue la página.",
       "unknown_document": "Uno de los documentos no es de este paciente.",
       "member_not_found": "Persona no encontrada.",
-      "template_changed": "Otra persona ha cambiado esta plantilla después de que usted la abriera. Copie lo que necesite, cancele y ábrala de nuevo."
+      "template_changed": "Otra persona ha cambiado esta plantilla después de que usted la abriera. Copie lo que necesite, cancele y ábrala de nuevo.",
+      "not_published": "Solo un modelo publicado sale en un paquete."
     },
     "startedBy": "Empezado por {{name}} ({{profession}}) el {{date}}",
     "signedBy": "Firmado por {{name}} ({{profession}}) el {{date}}",
@@ -4616,5 +4618,23 @@
       "invalid": "Revise los campos e inténtelo de nuevo.",
       "unknown": "No se pudo completar. Inténtelo de nuevo."
     }
+  },
+  "packs": {
+    "title": "Paquetes de modelos",
+    "hint": "Un paquete es un archivo con modelos listos, hecho aquí o en otra clínica. No lleva código y los modelos entran como borrador.",
+    "file": "Archivo del paquete",
+    "invalid": "Este archivo no es un paquete de modelos de Prescripta, o es de una versión más nueva.",
+    "about": "Versión {{version}}, de {{publisher}}. Licencia {{license}}.",
+    "add": "Añadir como borrador",
+    "added": "Modelos añadidos. Revíselos y publique los que vaya a usar.",
+    "export": "Exportar modelos",
+    "which": "Qué modelos entran",
+    "name": "Nombre del paquete",
+    "id": "Identificador",
+    "idHint": "Como una dirección al revés: org.ejemplo.nutricion.",
+    "publisher": "Quién publica",
+    "version": "Versión",
+    "license": "Licencia",
+    "download": "Descargar paquete"
   }
 }

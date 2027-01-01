@@ -1608,7 +1608,8 @@
     "webhook_saved": "Avisos para outro sistema salvos",
     "webhook_removed": "Avisos para outro sistema retirados",
     "webhook_resumed": "Avisos para outro sistema retomados",
-    "webhook_paused": "Avisos para outro sistema pausados por falhas"
+    "webhook_paused": "Avisos para outro sistema pausados por falhas",
+    "record_template_pack_added": "Adicionou pacote de modelos"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -3157,7 +3158,8 @@
       "record_changed": "Este rascunho mudou em outra janela. Copie o que precisar e recarregue a página.",
       "unknown_document": "Um dos documentos não é deste paciente.",
       "member_not_found": "Pessoa não encontrada.",
-      "template_changed": "Outra pessoa mudou este modelo depois que você o abriu. Copie o que precisar, cancele e abra de novo."
+      "template_changed": "Outra pessoa mudou este modelo depois que você o abriu. Copie o que precisar, cancele e abra de novo.",
+      "not_published": "Só modelo publicado sai em um pacote."
     },
     "startedBy": "Começado por {{name}} ({{profession}}) em {{date}}",
     "signedBy": "Assinado por {{name}} ({{profession}}) em {{date}}",
@@ -4616,5 +4618,23 @@
       "invalid": "Confira os campos e tente de novo.",
       "unknown": "Não foi possível concluir. Tente de novo."
     }
+  },
+  "packs": {
+    "title": "Pacotes de modelos",
+    "hint": "Um pacote é um arquivo com modelos prontos, feito aqui ou em outra clínica. Ele não traz código, e os modelos entram como rascunho.",
+    "file": "Arquivo do pacote",
+    "invalid": "Este arquivo não é um pacote de modelos do Prescripta, ou é de uma versão mais nova.",
+    "about": "Versão {{version}}, de {{publisher}}. Licença {{license}}.",
+    "add": "Adicionar como rascunho",
+    "added": "Modelos adicionados. Confira e publique os que for usar.",
+    "export": "Exportar modelos",
+    "which": "Quais modelos entram",
+    "name": "Nome do pacote",
+    "id": "Identificador",
+    "idHint": "Como um endereço ao contrário: org.exemplo.nutricao.",
+    "publisher": "Quem publica",
+    "version": "Versão",
+    "license": "Licença",
+    "download": "Baixar pacote"
   }
 }

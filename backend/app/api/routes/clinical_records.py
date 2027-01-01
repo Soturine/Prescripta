@@ -17,6 +17,7 @@ from app.schemas.clinical_record_schema import (
     CustodyTransfer,
     CustodyTransferred,
     OwnRecordRead,
+    PackExport,
     RecordCreate,
     RecordDraft,
     RecordRead,
@@ -27,6 +28,7 @@ from app.schemas.clinical_record_schema import (
     TemplateCreate,
     TemplateDraft,
     TemplateFromStarter,
+    TemplatePack,
     TemplateRead,
 )
 from app.services.clinical_record_service import ClinicalRecordService
@@ -92,6 +94,20 @@ def create_template(payload: TemplateCreate, service: Editor) -> RecordTemplateM
 )
 def create_from_starter(payload: TemplateFromStarter, service: Editor) -> RecordTemplateModel:
     return service.create_from_starter(payload.starter)
+
+
+@router.post(
+    "/record-templates/packs",
+    response_model=list[TemplateRead],
+    status_code=http.HTTP_201_CREATED,
+)
+def add_template_pack(payload: TemplatePack, service: Editor) -> list[RecordTemplateModel]:
+    return service.add_pack(payload)
+
+
+@router.post("/record-templates/packs/export", response_model_exclude_defaults=True)
+def export_template_pack(payload: PackExport, service: Editor) -> TemplatePack:
+    return service.export_pack(payload)
 
 
 @router.put("/record-templates/{template_id}/draft", response_model=TemplateRead)
