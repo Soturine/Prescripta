@@ -1,5 +1,7 @@
 import base64
 import hashlib
+import subprocess
+import sys
 import threading
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -350,3 +352,13 @@ def test_expected_revision_does_not_depend_on_the_working_directory(
     monkeypatch.chdir(tmp_path)
     expected_revision.cache_clear()
     assert expected_revision()
+
+
+def test_passwords_are_stored_with_the_recommended_argon2_cost() -> None:
+    """Os testes usam um custo menor; outro processo mostra o que a aplicação usa."""
+
+    stored = subprocess.run(
+        [sys.executable, "-c", "from app.core.security import hash_password as h; print(h('x'))"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    assert stored.startswith("$argon2id$v=19$m=65536,t=3,p=4$")

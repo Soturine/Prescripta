@@ -7,11 +7,14 @@ from pathlib import Path
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
+from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.cli.database import ensure_runtime_role
+from app.core import security
 from app.core.security import hash_password
 from app.database.models import AuditEventModel, IdentityModel, InstitutionModel, UserModel
 from app.database.session import (
@@ -25,6 +28,10 @@ from app.database.session import (
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
 from app.repositories.user_repository import UserRepository
+
+# Cada teste cria contas e entra com elas. O custo de produção é conferido em
+# `test_account_security.py`; aqui ele só multiplicaria o tempo da suíte.
+security.password_hash = PasswordHash((Argon2Hasher(time_cost=1, memory_cost=64, parallelism=1),))
 
 # Opt-in: PRESCRIPTA_TEST_DATABASE_URL=postgresql+psycopg://... roda a suíte inteira em um banco
 # PostgreSQL descartável (as tabelas são recriadas a cada teste). Padrão: SQLite em memória.
