@@ -5,7 +5,7 @@ prontuário sintético e à checagem de segurança. Cobrança e estoque são mó
 ([financeiro](../user-guide/finance.md) e [estoque](../user-guide/stock.md)). Convênio, nota fiscal e telemedicina estão fora do
 escopo.
 
-Os dados são fictícios. Nenhuma mensagem real sai do sistema.
+Os dados são fictícios. Só o e-mail sai de verdade, e só com servidor configurado.
 
 ## O que dá para fazer
 

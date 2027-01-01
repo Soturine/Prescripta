@@ -650,7 +650,7 @@ quebre quem já usa.
 Contexto: ligar sozinho uma conta do Google ou da Microsoft à conta da clínica, porque o e-mail é igual, entrega a clínica a quem
 controlar aquele e-mail.
 
-Decisão: a pessoa entra com a senha e liga a conta externa em **Minha conta**. O vínculo usa o emissor e o identificador dele, nunca o
+Decisão: a pessoa entra com a senha e liga a conta externa em **Segurança da conta**. O vínculo usa o emissor e o identificador dele, nunca o
 e-mail. A entrada usa código com PKCE, `state` e `nonce`, e confere emissor, destinatário, validade e assinatura. Quem entra por fora
 continua sujeito ao segundo fator, ao vínculo e ao estado da organização.
 

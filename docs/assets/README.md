@@ -60,6 +60,6 @@ Limites: 400 KB por imagem e 14 MB na vitrine.
 4. Execute `python scripts/check_assets.py`.
 
 Parte do texto fica em português em todos os idiomas: as explicações das regras, os protocolos e os relatórios, e a
-própria tela avisa. Os dados do seed também são em português.
+própria tela avisa. Os dados do seed saem no idioma de cada captura.
 
 Créditos e licenças ficam em [credits.md](credits.md).

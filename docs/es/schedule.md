@@ -62,6 +62,19 @@ elige a quién le toca antes.
 **Indicadores** muestra la ocupación, las ausencias y la espera, con el total usado en el cálculo. **Configuración** aparece
 para administración: centros, servicios, salas, disponibilidad y bloqueos.
 
+## Ver sus citas en otro calendario
+
+Quien atiende puede mostrar sus propias citas en Google Calendar, en Outlook o en el calendario del móvil.
+
+1. Abra **Seguridad de la cuenta** y, en **Agenda en su calendario**, elija **Crear dirección**.
+2. Copie la dirección. Aparece solo en ese momento.
+3. En el otro calendario, elija suscribirse o añadir por URL.
+
+Se ve cuándo y dónde, desde 30 días atrás hasta 180 días adelante, y nunca el paciente ni el motivo. Es solo lectura: lo que se
+anote allí no entra aquí. Cada calendario decide cada cuánto vuelve a leer, y algunos tardan horas.
+
+Trate la dirección como una contraseña. **Cambiar dirección** anula la anterior y **Desactivar** la elimina.
+
 ## Lo que recepción no ve
 
 La historia clínica, los informes, las alergias, las prescripciones y la investigación. El servidor deniega el acceso aunque

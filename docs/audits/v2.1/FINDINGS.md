@@ -60,7 +60,7 @@ Testes em `backend/tests/test_finding_records.py` e nos testes de cada tela.
 ## Operar e apresentar (v2.1.0)
 
 Testes em `test_clinical_text_extraction.py`, `test_seed_content.py`, `test_seed_language.py`, `test_mail.py`, `test_stripe_billing.py` e nos
-testes de cada tela.
+testes de cada tela. De V210-17 em diante, o que as duas revisões independentes acharam.
 
 | ID | Sev. | Origem | O que foi encontrado | Correção |
 | --- | --- | --- | --- | --- |
@@ -80,6 +80,21 @@ testes de cada tela.
 | V210-14 | baixa | 2.1, antes da tag | Mudar o idioma da clínica impedia o servidor de iniciar de novo com dados de demonstração. | A carga não repete o que já existe |
 | V210-15 | baixa | 2.1, antes da tag | O endereço de uma página de pagamento de verdade não cabia no campo do banco. | Campo maior, na mesma migração |
 | V210-16 | média | 2.1, antes da tag | Recuperar a senha encerrava as sessões, mas o endereço do calendário continuava aberto para quem o tivesse copiado. | Desligado em todas as organizações da pessoa |
+| V210-17 | alta | 2.1, antes da tag | Excluir uma clínica falhava no PostgreSQL se alguém dela tivesse pedido senha nova ou ligado uma conta externa. | A exclusão apaga também o que é da conta da pessoa |
+| V210-18 | alta | 2.1, antes da tag | Repetir na Stripe uma troca para um plano menor, depois de perder a resposta, cancelava a troca. | Lê o estado antes de escrever |
+| V210-19 | alta | 2.1, antes da tag | A correção da V210-02 foi longe demais: "Mãe informa penicilina" sumia da lista de alergias. | Só sai da lista o que o parente tem, e não o que ele conta |
+| V210-20 | média | 2.1, antes da tag | Um servidor de e-mail que recusa o remetente marcava o endereço do paciente como inexistente. | Só a recusa do destinatário conta. Religar o aviso dá nova chance |
+| V210-21 | média | 2.1, antes da tag | Trocar a senha não desligava a conta externa nem o endereço do calendário. | Troca, recuperação e senha dada por quem opera fecham as mesmas entradas |
+| V210-22 | média | 2.1, antes da tag | O Entra ID era recusado, porque não publica um campo opcional. | Aceito. O pedido continua com PKCE |
+| V210-23 | média | 2.1, antes da tag | Um cartão recusado ao subir de plano apagava a troca que já estava marcada. | A troca marcada volta |
+| V210-24 | média | 2.1, antes da tag | Quem usou o simulador de assinatura não conseguia assinar pela Stripe. | Só valem os registros do fornecedor em uso |
+| V210-25 | baixa | 2.1, antes da tag | Na conferência geral, a recusa sobre uma organização parava as outras. | Cada organização é conferida à parte |
+| V210-26 | baixa | 2.1, antes da tag | O endereço do calendário continuava valendo para quem mudou de função e deixou a agenda. | A função é conferida a cada leitura |
+| V210-27 | baixa | 2.1, antes da tag | Voltar a migração falhava com um endereço de pagamento longo. | O endereço vencido é apagado antes |
+| V210-28 | alta | 2.1, antes da tag | Na demonstração, o segundo roteiro seguido abria em "Acesso negado". | A troca de conta acontece numa tela de todos |
+| V210-29 | média | 2.0.0 | Quatro telas e a de acesso negado não recebiam o foco ao abrir. | Foco no título, e um teste que confere todas |
+| V210-30 | média | 2.0.0 | Em Medicamentos, a via aparecia em código e a classe, em português nos três idiomas. | Nomes no idioma da tela |
+| V210-31 | baixa | 2.1, antes da tag | A recepção via a oferta de um calendário que ficaria vazio. | Só aparece para quem atende |
 
 ## Anotações que não são defeito
 

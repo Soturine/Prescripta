@@ -75,8 +75,9 @@ jurídica. Marcar "li" registra ciência; não é assinatura com validade legal.
 
 ## Limites
 
-- Nenhum e-mail, SMS ou WhatsApp sai do sistema. Veja [mensagens](../operations/messages.md).
-- A posse do e-mail não é confirmada. A data de nascimento e a entrega em mãos do convite fazem esse papel.
+- O e-mail só sai com servidor configurado. SMS e WhatsApp são simulados. Veja [mensagens](../operations/messages.md).
+- A posse do e-mail só é confirmada quando o convite é aberto pelo endereço recebido por e-mail. Sem isso, a data de nascimento e a
+  entrega em mãos fazem esse papel.
 - O sistema não confere documento de responsável e não encerra o acesso quando o paciente faz 18 anos. Use o prazo.
 - O portal não serve para urgência, e ele diz isso ao paciente.
 

@@ -17,15 +17,16 @@ No provedor, cadastre um aplicativo web com código de autorização e PKCE, e o
 | `PRESCRIPTA_OIDC_NAME` | O nome no botão, como "Conta da rede" |
 | `PRESCRIPTA_PUBLIC_URL` | Endereço público da interface, com `https` |
 
-O provedor precisa anunciar PKCE com `S256` e assinar com RS256, PS256 ou ES256.
+O código sempre vai com PKCE `S256`. Um provedor que anuncia só outro método é recusado; um que não diz nada, como o Entra ID, é
+aceito. Ele precisa assinar com RS256, PS256 ou ES256.
 
 ## Como cada pessoa liga a conta
 
 1. A pessoa entra com e-mail e senha.
-2. Em **Minha conta**, escolhe ligar a conta externa e confirma a senha.
+2. Em **Segurança da conta**, escolhe ligar a conta externa e confirma a senha.
 3. Da próxima vez, usa o botão na tela de entrada.
 
-Uma conta externa serve a uma pessoa. Ligar outra troca a anterior. Recuperar a senha desliga a conta externa, porque
+Uma conta externa serve a uma pessoa. Ligar outra troca a anterior. Trocar ou recuperar a senha desliga a conta externa, porque
 quem recupera pode estar tirando da conta alguém que entrou nela.
 
 ## O que o Prescripta não faz

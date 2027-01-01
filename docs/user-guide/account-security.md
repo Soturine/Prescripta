@@ -27,7 +27,8 @@ encerra as sessões da conta e fica registrada na auditoria.
 ## Trocar a senha
 
 Escolha **Trocar senha**, informe a atual e a nova duas vezes. Com segundo fator ativo, informe também o código. Troque
-se outra pessoa criou a sua conta ou pode conhecer a senha. As outras sessões são encerradas.
+se outra pessoa criou a sua conta ou pode conhecer a senha. As outras sessões são encerradas, e a conta externa e o endereço do
+calendário são desligados. Ligue de novo o que ainda usar.
 
 ## Esqueceu a senha
 

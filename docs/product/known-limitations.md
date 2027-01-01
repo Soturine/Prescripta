@@ -55,7 +55,7 @@ aprovada por especialista.
 
 - Só o e-mail sai de verdade, e só com servidor configurado. SMS e WhatsApp são simulados. Veja
   [e-mails e avisos](../operations/messages.md).
-- A posse do e-mail e do telefone não é confirmada. O portal não oferece segundo fator.
+- A posse do e-mail só é confirmada quando o convite é aberto pelo endereço recebido por e-mail. A do telefone, nunca. O portal não oferece segundo fator.
 - O sistema não confere documento de responsável, não calcula maioridade e não encerra o acesso no aniversário de 18
   anos. O prazo do vínculo, de até um ano, é a única proteção automática.
 - Retirar um documento não apaga cópias já baixadas.

@@ -23,7 +23,7 @@ processar os avisos da própria organização em **Agenda → Configuração →
 | --- | --- | --- |
 | Convite da equipe | Quem foi convidado | Ao convidar. Vale sete dias |
 | Senha nova da equipe | Quem pediu na tela de entrada | Vale uma hora e uma vez |
-| Confirmação de e-mail | Quem pediu em **Minha conta** | Vale um dia e uma vez |
+| Confirmação de e-mail | Quem pediu em **Segurança da conta** | Vale um dia e uma vez |
 | Convite e avisos do portal | O paciente ou responsável | Convite, senha nova, horários, mensagens e documentos |
 
 O texto sai em português, inglês ou espanhol, conforme o país e o idioma da organização. Nenhuma mensagem traz dado
@@ -73,7 +73,11 @@ Uma falha de rede no fim do envio pode repetir a mensagem. O `Message-ID` é o m
 a repetida.
 
 **Tentar de novo** aparece para o que não saiu. Endereço inexistente não tem nova tentativa. Telefone, a pessoa troca no
-portal. E-mail é o login: a recepção encerra o acesso e convida de novo.
+portal. E-mail é o login: se ele estiver certo, a pessoa desliga e liga de novo o aviso por e-mail. Se mudou, a recepção encerra o
+acesso e convida de novo.
+
+Só a recusa do destinatário conta como endereço inexistente. Quando o servidor recusa o envio por outro motivo, como remetente
+sem permissão, a mensagem é tentada de novo.
 
 O SMTP aceita a mensagem e não conta se ela chegou à caixa da pessoa. Devoluções chegam ao remetente, e o Prescripta não
 as lê.

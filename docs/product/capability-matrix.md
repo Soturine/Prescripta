@@ -68,7 +68,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Conta do paciente separada da equipe, com aparelhos e troca de senha | Disponível | Sem segundo fator; posse do e-mail não confirmada | `test_portal.py`, E2E `patient-portal.spec.ts`, ADR 038 |
+| Conta do paciente separada da equipe, com aparelhos e troca de senha | Disponível | Sem segundo fator; posse do e-mail confirmada só pelo convite enviado por e-mail | `test_portal.py`, E2E `patient-portal.spec.ts`, ADR 038 |
 | Responsável e pessoa autorizada, com base, recorte e prazo | Disponível | O sistema não confere documento nem calcula maioridade | `test_portal.py`, ADR 039 |
 | Pedido, confirmação e cancelamento de horário | Disponível | A recepção aprova | `test_portal.py`, E2E `patient-portal.spec.ts` |
 | Documento, registro e orientação liberados um a um | Disponível | Retirar não apaga cópia baixada | `test_portal_content.py`, ADR 040 |

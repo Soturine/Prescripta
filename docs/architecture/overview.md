@@ -75,4 +75,4 @@ Research usa somente dados sintéticos, saída aggregate-first e definições re
 
 ## Limites
 
-O projeto é educacional, sem validação clínica ou regulatória. Adapters têm compatibilidade parcial. Busca lexical não é RAG validado. OIDC/BFF, WORM, DLP, pentest, validação de rulesets, validade epidemiológica e operação institucional continuam externos.
+O projeto é educacional, sem validação clínica ou regulatória. Adapters têm compatibilidade parcial. Busca lexical não é RAG validado. BFF, WORM, DLP, pentest, validação de rulesets, validade epidemiológica e operação institucional continuam externos.
