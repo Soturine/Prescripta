@@ -4974,7 +4974,7 @@
     "forgot": {
       "title": "New password",
       "body": "Enter your account email. You will receive a link to create another password.",
-      "submit": "Send the link",
+      "submit": "Email me the link",
       "sent": "If there is an account with this email ({{email}}), the link arrives in a few minutes and is valid for one hour.",
       "off": "This installation does not send email. Ask whoever administers your organization for a temporary password."
     },

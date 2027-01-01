@@ -4974,7 +4974,7 @@
     "forgot": {
       "title": "Contraseña nueva",
       "body": "Indique el correo de su cuenta. Recibirá un enlace para crear otra contraseña.",
-      "submit": "Enviar el enlace",
+      "submit": "Recibir el enlace por correo",
       "sent": "Si hay una cuenta con este correo ({{email}}), el enlace llega en unos minutos y es válido durante una hora.",
       "off": "Esta instalación no envía correos. Pida una contraseña provisional a quien administra su organización."
     },

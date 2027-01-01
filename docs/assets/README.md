@@ -4,10 +4,12 @@
 
 - `docs/assets/current/` é a vitrine do `main`. Tem uma pasta por idioma da interface (`pt-BR`, `en-US` e `es-ES`),
   com as mesmas 46 cenas em cada uma: 138 imagens WebP e um `manifest.json`.
-- `docs/assets/readme/` guarda o logotipo e, por idioma, os três recortes usados nos READMEs: `blocked`,
-  `missing-data` e `document-review`. Tem `manifest.json` próprio.
+- `docs/assets/readme/` guarda o logotipo e, por idioma, os três recortes usados nos READMEs (`blocked`,
+  `missing-data` e `document-review`), a miniatura do vídeo e a animação. Tem `manifest.json` próprio.
+- `docs/assets/video/` tem, por idioma, pôster, legendas e transcrição do vídeo narrado, e a ficha com duração, volume e código de
+  verificação de cada arquivo. Os MP4 ficam na [release de mídia](https://github.com/Soturine/Prescripta/releases/tag/media-2.1.0).
 
-As imagens de cada versão publicada ficam na tag dela. Os vídeos narrados não saem destes scripts.
+As imagens de cada versão publicada ficam na tag dela. Vídeo, miniatura e animação saem do programa em [media/](../../media/README.md).
 
 ## Como refazer
 

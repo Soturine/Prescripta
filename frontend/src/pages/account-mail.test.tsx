@@ -44,7 +44,7 @@ it("pede a senha nova sem dizer se a conta existe", async () => {
   vi.mocked(account.fetchSignInOptions).mockResolvedValue({ mail: "real", password_recovery: true, provider: null });
   show(<ForgotPassword />, "/aqui");
   fireEvent.change(await screen.findByLabelText("E-mail"), { target: { value: " ana@clinica.test " } });
-  fireEvent.click(screen.getByRole("button", { name: "Enviar o endereço" }));
+  fireEvent.click(screen.getByRole("button", { name: "Receber o endereço por e-mail" }));
   expect(await screen.findByText(/Se houver uma conta com este e-mail/)).toBeVisible();
   expect(account.askForPassword).toHaveBeenCalledWith("ana@clinica.test");
 });
@@ -53,7 +53,7 @@ it("sem e-mail na instalação, diz a quem pedir em vez de prometer uma mensagem
   vi.mocked(account.fetchSignInOptions).mockResolvedValue({ mail: "off", password_recovery: false, provider: null });
   show(<ForgotPassword />, "/aqui");
   expect(await screen.findByText(/não envia e-mail/)).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Enviar o endereço" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Receber o endereço por e-mail" })).toBeNull();
 });
 
 it("troca a senha com o código do endereço e explica o endereço vencido", async () => {

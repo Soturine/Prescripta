@@ -1,0 +1,1172 @@
+{
+  "id": "tour",
+  "locales": [
+    "pt-BR",
+    "en-US",
+    "es-ES"
+  ],
+  "title": {
+    "pt-BR": "Prescripta: um dia na clínica",
+    "en-US": "Prescripta: a day at the clinic",
+    "es-ES": "Prescripta: un día en la clínica"
+  },
+  "poster": {
+    "scene": "check",
+    "line": 1,
+    "at": 0.25
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "card": "title",
+      "text": {
+        "pt-BR": {
+          "headline": "Um dia na clínica, com segurança na prescrição",
+          "note": "Projeto educacional de código aberto. Somente dados fictícios.",
+          "chips": [
+            "Agenda",
+            "Registros",
+            "Portal",
+            "Farmácia",
+            "Financeiro",
+            "Pesquisa"
+          ]
+        },
+        "en-US": {
+          "headline": "A day at the clinic, with safer prescribing",
+          "note": "Open-source educational project. Fictional data only.",
+          "chips": [
+            "Schedule",
+            "Visit notes",
+            "Portal",
+            "Pharmacy",
+            "Finance",
+            "Research"
+          ]
+        },
+        "es-ES": {
+          "headline": "Un día en la clínica, con prescripciones más seguras",
+          "note": "Proyecto educativo de código abierto. Solo datos ficticios.",
+          "chips": [
+            "Agenda",
+            "Registros",
+            "Portal",
+            "Farmacia",
+            "Finanzas",
+            "Investigación"
+          ]
+        }
+      },
+      "chapter": {
+        "pt-BR": "O que é o Prescripta",
+        "en-US": "What Prescripta is",
+        "es-ES": "Qué es Prescripta"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Este é o Prescripta: um sistema aberto para clínicas em que várias profissões cuidam das mesmas pessoas.",
+            "en-US": "This is Prescripta: an open-source system for clinics where several professions care for the same people.",
+            "es-ES": "Esto es Prescripta: un sistema abierto para clínicas en las que varias profesiones atienden a las mismas personas."
+          },
+          "beats": [
+            {
+              "at": 0.45,
+              "show": 3
+            },
+            {
+              "at": 0.75,
+              "show": 6
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "É um projeto educacional. Não passou por validação clínica, e tudo o que você vai ver usa pessoas inventadas.",
+            "en-US": "It is an educational project. It has not been clinically validated, and everyone you are about to see is made up.",
+            "es-ES": "Es un proyecto educativo. No ha pasado por una validación clínica, y todas las personas que verá son inventadas."
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "clip": "start",
+      "chapter": {
+        "pt-BR": "Experimentar sem instalar",
+        "en-US": "Try it with nothing to install",
+        "es-ES": "Probarlo sin instalar nada"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Você não precisa instalar nada para conhecer. A demonstração roda inteira no seu navegador, em três idiomas, com tema claro ou escuro.",
+            "en-US": "You don't need to install anything to look around. The demo runs entirely in your browser, in three languages, in a light or dark theme.",
+            "es-ES": "No necesita instalar nada para conocerlo. La demostración funciona entera en su navegador, en tres idiomas, con tema claro u oscuro."
+          },
+          "beats": [
+            {
+              "play": "page",
+              "speed": 1.1,
+              "at": 0.45
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Cada botão entra com uma função da clínica, e os roteiros mostram o caminho passo a passo.",
+            "en-US": "Each button signs you in with a different job, and the guided tours walk you through it step by step.",
+            "es-ES": "Cada botón entra con una función de la clínica, y los recorridos muestran el camino paso a paso."
+          },
+          "beats": [
+            {
+              "play": "accounts",
+              "speed": 1.2
+            },
+            {
+              "play": "tours",
+              "speed": 1.1,
+              "at": 0.5
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Vamos acompanhar um dia, com uma paciente fictícia: a Ana.",
+            "en-US": "Let's follow one day, with a fictional patient called Ana.",
+            "es-ES": "Vamos a seguir un día, con una paciente ficticia: Ana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "clip": "portal",
+      "text": {
+        "pt-BR": {
+          "points": [
+            "Horários e documentos no telefone",
+            "Pedido guardado até a resposta",
+            "Nunca abre o prontuário"
+          ]
+        },
+        "en-US": {
+          "points": [
+            "Visits and documents on the phone",
+            "Time held until the clinic answers",
+            "Never opens the medical record"
+          ]
+        },
+        "es-ES": {
+          "points": [
+            "Citas y documentos en el móvil",
+            "Hora reservada hasta la respuesta",
+            "Nunca abre la historia clínica"
+          ]
+        }
+      },
+      "chapter": {
+        "pt-BR": "A paciente pede um horário",
+        "en-US": "The patient asks for a visit",
+        "es-ES": "La paciente pide una cita"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Do telefone, a Ana entra no portal da clínica. Ali ficam os horários dela e os documentos que a equipe liberou.",
+            "en-US": "On her phone, Ana signs in to the clinic's portal. Her visits are there, along with the documents the team has shared.",
+            "es-ES": "Desde el móvil, Ana entra en el portal de la clínica. Allí están sus citas y los documentos que el equipo ha compartido."
+          },
+          "beats": [
+            {
+              "play": "open",
+              "speed": 1.4
+            },
+            {
+              "play": "enter",
+              "speed": 1.3
+            },
+            {
+              "at": 0.5,
+              "show": 1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Ela escolhe o atendimento, um horário livre, e envia o pedido. O horário fica guardado até a clínica responder.",
+            "en-US": "She picks the kind of visit and a free time, and sends her request. The time is held until the clinic answers.",
+            "es-ES": "Elige el tipo de atención y una hora libre, y envía la petición. La hora queda reservada hasta que la clínica responda."
+          },
+          "beats": [
+            {
+              "play": "ask",
+              "speed": 1.3
+            },
+            {
+              "at": 0.6,
+              "show": 2
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "O portal nunca abre o prontuário. Ela vê só o que foi liberado, e a equipe pode retirar quando precisar.",
+            "en-US": "The portal never opens the medical record. Ana sees only what was shared, and the team can take it back.",
+            "es-ES": "El portal nunca abre la historia clínica. Ana ve solo lo que se ha compartido, y el equipo puede retirarlo."
+          },
+          "beats": [
+            {
+              "at": 0.1,
+              "show": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reception",
+      "clip": "reception",
+      "chapter": {
+        "pt-BR": "Recepção e agenda",
+        "en-US": "Front desk and schedule",
+        "es-ES": "Recepción y agenda"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Na recepção, a agenda do dia já está aberta: quem vem, quem chegou, e com qual profissional.",
+            "en-US": "At the front desk, today's schedule is already open: who is coming, who has arrived, and who will see them.",
+            "es-ES": "En recepción, la agenda del día ya está abierta: quién viene, quién ha llegado y con qué profesional."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.4
+            },
+            {
+              "play": "day",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Os pedidos feitos no portal chegam aqui. Com um clique o horário é aprovado, e o histórico mostra o que aconteceu.",
+            "en-US": "Requests from the portal land here. One click approves the visit, and its history shows what happened.",
+            "es-ES": "Las peticiones del portal llegan aquí. Con un clic se aprueba la cita, y el historial muestra lo que ha pasado."
+          },
+          "beats": [
+            {
+              "play": "requests",
+              "speed": 1.1
+            },
+            {
+              "play": "answer",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Marcar um horário não dá acesso ao prontuário. Para isso, é preciso ter vínculo de cuidado com a pessoa.",
+            "en-US": "Booking a visit gives no access to the medical record. For that, you need to be part of the person's care.",
+            "es-ES": "Dar una cita no da acceso a la historia clínica. Para eso hay que participar en la atención de esa persona."
+          }
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "clip": "record",
+      "chapter": {
+        "pt-BR": "Registro por profissão",
+        "en-US": "Notes for each profession",
+        "es-ES": "Registro por profesión"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Cada profissão escreve no próprio modelo de registro. Este é o da fisioterapia, com dor, função e plano.",
+            "en-US": "Each profession writes in its own kind of note. This one is from physiotherapy, with pain, function and plan.",
+            "es-ES": "Cada profesión escribe en su propio modelo de registro. Este es el de fisioterapia, con dolor, función y plan."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.6
+            },
+            {
+              "play": "open",
+              "speed": 1.5
+            },
+            {
+              "play": "signed",
+              "speed": 1.2
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Depois de assinado, o texto não muda mais. Se houver erro, a correção fica ao lado, com o motivo, e as duas versões continuam visíveis.",
+            "en-US": "Once signed, the text never changes. If something is wrong, the correction goes alongside it, with the reason, and both stay visible.",
+            "es-ES": "Una vez firmado, el texto ya no cambia. Si hay un error, la corrección se añade al lado, con el motivo, y ambas versiones quedan visibles."
+          },
+          "beats": [
+            {
+              "play": "correct",
+              "speed": 1.0,
+              "at": 0.15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "document",
+      "clip": "document",
+      "chapter": {
+        "pt-BR": "Um laudo que chega em papel",
+        "en-US": "A report that arrives on paper",
+        "es-ES": "Un informe que llega en papel"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "A Ana trouxe um laudo antigo. O médico anexa o arquivo, e o sistema lê o texto.",
+            "en-US": "Ana has brought an old report. The physician attaches the file, and the system reads the text.",
+            "es-ES": "Ana ha traído un informe antiguo. El médico adjunta el archivo, y el sistema lee el texto."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.8
+            },
+            {
+              "play": "open",
+              "speed": 1.7
+            },
+            {
+              "play": "attach",
+              "speed": 1.3
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Ele separa possíveis alergias e remédios, e mostra a frase e a página de onde cada item saiu. A diabetes é da mãe, então fica fora da lista.",
+            "en-US": "It picks out possible allergies and medicines, and shows the sentence and page each one came from. The diabetes is her mother's, so it stays off the list.",
+            "es-ES": "Separa posibles alergias y medicamentos, y muestra la frase y la página de donde sale cada uno. La diabetes es de la madre, así que queda fuera de la lista."
+          },
+          "beats": [
+            {
+              "play": "review",
+              "speed": 1.0
+            },
+            {
+              "at": 0.25,
+              "zoom": "items",
+              "spotlight": "items"
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Nada entra sozinho na ficha. O médico aceita a alergia, e o que ele não marcou fica registrado como rejeitado.",
+            "en-US": "Nothing enters the chart by itself. The physician accepts the allergy, and whatever is left unticked is recorded as rejected.",
+            "es-ES": "Nada entra solo en la ficha. El médico acepta la alergia, y lo que no ha marcado queda registrado como rechazado."
+          },
+          "beats": [
+            {
+              "at": 0,
+              "zoom": null,
+              "spotlight": null
+            },
+            {
+              "play": "accept",
+              "speed": 1.0,
+              "at": 0.12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "clip": "check",
+      "chapter": {
+        "pt-BR": "Uma prescrição bloqueada",
+        "en-US": "A blocked prescription",
+        "es-ES": "Una prescripción bloqueada"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Agora, a prescrição. O médico escolhe a Ana, a Novalgina, e informa dose, frequência e via.",
+            "en-US": "Now, the prescription. The physician picks Ana and Novalgina, a pain reliever, then sets the dose, how often, and the route.",
+            "es-ES": "Ahora, la prescripción. El médico elige a Ana y Novalgina, un analgésico, e indica la dosis, la frecuencia y la vía."
+          },
+          "beats": [
+            {
+              "play": "open",
+              "speed": 1.5
+            },
+            {
+              "play": "fill",
+              "speed": 1.7
+            },
+            {
+              "play": "run",
+              "speed": 1.4
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "A prescrição foi bloqueada. A Ana tem alergia registrada a dipirona, que é o princípio ativo da Novalgina.",
+            "en-US": "The prescription is blocked. Ana has a recorded allergy to dipyrone, the active ingredient in Novalgina. The app is in English, but the rule text is still in Portuguese.",
+            "es-ES": "La prescripción queda bloqueada. Ana tiene registrada una alergia a la dipirona, el principio activo de Novalgina. La aplicación está en español, pero el texto de la regla sigue en portugués."
+          },
+          "beats": [
+            {
+              "at": 0,
+              "zoom": "blocked-area",
+              "spotlight": "blocked"
+            },
+            {
+              "at": 0.3,
+              "play": "finding",
+              "zoom": "finding",
+              "spotlight": "finding"
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Quem decide é uma regra fixa, que dá sempre a mesma resposta para os mesmos dados. A inteligência artificial pode explicar, mas nunca muda o resultado.",
+            "en-US": "A fixed rule makes the decision, and the same data always gets the same answer. Artificial intelligence may explain it, but it never changes the result.",
+            "es-ES": "Decide una regla fija, que da siempre la misma respuesta a los mismos datos. La inteligencia artificial puede explicarla, pero nunca cambia el resultado."
+          }
+        },
+        {
+          "say": {
+            "pt-BR": "E quando falta informação, ele avisa. Para o Carlos, o sistema responde que não há dados suficientes, em vez de arriscar uma conclusão.",
+            "en-US": "And when something is missing, it says so. For Carlos, the answer is that there isn't enough data, rather than a guess.",
+            "es-ES": "Y cuando falta información, avisa. Para Carlos, el sistema responde que no hay datos suficientes, en lugar de arriesgar una conclusión."
+          },
+          "beats": [
+            {
+              "at": 0,
+              "zoom": null,
+              "spotlight": null
+            },
+            {
+              "play": "second",
+              "speed": 2.0
+            },
+            {
+              "at": 0.98,
+              "zoom": "missing",
+              "spotlight": "missing"
+            }
+          ],
+          "after": 0.9
+        }
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "clip": "pharmacy",
+      "chapter": {
+        "pt-BR": "Farmácia, catálogo e estoque",
+        "en-US": "Pharmacy, catalogue and stock",
+        "es-ES": "Farmacia, catálogo y existencias"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "A farmácia confere o caso por conta própria, registra uma intervenção, e espera a resposta de quem prescreveu.",
+            "en-US": "The pharmacist reviews the case independently, records an intervention, and waits for the prescriber's answer.",
+            "es-ES": "La farmacia revisa el caso por su cuenta, registra una intervención y espera la respuesta de quien prescribió."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.6
+            },
+            {
+              "play": "interventions",
+              "speed": 1.2
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "No catálogo, cada medicamento mostra de onde veio o dado e se alguém já revisou. O que falta revisar aparece como pendente.",
+            "en-US": "In the catalogue, every medicine shows where its data came from and whether someone has reviewed it. Anything unreviewed is marked as pending.",
+            "es-ES": "En el catálogo, cada medicamento muestra de dónde viene el dato y si alguien lo ha revisado. Lo que falta por revisar aparece como pendiente."
+          },
+          "beats": [
+            {
+              "play": "catalogue",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Dados de outros sistemas podem chegar no padrão FHIR, e são aceitos item por item.",
+            "en-US": "Data from other systems can arrive in the FHIR standard, and is accepted item by item.",
+            "es-ES": "Los datos de otros sistemas pueden llegar en el estándar FHIR, y se aceptan uno por uno."
+          },
+          "beats": [
+            {
+              "play": "import",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "E o estoque controla luvas, gaze e outros insumos por lote e validade.",
+            "en-US": "And stock keeps track of gloves, gauze and other supplies by lot and expiry date.",
+            "es-ES": "Y las existencias controlan guantes, gasas y otros materiales por lote y caducidad."
+          },
+          "beats": [
+            {
+              "play": "stock",
+              "speed": 1.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "clip": "money",
+      "chapter": {
+        "pt-BR": "Cobrança e recebimento",
+        "en-US": "Charges and payments",
+        "es-ES": "Cobros y pagos"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "De volta à recepção, o atendimento vira cobrança. O recebimento é anotado, e o saldo da Ana zera.",
+            "en-US": "Back at the front desk, the visit becomes a charge. The payment is written down, and Ana's balance goes to zero.",
+            "es-ES": "De vuelta en recepción, la atención se convierte en un cobro. Se anota el pago, y el saldo de Ana queda a cero."
+          },
+          "beats": [
+            {
+              "play": "open",
+              "speed": 1.4
+            },
+            {
+              "play": "charge",
+              "speed": 1.2
+            },
+            {
+              "play": "receive",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Nada se apaga do histórico: uma correção entra como linha nova. E o Prescripta só anota o que foi pago, não movimenta dinheiro.",
+            "en-US": "Nothing is erased from the history: a correction goes in as a new line. And Prescripta only writes down what was paid. It doesn't move money.",
+            "es-ES": "Nada se borra del historial: una corrección entra como una línea nueva. Y Prescripta solo anota lo que se ha pagado, no mueve dinero."
+          }
+        }
+      ]
+    },
+    {
+      "id": "clinics",
+      "clip": "clinics",
+      "chapter": {
+        "pt-BR": "Duas clínicas, uma conta",
+        "en-US": "Two clinics, one account",
+        "es-ES": "Dos clínicas, una cuenta"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Esta psicóloga trabalha em duas clínicas com a mesma conta. Ao trocar, mudam os pacientes, a agenda e as permissões.",
+            "en-US": "This psychologist works at two clinics with one account. When she switches, the patients, schedule and permissions all change.",
+            "es-ES": "Esta psicóloga trabaja en dos clínicas con la misma cuenta. Al cambiar, cambian los pacientes, la agenda y los permisos."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.5
+            },
+            {
+              "play": "switch",
+              "speed": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "management",
+      "clip": "management",
+      "chapter": {
+        "pt-BR": "Equipe, módulos e IA",
+        "en-US": "Team, modules and AI",
+        "es-ES": "Equipo, módulos e IA"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Na administração ficam a equipe, os módulos ligados e os limites do plano. Administrar o sistema não dá acesso clínico.",
+            "en-US": "Administrators look after the team, the active modules and the plan limits. Running the system gives no clinical access.",
+            "es-ES": "En administración están el equipo, los módulos activos y los límites del plan. Administrar el sistema no da acceso clínico."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.6
+            },
+            {
+              "play": "team",
+              "speed": 1.2
+            },
+            {
+              "play": "modules",
+              "speed": 1.2
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "A inteligência artificial externa vem desligada. Mesmo sem ela, tudo o que você viu continua funcionando.",
+            "en-US": "External artificial intelligence comes switched off. Even without it, everything you have seen keeps working.",
+            "es-ES": "La inteligencia artificial externa viene apagada. Incluso sin ella, todo lo que ha visto sigue funcionando."
+          },
+          "beats": [
+            {
+              "play": "ai",
+              "speed": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "clip": "evidence",
+      "chapter": {
+        "pt-BR": "Pesquisa com dados sintéticos",
+        "en-US": "Research on synthetic data",
+        "es-ES": "Investigación con datos sintéticos"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Para quem pesquisa, há estudos com protocolo, coorte e análise, feitos só com dados sintéticos. Os resultados são exploratórios e não provam causa.",
+            "en-US": "For researchers, there are studies with a protocol, a cohort and an analysis, using synthetic data only. The results are exploratory and don't prove cause.",
+            "es-ES": "Para quien investiga, hay estudios con protocolo, cohorte y análisis, hechos solo con datos sintéticos. Los resultados son exploratorios y no prueban causas."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.6
+            },
+            {
+              "play": "study",
+              "speed": 1.1
+            },
+            {
+              "play": "analysis",
+              "speed": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "clip": "audit",
+      "chapter": {
+        "pt-BR": "Auditoria e relatórios",
+        "en-US": "Audit trail and reports",
+        "es-ES": "Auditoría e informes"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "A auditoria guarda quem fez o quê, e quando.",
+            "en-US": "The audit trail keeps who did what, and when.",
+            "es-ES": "La auditoría guarda quién hizo qué, y cuándo."
+          },
+          "beats": [
+            {
+              "play": "sign-in",
+              "speed": 1.6
+            },
+            {
+              "play": "events",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "O relatório sai com um código de verificação, que permite conferir se o arquivo foi alterado.",
+            "en-US": "Each report carries a verification code, so you can check whether the file was altered.",
+            "es-ES": "El informe sale con un código de verificación, que permite comprobar si el archivo ha cambiado."
+          },
+          "beats": [
+            {
+              "play": "reports",
+              "speed": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "card": "flow",
+      "text": {
+        "pt-BR": {
+          "rows": [
+            {
+              "kind": "path",
+              "label": "O pedido vai",
+              "items": [
+                [
+                  "Tela",
+                  "React e TypeScript"
+                ],
+                [
+                  "API",
+                  "FastAPI, contratos verificados"
+                ],
+                [
+                  "Serviços e regras",
+                  "Python, sem IA na decisão"
+                ],
+                [
+                  "PostgreSQL",
+                  "Cada clínica separada por linha"
+                ]
+              ]
+            },
+            {
+              "kind": "path",
+              "label": "A resposta volta",
+              "items": [
+                [
+                  "Decisão",
+                  "Bloqueia, pede revisão ou se abstém"
+                ],
+                [
+                  "Evidência",
+                  "Regra, fonte e auditoria"
+                ],
+                [
+                  "Relatório",
+                  "PDF com código de verificação"
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "IA assistiva",
+                  "Opcional. Explica com a fonte ao lado e nunca muda o resultado."
+                ]
+              ]
+            }
+          ]
+        },
+        "en-US": {
+          "rows": [
+            {
+              "kind": "path",
+              "label": "The request goes in",
+              "items": [
+                [
+                  "Screen",
+                  "React and TypeScript"
+                ],
+                [
+                  "API",
+                  "FastAPI, checked contracts"
+                ],
+                [
+                  "Services and rules",
+                  "Python, no AI in the decision"
+                ],
+                [
+                  "PostgreSQL",
+                  "Clinics separated row by row"
+                ]
+              ]
+            },
+            {
+              "kind": "path",
+              "label": "The answer comes back",
+              "items": [
+                [
+                  "Decision",
+                  "Blocks, asks for review or abstains"
+                ],
+                [
+                  "Evidence",
+                  "Rule, source and audit trail"
+                ],
+                [
+                  "Report",
+                  "PDF with a verification code"
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Assistive AI",
+                  "Optional. Explains with the source beside it and never changes the result."
+                ]
+              ]
+            }
+          ]
+        },
+        "es-ES": {
+          "rows": [
+            {
+              "kind": "path",
+              "label": "La petición entra",
+              "items": [
+                [
+                  "Pantalla",
+                  "React y TypeScript"
+                ],
+                [
+                  "API",
+                  "FastAPI, contratos verificados"
+                ],
+                [
+                  "Servicios y reglas",
+                  "Python, sin IA en la decisión"
+                ],
+                [
+                  "PostgreSQL",
+                  "Clínicas separadas fila a fila"
+                ]
+              ]
+            },
+            {
+              "kind": "path",
+              "label": "La respuesta vuelve",
+              "items": [
+                [
+                  "Decisión",
+                  "Bloquea, pide revisión o se abstiene"
+                ],
+                [
+                  "Evidencia",
+                  "Regla, fuente y auditoría"
+                ],
+                [
+                  "Informe",
+                  "PDF con código de verificación"
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "IA de apoyo",
+                  "Opcional. Explica con la fuente al lado y nunca cambia el resultado."
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "chapter": {
+        "pt-BR": "Como funciona por dentro",
+        "en-US": "How it works inside",
+        "es-ES": "Cómo funciona por dentro"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Por dentro, o caminho é sempre o mesmo. A tela fala com a API, e a API chama os serviços, onde moram as regras.",
+            "en-US": "Inside, the path is always the same. The screen talks to the API, and the API calls the services, where the rules live.",
+            "es-ES": "Por dentro, el camino es siempre el mismo. La pantalla habla con la API, y la API llama a los servicios, donde viven las reglas."
+          },
+          "beats": [
+            {
+              "at": 0.35,
+              "show": 1
+            },
+            {
+              "at": 0.52,
+              "show": 2
+            },
+            {
+              "at": 0.72,
+              "show": 3
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "O banco de dados confere a clínica em cada linha. Se o programa esquecer um filtro, ele não entrega dados de outra.",
+            "en-US": "The database checks the clinic on every row. If the program forgets a filter, it won't hand over another clinic's data.",
+            "es-ES": "La base de datos comprueba la clínica en cada fila. Si el programa olvida un filtro, no entrega datos de otra."
+          },
+          "beats": [
+            {
+              "at": 0,
+              "show": 4
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "A decisão volta junto com a evidência que a sustenta, e pode virar relatório. A inteligência artificial fica ao lado: explica, mas não decide.",
+            "en-US": "The decision comes back with the evidence behind it, and can become a report. Artificial intelligence stays to one side: it explains, but doesn't decide.",
+            "es-ES": "La decisión vuelve con la evidencia que la sostiene, y puede convertirse en un informe. La inteligencia artificial queda al lado: explica, pero no decide."
+          },
+          "beats": [
+            {
+              "at": 0.02,
+              "show": 5
+            },
+            {
+              "at": 0.2,
+              "show": 6
+            },
+            {
+              "at": 0.42,
+              "show": 7
+            },
+            {
+              "at": 0.6,
+              "show": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "facts",
+      "card": "facts",
+      "text": {
+        "pt-BR": {
+          "rows": [
+            {
+              "kind": "numbers",
+              "items": [
+                [
+                  "2.166",
+                  "testes do servidor em PostgreSQL"
+                ],
+                [
+                  "383",
+                  "testes da interface"
+                ],
+                [
+                  "87",
+                  "percursos em navegador real"
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Aberto",
+                  "Resultados, falhas achadas e o que não foi testado estão no repositório."
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Ferramentas",
+                  "Assertiva, Derivanta, desenho e execução de testes funcionais, todas de código aberto."
+                ]
+              ]
+            }
+          ]
+        },
+        "en-US": {
+          "rows": [
+            {
+              "kind": "numbers",
+              "items": [
+                [
+                  "2,166",
+                  "server tests on PostgreSQL"
+                ],
+                [
+                  "383",
+                  "interface tests"
+                ],
+                [
+                  "87",
+                  "real-browser journeys"
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Open",
+                  "Results, faults found and what was not tested are in the repository."
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Tools",
+                  "Assertiva, Derivanta, functional test design and execution, all open source."
+                ]
+              ]
+            }
+          ]
+        },
+        "es-ES": {
+          "rows": [
+            {
+              "kind": "numbers",
+              "items": [
+                [
+                  "2.166",
+                  "pruebas del servidor en PostgreSQL"
+                ],
+                [
+                  "383",
+                  "pruebas de la interfaz"
+                ],
+                [
+                  "87",
+                  "recorridos en un navegador real"
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Abierto",
+                  "Resultados, fallos encontrados y lo que no se probó están en el repositorio."
+                ]
+              ]
+            },
+            {
+              "kind": "aside",
+              "items": [
+                [
+                  "Herramientas",
+                  "Assertiva, Derivanta, diseño y ejecución de pruebas funcionales, todas de código abierto."
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "chapter": {
+        "pt-BR": "Como a qualidade é verificada",
+        "en-US": "How quality is checked",
+        "es-ES": "Cómo se verifica la calidad"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Uma versão só é publicada depois de passar por milhares de testes: regras, telas, acessibilidade, segurança e percursos completos no navegador.",
+            "en-US": "A version is only published after passing thousands of tests: rules, screens, accessibility, security and full journeys in a real browser.",
+            "es-ES": "Una versión solo se publica tras superar miles de pruebas: reglas, pantallas, accesibilidad, seguridad y recorridos completos en el navegador."
+          },
+          "beats": [
+            {
+              "at": 0,
+              "show": 3
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "O projeto também põe à prova as ferramentas de qualidade que usa. Quando acha um defeito nelas, propõe a correção no repositório de origem.",
+            "en-US": "The project also puts its own quality tools to the test. When it finds a fault in one, it proposes the fix in that tool's repository.",
+            "es-ES": "El proyecto también pone a prueba las herramientas de calidad que usa. Cuando encuentra un fallo en ellas, propone la corrección en su repositorio."
+          },
+          "beats": [
+            {
+              "at": 0.05,
+              "show": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "card": "close",
+      "after": 1.2,
+      "text": {
+        "pt-BR": {
+          "headline": "Experimente, leia o código, participe",
+          "url": "soturine.github.io/Prescripta",
+          "commands": [
+            "git clone https://github.com/Soturine/Prescripta",
+            "docker compose up --build"
+          ],
+          "note": "Projeto educacional. Não use para decidir tratamento."
+        },
+        "en-US": {
+          "headline": "Try it, read the code, take part",
+          "url": "soturine.github.io/Prescripta/en",
+          "commands": [
+            "git clone https://github.com/Soturine/Prescripta",
+            "docker compose up --build"
+          ],
+          "note": "Educational project. Do not use it to decide treatment."
+        },
+        "es-ES": {
+          "headline": "Pruébelo, lea el código, participe",
+          "url": "soturine.github.io/Prescripta/es",
+          "commands": [
+            "git clone https://github.com/Soturine/Prescripta",
+            "docker compose up --build"
+          ],
+          "note": "Proyecto educativo. No lo use para decidir un tratamiento."
+        }
+      },
+      "chapter": {
+        "pt-BR": "Instalar e continuar",
+        "en-US": "Install it and go further",
+        "es-ES": "Instalarlo y seguir"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "Para usar no seu computador, baixe o projeto e inicie com o Docker. O guia explica cada passo, também sem Docker.",
+            "en-US": "To run it on your computer, download the project and start it with Docker. The guide explains every step, with or without Docker.",
+            "es-ES": "Para usarlo en su ordenador, descargue el proyecto e inícielo con Docker. La guía explica cada paso, también sin Docker."
+          }
+        },
+        {
+          "say": {
+            "pt-BR": "Não use dados reais, e não decida um tratamento por aqui. Explore, questione, e conte o que encontrou.",
+            "en-US": "Don't enter real data, and don't use it to decide a treatment. Explore it, question it, and tell us what you find.",
+            "es-ES": "No use datos reales, ni decida un tratamiento con esto. Explore, cuestione y cuente lo que ha encontrado."
+          }
+        }
+      ]
+    }
+  ]
+}

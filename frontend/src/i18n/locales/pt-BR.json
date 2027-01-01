@@ -4974,7 +4974,7 @@
     "forgot": {
       "title": "Senha nova",
       "body": "Informe o e-mail da sua conta. Você recebe um endereço para criar outra senha.",
-      "submit": "Enviar o endereço",
+      "submit": "Receber o endereço por e-mail",
       "sent": "Se houver uma conta com este e-mail ({{email}}), o endereço chega em alguns minutos e vale por uma hora.",
       "off": "Esta instalação não envia e-mail. Peça uma senha provisória a quem administra a sua organização."
     },
