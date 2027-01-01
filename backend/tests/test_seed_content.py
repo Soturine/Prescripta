@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.database.clinic_models import ClinicAppointmentModel
 from app.database.models import (
     CohortRunModel,
     ConceptSetModel,
@@ -104,3 +105,18 @@ def test_the_demo_schedule_always_has_something_today(clock: str) -> None:
     assert (start - timedelta(minutes=30)).date() == now.date()
     assert (start + timedelta(minutes=120)).date() == now.date()
     assert start.minute in {0, 30} and 9 <= start.hour <= 16
+
+
+def test_nobody_in_the_demo_is_in_two_places_at_once(db_session: Session) -> None:
+    """O PostgreSQL recusa a sobreposição, e a demonstração não abre; o SQLite aceita."""
+
+    seed_demo_data(db_session)
+    visits = db_session.scalars(
+        select(ClinicAppointmentModel).order_by(ClinicAppointmentModel.starts_at)
+    ).all()
+    for person in ("patient_id", "practitioner_id"):
+        until: dict[int, datetime] = {}
+        for visit in visits:
+            who = getattr(visit, person)
+            assert who not in until or until[who] <= visit.starts_at, (person, visit.starts_at)
+            until[who] = visit.occupied_until
