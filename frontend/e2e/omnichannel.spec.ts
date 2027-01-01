@@ -25,7 +25,7 @@ test("recepção no telefone e fisioterapia no computador veem o mesmo atendimen
 
   await reception.getByRole("button", { name: "Marcar horário" }).tap();
   const booking = reception.getByRole("dialog", { name: "Marcar horário" });
-  await booking.getByRole("searchbox", { name: "Paciente" }).fill("ana");
+  await booking.getByRole("searchbox", { name: "Paciente" }).fill("carlos");
   const patient = booking.locator("li").getByRole("button").first();
   const name = (await patient.locator("strong").textContent()) ?? "";
   await patient.tap();
