@@ -241,7 +241,7 @@ Details are in [architecture](docs/architecture/overview.md), the
 - It does not read handwriting. Printed scans are read on the server itself, and each number must be checked.
 - It does not move money, issue tax documents or handle insurance. Finance records what was already paid, and the
   subscription to the system itself is simulated.
-- Notices to patients are simulated: no message goes out.
+- Notices to patients only go out by email, and only with a configured server. SMS and WhatsApp are simulated.
 
 The full list is in [known limitations](docs/product/known-limitations.md). The regulatory context is in the
 [external references](docs/benchmark/external-references-2026-12.md).

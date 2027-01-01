@@ -7,6 +7,11 @@
 - `scripts/transfer_from_1_9.py` carries the data of a v1.9.0 PostgreSQL database to an empty v2 one. It only reads the source
   and checks the result before keeping it. [Guide in Portuguese](docs/operations/upgrade-from-1-9.md).
 
+### Fixed
+
+- The schedule said that reminders were simulated even when they went out by email. The product pages and READMEs also say now
+  that email is real with a configured server, and that an external calendar can read the schedule.
+
 ## [2.0.1] - 2027-01-01
 
 Nothing has to be migrated from 2.0.0. [Release note](docs/releases/v2.0.1.md).

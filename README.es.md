@@ -245,7 +245,7 @@ Los detalles están en la [arquitectura](docs/architecture/overview.md), el
 - No lee textos manuscritos. Las páginas impresas y escaneadas se leen en el propio servidor, y hay que revisar cada cifra.
 - No mueve dinero, no emite facturas y no factura a aseguradoras. Finanzas anota lo que ya se ha pagado, y la
   suscripción al propio sistema es simulada.
-- Los avisos al paciente son simulados: no sale ningún mensaje.
+- Los avisos al paciente solo salen por correo, y solo con un servidor configurado. SMS y WhatsApp son simulados.
 
 Las [limitaciones conocidas](docs/product/known-limitations.md) recogen la lista completa. El contexto
 regulatorio está en las [referencias externas](docs/benchmark/external-references-2026-12.md).

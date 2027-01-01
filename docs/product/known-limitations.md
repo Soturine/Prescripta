@@ -48,7 +48,8 @@ clínico.
 
 ## Portal do paciente e mensagens
 
-- Nenhuma mensagem real sai do sistema. O único canal é um simulador.
+- Só o e-mail sai de verdade, e só com servidor configurado. SMS e WhatsApp são simulados. Veja
+  [e-mails e avisos](../operations/messages.md).
 - A posse do e-mail e do telefone não é confirmada. O portal não oferece segundo fator.
 - O sistema não confere documento de responsável, não calcula maioridade e não encerra o acesso no aniversário de 18
   anos. O prazo do vínculo, de até um ano, é a única proteção automática.
@@ -110,7 +111,7 @@ clínico.
 
 ## Agenda
 
-- A repetição é só semanal e não há calendário externo.
+- A repetição é só semanal. O calendário externo só lê os próprios horários: nada marcado nele entra na Agenda.
 - O pedido público de horário limita tentativas pelo endereço de origem. Atrás de um proxy, o limite
   passa a ser coletivo. Está desligado por padrão.
 

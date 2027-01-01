@@ -45,7 +45,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Marcação, remarcação, chegada, falta, espera e bloqueio | Disponível | Sem calendário externo | `test_clinic_operations.py` nos dois bancos |
+| Marcação, remarcação, chegada, falta, espera e bloqueio | Disponível | O calendário externo só lê a própria agenda | `test_clinic_operations.py` nos dois bancos, `test_calendar_feed.py` |
 | Séries de horários | Disponível | Repetição semanal, até 60 datas em dois anos | `test_clinic_series.py` nos dois bancos, E2E `schedule.spec.ts` |
 | Atendimento com acesso temporário ao prontuário | Disponível | Até 12 horas | E2E `schedule.spec.ts` |
 | Convite avulso para pedir horário, sem conta | Desligada | Limite por endereço de origem | [agenda](clinic-operations.md) |
@@ -74,7 +74,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Documento, registro e orientação liberados um a um | Disponível | Retirar não apaga cópia baixada | `test_portal_content.py`, ADR 040 |
 | Arquivo ou foto enviados pelo paciente, com conferência | Disponível | Sem antivírus | `test_portal_content.py`, E2E `patient-portal.spec.ts` |
 | Pedidos sobre dados, termos versionados e cópia dos dados | Disponível | Não é assinatura legal; texto depende de revisão jurídica | `test_portal_content.py` |
-| Avisos por e-mail, SMS e WhatsApp | Parcial | Canal simulado; nada sai do sistema | `test_messages.py`, ADR 041 |
+| Avisos por e-mail, SMS e WhatsApp | Parcial | O e-mail sai quando há servidor configurado; SMS e WhatsApp são simulados | `test_messages.py`, `test_mail.py`, ADR 041 |
 
 ## Evidência e IA
 
@@ -138,7 +138,8 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Busca em outro prontuário por SMART | Não | Experimental | Recusada ao ligar | `test_smart_launch.py` |
 | Avisos para outros sistemas | Não | Desligada | Desligada; exige lista de endereços e saída para a internet | `test_webhooks.py` |
 | HTTPS, cópia cifrada e restauração | Não se aplica | Só no ensaio | Ensaiado em um computador; nunca operado com clientes | `scripts/staging.sh drill` |
-| E-mail, SMS, WhatsApp e cobrança | Simulado | Simulado | Depende de fornecedor e contrato | `test_messages.py`, `test_subscriptions.py` |
+| E-mail | Simulado | Simulado, ou real com servidor configurado | Só com servidor configurado | `test_mail.py` |
+| SMS, WhatsApp e cobrança | Simulado | Simulado | Depende de fornecedor e contrato | `test_messages.py`, `test_subscriptions.py` |
 
 ## Por perfil
 
