@@ -125,6 +125,6 @@ não cumpre; a mensagem dá a tabela e a regra, sem mostrar a linha.
 
 - Pedido de CDS repetido com a chave usada na 1.x recebe `409`: o formato do pedido mudou. Use uma chave nova.
 - Nomes comerciais do catálogo antigo vão como estavam. Na 1.x, Dorflex, Lisador e Neosaldina contavam como dipirona pura:
-  [confira essas prescrições](../releases/v2.0.1.md#check-this-after-updating).
+  [confira essas prescrições](https://github.com/Soturine/Prescripta/releases/tag/v2.0.1).
 - Eventos antigos da auditoria vão sem alteração, inclusive os que guardavam o valor do campo alterado no cadastro do paciente.
 - O destino fica bloqueado do início ao fim. O comando lê cada tabela uma vez e confere linha por linha: meça o tempo no ensaio.

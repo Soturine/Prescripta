@@ -7,6 +7,8 @@ e o que falta em cada área, em [limitações conhecidas](product/known-limitati
 
 1. **OMOP CDM.** Rodar DQD e Achilles sobre a base sintética antes de ampliar o adaptador ou passar para a 5.5.
 2. **Aparelhos reais.** Testar o aplicativo instalado em iPhone, Android e leitor de tela.
+3. **Quem trabalha sozinho.** Decidir se uma pessoa pode administrar e atender com a mesma conta, e com que proteção.
+4. **Importar pacientes em CSV**, com relatório das linhas recusadas.
 
 ## Depende de especialistas
 
@@ -21,9 +23,9 @@ e o que falta em cada área, em [limitações conhecidas](product/known-limitati
 
 | Tema | Falta |
 | --- | --- |
-| Identidade | Provedor OIDC e envio real de e-mail, com prova de posse do endereço |
-| Mensagens | Fornecedor de e-mail, SMS e WhatsApp |
-| Assinatura | Fornecedor de pagamento real, preços e nota fiscal do serviço |
+| Identidade | Testar a entrada externa com um provedor de verdade |
+| Mensagens | Servidor de e-mail de quem opera; fornecedor de SMS e WhatsApp |
+| Assinatura | Conta de teste da Stripe para um ciclo completo; depois, contrato, preços e nota fiscal do serviço |
 | IA | Credencial autorizada para testar provedores reais |
 | Interoperabilidade | RNDS, TISS e HL7 v2, cada um com credenciamento e homologação próprios |
 

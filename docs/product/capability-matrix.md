@@ -60,8 +60,8 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Conciliação com extrato em CSV | Disponível | Uma pessoa confirma cada linha; sem leitura direta do banco | `test_bank_statement.py`, `test_finance.py` |
 | Fechamento de período e arquivo para o contador | Disponível | Não é contabilidade fiscal | `test_finance.py`, E2E `finance.spec.ts` |
 | Nota fiscal, guia de convênio e imposto | Fora do escopo | Exige fonte oficial e credencial por país | ADR 045 |
-| Assinatura paga pela organização: teste, troca, atraso, cancelamento | Parcial | Só fornecedor simulado; nenhum dinheiro | `test_subscriptions.py`, E2E `finance.spec.ts`, ADR 044 |
-| Conferência dos avisos da Stripe | Parcial | Exemplos montados pela documentação; sem conta nem chamada real | `test_billing_rules.py` |
+| Assinatura paga pela organização: teste, troca, atraso, cancelamento | Parcial | Pagamento simulado; nenhum dinheiro | `test_subscriptions.py`, E2E `finance.spec.ts`, ADR 044 |
+| Assinatura pela Stripe, em modo de teste | Parcial | Nunca rodou com uma conta da Stripe; chave de produção é recusada | `test_stripe_billing.py`, com o `stripe-mock` oficial na CI, ADR 056 |
 | Estoque de insumos por lote e validade | Disponível | Sem compras, custo ou código de barras | `test_stock.py` nos dois bancos, E2E `finance.spec.ts` |
 
 ## Portal do paciente
@@ -101,10 +101,12 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | --- | --- | --- | --- |
 | Capacidades, vínculo e isolamento por organização | Disponível | Na aplicação | `test_authorization_matrix.py`, `test_api_surface.py` |
 | Segunda barreira entre organizações no banco | Disponível | Só no PostgreSQL | `test_row_level_security.py`, `test_tenant_tables.py`, ADR 029 |
-| Várias organizações, convites e troca de vínculo | Disponível | Sem envio de e-mail | `test_organizations.py`, E2E `organizations.spec.ts`, ADR 028 |
+| Várias organizações, convites e troca de vínculo | Disponível | O convite vai por e-mail só com servidor configurado | `test_organizations.py`, `test_mail.py`, E2E `organizations.spec.ts`, ADR 028 |
+| Primeiros passos de uma clínica nova | Disponível | O estado é lido dos dados; ninguém marca etapa à mão | `test_first_steps.py` |
 | Módulos e limites por organização | Disponível | Planos de exemplo, sem preço | `test_organizations.py`, ADR 030 |
 | Console da plataforma, exportação e exclusão | Disponível | Sem acesso de suporte; exclusão só por linha de comando | `test_organizations.py`, ADR 031 |
-| Segundo fator, recuperação e encerramento de sessões | Disponível | Sem SSO nem passkeys | `test_account_security.py` |
+| Segundo fator, senha esquecida e encerramento de sessões | Disponível | Sem passkeys; a senha esquecida depende de e-mail | `test_account_security.py`, `test_mail.py` |
+| Entrada com conta externa (OpenID Connect) | Parcial | Testada com um provedor de mentira; nunca com um de verdade | `test_identity_provider.py`, ADR 054 |
 | Auditoria, relatórios PDF, JSON e CSV | Disponível | Sem assinatura externa nem WORM | `test_report_emission.py` |
 | Português, inglês e espanhol, tema claro e escuro | Disponível | Texto das regras, relatórios e documentação completa só em português | `i18n.test.tsx`, `check_i18n_catalogs.mjs` |
 | País da organização, documentos e moeda | Disponível | Perfis de BR, ES e EUA, sem revisão profissional; catálogo só do Brasil | `test_countries.py`, `test_spanish_practice.py`, ADR 046 |
@@ -118,9 +120,10 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Busca em outro prontuário por SMART | Experimental | Só no modo local | `test_smart_launch.py`, ADR 048 |
 | Transferência entre instalações | Disponível | Exige instalação vazia da mesma versão | `test_organization_transfer.py`, ADR 049 |
 | Ensaio com HTTPS, cópia cifrada e monitoramento | Disponível | Em um computador, com poucos dados | `scripts/staging.sh drill`, [implantação](../operations/deployment.md) |
-| Demonstração no navegador | Disponível | Sem IA externa nem comparações estatísticas; não é evidência de segurança | `demo.spec.ts`, [como funciona](browser-demo.md) |
+| Demonstração no navegador, com roteiros por perfil e dados no idioma de quem visita | Disponível | Sem IA externa nem comparações estatísticas; não é evidência de segurança | `demo.spec.ts`, `test_seed_language.py`, [como funciona](browser-demo.md) |
 | CDS por REST | Parcial | API própria, usada pela interface | `test_cds_contract_hardening.py` |
-| Operação com clientes reais | Planejada | Exige OIDC, e-mail, cobrança real, contrato e resposta a incidentes | [Caminho](../ROADMAP.md) |
+| Banco da v1.9.0 levado para a v2 | Disponível | Só PostgreSQL, para um banco vazio | `test_transfer_from_1_9.py`, [guia](../operations/upgrade-from-1-9.md) |
+| Operação com clientes reais | Planejada | Exige cobrança real, contrato, revisão clínica e jurídica e resposta a incidentes | [Caminho](../ROADMAP.md) |
 | Integração hospitalar, RNDS e receita eletrônica | Externa | Exige contrato, credencial e validação | [limitações](known-limitations.md) |
 
 ## Por forma de instalar
@@ -139,7 +142,8 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Avisos para outros sistemas | Não | Desligada | Desligada; exige lista de endereços e saída para a internet | `test_webhooks.py` |
 | HTTPS, cópia cifrada e restauração | Não se aplica | Só no ensaio | Ensaiado em um computador; nunca operado com clientes | `scripts/staging.sh drill` |
 | E-mail | Simulado | Simulado, ou real com servidor configurado | Só com servidor configurado | `test_mail.py` |
-| SMS, WhatsApp e cobrança | Simulado | Simulado | Depende de fornecedor e contrato | `test_messages.py`, `test_subscriptions.py` |
+| Conta externa (OpenID Connect) | Não | Com provedor configurado | Com provedor e HTTPS | `test_identity_provider.py` |
+| SMS, WhatsApp e cobrança | Simulado | Simulado; Stripe só com chave de teste | Depende de fornecedor e contrato | `test_messages.py`, `test_subscriptions.py` |
 
 ## Por perfil
 

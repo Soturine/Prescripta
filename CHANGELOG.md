@@ -2,27 +2,52 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2027-01-01
+
+[Release note](docs/releases/v2.1.0.md).
+
+### Upgrade notes
+
+- The database has one migration, applied on start by Docker or with `python -m app.cli.database`. Copy the database first.
+- A refused import now answers `{"code": ..., "message": ...}` in `detail`, as the other errors do. Before, it was a text.
+
 ### Added
 
+- **Real e-mail, when the installation has an SMTP server.** Invitations, forgotten passwords and address confirmation for the
+  team, and every notice of the patient portal. Each link works once and expires. Without a server nothing leaves the machine.
+- **Sign-in with an external account** (OpenID Connect), linked by the person from their own account page. An equal e-mail
+  links nothing.
+- **The own schedule as a calendar**, by a private address that Google Calendar, Outlook and others can read. It shows no
+  patient, and can be replaced or removed.
+- **First steps for a new clinic**, read from what was really done, and a start screen that opens each role on its own work.
+- **Subscriptions through Stripe in test mode.** A live key stops the application. Never run with a Stripe account.
+- `python -m app.cli.subscriptions` checks every subscription with the provider from time to time.
 - `scripts/transfer_from_1_9.py` carries the data of a v1.9.0 PostgreSQL database to an empty v2 one. It only reads the source
   and checks the result before keeping it. [Guide in Portuguese](docs/operations/upgrade-from-1-9.md).
-- The screenshots in `docs/assets/current/` exist in Portuguese, English and Spanish, with the same 46 scenes in each, and
-  one command makes them all again.
+- The browser demo has guided tours for seven roles, appointments for today on any day of the week, and made-up data in
+  the language of the visitor. `PRESCRIPTA_DEMO_LOCALE` does the same on an installation.
+- A narrated video in Portuguese, English and Spanish, each with its own voice, screens, captions and transcript, and the
+  [program that makes them](media/README.md).
+- The screenshots in `docs/assets/current/` exist in the three languages, with the same 46 scenes in each.
+
+### Changed
+
+- The website was rewritten around a day at a clinic, with what is real, simulated or missing on each topic.
 
 ### Fixed
 
-- In English and Spanish, the missing patient data, the Anvisa guidance, the research usage limit and the name of the local
-  rules no longer appear in Portuguese or as a code. The protocols screen now says that its texts are in Portuguese.
-- The page name is no longer cut in the top bar on phones and tablets.
-
-### Fixed
-
-- The schedule said that reminders were simulated even when they went out by email. The product pages and READMEs also say now
-  that email is real with a configured server, and that an external calendar can read the schedule.
+- A family member's illness written under a list of allergies no longer becomes an allergy of the patient.
+- The reader of documents knows the base medicines by their English names, and "stopped taking" is past use, not current use.
+- Every screen opens at its top with the focus on its title. Coming from a scrolled page, it opened in the middle.
+- In English and Spanish, labels that stayed in Portuguese or appeared as a code were translated, and the screens whose text
+  exists only in Portuguese say so. The page name is no longer cut in the top bar on phones and tablets.
+- A reminder that goes out by e-mail is no longer called simulated.
+- The arrow keys move only inside their own group of tabs.
+- The request log is written again, and never with a patient number or a private address in it.
 
 ## [2.0.1] - 2027-01-01
 
-Nothing has to be migrated from 2.0.0. [Release note](docs/releases/v2.0.1.md).
+Nothing has to be migrated from 2.0.0. [Release note](https://github.com/Soturine/Prescripta/releases/tag/v2.0.1).
 
 ### Security
 
