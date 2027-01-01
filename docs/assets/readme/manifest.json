@@ -1,27 +1,48 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "generator": "scripts/build-readme-assets.mjs",
   "assets": [
     {
-      "file": "blocked.png",
-      "bytes": 56770,
-      "width": 620,
-      "height": 456,
-      "sha256": "e5614396cd63d195e675391a7d96eba9c6dd4b9d3b6a39e04e2eba23e6a8995f"
+      "file": "en-US/blocked.webp",
+      "bytes": 52006,
+      "width": 930,
+      "height": 684,
+      "sha256": "34ff18479aca3df3f0e9899d0959983682ef8d7a4003d25efb076eb0c61927bc"
     },
     {
-      "file": "demo.gif",
-      "bytes": 1239355,
-      "width": 566,
-      "height": 560,
-      "sha256": "356531db97dcc6c6869f94b240661b1ff51678671e29712e54fc0b16bbfbb4ec"
+      "file": "en-US/document-review.webp",
+      "bytes": 27418,
+      "width": 1014,
+      "height": 600,
+      "sha256": "3481508f52b5b43065f66658b5d95693c927fb644dae021316dfda6a9904bee0"
     },
     {
-      "file": "document-review.png",
-      "bytes": 35706,
-      "width": 676,
-      "height": 400,
-      "sha256": "def3196c05bcacd25c74b67198de0ba2b5c3ff465d60d1a892e73f434e7983aa"
+      "file": "en-US/missing-data.webp",
+      "bytes": 39568,
+      "width": 930,
+      "height": 548,
+      "sha256": "0ecccb1f6cd085dd90ea5b94c8f6a4efaf14b5608ef3b69af55a125e2202d609"
+    },
+    {
+      "file": "es-ES/blocked.webp",
+      "bytes": 52956,
+      "width": 930,
+      "height": 684,
+      "sha256": "c4513269186463c1f2ff3edf210abf50b41798a7efd4c6060751fa4e26f39b44"
+    },
+    {
+      "file": "es-ES/document-review.webp",
+      "bytes": 30634,
+      "width": 1014,
+      "height": 600,
+      "sha256": "a15ad2e5fb594b43612c2a2f268a7f76cebdefdbe9b7f880ca2f1250481d2c23"
+    },
+    {
+      "file": "es-ES/missing-data.webp",
+      "bytes": 40758,
+      "width": 930,
+      "height": 548,
+      "sha256": "a8f8d4896a863c0d713babca8442456dbb335f08f464888cded71748a295e00a"
     },
     {
       "file": "logo-dark.png",
@@ -38,11 +59,25 @@
       "sha256": "e01d9236e39b226ced42ec017e1eaa0bb19962024e5c7c92a616b2fd0338aed7"
     },
     {
-      "file": "missing-data.png",
-      "bytes": 44287,
-      "width": 620,
-      "height": 366,
-      "sha256": "4c8434d5e697351028c4b54334f8ecf7a20ed83b27d2a55407dea4e01db66c40"
+      "file": "pt-BR/blocked.webp",
+      "bytes": 52686,
+      "width": 930,
+      "height": 684,
+      "sha256": "53843b0eeadc697ca66a6efa4bfdf2ec9f7b21ed3b34d674aa3907efe8e96553"
+    },
+    {
+      "file": "pt-BR/document-review.webp",
+      "bytes": 29530,
+      "width": 1014,
+      "height": 600,
+      "sha256": "bd6872b850ddfbf843380960e4d408d2a18987f164a29bb825ab45ab69a5f6cb"
+    },
+    {
+      "file": "pt-BR/missing-data.webp",
+      "bytes": 40998,
+      "width": 930,
+      "height": 548,
+      "sha256": "c92a2b33a2c40cd10e566248be3e62ab270e78b85af2d27539ce5f5d69cddcca"
     }
   ]
 }

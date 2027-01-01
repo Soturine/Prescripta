@@ -5,7 +5,7 @@ sistema: ele anota o que já aconteceu no banco, no caixa ou na maquininha.
 
 Não confunda com a **Assinatura do Prescripta**, em **Organização**: lá está o que a clínica paga pelo sistema.
 
-![Cobrança fictícia paga em parte, com o histórico](../assets/current/finance-charge.png)
+![Cobrança fictícia paga em parte, com o histórico](../assets/current/pt-BR/finance-charge.webp)
 
 | Aba | Para quê | Quem vê |
 | --- | --- | --- |

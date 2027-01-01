@@ -2,7 +2,7 @@
 
 Abra o menu com o seu nome e escolha **Segurança da conta**.
 
-![Tela de segurança da conta com segundo fator e outras sessões](../assets/current/account-security.png)
+![Tela de segurança da conta com segundo fator e outras sessões](../assets/current/pt-BR/account-security.webp)
 
 ## Ativar o segundo fator
 
