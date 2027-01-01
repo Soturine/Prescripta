@@ -5,9 +5,10 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import Connection, DateTime, Engine, create_engine, event, inspect
+from sqlalchemy import Column, Connection, DateTime, Engine, create_engine, event, inspect
 from sqlalchemy.dialects.sqlite import DATETIME
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
+from sqlalchemy.schema import CreateColumn
 
 from app.core.config import is_local_environment, settings
 from app.database.text_search import SQLITE_FUNCTION, fold_stored
@@ -140,14 +141,23 @@ def init_db() -> None:
     if not is_local_environment(settings.environment):
         _verify_migration_head()
         return
-    _refuse_another_version()
+    missing = _columns_to_add()
+    with engine.begin() as connection:
+        for column in missing:
+            definition = CreateColumn(column).compile(dialect=engine.dialect)
+            connection.exec_driver_sql(f"ALTER TABLE {column.table.name} ADD COLUMN {definition}")
     Base.metadata.create_all(bind=engine)
 
 
-def _refuse_another_version() -> None:
-    """O banco local nasce dos modelos e não passa por migração: o de outra versão não serve."""
+def _columns_to_add() -> list[Column]:
+    """O banco local nasce dos modelos, sem migração. Só recebe o que não mexe no que já tem.
+
+    Tabela nova e coluna nova que aceita vazio entram. Com qualquer outra diferença o arquivo é
+    recusado antes da primeira alteração.
+    """
 
     found = inspect(engine)
+    missing: list[Column] = []
     differences = []
     for name in set(found.get_table_names()) - {"alembic_version"}:
         if (table := Base.metadata.tables.get(name)) is None:
@@ -155,13 +165,21 @@ def _refuse_another_version() -> None:
             continue
         # Também a coluna que sobra: se for obrigatória, a primeira gravação falharia.
         existing = {column["name"] for column in found.get_columns(name)}
-        differences += [f"{name}.{column}" for column in existing ^ set(table.c.keys())]
+        differences += [f"{name}.{column}" for column in existing - set(table.c.keys())]
+        for column in table.c:
+            if column.name in existing:
+                continue
+            if column.nullable:
+                missing.append(column)
+            else:
+                differences.append(f"{name}.{column.name}")
     if differences:
         raise RuntimeError(
             f"O banco {engine.url.database} é de outra versão (difere em {min(differences)}) e "
             "não foi alterado. Para recriar os dados fictícios: "
             "python scripts/prescripta.py reset-demo."
         )
+    return missing
 
 
 @lru_cache

@@ -167,3 +167,34 @@ def test_a_local_file_from_another_version_is_refused_and_left_as_it_was(
 def test_a_local_file_from_this_version_opens_again(tmp_path: Path, monkeypatch) -> None:
     for _ in range(2):
         _open(monkeypatch, tmp_path / "local.db").dispose()
+
+
+def test_a_local_file_from_v2_0_gains_what_is_new_and_keeps_its_data(
+    tmp_path: Path, monkeypatch
+) -> None:
+    path = tmp_path / "local.db"
+    engine = _open(monkeypatch, path)
+    with engine.begin() as connection:
+        connection.exec_driver_sql("DROP TABLE calendar_feeds")
+        connection.exec_driver_sql("DROP TABLE account_mails")
+        connection.exec_driver_sql("DROP TABLE identity_tokens")
+        connection.exec_driver_sql("DROP TABLE identity_logins")
+        for table in ("identities", "portal_accounts"):
+            connection.exec_driver_sql(f"ALTER TABLE {table} DROP COLUMN email_confirmed_at")
+    _insert(
+        engine, "identities", id=1, email="quem@ja.usava", hashed_password="x", created_at=NOW
+    )
+    engine.dispose()
+    # Parado no meio, com uma coluna já criada: abrir de novo termina o que faltou.
+    half = sa.create_engine(f"sqlite:///{path.as_posix()}")
+    with half.begin() as connection:
+        connection.exec_driver_sql("ALTER TABLE identities ADD COLUMN email_confirmed_at DATETIME")
+    half.dispose()
+    engine = _open(monkeypatch, path)
+    with engine.connect() as connection:
+        kept = connection.exec_driver_sql("SELECT email, email_confirmed_at FROM identities")
+        assert kept.all() == [("quem@ja.usava", None)]
+    found = sa.inspect(engine)
+    assert found.has_table("calendar_feeds")
+    assert "email_confirmed_at" in {item["name"] for item in found.get_columns("portal_accounts")}
+    engine.dispose()
