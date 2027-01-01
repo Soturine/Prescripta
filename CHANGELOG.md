@@ -15,6 +15,11 @@
   rules no longer appear in Portuguese or as a code. The protocols screen now says that its texts are in Portuguese.
 - The page name is no longer cut in the top bar on phones and tablets.
 
+### Fixed
+
+- The schedule said that reminders were simulated even when they went out by email. The product pages and READMEs also say now
+  that email is real with a configured server, and that an external calendar can read the schedule.
+
 ## [2.0.1] - 2027-01-01
 
 Nothing has to be migrated from 2.0.0. [Release note](docs/releases/v2.0.1.md).

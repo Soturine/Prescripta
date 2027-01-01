@@ -10,13 +10,14 @@ import os
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from test_clinic_operations import Clinic, clinic  # noqa: F401  (fixture)
 
-from app.database.clinic_models import CalendarFeedModel
+from app.database.clinic_models import CalendarFeedModel, ClinicAppointmentModel
 from app.database.models import InstitutionModel, UserModel
 from app.domain.ical import Event, calendar, fold
 from app.main import app
@@ -43,6 +44,11 @@ def test_lines_are_folded_without_cutting_a_letter() -> None:
     assert parts[0] + "".join(part[1:] for part in parts[1:]) == line
 
 
+def test_a_line_uses_up_to_75_octets_counting_the_space_it_starts_with() -> None:
+    parts = fold("A" * 149).split("\r\n")
+    assert [len(part) for part in parts] == [74, 75, 2]
+
+
 def test_a_name_cannot_create_another_field() -> None:
     now = datetime(2027, 1, 4, 12, tzinfo=UTC)
     text = calendar([Event("a@b", 1, now, now, "Casa; Azul, 2\nX:1", "")], now=now)
@@ -63,6 +69,21 @@ def test_the_calendar_shows_only_the_own_appointments_and_no_patient(clinic: Cli
     assert text.count("BEGIN:VEVENT") == 2 and "STATUS:CANCELLED" in text
     for secret in ("Ana Ficticia", "Consulta"):
         assert secret not in text
+    # Hora e local são o motivo do calendário: iguais aos da agenda, em UTC.
+    event = text.replace("\r\n ", "").split(f"UID:prescripta-{mine['id']}@")[1]
+    event = event.split("END:VEVENT")[0]
+    start, end = (
+        datetime.fromisoformat(mine[key]).astimezone(UTC) for key in ("starts_at", "ends_at")
+    )
+    assert end > start
+    for line in (
+        f"DTSTART:{start:%Y%m%dT%H%M%SZ}",
+        f"DTEND:{end:%Y%m%dT%H%M%SZ}",
+        f"LOCATION:{mine['location']['name']}",
+        "STATUS:CONFIRMED",
+    ):
+        assert f"{line}\r\n" in event
+    assert "REFRESH-INTERVAL;VALUE=DURATION:PT60M\r\n" in text
     # Outra pessoa da equipe recebe só os dela.
     assert "BEGIN:VEVENT" not in _read(_create(clinic, "reception")).text
 
@@ -79,6 +100,38 @@ def test_a_new_address_turns_off_the_older_one_and_it_can_be_removed(clinic: Cli
     assert clinic.client.get(PATH, headers=headers).json() == {
         "active": False, "created_at": None, "last_read_at": None,
     }  # fmt: skip
+
+
+def test_turning_off_one_calendar_leaves_the_colleagues_alone(clinic: Clinic) -> None:
+    # Uma conta criada antes e outra depois da que mexe no próprio endereço.
+    people = ("reception", "doctor", "other_doctor")
+    addresses = {who: _create(clinic, who) for who in people}
+    addresses["doctor"] = _create(clinic, "doctor")
+    assert [_read(addresses[who]).status_code for who in people] == [200, 200, 200]
+    assert clinic.client.delete(PATH, headers=clinic.headers["doctor"]).status_code == 204
+    assert [_read(addresses[who]).status_code for who in people] == [200, 404, 200]
+    states = [clinic.client.get(PATH, headers=clinic.headers[who]).json() for who in people]
+    assert [state["active"] for state in states] == [True, False, True]
+
+
+def test_the_calendar_has_only_the_own_hours_from_30_days_ago_to_180_ahead(
+    clinic: Clinic, db_session
+) -> None:
+    hours = [clinic.book(hour).json()["id"] for hour in (8, 9, 10, 11)]
+    others = clinic.book(
+        9, practitioner_id=clinic.ids["other_doctor"], patient_id=clinic.ids["second_patient"]
+    ).json()["id"]
+    now = datetime.now(UTC)
+    for record, days in zip(hours, (-31, -29, 179, 181), strict=True):
+        item = db_session.get_one(ClinicAppointmentModel, record)
+        item.starts_at = now + timedelta(days=days)
+        item.ends_at = item.starts_at + timedelta(minutes=30)
+        item.occupied_until = item.ends_at
+    db_session.commit()
+    mine, theirs = (_read(_create(clinic, who)).text for who in ("doctor", "other_doctor"))
+    assert [f"UID:prescripta-{record}@" in mine for record in hours] == [False, True, True, False]
+    assert f"UID:prescripta-{others}@" not in mine
+    assert theirs.count("BEGIN:VEVENT") == 1 and f"UID:prescripta-{others}@" in theirs
 
 
 @pytest.mark.parametrize("change", ["inactive", "module", "closed"])
@@ -111,7 +164,8 @@ def test_the_code_is_kept_only_as_a_hash_and_reading_writes_little(
     db_session.commit()
     _read(token)
     db_session.expire_all()
-    assert db_session.scalars(select(CalendarFeedModel)).one().last_read_at != first
+    # A leitura nova avança a data; "diferente" aceitaria a data antiga posta acima.
+    assert db_session.scalars(select(CalendarFeedModel)).one().last_read_at >= first
 
 
 def test_the_own_request_log_appears_and_never_has_an_identifier(tmp_path) -> None:
@@ -127,6 +181,7 @@ def test_the_own_request_log_appears_and_never_has_an_identifier(tmp_path) -> No
     database = f"sqlite:///{(tmp_path / 'log.db').as_posix()}"
     result = subprocess.run(
         [sys.executable, "-c", script],
+        cwd=Path(__file__).parents[1],
         capture_output=True,
         text=True,
         timeout=120,

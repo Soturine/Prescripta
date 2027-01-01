@@ -237,7 +237,7 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 - Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
 - Não move dinheiro, não emite nota fiscal e não fatura convênio. O financeiro anota o que já foi pago, e a assinatura do
   próprio sistema é simulada.
-- Os avisos ao paciente são simulados: nenhuma mensagem sai.
+- Os avisos ao paciente só saem por e-mail, e só com um servidor configurado. SMS e WhatsApp são simulados.
 
 As [limitações conhecidas](docs/product/known-limitations.md) trazem a lista completa. O enquadramento
 regulatório está nas [referências externas](docs/benchmark/external-references-2026-12.md).
