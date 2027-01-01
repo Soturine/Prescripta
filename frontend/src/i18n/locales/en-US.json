@@ -1604,7 +1604,11 @@
     "connection_approved": "Approved a connection for another system",
     "connection_revoked": "Ended a connection of another system",
     "connection_read": "Another system read patient data",
-    "connection_feedback": "Another system reported what it did with the alert"
+    "connection_feedback": "Another system reported what it did with the alert",
+    "webhook_saved": "Notices to another system saved",
+    "webhook_removed": "Notices to another system removed",
+    "webhook_resumed": "Notices to another system resumed",
+    "webhook_paused": "Notices to another system paused after failures"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
