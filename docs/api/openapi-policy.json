@@ -1,8 +1,6 @@
 {
-  "baseline_tag": "v2.0.0",
+  "baseline_tag": "v2.0.1",
   "baseline_path": "docs/api/openapi.json",
-  "baseline_sha256": "c6f335b1471d979d2f0bd218e44d82df855ba24de27d69c985d264306492b61e",
-  "reviewed_changes": {
-    "new_required:/components/schemas/PatientRead/required/revision": "Campo novo na resposta, sempre presente. Quem edita o devolve em `expected_revision` para não apagar o que outra pessoa gravou."
-  }
+  "baseline_sha256": "2f0ccecfc2d1a293f6f877c495d81d1a28e6b314982626d6ae2d617bbcb9220e",
+  "reviewed_changes": {}
 }
