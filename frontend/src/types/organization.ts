@@ -1,3 +1,4 @@
+import type { MessageStatus } from "./portalAdmin";
 import type { User, UserRole } from "./user";
 
 export type Module =
@@ -71,7 +72,7 @@ export type Organization = {
 };
 
 /** A pessoa que entrou, com a organização em que está agora. */
-export type SessionUser = User & { organization: Organization };
+export type SessionUser = User & { organization: Organization; email_confirmed?: boolean };
 
 export type Membership = {
   institution_id: string;
@@ -100,8 +101,10 @@ export type Invitation = {
   expires_at: string;
   accepted_at: string | null;
   revoked_at: string | null;
+  /** Situação do e-mail do convite; vazio quando a instalação não envia e-mail. */
+  mail?: MessageStatus | null;
 };
-export type InvitationIssued = { invitation: Invitation; token: string };
+export type InvitationIssued = { invitation: Invitation; token: string; emailed?: boolean };
 export type InvitationPreview = {
   institution_name: string;
   name: string;

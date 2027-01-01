@@ -118,7 +118,7 @@
     "mfaFormat": "Use the six digits or a full recovery code.",
     "invalid": "Invalid email or password, or inactive user.",
     "demoCredentials": "Demo profiles",
-    "profileHint": "Choose a profile to fill in its credentials and learn its scope.",
+    "profileHint": "Choose a profile to sign in and see what it can do.",
     "band": {
       "blocked": "Blocked",
       "blockedDetail": "A sourced rule prevents going further.",
@@ -135,7 +135,9 @@
       "body": "Sign in again as {{email}} to continue. What you wrote is still kept in this tab.",
       "continue": "Continue where I stopped",
       "leave": "Leave without saving"
-    }
+    },
+    "forgot": "I forgot my password",
+    "withProvider": "Sign in with {{name}}"
   },
   "dashboard": {
     "loading": "Loading overview",
@@ -2801,7 +2803,7 @@
       "affected_one": "{{count}} existing appointment falls in this block and needs attention.",
       "affected_other": "{{count}} existing appointments fall in this block and need attention.",
       "reminders": "Reminders",
-      "remindersHint": "Simulated channel: nothing is sent to phones or email. The text has only date and time. The patient chooses on the portal whether and where to receive it.",
+      "remindersHint": "Sends now whatever is due. The text has only date and time. The patient chooses in the portal whether and how to receive it.",
       "dispatch": "Process due reminders",
       "dispatched": "{{sent}} sent to the simulated channel, {{postponed}} postponed, {{failed}} failed, {{cancelled}} discarded, {{without_contact}} without a channel turned on by the patient."
     },
@@ -3076,7 +3078,15 @@
     "creating": "Creating...",
     "done": "I have sent the invitation",
     "link": "Invitation for {{email}}",
-    "linkHint": "Send this address through a secure channel. It is not shown again and the system does not send any e-mail."
+    "linkHint": "This installation does not send email: hand over the address through a secure channel. It is not shown again.",
+    "linkHintEmailed": "The invitation is also emailed to {{email}}. This address is not shown again.",
+    "mail": {
+      "pending": "Email queued",
+      "sent": "Email sent",
+      "delivered": "Email delivered",
+      "dead": "The email was not sent. Cancel and invite again, or hand over the address yourself.",
+      "cancelled": "Email not sent"
+    }
   },
   "invitationPage": {
     "title": "Join {{organization}}",
@@ -3481,7 +3491,8 @@
       "submit": "Send the link",
       "sent": "If this email has portal access, the link arrives in a few minutes and is valid for a short time. If it does not arrive, ask the front desk for help.",
       "back": "Go to sign in",
-      "simulated": "For now, sending is simulated and no message arrives. Ask the front desk for the link."
+      "simulated": "For now, sending is simulated and no message arrives. Ask the front desk for the link.",
+      "off": "This clinic does not send email. Ask the front desk for a new password link."
     },
     "reset": {
       "title": "Create another password",
@@ -3663,7 +3674,9 @@
       "save": "Save choices",
       "saved": "Choices saved.",
       "language": "Language of the messages",
-      "simulated": "For now, sending is simulated: nothing reaches your email or phone. Your choice is saved."
+      "simulated": "For now, sending is simulated: nothing reaches your email or phone. Your choice is saved.",
+      "noChannel": "This clinic does not send notices. Check for news here in the portal.",
+      "simulatedSome": "For now sending is simulated for {{list}}: nothing reaches your phone. Your choice is kept."
     },
     "password": {
       "title": "Password",
@@ -3785,7 +3798,8 @@
       "scopes": "What this person sees",
       "submit": "Create invitation",
       "link": "Invitation for {{name}}",
-      "linkHint": "Valid for 7 days and shown only now. The system does not send it: hand it to the person. They confirm with the patient's date of birth."
+      "linkHint": "Valid for 7 days and shown only now. Hand it to the person: this installation does not send email. They confirm with the patient's date of birth.",
+      "linkHintEmailed": "Valid for 7 days, shown only now and also sent by email. The person confirms with the patient's date of birth."
     },
     "requests": {
       "show": "Show",
@@ -3818,8 +3832,6 @@
       "cannotKeep": "Only someone who can change this patient’s record can keep the file. You can open it and, if it does not fit, refuse it."
     },
     "messages": {
-      "simulated": "Simulated channel",
-      "simulatedBody": "No email, SMS or WhatsApp leaves here. The list shows what would go out, without text or address. Each person turns messages on or off on the portal.",
       "show": "Show",
       "status": {
         "dead": "Did not go out: need attention",
@@ -3859,7 +3871,16 @@
       "attempts_other": "{{count}} attempts.",
       "next": "Next on {{date}}.",
       "created": "Created on {{date}}.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "mail": {
+        "real": "Email is on",
+        "realBody": "Emails are really sent.",
+        "simulated": "Simulated sending",
+        "simulatedBody": "No email, SMS or WhatsApp leaves this system.",
+        "off": "Sending is off",
+        "offBody": "This installation has no email server. Hand over the addresses yourself."
+      },
+      "privacy": "The list shows what happened, without text or address. Each person turns notices on or off in their own portal."
     },
     "rules": {
       "title": "Portal rules",
@@ -4947,5 +4968,81 @@
     "failed": "The list could not be loaded",
     "shown": "Showing {{shown}} of {{count}}. Type to find the others.",
     "nothing": "Nothing matches that text."
+  },
+  "accountMail": {
+    "back": "Back to sign in",
+    "home": "Go to the home page",
+    "forgot": {
+      "title": "New password",
+      "body": "Enter your account email. You will receive a link to create another password.",
+      "submit": "Send the link",
+      "sent": "If there is an account with this email ({{email}}), the link arrives in a few minutes and is valid for one hour.",
+      "off": "This installation does not send email. Ask whoever administers your organization for a temporary password."
+    },
+    "reset": {
+      "title": "Create another password",
+      "done": "Password changed. Open sessions were ended; sign in with the new password."
+    },
+    "confirm": {
+      "title": "Confirm email",
+      "body": "Confirm that this email is yours and that you receive it.",
+      "submit": "Confirm this email",
+      "done": "Email confirmed."
+    },
+    "errors": {
+      "reset_invalid": "The link is incomplete, already used or expired. Ask for another one.",
+      "mail_off": "This installation does not send email.",
+      "already_confirmed": "This email is already confirmed.",
+      "locked": "Too many attempts. Wait 15 minutes and try again.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Try again."
+    }
+  },
+  "providerReturn": {
+    "receiving": "Checking your account",
+    "failed": "The external account could not be used",
+    "denied": "Sign-in was cancelled",
+    "account": "Back to My account",
+    "mfaTitle": "Your code is needed",
+    "errors": {
+      "provider_off": "This installation does not use an external account.",
+      "provider_refused": "The external account did not confirm who you are. Try again or sign in with your password.",
+      "trip_invalid": "Sign-in expired or started in another tab. Start again.",
+      "login_not_linked": "This external account is not linked yet. Sign in with email and password and link it in My account.",
+      "login_taken": "This external account is already linked to someone else.",
+      "reauthentication_failed": "Wrong password.",
+      "mfa_invalid": "Wrong, expired or already used code. Generate another one in the app.",
+      "locked": "Too many attempts. Wait 15 minutes and try again.",
+      "invalid": "The answer from the external account was incomplete. Start again.",
+      "unknown": "It could not be completed. Try again."
+    }
+  },
+  "accountEmail": {
+    "title": "Sign-in email",
+    "confirmed": "Confirmed. This is how you create another password if you forget the current one.",
+    "pending": "Not confirmed yet. Confirm it so you know messages reach you.",
+    "off": "This installation does not send email. If you forget the password, ask an administrator for a temporary one.",
+    "ask": "Send confirmation",
+    "sent": "Open the message sent to {{email}}. It is valid for one day."
+  },
+  "externalAccount": {
+    "off": "Link {{name}} to sign in without typing your password here. Prescripta does not receive your email or profile from it.",
+    "linked": "Linked since {{date}}.",
+    "used": "Last sign-in on {{date}}.",
+    "link": "Link {{name}}",
+    "remove": "Unlink"
+  },
+  "calendarFeed": {
+    "title": "Schedule in your calendar",
+    "body": "An address for Google Calendar, Outlook or your phone's calendar to show your appointments. It says when and where, never the patient's name or the reason.",
+    "create": "Create address",
+    "replace": "Replace address",
+    "replaceHint": "Replacing turns off the current address in every calendar that uses it.",
+    "remove": "Turn off",
+    "link": "Your calendar address",
+    "linkHint": "Shown only now. In your calendar, choose to subscribe or add by URL. Anyone with the address can see your hours.",
+    "since": "On since {{date}}.",
+    "lastRead": "Last read on {{date}}.",
+    "neverRead": "No calendar has read this address yet."
   }
 }

@@ -135,8 +135,8 @@ function CreateOrganization({ onChange, plans }: { onChange: () => Promise<void>
     onSuccess: onChange,
   });
   if (create.data) {
-    const { invitation, token } = create.data.admin_invitation;
-    return <InvitationLink email={invitation.email} token={token} />;
+    const { emailed, invitation, token } = create.data.admin_invitation;
+    return <InvitationLink email={invitation.email} emailed={emailed} token={token} />;
   }
   const text = (field: "name" | "admin_name") => ({
     className: "field", maxLength: 160, minLength: 2, required: true, value: form[field],
@@ -252,7 +252,7 @@ function ManageOrganization({ onChange, organization, plans }: { onChange: () =>
       {organization.access === "full" && !organization.usage.users ? (
         <div className="grid gap-4 border-t border-slate-200 pt-6">
           <h3 className="font-bold">{t("platform.inviteAdmin")}</h3>
-          {invite.data ? <InvitationLink email={invite.data.invitation.email} token={invite.data.token} /> : (
+          {invite.data ? <InvitationLink email={invite.data.invitation.email} emailed={invite.data.emailed} token={invite.data.token} /> : (
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={(event: FormEvent) => { event.preventDefault(); invite.mutate(); }}>
               <FormField label={t("platform.adminName")}><input className="field" maxLength={160} minLength={2} onChange={(event) => setAdmin({ ...admin, name: event.target.value })} required value={admin.name} /></FormField>
               <FormField label={t("platform.adminEmail")}><input className="field" onChange={(event) => setAdmin({ ...admin, email: event.target.value })} required type="email" value={admin.email} /></FormField>

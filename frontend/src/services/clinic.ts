@@ -23,6 +23,11 @@ import { api } from "./api";
 
 type SetupResource = "locations" | "services" | "resources" | "availabilities" | "blocks";
 
+export type CalendarFeedState = { active: boolean; created_at: string | null; last_read_at: string | null };
+export const fetchCalendarFeed = async () => (await api.get<CalendarFeedState>("/clinic/calendar-feed")).data;
+export const createCalendarFeed = async () => (await api.post<{ token: string }>("/clinic/calendar-feed")).data.token;
+export const removeCalendarFeed = async () => { await api.delete("/clinic/calendar-feed"); };
+
 export const fetchClinicSetup = async () => (await api.get<ClinicSetup>("/clinic/setup")).data;
 
 export async function fetchAppointments(params: {

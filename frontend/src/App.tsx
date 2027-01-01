@@ -11,6 +11,9 @@ import { STOCK_CAPABILITIES } from "./types/stock";
 import { useAuth } from "./context/AuthContext";
 
 const AccessDenied = lazy(() => import("./pages/AccessDenied"));
+const ForgotPassword = lazy(() => import("./pages/AccountMail").then((page) => ({ default: page.ForgotPassword })));
+const ResetPassword = lazy(() => import("./pages/AccountMail").then((page) => ({ default: page.ResetPassword })));
+const ConfirmEmail = lazy(() => import("./pages/AccountMail").then((page) => ({ default: page.ConfirmEmail })));
 const AccountSecurity = lazy(() => import("./pages/AccountSecurity"));
 const AISettings = lazy(() => import("./pages/AISettings"));
 const Audit = lazy(() => import("./pages/Audit"));
@@ -30,6 +33,7 @@ const Patients = lazy(() => import("./pages/Patients"));
 const Pharmacy = lazy(() => import("./pages/Pharmacy"));
 const Platform = lazy(() => import("./pages/Platform"));
 const PrescriptionCheck = lazy(() => import("./pages/PrescriptionCheck"));
+const ProviderReturn = lazy(() => import("./pages/ProviderReturn"));
 const Protocols = lazy(() => import("./pages/Protocols"));
 const PublicBooking = lazy(() => import("./pages/PublicBooking"));
 const RecordPage = lazy(() => import("./pages/RecordPage"));
@@ -60,6 +64,10 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="booking" element={<PublicBooking />} />
         <Route path="invite" element={<InvitationPage />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="password" element={<ResetPassword />} />
+        <Route path="confirm-email" element={<ConfirmEmail />} />
+        <Route path="connect/login" element={<ProviderReturn />} />
         <Route element={<ProtectedRoute />}>
           {/* Trocar de conta remonta a área: filtros e formulários não passam de uma pessoa a outra. */}
           <Route element={<Layout key={user?.id} />}>

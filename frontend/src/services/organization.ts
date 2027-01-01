@@ -31,7 +31,7 @@ export const switchOrganization = async (institution_id: string) =>
 export const previewInvitation = async (token: string) =>
   (await api.post<InvitationPreview>("/auth/invitations/preview", { token })).data;
 
-export const acceptInvitation = async (payload: Confirmation & { token: string; new_password?: string }) =>
+export const acceptInvitation = async (payload: Confirmation & { token: string; new_password?: string; mail_proof?: string }) =>
   (await api.post<LoginResponse>("/auth/invitations/accept", payload)).data;
 
 export const updateOrganization = async (payload: Pick<Organization, "name" | "kind" | "country" | "timezone" | "locale">) =>

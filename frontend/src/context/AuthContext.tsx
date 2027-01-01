@@ -17,6 +17,7 @@ import {
 } from "../services/api";
 import SessionExpired from "../components/SessionExpired";
 import { hasUnsavedWork } from "../hooks/useUnsavedWork";
+import { confirmProviderCode, finishProvider } from "../services/account";
 import { acceptInvitation, type Confirmation, switchOrganization } from "../services/organization";
 import { rotateSession, sessionEpoch, startSessionEpoch } from "../services/session";
 import type { LoginResponse } from "../types/auth";
@@ -31,7 +32,10 @@ type AuthContextValue = {
   login: (email: string, password: string, mfaCode?: string) => Promise<void>;
   /** Entra em outra organização da mesma pessoa; a sessão anterior é encerrada no servidor. */
   enterOrganization: (institutionId: string) => Promise<void>;
-  joinOrganization: (payload: Confirmation & { token: string }) => Promise<void>;
+  joinOrganization: (payload: Confirmation & { token: string; mail_proof?: string }) => Promise<void>;
+  /** Volta da conta externa. Com o segundo fator ligado, ainda falta `confirmProvider`. */
+  enterWithProvider: (state: string, code: string) => Promise<{ mfaRequired: boolean }>;
+  confirmProvider: (code: string) => Promise<void>;
   /** Depois de mudar o cadastro da organização, a tela inteira passa a usar o novo. */
   refresh: () => Promise<void>;
   logout: () => void;
@@ -171,6 +175,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         open(() => loginRequest({ email, password, mfa_code: mfaCode || undefined })),
       enterOrganization: (institutionId) => open(() => switchOrganization(institutionId)),
       joinOrganization: (payload) => open(() => acceptInvitation(payload)),
+      async enterWithProvider(state, code) {
+        const { mfa_required: mfaRequired, session } = await finishProvider(state, code);
+        if (session) await open(() => Promise.resolve(session));
+        return { mfaRequired };
+      },
+      confirmProvider: (code) => open(() => confirmProviderCode(code)),
       async refresh() {
         const epoch = sessionEpoch();
         const current = await fetchMe();

@@ -118,7 +118,7 @@
     "mfaFormat": "Use los seis dígitos o un código de recuperación completo.",
     "invalid": "Correo electrónico o contraseña no válidos, o usuario inactivo.",
     "demoCredentials": "Perfiles de demostración",
-    "profileHint": "Elija un perfil para rellenar las credenciales y conocer su alcance.",
+    "profileHint": "Elija un perfil para entrar y conocer lo que puede hacer.",
     "band": {
       "blocked": "Bloqueado",
       "blockedDetail": "Una regla con fuente impide continuar.",
@@ -135,7 +135,9 @@
       "body": "Vuelva a iniciar sesión como {{email}} para continuar. Lo que ha escrito sigue guardado en esta pestaña.",
       "continue": "Continuar donde lo dejé",
       "leave": "Salir sin guardar"
-    }
+    },
+    "forgot": "Olvidé la contraseña",
+    "withProvider": "Entrar con {{name}}"
   },
   "dashboard": {
     "loading": "Cargando vista general",
@@ -2801,7 +2803,7 @@
       "affected_one": "{{count}} cita ya dada cae en este bloqueo y necesita atención.",
       "affected_other": "{{count}} citas ya dadas caen en este bloqueo y necesitan atención.",
       "reminders": "Recordatorios",
-      "remindersHint": "Canal simulado: no se envía nada a ningún teléfono ni correo. El texto solo lleva fecha y hora. Es el paciente quien elige, en el portal, si quiere recibirlo y por dónde.",
+      "remindersHint": "Envía ahora lo que ya corresponde. El texto lleva solo fecha y hora. El paciente elige en el portal si lo recibe y por dónde.",
       "dispatch": "Procesar los recordatorios que ya toca enviar",
       "dispatched": "{{sent}} enviados al canal simulado, {{postponed}} aplazados, {{failed}} con error, {{cancelled}} descartados, {{without_contact}} sin canal activado por el paciente."
     },
@@ -3076,7 +3078,15 @@
     "creating": "Creando...",
     "done": "Ya he enviado la invitación",
     "link": "Invitación de {{email}}",
-    "linkHint": "Envíe esta dirección por un canal seguro. No se vuelve a mostrar y el sistema no envía ningún correo electrónico."
+    "linkHint": "Esta instalación no envía correos: entregue la dirección por un canal seguro. No vuelve a aparecer.",
+    "linkHintEmailed": "La invitación también se envía por correo a {{email}}. Esta dirección no vuelve a aparecer.",
+    "mail": {
+      "pending": "Correo en cola",
+      "sent": "Correo enviado",
+      "delivered": "Correo entregado",
+      "dead": "El correo no salió. Cancele e invite de nuevo, o entregue la dirección en persona.",
+      "cancelled": "Correo no enviado"
+    }
   },
   "invitationPage": {
     "title": "Entrar en {{organization}}",
@@ -3481,7 +3491,8 @@
       "submit": "Enviar el enlace",
       "sent": "Si este correo tiene acceso al portal, el enlace llegará en unos minutos y será válido durante poco tiempo. Si no llega, pida ayuda en recepción.",
       "back": "Ir a la entrada",
-      "simulated": "Por ahora los envíos son simulados y no llega ningún mensaje. Pida el enlace en recepción."
+      "simulated": "Por ahora los envíos son simulados y no llega ningún mensaje. Pida el enlace en recepción.",
+      "off": "Esta clínica no envía correos. Pida el enlace de contraseña nueva en recepción."
     },
     "reset": {
       "title": "Crear otra contraseña",
@@ -3663,7 +3674,9 @@
       "save": "Guardar preferencias",
       "saved": "Preferencias guardadas.",
       "language": "Idioma de los avisos",
-      "simulated": "Por ahora los envíos son simulados: no llega nada a su correo ni a su teléfono. Su elección queda guardada."
+      "simulated": "Por ahora los envíos son simulados: no llega nada a su correo ni a su teléfono. Su elección queda guardada.",
+      "noChannel": "Esta clínica no envía avisos. Consulte las novedades aquí en el portal.",
+      "simulatedSome": "Por ahora el envío es simulado por {{list}}: nada llega a su teléfono. La elección queda guardada."
     },
     "password": {
       "title": "Contraseña",
@@ -3785,7 +3798,8 @@
       "scopes": "Qué ve esta persona",
       "submit": "Crear invitación",
       "link": "Invitación de {{name}}",
-      "linkHint": "Es válida durante 7 días y solo se muestra ahora. El sistema no la envía: entréguela a la persona, que la confirmará con la fecha de nacimiento del paciente."
+      "linkHint": "Vale por 7 días y aparece solo ahora. Entréguela a la persona: esta instalación no envía correos. Confirma con la fecha de nacimiento del paciente.",
+      "linkHintEmailed": "Vale por 7 días, aparece solo ahora y también se envía por correo. La persona confirma con la fecha de nacimiento del paciente."
     },
     "requests": {
       "show": "Mostrar",
@@ -3818,8 +3832,6 @@
       "cannotKeep": "Solo puede guardar el archivo quien puede modificar la historia clínica de este paciente. Usted puede abrirlo y, si no sirve, rechazarlo."
     },
     "messages": {
-      "simulated": "Canal simulado",
-      "simulatedBody": "Desde aquí no sale ningún correo electrónico, SMS ni WhatsApp. La lista muestra lo que saldría, sin texto ni dirección. Cada persona activa o desactiva los avisos en el propio portal.",
       "show": "Mostrar",
       "status": {
         "dead": "No han salido: necesitan atención",
@@ -3859,7 +3871,16 @@
       "attempts_other": "{{count}} intentos.",
       "next": "Próximo: {{date}}.",
       "created": "Creado el {{date}}.",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "mail": {
+        "real": "Correo activo",
+        "realBody": "Los correos salen de verdad.",
+        "simulated": "Envío simulado",
+        "simulatedBody": "Ningún correo, SMS o WhatsApp sale de aquí.",
+        "off": "Envío desactivado",
+        "offBody": "Esta instalación no tiene servidor de correo. Entregue las direcciones en persona."
+      },
+      "privacy": "La lista muestra lo que ocurrió, sin texto ni dirección. Cada persona activa o desactiva los avisos en su propio portal."
     },
     "rules": {
       "title": "Reglas del portal",
@@ -4947,5 +4968,81 @@
     "failed": "No se pudo cargar la lista",
     "shown": "Se muestran {{shown}} de {{count}}. Escriba para encontrar los demás.",
     "nothing": "No hay resultados con ese texto."
+  },
+  "accountMail": {
+    "back": "Volver a la entrada",
+    "home": "Ir al inicio",
+    "forgot": {
+      "title": "Contraseña nueva",
+      "body": "Indique el correo de su cuenta. Recibirá un enlace para crear otra contraseña.",
+      "submit": "Enviar el enlace",
+      "sent": "Si hay una cuenta con este correo ({{email}}), el enlace llega en unos minutos y es válido durante una hora.",
+      "off": "Esta instalación no envía correos. Pida una contraseña provisional a quien administra su organización."
+    },
+    "reset": {
+      "title": "Crear otra contraseña",
+      "done": "Contraseña cambiada. Las sesiones abiertas se cerraron; entre con la contraseña nueva."
+    },
+    "confirm": {
+      "title": "Confirmar correo",
+      "body": "Confirme que este correo es suyo y que lo recibe.",
+      "submit": "Confirmar este correo",
+      "done": "Correo confirmado."
+    },
+    "errors": {
+      "reset_invalid": "El enlace está incompleto, usado o vencido. Pida otro.",
+      "mail_off": "Esta instalación no envía correos.",
+      "already_confirmed": "Este correo ya fue confirmado.",
+      "locked": "Demasiados intentos. Espere 15 minutos e inténtelo de nuevo.",
+      "invalid": "Revise los campos e inténtelo de nuevo.",
+      "unknown": "No fue posible concluir. Inténtelo de nuevo."
+    }
+  },
+  "providerReturn": {
+    "receiving": "Comprobando su cuenta",
+    "failed": "No se pudo usar la cuenta externa",
+    "denied": "La entrada fue cancelada",
+    "account": "Volver a Mi cuenta",
+    "mfaTitle": "Falta su código",
+    "errors": {
+      "provider_off": "Esta instalación no usa cuenta externa.",
+      "provider_refused": "La cuenta externa no confirmó quién es usted. Inténtelo de nuevo o entre con la contraseña.",
+      "trip_invalid": "La entrada venció o empezó en otra pestaña. Empiece de nuevo.",
+      "login_not_linked": "Esta cuenta externa aún no está vinculada. Entre con correo y contraseña y vincúlela en Mi cuenta.",
+      "login_taken": "Esta cuenta externa ya está vinculada a otra persona.",
+      "reauthentication_failed": "Contraseña incorrecta.",
+      "mfa_invalid": "Código incorrecto, vencido o ya usado. Genere otro en la aplicación.",
+      "locked": "Demasiados intentos. Espere 15 minutos e inténtelo de nuevo.",
+      "invalid": "La respuesta de la cuenta externa llegó incompleta. Empiece de nuevo.",
+      "unknown": "No fue posible concluir. Inténtelo de nuevo."
+    }
+  },
+  "accountEmail": {
+    "title": "Correo de entrada",
+    "confirmed": "Confirmado. Con él puede crear otra contraseña si olvida la actual.",
+    "pending": "Aún no confirmado. Confírmelo para saber que los mensajes le llegan.",
+    "off": "Esta instalación no envía correos. Si olvida la contraseña, pida una provisional a quien administra.",
+    "ask": "Enviar confirmación",
+    "sent": "Abra el mensaje enviado a {{email}}. Vale por un día."
+  },
+  "externalAccount": {
+    "off": "Vincule {{name}} para entrar sin escribir la contraseña de aquí. Prescripta no recibe su correo ni su perfil de allí.",
+    "linked": "Vinculada desde {{date}}.",
+    "used": "Última entrada el {{date}}.",
+    "link": "Vincular {{name}}",
+    "remove": "Desvincular"
+  },
+  "calendarFeed": {
+    "title": "Agenda en su calendario",
+    "body": "Una dirección para que Google Calendar, Outlook o el calendario del móvil muestre sus citas. Dice cuándo y dónde, nunca el nombre del paciente ni el motivo.",
+    "create": "Crear dirección",
+    "replace": "Cambiar dirección",
+    "replaceHint": "Cambiarla desactiva la dirección actual en todos los calendarios que la usan.",
+    "remove": "Desactivar",
+    "link": "Dirección de su calendario",
+    "linkHint": "Aparece solo ahora. En su calendario, elija suscribirse o añadir por URL. Quien tenga la dirección ve sus horarios.",
+    "since": "Activo desde {{date}}.",
+    "lastRead": "Última lectura el {{date}}.",
+    "neverRead": "Ningún calendario ha leído esta dirección todavía."
   }
 }

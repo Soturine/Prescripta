@@ -24,7 +24,7 @@ const BASE = "/portal-admin";
 const data = async <T>(call: Promise<{ data: T }>) => (await call).data;
 
 export const fetchPortalAccess = (patientId: number) => data(api.get<PortalAccess[]>(`${BASE}/patients/${patientId}/access`));
-export const inviteToPortal = (payload: PortalInvite) => data(api.post<{ token: string; expires_at: string }>(`${BASE}/invitations`, payload));
+export const inviteToPortal = (payload: PortalInvite) => data(api.post<{ token: string; expires_at: string; emailed?: boolean }>(`${BASE}/invitations`, payload));
 export const endPortalAccess = (item: PortalAccess) => api.delete(`${BASE}/${item.kind === "link" ? "links" : "invitations"}/${item.id}`);
 export const createPortalPasswordLink = (linkId: number) => data(api.post<{ token: string }>(`${BASE}/links/${linkId}/password`));
 

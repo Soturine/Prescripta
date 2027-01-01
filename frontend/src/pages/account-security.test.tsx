@@ -17,6 +17,10 @@ vi.mock("../services/account", async (original) => ({
 
 // As conexões têm teste próprio.
 vi.mock("../components/Connections", () => ({ default: () => null }));
+vi.mock("../components/CalendarFeed", () => ({ default: () => <p>calendário</p> }));
+vi.mock("../components/AccountIdentity", () => ({ EmailStatus: () => null, ExternalAccount: () => null }));
+const modules: string[] = [];
+vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ canAny: () => true, user: { organization: { modules } } }) }));
 
 function show() {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><AccountSecurity /></QueryClientProvider>);

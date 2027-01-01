@@ -150,6 +150,9 @@ export const baseURL = sameLoopbackHost(
   window.location.hostname,
 );
 
+/** O endereço que o programa de calendário lê, fora da sessão do navegador. */
+export const calendarLink = (token: string) => `${baseURL}/calendar/${token}.ics`;
+
 export const api = axios.create({
   baseURL,
   withCredentials: true,
@@ -168,7 +171,7 @@ api.interceptors.request.use((config) => {
 
 /** Só encerra a sessão quando o 401 é da sessão atual; senha errada no login não é expiração. */
 export function isSessionExpiry(status: number | undefined, url: string | undefined, epoch: number | undefined) {
-  return status === 401 && url !== "/auth/login" && epoch === sessionEpoch();
+  return status === 401 && url !== "/auth/login" && !url?.startsWith("/auth/provider/") && epoch === sessionEpoch();
 }
 
 api.interceptors.response.use(

@@ -6,6 +6,7 @@ import { baseURL, saveResponse } from "../services/api";
 import { networkDefaults } from "../services/network";
 import type {
   BookingOptions,
+  ChannelState,
   DataRequest,
   Device,
   InvitationPreview,
@@ -113,8 +114,10 @@ type DemoAccount = { institution_id: string; name: string; email: string; passwo
 export const fetchDemoAccounts = () => data(http.get<DemoAccount[]>("/demo-accounts"));
 export const login = (payload: { institution_id: string; email: string; password: string }) => http.post("/login", payload);
 export const previewInvitation = (token: string) => data(http.post<InvitationPreview>("/invitations/preview", { token }));
-export const acceptInvitation = (payload: { token: string; birth_date: string; password: string; locale: string }) =>
+export const acceptInvitation = (payload: { token: string; birth_date: string; password: string; locale: string; mail_proof?: string }) =>
   http.post("/invitations/accept", payload);
+/** Se o e-mail sai de verdade. Vale para a instalação inteira, por isso a rota não é do portal. */
+export const fetchMailState = async () => (await axios.get<{ mail: ChannelState }>(`${baseURL}/auth/options`)).data.mail;
 export const askForPassword = (institution_id: string, email: string) => http.post("/password/forgotten", { institution_id, email });
 export const resetPassword = (token: string, new_password: string) => http.post("/password/reset", { token, new_password });
 

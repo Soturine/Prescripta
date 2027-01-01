@@ -6,10 +6,12 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import FormField from "../components/FormField";
 import LanguageSelector from "../components/LanguageSelector";
 import { currentLocale } from "../i18n";
+import { mailedToken } from "../utils/mailedToken";
 import {
   acceptInvitation,
   askForPassword,
   fetchDemoAccounts,
+  fetchMailState,
   forget,
   login,
   ME,
@@ -18,8 +20,6 @@ import {
   sessionEnded,
 } from "./client";
 import Screen, { Loaded, Problem } from "./Screen";
-
-const TOKEN_LENGTH = 43;
 
 function Entrance({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -74,20 +74,19 @@ export function SignIn({ clinic }: { clinic: string }) {
   );
 }
 
-/** O código fica no fragmento do endereço, que o navegador não manda ao servidor nem em `Referer`. */
 export function AcceptInvitation() {
   const { t } = useTranslation();
   const client = useQueryClient();
   const navigate = useNavigate();
-  const token = useLocation().hash.slice(1);
-  const valid = token.length === TOKEN_LENGTH;
+  const { token, proof } = mailedToken(useLocation().hash);
+  const valid = token !== null;
   const [birthDate, setBirthDate] = useState("");
   const [password, setPassword] = useState("");
   const preview = useQuery({
-    queryKey: ["invitation", token], queryFn: () => previewInvitation(token), enabled: valid, staleTime: Infinity, refetchOnReconnect: false,
+    queryKey: ["invitation", token], queryFn: () => previewInvitation(token!), enabled: valid, staleTime: Infinity, refetchOnReconnect: false,
   });
   const accept = useMutation({
-    mutationFn: () => acceptInvitation({ token, birth_date: birthDate, password, locale: currentLocale() }),
+    mutationFn: () => acceptInvitation({ token: token!, birth_date: birthDate, password, locale: currentLocale(), ...(proof ? { mail_proof: proof } : {}) }),
     onSuccess: () => {
       // A entrada anterior, se havia, era de outra conta: nada dela pode aparecer nesta.
       forget(client);
@@ -133,13 +132,15 @@ export function ForgotPassword() {
   const { t } = useTranslation();
   const { clinic = "" } = useParams();
   const [email, setEmail] = useState("");
+  const mail = useQuery({ queryKey: ["mail-state"], queryFn: fetchMailState, staleTime: Infinity });
   const ask = useMutation({ mutationFn: () => askForPassword(clinic, email.trim()) });
+  const note = mail.data === "simulated" ? t("portal.forgot.simulated") : null;
   return (
     <Entrance title={t("portal.forgot.title")}>
-      {ask.isSuccess ? <p className="portal-note" role="status">{t("portal.forgot.sent")} {t("portal.forgot.simulated")}</p> : (
+      {ask.isSuccess ? <p className="portal-note" role="status">{t("portal.forgot.sent")} {note}</p> : mail.data === "off" ? <p>{t("portal.forgot.off")}</p> : (
         <form className="grid gap-5" onSubmit={submit(() => ask.mutate())}>
           <p>{t("portal.forgot.body")}</p>
-          <p className="portal-note">{t("portal.forgot.simulated")}</p>
+          {note ? <p className="portal-note">{note}</p> : null}
           <FormField label={t("auth.email")}>
             <input autoComplete="username" className="field" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
           </FormField>
@@ -156,14 +157,14 @@ export function ResetPassword() {
   const { t } = useTranslation();
   const client = useQueryClient();
   const { clinic = "" } = useParams();
-  const token = useLocation().hash.slice(1);
+  const { token } = mailedToken(useLocation().hash);
   const [password, setPassword] = useState("");
   // A senha nova encerra as entradas abertas, inclusive a deste navegador.
-  const reset = useMutation({ mutationFn: () => resetPassword(token, password), onSuccess: () => forget(client) });
+  const reset = useMutation({ mutationFn: () => resetPassword(token!, password), onSuccess: () => forget(client) });
   return (
     <Entrance title={t("portal.reset.title")}>
       {reset.isSuccess ? <p className="portal-note" role="status">{t("portal.reset.done")}</p>
-        : token.length !== TOKEN_LENGTH ? <p role="alert">{t("portal.errors.reset_invalid")}</p> : (
+        : !token ? <p role="alert">{t("portal.errors.reset_invalid")}</p> : (
           <form className="grid gap-5" onSubmit={submit(() => reset.mutate())}>
             <FormField hint={t("portal.invite.passwordNew")} label={t("portal.reset.password")}>
               <input autoComplete="new-password" className="field" maxLength={128} minLength={8} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />

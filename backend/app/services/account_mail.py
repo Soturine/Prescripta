@@ -262,8 +262,8 @@ class AccountTokens:
             raise OrganizationError("mail_off", "Esta instalação não envia e-mail.")
         identity = member.identity
         kind, path = {
-            TokenPurpose.PASSWORD: (AccountMailKind.PASSWORD_RESET, "/senha"),
-            TokenPurpose.EMAIL: (AccountMailKind.EMAIL_CONFIRMATION, "/confirmar-email"),
+            TokenPurpose.PASSWORD: (AccountMailKind.PASSWORD_RESET, "/password"),
+            TokenPurpose.EMAIL: (AccountMailKind.EMAIL_CONFIRMATION, "/confirm-email"),
         }[purpose]
         now = datetime.now(UTC)
         declare(self.db, identity_id=identity.id)

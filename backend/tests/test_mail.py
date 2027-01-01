@@ -362,7 +362,7 @@ def test_a_forgotten_password_is_replaced_by_mail(clinic_admin, mail, db_session
         assert _forgot(address) == 204
     assert _send(db_session)[HOME] == {"sent": 1}
     assert len(mail.received) == 1
-    token = _link(mail.received[0], "/senha")
+    token = _link(mail.received[0], "/password")
     trail = " ".join(str(item.details) for item in db_session.scalars(select(AuditEventModel)))
     assert token not in trail and ADMIN not in trail
 
@@ -383,7 +383,7 @@ def test_the_second_factor_still_guards_the_account_after_a_reset(
     identity.mfa_enabled = True
     _forgot(ADMIN)
     _send(db_session)
-    assert _reset(_link(mail.received[0], "/senha")).status_code == 204
+    assert _reset(_link(mail.received[0], "/password")).status_code == 204
     answer = _enter(ADMIN, NEW)
     assert (answer.status_code, answer.json()["detail"]["code"]) == (401, "mfa_required")
 
@@ -396,7 +396,7 @@ def test_a_newer_link_and_time_close_the_older_one(clinic_admin, mail, db_sessio
     db_session.commit()
     _forgot(ADMIN)
     _send(db_session)
-    older, newer = (_link(message, "/senha") for message in mail.received)
+    older, newer = (_link(message, "/password") for message in mail.received)
     assert _reset(older).json()["detail"]["code"] == "reset_invalid"
 
     for item in db_session.scalars(select(IdentityTokenModel)):
@@ -425,7 +425,7 @@ def test_the_person_confirms_the_address_from_the_account_page(
     assert clinic_admin.get("/api/auth/me").json()["email_confirmed"] is False
     assert clinic_admin.post("/api/auth/email/confirmation").status_code == 204
     _send(db_session)
-    token = _link(mail.received[0], "/confirmar-email")
+    token = _link(mail.received[0], "/confirm-email")
     confirm = TestClient(app).post("/api/auth/email/confirm", json={"token": token})
     assert confirm.status_code == 204, confirm.text
     assert clinic_admin.get("/api/auth/me").json()["email_confirmed"] is True
@@ -438,7 +438,7 @@ def test_the_person_confirms_the_address_from_the_account_page(
 def test_a_confirmation_code_does_not_change_the_password(clinic_admin, mail, db_session) -> None:
     clinic_admin.post("/api/auth/email/confirmation")
     _send(db_session)
-    token = _link(mail.received[0], "/confirmar-email")
+    token = _link(mail.received[0], "/confirm-email")
     assert _reset(token).json()["detail"]["code"] == "reset_invalid"
 
 

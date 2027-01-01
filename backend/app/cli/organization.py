@@ -41,6 +41,7 @@ from app.domain.organization import PLANS, OrganizationError, OrganizationKind
 from app.repositories.user_repository import UserRepository
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
+from app.services.identity_provider import LinkedLogins
 from app.services.organization_archive import purge, write_export
 from app.services.organization_service import OrganizationService, create_organization
 from app.services.organization_transfer import receive
@@ -205,6 +206,7 @@ def run(args: argparse.Namespace, db: Session) -> int:
                 person.identity.hashed_password = hash_password(password)
                 person.identity.password_set_by_other = True
                 AccountSecurityService(session).end_sessions(person)
+                LinkedLogins(session).remove(person)
 
             count = _for_person(db, args.email, "user.password_reset", change)
             done = "Senha provisória gravada e sessões encerradas"

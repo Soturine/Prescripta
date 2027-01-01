@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import type { LoginResponse } from "../types/auth";
 import type { UserRole } from "../types/user";
 import { api } from "./api";
 import { rotateSession } from "./session";
@@ -7,6 +8,28 @@ import { rotateSession } from "./session";
 export type DemoAccount = { email: string; password: string; role: UserRole };
 export type MfaStatus = { enabled: boolean; recovery_codes_remaining: number };
 export type MfaEnrollment = { secret: string; otpauth_uri: string };
+
+/** `real` envia, `simulated` só finge (ambiente local) e `off` não existe nesta instalação. */
+export type ChannelState = "real" | "simulated" | "off";
+export type SignInOptions = { mail: ChannelState; password_recovery: boolean; provider: string | null };
+export type ProviderLink = { provider: string | null; linked: boolean; linked_at: string | null; last_used_at: string | null };
+type ProviderEntered = { mfa_required: boolean; session: LoginResponse | null };
+
+export const fetchSignInOptions = async () => (await api.get<SignInOptions>("/auth/options")).data;
+
+export const askForPassword = async (email: string) => { await api.post("/auth/password/forgotten", { email }); };
+export const resetPassword = async (token: string, new_password: string) => { await api.post("/auth/password/reset", { token, new_password }); };
+export const askToConfirmEmail = async () => { await api.post("/auth/email/confirmation"); };
+export const confirmEmail = async (token: string) => { await api.post("/auth/email/confirm", { token }); };
+
+export const startProvider = async () => (await api.post<{ authorize_url: string }>("/auth/provider/start")).data.authorize_url;
+export const finishProvider = async (state: string, code: string) => (await api.post<ProviderEntered>("/auth/provider/finish", { state, code })).data;
+export const confirmProviderCode = async (code: string) => (await api.post<ProviderEntered>("/auth/provider/mfa", { code })).data.session!;
+export const fetchProviderLink = async () => (await api.get<ProviderLink>("/auth/provider/link")).data;
+export const startProviderLink = async (password: string) =>
+  (await api.post<{ authorize_url: string }>("/auth/provider/link/start", { password })).data.authorize_url;
+export const finishProviderLink = async (state: string, code: string) => { await api.post("/auth/provider/link/finish", { state, code }); };
+export const removeProviderLink = async (password: string) => { await api.post("/auth/provider/link/remove", { password }); };
 
 export const fetchDemoAccounts = async () =>
   (await api.get<DemoAccount[]>("/auth/demo-accounts")).data;

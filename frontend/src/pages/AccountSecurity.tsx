@@ -2,11 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { EmailStatus, ExternalAccount } from "../components/AccountIdentity";
+import CalendarFeed from "../components/CalendarFeed";
 import Connections from "../components/Connections";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PasswordForm from "../components/PasswordForm";
 import StatusPanel from "../components/ui/StatusPanel";
+import { SCHEDULE_CAPABILITIES } from "../config/routes";
+import { useAuth } from "../context/AuthContext";
 import {
   authErrorCode,
   confirmMfaEnrollment,
@@ -22,6 +26,7 @@ const ERRORS = ["reauthentication_failed", "mfa_invalid", "mfa_state", "locked"]
 
 export default function AccountSecurity() {
   const { t } = useTranslation();
+  const { canAny, user } = useAuth();
   const client = useQueryClient();
   const status = useQuery({ queryKey: ["mfa"], queryFn: fetchMfaStatus });
   const [password, setPassword] = useState("");
@@ -140,6 +145,8 @@ export default function AccountSecurity() {
         ) : null}
       </section>
 
+      <EmailStatus />
+      <ExternalAccount />
       <PasswordForm needsCode={status.data?.enabled ?? false} />
 
       <section className="surface-card grid gap-4 p-5">
@@ -150,6 +157,7 @@ export default function AccountSecurity() {
         {endOthers.isError ? <p className="field-error" role="alert">{t("account.error.unknown")}</p> : null}
       </section>
 
+      {canAny(...SCHEDULE_CAPABILITIES) && user?.organization.modules.includes("scheduling") ? <CalendarFeed /> : null}
       <Connections />
     </div>
   );
