@@ -136,3 +136,19 @@ def test_long_documents_keep_facts_before_leftover_lines() -> None:
     records = as_records(extract_candidates(text))
     assert len(records) == 1000
     assert records[0]["value"] == "sertralina"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Alergias:\n- Ibuprofeno (urticária em 2019)\nMãe com diabetes.",
+        "Alergias:\n- Ibuprofeno\n- Pai com asma",
+        "Allergies:\n- Ibuprofen (hives)\nMother with diabetes.",
+        "Alergias:\n- Ibuprofeno\nMadre con diabetes.",
+    ],
+)
+def test_a_relative_below_the_allergy_list_is_not_an_allergy(text: str) -> None:
+    found = [item for item in extract_candidates(text) if item.category == "allergies"]
+    assert [item.value.lower()[:9] for item in found] == ["ibuprofen"]
+    conditions = [item for item in extract_candidates(text) if item.category == "conditions"]
+    assert {item.assertion for item in conditions} == {"family"}

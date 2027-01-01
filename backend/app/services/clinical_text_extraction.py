@@ -158,6 +158,7 @@ _RELATIVES = (
     r"sons|son(?= (?:has|had|with|is|was|takes))|"
     r"madre|padres?|herman[oa]s?|abuel[oa]s?|hij[oa]s?|sobrin[oa]s?|niet[oa]s?"
 )
+_A_RELATIVE = re.compile(rf"(?:{_RELATIVES})\b")
 # Quem acompanha ou mora junto não é assunto da frase.
 _COMPANY = re.compile(
     r"\b(?:acompanhad[oa]|trazid[oa]|mora|vive|reside|veio|accompanied|brought|lives|came|"
@@ -637,7 +638,8 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
                 raw = _LEADING_AND.sub(lambda gap: " " * len(gap.group()), part.group())
                 offset = line_start + part.start() + len(raw) - len(raw.lstrip())
                 term = _ITEM_DETAIL.sub("", _ITEM_ANSWER.sub("", raw.strip())).strip(" .")
-                if not term or _EMPTY_TERM.search(term):
+                # "Mãe com diabetes" logo abaixo da lista fala de outra pessoa, não de uma alergia.
+                if not term or _EMPTY_TERM.search(term) or _A_RELATIVE.match(term):
                     continue
                 end = offset + len(term)
                 add(
