@@ -138,7 +138,8 @@ test("número com zero depois da vírgula é gravado como foi digitado", async (
   await page.locator("form textarea").first().fill("Texto fictício.");
   // Sair pelo menu salva antes.
   await page.getByRole("link", { name: "Meus registros" }).click();
-  await page.getByRole("link", { name: /Evolução de fisioterapia/ }).first().click();
+  // Os assinados podem chegar antes, e um de outro teste seria aberto no lugar deste.
+  await page.getByRole("region", { name: "Rascunhos" }).getByRole("link", { name: /Evolução de fisioterapia/ }).first().click();
   await expect(page.getByLabel(/^Intensidade/)).toHaveValue("1.05");
   await page.getByRole("button", { name: "Descartar" }).click();
 });

@@ -6,7 +6,10 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { APP_ROUTES, findRoute, routeAllowed } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
 import { formatRole, translateCode } from "../utils/formatters";
+import InstallButton from "./InstallButton";
 import LanguageSelector from "./LanguageSelector";
+import QuickOpen from "./QuickOpen";
+import ScreenFailure from "./ScreenFailure";
 import Sidebar from "./Sidebar";
 import OrganizationSwitcher from "./OrganizationSwitcher";
 import ThemeSelector from "./ThemeSelector";
@@ -87,6 +90,7 @@ export default function Layout() {
             {!online ? <Badge tone="warning">{t("common.offline")}</Badge> : null}
             <span className="hidden sm:inline-flex"><Badge tone="info">{t("common.demoEnvironment")}</Badge></span>
             <Link aria-label={t("common.help")} className="icon-button hidden sm:inline-flex" to="/help"><CircleHelp aria-hidden="true" className="h-5 w-5" /></Link>
+            <QuickOpen />
             <LanguageSelector compact />
 
             <details className="group relative">
@@ -108,6 +112,7 @@ export default function Layout() {
                 <div className="mb-3"><ThemeSelector /></div>
                 <OrganizationSwitcher />
                 <Link className="btn-secondary mb-2 w-full" to="/account/security"><KeyRound aria-hidden="true" className="h-4 w-4" />{t("account.title")}</Link>
+                <InstallButton className="mb-2 w-full" />
                 <button className="btn-secondary w-full" onClick={logout} type="button"><LogOut aria-hidden="true" className="h-4 w-4" />{t("shell.logout")}</button>
               </div>
             </details>
@@ -118,7 +123,7 @@ export default function Layout() {
           <div className="page-enter mx-auto w-full max-w-[86rem]" key={location.pathname}>
             {!online ? <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950" role="status">{t("shell.offlineWarning")}</div> : null}
             {user?.organization?.access === "read_only" ? <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950" role="status">{t(user.organization.status === "deletion_requested" ? "organization.deletionBanner" : "organization.readOnlyBanner")}</div> : null}
-            <Outlet />
+            <ScreenFailure><Outlet /></ScreenFailure>
           </div>
         </main>
 

@@ -88,7 +88,22 @@
     "collapseSidebar": "Contraer barra lateral",
     "mobileNavigation": "Accesos directos principales",
     "subtitle": "Uso educativo / de demostración controlado",
-    "userMenu": "Cuenta y preferencias"
+    "userMenu": "Cuenta y preferencias",
+    "failure": {
+      "reload": "Recargar",
+      "offline": {
+        "title": "Sin conexión",
+        "body": "Esta pantalla aún no se había abierto. Recargue cuando vuelva la red."
+      },
+      "updated": {
+        "title": "Prescripta se actualizó",
+        "body": "Esta pantalla es de la versión anterior. Guarde lo que tenga abierto en otras pestañas y recargue."
+      },
+      "broken": {
+        "title": "Esta pantalla dejó de funcionar",
+        "body": "Lo que ya se guardó sigue ahí. Recargue para intentarlo de nuevo."
+      }
+    }
   },
   "auth": {
     "title": "Cada alerta muestra la regla y la fuente que la respaldan",
@@ -1589,7 +1604,12 @@
     "connection_approved": "Conexión de otro sistema aprobada",
     "connection_revoked": "Conexión de otro sistema finalizada",
     "connection_read": "Datos de paciente leídos por otro sistema",
-    "connection_feedback": "Respuesta de otro sistema a la alerta"
+    "connection_feedback": "Respuesta de otro sistema a la alerta",
+    "webhook_saved": "Avisos a otro sistema guardados",
+    "webhook_removed": "Avisos a otro sistema retirados",
+    "webhook_resumed": "Avisos a otro sistema reanudados",
+    "webhook_paused": "Avisos a otro sistema en pausa por fallos",
+    "record_template_pack_added": "Añadió un paquete de modelos"
   },
   "capabilities": {
     "dashboard_view": "Ver el panel",
@@ -3138,7 +3158,8 @@
       "record_changed": "Este borrador ha cambiado en otra ventana. Copie lo que necesite y recargue la página.",
       "unknown_document": "Uno de los documentos no es de este paciente.",
       "member_not_found": "Persona no encontrada.",
-      "template_changed": "Otra persona ha cambiado esta plantilla después de que usted la abriera. Copie lo que necesite, cancele y ábrala de nuevo."
+      "template_changed": "Otra persona ha cambiado esta plantilla después de que usted la abriera. Copie lo que necesite, cancele y ábrala de nuevo.",
+      "not_published": "Solo un modelo publicado sale en un paquete."
     },
     "startedBy": "Empezado por {{name}} ({{profession}}) el {{date}}",
     "signedBy": "Firmado por {{name}} ({{profession}}) el {{date}}",
@@ -4522,5 +4543,112 @@
   "portugueseText": {
     "title": "Textos en portugués",
     "body": "Las explicaciones de las reglas y los informes se escriben en portugués. Los códigos, las dosis y las unidades son los mismos."
+  },
+  "quickOpen": {
+    "title": "Ir a",
+    "screenOrPatient": "Nombre de la pantalla o del paciente",
+    "screen": "Nombre de la pantalla",
+    "results": "Resultados",
+    "none": "No se encontró nada.",
+    "noPatients": "Ahora no se pudo leer la lista de pacientes."
+  },
+  "install": {
+    "action": "Instalar la aplicación",
+    "title": "Usar como aplicación",
+    "how": "Prescripta se abre en su propia ventana, en el ordenador o en el móvil. En el menú de su cuenta, elija Instalar la aplicación. En iPhone y iPad, use Compartir y luego Añadir a pantalla de inicio.",
+    "storage": "Ningún dato de pacientes queda en el dispositivo. Por eso necesita la red para abrirse.",
+    "shortcut": "Ctrl+K, o ⌘K en Mac, lleva directo a una pantalla o a un paciente."
+  },
+  "webhooks": {
+    "start": "Enviar avisos",
+    "startOf": "Enviar avisos a {{name}}",
+    "goesTo": "Avisos a {{url}}",
+    "on": "Activos",
+    "paused": "En pausa",
+    "pausedHint": "En pausa desde {{date}}, tras varios fallos seguidos. Lo que quedó en la cola sale cuando usted los reanude.",
+    "resume": "Reanudar",
+    "resumeOf": "Reanudar avisos a {{name}}",
+    "test": "Enviar prueba",
+    "testOf": "Enviar prueba a {{name}}",
+    "watch": "Ver envíos",
+    "watchOf": "Ver envíos a {{name}}",
+    "edit": "Cambiar",
+    "editOf": "Cambiar avisos a {{name}}",
+    "remove": "Quitar",
+    "removeOf": "Quitar avisos a {{name}}",
+    "confirmRemove": "¿Quitar los avisos a {{name}}? Lo que está en la cola no se enviará.",
+    "address": "Dirección que recibe los avisos",
+    "addressHint": "Permitidas por quien opera la instalación: {{hosts}}.",
+    "tellWhen": "Avisar cuando",
+    "noData": "El aviso solo dice que algo cambió. No lleva ningún dato del paciente.",
+    "save": "Guardar avisos",
+    "secret": "Secreto de la firma",
+    "secretHint": "Cópielo ahora: no se vuelve a mostrar. El otro sistema lo usa para comprobar que el aviso salió de aquí.",
+    "none": "Todavía no hay avisos.",
+    "events": {
+      "patient_changed": "Un paciente cambió",
+      "import_reviewed": "Se revisó un envío de esta conexión",
+      "connection_test": "Prueba"
+    },
+    "states": {
+      "pending": "En la cola desde {{date}}.",
+      "again": "Espera otro intento, el {{date}}.",
+      "sent": "Entregado el {{date}}.",
+      "failed": "No entregado. Último intento el {{date}}.",
+      "dropped": "No enviado, el {{date}}."
+    },
+    "problems": {
+      "refused": "El otro sistema respondió {{code}}.",
+      "timeout": "El otro sistema tardó demasiado en responder.",
+      "unreachable": "No se pudo llegar al otro sistema.",
+      "address_not_allowed": "La dirección dejó de estar permitida.",
+      "secret_unreadable": "No se pudo leer el secreto. Guarde los avisos otra vez.",
+      "address_changed": "La dirección cambió antes del envío.",
+      "connection_ended": "La conexión ya había terminado.",
+      "too_old": "El aviso quedó demasiado antiguo.",
+      "no_access": "La conexión no puede ver esto.",
+      "repeated": "Un aviso más reciente ocupó su lugar.",
+      "redirected": "El otro sistema envió a otra dirección. Indique la dirección final.",
+      "not_approved": "La conexión todavía espera aprobación.",
+      "not_chosen": "Este aviso se desactivó antes del envío."
+    },
+    "errors": {
+      "address_invalid": "Use una dirección https, sin contraseña, parámetros, espacios, acentos ni puerto propio.",
+      "address_not_allowed": "Quien opera la instalación no permitió esta dirección.",
+      "event_above_connection": "La conexión no puede leer lo que este aviso anuncia.",
+      "not_active": "Esta conexión ya terminó.",
+      "not_found": "Esta conexión no tiene avisos.",
+      "invalid": "Revise los campos e inténtelo de nuevo.",
+      "unknown": "No se pudo completar. Inténtelo de nuevo."
+    }
+  },
+  "packs": {
+    "title": "Paquetes de plantillas",
+    "hint": "Un paquete es un archivo con plantillas listas, hecho aquí o en otra clínica. No lleva código y las plantillas entran como borrador.",
+    "file": "Archivo del paquete",
+    "invalid": "Este archivo no es un paquete de plantillas de Prescripta, o es de una versión más nueva.",
+    "about": "Versión {{version}}, de {{publisher}}. Licencia {{license}}.",
+    "add": "Añadir como borrador",
+    "added": "Plantillas añadidas. Revíselas y publique las que vaya a usar.",
+    "export": "Exportar plantillas",
+    "which": "Qué plantillas entran",
+    "name": "Nombre del paquete",
+    "id": "Identificador",
+    "idHint": "Como una dirección al revés: org.ejemplo.nutricion.",
+    "publisher": "Quién publica",
+    "version": "Versión",
+    "license": "Licencia",
+    "download": "Descargar paquete"
+  },
+  "today": {
+    "title": "Lo que queda de hoy",
+    "free": "Ninguna cita hasta el final del día.",
+    "failed": "No se pudo leer la agenda de hoy.",
+    "open": "Abrir la agenda",
+    "more_one": "{{count}} más en la agenda",
+    "more_other": "{{count}} más en la agenda",
+    "drafts_one": "{{count}} registro espera su firma",
+    "drafts_other": "{{count}} registros esperan su firma",
+    "manyDrafts": "{{count}} registros o más esperan su firma"
   }
 }

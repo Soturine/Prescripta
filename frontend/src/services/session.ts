@@ -1,7 +1,12 @@
 import { QueryClient } from "@tanstack/react-query";
 
+import { networkDefaults } from "./network";
+
 export const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
+  defaultOptions: {
+    queries: { ...networkDefaults.queries, refetchOnWindowFocus: false, retry: 1 },
+    mutations: networkDefaults.mutations,
+  },
 });
 
 let epoch = 0;

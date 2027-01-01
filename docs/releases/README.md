@@ -1,5 +1,6 @@
 # Releases
 
+- [v1.9.0 — On the Phone and Open to Extensions](v1.9.0.md)
 - [v1.8.0 — Other Countries, Other Systems and Deployment](v1.8.0.md)
 - [v1.7.0 — Clinic Finance, Simulated Subscriptions and Supplies](v1.7.0.md)
 - [v1.6.0 — Patient Portal](v1.6.0.md)

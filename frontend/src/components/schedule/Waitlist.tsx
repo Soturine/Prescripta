@@ -9,6 +9,7 @@ import { formatDay, localTime } from "../../utils/zonedTime";
 import LoadingState from "../LoadingState";
 import StatusPanel from "../ui/StatusPanel";
 import BookingDialog from "./BookingDialog";
+import { nothingToShow } from "../../services/network";
 
 export default function Waitlist({ setup }: { setup: ClinicSetup }) {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export default function Waitlist({ setup }: { setup: ClinicSetup }) {
   });
 
   if (query.isPending) return <LoadingState label={t("schedule.loading")} />;
-  if (query.isError) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
+  if (!query.data || nothingToShow(query)) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
 
   return (
     <section className="grid gap-4">

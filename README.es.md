@@ -104,13 +104,15 @@ Todo sale del sistema real, mediante un [script](docs/assets/README.md).
 | Pruebas que demuestran que fallan | [Protecciones rotas a propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | Lo que todavía no está bien | [Limitaciones](docs/product/known-limitations.md) y [riesgos aceptados](docs/security/accepted-risks.md) |
 
-Son más de 1800 pruebas en el backend, 308 en la interfaz y 77 en el navegador, que la
+Son más de 1900 pruebas en el backend, 346 en la interfaz y 85 en el navegador, que la
 [CI](https://github.com/Soturine/Prescripta/actions) repite con cada cambio. La
 [demostración](docs/product/browser-demo.md) ejecuta la misma API en el navegador y se prueba en Chromium, Firefox y WebKit.
 
 ## Qué incluye
 
-La interfaz funciona en portugués, inglés y español, en tema claro y oscuro, en el ordenador y en el móvil.
+La interfaz funciona en portugués, inglés y español, en tema claro y oscuro, en el ordenador y en el móvil. Se instala
+como aplicación sin guardar pacientes ni agenda en el dispositivo. Sin red, una acción falla al momento en lugar de enviarse
+después sin que nadie la vea. Ctrl+K abre una pantalla o un paciente desde el teclado.
 El estado real de cada función, con su límite y la prueba que la cubre, está en la
 [matriz de capacidades](docs/product/capability-matrix.md). Las [guías esenciales](docs/es/README.md) están en español; el
 resto de la documentación está en portugués.
@@ -123,7 +125,7 @@ resto de la documentación está en portugués.
 | Pantalla | Para qué sirve |
 | --- | --- |
 | [Agenda](docs/es/schedule.md) | Dar y reprogramar citas, registrar llegadas y ausencias, lista de espera y series que se repiten. La base de datos impide dos reservas a la misma hora. |
-| [Registros de visitas](docs/es/records.md) | El formulario de cada profesión, con una firma que impide cambiar el texto. El registro restringido de psicología solo se abre para quien tiene su custodia. |
+| [Registros de visitas](docs/es/records.md) | El formulario de cada profesión, con una firma que impide cambiar el texto. El registro restringido de psicología solo se abre para quien tiene su custodia. Los modelos ya preparados entran con [un archivo](docs/interoperability/extending.md), como borrador. |
 | [Portal del paciente](docs/user-guide/patient-portal.md) | Invitar a quien entra, compartir cada documento y responder solicitudes. El paciente tiene [dirección y cuenta propias](docs/es/portal-for-patients.md). |
 | [Finanzas](docs/user-guide/finance.md) | Crear el cargo de una visita, cobrar por partes, devolver y cerrar el mes. El historial no se borra. Por el sistema no pasa dinero. |
 | [Pacientes](docs/user-guide/patients.md) | Perfil, cronología y equipo. Solo se abre para quien tiene una relación asistencial. |
@@ -132,6 +134,7 @@ resto de la documentación está en portugués.
 | [Comprobación clínica](docs/user-guide/prescription-check.md) | Dosis, alergia, interacción, enfermedad, edad y cobertura en un solo resultado. |
 | [Farmacia clínica](docs/user-guide/pharmacy.md) | Registrar intervenciones y revisar excepciones con un segundo profesional. |
 | [Conciliación](docs/user-guide/medication-reconciliation.md) | Importar JSON, CSV o una parte de FHIR R4 y decidir sobre cada diferencia. |
+| [Conexiones](docs/interoperability/connecting.md) | Permitir que otro sistema lea, envíe datos para revisar o pregunte antes de firmar, por un plazo y con aprobación. También puede recibir avisos firmados de que algo ha cambiado, sin el dato. |
 | [Protocolos](docs/user-guide/protocols.md) | Pasos educativos de emergencia, con registro de su ejecución. |
 
 ### Evidencia, investigación y gobernanza

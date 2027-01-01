@@ -34,6 +34,8 @@ CURRENT_FILES = {
     "dashboard-en-US.png",
     "dashboard-es-ES.png",
     "connections.png",
+    "quick-open.png",
+    "signed-notices.png",
     "document-review.png",
     "evidence.png",
     "login.png",

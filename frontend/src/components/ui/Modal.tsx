@@ -17,14 +17,23 @@ export default function Modal({
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
+  const openedFrom = useRef<Element>(null);
   const titleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      openedFrom.current = document.activeElement;
+      dialog.showModal();
+    }
     if (!open && dialog.open) dialog.close();
+    // Quem usa o teclado volta para onde estava. O navegador só cuida disso quando a janela se fecha, não quando sai da página.
+    return () => {
+      const before = openedFrom.current;
+      if (before instanceof HTMLElement && document.activeElement === document.body) before.focus();
+    };
   }, [open]);
 
   return (

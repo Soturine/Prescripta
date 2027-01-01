@@ -100,13 +100,15 @@ As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 1.800 testes no backend, 308 na interface e 77 no navegador, repetidos pela
+São mais de 1.900 testes no backend, 346 na interface e 85 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
 ## O que tem dentro
 
-A interface funciona em português e inglês, em tema claro e escuro, no computador e no celular.
+A interface funciona em português, inglês e espanhol, em tema claro e escuro, no computador e no celular. Ela se instala como
+aplicativo sem guardar paciente nem agenda no aparelho. Sem rede, uma ação falha na hora em vez de sair depois sem ninguém ver.
+Ctrl+K abre uma tela ou um paciente pelo teclado.
 O estado real de cada função, com o limite e o teste que a cobre, está na
 [matriz de capacidades](docs/product/capability-matrix.md).
 
@@ -118,7 +120,7 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | Tela | Para que serve |
 | --- | --- |
 | [Agenda](docs/user-guide/schedule.md) | Marcar, remarcar, registrar chegada e falta, lista de espera e séries que se repetem. O banco impede duas reservas no mesmo horário. |
-| [Registros de atendimento](docs/user-guide/records.md) | O formulário de cada profissão, com assinatura que não deixa o texto mudar. O registro restrito da psicologia só abre para quem o guarda. |
+| [Registros de atendimento](docs/user-guide/records.md) | O formulário de cada profissão, com assinatura que não deixa o texto mudar. O registro restrito da psicologia só abre para quem o guarda. Modelos prontos entram por [um arquivo](docs/interoperability/extending.md), como rascunho. |
 | [Portal do paciente](docs/user-guide/patient-portal.md) | Convidar quem entra, liberar cada documento e responder pedidos. O paciente tem [endereço e conta próprios](docs/user-guide/portal-for-patients.md). |
 | [Financeiro](docs/user-guide/finance.md) | Cobrar um atendimento, receber em partes, estornar e fechar o mês. O histórico não se apaga. Nenhum dinheiro passa pelo sistema. |
 | [Pacientes](docs/user-guide/patients.md) | Perfil, linha do tempo e equipe. Só abre para quem tem vínculo. |
@@ -127,7 +129,7 @@ O estado real de cada função, com o limite e o teste que a cobre, está na
 | [Checagem clínica](docs/user-guide/prescription-check.md) | Dose, alergia, interação, condição, idade e cobertura em um só resultado. |
 | [Farmácia clínica](docs/user-guide/pharmacy.md) | Registrar intervenções e revisar exceções com um segundo profissional. |
 | [Reconciliação](docs/user-guide/medication-reconciliation.md) | Importar JSON, CSV ou um recorte de FHIR R4 e decidir cada diferença. |
-| [Conexões](docs/interoperability/connecting.md) | Deixar outro sistema ler, enviar dados para revisão ou perguntar antes de assinar, por prazo e com aprovação. |
+| [Conexões](docs/interoperability/connecting.md) | Deixar outro sistema ler, enviar dados para revisão ou perguntar antes de assinar, por prazo e com aprovação. Ele também pode receber avisos assinados de que algo mudou, sem o dado. |
 | [Protocolos](docs/user-guide/protocols.md) | Passos educacionais de emergência, com registro de execução. |
 
 ### Evidência, pesquisa e governança

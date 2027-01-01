@@ -9,6 +9,7 @@ import Connections from "./Connections";
 const calls = vi.hoisted(() => ({ list: vi.fn(), request: vi.fn(), approve: vi.fn(), revoke: vi.fn(), held: [] as string[] }));
 vi.mock("../services/connections", async (original) => ({
   ...(await original<object>()), fetchConnections: calls.list, requestConnection: calls.request, approveConnection: calls.approve, revokeConnection: calls.revoke,
+  fetchWebhooks: () => Promise.resolve({ hosts: [], webhooks: [] }),
 }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ can: (name: string) => calls.held.includes(name) }) }));
 

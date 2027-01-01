@@ -30,6 +30,16 @@ describe("design system acessível", () => {
     expect(screen.getByRole("tab", { name: /Fontes/ })).toHaveAttribute("aria-selected", "true");
   });
 
+  it("devolve o foco a quem abriu a janela quando ela sai da página", () => {
+    const opener = (dialog: boolean) => <><button type="button">Abrir</button>{dialog ? <Modal onClose={() => undefined} open title="Detalhe"><p>Texto</p></Modal> : null}</>;
+    const { rerender } = render(opener(false));
+    screen.getByRole("button", { name: "Abrir" }).focus();
+    rerender(opener(true));
+    screen.getByRole("button", { name: "Fechar" }).focus();
+    rerender(opener(false));
+    expect(screen.getByRole("button", { name: "Abrir" })).toHaveFocus();
+  });
+
   it("abre e fecha dialog sem perder rótulo", () => {
     const onClose = vi.fn();
     render(<Modal description="Confirmação auditável" onClose={onClose} open title="Revisar override"><button type="button">Confirmar</button></Modal>);

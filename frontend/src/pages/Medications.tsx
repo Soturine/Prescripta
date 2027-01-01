@@ -548,7 +548,7 @@ export default function Medications() {
         {!isLoading && medications.length > 0 && filteredMedications.length === 0 ? (
           <EmptyState title={t("medicationsPage.noMatches")} />
         ) : null}
-        {!isLoading && !isError && filteredMedications.length > 0 ? (
+        {!isLoading && filteredMedications.length > 0 ? (
           <>
           <div className="grid gap-3 lg:hidden">
             {filteredMedications.map((medication) => (

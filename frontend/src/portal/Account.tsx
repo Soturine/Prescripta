@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import FormField from "../components/FormField";
+import InstallButton from "../components/InstallButton";
 import { SUPPORTED_LOCALES } from "../i18n";
 import { changePassword, endDevice, exportData, fetchDevices, fetchPreferences, forget, logout, ME, savePreferences } from "./client";
 import Screen, { Loaded, Problem } from "./Screen";
@@ -20,6 +21,7 @@ export default function Account() {
     <Screen title={t("portal.account.title")}>
       <div className="grid justify-items-start gap-3">
         <p>{me.name}<br />{me.email}</p>
+        <InstallButton />
         <button className="btn-secondary" disabled={leave.isPending} onClick={() => leave.mutate()} type="button">{t("portal.account.leave")}</button>
         <Problem error={leave.error} />
       </div>

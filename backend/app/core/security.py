@@ -114,7 +114,9 @@ def seal(text: str) -> str:
     return _sensitive_fernet().encrypt(text.encode()).decode("ascii")
 
 
-def unseal(sealed: str, max_age_seconds: int) -> str:
+def unseal(sealed: str, max_age_seconds: int | None) -> str:
+    """Sem prazo só para segredo guardado aqui, nunca para o que foi e voltou pelo navegador."""
+
     try:
         return _sensitive_fernet().decrypt(sealed.encode(), ttl=max_age_seconds).decode()
     except InvalidToken as exc:

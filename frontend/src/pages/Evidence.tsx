@@ -10,6 +10,7 @@ import StatusPanel from "../components/ui/StatusPanel";
 import { useAuth } from "../context/AuthContext";
 import { createEvidenceLink, createEvidenceSource, fetchEvidenceLinks, fetchEvidenceSources } from "../services/api";
 import { formatStatus, humanizeTechnicalValue } from "../utils/formatters";
+import { nothingToShow } from "../services/network";
 
 export default function Evidence() {
   const { can } = useAuth();
@@ -35,7 +36,7 @@ export default function Evidence() {
   });
 
   if (sources.isLoading || links.isLoading) return <LoadingState label={t("evidence.loading")} />;
-  if (sources.isError || links.isError) return <StatusPanel title={t("evidence.errorTitle")} tone="danger">{t("evidence.errorBody")}</StatusPanel>;
+  if (nothingToShow(sources) || nothingToShow(links)) return <StatusPanel title={t("evidence.errorTitle")} tone="danger">{t("evidence.errorBody")}</StatusPanel>;
 
   return (
     <div className="grid gap-6 lg:gap-8">

@@ -40,11 +40,16 @@ export function formatAdverseEffect(code: string) {
   return translateCode("adverseEffects", code, code);
 }
 
+/** O servidor grava em UTC, e o SQLite devolve a hora sem dizer o fuso. Sem isto, ela seria lida como hora local. */
+export function instantOf(value: string) {
+  return new Date(/T[\d:.]+$/.test(value) ? `${value}Z` : value);
+}
+
 export function formatDateTime(value: string) {
   return new Intl.DateTimeFormat(currentLocale(), {
     dateStyle: "short",
     timeStyle: "short",
-  }).format(new Date(value));
+  }).format(instantOf(value));
 }
 
 // Dose exibida nunca é arredondada (o padrão de toLocaleString corta em 3 casas: 0,0005 → "0,001"),

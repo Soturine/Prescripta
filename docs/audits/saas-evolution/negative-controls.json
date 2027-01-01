@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282) e 0e04b83 (NC-283 a NC-290)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282) e 0e04b83 (NC-283 a NC-290); v1.9.0: a0ae450 (NC-291 a NC-359)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 290,
- "detected": 290,
+ "controls": 359,
+ "detected": 359,
  "items": [
   {
    "id": "NC-01",
@@ -1746,6 +1746,420 @@
    "broken": "a demonstração grava idade e nascimento",
    "file": "backend/app/database/seed.py",
    "detected_by": "tests/test_patient_reading.py::test_the_demo_still_opens_next_year"
+  },
+  {
+   "id": "NC-291",
+   "broken": "qualquer endereço recebe avisos",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_address_must_be_one_the_operator_allowed"
+  },
+  {
+   "id": "NC-292",
+   "broken": "endereço com senha ou parâmetro é aceito",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_address_must_be_one_the_operator_allowed"
+  },
+  {
+   "id": "NC-293",
+   "broken": "endereço sem cifra é aceito",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_address_must_be_one_the_operator_allowed"
+  },
+  {
+   "id": "NC-294",
+   "broken": "porta qualquer é aceita",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_address_must_be_one_the_operator_allowed"
+  },
+  {
+   "id": "NC-295",
+   "broken": "a conexão é avisada do que não pode ler",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_a_connection_is_only_told_about_what_it_can_read"
+  },
+  {
+   "id": "NC-296",
+   "broken": "conexão encerrada ganha endereço",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_an_ended_connection_gets_no_address"
+  },
+  {
+   "id": "NC-297",
+   "broken": "a administração de uma clínica muda os avisos de outra",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_another_organization_does_not_reach_this_one"
+  },
+  {
+   "id": "NC-298",
+   "broken": "a administração de uma clínica lê e para os avisos de outra",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_another_organization_does_not_reach_this_one"
+  },
+  {
+   "id": "NC-299",
+   "broken": "a lista mostra avisos de outra clínica",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_another_organization_does_not_reach_this_one"
+  },
+  {
+   "id": "NC-300",
+   "broken": "o segredo é guardado aberto",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_secret_is_shown_once_and_kept_sealed"
+  },
+  {
+   "id": "NC-301",
+   "broken": "trocar o endereço mantém a fila antiga",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_a_new_address_does_not_get_what_was_for_the_old_one"
+  },
+  {
+   "id": "NC-302",
+   "broken": "mudança de telefone também avisa",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_what_the_connection_can_read_enters_the_queue"
+  },
+  {
+   "id": "NC-303",
+   "broken": "o aviso entra para quem não o pediu",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_what_nobody_asked_for_does_not_enter_the_queue"
+  },
+  {
+   "id": "NC-304",
+   "broken": "a revisão do lote avisa todas as conexões",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_sender_of_a_batch_learns_it_was_reviewed"
+  },
+  {
+   "id": "NC-305",
+   "broken": "conexão encerrada continua sendo avisada",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-306",
+   "broken": "pessoa desligada continua sendo avisada",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-307",
+   "broken": "aviso velho ainda sai",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-308",
+   "broken": "sem a permissão da pessoa o aviso sai",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_sender_of_a_batch_learns_it_was_reviewed"
+  },
+  {
+   "id": "NC-309",
+   "broken": "com o módulo desligado o aviso sai",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-310",
+   "broken": "sem vínculo com o paciente o aviso sai",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-311",
+   "broken": "dez mudanças viram dez avisos",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_many_changes_become_one_notice"
+  },
+  {
+   "id": "NC-312",
+   "broken": "o acesso de emergência vale para o aviso",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-313",
+   "broken": "aviso pausado continua saindo",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_giving_up_pauses_and_keeps_the_rest_waiting"
+  },
+  {
+   "id": "NC-314",
+   "broken": "aviso sai antes da hora da nova tentativa",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_same_notice_keeps_its_number_when_repeated"
+  },
+  {
+   "id": "NC-315",
+   "broken": "a desistência não pausa",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_giving_up_pauses_and_keeps_the_rest_waiting"
+  },
+  {
+   "id": "NC-316",
+   "broken": "resposta 410 é tentada de novo",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_gone_means_stop_at_once"
+  },
+  {
+   "id": "NC-317",
+   "broken": "recusa conta como entrega",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_same_notice_keeps_its_number_when_repeated"
+  },
+  {
+   "id": "NC-318",
+   "broken": "o endereço retirado pela operação ainda recebe",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_operator_closes_the_way_out"
+  },
+  {
+   "id": "NC-319",
+   "broken": "a hora fica fora da assinatura",
+   "file": "backend/app/domain/webhook.py",
+   "detected_by": "tests/test_webhooks.py::test_the_notice_is_signed_and_carries_no_patient_data"
+  },
+  {
+   "id": "NC-320",
+   "broken": "cada tentativa tem outro número",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_notice_is_signed_and_carries_no_patient_data"
+  },
+  {
+   "id": "NC-321",
+   "broken": "o nome do paciente vai no aviso",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_notice_is_signed_and_carries_no_patient_data"
+  },
+  {
+   "id": "NC-322",
+   "broken": "o segredo fica no cache do navegador",
+   "file": "backend/app/api/routes/connections.py",
+   "detected_by": "tests/test_webhooks.py::test_the_secret_is_shown_once_and_kept_sealed"
+  },
+  {
+   "id": "NC-323",
+   "broken": "endereço com acento é aceito e nunca chega",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_address_must_be_one_the_operator_allowed"
+  },
+  {
+   "id": "NC-324",
+   "broken": "evento desligado ainda sai",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-325",
+   "broken": "conexão por aprovar aparece como terminada",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_losing_access_ends_the_notice_too"
+  },
+  {
+   "id": "NC-326",
+   "broken": "a tentativa só conta depois da resposta",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_same_notice_keeps_its_number_when_repeated"
+  },
+  {
+   "id": "NC-327",
+   "broken": "uma falha imprevista para a fila",
+   "file": "backend/app/cli/webhooks.py",
+   "detected_by": "tests/test_webhooks.py::test_what_nobody_foresaw_counts_as_a_failure"
+  },
+  {
+   "id": "NC-328",
+   "broken": "a transação fica aberta durante o envio",
+   "file": "backend/app/cli/webhooks.py",
+   "detected_by": "tests/test_webhooks.py::test_no_transaction_stays_open_while_the_other_side_thinks"
+  },
+  {
+   "id": "NC-329",
+   "broken": "quem não respondeu é chamado de novo na mesma rodada",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_a_slow_answer_is_cut_and_the_others_do_not_wait"
+  },
+  {
+   "id": "NC-330",
+   "broken": "resposta a conta-gotas segura a fila",
+   "file": "backend/app/services/outbound_http.py",
+   "detected_by": "tests/test_webhooks.py::test_a_slow_answer_is_cut_and_the_others_do_not_wait"
+  },
+  {
+   "id": "NC-331",
+   "broken": "a barra final do endereço some",
+   "file": "backend/app/services/outbound_http.py",
+   "detected_by": "tests/test_webhooks.py::test_the_address_is_used_as_written"
+  },
+  {
+   "id": "NC-332",
+   "broken": "resposta com tamanho inválido trava a fila",
+   "file": "backend/app/services/outbound_http.py",
+   "detected_by": "tests/test_webhooks.py::test_a_strange_answer_never_stops_the_queue"
+  },
+  {
+   "id": "NC-333",
+   "broken": "nome que não respondeu vira endereço proibido",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_a_name_that_does_not_answer_is_not_a_forbidden_address"
+  },
+  {
+   "id": "NC-334",
+   "broken": "retomar esquece o que falhou",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_giving_up_pauses_and_keeps_the_rest_waiting"
+  },
+  {
+   "id": "NC-335",
+   "broken": "salvar troca o segredo sem avisar",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_same_address_keeps_the_same_secret"
+  },
+  {
+   "id": "NC-336",
+   "broken": "segredo ilegível nunca é trocado",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_the_same_address_keeps_the_same_secret"
+  },
+  {
+   "id": "NC-337",
+   "broken": "o histórico nunca é limpo",
+   "file": "backend/app/cli/webhooks.py",
+   "detected_by": "tests/test_webhooks.py::test_history_ends_and_an_ended_connection_stops_adding_to_it"
+  },
+  {
+   "id": "NC-338",
+   "broken": "conexão encerrada continua enchendo a fila",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_history_ends_and_an_ended_connection_stops_adding_to_it"
+  },
+  {
+   "id": "NC-339",
+   "broken": "chave digitada se passa por conexão",
+   "file": "backend/app/schemas/integration_schema.py",
+   "detected_by": "tests/test_webhooks.py::test_a_key_that_looks_like_a_connection_is_refused_and_never_breaks_a_review"
+  },
+  {
+   "id": "NC-340",
+   "broken": "chave antiga sem número derruba a revisão",
+   "file": "backend/app/services/webhook_service.py",
+   "detected_by": "tests/test_webhooks.py::test_a_key_that_looks_like_a_connection_is_refused_and_never_breaks_a_review"
+  },
+  {
+   "id": "NC-341",
+   "broken": "o pacote entra pela metade",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_template_packs.py::test_it_enters_whole_or_not_at_all"
+  },
+  {
+   "id": "NC-342",
+   "broken": "campo desconhecido é ignorado",
+   "file": "backend/app/schemas/clinical_record_schema.py",
+   "detected_by": "tests/test_template_packs.py::test_what_it_does_not_understand_is_refused"
+  },
+  {
+   "id": "NC-343",
+   "broken": "formato de outra versão é aceito",
+   "file": "backend/app/schemas/clinical_record_schema.py",
+   "detected_by": "tests/test_template_packs.py::test_what_it_does_not_understand_is_refused"
+  },
+  {
+   "id": "NC-344",
+   "broken": "modelo sem publicação sai no pacote",
+   "file": "backend/app/services/clinical_record_service.py",
+   "detected_by": "tests/test_template_packs.py::test_what_leaves_can_enter_somewhere_else"
+  },
+  {
+   "id": "NC-345",
+   "broken": "dois modelos com o mesmo nome",
+   "file": "backend/app/schemas/clinical_record_schema.py",
+   "detected_by": "tests/test_template_packs.py::test_what_it_does_not_understand_is_refused"
+  },
+  {
+   "id": "NC-346",
+   "broken": "ação sem rede espera e sai sozinha depois",
+   "file": "frontend/src/services/network.ts",
+   "detected_by": "src/services/network.test.tsx: ação pedida sem conexão falha na hora e não sai depois (equipe)"
+  },
+  {
+   "id": "NC-347",
+   "broken": "recusa do servidor deixa o dado na tela",
+   "file": "frontend/src/services/network.ts",
+   "detected_by": "src/services/network.test.tsx: sem rede, o que já foi lido continua na tela; com recusa do servidor, sai"
+  },
+  {
+   "id": "NC-348",
+   "broken": "limite passageiro apaga a tela",
+   "file": "frontend/src/services/network.ts",
+   "detected_by": "src/services/network.test.tsx: sem rede, o que já foi lido continua na tela; com recusa do servidor, sai"
+  },
+  {
+   "id": "NC-349",
+   "broken": "falta de rede fecha a agenda e a janela aberta",
+   "file": "frontend/src/pages/Schedule.tsx",
+   "detected_by": "src/pages/schedule.test.tsx: mantém a janela aberta e diz o que houve quando a rede cai no meio de uma ação"
+  },
+  {
+   "id": "NC-350",
+   "broken": "falta de rede aparece como falta de acesso",
+   "file": "frontend/src/pages/PatientRecords.tsx",
+   "detected_by": "src/pages/records.test.tsx: sem rede, diz que não conseguiu carregar em vez de negar acesso"
+  },
+  {
+   "id": "NC-351",
+   "broken": "registro sem rede aparece como inexistente",
+   "file": "frontend/src/pages/RecordPage.tsx",
+   "detected_by": "src/pages/records.test.tsx: sem rede, diz que não conseguiu carregar em vez de negar acesso"
+  },
+  {
+   "id": "NC-352",
+   "broken": "o foco se perde ao fechar a janela",
+   "file": "frontend/src/components/ui/Modal.tsx",
+   "detected_by": "src/components/ui/ui.test.tsx: devolve o foco a quem abriu a janela quando ela sai da página"
+  },
+  {
+   "id": "NC-353",
+   "broken": "a busca rápida perde o texto não salvo",
+   "file": "frontend/src/components/QuickOpen.tsx",
+   "detected_by": "src/components/QuickOpen.test.tsx: com texto por salvar: salva antes de sair"
+  },
+  {
+   "id": "NC-354",
+   "broken": "a busca rápida oferece tela sem permissão",
+   "file": "frontend/src/components/QuickOpen.tsx",
+   "detected_by": "src/components/QuickOpen.test.tsx: só oferece o que a pessoa pode abrir, e não pede pacientes por quem não pode lê-los"
+  },
+  {
+   "id": "NC-355",
+   "broken": "a busca rápida pede pacientes por quem não pode lê-los",
+   "file": "frontend/src/components/QuickOpen.tsx",
+   "detected_by": "src/components/QuickOpen.test.tsx: só oferece o que a pessoa pode abrir, e não pede pacientes por quem não pode lê-los"
+  },
+  {
+   "id": "NC-356",
+   "broken": "pacote malformado derruba a tela",
+   "file": "frontend/src/components/records/TemplatePacks.tsx",
+   "detected_by": "src/components/records/TemplatePacks.test.tsx: arquivo que não é pacote não chega ao servidor: {\"format\":\"prescripta.pack/1\",\"id\":\"org.example.a\",\"version\":\"1.2.0\",\"name\":\"Pacote Fictício\",\"publisher\":\"Exemplo\",\"license\":\"CC0-1.0\",\"locale\":\"pt-BR\",\"description\":\"Sem revisão.\",\"templates\":[null]}"
+  },
+  {
+   "id": "NC-357",
+   "broken": "quem já foi atendido continua em Ainda hoje",
+   "file": "frontend/src/components/Today.tsx",
+   "detected_by": "src/components/Today.test.tsx: mostra quem falta atender hoje, no dia da clínica, e os rascunhos por assinar"
+  },
+  {
+   "id": "NC-358",
+   "broken": "a preferência da agenda se perde",
+   "file": "frontend/src/components/schedule/Agenda.tsx",
+   "detected_by": "src/pages/schedule.test.tsx: lembra como a pessoa prefere ver a agenda, mas não o filtro que esconde gente"
+  },
+  {
+   "id": "NC-359",
+   "broken": "o segredo dos avisos some da tela",
+   "file": "frontend/src/components/WebhookPanel.tsx",
+   "detected_by": "src/components/webhook.test.tsx: liga os avisos, mostra o segredo uma vez e explica a recusa do endereço"
   }
  ]
 }

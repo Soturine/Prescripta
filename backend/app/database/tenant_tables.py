@@ -17,6 +17,7 @@ from app.database import (  # noqa: F401  (registra as tabelas)
     portal_models,
     record_models,
     stock_models,
+    webhook_models,
 )
 from app.database.models import Base
 

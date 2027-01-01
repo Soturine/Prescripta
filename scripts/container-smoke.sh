@@ -31,9 +31,17 @@ curl --fail --silent --show-error http://127.0.0.1:${backend_port}/ready >/dev/n
 # corresponder às portas publicadas.
 curl --fail --silent http://127.0.0.1:${frontend_port}/ | grep -oE '(src|href)="/[^"]+"' | cut -d'"' -f2 |
   while read -r asset; do
-    curl --fail --silent --show-error "http://127.0.0.1:${frontend_port}${asset}" >/dev/null
+    curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:${frontend_port}${asset}"
   done
 curl --fail --silent --head http://127.0.0.1:${frontend_port}/ | grep -qi "connect-src 'self' .*:${backend_port}"
+# Cada arquivo leva os cabeçalhos de segurança, e só o que tem resumo no nome fica guardado para sempre.
+script=$(curl --fail --silent http://127.0.0.1:${frontend_port}/ | grep -oE '/assets/[^"]+\.js' | head -1)
+for expected in "${script}|immutable" "/sw.js|no-cache" "/|no-cache" "/portal/demo/app.webmanifest|manifest+json"; do
+  headers=$(curl --fail --silent --head "http://127.0.0.1:${frontend_port}${expected%%|*}")
+  grep -qi "x-content-type-options: nosniff" <<<"$headers"
+  grep -qi "content-security-policy" <<<"$headers"
+  grep -qF "${expected##*|}" <<<"$headers"
+done
 curl --fail --silent --include --header "Origin: http://localhost:${frontend_port}" \
   http://127.0.0.1:${backend_port}/api/health |
   grep -qi "access-control-allow-origin: http://localhost:${frontend_port}"

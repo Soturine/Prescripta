@@ -54,6 +54,8 @@ GALLERY = {
     "g12": "finance-charge",
     "g13": "connections",
     "g14": "dashboard-es-ES",
+    "g15": "quick-open",
+    "g16": "signed-notices",
 }
 
 

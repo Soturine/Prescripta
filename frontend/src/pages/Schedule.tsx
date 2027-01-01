@@ -13,6 +13,8 @@ import StatusPanel from "../components/ui/StatusPanel";
 import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../context/AuthContext";
 import { clinicErrorMessage, fetchClinicSetup } from "../services/clinic";
+import { remember, remembered } from "../utils/remembered";
+import { nothingToShow } from "../services/network";
 
 export default function Schedule() {
   const { t } = useTranslation();
@@ -30,10 +32,10 @@ export default function Schedule() {
   const tab = tabs.find((item) => item === params.get("tab")) ?? tabs[0];
 
   if (query.isPending) return <LoadingState label={t("schedule.loading")} />;
-  if (query.isError) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
+  if (!query.data || nothingToShow(query)) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
 
   const setup = query.data;
-  const location = setup.locations.find((item) => item.id === Number(params.get("location"))) ?? setup.locations[0] ?? null;
+  const location = setup.locations.find((item) => item.id === Number(params.get("location") ?? remembered("schedule-location"))) ?? setup.locations[0] ?? null;
   const select = (key: string, value: string) =>
     setParams((current) => {
       current.set(key, value);
@@ -47,7 +49,7 @@ export default function Schedule() {
           setup.locations.length > 1 ? (
             <label className="grid gap-1">
               <span className="label">{t("schedule.location")}</span>
-              <select className="field" onChange={(event) => select("location", event.target.value)} value={location?.id}>
+              <select className="field" onChange={(event) => { remember("schedule-location", Number(event.target.value)); select("location", event.target.value); }} value={location?.id}>
                 {setup.locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
             </label>

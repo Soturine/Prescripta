@@ -63,6 +63,7 @@ function conflict(code: string) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.clearAllMocks();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.mocked(clinic.fetchClinicSetup).mockResolvedValue(setup);
@@ -71,6 +72,20 @@ beforeEach(() => {
 });
 
 describe("agenda", () => {
+  it("lembra como a pessoa prefere ver a agenda, mas não o filtro que esconde gente", async () => {
+    const first = show(["schedule.read_unit"]);
+    fireEvent.click(await screen.findByRole("radio", { name: "Semana" }));
+    fireEvent.change(screen.getByLabelText("Profissional"), { target: { value: "7" } });
+    first.unmount();
+    show(["schedule.read_unit"]);
+    expect(await screen.findByRole("radio", { name: "Semana" })).toBeChecked();
+    expect(screen.getByLabelText("Profissional")).toHaveValue("");
+    // Abrir um dia da semana mostra o dia, sem mudar a preferência.
+    fireEvent.click(within(await screen.findByRole("listitem", { name: /5 de janeiro/ })).getAllByRole("button")[0]);
+    expect(screen.getByRole("radio", { name: "Dia" })).toBeChecked();
+    expect(window.localStorage.getItem("prescripta:schedule-view")).toBe("week");
+  });
+
   it("cadastra na recepção quem ainda não existe, só com dados administrativos", async () => {
     vi.mocked(clinic.searchDirectory).mockResolvedValue([]);
     vi.mocked(clinic.registerPatient)
@@ -147,6 +162,23 @@ describe("agenda", () => {
     expect(await screen.findByText(/^7 datas canceladas\. 1 ficou como estava/)).toBeVisible();
     expect(clinic.changeSeries).toHaveBeenCalledWith(third, "cancel", { reason_code: "patient_request" });
     expect(clinic.transitionAppointment).not.toHaveBeenCalled();
+  });
+
+  it("mantém a janela aberta e diz o que houve quando a rede cai no meio de uma ação", async () => {
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    const gone = new AxiosError("Network Error");
+    vi.mocked(clinic.fetchClinicSetup).mockRejectedValue(gone);
+    vi.mocked(clinic.fetchAppointments).mockRejectedValue(gone);
+    vi.mocked(clinic.transitionAppointment).mockRejectedValue(gone);
+    fireEvent.change(screen.getByLabelText(/Motivo administrativo/), { target: { value: "patient_request" } });
+    const before = vi.mocked(clinic.fetchClinicSetup).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    await waitFor(() => expect(vi.mocked(clinic.fetchClinicSetup).mock.calls.length).toBeGreaterThan(before));
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText(/Verifique a conexão/)).toBeVisible();
+    expect(screen.getByLabelText(/Motivo administrativo/)).toHaveValue("patient_request");
   });
 
   it("relê a agenda quando as próximas datas não mudam e volta a valer só esta data", async () => {

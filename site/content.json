@@ -89,6 +89,8 @@
   "g12": ["Recepção: cobrança paga em parte, com o histórico", "Front desk: a charge paid in part, with its history", "Recepción: cargo cobrado en parte, con su historial"],
   "g13": ["Administração: o que outro sistema poderá ver, antes de aprovar", "Administration: what another system may see, before approving", "Administración: lo que otro sistema podrá ver, antes de aprobar"],
   "g14": ["Visão geral em espanhol", "Overview in Spanish", "Vista general en español"],
+  "g15": ["Ir direto a um paciente pelo teclado", "Going straight to a patient with the keyboard", "Ir directo a un paciente con el teclado"],
+  "g16": ["Administração: o que será avisado a outro sistema, sem dado do paciente", "Administration: what another system will be told, with no patient data", "Administración: lo que se avisará a otro sistema, sin datos del paciente"],
   "zoom": ["Ampliar imagem", "Enlarge image", "Ampliar imagen"],
   "close": ["Fechar", "Close", "Cerrar"],
   "quality_title": ["O que foi verificado", "What was verified", "Lo que se ha verificado"],

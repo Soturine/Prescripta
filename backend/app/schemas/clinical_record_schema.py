@@ -175,6 +175,43 @@ class TemplateDraft(_Strict):
     based_on: str = Field(min_length=64, max_length=64)
 
 
+class PackTemplate(_Strict):
+    """Sem prazo de guarda: quem decide é a organização que recebe."""
+
+    title: Label
+    profession: Profession | None = None
+    record_class: RecordClass = RecordClass.CHART
+    form: RecordForm
+
+
+class PackAbout(_Strict):
+    id: str = Field(pattern=r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", max_length=120)
+    version: str = Field(pattern=r"^\d{1,4}\.\d{1,4}\.\d{1,4}$")
+    name: Label
+    publisher: Label
+    license: str = Field(min_length=1, max_length=60)
+    locale: Literal["pt-BR", "en-US", "es-ES"]
+    description: str | None = Field(default=None, max_length=600)
+
+
+class TemplatePack(PackAbout):
+    """Modelos em um arquivo, sem código. Campo desconhecido é recusado, não ignorado."""
+
+    format: Literal["prescripta.pack/1"]
+    templates: list[PackTemplate] = Field(min_length=1, max_length=40)
+
+    @model_validator(mode="after")
+    def distinct(self) -> Self:
+        titles = [template.title for template in self.templates]
+        if len(set(titles)) != len(titles):
+            raise ValueError("Dois modelos do pacote têm o mesmo nome.")
+        return self
+
+
+class PackExport(PackAbout):
+    template_ids: list[int] = Field(min_length=1, max_length=40)
+
+
 class RetentionUpdate(_Strict):
     retention_years: int | None = Field(ge=1, le=100)
     retention_basis: str | None = Field(default=None, max_length=200)

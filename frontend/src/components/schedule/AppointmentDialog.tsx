@@ -82,7 +82,8 @@ export default function AppointmentDialog({
       onChange(updated);
       await queryClient.invalidateQueries({ queryKey: ["clinic"] });
     },
-    onError: () => queryClient.invalidateQueries({ queryKey: ["clinic"] }),
+    // Sem esperar a releitura: sem rede, o aviso demoraria o tempo de ela falhar também.
+    onError: () => { void queryClient.invalidateQueries({ queryKey: ["clinic"] }); },
   });
 
   const bulk = useMutation({
@@ -96,7 +97,8 @@ export default function AppointmentDialog({
         ].join(" ").trim(),
       );
     },
-    onError: () => queryClient.invalidateQueries({ queryKey: ["clinic"] }),
+    // Sem esperar a releitura: sem rede, o aviso demoraria o tempo de ela falhar também.
+    onError: () => { void queryClient.invalidateQueries({ queryKey: ["clinic"] }); },
   });
   const failure = change.error ?? bulk.error;
   const busy = change.isPending || bulk.isPending;

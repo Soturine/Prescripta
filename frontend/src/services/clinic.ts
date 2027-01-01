@@ -28,7 +28,7 @@ export const fetchClinicSetup = async () => (await api.get<ClinicSetup>("/clinic
 export async function fetchAppointments(params: {
   starts_from: string;
   starts_until: string;
-  location_id: number;
+  location_id?: number;
   practitioner_id?: number;
 }) {
   return (await api.get<Appointment[]>("/clinic/appointments", { params })).data;

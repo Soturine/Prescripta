@@ -9,6 +9,7 @@ import { formatClock, formatDay, localTime } from "../../utils/zonedTime";
 import LoadingState from "../LoadingState";
 import StatusPanel from "../ui/StatusPanel";
 import AppointmentDialog from "./AppointmentDialog";
+import { nothingToShow } from "../../services/network";
 
 /** Tudo o que espera resposta, em qualquer unidade e data: na agenda, um pedido só aparece no dia dele. */
 export default function Requested({ setup }: { setup: ClinicSetup }) {
@@ -17,7 +18,7 @@ export default function Requested({ setup }: { setup: ClinicSetup }) {
   const query = useQuery({ queryKey: ["clinic", "requested"], queryFn: fetchRequestedAppointments });
 
   if (query.isPending) return <LoadingState label={t("schedule.loading")} />;
-  if (query.isError) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
+  if (!query.data || nothingToShow(query)) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
 
   return (
     <section className="grid gap-4">

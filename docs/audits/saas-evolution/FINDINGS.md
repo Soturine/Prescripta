@@ -170,6 +170,36 @@ ensaio de implantação, no contrato da API e nas telas.
 | INT-26 | alta | Publicado antes | Paciente com idade e data de nascimento gravadas derrubava a lista inteira, com erro 500, assim que fazia aniversário. Os pacientes da demonstração tinham as duas, com nascimento em 1º de janeiro: toda instalação criada em 2026 quebraria em 2027. Aceitar uma data de nascimento importada quebrava na hora. Achado porque a suíte do PostgreSQL passou da meia-noite UTC de 2026-12-31. | `test_patient_reading.py`: a leitura mostra o que está gravado, e quem confere é a escrita |
 | INT-27 | média | Publicado antes | O que vinha de uma importação aceita entrava no cadastro sem as regras do formulário: nascimento no futuro, nome de uma letra, telefone de 200 dígitos. | `test_an_imported_value_the_form_would_refuse_is_refused` e `test_accepting_everything_leaves_what_the_form_would_refuse` |
 
+## v1.9.0
+
+EXT-01 a EXT-06, EXT-20 e EXT-22 já estavam publicados. EXT-07 a EXT-19 e EXT-21 são desta onda e foram corrigidos antes de publicar; quase todos
+vêm de uma revisão independente, que não achou vazamento entre organizações nem dado de saúde guardado no aparelho.
+
+| ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- | --- |
+| EXT-01 | alta | Publicado antes | O que era pedido sem conexão ficava na memória e saía sozinho quando a rede voltava, até de outra tela. Valia para todas as ações, inclusive assinar. | `network.test.tsx`, `installable.spec.ts` |
+| EXT-02 | média | Publicado antes | Se a rede caía no meio de uma ação, nove telas eram trocadas por um erro, com a janela aberta e o que estava sendo digitado. | `schedule.test.tsx`, `omnichannel.spec.ts` |
+| EXT-03 | média | Publicado antes | Sem rede, o prontuário dizia que a pessoa não tinha acesso. | `records.test.tsx` |
+| EXT-04 | média | Publicado antes | Uma tela que falhava ao carregar deixava a página em branco. | `ScreenFailure.test.tsx` |
+| EXT-05 | média | Publicado antes | Os arquivos da interface saíam sem os cabeçalhos de segurança da página, e o script do tema ficava guardado por sete dias depois de uma atualização. | `scripts/container-smoke.sh` confere cada tipo de arquivo |
+| EXT-06 | média | Publicado antes | Ao fechar uma janela, o teclado perdia o lugar. | `ui.test.tsx`, `omnichannel.spec.ts` |
+| EXT-07 | alta | Desta onda | Um endereço com acento ou uma resposta malformada parava os avisos da organização inteira e repetia o mesmo aviso a cada rodada. | `test_a_strange_answer_never_stops_the_queue`, `test_what_nobody_foresaw_counts_as_a_failure` |
+| EXT-08 | alta | Desta onda | A busca rápida saía de um registro sem salvar o que foi digitado. | `QuickOpen.test.tsx` |
+| EXT-09 | alta | Desta onda | A transação do banco ficava aberta durante o envio. Quem lesse o paciente antes de responder travava o sistema local, e retirar os avisos esperava o outro lado. | `test_no_transaction_stays_open_while_the_other_side_thinks` |
+| EXT-10 | média | Desta onda | O prazo de dez segundos recomeçava a cada byte. Uma resposta a conta-gotas segurava os avisos de todos, e uma comprimida crescia na memória. | `test_a_slow_answer_is_cut_and_the_others_do_not_wait`. O corpo não é mais lido |
+| EXT-11 | média | Desta onda | Retirar os avisos no momento em que alguém salvava um paciente podia derrubar a gravação do paciente. | `test_removing_notices_never_costs_a_patient_change`, no PostgreSQL |
+| EXT-12 | média | Desta onda | Uma chave de importação digitada como `connection:abc` impedia fechar o lote. | `test_a_key_that_looks_like_a_connection_is_refused_and_never_breaks_a_review` |
+| EXT-13 | média | Desta onda | Retomar os avisos não reenviava o que tinha falhado, e o outro sistema nunca ficava sabendo. | `test_resuming_sends_again_what_had_failed` |
+| EXT-14 | média | Desta onda | Salvar criava outro segredo mesmo sem mudar o endereço, e o outro lado passava a recusar tudo. | `test_the_same_address_keeps_the_same_secret` |
+| EXT-15 | média | Desta onda | Um pacote malformado derrubava a tela de modelos. | `TemplatePacks.test.tsx` |
+| EXT-16 | baixa | Desta onda | Um evento desligado ainda saía se já estivesse na fila. | `test_losing_access_ends_the_notice_too` |
+| EXT-17 | baixa | Desta onda | A barra final do endereço sumia, e falha de nome aparecia como endereço proibido. | `test_the_address_is_used_as_written`, `test_a_name_that_does_not_answer_is_not_a_forbidden_address` |
+| EXT-18 | baixa | Desta onda | A fila guardava tudo para sempre, inclusive de conexão encerrada. | `test_history_ends_and_an_ended_connection_stops_adding_to_it` |
+| EXT-19 | baixa | Desta onda | Uma página de aviso nova não chegaria a quem já tinha instalado o aplicativo. | `installable.spec.ts` |
+| EXT-20 | baixa | Publicado antes, só no teste | `records.spec.ts` abria o primeiro registro da tela. Ela tem duas listas, carregadas em separado, e às vezes o teste pegava um registro assinado de outro teste. Falhou na CI do `main`. | Repetido atrasando a lista de rascunhos. O teste agora procura só nela |
+| EXT-21 | média | Desta onda | O prazo total do envio se perdia se ele acabasse antes de a conexão abrir: com prazo de 2 s, uma chamada levou 11,5 s. Cada endereço do mesmo destino também recomeçava o prazo. Apareceu ao conferir a documentação contra o código. | `test_outbound_deadline.py`, com e sem TLS |
+| EXT-22 | média | Publicado antes | Com SQLite, relatórios, auditoria, usuários e prazos de conexão mostravam a hora UTC como se fosse local. Valia também para a demonstração do site. Com PostgreSQL a hora vem com fuso. Apareceu ao conferir as capturas. | `formatters.test.ts` |
+
 ## Aceitos e documentados
 
 | Tema | Por que fica |

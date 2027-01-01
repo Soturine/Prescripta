@@ -10,6 +10,7 @@ Para quem desenvolve o outro lado. Tudo aqui é demonstração com dados fictíc
 | [FHIR R4](https://hl7.org/fhir/R4/): paciente, alergias, condições e medicamentos em uso | O outro sistema lê | Funciona |
 | FHIR R4: pacote de dados | O outro sistema envia e uma pessoa revisa | Funciona |
 | [CDS Hooks 2.0](https://cds-hooks.hl7.org/): `order-sign` | O outro sistema pergunta antes de assinar | Funciona |
+| [Avisos assinados](https://www.standardwebhooks.com) | O Prescripta diz que algo mudou | Funciona, desligado de fábrica |
 | SMART App Launch com PKCE | O Prescripta busca no outro prontuário | Só no modo local, para teste |
 | JSON e CSV | Uma pessoa importa pela tela | Funciona |
 | [OMOP CDM 5.4](../architecture/terminology-and-omop-v091.md) | Exportação sintética | Parcial, sete tabelas |
@@ -62,6 +63,42 @@ Se a resposta não chegar, mande de novo **com a mesma chave**: o lote não se r
 `GET /api/cds-services` descreve o serviço e o que ele precisa em `prefetch`. O Prescripta nunca chama de volta o endereço em
 `fhirServer`. Se faltar algum dado, um cartão diz o que faltou, e a resposta não é favorável. Ausência de cartão não quer dizer
 que a prescrição é segura. Pedidos enviados juntos também são conferidos entre si.
+
+## Receber avisos
+
+Em vez de perguntar a toda hora se algo mudou, o outro sistema pode ser avisado.
+
+1. Quem opera a instalação libera o endereço: `PRESCRIPTA_WEBHOOK_HOSTS=ehr.exemplo.org`. Vazio, nada sai.
+2. A administração abre a conexão em **Organização**, informa o endereço e escolhe os avisos. O segredo `whsec_...` aparece
+   uma vez.
+3. Um processo à parte faz a entrega: `python -m app.cli.webhooks --every 60`. No Docker, `docker compose --profile webhooks up -d`.
+
+| Aviso | Quando sai | A conexão precisa do escopo |
+| --- | --- | --- |
+| `patient.changed` | Entrou um paciente, ou mudou nome, nascimento, alergias, condições, medicamentos em uso ou a confirmação de que não há | `user/Patient.rs` |
+| `import.reviewed` | Uma pessoa aceitou ou recusou um envio desta conexão | `import/Bundle.c` |
+| `connection.test` | A administração pediu um teste | Nenhum |
+
+O corpo traz só o tipo, a hora e a referência:
+
+```json
+{"type":"patient.changed","timestamp":"2027-01-04T12:00:00+00:00","data":{"reference":"Patient/12"}}
+```
+
+O dado não vai junto. Quem recebe busca pela conexão, que confere o acesso na hora. Se a pessoa que pediu a conexão já não
+acompanha o paciente, o aviso também não sai.
+
+A assinatura segue o formato Standard Webhooks, com os cabeçalhos `webhook-id`, `webhook-timestamp` e `webhook-signature`.
+Confira a assinatura sobre o corpo como chegou, recuse hora com mais de cinco minutos e guarde o `webhook-id`: o mesmo aviso
+pode chegar duas vezes. [webhook_receiver.py](../../scripts/webhook_receiver.py) faz as três conferências em poucas linhas, e
+os testes o usam contra a entrega real.
+
+Responda com um código 2xx em até 10 segundos, contados para a resposta inteira. O corpo não é lido. Outra resposta gera novas
+tentativas por cerca de dois dias. Depois disso, ou com a resposta 410, os avisos ficam pausados até a administração retomar, e então
+o que falhou nos últimos sete dias sai de novo. Redirecionamento conta como falha.
+
+Trocar o endereço cria outro segredo e descarta o que estava na fila. Trocar só os avisos mantém o segredo. Para trocar só o segredo,
+retire os avisos e ligue de novo. Aviso que espera mais de sete dias não sai mais. O histórico de envios some depois de 30 dias.
 
 ## Ver funcionando
 

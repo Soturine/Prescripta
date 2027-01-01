@@ -3,6 +3,7 @@ import axios, { isAxiosError } from "axios";
 
 import i18n from "../i18n";
 import { baseURL, saveResponse } from "../services/api";
+import { networkDefaults } from "../services/network";
 import type {
   BookingOptions,
   DataRequest,
@@ -78,7 +79,10 @@ export function createPortalClient(): QueryClient {
     if (REREAD.includes(code)) void client.invalidateQueries({ queryKey: ME });
   };
   const client: QueryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+    defaultOptions: {
+      queries: { ...networkDefaults.queries, retry: false, refetchOnWindowFocus: false },
+      mutations: networkDefaults.mutations,
+    },
     queryCache: new QueryCache({
       onError,
       onSuccess: (found, query) => {

@@ -20,7 +20,10 @@ test("axe bloqueia violações sérias no dashboard e fluxo clínico", async ({ 
 
 test("páginas principais têm snapshots visuais estáveis @visual", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium");
+  // O dia de hoje muda a cada execução.
+  await page.route("**/api/clinic/appointments?*", (route) => route.fulfill({ json: [] }));
   await login(page, "medico");
+  await expect(page.getByText("Nenhum atendimento até o fim do dia.")).toBeVisible();
   await expect(page.locator(".page-enter")).toHaveCSS("opacity", "1");
   await expect(page).toHaveScreenshot("dashboard-profissional.png", { fullPage: true });
   await page.getByRole("link", { name: "Pacientes", exact: true }).click();

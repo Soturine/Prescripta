@@ -18,6 +18,7 @@ import {
   resolvePharmacyIntervention,
 } from "../services/api";
 import { formatDateTime, formatStatus, humanizeTechnicalValue } from "../utils/formatters";
+import { nothingToShow } from "../services/network";
 
 export default function Pharmacy() {
   const { can } = useAuth();
@@ -38,7 +39,7 @@ export default function Pharmacy() {
   const resolveMutation = useMutation({ mutationFn: ({ id, version }: { id: number; version: number }) => resolvePharmacyIntervention(id, "Intervenção documentada e encerrada após decisão humana.", version), onSuccess: refresh });
 
   if (query.isLoading) return <LoadingState label={t("pharmacy.loading")} />;
-  if (query.isError) return <StatusPanel title={t("pharmacy.errorTitle")} tone="danger">{t("pharmacy.errorBody")}</StatusPanel>;
+  if (nothingToShow(query)) return <StatusPanel title={t("pharmacy.errorTitle")} tone="danger">{t("pharmacy.errorBody")}</StatusPanel>;
 
   return (
     <div className="grid gap-6 lg:gap-8">

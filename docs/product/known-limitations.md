@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.8.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.9.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -59,6 +59,19 @@ clínico.
 - Ciência e autorização no portal não são assinatura com validade legal. Os textos são da clínica.
 - Pedido de exclusão é respondido por uma pessoa. Nada é apagado sozinho.
 - Foto em HEIC só é aceita quando o próprio navegador sabe abri-la.
+
+## Aplicativo instalado e falta de rede
+
+- Sem conexão não dá para consultar nem registrar nada. É de propósito ([ADR 051](../architecture/decisions.md)). A instituição
+  precisa de um procedimento em papel.
+- Não está em loja de aplicativos e não manda notificação para o aparelho.
+- Foi testado com telas e toque simulados em Chromium. Não foi testado em iPhone, Android ou leitor de tela reais.
+- Um navegador sem suporte a instalação continua funcionando como página comum.
+
+## Extensões e avisos
+
+- Pacote de modelos não é assinado: o arquivo vale o que vale quem o enviou. Tudo entra como rascunho por isso.
+- Aviso a outro sistema pode chegar mais de uma vez e fora de ordem, e não sai se esperar mais de sete dias. Não foi testado com produto de terceiros.
 
 ## Financeiro, assinatura e estoque
 

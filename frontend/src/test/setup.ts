@@ -4,7 +4,11 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import i18n from "../i18n";
+import enUS from "../i18n/locales/en-US.json";
 import "../i18n/validation";
+
+// Alguns testes trocam de idioma direto. Na aplicação, quem busca o arquivo é `selectLocale`.
+i18n.addResourceBundle("en-US", "translation", enUS);
 
 const unexpectedConsole: string[] = [];
 const allowedConsolePatterns: RegExp[] = [];

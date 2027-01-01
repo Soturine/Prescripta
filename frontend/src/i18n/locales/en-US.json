@@ -88,7 +88,22 @@
     "collapseSidebar": "Collapse sidebar",
     "mobileNavigation": "Primary shortcuts",
     "subtitle": "Controlled educational / demonstration use",
-    "userMenu": "Account and preferences"
+    "userMenu": "Account and preferences",
+    "failure": {
+      "reload": "Reload",
+      "offline": {
+        "title": "No connection",
+        "body": "This screen had not been opened yet. Reload when the network is back."
+      },
+      "updated": {
+        "title": "Prescripta was updated",
+        "body": "This screen belongs to the previous version. Save what is open in other tabs and reload."
+      },
+      "broken": {
+        "title": "This screen stopped working",
+        "body": "What was already saved is still there. Reload to try again."
+      }
+    }
   },
   "auth": {
     "title": "Every alert shows the rule and the source behind it",
@@ -1589,7 +1604,12 @@
     "connection_approved": "Approved a connection for another system",
     "connection_revoked": "Ended a connection of another system",
     "connection_read": "Another system read patient data",
-    "connection_feedback": "Another system reported what it did with the alert"
+    "connection_feedback": "Another system reported what it did with the alert",
+    "webhook_saved": "Notices to another system saved",
+    "webhook_removed": "Notices to another system removed",
+    "webhook_resumed": "Notices to another system resumed",
+    "webhook_paused": "Notices to another system paused after failures",
+    "record_template_pack_added": "Added a template pack"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -3138,7 +3158,8 @@
       "record_changed": "This draft changed in another window. Copy what you need and reload the page.",
       "unknown_document": "One of the documents is not this patient's.",
       "member_not_found": "Person not found.",
-      "template_changed": "Someone else changed this form after you opened it. Copy what you need, cancel and open it again."
+      "template_changed": "Someone else changed this form after you opened it. Copy what you need, cancel and open it again.",
+      "not_published": "Only a published template can leave in a pack."
     },
     "startedBy": "Started by {{name}} ({{profession}}) on {{date}}",
     "signedBy": "Signed by {{name}} ({{profession}}) on {{date}}",
@@ -4522,5 +4543,112 @@
   "portugueseText": {
     "title": "Texts in Portuguese",
     "body": "The explanations of the rules and the reports are written in Portuguese. Codes, doses and units are the same."
+  },
+  "quickOpen": {
+    "title": "Go to",
+    "screenOrPatient": "Screen or patient name",
+    "screen": "Screen name",
+    "results": "Results",
+    "none": "Nothing found.",
+    "noPatients": "The patient list could not be read right now."
+  },
+  "install": {
+    "action": "Install the app",
+    "title": "Use it as an app",
+    "how": "Prescripta opens in its own window, on a computer or a phone. In your account menu, choose Install the app. On iPhone and iPad, use Share and then Add to Home Screen.",
+    "storage": "No patient data stays on the device. That is why it needs the network to open.",
+    "shortcut": "Ctrl+K, or ⌘K on a Mac, goes straight to a screen or a patient."
+  },
+  "webhooks": {
+    "start": "Send notices",
+    "startOf": "Send notices to {{name}}",
+    "goesTo": "Notices to {{url}}",
+    "on": "On",
+    "paused": "Paused",
+    "pausedHint": "Paused on {{date}} after repeated failures. What stayed in the queue leaves when you resume.",
+    "resume": "Resume",
+    "resumeOf": "Resume notices to {{name}}",
+    "test": "Send a test",
+    "testOf": "Send a test to {{name}}",
+    "watch": "See deliveries",
+    "watchOf": "See deliveries to {{name}}",
+    "edit": "Change",
+    "editOf": "Change notices to {{name}}",
+    "remove": "Remove",
+    "removeOf": "Remove notices to {{name}}",
+    "confirmRemove": "Remove the notices to {{name}}? What is in the queue will not be sent.",
+    "address": "Address that receives the notices",
+    "addressHint": "Allowed by the operator of this installation: {{hosts}}.",
+    "tellWhen": "Tell when",
+    "noData": "The notice only says that something changed. It carries no patient data.",
+    "save": "Save notices",
+    "secret": "Signing secret",
+    "secretHint": "Copy it now: it is not shown again. The other system uses it to check that the notice came from here.",
+    "none": "No notices yet.",
+    "events": {
+      "patient_changed": "A patient changed",
+      "import_reviewed": "Something this connection sent was reviewed",
+      "connection_test": "Test"
+    },
+    "states": {
+      "pending": "In the queue since {{date}}.",
+      "again": "Waiting for another try, on {{date}}.",
+      "sent": "Delivered on {{date}}.",
+      "failed": "Not delivered. Last try on {{date}}.",
+      "dropped": "Not sent, on {{date}}."
+    },
+    "problems": {
+      "refused": "The other system answered {{code}}.",
+      "timeout": "The other system took too long to answer.",
+      "unreachable": "The other system could not be reached.",
+      "address_not_allowed": "The address is no longer allowed.",
+      "secret_unreadable": "The secret could not be read. Save the notices again.",
+      "address_changed": "The address changed before it was sent.",
+      "connection_ended": "The connection had already ended.",
+      "too_old": "The notice became too old.",
+      "no_access": "The connection cannot see this.",
+      "repeated": "A newer notice took its place.",
+      "redirected": "The other system pointed to another address. Enter the final address.",
+      "not_approved": "The connection is still waiting for approval.",
+      "not_chosen": "This notice was turned off before it was sent."
+    },
+    "errors": {
+      "address_invalid": "Use an https address without a password, parameters, spaces, accents or its own port.",
+      "address_not_allowed": "This address was not allowed by the operator of this installation.",
+      "event_above_connection": "The connection cannot read what this notice announces.",
+      "not_active": "This connection has already ended.",
+      "not_found": "This connection has no notices.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Try again."
+    }
+  },
+  "packs": {
+    "title": "Template packs",
+    "hint": "A pack is a file with ready-made templates, from here or from another clinic. It carries no code, and the templates come in as drafts.",
+    "file": "Pack file",
+    "invalid": "This file is not a Prescripta template pack, or it comes from a newer version.",
+    "about": "Version {{version}}, by {{publisher}}. License {{license}}.",
+    "add": "Add as drafts",
+    "added": "Templates added. Check them and publish the ones you will use.",
+    "export": "Export templates",
+    "which": "Templates to include",
+    "name": "Pack name",
+    "id": "Identifier",
+    "idHint": "Like an address backwards: org.example.nutrition.",
+    "publisher": "Publisher",
+    "version": "Version",
+    "license": "License",
+    "download": "Download pack"
+  },
+  "today": {
+    "title": "Still today",
+    "free": "No visits until the end of the day.",
+    "failed": "Today's schedule could not be read.",
+    "open": "Open the schedule",
+    "more_one": "{{count}} more in the schedule",
+    "more_other": "{{count}} more in the schedule",
+    "drafts_one": "{{count}} note is waiting for your signature",
+    "drafts_other": "{{count}} notes are waiting for your signature",
+    "manyDrafts": "{{count}} or more notes are waiting for your signature"
   }
 }

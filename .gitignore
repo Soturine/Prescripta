@@ -22,6 +22,7 @@ coverage/
 .vite/
 test-results/
 playwright-report/
+test-build/
 
 .DS_Store
 Thumbs.db

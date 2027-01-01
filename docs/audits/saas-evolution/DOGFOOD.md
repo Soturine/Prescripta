@@ -3,6 +3,39 @@
 **Nativo** quer dizer que a própria ferramenta rodou e gerou o resultado. **Conduzido** quer dizer que um agente aplicou
 o método dela.
 
+## v1.9.0
+
+| Ferramenta | Versão | Uso | Classe | Resultado |
+| --- | --- | --- | --- | --- |
+| Assertiva | 1.10.0 (com a correção do #118) | Auditoria estática das mudanças desde a v1.8.0 | `NATIVE_EXECUTED` | Um sinal verdadeiro: dois testes de recusa só conferiam o código HTTP. Agora conferem também que nada foi gravado |
+| Cosmic Ray | 8.10.0 | 148 trocas nas regras de entrega dos avisos | `DIRECT_TOOL_FALLBACK` | 110 percebidas. As outras 38 mudam só quanto se espera entre tentativas, que é uma escolha |
+| Derivanta Engine | 0.1.0 (`809de3c`) | `inspect --maintainability` | `NATIVE_EXECUTED` | 260 sinais, três em arquivos desta onda e nenhum defeito. A tabela repetida de ambientes locais fica para a v2.0.0 |
+| Derivanta (framework) | `4858964` | Controles negativos e uma revisão independente | `AGENT_LED_METHOD` | 69 proteções, todas vigiadas ao final; quase todos os problemas EXT vieram da revisão |
+| VozNativa, functional-test-designer, functional-test-executor, product-backlog-designer | | Sem pergunta que ajudassem a responder nesta onda | `NOT_APPLICABLE` | |
+
+Nenhum defeito novo nas ferramentas.
+
+### Controles negativos
+
+Das 55 proteções do servidor, sete foram quebradas sem que nenhum teste reclamasse, e uma troca não chegou a ser aplicada.
+Cada uma ganhou teste ou teve a troca refeita, e as oito foram repetidas. As 14 da interface foram percebidas na primeira vez.
+
+| Controle | O que não era vigiado |
+| --- | --- |
+| NC-299 | Ver na lista os avisos de outra clínica |
+| NC-303 | Pôr na fila um aviso que ninguém pediu |
+| NC-308 | Avisar depois que a pessoa perdeu a permissão |
+| NC-309 | Avisar com o módulo desligado |
+| NC-312 | Usar no aviso o acesso de emergência da pessoa |
+| NC-323 | Aceitar endereço com acento, que nunca chega |
+| NC-339 | Aceitar uma chave que se passa por conexão. O teste existia, mas o pedido era recusado por outro motivo |
+
+### O que só a CI mostrou
+
+Um teste de navegador abria o primeiro registro da tela, e ela tem duas listas que carregam em separado. Quando a de assinados
+chegava antes, ele abria o registro de outro teste. A falha foi repetida atrasando a lista de rascunhos, e o teste passou a
+procurar só nela.
+
 ## v1.8.0
 
 | Ferramenta | Versão | Uso | Classe | Resultado |

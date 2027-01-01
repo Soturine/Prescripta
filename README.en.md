@@ -68,7 +68,7 @@ All names below are made up.
 
 ### The three screens that tell the story
 
-The interface also works in English; these captures are in Portuguese.
+The interface also works in English and Spanish; these captures are in Portuguese.
 
 **1. The letter is read, and a person chooses what to accept.** Each item shows its source sentence and page.
 
@@ -104,13 +104,15 @@ The [39 full images](docs/assets/current/) include dark theme, English and mobil
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 1,800 backend tests, 308 interface tests and 77 browser tests, repeated by
+There are more than 1,900 backend tests, 346 interface tests and 85 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
 ## What is inside
 
-The interface works in Portuguese and English, in light and dark themes, on desktop and mobile.
+The interface works in Portuguese, English and Spanish, in light and dark themes, on desktop and mobile. It installs as an
+app without keeping patients or schedules on the device. Without a network, an action fails at once instead of going out later
+unseen. Ctrl+K opens a screen or a patient from the keyboard.
 The real state of each feature, with its limit and the test that covers it, is in the
 [capability matrix](docs/product/capability-matrix.md). Guides are in Portuguese.
 
@@ -122,7 +124,7 @@ The real state of each feature, with its limit and the test that covers it, is i
 | Screen | What it is for |
 | --- | --- |
 | [Schedule](docs/user-guide/schedule.md) | Book, reschedule, check in, record no-shows, keep a waitlist and book repeating visits. The database prevents two bookings at the same time. |
-| [Visit records](docs/user-guide/records.md) | A form for each profession, signed so the text cannot change. A restricted psychology record opens only for its keeper. |
+| [Visit records](docs/user-guide/records.md) | A form for each profession, signed so the text cannot change. A restricted psychology record opens only for its keeper. Ready-made templates come in through [one file](docs/interoperability/extending.md), as drafts. |
 | [Patient portal](docs/user-guide/patient-portal.md) | Invite who gets in, release each document and answer requests. Patients have [their own address and account](docs/user-guide/portal-for-patients.md). |
 | [Finance](docs/user-guide/finance.md) | Charge a visit, receive in parts, refund and close the month. History is never erased. No money moves through the system. |
 | [Patients](docs/user-guide/patients.md) | Profile, timeline and care team. Opens only for people with a care relationship. |
@@ -131,6 +133,7 @@ The real state of each feature, with its limit and the test that covers it, is i
 | [Clinical check](docs/user-guide/prescription-check.md) | Dose, allergy, interaction, condition, age and coverage in one result. |
 | [Clinical pharmacy](docs/user-guide/pharmacy.md) | Record interventions and review exceptions with a second professional. |
 | [Reconciliation](docs/user-guide/medication-reconciliation.md) | Import JSON, CSV or a subset of FHIR R4 and decide each difference. |
+| [Connections](docs/interoperability/connecting.md) | Let another system read, send data for review or ask before signing, for a set time and with approval. It can also receive signed notices that something changed, without the data. |
 | [Protocols](docs/user-guide/protocols.md) | Educational emergency steps, with a record of each run. |
 
 ### Evidence, research and governance

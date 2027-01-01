@@ -14,6 +14,7 @@ import Badge from "../components/ui/Badge";
 import StatusPanel from "../components/ui/StatusPanel";
 import { useAuth } from "../context/AuthContext";
 import { useUnsavedWork } from "../hooks/useUnsavedWork";
+import { refused } from "../services/network";
 import { addToRecord, discardRecord, fetchRecord, recordErrorMessage, recordFieldProblems, saveRecord, signRecord } from "../services/records";
 import type { Absences, AddendumPayload, Answers, ClinicalRecord } from "../types/record";
 import { formatDateTime, translateCode } from "../utils/formatters";
@@ -32,6 +33,7 @@ export default function RecordPage() {
   const query = useQuery({ queryKey: ["records", recordId], queryFn: () => fetchRecord(recordId), retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false, gcTime: 0 });
   if (query.isPending) return <LoadingState label={t("common.loading")} />;
   // Uma recarga que falha não pode fechar a tela de quem está escrevendo.
+  if (!query.data && !refused(query.error)) return <StatusPanel title={t("records.loadError")} tone="danger">{recordErrorMessage(query.error)}</StatusPanel>;
   if (!query.data) return <StatusPanel title={t("records.notFound")} tone="warning">{t("records.noAccessHint")}</StatusPanel>;
   const record = query.data;
   return (

@@ -11,6 +11,10 @@ class UnsafeOutboundURLError(ValueError):
     pass
 
 
+class OutboundNameNotResolvedError(UnsafeOutboundURLError):
+    """O nome não respondeu agora. Pode ser passageiro, ao contrário de um endereço proibido."""
+
+
 @dataclass(frozen=True)
 class ResolvedOutboundTarget:
     url: str
@@ -18,6 +22,8 @@ class ResolvedOutboundTarget:
     host: str
     port: int
     addresses: tuple[str, ...]
+    # Como foi escrito: há servidor que só atende com a barra final.
+    path: str = "/"
 
 
 _LOCAL_ENVIRONMENTS = {"local", "dev", "development", "test", "testing"}
@@ -99,7 +105,7 @@ def resolve_outbound_url(
         try:
             resolved = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
         except (socket.gaierror, UnicodeError) as exc:
-            raise UnsafeOutboundURLError("O host externo não pôde ser resolvido.") from exc
+            raise OutboundNameNotResolvedError("O host externo não pôde ser resolvido.") from exc
         addresses = tuple(
             sorted({str(item[4][0]).split("%", maxsplit=1)[0] for item in resolved})
         )
@@ -120,6 +126,7 @@ def resolve_outbound_url(
         host=host,
         port=port,
         addresses=addresses,
+        path=parsed.path or "/",
     )
 
 
