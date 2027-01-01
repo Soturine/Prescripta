@@ -9949,14 +9949,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "maxLength": 40,
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_refs": {
             "items": {
@@ -11742,13 +11740,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_jurisdiction": {
             "default": "BR",
@@ -13199,13 +13196,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_jurisdiction": {
             "default": "BR",
@@ -14666,13 +14662,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_jurisdiction": {
             "anyOf": [
