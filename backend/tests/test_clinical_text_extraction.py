@@ -136,3 +136,50 @@ def test_long_documents_keep_facts_before_leftover_lines() -> None:
     records = as_records(extract_candidates(text))
     assert len(records) == 1000
     assert records[0]["value"] == "sertralina"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Alergias:\n- Ibuprofeno (urticária em 2019)\nMãe com diabetes.",
+        "Alergias:\n- Ibuprofeno\n- Pai com asma",
+        "Allergies:\n- Ibuprofen (hives)\nMother with diabetes.",
+        "Alergias:\n- Ibuprofeno\nMadre con diabetes.",
+    ],
+)
+def test_a_relative_below_the_allergy_list_is_not_an_allergy(text: str) -> None:
+    found = [item for item in extract_candidates(text) if item.category == "allergies"]
+    assert [item.value.lower()[:9] for item in found] == ["ibuprofen"]
+    conditions = [item for item in extract_candidates(text) if item.category == "conditions"]
+    assert {item.assertion for item in conditions} == {"family"}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Alergias:\n- Dipirona\n- Filha relata penicilina", ["dipirona", "penicilina"]),
+        ("Alergias:\nMãe informa dipirona e penicilina", ["dipirona", "penicilina"]),
+        ("Allergies:\n- Mother reports penicillin\n- Latex", ["penicillin", "latex"]),
+        ("Alergias:\nMadre informa penicilina", ["penicilina"]),
+    ],
+)
+def test_what_a_relative_tells_about_the_patient_is_not_lost(text: str, expected: list) -> None:
+    """Perder uma alergia é pior do que pedir ao revisor que corte uma palavra."""
+
+    found = [item for item in extract_candidates(text) if item.category == "allergies"]
+    read = " ".join(item.value.lower() for item in found)
+    assert [name for name in expected if name not in read] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "assertion"),
+    [
+        ("Taking sertraline 50 mg in the morning.", "affirmed"),
+        ("Takes lithium carbonate 300 mg.", "affirmed"),
+        ("Not taking sertraline.", "negated"),
+        ("Stopped taking sertraline in 2019.", "historical"),
+    ],
+)
+def test_the_base_medicines_are_read_by_their_english_names(text: str, assertion: str) -> None:
+    found = [item for item in extract_candidates(text) if item.category == "medications"]
+    assert [item.assertion for item in found] == [assertion]

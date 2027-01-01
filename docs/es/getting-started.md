@@ -14,6 +14,16 @@ página inicial depende de los permisos asignados a su perfil profesional.
 4. Abra **Vista general** y vea los accesos directos disponibles para su perfil.
 5. En las demostraciones, use solo pacientes y medicamentos sintéticos.
 
+## Quien abre una clínica nueva
+
+La página inicial de quien administra muestra **Primeros pasos de la clínica**: invitar al equipo, registrar el lugar y un
+servicio, definir los horarios de quien atiende, publicar las condiciones del portal, confirmar el correo y activar el segundo
+factor. Cada paso queda listo cuando el trabajo se ha hecho de verdad, en cualquier orden, y solo aparecen los de los módulos
+activos.
+
+La cuenta de administración no abre historias clínicas. Quien administra y además atiende necesita una segunda cuenta, con otro
+correo.
+
 ## Ejemplo y errores frecuentes
 
 Un médico puede empezar por **Pacientes** o por **Comprobación clínica**. En auditoría, es posible que solo se vean los

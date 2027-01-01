@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import FormField from "../components/FormField";
 import InstallButton from "../components/InstallButton";
-import { SUPPORTED_LOCALES } from "../i18n";
+import { currentLocale, SUPPORTED_LOCALES } from "../i18n";
 import { changePassword, endDevice, exportData, fetchDevices, fetchPreferences, forget, logout, ME, savePreferences } from "./client";
 import Screen, { Loaded, Problem } from "./Screen";
 import { allows, useSession } from "./session";
@@ -41,12 +41,13 @@ function Messages() {
     <section>
       <h2>{t("portal.messages.title")}</h2>
       <p>{t("portal.messages.intro")}</p>
-      <p className="portal-note">{t("portal.messages.simulated")}</p>
       <Loaded query={query}>{(current) => <MessagesForm current={current} />}</Loaded>
     </section>
   );
 }
 
+const WAYS = ["by_email", "by_sms", "by_whatsapp"] as const;
+type Way = (typeof WAYS)[number];
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
@@ -68,8 +69,12 @@ function MessagesForm({ current }: { current: Preferences }) {
     onSuccess: (saved) => { setValues(saved); client.setQueryData(["account", "preferences"], saved); return client.invalidateQueries({ queryKey: ME }); },
   });
   const change = (next: Partial<Preferences>) => { save.reset(); setValues({ ...values, ...next }); };
-  const channel = (key: "by_email" | "by_sms" | "by_whatsapp") => (
-    <label>
+  const state = (key: Way) => current.channels?.[key.slice(3) as "email" | "sms" | "whatsapp"] ?? "simulated";
+  // Canal desligado some, menos para quem o escolheu antes e ainda pode desfazer.
+  const offered = WAYS.filter((key) => state(key) !== "off" || values[key]);
+  const pretend = offered.filter((key) => state(key) === "simulated");
+  const channel = (key: Way) => (
+    <label key={key}>
       <input checked={values[key]} onChange={(event) => change({ [key]: event.target.checked })} type="checkbox" />
       {t(`portal.messages.${key}`, { email: me.email })}
     </label>
@@ -79,10 +84,10 @@ function MessagesForm({ current }: { current: Preferences }) {
     <form className="grid gap-5" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
       <fieldset className="portal-choices">
         <legend>{t("portal.messages.channels")}</legend>
-        {channel("by_email")}
-        {channel("by_sms")}
-        {channel("by_whatsapp")}
+        {offered.map(channel)}
+        {offered.length ? null : <p>{t("portal.messages.noChannel")}</p>}
       </fieldset>
+      {pretend.length ? <p className="portal-note">{pretend.length === offered.length ? t("portal.messages.simulated") : t("portal.messages.simulatedSome", { list: new Intl.ListFormat(currentLocale()).format(pretend.map((key) => t(`portalAdmin.messages.channels.${key.slice(3)}`))) })}</p> : null}
       {current.email_failed_at ? <p className="portal-note" role="status">{t("portal.messages.emailFailed")}</p> : null}
       {byPhone ? (
         <FormField

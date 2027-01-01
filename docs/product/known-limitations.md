@@ -3,6 +3,9 @@
 Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
+**Não use com pacientes.** O Prescripta não é regularizado como dispositivo médico em nenhum país, e nenhuma regra dele foi
+aprovada por especialista.
+
 ## Uso e enquadramento
 
 - Pacientes, fontes, regras e doses são sintéticos, demonstrativos ou pendentes de revisão.
@@ -12,6 +15,8 @@ clínico.
   (outubro de 2026), que também esclarece que distribuição gratuita ou piloto não dispensa a
   regularização. O Prescripta não é regularizado e não deve ser usado com pacientes.
 - Não emite receita válida nem se comunica com o SNCR, a RNDS ou conselhos profissionais.
+- Uma dose única acima do máximo por vez é alerta alto, e não bloqueio. Infusão contínua é comparada só pela taxa. Mudar isso
+  exige decisão clínica.
 - Uma instituição que queira adaptar o projeto precisa de sistema de qualidade, gestão de risco,
   avaliação clínica, base legal para dados pessoais e teste de invasão independente.
 
@@ -42,14 +47,15 @@ clínico.
 
 ## Demonstração no navegador
 
-- Baixa cerca de 20 MB na primeira vez e não foi medida em celulares reais, só em tamanho de tela de celular.
+- Baixa cerca de 20 MB na primeira vez, e o computador ainda leva alguns segundos para iniciar o sistema. Não foi medida em celulares reais, só em tamanho de tela de celular.
 - As comparações estatísticas da Pesquisa não funcionam nela. O resto usa a API do projeto, com as diferenças
   descritas em [demonstração no navegador](browser-demo.md).
 
 ## Portal do paciente e mensagens
 
-- Nenhuma mensagem real sai do sistema. O único canal é um simulador.
-- A posse do e-mail e do telefone não é confirmada. O portal não oferece segundo fator.
+- Só o e-mail sai de verdade, e só com servidor configurado. SMS e WhatsApp são simulados. Veja
+  [e-mails e avisos](../operations/messages.md).
+- A posse do e-mail só é confirmada quando o convite é aberto pelo endereço recebido por e-mail. A do telefone, nunca. O portal não oferece segundo fator.
 - O sistema não confere documento de responsável, não calcula maioridade e não encerra o acesso no aniversário de 18
   anos. O prazo do vínculo, de até um ano, é a única proteção automática.
 - Retirar um documento não apaga cópias já baixadas.
@@ -79,9 +85,9 @@ clínico.
 - Não emite nota fiscal, guia de convênio nem cálculo de imposto. O recibo é interno.
 - Cada organização usa uma moeda, fixada no primeiro lançamento. Não há câmbio.
 - A conciliação lê só CSV com data, valor e descrição. OFX e conexão com banco não existem.
-- A conta de assinatura é simulada. Os exemplos de aviso da Stripe foram montados pela documentação, sem
-  conta nem chamada real.
-- A conferência das assinaturas depende de alguém acionar. Não há tarefa periódica.
+- A assinatura é simulada ou usa a Stripe em modo de teste. O formato dos pedidos foi conferido com o `stripe-mock`; nenhuma
+  conta da Stripe foi usada.
+- A conferência periódica das assinaturas é um comando que quem opera precisa deixar rodando.
 - O resumo do período fechado acusa mudança feita por fora. Quem controla o banco pode refazê-lo.
 - O estoque não dá baixa sozinho pelo atendimento e não tem compras nem custo.
 
@@ -91,7 +97,7 @@ clínico.
   financeiro.
 - Há perfis de Brasil, Espanha e Estados Unidos, e um genérico. CPF, CNS, DNI e NIE têm o dígito conferido. Nenhum foi revisado por
   profissional ou advogado do país.
-- O texto das regras de prescrição e os relatórios só existem em português.
+- O texto das regras de prescrição, os protocolos e os relatórios só existem em português, e as telas dizem isso.
 - A tradução para o espanhol foi revisada por uma segunda leitura automática, não por tradutor da área da saúde.
 
 ## Conexões com outros sistemas
@@ -110,7 +116,7 @@ clínico.
 
 ## Agenda
 
-- A repetição é só semanal e não há calendário externo.
+- A repetição é só semanal. O calendário externo só lê os próprios horários: nada marcado nele entra na Agenda.
 - O pedido público de horário limita tentativas pelo endereço de origem. Atrás de um proxy, o limite
   passa a ser coletivo. Está desligado por padrão.
 
@@ -126,8 +132,13 @@ clínico.
 
 - A barreira entre organizações no banco só existe no PostgreSQL com o usuário comum (ADR 029). No SQLite, o
   isolamento é só da aplicação.
-- Convites não são enviados por e-mail, e a posse do e-mail não é confirmada.
-- Sem login por SSO ou OIDC. Quem opera a plataforma não tem acesso de suporte ao conteúdo.
+- Sem servidor de e-mail, o convite é um endereço para copiar, a senha esquecida depende da administração e a posse do e-mail
+  não é confirmada.
+- A entrada com conta externa foi testada com um provedor de mentira, nunca com Google, Microsoft ou outro de verdade.
+- **Quem administra e atende precisa de duas contas, com e-mails diferentes.** A administração não vê prontuário, e quem atende não
+  muda permissões. Isso pesa para quem trabalha sozinho, e juntar os dois papéis é uma decisão de segurança em aberto.
+- Dar a alguém acesso avulso a um prontuário, fora do atendimento e da equipe de cuidado, só existe pela API.
+- Quem opera a plataforma não tem acesso de suporte ao conteúdo.
 - Planos e limites são exemplos. O projeto não define preço, e a cobrança da assinatura é simulada.
 - Apagar uma organização não alcança cópias de segurança, e o sistema não controla o prazo legal de guarda.
 - O hash da decisão revela alteração acidental ou parcial. Quem controla o banco pode trocar o registro e

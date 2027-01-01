@@ -3,7 +3,7 @@
 O **Estoque de insumos** cuida de luvas, gaze e outros materiais de uso da clínica, por lote e validade. O cadastro é
 separado do de medicamentos: nada daqui entra na checagem de uma prescrição.
 
-![Itens de estoque fictícios, um deles abaixo do mínimo](../assets/current/stock.png)
+![Itens de estoque fictícios, um deles abaixo do mínimo](../assets/current/pt-BR/stock.webp)
 
 | Quem | O que faz |
 | --- | --- |

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { lazy, type ReactElement, Suspense } from "react";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { testOrganization } from "../test/organization";
@@ -115,5 +116,37 @@ describe("shell e autorização de rotas", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Sem conexão");
     fireEvent.click(screen.getByRole("button", { name: "Encerrar sessão" }));
     expect(logout).toHaveBeenCalledOnce();
+  });
+
+  it("sessão encerrada antes do primeiro quadro não deixa a tela procurando o título", () => {
+    const frames: FrameRequestCallback[] = [];
+    const request = vi.spyOn(window, "requestAnimationFrame").mockImplementation((frame) => frames.push(frame));
+    render(<MemoryRouter><Layout /></MemoryRouter>);
+    expect(frames.length).toBeGreaterThan(0);
+    document.getElementById("main-content")!.removeAttribute("id");
+    expect(() => frames.forEach((frame) => frame(0))).not.toThrow();
+    request.mockRestore();
+  });
+
+  it("tela nova começa no alto, com o título em foco mesmo quando ela demora a chegar", async () => {
+    const scroll = vi.fn();
+    vi.stubGlobal("scrollTo", scroll);
+    const arrive: { now?: () => void } = {};
+    const Late = lazy(() => new Promise<{ default: () => ReactElement }>((resolve) => { arrive.now = () => resolve({ default: () => <h1 id="page-title" tabIndex={-1}>Catálogo demo</h1> }); }));
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes><Route element={<Layout />}>
+          <Route index element={<Link to="/medications">Ir ao catálogo</Link>} />
+          <Route path="medications" element={<Suspense fallback={null}><Late /></Suspense>} />
+        </Route></Routes>
+      </MemoryRouter>,
+    );
+    scroll.mockClear();
+    fireEvent.click(screen.getByRole("link", { name: "Ir ao catálogo" }));
+    expect(scroll).toHaveBeenCalledWith(0, 0);
+    await waitFor(() => expect(arrive.now).toBeDefined());
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    arrive.now!();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Catálogo demo" })).toHaveFocus());
   });
 });

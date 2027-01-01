@@ -10,26 +10,24 @@ import { useAuth } from "../context/AuthContext";
 import { authErrorCode } from "../services/account";
 import { networkDefaults } from "../services/network";
 import { organizationErrorMessage, previewInvitation } from "../services/organization";
+import { mailedToken } from "../utils/mailedToken";
 import { formatDateTime, formatRole } from "../utils/formatters";
 
-/**
- * O código vem no fragmento do endereço, que o navegador não envia ao servidor nem em `Referer`.
- * Conta que já existe confirma a própria senha; a página não diz antes se ela existe.
- */
+/** Conta que já existe confirma a própria senha; a página não diz antes se ela existe. */
 export default function InvitationPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { joinOrganization } = useAuth();
-  const token = useLocation().hash.slice(1);
+  const { token, proof } = mailedToken(useLocation().hash);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const valid = token.length === 43;
+  const valid = token !== null;
   // Memória só desta tela: entrar limpa a da sessão, e reler um convite já aceito o mostraria como inválido.
   const [memory] = useState(() => new QueryClient({ defaultOptions: networkDefaults }));
-  const preview = useQuery({ queryKey: ["invitation", token], queryFn: () => previewInvitation(token), enabled: valid, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: false }, memory);
+  const preview = useQuery({ queryKey: ["invitation", token], queryFn: () => previewInvitation(token!), enabled: valid, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: false }, memory);
   const accept = useMutation({
-    mutationFn: () => joinOrganization({ token, password, ...(code ? { mfa_code: code } : {}), ...(newPassword ? { new_password: newPassword } : {}) }),
+    mutationFn: () => joinOrganization({ token: token!, password, ...(proof ? { mail_proof: proof } : {}), ...(code ? { mfa_code: code } : {}), ...(newPassword ? { new_password: newPassword } : {}) }),
     onSuccess: () => navigate("/", { replace: true }),
   });
   const failure = accept.isError ? authErrorCode(accept.error) : null;

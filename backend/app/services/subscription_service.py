@@ -6,10 +6,10 @@ Nem a volta da página de pagamento nem o conteúdo de um aviso mudam alguma coi
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -70,10 +70,20 @@ def read_price(price: BillingPriceModel) -> BillingPriceRead:
     )  # fmt: skip
 
 
+def _in_use(model: type[BillingSubscriptionModel | BillingCheckoutModel]):
+    """Quem trocou de fornecedor não conhece as referências do anterior, como as do simulador."""
+
+    name = provider_name()
+    return true() if name == "off" else model.provider == name
+
+
 def current(db: Session, institution_id: str) -> BillingSubscriptionModel | None:
     return db.scalar(
         select(BillingSubscriptionModel)
-        .where(BillingSubscriptionModel.institution_id == institution_id)
+        .where(
+            BillingSubscriptionModel.institution_id == institution_id,
+            _in_use(BillingSubscriptionModel),
+        )
         .order_by(BillingSubscriptionModel.id.desc())
         .limit(1)
         .execution_options(populate_existing=True)
@@ -91,6 +101,7 @@ def open_pages(db: Session, institution_id: str) -> list[BillingCheckoutModel]:
             .where(
                 BillingCheckoutModel.institution_id == institution_id,
                 BillingCheckoutModel.status == "open",
+                _in_use(BillingCheckoutModel),
             )
             .order_by(BillingCheckoutModel.id.desc())
         )
@@ -363,7 +374,7 @@ class SubscriptionNotices:
         event.attempts += 1
         try:
             event.problem = self._look_up(provider, event.subscription_ref)
-        except ProviderUnavailable:
+        except (BillingError, ProviderUnavailable):
             event.problem = "provider_unavailable"
             return
         event.handled_at = datetime.now(UTC)
@@ -585,19 +596,23 @@ class SubscriptionPlatform:
     def events(self):
         return select(BillingEventModel).order_by(BillingEventModel.id.desc())
 
-    def reconcile(self) -> ReconciliationRead:
-        """Consulta tudo de novo: cobre aviso perdido e aviso que chegou com o fornecedor fora."""
+    def reconcile(self, commit: Callable[[], None] = lambda: None) -> ReconciliationRead:
+        """Consulta tudo de novo: cobre aviso perdido e aviso que chegou com o fornecedor fora.
+
+        `commit` solta a trava de cada organização antes de passar à seguinte.
+        """
 
         provider, checked, changed, unavailable = provider_for(self.db), 0, 0, 0
         for institution in self._institutions():
             with acting_for(self.db, institution.id):
                 OrganizationService(self.db, institution.id).get(lock=True)
                 try:
-                    seen, moved = catch_up(self.db, institution.id, provider)
-                except ProviderUnavailable:
+                    with self.db.begin_nested():
+                        seen, moved = catch_up(self.db, institution.id, provider)
+                    checked, changed = checked + seen, changed + moved
+                except (BillingError, ProviderUnavailable):
                     unavailable += 1
-                    continue
-                checked, changed = checked + seen, changed + moved
+                commit()
         notices = SubscriptionNotices(self.db)
         for event in self.db.scalars(
             select(BillingEventModel)
@@ -608,6 +623,7 @@ class SubscriptionPlatform:
             before = self.db.info.get("tenancy", {}).get("institution_id")
             notices.handle(provider, event)
             declare(self.db, institution_id=before or None)
+            commit()
         self._audit("platform.billing.reconciled", "all")
         return ReconciliationRead(checked=checked, changed=changed, unavailable=unavailable)
 

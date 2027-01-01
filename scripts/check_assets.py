@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the product gallery and the README images."""
+"""Confere a vitrine em três idiomas e as imagens dos READMEs contra os manifestos."""
 
 from __future__ import annotations
 
@@ -8,61 +8,29 @@ import json
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-ASSETS_ROOT = ROOT / "docs" / "assets"
-MAX_BYTES = {".png": 2_000_000, ".gif": 5_000_000, ".mp4": 8_000_000, ".vtt": 20_000}
-CURRENT_FILES = {
-    "overview.gif",
-    "overview.mp4",
-    "overview.pt-BR.vtt",
-    "overview.en-US.vtt",
-    "overview.es-ES.vtt",
-    "account-security.png",
-    "ai-settings.png",
-    "audit.png",
-    "clinical-abstention.png",
-    "clinical-check.png",
-    "clinical-result.png",
-    "dashboard-dark.png",
-    "dashboard.png",
-    "finance-charge.png",
-    "finance-report.png",
-    "stock.png",
-    "subscription.png",
-    "dashboard-en-US.png",
-    "dashboard-es-ES.png",
-    "connections.png",
-    "quick-open.png",
-    "signed-notices.png",
-    "document-review.png",
-    "evidence.png",
-    "login.png",
-    "medications.png",
-    "mobile-navigation.png",
-    "mobile-schedule.png",
-    "clinical-record.png",
-    "record-templates.png",
-    "scanned-review.png",
-    "organization.png",
-    "organization-switch.png",
-    "overview-poster.png",
-    "patient-workspace.png",
-    "patient-workspace-dark.png",
-    "pharmacy.png",
-    "platform.png",
-    "portal-access.png",
-    "portal-phone.png",
-    "portal-release.png",
-    "protocols.png",
-    "reconciliation.png",
-    "reports.png",
-    "research-analysis.png",
-    "research-workspace.png",
-    "schedule.png",
-    "users.png",
-}
+ASSETS = ROOT / "docs" / "assets"
+LOCALES = ("pt-BR", "en-US", "es-ES")
+MAX_BYTES = {".webp": 400_000, ".png": 400_000, ".gif": 5_000_000}
+MAX_GALLERY_BYTES = 14_000_000
+SCENES = """
+    account-security ai-settings audit clinical-abstention clinical-check clinical-record
+    clinical-result connections dashboard dashboard-dark document-review empty-state error-state
+    evidence finance-charge finance-report first-steps forgot-password login medications
+    mobile-navigation mobile-schedule organization organization-switch patient-workspace
+    patient-workspace-dark pharmacy platform portal-access portal-phone portal-release protocols
+    quick-open reconciliation record-templates reports research-analysis research-workspace
+    scanned-review schedule schedule-requests signed-notices stock subscription tablet-schedule
+    users
+""".split()
+CROPS = ("blocked", "document-review", "missing-data")
+LOGOS = {"logo-dark.png", "logo-light.png"}
+
+
+def per_locale(names: list[str] | tuple[str, ...]) -> set[str]:
+    return {f"{locale}/{name}.webp" for locale in LOCALES for name in names}
 
 
 def dimensions(data: bytes, suffix: str) -> tuple[int, int]:
@@ -70,127 +38,91 @@ def dimensions(data: bytes, suffix: str) -> tuple[int, int]:
         return struct.unpack(">II", data[16:24])
     if suffix == ".gif" and data[:6] in {b"GIF87a", b"GIF89a"}:
         return struct.unpack("<HH", data[6:10])
-    if suffix == ".mp4" and data[4:8] == b"ftyp":
-        # Largura e altura da faixa de vídeo ficam no fim do tkhd, em ponto fixo 16.16.
-        header = data.index(b"tkhd")
-        size = struct.unpack(">I", data[header - 4 : header])[0]
-        width, height = struct.unpack(">II", data[header + size - 12 : header + size - 4])
-        return width >> 16, height >> 16
-    raise ValueError("invalid media signature")
+    # WebP com perda, o único que os geradores escrevem. As medidas vêm após o código de início.
+    if suffix == ".webp" and data[8:16] == b"WEBPVP8 " and data[23:26] == b"\x9d\x01\x2a":
+        width, height = struct.unpack("<HH", data[26:30])
+        return width & 0x3FFF, height & 0x3FFF
+    raise ValueError("arquivo que não é a imagem que o nome diz")
 
 
-def validate_gallery(
-    directory: Path,
-    *,
-    expected_version: str | None,
-    required: set[str] | None,
-    minimum: tuple[int, int] = (320, 400),
-) -> tuple[list[str], str, int]:
-    errors: list[str] = []
-    manifest_path = directory / "manifest.json"
-    if not directory.is_dir():
-        return [f"Asset directory missing: {directory.relative_to(ROOT)}"], "", 0
-    if not manifest_path.is_file():
-        return [f"Asset manifest missing: {manifest_path.relative_to(ROOT)}"], "", 0
+def check_entry(path: Path, entry: dict[str, Any], minimum: tuple[int, int]) -> list[str]:
+    data, suffix = path.read_bytes(), path.suffix
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError) as exc:
-        return [f"Invalid asset manifest {manifest_path.relative_to(ROOT)}: {exc}"], "", 0
-
-    manifest_version = str(manifest.get("version", ""))
-    if expected_version is not None and manifest_version != expected_version:
-        errors.append(
-            f"Manifest {directory.name} is {manifest_version!r}; expected {expected_version!r}."
-        )
-    entries = {
-        entry.get("file"): entry
-        for entry in manifest.get("assets", [])
-        if isinstance(entry, dict) and isinstance(entry.get("file"), str)
+        width, height = dimensions(data, suffix)
+    except (ValueError, struct.error) as error:
+        return [str(error)]
+    errors = []
+    if len(data) > MAX_BYTES[suffix]:
+        errors.append(f"passa de {MAX_BYTES[suffix]} bytes")
+    if width < minimum[0] or height < minimum[1]:
+        errors.append(f"pequena demais: {width}x{height}")
+    if viewport := entry.get("viewport"):
+        scaled = (viewport["width"] * entry["scale"], viewport["height"] * entry["scale"])
+        if (width, height) != scaled:
+            errors.append(f"{width}x{height} não é a tela na escala registrada")
+    measured = {
+        "bytes": len(data),
+        "width": width,
+        "height": height,
+        "sha256": hashlib.sha256(data).hexdigest(),
     }
-    actual = {
-        path.name
-        for path in directory.iterdir()
-        if path.is_file() and path.suffix.lower() in MAX_BYTES
+    errors += [
+        f"{field} difere do manifesto"
+        for field, value in measured.items()
+        if entry.get(field) != value
+    ]
+    return errors
+
+
+def check_folder(
+    folder: Path, required: set[str], minimum: tuple[int, int]
+) -> tuple[list[str], dict[str, Any]]:
+    try:
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        return [f"{folder.name}: manifesto ilegível: {error}"], {"assets": []}
+    entries = {entry["file"]: entry for entry in manifest["assets"]}
+    present = {
+        path.relative_to(folder).as_posix()
+        for path in folder.rglob("*")
+        if path.is_file() and path.name != "manifest.json"
     }
-    expected = required if required is not None else actual
-    for name in sorted(expected):
-        asset = directory / name
-        if not asset.is_file():
-            errors.append(f"Required asset missing: {directory.name}/{name}")
-            continue
-        data = asset.read_bytes()
-        suffix = asset.suffix.lower()
-        if not data:
-            errors.append(f"Empty asset: {directory.name}/{name}")
-            continue
-        if len(data) > MAX_BYTES[suffix]:
-            errors.append(f"Asset exceeds {MAX_BYTES[suffix]} bytes: {directory.name}/{name}")
-        measured: dict[str, object] = {}
-        if suffix == ".vtt":
-            if not data.startswith(b"WEBVTT") or b"-->" not in data:
-                errors.append(f"{directory.name}/{name}: invalid captions")
-        else:
-            try:
-                width, height = dimensions(data, suffix)
-            except (ValueError, struct.error) as exc:
-                errors.append(f"{directory.name}/{name}: {exc}")
-                continue
-            if width < minimum[0] or height < minimum[1]:
-                errors.append(
-                    f"Insufficient dimensions in {directory.name}/{name}: {width}x{height}"
-                )
-            measured = {"width": width, "height": height}
-        entry = entries.get(name)
-        if entry is None:
-            errors.append(f"Asset missing from manifest: {directory.name}/{name}")
-            continue
-        for field, value in {
-            "bytes": len(data),
-            **measured,
-            "sha256": hashlib.sha256(data).hexdigest(),
-        }.items():
-            if entry.get(field) != value:
-                errors.append(f"Manifest mismatch in {directory.name}/{name}.{field}")
-
-    extras = set(entries) - expected
-    missing_entries = actual - set(entries)
-    if extras:
-        errors.append(f"Unexpected manifest entries in {directory.name}: {', '.join(sorted(extras))}")
-    if missing_entries:
-        errors.append(
-            f"Unmanifested assets in {directory.name}: {', '.join(sorted(missing_entries))}"
-        )
-    return errors, manifest_version, len(expected)
+    errors = [f"{folder.name}/{name}: falta o arquivo" for name in sorted(required - present)]
+    errors += [f"{folder.name}/{name}: arquivo inesperado" for name in sorted(present - required)]
+    errors += [
+        f"{folder.name}/{name}: manifesto e pasta discordam"
+        for name in sorted(entries.keys() ^ present)
+    ]
+    for name in sorted(required & present & entries.keys()):
+        found = check_entry(folder / name, entries[name], minimum)
+        errors += [f"{folder.name}/{name}: {error}" for error in found]
+    return errors, manifest
 
 
-current_manifest = json.loads(
-    (ASSETS_ROOT / "current" / "manifest.json").read_text(encoding="utf-8")
-)
-current_version = str(current_manifest.get("version", ""))
-errors, _, current_count = validate_gallery(
-    ASSETS_ROOT / "current",
-    expected_version=None,
-    required=CURRENT_FILES,
-)
+def main() -> None:
+    errors, gallery = check_folder(ASSETS / "current", per_locale(SCENES), (780, 1000))
+    total = sum(entry["bytes"] for entry in gallery["assets"])
+    if total > MAX_GALLERY_BYTES:
+        errors.append(f"current: {total} bytes passam do limite de {MAX_GALLERY_BYTES}")
+    # A animação e a miniatura do vídeo vêm de `media/`; quando existem, são conferidas como as demais.
+    readme = ASSETS / "readme"
+    film = {
+        path.relative_to(readme).as_posix()
+        for name in ("demo.gif", "video.webp")
+        for path in readme.rglob(name)
+    }
+    found, crops = check_folder(readme, per_locale(CROPS) | LOGOS | film, (320, 160))
+    errors += found
+    if crops.get("version") != gallery.get("version"):
+        errors.append("readme: os recortes são de outra versão da vitrine")
+    if errors:
+        print("\n".join(errors))
+        sys.exit(1)
+    print(
+        f"Imagens conferidas: vitrine v{gallery['version']} com {len(gallery['assets'])} "
+        f"({total / 1e6:.1f} MB) e README com {len(crops['assets'])}."
+    )
 
-readme_errors, _, readme_count = validate_gallery(
-    ASSETS_ROOT / "readme",
-    expected_version=current_version,
-    required={
-        "blocked.png",
-        "demo.gif",
-        "document-review.png",
-        "logo-dark.png",
-        "logo-light.png",
-        "missing-data.png",
-    },
-    minimum=(320, 160),
-)
-errors.extend(readme_errors)
 
-if errors:
-    print("\n".join(errors))
-    sys.exit(1)
-print(
-    f"Assets OK: gallery v{current_version} ({current_count}); README ({readme_count})."
-)
+if __name__ == "__main__":
+    main()

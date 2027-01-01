@@ -426,7 +426,10 @@ describe("agenda", () => {
     fireEvent.click(screen.getByRole("button", { name: /Remover\s*Dra. Lia, domingo/ }));
     await waitFor(() => expect(clinic.removeSetupItem).toHaveBeenCalledWith("availabilities", 6));
     fireEvent.click(screen.getByRole("button", { name: "Processar lembretes vencidos" }));
-    expect(await screen.findByText(/1 enviados ao canal simulado, 1 adiados, 0 com falha, 3 descartados, 4 sem canal/)).toBeVisible();
+    // O e-mail sai de verdade quando há servidor: a tela não pode dizer que o envio foi simulado.
+    expect(await screen.findByText(/1 entregues ao canal de envio, 1 adiados, 0 com falha, 3 descartados, 4 sem canal/)).toBeVisible();
+    expect(screen.getByText(/Sem servidor de e-mail nesta instalação, nada chega a ele/)).toBeVisible();
+    expect(screen.queryByText(/simulado/i)).toBeNull();
   });
 });
 

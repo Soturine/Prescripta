@@ -8,7 +8,8 @@ import i18n, {
   selectLocale,
   SUPPORTED_LOCALES,
 } from ".";
-import { formatDateTime, formatDose, formatStatus } from "../utils/formatters";
+import { formatMissing } from "../utils/clinicalAnswers";
+import { formatAI, formatDateTime, formatDose, formatStatus } from "../utils/formatters";
 
 describe("locale resolution and presentation", () => {
   beforeEach(async () => {
@@ -34,6 +35,21 @@ describe("locale resolution and presentation", () => {
     expect(window.localStorage).toHaveLength(1);
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("en-US");
     expect(document.documentElement.lang).toBe("en-US");
+  });
+
+  it("translates the missing data the server names in Portuguese, and keeps what it does not know", async () => {
+    await selectLocale("en-US");
+    expect(formatMissing("condição renal")).toBe("renal condition");
+    expect(formatMissing("status de diabetes (registros em conflito)")).toBe("diabetes status (conflicting records)");
+    expect(formatMissing("creatinina")).toBe("creatinina");
+    await selectLocale("pt-BR");
+    expect(formatMissing("status de diabetes (registros em conflito)")).toBe("status de diabetes (registros em conflito)");
+  });
+
+  it("never shows the internal name of the local mode", async () => {
+    await selectLocale("es-ES");
+    expect(formatAI("fallback")).toBe("Reglas locales, sin IA");
+    expect(formatAI("openai")).toBe("openai");
   });
 
   it("localizes statuses, numbers and dates while preserving clinical units", async () => {

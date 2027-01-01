@@ -98,8 +98,8 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
 
 ## Como a versão 2 funciona
 
-- Não há caminho para banco de versão anterior. `app.cli.database` recusa e não altera. Quem mantém decidiu assim porque ninguém usa
-  as versões antigas.
+- A aplicação não lê banco da 1.x: `app.cli.database` recusa e não altera. Os dados da v1.9.0 vão por um
+  [comando à parte](../../operations/upgrade-from-1-9.md), fora da aplicação.
 - A migração é uma só, `a20000000000_schema.py`. Mudança de tabela a partir da publicação da v2.0.0 entra em migração nova, por cima
   dela.
 - Ação, recurso e estado de auditoria precisam de nome nos três idiomas. `audited_codes_have_a_label`, em `conftest.py`, reprova o

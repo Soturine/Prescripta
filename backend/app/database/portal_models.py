@@ -71,6 +71,10 @@ class PortalAccountModel(Base):
     password_reset_by_clinic_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # Alguém abriu um endereço que só foi a esta caixa de entrada.
+    email_confirmed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class PortalLinkModel(Base):

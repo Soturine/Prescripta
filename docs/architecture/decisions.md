@@ -644,3 +644,37 @@ parte, com escopo, prazo, aprovação e avisos assinados. Nenhum código de terc
 
 Consequência: quem quer uma função nova escreve um sistema que usa a API. A API publicada é o contrato, e a CI recusa mudança que
 quebre quem já usa.
+
+## ADR 054 — Conta externa é ligada por quem já entrou
+
+Contexto: ligar sozinho uma conta do Google ou da Microsoft à conta da clínica, porque o e-mail é igual, entrega a clínica a quem
+controlar aquele e-mail.
+
+Decisão: a pessoa entra com a senha e liga a conta externa em **Segurança da conta**. O vínculo usa o emissor e o identificador dele, nunca o
+e-mail. A entrada usa código com PKCE, `state` e `nonce`, e confere emissor, destinatário, validade e assinatura. Quem entra por fora
+continua sujeito ao segundo fator, ao vínculo e ao estado da organização.
+
+Consequência: a primeira vez tem um passo a mais, e a conta externa não cria usuário.
+
+## ADR 055 — Abrir o endereço do e-mail não gasta nada
+
+Contexto: programas de e-mail abrem endereços sozinhos, para conferir se são seguros. Um convite ou uma senha nova que valesse na
+abertura seria gasto pelo programa.
+
+Decisão: o endereço leva um segredo de uso único, guardado só como resumo. Abrir mostra a tela; só a confirmação da pessoa o consome.
+A resposta a "esqueci a senha" é igual para conta que existe e que não existe. Trocar a senha encerra as sessões e não dispensa o
+segundo fator. A mensagem é gravada antes de sair e enviada uma a uma, então uma queda no meio repete no máximo uma.
+
+Consequência: quem opera precisa de um processo de envio rodando. Sem servidor de e-mail, o convite volta a ser um endereço copiado.
+
+## ADR 056 — A Stripe entra só com chave de teste
+
+Contexto: a assinatura simulada prova as regras daqui, mas não o formato de um fornecedor. Uma chave de produção por engano cobraria
+pessoas de um projeto educacional.
+
+Decisão: o adaptador fala com a Stripe por HTTP, em versão fixada, e a aplicação não inicia com chave que não seja de teste. Aviso ou
+resposta do modo de produção também são recusados. O preço é reconhecido por uma chave que o descreve inteiro, então um preço criado à
+mão no painel não libera plano. Nenhum dado de quem assina é enviado.
+
+Consequência: cobrar de verdade exige mudar código, de propósito, depois de contrato, preço e regra fiscal. Fora do ambiente local o
+modo de teste é recusado, porque libera plano sem pagamento.

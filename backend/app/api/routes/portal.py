@@ -89,9 +89,11 @@ from app.schemas.portal_schema import (
     PortalUploadReview,
 )
 from app.services.auth_throttle import LoginThrottle
+from app.services.message_channels import mail_is_on
 from app.services.message_outbox import (
     MessageOutbox,
     PasswordReset,
+    channels_offered,
     preferences,
     save_preferences,
 )
@@ -151,7 +153,7 @@ def list_access(patient_id: int, db: DbSession, user: Manager) -> list[dict[str,
 )
 def invite(payload: PortalInvite, db: DbSession, user: Manager) -> PortalInviteRead:
     token, expires_at = PortalAdministration(db, user).invite(payload)
-    return PortalInviteRead(token=token, expires_at=expires_at)
+    return PortalInviteRead(token=token, expires_at=expires_at, emailed=mail_is_on())
 
 
 @router.delete("/invitations/{invitation_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -526,15 +528,21 @@ def change_password(payload: PortalPasswordChange, caller: Caller, db: DbSession
 
 
 @self_router.get("/account/preferences", response_model=PortalPreferencesRead)
-def my_preferences(caller: Caller, db: DbSession) -> PortalPreferenceModel:
-    return preferences(db, caller.account)
+def my_preferences(caller: Caller, db: DbSession) -> PortalPreferencesRead:
+    return _preferences(preferences(db, caller.account))
 
 
 @self_router.put("/account/preferences", response_model=PortalPreferencesRead)
 def change_preferences(
     payload: PortalPreferencesWrite, caller: Caller, db: DbSession
-) -> PortalPreferenceModel:
-    return save_preferences(db, caller.account, payload)
+) -> PortalPreferencesRead:
+    return _preferences(save_preferences(db, caller.account, payload))
+
+
+def _preferences(chosen: PortalPreferenceModel) -> PortalPreferencesRead:
+    return PortalPreferencesRead.model_validate(chosen).model_copy(
+        update={"channels": channels_offered()}
+    )
 
 
 @self_router.get("/account/terms", response_model=list[PortalTermRead])

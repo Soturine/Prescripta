@@ -15,6 +15,7 @@ from app.schemas.organization_schema import (
     CountryProfilesRead,
     CountryRead,
     DeletionRequest,
+    FirstStepRead,
     InvitationCreate,
     InvitationIssued,
     InvitationRead,
@@ -23,6 +24,8 @@ from app.schemas.organization_schema import (
     PlanUsageRead,
 )
 from app.services.audit_service import AuditService
+from app.services.first_steps import first_steps
+from app.services.message_channels import mail_is_on
 from app.services.organization_archive import export_bytes
 from app.services.organization_service import (
     OrganizationService,
@@ -60,6 +63,11 @@ def update_organization(
     return describe(institution)
 
 
+@router.get("/first-steps", response_model=list[FirstStepRead])
+def read_first_steps(db: DbSession, current_user: Manager) -> list[dict]:
+    return first_steps(db, current_user)
+
+
 @router.get("/countries", response_model=CountryProfilesRead)
 def read_countries(_current_user: CurrentUser) -> CountryProfilesRead:
     return CountryProfilesRead(
@@ -92,7 +100,13 @@ def read_plan(db: DbSession, current_user: Manager) -> PlanUsageRead:
 
 @router.get("/invitations", response_model=list[InvitationRead])
 def list_invitations(db: DbSession, current_user: Inviter) -> list[InvitationRead]:
-    return OrganizationService(db, current_user.institution_id).invitations()
+    service = OrganizationService(db, current_user.institution_id)
+    found = service.invitations()
+    mail = service.invitation_mail(found)
+    return [
+        InvitationRead.model_validate(item).model_copy(update={"mail": mail.get(item.id)})
+        for item in found
+    ]
 
 
 @router.post("/invitations", response_model=InvitationIssued, status_code=status.HTTP_201_CREATED)
@@ -103,7 +117,9 @@ def create_invitation(
         **payload.model_dump(), actor=current_user
     )
     response.headers["Cache-Control"] = "no-store"
-    return InvitationIssued(invitation=InvitationRead.model_validate(invitation), token=token)
+    return InvitationIssued(
+        invitation=InvitationRead.model_validate(invitation), token=token, emailed=mail_is_on()
+    )
 
 
 @router.delete("/invitations/{invitation_id}", status_code=status.HTTP_204_NO_CONTENT)

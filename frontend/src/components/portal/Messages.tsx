@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { fetchSignInOptions } from "../../services/account";
 import { fetchPortalMessages, portalErrorMessage, retryPortalMessage } from "../../services/portalAdmin";
 import { MESSAGE_STATUSES, type MessageStatus } from "../../types/portalAdmin";
 import { formatDateTime } from "../../utils/formatters";
@@ -13,10 +14,11 @@ export default function Messages() {
   const client = useQueryClient();
   const [status, setStatus] = useState<MessageStatus>("dead");
   const query = useQuery({ queryKey: ["portal", "messages", status], queryFn: () => fetchPortalMessages(status) });
+  const mail = useQuery({ queryKey: ["sign-in-options"], queryFn: fetchSignInOptions, staleTime: Infinity, select: (options) => options.mail });
   const retry = useMutation({ mutationFn: retryPortalMessage, onSettled: () => client.invalidateQueries({ queryKey: ["portal", "messages"] }) });
   return (
     <div className="grid gap-5">
-      <StatusPanel title={t("portalAdmin.messages.simulated")}>{t("portalAdmin.messages.simulatedBody")}</StatusPanel>
+      {mail.data ? <StatusPanel title={t(`portalAdmin.messages.mail.${mail.data}`)}>{t(`portalAdmin.messages.mail.${mail.data}Body`)} {t("portalAdmin.messages.privacy")}</StatusPanel> : null}
       <FormField label={t("portalAdmin.messages.show")}>
         <select className="field sm:w-72" onChange={(event) => { retry.reset(); setStatus(event.target.value as MessageStatus); }} value={status}>
           {MESSAGE_STATUSES.map((item) => <option key={item} value={item}>{t(`portalAdmin.messages.status.${item}`)}</option>)}

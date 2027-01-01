@@ -3,7 +3,7 @@
 O portal é um endereço separado em que o paciente pede horário, lê o que foi liberado, manda exames e faz pedidos sobre
 os próprios dados. A tela **Portal do paciente** é onde a equipe cuida disso. Cada pessoa vê só as abas do seu perfil.
 
-![Acessos de um paciente fictício ao portal](../assets/current/portal-access.png)
+![Acessos de um paciente fictício ao portal](../assets/current/pt-BR/portal-access.webp)
 
 | Aba | Quem usa |
 | --- | --- |
@@ -35,7 +35,7 @@ hora marcada sai da lista, e o paciente lê que ficou sem resposta. A administra
 
 ## Liberar conteúdo
 
-![Janela que mostra quem vai ler antes de liberar um documento fictício](../assets/current/portal-release.png)
+![Janela que mostra quem vai ler antes de liberar um documento fictício](../assets/current/pt-BR/portal-release.webp)
 
 Nada vai para o portal sozinho. Quem atende libera de três lugares:
 
@@ -75,8 +75,9 @@ jurídica. Marcar "li" registra ciência; não é assinatura com validade legal.
 
 ## Limites
 
-- Nenhum e-mail, SMS ou WhatsApp sai do sistema. Veja [mensagens](../operations/messages.md).
-- A posse do e-mail não é confirmada. A data de nascimento e a entrega em mãos do convite fazem esse papel.
+- O e-mail só sai com servidor configurado. SMS e WhatsApp são simulados. Veja [mensagens](../operations/messages.md).
+- A posse do e-mail só é confirmada quando o convite é aberto pelo endereço recebido por e-mail. Sem isso, a data de nascimento e a
+  entrega em mãos fazem esse papel.
 - O sistema não confere documento de responsável e não encerra o acesso quando o paciente faz 18 anos. Use o prazo.
 - O portal não serve para urgência, e ele diz isso ao paciente.
 

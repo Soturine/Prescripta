@@ -10,6 +10,8 @@ import hashlib
 import hmac
 import secrets
 from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -42,22 +44,20 @@ from app.domain.messaging import (
     RESET_VALID_FOR,
     STAFF_RESET_VALID_FOR,
     Channel,
+    ChannelState,
     MessageKind,
     MessageStatus,
     after_quiet_hours,
     compose,
     retry_at,
+    subject_for,
 )
 from app.domain.organization import Module
 from app.domain.portal import PortalError, Relation, Scope, link_is_active
 from app.schemas.portal_schema import PortalPreferencesWrite
+from app.services.account_mail import deliver
 from app.services.audit_service import AuditService
-from app.services.message_channels import (
-    InvalidAddress,
-    Outgoing,
-    TemporaryFailure,
-    adapter_for,
-)
+from app.services.message_channels import Outgoing, channel_state, public_link
 from app.services.organization_service import digest, modules_of
 from app.services.portal_access import PortalEntry, active_links, audit_portal
 
@@ -88,13 +88,30 @@ def preferences(db: Session, account: PortalAccountModel) -> PortalPreferenceMod
     )
 
 
+def channels_offered() -> dict[str, ChannelState]:
+    """O que a tela pode prometer: entrega de verdade, simulação do ambiente local ou nada."""
+
+    return {channel.value: channel_state(channel) for channel in Channel}
+
+
 def save_preferences(
     db: Session, account: PortalAccountModel, payload: PortalPreferencesWrite
 ) -> PortalPreferenceModel:
     chosen = preferences(db, account)
+    for channel, wanted in (
+        (Channel.EMAIL, payload.by_email),
+        (Channel.SMS, payload.by_sms),
+        (Channel.WHATSAPP, payload.by_whatsapp),
+    ):
+        already = channel.value in _channels(chosen)
+        if wanted and not already and channel_state(channel) is ChannelState.OFF:
+            raise PortalError("channel_off", "A clínica não envia avisos por este canal.")
     before = _channels(chosen)
     if payload.phone != chosen.phone:
         chosen.phone_failed_at = None
+    if payload.by_email and not chosen.by_email:
+        # Desligar e ligar de novo é como a pessoa diz que a caixa voltou a funcionar.
+        chosen.email_failed_at = None
     for name, value in payload.model_dump(exclude={"locale"}).items():
         setattr(chosen, name, value)
     if payload.locale:
@@ -130,6 +147,15 @@ def _address(
     if channel is Channel.EMAIL:
         return None if chosen.email_failed_at else account.email
     return None if chosen.phone_failed_at else chosen.phone
+
+
+@dataclass(frozen=True)
+class PortalNotice:
+    """O que sai da máquina, já fora do banco: nenhuma transação espera a resposta de ninguém."""
+
+    message_id: int
+    attempt: int
+    outgoing: Outgoing
 
 
 class MessageOutbox:
@@ -227,6 +253,7 @@ class MessageOutbox:
             channel
             for channel in map(Channel, _channels(chosen))
             if _address(account, chosen, channel)
+            and channel_state(channel) is not ChannelState.OFF
         ]
 
     def _still_reaches(
@@ -279,28 +306,29 @@ class MessageOutbox:
 
     # Saída --------------------------------------------------------------------------------
 
-    def dispatch(self) -> dict[str, int]:
-        """Passa os lembretes vencidos para a caixa e tenta tudo o que já pode sair."""
+    def dispatch(self, checkpoint: Callable[[], None]) -> dict[str, int]:
+        """Passa os lembretes vencidos para a caixa e tenta tudo o que já pode sair.
+
+        `checkpoint` confirma a transação de quem chama depois de cada passo: se o processo cair, o
+        que já saiu não sai de novo.
+        """
 
         counts = Counter(sent=0, cancelled=0, postponed=0, failed=0, without_contact=0)
         if not self.is_open():
             return dict(counts)
         self._release_reminders(datetime.now(UTC), counts)
+        checkpoint()
         # Depois dos lembretes: o que acabou de entrar na caixa já pode sair nesta passada.
-        now = datetime.now(UTC)
-        for message in self.db.scalars(
-            select(OutboundMessageModel)
-            .where(
-                OutboundMessageModel.institution_id == self.institution_id,
-                OutboundMessageModel.status == MessageStatus.PENDING.value,
-                OutboundMessageModel.due_at <= now,
-            )
-            .order_by(OutboundMessageModel.id)
-            .limit(BATCH)
-            .with_for_update(skip_locked=True, of=OutboundMessageModel)
-        ):
-            counts[self._try(message, now)] += 1
-        self.db.flush()
+        for _ in range(BATCH):
+            step = self._claim(datetime.now(UTC))
+            checkpoint()
+            if step is None:
+                break
+            if isinstance(step, PortalNotice):
+                reference, problem = deliver(step.outgoing)
+                step = self._settle(step, reference, problem, datetime.now(UTC))
+                checkpoint()
+            counts[step] += 1
         self._audit("messages.dispatched", None, **counts)
         return dict(counts)
 
@@ -335,7 +363,23 @@ class MessageOutbox:
             # Só conta quando alguém combinou o lembrete: a clínica precisa ligar.
             counts["without_contact"] += record.reminder_opt_in
 
-    def _try(self, message: OutboundMessageModel, now: datetime) -> str:
+    def _claim(self, now: datetime) -> PortalNotice | str | None:
+        """A próxima, com a tentativa já contada. Texto: o que foi decidido sem enviar."""
+
+        message = self.db.scalar(
+            select(OutboundMessageModel)
+            .where(
+                OutboundMessageModel.institution_id == self.institution_id,
+                OutboundMessageModel.status == MessageStatus.PENDING.value,
+                OutboundMessageModel.due_at <= now,
+            )
+            .order_by(OutboundMessageModel.id)
+            .limit(1)
+            .with_for_update(skip_locked=True, of=OutboundMessageModel)
+            .execution_options(populate_existing=True)
+        )
+        if message is None:
+            return None
         account = message.account
         chosen = preferences(self.db, account)
         channel, kind = Channel(message.channel), MessageKind(message.kind)
@@ -344,6 +388,7 @@ class MessageOutbox:
         problem = self._reason_to_cancel(message, chosen, now, address)
         if problem is not None:
             message.status, message.problem = MessageStatus.CANCELLED.value, problem
+            self.db.flush()
             return "cancelled"
         if not reset:
             allowed = after_quiet_hours(
@@ -351,29 +396,54 @@ class MessageOutbox:
             )
             if allowed > now:
                 message.due_at = allowed
+                self.db.flush()
                 return "postponed"
         message.attempts += 1
+        # Se o processo cair durante o envio, a próxima tentativa espera este horário.
+        message.due_at = retry_at(message.attempts, now) or as_utc(message.expires_at)
         key = message.idempotency_key + (f":{message.round}" if message.round else "")
-        try:
-            # Só o endereço novo da senha se perde aqui: uma nova tentativa gera outro.
-            reference = adapter_for(channel).send(
-                Outgoing(channel, address, self._text(message, kind), key)
+        # Só o endereço novo da senha se perde se o envio falhar: uma nova tentativa gera outro.
+        text = self._text(message, kind)
+        settings_of_clinic = self.db.get(PortalSettingsModel, self.institution_id)
+        subject = subject_for(
+            account.locale, settings_of_clinic.sender_name if settings_of_clinic else None
+        )
+        self.db.flush()
+        return PortalNotice(
+            message.id, message.attempts, Outgoing(channel, address, text, key, subject)
+        )
+
+    def _settle(
+        self, notice: PortalNotice, reference: str | None, problem: str | None, now: datetime
+    ) -> str:
+        """Guarda o resultado. Enquanto a mensagem saía, a clínica pode tê-la cancelado."""
+
+        message = self.db.scalar(
+            select(OutboundMessageModel)
+            .where(
+                OutboundMessageModel.id == notice.message_id,
+                OutboundMessageModel.institution_id == self.institution_id,
+                OutboundMessageModel.status == MessageStatus.PENDING.value,
+                OutboundMessageModel.attempts == notice.attempt,
             )
-        except InvalidAddress:
-            message.status, message.problem = MessageStatus.DEAD.value, "invalid_address"
-            self._mark_address(account, channel, now)
-            return "failed"
-        except TemporaryFailure:
-            later = retry_at(message.attempts, now)
-            message.problem = "channel_unavailable"
-            if later is None:
-                message.status = MessageStatus.DEAD.value
-                return "failed"
-            message.due_at = later
-            return "postponed"
-        message.status, message.sent_at = MessageStatus.SENT.value, now
-        message.provider_ref_sha256, message.problem = digest(reference), None
-        return "sent"
+            .with_for_update(of=OutboundMessageModel)
+            .execution_options(populate_existing=True)
+        )
+        if message is None:
+            return "sent" if problem is None else "cancelled"
+        if problem is None:
+            message.status, message.sent_at = MessageStatus.SENT.value, now
+            message.provider_ref_sha256, message.problem = digest(reference or ""), None
+            outcome = "sent"
+        elif problem == "invalid_address" or retry_at(notice.attempt, now) is None:
+            message.status, message.problem = MessageStatus.DEAD.value, problem
+            if problem == "invalid_address":
+                self._mark_address(message.account, Channel(message.channel), now)
+            outcome = "failed"
+        else:
+            message.problem, outcome = problem, "postponed"
+        self.db.flush()
+        return outcome
 
     def _reason_to_cancel(
         self,
@@ -385,6 +455,8 @@ class MessageOutbox:
         kind = MessageKind(message.kind)
         if as_utc(message.expires_at) <= now:
             return "expired"
+        if channel_state(Channel(message.channel)) is ChannelState.OFF:
+            return "channel_off"
         if message.account.blocked_at is not None or address is None:
             return "no_address"
         if kind is MessageKind.PASSWORD_RESET:
@@ -412,9 +484,7 @@ class MessageOutbox:
         link = ""
         if kind is MessageKind.PASSWORD_RESET:
             token = PasswordReset(self.db).issue(message.account)
-            # Depois do `#`: o navegador não manda esta parte a servidor nenhum.
-            base = (settings.public_url or settings.cors_origins[0]).rstrip("/")
-            link = f"{base}/portal/{self.institution_id}/senha#{token}"
+            link = public_link(f"/portal/{self.institution_id}/senha", token)
         return compose(
             kind,
             message.account.locale,
@@ -662,6 +732,8 @@ class PasswordReset:
         account.password_changed_at = now
         if reset.created_by_user_id is not None:
             account.password_reset_by_clinic_at = now
+        elif channel_state(Channel.EMAIL) is ChannelState.REAL:
+            account.email_confirmed_at = account.email_confirmed_at or now
         self.cancel(account)
         self.db.execute(
             update(PortalSessionModel)

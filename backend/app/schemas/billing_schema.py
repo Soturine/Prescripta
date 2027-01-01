@@ -61,7 +61,7 @@ class SubscriptionState(BaseModel):
 
 
 class SubscriptionRead(BaseModel):
-    provider: Literal["off", "simulated"]
+    provider: Literal["off", "simulated", "stripe"]
     subscription: SubscriptionState | None
     # Foi à página de pagamento e o fornecedor ainda não confirmou.
     waiting_checkout: str | None

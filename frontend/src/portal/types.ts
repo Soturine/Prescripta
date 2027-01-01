@@ -131,7 +131,11 @@ export type Term = {
   decided_at: string | null;
 };
 
+/** `real` envia, `simulated` só finge e `off` não existe nesta clínica. */
+export type ChannelState = "real" | "simulated" | "off";
+
 export type Preferences = {
+  channels?: Partial<Record<"email" | "sms" | "whatsapp", ChannelState>>;
   by_email: boolean;
   by_sms: boolean;
   by_whatsapp: boolean;
@@ -143,7 +147,7 @@ export type Preferences = {
   phone_failed_at: string | null;
 };
 
-export type PreferencesPayload = Omit<Preferences, "email_failed_at" | "phone_failed_at"> & { locale: string };
+export type PreferencesPayload = Omit<Preferences, "channels" | "email_failed_at" | "phone_failed_at"> & { locale: string };
 
 export type Device = { id: number; device: string; created_at: string; expires_at: string; current: boolean };
 export type Profile = { name: string; birth_date: string | null; phone: string | null; email: string | null };

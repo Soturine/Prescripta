@@ -16,7 +16,8 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `backend/app/services/message_outbox.py` e `message_channels.py`: caixa de saída e canal, só simulado.
 - `backend/app/services/finance_ledger.py`, `finance_receivables.py`, `finance_payables.py` e `finance_control.py`: livro da
   clínica. Lançamento não se altera: corrija com lançamento novo. Valor é inteiro na menor unidade.
-- `backend/app/services/subscription_service.py` e `billing_providers.py`: assinatura paga a quem opera, só simulada. Não
+- `backend/app/services/subscription_service.py` e `billing_providers.py`: assinatura paga a quem opera. Simulada, ou
+  Stripe só com chave de teste (`stripe_billing.py`); chave de produção é recusada. Não
   consulte o financeiro da clínica daqui, nem o contrário.
 - `backend/app/services/stock_service.py`: insumos por lote; separado do cadastro de medicamentos.
 - `backend/app/services/patient_functional_profile.py`: perfil funcional do paciente.

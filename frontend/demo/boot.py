@@ -97,7 +97,7 @@ clinical_document_ingestion._run_worker = read_pdf
 
 init_db()
 with SessionLocal() as session:
-    seed_demo_data(session)
+    seed_demo_data(session, globals().get("demo_locale"))
 
 # O cookie de sessão fica neste cliente: a página não consegue recebê-lo de um worker.
 client = httpx.AsyncClient(

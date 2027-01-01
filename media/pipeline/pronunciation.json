@@ -1,0 +1,18 @@
+{
+  "pt-BR": {
+    "FHIR": "fáier",
+    "PostgreSQL": "póstgres quê éle",
+    "multi-tenant": "multi ténant"
+  },
+  "en-US": {
+    "dipyrone": "/dˈIpəɹˌOn/",
+    "PostgreSQL": "/pˈOstɡɹɛsˌkjuˌɛl/",
+    "FHIR": "/fˈIəɹ/",
+    "Ana": "/ˈɑnə/"
+  },
+  "es-ES": {
+    "FHIR": "fáier",
+    "PostgreSQL": "postgres cu ele",
+    "multi-tenant": "multi ténant"
+  }
+}

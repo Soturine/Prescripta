@@ -21,7 +21,8 @@ O serviço `migrate` executa `python -m app.cli.database` uma vez antes do backe
 como dono do banco e cria o usuário `prescripta_app`, com que o backend se conecta. A senha dele vem de
 `PRESCRIPTA_RUNTIME_DATABASE_PASSWORD`; sem ela, vale a de `PRESCRIPTA_POSTGRES_PASSWORD`. Réplicas da aplicação
 não executam migração ao mesmo tempo. O backend cria somente dados fictícios quando
-`PRESCRIPTA_AUTO_SEED=true`; IA externa permanece desligada.
+`PRESCRIPTA_AUTO_SEED=true`; IA externa permanece desligada. `PRESCRIPTA_DEMO_LOCALE` (`pt-BR`, `en-US` ou `es-ES`)
+escolhe o idioma desses dados na primeira carga.
 
 ## Operação
 

@@ -8,6 +8,7 @@ on:
     paths:
       - site/**
       - docs/assets/current/**
+      - docs/assets/video/**
       - scripts/build_site.py
       - scripts/build_demo.mjs
       - backend/app/**
@@ -49,7 +50,7 @@ jobs:
         working-directory: frontend
         run: npm run demo:build && npx playwright install --with-deps chromium && npm run demo:test -- --project chromium
       - name: Build and check files and links
-        run: python scripts/build_site.py _site --with-demo
+        run: python scripts/build_site.py _site --publish
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

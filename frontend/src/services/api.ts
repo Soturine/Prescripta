@@ -1,7 +1,6 @@
 import axios, { type AxiosResponse } from "axios";
 
 import type { AuditPage, DashboardSummary } from "../types/audit";
-import type { CareTeamMembership, PatientAccessGrant } from "../types/access";
 import type {
   AICredentialPayload,
   AICredentialStatus,
@@ -150,6 +149,9 @@ export const baseURL = sameLoopbackHost(
   window.location.hostname,
 );
 
+/** O endereço que o programa de calendário lê, fora da sessão do navegador. */
+export const calendarLink = (token: string) => `${baseURL}/calendar/${token}.ics`;
+
 export const api = axios.create({
   baseURL,
   withCredentials: true,
@@ -168,7 +170,7 @@ api.interceptors.request.use((config) => {
 
 /** Só encerra a sessão quando o 401 é da sessão atual; senha errada no login não é expiração. */
 export function isSessionExpiry(status: number | undefined, url: string | undefined, epoch: number | undefined) {
-  return status === 401 && url !== "/auth/login" && epoch === sessionEpoch();
+  return status === 401 && url !== "/auth/login" && !url?.startsWith("/auth/provider/") && epoch === sessionEpoch();
 }
 
 api.interceptors.response.use(
@@ -245,49 +247,6 @@ export async function updatePatientPsychologicalContext(
   const response = await api.put<PatientPsychologicalContext>(
     `/patients/${id}/psychological-context`,
     payload,
-  );
-  return response.data;
-}
-
-export async function fetchPatientAccessGrants(patientId: number) {
-  const response = await api.get<PatientAccessGrant[]>(
-    `/access/patients/${patientId}/grants`,
-  );
-  return response.data;
-}
-
-export async function createPatientAccessGrant(
-  patientId: number,
-  payload: {
-    user_id: number;
-    capability: string;
-    purpose: string;
-    reason: string;
-  },
-) {
-  const response = await api.post<PatientAccessGrant>(
-    `/access/patients/${patientId}/grants`,
-    payload,
-  );
-  return response.data;
-}
-
-export async function revokePatientAccessGrant(
-  grantId: number,
-  reason: string,
-) {
-  const response = await api.post<PatientAccessGrant>(
-    `/access/grants/${grantId}/revoke`,
-    {
-      reason,
-    },
-  );
-  return response.data;
-}
-
-export async function fetchPatientCareTeam(patientId: number) {
-  const response = await api.get<CareTeamMembership[]>(
-    `/access/patients/${patientId}/care-team`,
   );
   return response.data;
 }

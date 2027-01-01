@@ -29,7 +29,7 @@ export default function Tabs({
         ? options.length - 1
         : (index + (event.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length;
     onChange(options[nextIndex].id);
-    document.getElementById(`tab-${options[nextIndex].id}`)?.focus();
+    strip.current?.querySelectorAll<HTMLElement>('[role="tab"]')[nextIndex]?.focus();
   }
 
   return (

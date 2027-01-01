@@ -62,6 +62,7 @@ import type {
 } from "../types/prescription";
 import type { DecisionEvidenceItem, DecisionTimelineItem, ReportPreview } from "../types/report";
 import { formatClinicalValue } from "../utils/clinicalVocabulary";
+import { formatMissing } from "../utils/clinicalAnswers";
 import { formatAdverseEffect, formatStatus } from "../utils/formatters";
 
 export default function PrescriptionCheck() {
@@ -706,7 +707,7 @@ function PatientDataConsideredCard({
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
           <h3 className="text-sm font-bold text-amber-950">{t("prescriptionCheckPage.missingData")}</h3>
           <p className="mt-2 text-sm leading-6 text-amber-950">
-            {clinicalView.missing_data.join(", ")}
+            {clinicalView.missing_data.map(formatMissing).join(", ")}
           </p>
         </div>
       ) : null}
@@ -971,7 +972,7 @@ function MissingDataCard({ mode }: { mode: MissingDataMode | null }) {
               className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900"
               key={item}
             >
-              {item}
+              {formatMissing(item)}
             </span>
           ))}
         </div>

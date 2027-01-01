@@ -5,7 +5,7 @@ prontuário sintético e à checagem de segurança. Cobrança e estoque são mó
 ([financeiro](../user-guide/finance.md) e [estoque](../user-guide/stock.md)). Convênio, nota fiscal e telemedicina estão fora do
 escopo.
 
-Os dados são fictícios. Nenhuma mensagem real sai do sistema.
+Os dados são fictícios. Só o e-mail sai de verdade, e só com servidor configurado.
 
 ## O que dá para fazer
 
@@ -79,7 +79,8 @@ horário de verão não desloca a agenda. As datas aceitas vão de 2000 a 2100.
 
 O lembrete é preparado 24 horas antes e diz só data e hora: nem serviço, nem profissional, nem unidade. Só recebe quem
 ligou um canal no [portal](../user-guide/patient-portal.md). A marca de lembrete na agenda registra a vontade do
-paciente e não substitui essa escolha. O envio usa um canal simulado, com nova tentativa e lista do que não saiu. Veja
+paciente e não substitui essa escolha. O e-mail sai quando há servidor configurado; sem ele, nada
+chega ao paciente. SMS e WhatsApp são simulados. Há nova tentativa e lista do que não saiu. Veja
 [mensagens](../operations/messages.md).
 
 ## Pedido de horário pelo paciente

@@ -146,6 +146,13 @@ describe("estoque de insumos", () => {
 });
 
 describe("assinatura do Prescripta", () => {
+  it("avisa que a página da Stripe está em modo de teste", async () => {
+    server.routes["GET /subscription"] = { ...none, provider: "stripe" };
+    show(<SubscriptionPanel />);
+    expect(await screen.findByText("Pagamento em modo de teste")).toBeVisible();
+    expect(screen.queryByText("Pagamento simulado")).toBeNull();
+  });
+
   it("diz o que muda antes de assinar e leva à página de pagamento", async () => {
     server.routes["POST /subscription/checkouts"] = { url: "/simulated-checkout/x/aberta" };
     show(<SubscriptionPanel />);

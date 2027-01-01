@@ -49,6 +49,7 @@ export default function Invitations() {
                 <p className="truncate font-bold">{item.name}</p>
                 <p className="break-all text-sm text-slate-600">{item.email}</p>
                 <p className="text-sm text-slate-600">{t("invitations.waiting", { role: formatRole(item.role), date: formatDateTime(item.expires_at) })}</p>
+                {item.mail ? <p className={item.mail === "dead" ? "text-sm font-bold text-danger" : "text-sm text-slate-600"}>{t(`invitations.mail.${item.mail}`)}</p> : null}
               </div>
               <button aria-label={t("invitations.revokeOf", { name: item.name })} className="btn-secondary" disabled={revoke.isPending} onClick={() => revoke.mutate(item.id)} type="button">{t("invitations.revoke")}</button>
             </li>
@@ -59,7 +60,7 @@ export default function Invitations() {
       <Modal description={t("invitations.modalDescription")} onClose={() => setOpen(false)} open={open} title={t("invitations.new")}>
         {invite.data ? (
           <div className="grid gap-4">
-            <InvitationLink email={invite.data.invitation.email} token={invite.data.token} />
+            <InvitationLink email={invite.data.invitation.email} emailed={invite.data.emailed} token={invite.data.token} />
             <button className="btn-primary justify-self-end" onClick={() => { setOpen(false); invite.reset(); }} type="button">{t("invitations.done")}</button>
           </div>
         ) : (

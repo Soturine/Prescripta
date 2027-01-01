@@ -64,3 +64,14 @@ it("quem não atende, ou sem o módulo, não vê nem pergunta", async () => {
   await waitFor(() => expect(container).toBeEmptyDOMElement());
   expect(server.calls).toHaveLength(0);
 });
+
+it("quem não atende por horário só vê o cartão quando há registro por assinar", async () => {
+  auth.held = ["record.read", "record.write"];
+  const { unmount } = show();
+  expect(await screen.findByRole("link", { name: "2 registros esperam sua assinatura" })).toBeInTheDocument();
+  unmount();
+  server.routes["GET /records"] = [];
+  show();
+  await waitFor(() => expect(sent("GET /records")).toHaveLength(2));
+  expect(screen.queryByRole("heading", { name: "Ainda hoje" })).toBeNull();
+});

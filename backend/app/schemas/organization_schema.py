@@ -61,6 +61,7 @@ class SessionUserRead(UserRead):
     """Quem entrou, com a organização em que está agora."""
 
     organization: OrganizationRead
+    email_confirmed: bool = False
 
 
 class OrganizationUpdate(BaseModel):
@@ -124,10 +125,14 @@ class InvitationRead(BaseModel):
     expires_at: datetime
     accepted_at: datetime | None
     revoked_at: datetime | None
+    mail: str | None = Field(
+        default=None, description="Estado do e-mail do convite. Vazio: entregue só pelo endereço."
+    )
 
 
 class InvitationIssued(BaseModel):
     invitation: InvitationRead
+    emailed: bool = Field(default=False, description="O convite também vai por e-mail.")
     token: str = Field(description="Aparece só nesta resposta.")
 
 
@@ -136,6 +141,9 @@ class InvitationToken(BaseModel):
 
 
 class InvitationAccept(InvitationToken):
+    mail_proof: str | None = Field(
+        default=None, max_length=64, description="Parte do endereço que só vai no e-mail."
+    )
     password: str = Field(min_length=8, max_length=128)
     mfa_code: MfaInput | None = None
     new_password: str | None = Field(
@@ -233,3 +241,8 @@ class PlanRead(BaseModel):
     code: str
     modules: list[Module]
     limits: dict[str, int]
+
+
+class FirstStepRead(BaseModel):
+    code: str
+    done: bool

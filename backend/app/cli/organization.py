@@ -204,7 +204,7 @@ def run(args: argparse.Namespace, db: Session) -> int:
             def change(session: Session, person: UserModel) -> None:
                 person.identity.hashed_password = hash_password(password)
                 person.identity.password_set_by_other = True
-                AccountSecurityService(session).end_sessions(person)
+                AccountSecurityService(session).close_entries(person)
 
             count = _for_person(db, args.email, "user.password_reset", change)
             done = "Senha provisória gravada e sessões encerradas"

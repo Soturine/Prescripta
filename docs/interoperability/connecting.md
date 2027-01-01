@@ -24,7 +24,7 @@ Nenhuma destas portas tem certificado de conformidade. O que foi conferido está
 2. A administração aprova em **Organização**. Antes disso o código não funciona.
 3. O outro sistema manda `Authorization: Bearer pcx_...` em cada pedido.
 
-![Pedido fictício à espera da administração, com o que o outro sistema poderá ver](../assets/current/connections.png)
+![Pedido fictício à espera da administração, com o que o outro sistema poderá ver](../assets/current/pt-BR/connections.webp)
 
 A conexão age em nome de quem a pediu. Ela vê só os pacientes dessa pessoa, perde o acesso quando a pessoa perde, não herda
 acesso de emergência e dura no máximo 365 dias. Qualquer um dos dois lados a encerra na hora. Cada leitura fica na auditoria,

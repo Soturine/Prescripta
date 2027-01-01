@@ -24,6 +24,9 @@ FORBIDDEN = (
     "visao", "documentacao", "avancada", "especificos", "condicoes", "separacao", "seguranca",
 )
 
+# Em espanhol estas formas estão certas.
+SPANISH = {"audiencia", "principio"}
+
 def files_for(path: Path | None) -> list[Path]:
     roots = [path] if path else [ROOT / item for item in TARGETS]
     found: list[Path] = []
@@ -71,6 +74,8 @@ def check(path: Path | None = None) -> list[str]:
             if re.search(r"[A-Za-zÀ-ÿ]+\?[A-Za-zÀ-ÿ?]+", scan):
                 errors.append(f"Possível caractere corrompido em {relative}:{number}")
             for word in FORBIDDEN:
+                if word in SPANISH and {"es", "es-ES"} & set(file.parts):
+                    continue
                 if re.search(rf"(?i)(?<![A-Za-z0-9_]){re.escape(word)}(?![A-Za-z0-9_])", scan):
                     errors.append(f"Termo sem acento em {relative}:{number}: '{word}'")
     return sorted(set(errors))

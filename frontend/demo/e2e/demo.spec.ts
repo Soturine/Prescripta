@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { TOURS } from "../tours";
 import { textPdf } from "./pdf";
 
 const NOTICE = "Demonstração: não digite dados reais.";
@@ -21,7 +22,6 @@ async function open(page: Page) {
 
 async function enter(page: Page, account: string, first = /^Olá,/) {
   await page.getByRole("button", { name: new RegExp(`${account}@`) }).click();
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: first })).toBeVisible();
 }
 
@@ -152,6 +152,11 @@ test("o site abre a demonstração em inglês", async ({ page }) => {
   await page.goto("./?lang=en-US");
   await expect(page.getByRole("heading", { name: "Preparing the demo" })).toBeVisible();
   await expect(page).toHaveURL(/\/demo\/$/);
+  // Os dados fictícios também nascem no idioma escolhido.
+  await page.getByRole("button", { name: /psicologia@/ }).click();
+  await expect(page.locator("header details > summary").first()).toContainText("Demo Clinic");
+  await page.locator("header details > summary").first().click();
+  await expect(page.getByRole("button", { name: /Listening Space/ })).toBeVisible();
 });
 
 test("falha no download mostra o que fazer", async ({ page }) => {
@@ -159,4 +164,59 @@ test("falha no download mostra o que fazer", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "A demonstração não abriu neste navegador" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+});
+
+for (const tour of TOURS) {
+  test(`roteiro ${tour.id}: cada passo abre a tela e mostra o ponto que o texto cita`, async ({ page }) => {
+    const problems = await open(page);
+    await page.getByRole("button", { name: "Roteiros" }).click();
+    await page.getByRole("button", { name: tour.title["pt-BR"] }).click();
+    for (const [index, step] of tour.steps.entries()) {
+      const panel = page.getByRole("region", { name: tour.title["pt-BR"] });
+      await expect(panel.getByText(step.text["pt-BR"])).toBeVisible();
+      const spot = page.locator("[data-tour-spot]");
+      await expect(spot).toBeInViewport({ ratio: 1 });
+      // Nada pode cobrir o ponto: nem o roteiro, nem o cabeçalho, nem a barra do celular.
+      await expect.poll(() => spot.evaluate((item) => {
+        const { left, top, width, height } = item.getBoundingClientRect();
+        const above = document.elementFromPoint(left + Math.min(width, 120) / 2, top + height / 2);
+        return Boolean(above && (item.contains(above) || above.contains(item)));
+      })).toBe(true);
+      await expect(page.getByRole("heading", { name: "Acesso negado" })).toHaveCount(0);
+      expect(new URL(page.url()).hash).toBe(`#${step.route}`);
+      await panel.getByRole("button", { name: index + 1 < tour.steps.length ? "Próximo" : "Concluir" }).click();
+    }
+    await expect(page.locator("[data-tour-spot]")).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("quem termina um roteiro e escolhe outro não cai em acesso negado, e o teclado fica no roteiro", async ({ page }) => {
+  await open(page);
+  for (const tour of TOURS) {
+    await page.getByRole("button", { name: "Roteiros" }).click();
+    await page.getByRole("button", { name: tour.title["pt-BR"] }).click();
+    const panel = page.getByRole("region", { name: tour.title["pt-BR"] });
+    await expect(panel.getByText(tour.steps[0].text["pt-BR"])).toBeVisible();
+    await expect(page.locator("[data-tour-spot]")).toBeVisible();
+    expect(new URL(page.url()).hash).toBe(`#${tour.steps[0].route}`);
+    await expect(page.getByRole("heading", { name: "Acesso negado" })).toHaveCount(0);
+    if (tour.steps.length > 1) await panel.getByRole("button", { name: "Próximo" }).click();
+    await expect(page.locator("[data-tour-spot]")).toBeVisible();
+    await expect(panel).toBeFocused();
+    await panel.getByRole("button", { name: "Fechar roteiro" }).click();
+  }
+});
+
+test("seguir o roteiro da médica ao pé da letra termina em bloqueio", async ({ page }) => {
+  await open(page);
+  await enter(page, "medico");
+  await go(page, "prescription-check");
+  await page.locator('[name="patient_id"]').selectOption({ index: 1 });
+  await page.locator('[name="medication_id"]').selectOption({ label: "Novalgina Demo (dipirona)" });
+  await page.locator('[name="amount"]').fill("500");
+  await page.locator('[name="frequency_per_day"]').fill("3");
+  await page.locator('[name="route"]').selectOption("oral");
+  await page.getByRole("button", { name: "Executar checagem" }).click();
+  await expect(page.getByRole("heading", { name: "Prescrição bloqueada" })).toBeVisible();
 });

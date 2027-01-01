@@ -118,3 +118,32 @@ def test_fhir_import_is_idempotent_and_rejects_key_reuse(
     conflict = client.post("/api/integrations/fhir/import-bundle", headers=headers, json=payload)
     assert conflict.status_code == 400
     assert "Idempotency key" in conflict.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (lambda b: b["entry"].append({"resource": {"resourceType": "Patient", "id": "outra"}}),
+         "one_patient"),
+        (lambda b: b["entry"].append({"resource": {"resourceType": "Claim", "id": "x"}}),
+         "unsupported"),
+        (lambda b: b.update(entry=b["entry"] * 300), "too_large"),
+        (lambda b: b.update(entry=[]), "format"),
+    ],
+)  # fmt: skip
+def test_a_refused_bundle_says_why_in_a_code_the_screen_translates(
+    client, create_test_user, auth_headers, change, code
+) -> None:
+    create_test_user(email="motivo@fhir.test", role=UserRole.FARMACEUTICO)
+    bundle = {"resourceType": "Bundle", "type": "collection", "entry": [
+        {"resource": {"resourceType": "Patient", "id": "p1"}}]}  # fmt: skip
+    change(bundle)
+    refused = client.post(
+        "/api/integrations/fhir/import-bundle",
+        headers=auth_headers("motivo@fhir.test", "Admin@12345"),
+        json={"bundle": bundle, "consent_confirmed": True, "purpose": "Teste ficticio",
+              "authorized_by": "Eva Ficticia", "source_system": "teste",
+              "idempotency_key": "recusa-ficticia"},
+    )  # fmt: skip
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["detail"]["code"] == code

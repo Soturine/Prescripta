@@ -21,10 +21,13 @@ services:
   backend:
     environment: *staging-environment
     # Só o proxy alcança esta porta, então o endereço de origem que ele informa é confiável.
-    command: ["--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+    command: ["--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*", "--no-access-log"]
     ports: !reset []
 
   webhooks:
+    environment: *staging-environment
+
+  messages:
     environment: *staging-environment
 
   frontend:

@@ -55,7 +55,7 @@ O sistema é demonstrativo, usa dados sintéticos e não deve ser usado em atend
 - [Níveis de validação](testing/validation-levels.md), [CI e release](testing/ci-and-release-gates.md) e
   [leitura de documentos](validation/document-reading.md)
 - [Dependências](dependencies/dependabot-policy.md), [scripts de instalação](security/package-install-scripts.md) e
-  [imagens da documentação](assets/README.md)
+  [imagens da documentação](assets/README.md) e [vídeos narrados](../media/README.md)
 
 ## Operar
 

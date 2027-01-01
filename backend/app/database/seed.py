@@ -33,6 +33,7 @@ from app.database.models import (
     PatientFunctionalProfileModel,
     PatientIdentifierModel,
     PatientModel,
+    PharmacyInterventionModel,
     ResearchStudyModel,
     SpecialtyModel,
     UserModel,
@@ -43,6 +44,7 @@ from app.database.portal_models import (
     PortalSettingsModel,
 )
 from app.database.record_models import ClinicalRecordModel, RecordTemplateModel
+from app.database.seed_texts import say, speak
 from app.database.stock_models import StockItemModel
 from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.billing import Interval
@@ -102,6 +104,7 @@ from app.services.research_service import ResearchService
 from app.services.stock_service import StockService
 from app.services.subscription_service import SubscriptionPlatform
 
+SEED_LOCALES = ("pt-BR", "en-US", "es-ES")
 DEMO_INSTITUTION = "demo"
 SECOND_INSTITUTION = "espaco-escuta"
 # Pessoa fictícia que entra no portal da clínica de demonstração.
@@ -115,10 +118,11 @@ BULARIO_URL = "https://consultas.anvisa.gov.br/#/bulario/"
 DCB_URL = "https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/dcb"
 
 
-def seed_demo_data(db: Session) -> None:
+def seed_demo_data(db: Session, locale: str | None = None) -> None:
+    """Carga da demonstração. O idioma vale na primeira vez; depois, segue o da clínica gravada."""
     act_for_institution(db, DEMO_INSTITUTION)
     declare(db, platform="on")
-    _seed_institution(db)
+    _seed_institution(db, locale)
     ingredients = _seed_active_ingredients(db)
     _seed_drug_products(db, ingredients)
     _seed_knowledge_sources(db, ingredients)
@@ -1504,7 +1508,7 @@ def _seed_users(db: Session) -> None:
             db.add(
                 UserModel(
                     identity=IdentityModel(email=email, hashed_password=hash_password(password)),
-                    name=name,
+                    name=say(name),
                     email=email,
                     role=role.value,
                     profession=profession.value,
@@ -1545,11 +1549,17 @@ def _demo_user(db: Session, email: str) -> UserModel | None:
     )
 
 
-def _seed_institution(db: Session) -> None:
-    if db.get(InstitutionModel, DEMO_INSTITUTION) is None:
+def _seed_institution(db: Session, locale: str | None) -> None:
+    institution = db.get(InstitutionModel, DEMO_INSTITUTION)
+    locale = institution.locale if institution else locale if locale in SEED_LOCALES else "pt-BR"
+    speak(locale)
+    if institution is None:
         db.add(
             InstitutionModel(
-                id=DEMO_INSTITUTION, name="Clínica Demonstração", kind="multiprofessional"
+                id=DEMO_INSTITUTION,
+                name=say("Clínica Demonstração"),
+                kind="multiprofessional",
+                locale=locale,
             )
         )
         db.flush()
@@ -1565,9 +1575,10 @@ def _seed_second_clinic(db: Session) -> None:
     db.add(
         InstitutionModel(
             id=SECOND_INSTITUTION,
-            name="Espaço Escuta (fictício)",
+            name=say("Espaço Escuta (fictício)"),
             kind="psychology",
             plan="practice",
+            locale=db.get(InstitutionModel, DEMO_INSTITUTION).locale,
         )
     )
     db.flush()
@@ -1581,10 +1592,10 @@ def _seed_second_clinic(db: Session) -> None:
         for identity, member_name, role in (
             (
                 IdentityModel(email=email, hashed_password=hash_password(password)),
-                name,
+                say(name),
                 UserRole.ADMIN,
             ),
-            (psychologist, "Psicologia demo", UserRole.PSICOLOGO),
+            (psychologist, say("Psicologia demo"), UserRole.PSICOLOGO),
         ):
             if identity is not None:
                 db.add(
@@ -1645,20 +1656,18 @@ def _seed_records(db: Session) -> None:
     if author is None or patient is None:
         return
     service = ClinicalRecordService(db, author)
-    template = next(
-        item for item in service.templates() if item.profession == author.profession
-    )
+    template = next(item for item in service.templates() if item.profession == author.profession)
     record = service.create(patient.id, RecordCreate(template_id=template.id))
     service.save(
         record.id,
         RecordDraft(
             answers={
-                "queixa": "Relato fictício: cansa ao subir dois lances de escada.",
+                "queixa": say("Relato fictício: cansa ao subir dois lances de escada."),
                 "dor": True,
                 "dor_intensidade": 3,
-                "dor_local": "Joelho direito",
-                "condutas": "Registro fictício de exercícios orientados.",
-                "plano": "Rever em duas semanas.",
+                "dor_local": say("Joelho direito"),
+                "condutas": say("Registro fictício de exercícios orientados."),
+                "plano": say("Rever em duas semanas."),
             },
             expected_version=record.version,
         ),
@@ -1694,7 +1703,7 @@ def _seed_portal(db: Session) -> None:
         PortalSettingsModel(
             institution_id=DEMO_INSTITUTION,
             cancel_notice_hours=24,
-            contact="Recepção fictícia, segunda a sexta, das 8h às 18h.",
+            contact=say("Recepção fictícia, segunda a sexta, das 8h às 18h."),
         )
     )
     name, email, password = PORTAL_ACCOUNT
@@ -1704,14 +1713,19 @@ def _seed_portal(db: Session) -> None:
         email=email,
         name=name,
         hashed_password=hash_password(password),
-        locale="pt-BR",
+        locale=db.get(InstitutionModel, DEMO_INSTITUTION).locale,
     )
     own, other = patients
     db.add(account)
     db.flush()
     for patient, relation, basis, valid_until in (
         (own, Relation.SELF, None, None),
-        (other, Relation.AUTHORIZED, "Autorização fictícia assinada", now + timedelta(days=90)),
+        (
+            other,
+            Relation.AUTHORIZED,
+            say("Autorização fictícia assinada"),
+            now + timedelta(days=90),
+        ),
     ):
         db.add(
             PortalLinkModel(
@@ -1729,13 +1743,15 @@ def _seed_portal(db: Session) -> None:
     PortalDesk(db, admin).publish_term(
         PortalTermPublish(
             kind=TermKind.NOTICE,
-            title="Como cuidamos dos seus dados",
-            purpose="Explicar o que o portal mostra e quem vê",
+            title=say("Como cuidamos dos seus dados"),
+            purpose=say("Explicar o que o portal mostra e quem vê"),
             body=(
-                "Texto fictício, só para demonstração. O portal mostra os seus horários e o que a "
-                "clínica liberou para você. O que você envia é lido por uma pessoa da equipe antes "
-                "de entrar no prontuário. Você pode pedir correção, cópia ou exclusão dos dados a "
-                "qualquer momento, e uma pessoa responde."
+                say(
+                    "Texto fictício, só para demonstração. O portal mostra os seus horários e o "
+                    "que a clínica liberou para você. O que você envia é lido por uma pessoa da "
+                    "equipe antes de entrar no prontuário. Você pode pedir correção, cópia ou "
+                    "exclusão dos dados a qualquer momento, e uma pessoa responde."
+                )
             ),
         )
     )
@@ -1752,8 +1768,10 @@ def _seed_portal(db: Session) -> None:
     sharing.share(
         PortalShareCreate(
             patient_id=own.id,
-            title="Para a próxima sessão",
-            text="Orientação fictícia: venha com roupa confortável e traga os exames que tiver.",
+            title=say("Para a próxima sessão"),
+            text=say(
+                "Orientação fictícia: venha com roupa confortável e traga os exames que tiver."
+            ),
         )
     )
 
@@ -1798,6 +1816,20 @@ def _seed_demo_patient_access(db: Session) -> None:
                     )
 
 
+def _at(day: date, clock: time, tz: ZoneInfo) -> datetime:
+    return datetime.combine(day, clock, tzinfo=tz)
+
+
+def _busy_hour(now: datetime) -> datetime:
+    """A próxima meia hora, dentro do expediente: a agenda de hoje tem passado e futuro."""
+
+    half = now.replace(minute=0, second=0, microsecond=0) + timedelta(
+        minutes=30 * (now.minute // 30 + 1)
+    )
+    opening, closing = half.replace(hour=9, minute=0), half.replace(hour=16, minute=0)
+    return max(opening, min(half, closing)) if half.day == now.day else closing - timedelta(days=1)
+
+
 def _seed_clinic(db: Session) -> None:
     """Agenda sintética relativa ao dia da primeira carga; não gera dado clínico nem de pesquisa."""
 
@@ -1814,7 +1846,7 @@ def _seed_clinic(db: Session) -> None:
                         "psicologia@prescripta.local",
                         "recepcao@prescripta.local",
                     ]
-                )
+                ),
             )
         )
     }
@@ -1823,25 +1855,26 @@ def _seed_clinic(db: Session) -> None:
         return
     tz = ZoneInfo("America/Sao_Paulo")
     location = ClinicLocationModel(
-        institution_id="demo", name="Unidade Central (fictícia)", timezone=tz.key
+        institution_id="demo", name=say("Unidade Central (fictícia)"), timezone=tz.key
     )
     consultation = ClinicServiceModel(
-        institution_id="demo", name="Consulta", duration_minutes=30, buffer_minutes=10
+        institution_id="demo", name=say("Consulta"), duration_minutes=30, buffer_minutes=10
     )
     follow_up = ClinicServiceModel(
-        institution_id="demo", name="Retorno", duration_minutes=20, buffer_minutes=0
+        institution_id="demo", name=say("Retorno"), duration_minutes=20, buffer_minutes=0
     )
     db.add_all([location, consultation, follow_up])
     db.flush()
-    db.add(ClinicResourceModel(institution_id="demo", location_id=location.id, name="Sala 1"))
+    db.add(ClinicResourceModel(institution_id="demo", location_id=location.id, name=say("Sala 1")))
     today = datetime.now(tz).date()
     doctor, psychologist, reception = (
         users["medico@prescripta.local"],
         users["psicologia@prescripta.local"],
         users["recepcao@prescripta.local"],
     )
+    # Aberta hoje mesmo no fim de semana: quem abre a demonstração no sábado também vê a agenda.
     for practitioner in (doctor, psychologist):
-        for weekday in range(5):
+        for weekday in sorted({*range(5), today.weekday()}):
             for start, end in ((time(8), time(12)), (time(13), time(18))):
                 db.add(
                     ClinicAvailabilityModel(
@@ -1866,15 +1899,31 @@ def _seed_clinic(db: Session) -> None:
     )
     db.add(weekly)
     db.flush()
-    for patient, practitioner, service, clock, status, position in (
-        (patients[0], doctor, consultation, time(9), "scheduled", None),
-        (patients[1], doctor, follow_up, time(10), "confirmed", None),
-        (patients[1], psychologist, consultation, time(14), "scheduled", None),
-        (patients[0], psychologist, follow_up, time(15), "requested", None),
-        *((patients[0], psychologist, consultation, time(16), "scheduled", n) for n in range(1, 5)),
+    now = _busy_hour(datetime.now(tz))
+    soon, later = now + timedelta(minutes=30), now + timedelta(minutes=90)
+    for patient, practitioner, service, start, status, position in (
+        (patients[0], doctor, consultation, now - timedelta(minutes=30), "checked_in", None),
+        (patients[1], doctor, follow_up, soon, "confirmed", None),
+        (patients[0], doctor, follow_up, later, "scheduled", None),
+        (patients[1], psychologist, consultation, now - timedelta(minutes=30), "checked_in", None),
+        (patients[0], psychologist, consultation, soon, "confirmed", None),
+        (patients[0], doctor, consultation, _at(day, time(9), tz), "scheduled", None),
+        (patients[1], doctor, follow_up, _at(day, time(10), tz), "confirmed", None),
+        (patients[1], psychologist, consultation, _at(day, time(14), tz), "scheduled", None),
+        (patients[0], psychologist, follow_up, _at(day, time(15), tz), "requested", None),
+        *(
+            (
+                patients[0],
+                psychologist,
+                consultation,
+                _at(day + timedelta(weeks=number - 1), time(16), tz),
+                "scheduled",
+                number,
+            )
+            for number in range(1, 5)
+        ),
     ):
-        date_ = day + timedelta(weeks=(position or 1) - 1)
-        starts_at = datetime.combine(date_, clock, tzinfo=tz).astimezone(UTC)
+        starts_at = start.astimezone(UTC)
         ends_at = starts_at + timedelta(minutes=service.duration_minutes)
         appointment = ClinicAppointmentModel(
             institution_id="demo",
@@ -1935,7 +1984,7 @@ def _seed_money(db: Session) -> None:
     patients = list(db.scalars(select(PatientModel).order_by(PatientModel.id).limit(2)))
     if (
         None in (admin, doctor, psychologist, reception, location)
-        or not {"Consulta", "Retorno"} <= services.keys()
+        or not {say("Consulta"), say("Retorno")} <= services.keys()
         or len(patients) < 2
     ):
         return
@@ -1943,7 +1992,7 @@ def _seed_money(db: Session) -> None:
     today = datetime.now(tz).date()
     visited = today - timedelta(days=14)
     desk = Receivables(db, admin)
-    for name, amount in (("Consulta", 15_000), ("Retorno", 8_000)):
+    for name, amount in ((say("Consulta"), 15_000), (say("Retorno"), 8_000)):
         desk.set_price(
             PriceWrite(
                 service_id=services[name].id, amount=amount, valid_from=today - timedelta(days=60)
@@ -1951,9 +2000,9 @@ def _seed_money(db: Session) -> None:
         )
     visits = []
     for patient, practitioner, name, clock in (
-        (patients[0], psychologist, "Consulta", time(9)),
-        (patients[1], doctor, "Consulta", time(10)),
-        (patients[0], doctor, "Retorno", time(11)),
+        (patients[0], psychologist, say("Consulta"), time(9)),
+        (patients[1], doctor, say("Consulta"), time(10)),
+        (patients[0], doctor, say("Retorno"), time(11)),
     ):
         starts_at = datetime.combine(visited, clock, tzinfo=tz).astimezone(UTC)
         ends_at = starts_at + timedelta(minutes=services[name].duration_minutes)
@@ -1967,16 +2016,21 @@ def _seed_money(db: Session) -> None:
         db.flush()
         db.add(
             ClinicAppointmentEventModel(
-                appointment_id=visit.id, action="create", to_status="completed",
-                details={"origin": "demo_seed"}, actor_user_id=reception.id,
+                appointment_id=visit.id,
+                action="create",
+                to_status="completed",
+                details={"origin": "demo_seed"},
+                actor_user_id=reception.id,
             )  # fmt: skip
         )
         visits.append(visit)
     for visit, paid in zip(visits[:2], (15_000, 5_000), strict=True):
         charge = desk.create(
             ChargeCreate(
-                patient_id=visit.patient_id, issued_on=visited,
-                due_on=today - timedelta(days=7), lines=[ChargeLineWrite(appointment_id=visit.id)],
+                patient_id=visit.patient_id,
+                issued_on=visited,
+                due_on=today - timedelta(days=7),
+                lines=[ChargeLineWrite(appointment_id=visit.id)],
             ),  # fmt: skip
             None,
         )
@@ -1986,22 +2040,25 @@ def _seed_money(db: Session) -> None:
     bills = Payables(db, admin)
     bills.set_rule(
         PayoutRuleWrite(
-            practitioner_id=psychologist.id, percent=Decimal(60),
+            practitioner_id=psychologist.id,
+            percent=Decimal(60),
             valid_from=today - timedelta(days=60),
         )  # fmt: skip
     )
     bills.create(
         BillCreate(
-            payee_name="Imobiliária fictícia", category="rent", amount=120_000,
+            payee_name=say("Imobiliária fictícia"),
+            category="rent",
+            amount=120_000,
             due_on=today + timedelta(days=5),
         ),  # fmt: skip
         None,
     )
     stock = StockService(db, admin)
     for sku, name, unit, minimum, lot, quantity in (
-        ("LUVA-M", "Luva de procedimento M", "caixas", 10, "EX-101", 4),
-        ("GAZE-10", "Gaze 10 cm", "pacotes", 20, "EX-202", 60),
-        ("PAPEL-MACA", "Papel para maca", "rolos", 5, "EX-303", 12),
+        ("LUVA-M", say("Luva de procedimento M"), say("caixas"), 10, "EX-101", 4),
+        ("GAZE-10", say("Gaze 10 cm"), say("pacotes"), 20, "EX-202", 60),
+        ("PAPEL-MACA", say("Papel para maca"), say("rolos"), 5, "EX-303", 12),
     ):
         item = stock.save(StockItemWrite(sku=sku, name=name, unit=unit, minimum=minimum))
         stock.enter(
@@ -2066,8 +2123,8 @@ def _seed_workflows(db: Session) -> None:
         protocol = protocol_service.create_protocol(
             InstitutionalClinicalProtocolCreate(
                 code="nursing-primary-care",
-                name="Protocolo demonstrativo de enfermagem",
-                program="segurança medicamentosa sintética",
+                name=say("Protocolo demonstrativo de enfermagem"),
+                program=say("segurança medicamentosa sintética"),
             ),
             admin,
         )
@@ -2112,7 +2169,7 @@ def _seed_workflows(db: Session) -> None:
                         "terminology_system": "CID-10",
                         "terminology_version": "2026-demo",
                         "condition_code": "E11-DEMO",
-                        "label": "Condição metabólica sintética",
+                        "label": say("Condição metabólica sintética"),
                     }
                 ],
                 credentials=[
@@ -2160,43 +2217,57 @@ def _seed_workflows(db: Session) -> None:
     }
     db.flush()
 
-    PharmacyWorkflowService(db).create_intervention(
-        PharmacyInterventionCreate(
-            patient_id=patient.id,
-            medication_id=medication.id,
-            intervention_type="dose",
-            severity="moderate",
-            priority="priority",
-            problem="Dose sintética requer conferência humana independente.",
-            recommendation="Revisar a dimensão e a unidade com o prescritor demonstrativo.",
-            source_refs=["fixture:pharmacy-intervention:v1"],
-            dose_snapshot={"value": "100", "unit": "mg", "demo_only": True},
-            idempotency_key="seed-pharmacy-dose-001",
-            cosignature_required=False,
-        ),
-        pharmacist,
-    )
+    # Só na primeira carga: depois disso a clínica pode ter mudado de idioma.
+    if (
+        db.scalar(
+            select(PharmacyInterventionModel.id).where(
+                PharmacyInterventionModel.institution_id == pharmacist.institution_id,
+                PharmacyInterventionModel.idempotency_key == "seed-pharmacy-dose-001",
+            )
+        )
+        is None
+    ):
+        PharmacyWorkflowService(db).create_intervention(
+            PharmacyInterventionCreate(
+                patient_id=patient.id,
+                medication_id=medication.id,
+                intervention_type="dose",
+                severity="moderate",
+                priority="priority",
+                problem=say("Dose sintética requer conferência humana independente."),
+                recommendation=say(
+                    "Revisar a dimensão e a unidade com o prescritor demonstrativo."
+                ),
+                source_refs=["fixture:pharmacy-intervention:v1"],
+                dose_snapshot={"value": "100", "unit": "mg", "demo_only": True},
+                idempotency_key="seed-pharmacy-dose-001",
+                cosignature_required=False,
+            ),
+            pharmacist,
+        )
 
     timeline_specs = (
         {
             "event_type": "diagnosis",
-            "title": "Condição metabólica sintética",
-            "summary": "Diagnóstico fictício para validar o motor agregado de coortes.",
+            "title": say("Condição metabólica sintética"),
+            "summary": say("Diagnóstico fictício para validar o motor agregado de coortes."),
             "source_ref": "seed:timeline:diagnosis:001",
             "concept_system": "CID-10",
             "concept_code": "E11-DEMO",
-            "concept_label": "Condição metabólica sintética",
+            "concept_label": say("Condição metabólica sintética"),
             "event_date": datetime.now(UTC) - timedelta(days=45),
             "payload": {"demo_only": True},
         },
         {
             "event_type": "measurement",
-            "title": "Medição sintética para Data Quality",
-            "summary": "Fixture intencional com unidade desconhecida; não é dado clínico real.",
+            "title": say("Medição sintética para Data Quality"),
+            "summary": say(
+                "Fixture intencional com unidade desconhecida; não é dado clínico real."
+            ),
             "source_ref": "seed:timeline:measurement:001",
             "concept_system": "LOINC",
             "concept_code": "LOINC-DEMO-088",
-            "concept_label": "Medição sintética",
+            "concept_label": say("Medição sintética"),
             "event_date": datetime.now(UTC) - timedelta(days=10),
             "payload": {"amount": 42, "unit": "demo-unknown-unit", "demo_only": True},
         },
@@ -2236,13 +2307,15 @@ def _seed_workflows(db: Session) -> None:
     research_service = ResearchService(db)
     study = research_service.create_study(
         ResearchStudyCreate(
-            title="Estudo sintético de segurança medicamentosa",
+            title=say("Estudo sintético de segurança medicamentosa"),
             slug="seguranca-medicamentosa-sintetica",
-            description="Vertical slice demonstrativo e reprodutível, sem dados reais.",
+            description=say("Vertical slice demonstrativo e reprodutível, sem dados reais."),
             research_question=(
-                "Qual é o perfil agregado da condição sintética entre pacientes adultos demo?"
+                say("Qual é o perfil agregado da condição sintética entre pacientes adultos demo?")
             ),
-            objective="Demonstrar coorte, attrition, provenance e Data Quality determinísticos.",
+            objective=say(
+                "Demonstrar coorte, attrition, provenance e Data Quality determinísticos."
+            ),
             design="retrospective_cohort",
             data_source_classification="synthetic",
         ),
@@ -2251,10 +2324,10 @@ def _seed_workflows(db: Session) -> None:
     study_protocol = research_service.create_protocol_version(
         study.id,
         StudyProtocolVersionCreate(
-            population={"description": "Pacientes adultos exclusivamente sintéticos"},
-            exposure={"description": "Condição codificada na timeline demo"},
-            comparator={"description": "Sem comparação causal"},
-            outcome={"description": "Presença agregada do evento sintético"},
+            population={"description": say("Pacientes adultos exclusivamente sintéticos")},
+            exposure={"description": say("Condição codificada na timeline demo")},
+            comparator={"description": say("Sem comparação causal")},
+            outcome={"description": say("Presença agregada do evento sintético")},
             index_date={"event": "data_snapshot_marker"},
             washout={"days": 0},
             follow_up={"days": 90},
@@ -2264,7 +2337,7 @@ def _seed_workflows(db: Session) -> None:
             covariates=[],
             missing_data_strategy={"strategy": "report_missingness"},
             statistical_plan={"methods": ["descriptive_only"]},
-            limitations=["Fixture sem validade clínica ou externa."],
+            limitations=[say("Fixture sem validade clínica ou externa.")],
             source_refs=["synthetic-dataset:prescripta:v1"],
         ),
         researcher,
@@ -2279,7 +2352,7 @@ def _seed_workflows(db: Session) -> None:
     )
     concept = research_service.create_concept_set(
         ConceptSetCreate(
-            name="Condição metabólica sintética",
+            name=say("Condição metabólica sintética"),
             domain="condition",
             terminology_versions={"CID-10": "2026-demo"},
             include_descendants=False,
@@ -2291,7 +2364,7 @@ def _seed_workflows(db: Session) -> None:
                     "terminology_system": "CID-10",
                     "terminology_version": "2026-demo",
                     "concept_code": "E11-DEMO",
-                    "label": "Condição metabólica sintética",
+                    "label": say("Condição metabólica sintética"),
                     "excluded": False,
                 }
             ],
@@ -2311,7 +2384,7 @@ def _seed_workflows(db: Session) -> None:
     cohort = research_service.create_cohort_version(
         study.id,
         CohortDefinitionCreate(
-            name="Adultos com condição sintética",
+            name=say("Adultos com condição sintética"),
             definition={
                 "schema_version": "2",
                 "inclusion": {
@@ -2321,13 +2394,13 @@ def _seed_workflows(db: Session) -> None:
                             "criterion": "age",
                             "operator": "gte",
                             "value": 18,
-                            "label": "Adultos",
+                            "label": say("Adultos"),
                         },
                         {
                             "criterion": "condition",
                             "operator": "exists",
                             "concept_set_version_id": concept_version_id,
-                            "label": "Condição metabólica sintética",
+                            "label": say("Condição metabólica sintética"),
                         },
                     ],
                 },
@@ -2347,14 +2420,14 @@ def _seed_workflows(db: Session) -> None:
     outcome = research_service.create_outcome(
         study.id,
         OutcomeDefinitionCreate(
-            name="Condição sintética em até 90 dias",
+            name=say("Condição sintética em até 90 dias"),
             domain="condition",
             concept_set_version_ids=[concept_version_id],
             event_qualification={"minimum_events": 1},
             observation_window={"after_index_days": 90},
             temporal_relationship="after_index",
             source_refs=["synthetic-dataset:prescripta:v1"],
-            limitations=["Outcome demonstrativo sem validação clínica."],
+            limitations=[say("Outcome demonstrativo sem validação clínica.")],
         ),
         researcher,
     )
@@ -2377,7 +2450,7 @@ def _seed_workflows(db: Session) -> None:
         study.id,
         AnalysisPlanCreate(
             cohort_run_id=cohort_run.id,
-            objectives=["Descrever a população sintética elegível."],
+            objectives=[say("Descrever a população sintética elegível.")],
             variables=[
                 {"name": "age_years", "type": "numeric"},
                 {"name": "sex", "type": "categorical"},
@@ -2414,7 +2487,7 @@ def _seed_workflows(db: Session) -> None:
             ],
             output_specification={"small_cell_threshold": 5, "aggregate_only": True},
             source_refs=["synthetic-dataset:prescripta:v1"],
-            limitations=["Fixture sintética sem validade clínica ou externa."],
+            limitations=[say("Fixture sintética sem validade clínica ou externa.")],
         ),
         researcher,
     )

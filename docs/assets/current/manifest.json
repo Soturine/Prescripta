@@ -1,336 +1,2214 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "generator": "scripts/capture-current-assets.mjs",
   "assets": [
     {
-      "file": "account-security.png",
-      "bytes": 122360,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "896ef1cd9fc5c759c041c3aa7afb56471445ddc604f6f34c67e65914777068b0"
+      "file": "en-US/account-security.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/account/security",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 79728,
+      "sha256": "fe01f7376dbde220bdd0c6d1b104aa11a6774a8cb5bb09f52cb85fa4f814cec2"
     },
     {
-      "file": "ai-settings.png",
-      "bytes": 181434,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "df407e6f5e66ab17ec9431b38987315346b770f74c0c6f2076745689e1e90ebd"
+      "file": "en-US/ai-settings.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/settings/ai",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 110838,
+      "sha256": "22b2a7fadbb35bacfd0ab6a4d15164662aea40d3d207587ce27be6ed6b1a3123"
     },
     {
-      "file": "audit.png",
-      "bytes": 202161,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "6d836684e65e62219b6b0d05ab2d2e617edfcf2c980da4b25159a7e1eac15bdd"
+      "file": "en-US/audit.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "auditor",
+      "route": "/audit",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 100554,
+      "sha256": "8985074cd67581564ddbc95bd5fd590c580225c0f434cff16866532b1d83020f"
     },
     {
-      "file": "clinical-abstention.png",
-      "bytes": 146153,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "28c41102aea8e384314733c526528972f7838e92a92539cc1dd55184dd42611e"
+      "file": "en-US/clinical-abstention.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 97286,
+      "sha256": "ec81094c55a024371aa4cf396250eeaf9796f6b07c0f9d4b517c22271f7171fe"
     },
     {
-      "file": "clinical-check.png",
-      "bytes": 162492,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "acd35cbc7943a7d2583f51de63062a80b422fe58d90970b48e93b160b1e4d567"
+      "file": "en-US/clinical-check.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 106564,
+      "sha256": "89e37d21f81963e55a5cef810f089b03b07ff4b64ff79214c2cf6f5291eb15fc"
     },
     {
-      "file": "clinical-record.png",
-      "bytes": 91829,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "5f6d3c067d2ce6eb8d3a9c4f3ef8b6d29c54f35bca1f8b1df286b2071eff4834"
+      "file": "en-US/clinical-record.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "fisioterapia",
+      "route": "/records/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 72398,
+      "sha256": "7cd1715de3f09c5a724a309cf5cf0bed431241b591d2c36d2efea69a4d5b3e67"
     },
     {
-      "file": "clinical-result.png",
-      "bytes": 153731,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "8c93f5fbbcd4329f032cd579606b2e511a66eb86e35310488d5255959975556e"
+      "file": "en-US/clinical-result.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 107892,
+      "sha256": "66e48f21d4d42297e661922f601718bde90f0ed5a7ac75c03b130062ea9110d5"
     },
     {
-      "file": "connections.png",
-      "bytes": 146591,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "2bac1fe77ac4bcf16dc3b45e371fbf5e7c9477e49aef0cf6255cd7f9c1c7b241"
+      "file": "en-US/connections.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 93866,
+      "sha256": "70b578fc7f7fdbca8aa674a413969823edb8d8af91f5a28674e8feca1c473ffa"
     },
     {
-      "file": "dashboard-dark.png",
-      "bytes": 154895,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "54000790a6b6b88c398079c1452fc66a5e5936f34b7b22c222bae46e377551bd"
+      "file": "en-US/dashboard-dark.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "dark",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 93468,
+      "sha256": "84a5a040eda0dd026abf906d332374034c1aa5424cfdb0a6686db9e6db686d25"
     },
     {
-      "file": "dashboard-en-US.png",
-      "bytes": 144831,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "d342aa57b3c0020a694721413d4e27e134d50e8df83495dadc6d9f1e81b4031d"
+      "file": "en-US/dashboard.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 96616,
+      "sha256": "7a17bde72012addc20ee7d594714d670fcf5a20dd16f86cb2b8fc353fdda0910"
     },
     {
-      "file": "dashboard-es-ES.png",
-      "bytes": 157898,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "16ed64e1a671b366a7ec8a6cee67f9da4f6be5e6901311b93b3f8a03f360b0bd"
+      "file": "en-US/document-review.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 94710,
+      "sha256": "9e48a246f8f7e702fa8d020eb6fa82ef7ad96b5cdb9d581775835228c4f737a9"
     },
     {
-      "file": "dashboard.png",
-      "bytes": 153228,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "b4c66ff778ec1e4689cf580ca510e5ab6c6bf7dde8993ed275819eae61faeb60"
+      "file": "en-US/empty-state.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "owner",
+      "route": "/stock",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 60808,
+      "sha256": "7311a847c049864f6612380909e739b454d1318478144f74dda236c7860ba640"
     },
     {
-      "file": "document-review.png",
-      "bytes": 154199,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "625e55553eb1e68c0dd46261eb2edd2d0bafa00bde5c54a3a3bd9e53147637e8"
+      "file": "en-US/error-state.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 63950,
+      "sha256": "3daef14f3bef171de8b3bf825f296f7ed61ea5b1149c7d1940b06925d6b670c4"
     },
     {
-      "file": "evidence.png",
-      "bytes": 110748,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "62dc30a0fe6d6d0cbe42bb15a9f4fd77ed2820673b29fdeae7c40c6005c8c09f"
+      "file": "en-US/evidence.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/evidence",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 68608,
+      "sha256": "eb179b177fcabe897296e4d35276d55becec9fac988df4c31cb4cc3a39d15303"
     },
     {
-      "file": "finance-charge.png",
-      "bytes": 136306,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "692786a1fa9885407a126c2e651d097def707d4471d3c05e383ccde3b94c618c"
+      "file": "en-US/finance-charge.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/finance?tab=charges",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 68182,
+      "sha256": "f76dc8b20742bfd80855461e00730020d9cdb85a41e85a901edb5bfc22adb3c5"
     },
     {
-      "file": "finance-report.png",
-      "bytes": 147927,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "4bbcf32ebaaddb9a0b3c2832ed434c792a7b15aa3fda093146f54e1c4efaad0d"
+      "file": "en-US/finance-report.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/finance?tab=reports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 95390,
+      "sha256": "6431e8c4b8e351425cd69ebc424a79921c5b28aec67af952dc7a0f8f013209be"
     },
     {
-      "file": "login.png",
-      "bytes": 113766,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "2bccf68df3d17c7d471b0ab3923081b1a781530ff462e740b5eb4120c15b5876"
+      "file": "en-US/first-steps.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "owner",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 102414,
+      "sha256": "c78907ffcc800fd00e9008fb728911207d8cb1a8a1093438d5a39d9fd9e17b14"
     },
     {
-      "file": "medications.png",
-      "bytes": 181479,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "04c67966a7b779e6045cef06c630ac5d256e6a879221b356489afcee4f3def8e"
+      "file": "en-US/forgot-password.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": null,
+      "route": "/forgot-password",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 28566,
+      "sha256": "e873c507970ad08265eefc77f14b875d7ae769d1dec6437151e041239d94a500"
     },
     {
-      "file": "mobile-navigation.png",
-      "bytes": 54349,
-      "width": 390,
-      "height": 844,
-      "sha256": "c6bc3d2c2aa4a75a80d9507bfd72950cdf144e9f305a9ea018df1c14651d6f8a"
+      "file": "en-US/login.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": null,
+      "route": "/login",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 99422,
+      "sha256": "9d52fbe723bf9ba915eb48413c22c7acadff4ea7722699ed6dd989a79a885632"
     },
     {
-      "file": "mobile-schedule.png",
-      "bytes": 58437,
-      "width": 390,
-      "height": 844,
-      "sha256": "88db8d844ecc890db319229378b18535ceb61885f868b65c6bd0e563e1a90b22"
+      "file": "en-US/medications.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/medications",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 119460,
+      "sha256": "7780d1872a18975f2defb4a2d273bd52a1055625fde554bc2d67c4d4f3557649"
     },
     {
-      "file": "organization-switch.png",
-      "bytes": 158576,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "d9392626c991b96ba2aca59a1f87d2687ce4d9d54b880c9a319b341168bc3245"
+      "file": "en-US/mobile-navigation.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 780,
+      "height": 1688,
+      "bytes": 34476,
+      "sha256": "f7b409cf1d36d0e40a07cd291c37babfe6bc13e1384f5e7f1dc91286a0c93264"
     },
     {
-      "file": "organization.png",
-      "bytes": 145226,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "d91150e4843ed5612858a47e41baa2a825ac9997c4ce1087b90bab52e357bc61"
+      "file": "en-US/mobile-schedule.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 780,
+      "height": 1688,
+      "bytes": 46334,
+      "sha256": "a0dec2c55a920e725d4705b691923ac6ae87adc855a570a7c686a1431b453103"
     },
     {
-      "file": "overview-poster.png",
-      "bytes": 288270,
-      "width": 1280,
-      "height": 800,
-      "sha256": "3983d9fd4a343c610f2b3e33a193796fe09948ed30d139475cad3233ca93bab0"
+      "file": "en-US/organization-switch.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "psicologia",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 87794,
+      "sha256": "1931cfdf5945b3106090eee765d9576a983648aa43baf5eac58f7d29c0cec76f"
     },
     {
-      "file": "overview.en-US.vtt",
-      "bytes": 605,
-      "sha256": "61edc2b67a7902c1f391fe3dbfef24b62b130d96f7b558cb40649a4eadc0e6b3"
+      "file": "en-US/organization.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "escuta",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 93430,
+      "sha256": "89c7e3f3bf0a7ad56845f7a045d2dbc5f7b6fd79ab85e4a05c8dc4b978f302d3"
     },
     {
-      "file": "overview.es-ES.vtt",
-      "bytes": 650,
-      "sha256": "2a9c34bdb03e3d2cdd3b855f0add04ac088cb5a65abebbcf367f6edaafd8051a"
+      "file": "en-US/patient-workspace-dark.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "dark",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 80762,
+      "sha256": "385ae5a3bbf0eaa282c88905a31e7d693ccd8707c056ae59dc77cf9d31be42b2"
     },
     {
-      "file": "overview.gif",
-      "bytes": 2113135,
-      "width": 960,
-      "height": 600,
-      "sha256": "eb8c8785ffaca7fb0d7a514f275524461174b1aee265b391d6d3c4129a745ff6"
+      "file": "en-US/patient-workspace.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 85234,
+      "sha256": "49fd69684ca14fdb077458b24e04c5a09b9971a35b997124c18bc5623077a79c"
     },
     {
-      "file": "overview.mp4",
-      "bytes": 2178155,
-      "width": 1280,
-      "height": 800,
-      "sha256": "7d7b1fc5121ad0c1681df241b196360b0060b69641344733c3764c427f90ae51"
+      "file": "en-US/pharmacy.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "farmacia",
+      "route": "/pharmacy",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 88862,
+      "sha256": "a77b80ebcd68a487b560b6a800cd596eb90c16c34fcee2c43e9031a9f20d88e3"
     },
     {
-      "file": "overview.pt-BR.vtt",
-      "bytes": 604,
-      "sha256": "d9322f24233156d4f473ee8a7b71e17b6edcac581af15cf6a313a34680f2335c"
+      "file": "en-US/platform.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/platform",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 77056,
+      "sha256": "06479bcb5556adac803feaeff90e37edf770218d70365edfbd1f7a54d426c05a"
     },
     {
-      "file": "patient-workspace-dark.png",
-      "bytes": 142125,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "21e67320fd61fc5d091ff5511aac4af3ee1dd1fa7307a5ba44cbf3d3ad179ffa"
+      "file": "en-US/portal-access.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/patient-portal",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 68954,
+      "sha256": "318ba9c166ad86b45da680299e0cdbf9126a6a2a5a7b2ad1890ebcf9a773cf33"
     },
     {
-      "file": "patient-workspace.png",
-      "bytes": 140827,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "02274c0b0cec3224f87f44efb9c4b44287efb142da0adf880f2d8cf5b190f0b2"
+      "file": "en-US/portal-phone.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "patient",
+      "route": "/portal/demo",
+      "width": 780,
+      "height": 1688,
+      "bytes": 57174,
+      "sha256": "42f34ba8f26c4fcd6cdf0af94d5c9de1417c122bf2f9f8ec702caacdab718221"
     },
     {
-      "file": "pharmacy.png",
-      "bytes": 151844,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "d5be27bb730442a485992eab1b38ab12e20761ad5fdef9907417e7c7f4297b48"
+      "file": "en-US/portal-release.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "fisioterapia",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 94560,
+      "sha256": "93db7706cf1a4dc737ba3ff511cd836551162c690124c98743d5e9b98ad18415"
     },
     {
-      "file": "platform.png",
-      "bytes": 123298,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "5d9e9674f32137f4fa5ae82bf8409ce69bab2259a4603433156b16c674f1053b"
+      "file": "en-US/protocols.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/protocols",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 154534,
+      "sha256": "05b823372ae9df9c2e3cbbd040b5a54021da95d0cab834f5324b119bdeb2c727"
     },
     {
-      "file": "portal-access.png",
-      "bytes": 115745,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "c5aadb719cc1b3db1eade6e1b5bc4b75df6dfbddb7674b7acb2570681b4bdb2b"
+      "file": "en-US/quick-open.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 74930,
+      "sha256": "944ba3ce5d2ef670eb16f45816a62061bf633fd2706232485bee7bf087630b39"
     },
     {
-      "file": "portal-phone.png",
-      "bytes": 51660,
-      "width": 390,
-      "height": 844,
-      "sha256": "238da6dabe1b2ca1ef2cb00f73ae0158a3a6288be4b0515c9a78b96379d465bc"
+      "file": "en-US/reconciliation.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "farmacia",
+      "route": "/clinical-imports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 92456,
+      "sha256": "6cc09db4eb443861a9f6e12044f486e4a8226616797f1b111fc701565aa9daa7"
     },
     {
-      "file": "portal-release.png",
-      "bytes": 169083,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "094fdcafc5422d5d3b7ed4b897dda0f5f80de05390e4285885e6e24bb12a23a5"
+      "file": "en-US/record-templates.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/record-templates",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 78924,
+      "sha256": "3831e3f1ff232460abef882655338cf485641a87f8b1fb7abf125ebdafb24818"
     },
     {
-      "file": "protocols.png",
-      "bytes": 241111,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "941439ee68aef058ed1821726b938ccc09a6cd9f2a6d3ae74136aaf801f4f3ab"
+      "file": "en-US/reports.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/reports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 112924,
+      "sha256": "50dad577a8063a5d5b7280cf491cfeae0ce049cbb3f9f162b4d7c9e404be905e"
     },
     {
-      "file": "quick-open.png",
-      "bytes": 154522,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "fc01414d2b22323aad856ae3928f34e1f713f8c0af4ce309a2ca119f702eff08"
+      "file": "en-US/research-analysis.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/research?area=analysis",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 113536,
+      "sha256": "27b64f8d1a75e79d4ac42f2fbd381f8a70afc98f7c692ccaf6ad615460278e3f"
     },
     {
-      "file": "reconciliation.png",
-      "bytes": 148535,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "54636f612dc04232726be5996c2a6bc79be45964dc33d24d8fe744ddb8e1020a"
+      "file": "en-US/research-workspace.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/research",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 121606,
+      "sha256": "3ded56794c0d8f0d9fcd480c7f63b7cf2416dfc92058743584f2c884ef06bfbc"
     },
     {
-      "file": "record-templates.png",
-      "bytes": 133023,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "d9ec1a636c5d91ee4b0190fb8da02c8f169a83c950c7cd8b90d5e7a9f477238c"
+      "file": "en-US/scanned-review.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 88218,
+      "sha256": "6e18c33857863dc33f11a2a2242f7e44be7ac6554acfefa676413a0c0d71f24a"
     },
     {
-      "file": "reports.png",
-      "bytes": 177078,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "acb98f7596094193b230559bd8301f585467c013457759580a9adca7d4da1b32"
+      "file": "en-US/schedule-requests.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule?tab=requested",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 60416,
+      "sha256": "1cc05496e6ac7b0a9a038d91308de7343f887873841decbd5388b61b8e3cb3a7"
     },
     {
-      "file": "research-analysis.png",
-      "bytes": 175300,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "40d7f919efa0079d8f823e77726e9cdaa6648144b57ff975dba1b9433b4358e7"
+      "file": "en-US/schedule.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 79836,
+      "sha256": "3c19830cdbf63519b5c13b0283729055095dc9ab0bfded053249c15ed3722001"
     },
     {
-      "file": "research-workspace.png",
-      "bytes": 195044,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "cca62b9589b14c59594296dacd5fcd77de01ec1260943c41f124439fe954e2c0"
+      "file": "en-US/signed-notices.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 103292,
+      "sha256": "d84793b5b1912b04493f2415ff4f486944a3f29036b79a34d514d074176c6e8d"
     },
     {
-      "file": "scanned-review.png",
-      "bytes": 130871,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "b3f6c0dfedb2b09c7aaf8ea8948b7de7e7351db4457b04299c695b93270c2ecf"
+      "file": "en-US/stock.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/stock",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 66162,
+      "sha256": "5e7e1144c3e347e5dbed74c3afbf0618941f9cf5a537f0cd07527adf5e32d1ee"
     },
     {
-      "file": "schedule.png",
-      "bytes": 109141,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "c9cfde81d52033416856d63c566504537141a60fabc470295761754d1082bbf2"
+      "file": "en-US/subscription.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "escuta",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 101316,
+      "sha256": "e2c303a5bf5f552808237860ee43bf5e666295669c169ffd2660d84856d397ba"
     },
     {
-      "file": "signed-notices.png",
-      "bytes": 154949,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "1d88f0cd439b84360d50a7fa15d996d28b90a9bf5f1920b5c6f41e025e62e71a"
+      "file": "en-US/tablet-schedule.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 1230,
+      "height": 1770,
+      "bytes": 59168,
+      "sha256": "927122ee70dbf828f3453c188a150012da3fc9f9b59660dded078efa572ad21a"
     },
     {
-      "file": "stock.png",
-      "bytes": 109259,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "173f2ae7afad467487f2cee4c7b9e389dfc949c64a486d04e9c3b97a8885a128"
+      "file": "en-US/users.webp",
+      "locale": "en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/users",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 114352,
+      "sha256": "47b1bc79a6129d0fe17fcdabe685a13314992942b042c3a841647ef440a7121e"
     },
     {
-      "file": "subscription.png",
-      "bytes": 147332,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "fd2e0647ee80590690667374569ee7fa4277baa9775e7f32dc393419116037b7"
+      "file": "es-ES/account-security.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/account/security",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 87782,
+      "sha256": "316728299f9cb157412950b16d5bdf0cc0cef6aa0d39af607f9232e18a64fc14"
     },
     {
-      "file": "users.png",
-      "bytes": 187376,
-      "width": 1440,
-      "height": 1000,
-      "sha256": "e51ee37d28b547e811107bcf964032c17166d8768442c64d2f220eae09f3c7c8"
+      "file": "es-ES/ai-settings.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/settings/ai",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 128702,
+      "sha256": "41d77634ec5c21b1054674f986b96321e5e551233f602718a463b2420b1abc7e"
+    },
+    {
+      "file": "es-ES/audit.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "auditor",
+      "route": "/audit",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 116192,
+      "sha256": "6f05b57f6c8d7601364e0909568e4b317a19da97545bc1cff3c545cadb9b5901"
+    },
+    {
+      "file": "es-ES/clinical-abstention.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 106172,
+      "sha256": "dd231bfe9c717370636c7c9d7e06d6b858168a0d07b607d64025e4ada257ce0f"
+    },
+    {
+      "file": "es-ES/clinical-check.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 111446,
+      "sha256": "24019325fd40c9e400674d7c77afc17111c8c8ec350f841e89f1f7aa34a1ff6b"
+    },
+    {
+      "file": "es-ES/clinical-record.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "fisioterapia",
+      "route": "/records/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 81420,
+      "sha256": "02ca39ac75ad9d3c4989dcac2a4b2479bb37f7c78f389adad669b5685564c896"
+    },
+    {
+      "file": "es-ES/clinical-result.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 115390,
+      "sha256": "d398a9cf44d8177b439faaebb1137f22becf8ce56046f76ae796a777ad4aa056"
+    },
+    {
+      "file": "es-ES/connections.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 107406,
+      "sha256": "aef6114c8b36e8077993696bee88696057f76084c5c3df9190bc396d38de5714"
+    },
+    {
+      "file": "es-ES/dashboard-dark.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "dark",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 98724,
+      "sha256": "87f578bbcc32d2f5f157fe8435927dbb9d14c064e9e201e9f226ea11fe8a49a0"
+    },
+    {
+      "file": "es-ES/dashboard.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 102518,
+      "sha256": "056a777583815b1980a5b83d728c86e542346a155ca4f19899a1bb15f957cb41"
+    },
+    {
+      "file": "es-ES/document-review.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 102738,
+      "sha256": "c8f6140723c80093518479066a094b5b3432bef1c13f0e1d20d6e1e0eecdf453"
+    },
+    {
+      "file": "es-ES/empty-state.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "owner",
+      "route": "/stock",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 70428,
+      "sha256": "c9dbb988a730496ce9109ec1aea08902694f42983652b2b4030cc53ed8ebd3cb"
+    },
+    {
+      "file": "es-ES/error-state.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 71752,
+      "sha256": "9c654bb1f856d72ca27b933226ad6e8845b9d45d98b9786e8fd94c07a911bbc7"
+    },
+    {
+      "file": "es-ES/evidence.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/evidence",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 75726,
+      "sha256": "bce9508b6089d7744590a41642c455cb916b74b286573fcfd690b392d62624ec"
+    },
+    {
+      "file": "es-ES/finance-charge.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/finance?tab=charges",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 71960,
+      "sha256": "0ab2fe84b7503520a75504584e22eabe9c607479fc686de655f10507d344ad65"
+    },
+    {
+      "file": "es-ES/finance-report.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/finance?tab=reports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 108280,
+      "sha256": "31f29b1a444116f569a7940e929b31a636a0dd51d12a3cbd52b8edd2b47cd522"
+    },
+    {
+      "file": "es-ES/first-steps.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "owner",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 109108,
+      "sha256": "8668d65fbc4649138b7bfcb749c6b02cb5ef6b9d59a11c1e038bad4963b0c2c8"
+    },
+    {
+      "file": "es-ES/forgot-password.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": null,
+      "route": "/forgot-password",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 31072,
+      "sha256": "1a9feb022a17100c1c9aebef5667944f01ca53d64323a8b24ddfebd58b070819"
+    },
+    {
+      "file": "es-ES/login.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": null,
+      "route": "/login",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 108156,
+      "sha256": "d50a8b8a5b89555dec684835172487ab0413f0d9aa21e2f31c02775fce8eb306"
+    },
+    {
+      "file": "es-ES/medications.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/medications",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 132698,
+      "sha256": "5ce93aa01dcd4d03e78716629395ced2f53f3459ecd51e3dd8b95e34f8a91112"
+    },
+    {
+      "file": "es-ES/mobile-navigation.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 780,
+      "height": 1688,
+      "bytes": 38418,
+      "sha256": "3bcf38630447a93333ae558d2a0cfdf8e46aca0cceec3e16222a74d2d9649016"
+    },
+    {
+      "file": "es-ES/mobile-schedule.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 780,
+      "height": 1688,
+      "bytes": 43956,
+      "sha256": "2f44b38e9f30daabe2557ae6f8fa78bf685113785022f0458bbb8b7c4a1f6a73"
+    },
+    {
+      "file": "es-ES/organization-switch.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "psicologia",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 95252,
+      "sha256": "04b4d1009b81730697e86c01ddec51209648cfc4bcfab1497610d6d8251c6877"
+    },
+    {
+      "file": "es-ES/organization.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "escuta",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 104218,
+      "sha256": "db3f581eea72971dedf6f12fd74aa50a565fe513413c8bd77cacf13cf42823a1"
+    },
+    {
+      "file": "es-ES/patient-workspace-dark.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "dark",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 85242,
+      "sha256": "bda3c813ca03d2cc1f46da7b6c1a56209ff4ffd70d3382354e59c7821b0ad7b8"
+    },
+    {
+      "file": "es-ES/patient-workspace.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 90090,
+      "sha256": "1cf85707b620052b68e8776d0deb2e93c142a4e451a96373a4ff605ac8f652d5"
+    },
+    {
+      "file": "es-ES/pharmacy.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "farmacia",
+      "route": "/pharmacy",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 97802,
+      "sha256": "f7b2d0fbecfaa2331e3d450ab79e8bfa619d5227e6f6b5d7e7f5e58219b92e33"
+    },
+    {
+      "file": "es-ES/platform.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/platform",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 84356,
+      "sha256": "99b34da3ba777991f7c046ad254c170f81f4bef3eae4e61b24d892bedab8f1cb"
+    },
+    {
+      "file": "es-ES/portal-access.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/patient-portal",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 80084,
+      "sha256": "66713eb1c9fb602385b849b872fe85dc03359e15528b7990ef2d6311c9089894"
+    },
+    {
+      "file": "es-ES/portal-phone.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "patient",
+      "route": "/portal/demo",
+      "width": 780,
+      "height": 1688,
+      "bytes": 58892,
+      "sha256": "378e37ff25e2079a84588908d2c9b25e4a82cbdfa399ba05da49a0b23d13d22b"
+    },
+    {
+      "file": "es-ES/portal-release.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "fisioterapia",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 98498,
+      "sha256": "93f74dd0dd12c541cb09483ae4f583f66eb13bc5bbb08f085330107561e8d9b3"
+    },
+    {
+      "file": "es-ES/protocols.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/protocols",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 160782,
+      "sha256": "f8f71222c590edef9f8ce986ace2934f50132e677fe5394c2155f5e6ca6905a5"
+    },
+    {
+      "file": "es-ES/quick-open.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 79906,
+      "sha256": "3e9769d3875785dfe8d06e5d4f7044298f07aea637c452afdda8b81dd7d78263"
+    },
+    {
+      "file": "es-ES/reconciliation.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "farmacia",
+      "route": "/clinical-imports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 100136,
+      "sha256": "fe0441434df7fbf2e6be1640332cad9d07eddabe85b21bdb0e1af5676fd1c3d7"
+    },
+    {
+      "file": "es-ES/record-templates.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/record-templates",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 87024,
+      "sha256": "a761368bdb1f3730da92fcd6f8adc99fd0dfb2e6e6a9afc789910174a390a58f"
+    },
+    {
+      "file": "es-ES/reports.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/reports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 121004,
+      "sha256": "fa0eebd52917cf57d67156aa4bda3e6f0e9b80123e134f4043c4298fcc43c49e"
+    },
+    {
+      "file": "es-ES/research-analysis.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/research?area=analysis",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 129970,
+      "sha256": "2ea640f188f368348e000b639c964573da45496ce8f28e216cce25260d919a0d"
+    },
+    {
+      "file": "es-ES/research-workspace.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/research",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 137660,
+      "sha256": "c7d0f66e37eee80038388ceb4e8e6f7a3cf503a411b2611febf98bd941558f96"
+    },
+    {
+      "file": "es-ES/scanned-review.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 94672,
+      "sha256": "900fc570efd5ae169dbcd18f7e4a0b7293ea78aecc445fd7191866a1c2ef5c39"
+    },
+    {
+      "file": "es-ES/schedule-requests.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule?tab=requested",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 63824,
+      "sha256": "ee9c29d0658706c9e997002d8a4ab326985b32290077d302692b58727a295280"
+    },
+    {
+      "file": "es-ES/schedule.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 81390,
+      "sha256": "1edf0ba3ea816475a0a447cc3634b729d337dbb63bc36604e110bba647ac21aa"
+    },
+    {
+      "file": "es-ES/signed-notices.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 111966,
+      "sha256": "fcb68dcb18c3eba33a448a546c4b47aa67d9582995cf8c12d16890004e032345"
+    },
+    {
+      "file": "es-ES/stock.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/stock",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 75040,
+      "sha256": "dc44a20954d3d1c44e0eff74d9c865153d808b8f9a923895c74d1a024841986e"
+    },
+    {
+      "file": "es-ES/subscription.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "escuta",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 106336,
+      "sha256": "2900a876ac9aa057b363e925874e56efa57ce2c0a5842901a66d4d259ba1ed95"
+    },
+    {
+      "file": "es-ES/tablet-schedule.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 1230,
+      "height": 1770,
+      "bytes": 57774,
+      "sha256": "ace6ccea7b9ba91e330d00713c6bf8bcb452fa336a2dc8277b7f1424e43bc43e"
+    },
+    {
+      "file": "es-ES/users.webp",
+      "locale": "es-ES",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/users",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 117246,
+      "sha256": "fb0bcd4af6f36d4ba14a82ac6466f0d58105a29b355e26dfb714ee083776fea1"
+    },
+    {
+      "file": "pt-BR/account-security.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/account/security",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 82170,
+      "sha256": "b4160d2f24c21b8a38e960aa0a180a9a7183ea4c690e052b67878c0a4d9b9307"
+    },
+    {
+      "file": "pt-BR/ai-settings.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/settings/ai",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 123706,
+      "sha256": "5193175e9aafb97d775aecae9b3e8ac236fc8ac3fc352f286f97888414561f12"
+    },
+    {
+      "file": "pt-BR/audit.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "auditor",
+      "route": "/audit",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 111756,
+      "sha256": "85fa6d75cc90a25816d8cdf83602139de374de5a01f8c768c5466a5d22ed9596"
+    },
+    {
+      "file": "pt-BR/clinical-abstention.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 103922,
+      "sha256": "c6a2cac71e04d7697594461f905945de07fbbc94302681d823afdf50a21a7384"
+    },
+    {
+      "file": "pt-BR/clinical-check.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 108850,
+      "sha256": "680378420d895bb453070d2d31b94b278f597344228e46af4b44c4d25a451e51"
+    },
+    {
+      "file": "pt-BR/clinical-record.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "fisioterapia",
+      "route": "/records/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 79232,
+      "sha256": "131f13f465890a10851651b3a82656d74d35a1c6f5e34b4ddadfbf40715102af"
+    },
+    {
+      "file": "pt-BR/clinical-result.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/prescription-check",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 112868,
+      "sha256": "05a7c5eb61f30414970494f25cb366afa222eb2a2aa2c90c3fae810ca7ce0236"
+    },
+    {
+      "file": "pt-BR/connections.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 99394,
+      "sha256": "07a03b514b6967a46a1ad5133a1426774229627c504408ed739ef78d1641cc07"
+    },
+    {
+      "file": "pt-BR/dashboard-dark.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "dark",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 94358,
+      "sha256": "cba3e78f39d8ae912cef1df5b8790c1460692fe3aba0c7d5eb43812347046c2b"
+    },
+    {
+      "file": "pt-BR/dashboard.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 97896,
+      "sha256": "a857f96f73007d9a00c1dfde7eb7a057db635b0cc3be3169459d8a1257f63b48"
+    },
+    {
+      "file": "pt-BR/document-review.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 102492,
+      "sha256": "9f977a8a4006d3819ad3ac170afcddd777d2e8bdac08bb085bedd20c57cd8ed2"
+    },
+    {
+      "file": "pt-BR/empty-state.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "owner",
+      "route": "/stock",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 67556,
+      "sha256": "dfccc8cd7714c802cad9222eef4d88a8e156054c1316dbb94431a27757a150ea"
+    },
+    {
+      "file": "pt-BR/error-state.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 69730,
+      "sha256": "d1058ff8d515c7e216d05319e1f3a5ac499ae88ba38774ee646a7b42f5801a7e"
+    },
+    {
+      "file": "pt-BR/evidence.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/evidence",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 73456,
+      "sha256": "726e237c2128e8c28bc849e46570d01dafd28c6664db0d6dbd85a6cd9477d70c"
+    },
+    {
+      "file": "pt-BR/finance-charge.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/finance?tab=charges",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 72730,
+      "sha256": "ba1fe6537ece3457b95def6a6b7a0fc2ea5e0f81912e64f2ea0b09fdf93a043e"
+    },
+    {
+      "file": "pt-BR/finance-report.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/finance?tab=reports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 99960,
+      "sha256": "f22259a8ee960eaf748147403ac33e423d3e55a7855fe1f79002bb42d84009de"
+    },
+    {
+      "file": "pt-BR/first-steps.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "owner",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 108436,
+      "sha256": "4e9035cc84a540463437e71c3265bc938a13c1c489a77b2e0c1e952a5ea1ad7b"
+    },
+    {
+      "file": "pt-BR/forgot-password.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": null,
+      "route": "/forgot-password",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 29806,
+      "sha256": "29147977d3c532c35c0d7c54880de8c18fab0e6bce5458bd8e8ba2c547b7b81e"
+    },
+    {
+      "file": "pt-BR/login.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": null,
+      "route": "/login",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 103258,
+      "sha256": "b78117da9c9bbb78a426720de69dcdb9fc6394ef8e54ef560f260591929b284a"
+    },
+    {
+      "file": "pt-BR/medications.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/medications",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 124200,
+      "sha256": "b7e393af2c11214494feb1f255ff3cf497e5be817a2d3322684f4fb7d46080f6"
+    },
+    {
+      "file": "pt-BR/mobile-navigation.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 780,
+      "height": 1688,
+      "bytes": 37614,
+      "sha256": "2464744e9c6a209f1ea57f96f1a69d1380cb11e0ab5288b8967dcde78c20f076"
+    },
+    {
+      "file": "pt-BR/mobile-schedule.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 780,
+      "height": 1688,
+      "bytes": 47022,
+      "sha256": "6fbab4ad804200788ff3c5e20612f9fd04cae359c66b44cbaeb07f568da922ac"
+    },
+    {
+      "file": "pt-BR/organization-switch.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "psicologia",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 92714,
+      "sha256": "e7e9c0ba41934c34f6d9adb629ff12274077abc0e862d5454d6ed78f98c7f7cb"
+    },
+    {
+      "file": "pt-BR/organization.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "escuta",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 101960,
+      "sha256": "289c061b86d1af564527ecc9991438b4330888a712b40768733ae4bb89ffe386"
+    },
+    {
+      "file": "pt-BR/patient-workspace-dark.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "dark",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 86090,
+      "sha256": "ab352782f63d0d30171fbebecfb6b348505b7be89cb7d1bce2a6acc3d97fdcec"
+    },
+    {
+      "file": "pt-BR/patient-workspace.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 90624,
+      "sha256": "2de05c0f991591a5ca5b40feabc72014adfac741c0c7407352b07923dbcdf9b3"
+    },
+    {
+      "file": "pt-BR/pharmacy.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "farmacia",
+      "route": "/pharmacy",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 96102,
+      "sha256": "09c47ac12f64234d22eb130fe60383a458e7ae3dc7ec5a651146e83e36e3312a"
+    },
+    {
+      "file": "pt-BR/platform.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/platform",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 82194,
+      "sha256": "6b714d8252a4a3c6fa6bd5b069e1d1486a86222e336003ede16ef8fbdcb89130"
+    },
+    {
+      "file": "pt-BR/portal-access.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/patient-portal",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 74676,
+      "sha256": "2168b59106e521fe3ceb7a826e6a380bbe42be9ef4c0e208d2c660d7247dd37a"
+    },
+    {
+      "file": "pt-BR/portal-phone.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scale": 2,
+      "theme": "light",
+      "role": "patient",
+      "route": "/portal/demo",
+      "width": 780,
+      "height": 1688,
+      "bytes": 60720,
+      "sha256": "d844bf8e44b874f7ffbecce751e3e2023fe42d2e12b686b87f2af99f9609bc0a"
+    },
+    {
+      "file": "pt-BR/portal-release.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "fisioterapia",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 95884,
+      "sha256": "d1de91d670968b7d61136d83157a49017bd103e0b1aa186c98120d5e1ef073d0"
+    },
+    {
+      "file": "pt-BR/protocols.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/protocols",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 162842,
+      "sha256": "798920009f5284b1021f82537b38f660fd189e520ebbea4fdba073901e6a4113"
+    },
+    {
+      "file": "pt-BR/quick-open.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 76674,
+      "sha256": "03250b9fafa2c8fc062677ec13d295247e5ff69300f7c05024e03cf403517c7f"
+    },
+    {
+      "file": "pt-BR/reconciliation.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "farmacia",
+      "route": "/clinical-imports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 98796,
+      "sha256": "a6fd49a3a20554eea8428427a6ec12c6400b0bcee8b3d5a801bca7a8d8c9704c"
+    },
+    {
+      "file": "pt-BR/record-templates.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/record-templates",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 83534,
+      "sha256": "113bff5d5484219e4a113e2e79cf08118f6a3723ce3686db1cc5b67f90732158"
+    },
+    {
+      "file": "pt-BR/reports.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/reports",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 113642,
+      "sha256": "4e66384b38871a6e2a8ac7c6aec869875f84f467c1b84b6792e1f501dafc6055"
+    },
+    {
+      "file": "pt-BR/research-analysis.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/research?area=analysis",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 122520,
+      "sha256": "055235cd60b1553eb45c9ccd1123dbddde5c59dbaa3d20faaea48483d8203b32"
+    },
+    {
+      "file": "pt-BR/research-workspace.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "pesquisa",
+      "route": "/research",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 131868,
+      "sha256": "7df7cd11884b69e074c8efcbf54f009fc07199ebff28ae2f64f9c228a0aad013"
+    },
+    {
+      "file": "pt-BR/scanned-review.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "medico",
+      "route": "/patients/1",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 91352,
+      "sha256": "105fe619fb1ad3f92bfbd8ac86aee34f570c0bd8c24d947e374238d374da29cc"
+    },
+    {
+      "file": "pt-BR/schedule-requests.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule?tab=requested",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 65474,
+      "sha256": "847a253ac6e83419558b2182c0ddfd47edacc92bc5ecac7e43968fc168e7f9ba"
+    },
+    {
+      "file": "pt-BR/schedule.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 82630,
+      "sha256": "e9a58c69cf4bc8ec319c6dcdc6a203407ebd19e9a63bcea0e440bb3074c7c6d0"
+    },
+    {
+      "file": "pt-BR/signed-notices.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 106098,
+      "sha256": "f9cab2b798a07b4ad7454d6784dd542cccfca060e0ca0ed57c41ec9d06a5033c"
+    },
+    {
+      "file": "pt-BR/stock.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/stock",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 71004,
+      "sha256": "2ba8da3b8e3d1641ec8b105139e5d7378754a473f47ad29e7548bbb7fe096d23"
+    },
+    {
+      "file": "pt-BR/subscription.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "escuta",
+      "route": "/organization",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 107372,
+      "sha256": "a204f887284bc6e3cb800caf19ee1b4932d4e1c979f77d0badbfb55fcee42420"
+    },
+    {
+      "file": "pt-BR/tablet-schedule.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "recepcao",
+      "route": "/schedule",
+      "width": 1230,
+      "height": 1770,
+      "bytes": 60238,
+      "sha256": "2d778f9eb2ceb9e0bd98e63b359b465f0a13b4c587f59f71a1473a6014c524ee"
+    },
+    {
+      "file": "pt-BR/users.webp",
+      "locale": "pt-BR",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "scale": 1.5,
+      "theme": "light",
+      "role": "admin",
+      "route": "/users",
+      "width": 2160,
+      "height": 1500,
+      "bytes": 123026,
+      "sha256": "a20df6511376c6fbf2eb8e3f0d155c0e9d8f7c81ea1006e2b7b6ade33a988e20"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Esta página es para quien usa el portal, no para el equipo de la clínica. Prescripta es una demostración con datos ficticios.
 
-![Próxima cita en el portal, en el móvil; la imagen está en portugués](../assets/current/portal-phone.png)
+![Próxima cita en el portal, en el móvil](../assets/current/es-ES/portal-phone.webp)
 
 ## Entrar por primera vez
 

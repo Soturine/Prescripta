@@ -23,7 +23,13 @@ from sqlalchemy.orm import Session
 from app.core.security import secret_fingerprint
 from app.core.version import APP_VERSION
 from app.database.models import InstitutionModel
-from app.database.tenant_tables import CATALOG, TABLES, belongs_to, owned_tables
+from app.database.tenant_tables import (
+    CATALOG,
+    TABLES,
+    belongs_to,
+    owned_by_identity,
+    owned_tables,
+)
 from app.domain.instant import as_utc
 from app.domain.organization import OrganizationError, OrganizationStatus
 from app.services.organization_service import refuse_with_subscription
@@ -41,6 +47,7 @@ OMITTED = {
     "provider_ref_sha256",
     "event_sha256",
     "secret_encrypted",
+    "link_encrypted",
 }
 # Arquivos saem à parte, como PDF. O enviado pelo paciente só existe enquanto espera conferência.
 FILES = {"patient_document_files": "document-file", "portal_uploads": "portal-upload"}
@@ -54,10 +61,12 @@ WRITTEN = {
 # Do outro lado não valem: a conta com quem opera, os códigos e as sessões ficam para trás.
 LEFT_BEHIND = frozenset(
     {
+        "account_mails",
         "api_connections",
         "billing_checkouts",
         "billing_invoices",
         "billing_subscriptions",
+        "calendar_feeds",
         "cds_idempotency",
         "clinic_booking_invites",
         "clinic_idempotency",
@@ -71,7 +80,13 @@ LEFT_BEHIND = frozenset(
 )
 TRANSFER_FORMAT = "prescripta-organization-transfer-v1"
 # Senha não vai. `login_sha256` é só o e-mail do paciente resumido, e sem ele o portal não o acha.
-TRANSFER_OMITTED = {"hashed_password", "mfa_secret_encrypted", "mfa_last_counter"}
+# Quem confirmou o e-mail foi a outra instalação: aqui ele é confirmado de novo.
+TRANSFER_OMITTED = {
+    "hashed_password",
+    "mfa_secret_encrypted",
+    "mfa_last_counter",
+    "email_confirmed_at",
+}
 
 
 def _plain(value: Any) -> Any:
@@ -301,6 +316,8 @@ def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> d
         )
     ]
     for batch in _batches(alone):
+        for table in owned_by_identity():
+            db.execute(delete(table).where(table.c.identity_id.in_(batch)))
         result = db.execute(delete(identities).where(identities.c.id.in_(batch)))
         removed["identities"] = removed.get("identities", 0) + result.rowcount
     institution.name = "Organização excluída"

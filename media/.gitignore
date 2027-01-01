@@ -1,0 +1,9 @@
+.browsers/
+.cache/
+.venv/
+app/
+bench/
+build/
+models/
+node_modules/
+out/

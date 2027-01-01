@@ -32,6 +32,15 @@ BASE_MEDICATIONS = (
     "dipirona",
     "metamizol",
     "novalgina",
+    "sertraline",
+    "fluoxetine",
+    "paroxetine",
+    "lithium carbonate",
+    "lithium",
+    "ibuprofen",
+    "nimesulide",
+    "dipyrone",
+    "metamizole",
 )
 # Os laudos chegam em português, inglês e espanhol; o valor proposto mantém a palavra do documento.
 CONDITIONS = (
@@ -123,9 +132,9 @@ _LAB = re.compile(
 _CLAUSE_END = re.compile(r"[;\n\f]|[.!?](?=\s|$)")
 _SCOPE_BREAK = re.compile(
     r"\b(?:mas|porem|entretanto|contudo|todavia|refere|relata|apresenta|em uso(?: atual)? de|"
-    r"usa|utiliza|mantem|iniciou|atualmente|hoje|but|however|reports|takes|taking|currently|"
-    r"now on|patient has|started|pero|sin embargo|refieren|presenta|toma|mantiene|recibe|inicio|"
-    r"continua(?: con)?|actualmente|hoy|en tratamiento con|(?:el|la) paciente)\b"
+    r"usa|utiliza|mantem|iniciou|atualmente|hoje|but|however|reports|takes|(?<!stopped )taking|"
+    r"currently|now on|patient has|started|pero|sin embargo|refieren|presenta|toma|mantiene|"
+    r"recibe|inicio|continua(?: con)?|actualmente|hoy|en tratamiento con|(?:el|la) paciente)\b"
 )
 # "No" é preposição em português; só nega antes de verbo ou termo que é espanhol.
 _SPANISH_NO = (
@@ -137,7 +146,7 @@ _SPANISH_NO = (
 _SPANISH_NO_VERB = re.compile(rf"\b{_SPANISH_NO}$")
 # Uma negação que governa o verbo continua valendo depois dele: "não está atualmente usando X".
 _NEGATED_VERB = re.compile(
-    r"\b(?:nao|nunca|nega(?:ndo)?|denie[sd]|denying|not|never|no longer|stopped|without|"
+    r"\b(?:nao|nunca|nega(?:ndo)?|denie[sd]|denying|not|never|no longer|without|"
     r"nieg(?:a|an)|negando|sin)(?:\s+(?:que|esta|estava|mais|is|has|been|se))*\s*$"
 )
 # "Não nega alergia" e "não deixou de tomar" afirmam. O trecho sai da conta sem mudar posições.
@@ -157,6 +166,11 @@ _RELATIVES = (
     # "Son" também é verbo em espanhol.
     r"sons|son(?= (?:has|had|with|is|was|takes))|"
     r"madre|padres?|herman[oa]s?|abuel[oa]s?|hij[oa]s?|sobrin[oa]s?|niet[oa]s?"
+)
+# "Mãe informa penicilina" conta uma alergia do paciente; "mãe com asma" fala só da mãe.
+_ABOUT_A_RELATIVE = re.compile(
+    rf"(?:{_RELATIVES})\s+(?:com|tem|teve|with|has|had|con|tiene|tuvo)\b"
+    r"(?!\s+(?:relat|refer|inform|report|stat|dit|dich))"
 )
 # Quem acompanha ou mora junto não é assunto da frase.
 _COMPANY = re.compile(
@@ -627,6 +641,8 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
             )
         )
 
+    medicines = _term_pattern((*BASE_MEDICATIONS, *medication_terms))
+
     def add_allergies_below(heading: int, start: int) -> None:
         for line_start, line_end, bulleted in _lines_below(folded, start):
             # "penicilina. Consulta de rotina": o ponto encerra a lista que começou no título.
@@ -637,7 +653,12 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
                 raw = _LEADING_AND.sub(lambda gap: " " * len(gap.group()), part.group())
                 offset = line_start + part.start() + len(raw) - len(raw.lstrip())
                 term = _ITEM_DETAIL.sub("", _ITEM_ANSWER.sub("", raw.strip())).strip(" .")
+                # "Mãe com diabetes" logo abaixo da lista fala de outra pessoa, não de uma alergia.
                 if not term or _EMPTY_TERM.search(term):
+                    continue
+                if _ABOUT_A_RELATIVE.match(raw.strip()) and not (
+                    medicines and medicines.search(raw)
+                ):
                     continue
                 end = offset + len(term)
                 add(

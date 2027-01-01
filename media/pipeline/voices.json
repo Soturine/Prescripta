@@ -1,0 +1,5 @@
+{
+  "pt-BR": { "engine": "kokoro", "voice": "pf_dora", "speed": 1.0, "model": "Kokoro-82M v1.0", "runtime": "kokoro-onnx 0.7.0 + espeak-ng 1.52 (pt-br)", "license": "Apache-2.0", "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M" },
+  "en-US": { "engine": "kokoro", "voice": "af_heart", "speed": 1.0, "model": "Kokoro-82M v1.0", "runtime": "kokoro-onnx 0.7.0 + misaki 0.9.4 (en-us)", "license": "Apache-2.0", "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M" },
+  "es-ES": { "engine": "kokoro", "voice": "ef_dora", "speed": 1.0, "model": "Kokoro-82M v1.0", "runtime": "kokoro-onnx 0.7.0 + espeak-ng 1.52 (es)", "license": "Apache-2.0", "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M" }
+}

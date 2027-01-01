@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -74,10 +75,30 @@ class Settings:
     public_url: str = os.getenv("PRESCRIPTA_PUBLIC_URL", "")
     # Vazia, `/metrics` não existe.
     metrics_token: str = field(default=os.getenv("PRESCRIPTA_METRICS_TOKEN", ""), repr=False)
+    # Servidor de e-mail: `smtp://usuario:senha@servidor:587` ou `smtps://...`. Vazio: nada sai.
+    mail_url: str = field(default=os.getenv("PRESCRIPTA_MAIL_URL", ""), repr=False)
+    mail_from: str = os.getenv("PRESCRIPTA_MAIL_FROM", "")
+    # Conta externa para a equipe entrar (OpenID Connect). Sem emissor, a opção não existe.
+    oidc_issuer: str = os.getenv("PRESCRIPTA_OIDC_ISSUER", "")
+    oidc_client_id: str = os.getenv("PRESCRIPTA_OIDC_CLIENT_ID", "")
+    oidc_client_secret: str = field(
+        default=os.getenv("PRESCRIPTA_OIDC_CLIENT_SECRET", ""), repr=False
+    )
+    # O nome no botão, como "Conta da rede".
+    oidc_name: str = os.getenv("PRESCRIPTA_OIDC_NAME", "")
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
-    # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
+    # Quem cobra a assinatura: `simulated`, `stripe` (modo de teste) ou `off`. Vazio: simulador
+    # só em ambiente local.
     billing_provider: str = os.getenv("PRESCRIPTA_BILLING_PROVIDER", "")
+    billing_stripe_key: str = field(
+        default=os.getenv("PRESCRIPTA_BILLING_STRIPE_KEY", ""), repr=False
+    )
+    billing_stripe_webhook_secret: str = field(
+        default=os.getenv("PRESCRIPTA_BILLING_STRIPE_WEBHOOK_SECRET", ""), repr=False
+    )
+    # Troque só para o `stripe-mock`.
+    billing_stripe_url: str = os.getenv("PRESCRIPTA_BILLING_STRIPE_URL", "https://api.stripe.com")
     # Prontuários de teste que podem abrir o Prescripta (SMART App Launch). Vazio: desligado.
     smart_issuers: dict[str, str] = field(
         default_factory=lambda: _issuers(os.getenv("PRESCRIPTA_SMART_ISSUERS", ""))
@@ -95,6 +116,8 @@ class Settings:
         "PRESCRIPTA_OCR_DATA_DIR", str(Path(__file__).resolve().parents[2] / "ocr-data")
     )
     auto_seed: bool = os.getenv("PRESCRIPTA_AUTO_SEED", "true").lower() == "true"
+    # Idioma dos dados fictícios na primeira carga: pt-BR, en-US ou es-ES.
+    demo_locale: str = os.getenv("PRESCRIPTA_DEMO_LOCALE", "pt-BR")
 
 
 settings = Settings()
@@ -123,6 +146,16 @@ def is_local_environment(environment: str) -> bool:
 
 
 def validate_runtime_settings(app_settings: Settings) -> None:
+    # Em qualquer ambiente: nenhuma versão do Prescripta move dinheiro de verdade.
+    stripe, key = app_settings.billing_provider == "stripe", app_settings.billing_stripe_key
+    if (stripe or key) and not key.startswith(("sk_test_", "rk_test_")):
+        raise UnsafeRuntimeConfiguration(
+            "PRESCRIPTA_BILLING_STRIPE_KEY precisa ser uma chave de teste da Stripe"
+        )
+    if stripe and not app_settings.billing_stripe_webhook_secret:
+        raise UnsafeRuntimeConfiguration(
+            "PRESCRIPTA_BILLING_STRIPE_WEBHOOK_SECRET é necessário para aceitar os avisos"
+        )
     if is_local_environment(app_settings.environment):
         return
     errors: list[str] = []
@@ -153,11 +186,27 @@ def validate_runtime_settings(app_settings: Settings) -> None:
             f"PRESCRIPTA_METRICS_TOKEN precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
         )
     if app_settings.billing_provider not in {"", "off"}:
-        errors.append("PRESCRIPTA_BILLING_PROVIDER simulado libera plano sem pagamento")
+        errors.append(
+            "PRESCRIPTA_BILLING_PROVIDER simulado ou de teste libera plano sem pagamento"
+        )
     if app_settings.smart_issuers:
         errors.append("PRESCRIPTA_SMART_ISSUERS é só para teste com dados fictícios")
     if app_settings.public_url and not app_settings.public_url.startswith("https://"):
         errors.append("PRESCRIPTA_PUBLIC_URL precisa ser um endereço https")
+    if app_settings.mail_url:
+        if not app_settings.mail_url.startswith(("smtp://", "smtps://")):
+            errors.append("PRESCRIPTA_MAIL_URL precisa começar com smtp:// ou smtps://")
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+", app_settings.mail_from):
+            errors.append("PRESCRIPTA_MAIL_FROM precisa ser o e-mail de quem envia")
+        if not app_settings.public_url:
+            errors.append("PRESCRIPTA_PUBLIC_URL é necessário para os endereços dos e-mails")
+    if app_settings.oidc_issuer:
+        if not app_settings.oidc_issuer.startswith("https://"):
+            errors.append("PRESCRIPTA_OIDC_ISSUER precisa ser um endereço https")
+        if not app_settings.oidc_client_id:
+            errors.append("PRESCRIPTA_OIDC_CLIENT_ID é necessário com um emissor")
+        if not app_settings.public_url:
+            errors.append("PRESCRIPTA_PUBLIC_URL é necessário para voltar da conta externa")
     if errors:
         raise UnsafeRuntimeConfiguration(
             "Configuração insegura para ambiente não local: " + "; ".join(errors)

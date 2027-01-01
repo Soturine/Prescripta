@@ -1,0 +1,99 @@
+{
+  "id": "story",
+  "locales": [
+    "pt-BR",
+    "en-US",
+    "es-ES"
+  ],
+  "title": {
+    "pt-BR": "Prescripta: do laudo ao bloqueio",
+    "en-US": "Prescripta: from the letter to the block",
+    "es-ES": "Prescripta: del informe al bloqueo"
+  },
+  "poster": {
+    "scene": "story",
+    "line": 3,
+    "at": 0.6
+  },
+  "scenes": [
+    {
+      "id": "story",
+      "clip": "story",
+      "before": 0.3,
+      "after": 1.6,
+      "chapter": {
+        "pt-BR": "Do laudo ao bloqueio",
+        "en-US": "From the letter to the block",
+        "es-ES": "Del informe al bloqueo"
+      },
+      "lines": [
+        {
+          "say": {
+            "pt-BR": "O sistema lê um laudo fictício e mostra de onde veio cada item.",
+            "en-US": "The system reads a made-up letter and shows where each item came from.",
+            "es-ES": "El sistema lee un informe ficticio y muestra de dónde sale cada elemento."
+          },
+          "beats": [
+            {
+              "play": "attach",
+              "speed": 1.2
+            },
+            {
+              "zoom": "allergy",
+              "spotlight": "allergy"
+            }
+          ],
+          "after": 0.9
+        },
+        {
+          "say": {
+            "pt-BR": "A pessoa aceita só a alergia a ibuprofeno.",
+            "en-US": "A person accepts only the ibuprofen allergy.",
+            "es-ES": "La persona acepta solo la alergia al ibuprofeno."
+          },
+          "beats": [
+            {
+              "at": 0,
+              "zoom": null,
+              "spotlight": null
+            },
+            {
+              "play": "accept",
+              "speed": 1.1
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "Depois, alguém receita Ibuvida, uma marca fictícia de ibuprofeno.",
+            "en-US": "Later, someone prescribes Ibuvida, a made-up brand of ibuprofen.",
+            "es-ES": "Después, alguien prescribe Ibuvida, una marca ficticia de ibuprofeno."
+          },
+          "beats": [
+            {
+              "play": "prescribe",
+              "speed": 1.7
+            }
+          ]
+        },
+        {
+          "say": {
+            "pt-BR": "A prescrição é bloqueada, e a tela mostra por quê.",
+            "en-US": "The prescription is blocked, and the screen shows why.",
+            "es-ES": "La prescripción queda bloqueada, y la pantalla muestra por qué."
+          },
+          "beats": [
+            {
+              "play": "end"
+            },
+            {
+              "at": 0,
+              "zoom": "blocked-area",
+              "spotlight": "blocked"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

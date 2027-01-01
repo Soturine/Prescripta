@@ -134,7 +134,7 @@ function Invite({ patient }: { patient: Named }) {
     <section className="surface-card grid gap-4 p-4 sm:p-5">
       <h2 className="text-lg font-bold">{t("portalAdmin.invite.title")}</h2>
       {invite.data ? (
-        <CopyLink hint={t("portalAdmin.invite.linkHint")} label={t("portalAdmin.invite.link", { name: form.name })} link={portalLink(organization.id, "convite", invite.data.token)} />
+        <CopyLink hint={t(invite.data.emailed ? "portalAdmin.invite.linkHintEmailed" : "portalAdmin.invite.linkHint")} label={t("portalAdmin.invite.link", { name: form.name })} link={portalLink(organization.id, "convite", invite.data.token)} />
       ) : null}
       <form className="grid gap-4" onSubmit={(event: FormEvent) => { event.preventDefault(); invite.mutate(); }}>
         <fieldset className="grid gap-2">

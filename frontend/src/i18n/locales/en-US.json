@@ -118,7 +118,7 @@
     "mfaFormat": "Use the six digits or a full recovery code.",
     "invalid": "Invalid email or password, or inactive user.",
     "demoCredentials": "Demo profiles",
-    "profileHint": "Choose a profile to fill in its credentials and learn its scope.",
+    "profileHint": "Choose a profile to sign in and see what it can do.",
     "band": {
       "blocked": "Blocked",
       "blockedDetail": "A sourced rule prevents going further.",
@@ -135,7 +135,9 @@
       "body": "Sign in again as {{email}} to continue. What you wrote is still kept in this tab.",
       "continue": "Continue where I stopped",
       "leave": "Leave without saving"
-    }
+    },
+    "forgot": "I forgot my password",
+    "withProvider": "Sign in with {{name}}"
   },
   "dashboard": {
     "loading": "Loading overview",
@@ -144,8 +146,6 @@
     "hello": "Hello, {{name}}",
     "professionalFallback": "professional",
     "description": "Priorities and shortcuts for {{role}}, based on your account's permissions.",
-    "updating": "Updating",
-    "synced": "Data synchronized",
     "operationalSummary": "Operational summary",
     "assignedPatients": "Assigned patients",
     "authorizedLinks": "Authorized care relationships",
@@ -155,14 +155,13 @@
     "accumulatedTrail": "Accumulated trail",
     "highAlerts": "High and critical alerts",
     "requireAttention": "Require attention",
-    "availableActions": "Next steps",
+    "availableActions": "Shortcuts for your work",
     "actionsDescription": "Shortcuts for your role.",
     "systemHealth": "System health",
     "adminVisibility": "Visible to administrators",
     "database": "Database",
     "ai": "AI",
     "unavailable": "Unavailable",
-    "deterministicFallback": "Local rules, no AI",
     "sessionScope": "Session scope",
     "sessionScopeBody": "You only see the modules allowed for your role. Opening a patient also requires a care relationship.",
     "catalogQuality": "Catalog quality",
@@ -180,7 +179,7 @@
     "metricNoDose": "Dose rule pending",
     "metricNoPolicy": "Policy pending",
     "metricCounseling": "Counseling summaries",
-    "continueDescription": "Resume a clinical or research task with one clear primary action. No decision is made on this screen.",
+    "continueDescription": "The areas your role uses most.",
     "attentionNow": "Attention now",
     "attentionDescription": "Items that deserve professional review before moving forward. Counts are demonstrative, not clinical incidence.",
     "reviewAlerts": "Review trail and alerts",
@@ -201,7 +200,27 @@
     "auditTitle": "Audit trail",
     "auditDescription": "Decisions, denials, and security events.",
     "aiTitle": "AI health",
-    "aiDescription": "Status of the configured AI, without showing credentials."
+    "aiDescription": "Status of the configured AI, without showing credentials.",
+    "scheduleTitle": "Schedule",
+    "scheduleDescription": "Today's appointments, requests and waiting list.",
+    "recordsTitle": "Visit records",
+    "recordsDescription": "Continue a draft or review what you signed.",
+    "pharmacyTitle": "Clinical pharmacy",
+    "pharmacyDescription": "Open interventions and answers from prescribers.",
+    "portalTitle": "Patient portal",
+    "portalDescription": "Invitations, releases and what patients sent.",
+    "teamTitle": "Team",
+    "teamDescription": "Invite people and adjust what each one can do.",
+    "organizationTitle": "Organization details",
+    "organizationDescription": "Name, country, plan, copy and closing.",
+    "financeTitle": "Finance",
+    "financeDescription": "Receive, pay and close the till.",
+    "stockTitle": "Stock",
+    "stockDescription": "Supplies by batch, expiry and what is running low.",
+    "researchTitle": "Research",
+    "researchDescription": "Studies, cohorts and analyses with fictional data.",
+    "evidenceTitle": "Evidence",
+    "evidenceDescription": "Find and assess the sources behind the rules."
   },
   "status": {
     "liberado": "Cleared",
@@ -404,7 +423,7 @@
     "synthetic": "Synthetic / Demo",
     "aggregate": "Aggregate first",
     "useLimit": "Usage limit",
-    "useLimitBody": "Metrics do not represent a real population and must not be used for clinical inference.",
+    "useLimitBody": "Research uses only synthetic demonstration data. Metrics do not represent a real population and must not be used for clinical inference.",
     "summary": "Research summary",
     "studies": "Studies",
     "conceptSets": "Concept Sets",
@@ -1063,7 +1082,6 @@
     "documents": "Documents",
     "functional": "Functional profile",
     "psychology": "Psychological context",
-    "access": "Care team and access",
     "edit": "Edit record",
     "listLabel": "Authorized patients",
     "pagination": "Patient pagination",
@@ -1710,7 +1728,15 @@
     "ai_configuration_model_list_refreshed": "Refreshed the AI model list",
     "ai_configuration_connection_tested": "Tested the AI connection",
     "research_patient_journey_read": "Read a fictional patient's timeline",
-    "clinical_import_linked": "Linked an import to a patient"
+    "clinical_import_linked": "Linked an import to a patient",
+    "auth_password_link_requested": "Asked for a new password by e-mail",
+    "auth_email_link_requested": "Asked to confirm the e-mail address",
+    "auth_password_reset": "Created a new password from the e-mail",
+    "auth_email_confirmed": "Confirmed the e-mail address",
+    "calendar_feed_created": "Created a calendar address",
+    "calendar_feed_removed": "Turned off the calendar address",
+    "auth_provider_linked": "Linked the external account",
+    "auth_provider_unlinked": "Unlinked the external account"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -2030,7 +2056,8 @@
       "error": "error",
       "blocked": "blocked",
       "not_persistent": "not persisted"
-    }
+    },
+    "localRules": "Local rules, no AI"
   },
   "reportsPage": {
     "showMore": "Show more ({{shown}} of {{total}})",
@@ -2050,7 +2077,6 @@
     "fallback": "Local text",
     "timeline": "Decision timeline",
     "evidence": "Evidence",
-    "deterministic": "deterministic",
     "evidenceHash": "Evidence verification code: {{hash}}",
     "source": "source",
     "types": {
@@ -2174,7 +2200,41 @@
     "reviewPending": "review pending",
     "pagination": "Catalog pages",
     "reject": "Reject",
-    "reviewError": "The decision was not saved. Refresh the queue and try again."
+    "reviewError": "The decision was not saved. Refresh the queue and try again.",
+    "lookupGuidance": {
+      "local_match": "Found in the local catalog. The external search opens through the official link, and anything created from it stays pending review.",
+      "assisted_lookup": "This version does not assume any official public API. Use the link to search the Anvisa package inserts and review by hand before validating."
+    },
+    "routeNames": {
+      "oral": "Oral",
+      "intravenosa": "Intravenous",
+      "intramuscular": "Intramuscular",
+      "subcutanea": "Subcutaneous",
+      "inalatoria": "Inhaled",
+      "topica": "Topical",
+      "a_revisar": "To review"
+    },
+    "classNames": {
+      "demo_pendente_de_revisao": "Class to review",
+      "analgesico_antitermico": "Analgesic and antipyretic",
+      "anti_inflamatorio_nao_esteroidal": "Nonsteroidal anti-inflammatory",
+      "macrolideo": "Macrolide",
+      "antidiabetico": "Antidiabetic",
+      "inibidor_seletivo_da_recaptacao_de_serotonina": "Selective serotonin reuptake inhibitor",
+      "antimicrobiano_rifamicina": "Antimicrobial (rifamycin)",
+      "alfa_bloqueador_urologico": "Urological alpha blocker",
+      "estabilizador_de_humor": "Mood stabilizer",
+      "analgesico": "Analgesic",
+      "antitermico": "Antipyretic",
+      "aine": "Nonsteroidal anti-inflammatory",
+      "antibiotico": "Antibiotic",
+      "anti_hipertensivo": "Antihypertensive",
+      "anticoagulante_antiagregante": "Anticoagulant or antiplatelet",
+      "psicotropico": "Psychotropic",
+      "respiratorio": "Respiratory",
+      "gastrointestinal": "Gastrointestinal",
+      "demo_pending_review": "Class to review"
+    }
   },
   "medicationForm": {
     "errors": {
@@ -2319,7 +2379,6 @@
     "editPayload": "Edit data",
     "import": "Import",
     "importing": "Importing...",
-    "importError": "Unable to import. Check the consent and the data.",
     "batches": "Imported batches",
     "loading": "Loading imports",
     "empty": "No imports recorded.",
@@ -2446,7 +2505,15 @@
     "linkError": "Could not link. Refresh the page: the batch may already have a patient.",
     "unlinked": "This batch has no patient yet. Check the identity at the source before linking: the link cannot be changed later.",
     "unlinkedNoAccess": "This batch has no patient yet. Ask someone who can open records to link it.",
-    "reviewConflict": "Nothing was saved: this batch or item was already decided, or the record changed. Refresh the page and check."
+    "reviewConflict": "Nothing was saved: this batch or item was already decided, or the record changed. Refresh the page and check.",
+    "errors": {
+      "format": "The content is not in the chosen format. Check the file or change the import type.",
+      "one_patient": "The file covers more than one person. Import one patient at a time.",
+      "too_large": "The file exceeds the limit of one batch. Split it into smaller parts.",
+      "unsupported": "The file contains a record type that is not accepted yet. Nothing was imported.",
+      "invalid": "Check the purpose, who authorized it and the consent.",
+      "unknown": "Could not import. Try again."
+    }
   },
   "patientDetails": {
     "savePatient": "Save patient",
@@ -2475,33 +2542,6 @@
     "psychologySaved": "Context saved and access audited.",
     "accessApplied": "Care relationship applied",
     "accessAppliedBody": "You only see what your care relationship and permissions allow. Only authorized staff change access.",
-    "accessTitle": "Team, care relationship, and grants",
-    "accessBody": "Grant only permissions the professional already holds. Every change records a reason.",
-    "professionalId": "Professional ID",
-    "linkReason": "Reason for the care relationship",
-    "linkReasonPlaceholder": "Auditable care reason",
-    "granting": "Granting…",
-    "grantAccess": "Grant access",
-    "accessError": "The operation was refused. Confirm the professional, the permission and the reason.",
-    "revoked": "Revoked",
-    "revokeGrant": "Revoke grant",
-    "noGrants": "No individual grants recorded.",
-    "ended": "Ended",
-    "noTeam": "No team relationships recorded.",
-    "revokeTitle": "Revoke patient access",
-    "revokeBody": "Revocation is immediate and audited. The grant history will be preserved.",
-    "revokeReason": "Reason for revocation",
-    "revoking": "Revoking…",
-    "confirmRevoke": "Confirm revocation",
-    "capability": "Permission",
-    "grants": "Individual grants ({{total}})",
-    "careTeam": "Care team ({{total}})",
-    "professional": "Professional #{{id}}",
-    "purposes": {
-      "treatment": "treatment",
-      "nursing_care": "nursing care",
-      "medication_safety": "medication safety"
-    },
     "records": "Visit records",
     "noWeight": "Weight not recorded",
     "followUp": {
@@ -2510,10 +2550,6 @@
       "confirm": "Stop following? You will not open the chart until the next visit.",
       "failed": "It was not possible to stop. Try again."
     },
-    "careRoles": {
-      "follow_up": "Follow-up"
-    },
-    "teamUntil": "Until {{date}}",
     "loadError": "Could not load the patient.",
     "loadErrorBody": "Check your connection and try again.",
     "bringCurrent": "Load the current record",
@@ -2723,7 +2759,7 @@
       "noBirthDate": "No date of birth",
       "serviceFirst": "Choose a service to see open times.",
       "reminder": "The patient agreed to a reminder",
-      "reminderHint": "Simulated. It only goes out if the patient turns a channel on in the portal.",
+      "reminderHint": "It only goes out if the patient turns a channel on in the portal. Without an email server in this installation, nothing reaches them.",
       "submit": "Book appointment",
       "saving": "Booking",
       "done": "Booked: {{name}}, {{day}} at {{time}}.",
@@ -2793,9 +2829,9 @@
       "affected_one": "{{count}} existing appointment falls in this block and needs attention.",
       "affected_other": "{{count}} existing appointments fall in this block and need attention.",
       "reminders": "Reminders",
-      "remindersHint": "Simulated channel: nothing is sent to phones or email. The text has only date and time. The patient chooses on the portal whether and where to receive it.",
+      "remindersHint": "Sends now whatever is due. The text has only date and time. The patient chooses in the portal whether and how to receive it. Without an email server in this installation, nothing reaches them.",
       "dispatch": "Process due reminders",
-      "dispatched": "{{sent}} sent to the simulated channel, {{postponed}} postponed, {{failed}} failed, {{cancelled}} discarded, {{without_contact}} without a channel turned on by the patient."
+      "dispatched": "{{sent}} handed to the sending channel, {{postponed}} postponed, {{failed}} failed, {{cancelled}} discarded, {{without_contact}} without a channel turned on by the patient."
     },
     "errors": {
       "unknown": "That could not be completed. Check your connection and try again.",
@@ -2889,7 +2925,7 @@
     "repeatPassword": "Repeat the new password",
     "passwordsDiffer": "The passwords do not match.",
     "savePassword": "Save new password",
-    "passwordChanged": "Password changed. Your other sessions have ended.",
+    "passwordChanged": "Password changed. Other sessions were ended, and the external account and the calendar address were turned off.",
     "mfaTitle": "Second factor",
     "mfaOff": "With a second factor, signing in requires the password and a code from your authenticator app. Turning it on ends your other sessions.",
     "mfaOn_one": "On. {{count}} recovery code left.",
@@ -3068,7 +3104,15 @@
     "creating": "Creating...",
     "done": "I have sent the invitation",
     "link": "Invitation for {{email}}",
-    "linkHint": "Send this address through a secure channel. It is not shown again and the system does not send any e-mail."
+    "linkHint": "This installation does not send email: hand over the address through a secure channel. It is not shown again.",
+    "linkHintEmailed": "The invitation is also emailed to {{email}}. This address is not shown again.",
+    "mail": {
+      "pending": "Email queued",
+      "sent": "Email sent",
+      "delivered": "Email delivered",
+      "dead": "The email was not sent. Cancel and invite again, or hand over the address yourself.",
+      "cancelled": "Email not sent"
+    }
   },
   "invitationPage": {
     "title": "Join {{organization}}",
@@ -3473,7 +3517,8 @@
       "submit": "Send the link",
       "sent": "If this email has portal access, the link arrives in a few minutes and is valid for a short time. If it does not arrive, ask the front desk for help.",
       "back": "Go to sign in",
-      "simulated": "For now, sending is simulated and no message arrives. Ask the front desk for the link."
+      "simulated": "For now, sending is simulated and no message arrives. Ask the front desk for the link.",
+      "off": "This clinic does not send email. Ask the front desk for a new password link."
     },
     "reset": {
       "title": "Create another password",
@@ -3646,7 +3691,7 @@
       "by_whatsapp": "WhatsApp",
       "phone": "Phone with country code",
       "phoneHint": "For example: +1 555 010 0000",
-      "emailFailed": "The last email came back as a nonexistent address. Ask the clinic to correct it.",
+      "emailFailed": "The last email came back as a nonexistent address. If it is correct, turn email notices off and on again. If it changed, ask the clinic to correct it.",
       "phoneFailed": "This number did not receive the last message. Check it and save again.",
       "quiet": "Quiet hours",
       "quiet_start": "From",
@@ -3655,7 +3700,9 @@
       "save": "Save choices",
       "saved": "Choices saved.",
       "language": "Language of the messages",
-      "simulated": "For now, sending is simulated: nothing reaches your email or phone. Your choice is saved."
+      "simulated": "For now, sending is simulated: nothing reaches your email or phone. Your choice is saved.",
+      "noChannel": "This clinic does not send notices. Check for news here in the portal.",
+      "simulatedSome": "For now sending is simulated for {{list}}: nothing reaches your phone. Your choice is kept."
     },
     "password": {
       "title": "Password",
@@ -3777,7 +3824,8 @@
       "scopes": "What this person sees",
       "submit": "Create invitation",
       "link": "Invitation for {{name}}",
-      "linkHint": "Valid for 7 days and shown only now. The system does not send it: hand it to the person. They confirm with the patient's date of birth."
+      "linkHint": "Valid for 7 days and shown only now. Hand it to the person: this installation does not send email. They confirm with the patient's date of birth.",
+      "linkHintEmailed": "Valid for 7 days, shown only now and also sent by email. The person confirms with the patient's date of birth."
     },
     "requests": {
       "show": "Show",
@@ -3810,8 +3858,6 @@
       "cannotKeep": "Only someone who can change this patient’s record can keep the file. You can open it and, if it does not fit, refuse it."
     },
     "messages": {
-      "simulated": "Simulated channel",
-      "simulatedBody": "No email, SMS or WhatsApp leaves here. The list shows what would go out, without text or address. Each person turns messages on or off on the portal.",
       "show": "Show",
       "status": {
         "dead": "Did not go out: need attention",
@@ -3851,7 +3897,16 @@
       "attempts_other": "{{count}} attempts.",
       "next": "Next on {{date}}.",
       "created": "Created on {{date}}.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "mail": {
+        "real": "Email is on",
+        "realBody": "Emails are really sent.",
+        "simulated": "Simulated sending",
+        "simulatedBody": "No email, SMS or WhatsApp leaves this system.",
+        "off": "Sending is off",
+        "offBody": "This installation has no email server. Hand over the addresses yourself."
+      },
+      "privacy": "The list shows what happened, without text or address. Each person turns notices on or off in their own portal."
     },
     "rules": {
       "title": "Portal rules",
@@ -4557,7 +4612,7 @@
       "billing_off": "Subscribing through the system is turned off here.",
       "checkout_closed": "This payment page is no longer valid. Choose the plan again.",
       "checkout_not_found": "Payment page not found.",
-      "payment_declined": "Payment declined (simulated). Nothing was charged and nothing changed.",
+      "payment_declined": "Payment declined. Nothing was charged and nothing changed.",
       "subscription_ended": "The paid period has ended. Subscribe again.",
       "subscription_not_found": "Subscription not found.",
       "not_subscribed": "There is no active subscription.",
@@ -4571,7 +4626,8 @@
       "idempotency_key_reused": "This request was already sent with other data. Refresh and try again.",
       "nothing_due": "There is no open invoice.",
       "organization_not_active": "The organization must be active to subscribe or change plans.",
-      "provider_unavailable": "The billing provider did not answer. Try again in a few minutes."
+      "provider_unavailable": "The billing provider did not answer. Try again in a few minutes.",
+      "provider_refused": "The payment provider refused the request, and nothing changed. Tell whoever runs this installation."
     },
     "check": "I already paid, check",
     "payInvoice": "Pay the open invoice",
@@ -4579,7 +4635,9 @@
     "confirmNow": "Change to {{plan}}, {{price}}? It applies now, and the difference is charged for the remaining days.",
     "confirmLater": "Change to {{plan}}, {{price}}? It applies from {{date}}, when the paid period ends.",
     "confirmEnd": "Cancel now? Since the payment did not go through, the subscription ends now and the open invoice is voided. You can create and change things until {{date}}; after that, only reading and exporting.",
-    "unconfirmed": "The renewal has not been confirmed yet"
+    "unconfirmed": "The renewal has not been confirmed yet",
+    "testMode": "Payment in test mode",
+    "testModeHint": "The payment page belongs to Stripe and uses a test key: nothing is charged. Use a test card from Stripe's documentation, never a real card."
   },
   "countries": {
     "BR": "Brazil",
@@ -4666,7 +4724,7 @@
   },
   "portugueseText": {
     "title": "Texts in Portuguese",
-    "body": "The explanations of the rules and the reports are written in Portuguese. Codes, doses and units are the same."
+    "body": "The explanations of the rules, the protocols and the reports are written in Portuguese. Codes, doses and units are the same."
   },
   "quickOpen": {
     "title": "Go to",
@@ -4939,5 +4997,129 @@
     "failed": "The list could not be loaded",
     "shown": "Showing {{shown}} of {{count}}. Type to find the others.",
     "nothing": "Nothing matches that text."
+  },
+  "accountMail": {
+    "back": "Back to sign in",
+    "home": "Go to the home page",
+    "forgot": {
+      "title": "New password",
+      "body": "Enter your account email. You will receive a link to create another password.",
+      "submit": "Email me the link",
+      "sent": "If there is an account with this email ({{email}}), the link arrives in a few minutes and is valid for one hour.",
+      "off": "This installation does not send email. Ask whoever administers your organization for a temporary password."
+    },
+    "reset": {
+      "title": "Create another password",
+      "done": "Password changed. Open sessions were ended; sign in with the new password."
+    },
+    "confirm": {
+      "title": "Confirm email",
+      "body": "Confirm that this email is yours and that you receive it.",
+      "submit": "Confirm this email",
+      "done": "Email confirmed."
+    },
+    "errors": {
+      "reset_invalid": "The link is incomplete, already used or expired. Ask for another one.",
+      "mail_off": "This installation does not send email.",
+      "already_confirmed": "This email is already confirmed.",
+      "locked": "Too many attempts. Wait 15 minutes and try again.",
+      "invalid": "Check the fields and try again.",
+      "unknown": "It could not be completed. Try again."
+    }
+  },
+  "providerReturn": {
+    "receiving": "Checking your account",
+    "failed": "The external account could not be used",
+    "denied": "Sign-in was cancelled",
+    "account": "Back to Account security",
+    "mfaTitle": "Your code is needed",
+    "errors": {
+      "provider_off": "This installation does not use an external account.",
+      "provider_refused": "The external account did not confirm who you are. Try again or sign in with your password.",
+      "trip_invalid": "Sign-in expired or started in another tab. Start again.",
+      "login_not_linked": "This external account is not linked yet. Sign in with email and password and link it in Account security.",
+      "login_taken": "This external account is already linked to someone else.",
+      "reauthentication_failed": "Wrong password.",
+      "mfa_invalid": "Wrong, expired or already used code. Generate another one in the app.",
+      "locked": "Too many attempts. Wait 15 minutes and try again.",
+      "invalid": "The answer from the external account was incomplete. Start again.",
+      "unknown": "It could not be completed. Try again."
+    }
+  },
+  "accountEmail": {
+    "title": "Sign-in email",
+    "confirmed": "Confirmed. This is how you create another password if you forget the current one.",
+    "pending": "Not confirmed yet. Confirm it so you know messages reach you.",
+    "off": "This installation does not send email. If you forget the password, ask an administrator for a temporary one.",
+    "ask": "Send confirmation",
+    "sent": "Open the message sent to {{email}}. It is valid for one day."
+  },
+  "externalAccount": {
+    "off": "Link {{name}} to sign in without typing your password here. Prescripta does not receive your email or profile from it.",
+    "linked": "Linked since {{date}}.",
+    "used": "Last sign-in on {{date}}.",
+    "link": "Link {{name}}",
+    "remove": "Unlink"
+  },
+  "calendarFeed": {
+    "title": "Schedule in your calendar",
+    "body": "An address for Google Calendar, Outlook or your phone's calendar to show your appointments. It says when and where, never the patient's name or the reason.",
+    "create": "Create address",
+    "replace": "Replace address",
+    "replaceHint": "Replacing turns off the current address in every calendar that uses it.",
+    "remove": "Turn off",
+    "link": "Your calendar address",
+    "linkHint": "Shown only now. In your calendar, choose to subscribe or add by URL. Anyone with the address can see your hours.",
+    "since": "On since {{date}}.",
+    "lastRead": "Last read on {{date}}.",
+    "neverRead": "No calendar has read this address yet."
+  },
+  "firstSteps": {
+    "title": "First steps for your clinic",
+    "progress": "{{done}} of {{total}} steps done",
+    "done": "done",
+    "open": "Open",
+    "team": {
+      "title": "Invite the team",
+      "body": "Whoever sees patients needs their own account. The administration account does not open records."
+    },
+    "location": {
+      "title": "Add the place of care",
+      "body": "In Schedule, Settings. It can also be video visits."
+    },
+    "service": {
+      "title": "Add a service",
+      "body": "Duration and buffer define the free slots."
+    },
+    "hours": {
+      "title": "Set the hours of each professional",
+      "body": "Without them the schedule offers no slots."
+    },
+    "portal_term": {
+      "title": "Publish the portal terms",
+      "body": "The patient reads and answers before using it. The text is the clinic's own."
+    },
+    "email": {
+      "title": "Confirm your email",
+      "body": "This is how you recover your account."
+    },
+    "second_factor": {
+      "title": "Turn on the second factor",
+      "body": "The administration account is the clinic's most targeted one."
+    }
+  },
+  "missingItems": {
+    "height_cm": "height",
+    "allergies": "allergies",
+    "current_medications": "current medications",
+    "renal_condition": "renal condition",
+    "hepatic_condition": "hepatic condition",
+    "cardiac_condition": "cardiac condition",
+    "gastrointestinal_history": "gastrointestinal history",
+    "hypertension": "hypertension status",
+    "diabetes": "diabetes status",
+    "pregnancy_or_lactation": "pregnancy or lactation",
+    "reviewed_documents": "reviewed documents",
+    "conflicting": "{{name}} (conflicting records)"
   }
 }

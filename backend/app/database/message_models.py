@@ -1,4 +1,4 @@
-"""Mensagens ao paciente: preferências, caixa de saída, avisos do canal e troca de senha."""
+"""Mensagens: avisos ao paciente, avisos do canal, troca de senha e e-mails de conta."""
 
 from __future__ import annotations
 
@@ -82,6 +82,34 @@ class OutboundMessageModel(Base):
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     account: Mapped[PortalAccountModel] = relationship(lazy="joined")
+
+
+class AccountMailModel(Base):
+    """Convite, senha nova e confirmação. Sai uma vez e esquece o endereço secreto."""
+
+    __tablename__ = "account_mails"
+    __table_args__ = (Index("ix_account_mails_due", "institution_id", "status", "due_at"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    institution_id: Mapped[str] = mapped_column(ForeignKey("institutions.id"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    address: Mapped[str] = mapped_column(String(220), nullable=False)
+    locale: Mapped[str] = mapped_column(String(10), nullable=False)
+    # Convite ou pessoa de que trata. Serve para cancelar o que deixou de valer.
+    reference: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    # Cifrado, e apagado quando a mensagem sai ou é desistida.
+    link_encrypted: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    problem: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, nullable=False
+    )
+    due_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class MessageReceiptModel(Base):

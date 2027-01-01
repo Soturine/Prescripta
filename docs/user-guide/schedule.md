@@ -3,7 +3,7 @@
 A tela **Agenda** reúne marcações, chegadas e atendimentos da unidade. O que você pode fazer depende do
 seu perfil. As regras completas estão em [agenda e atendimento](../product/clinic-operations.md).
 
-![Agenda do dia com dois profissionais e horários fictícios](../assets/current/schedule.png)
+![Agenda do dia com dois profissionais e horários fictícios](../assets/current/pt-BR/schedule.webp)
 
 ## Ver a agenda
 
@@ -61,6 +61,19 @@ lista. O sistema não escolhe quem passa na frente.
 
 **Indicadores** mostra ocupação, faltas e espera com o total usado no cálculo. **Configuração** aparece
 para a administração: unidades, serviços, salas, disponibilidade e bloqueios.
+
+## Ver os seus horários em outro calendário
+
+Quem atende pode mostrar os próprios horários no Google Agenda, no Outlook ou no calendário do celular.
+
+1. Abra **Segurança da conta** e, em **Agenda no seu calendário**, escolha **Criar endereço**.
+2. Copie o endereço. Ele aparece só nessa hora.
+3. No outro calendário, escolha assinar ou adicionar por URL.
+
+Aparecem quando e onde, de 30 dias atrás a 180 dias à frente, e nunca o paciente nem o motivo. É só leitura: o que for marcado lá não
+entra aqui. Cada calendário decide de quanto em quanto tempo relê, e alguns levam horas.
+
+Trate o endereço como uma senha. **Trocar endereço** desliga o anterior, e **Desligar** acaba com ele.
 
 ## O que a recepção não vê
 

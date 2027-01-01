@@ -1,0 +1,123 @@
+{
+  "source": "https://github.com/Soturine/Prescripta/releases/download/media-2.1.0",
+  "appVersion": "2.1.0",
+  "origin": "32af9bf58d64a253b82dd1a0fc738cb9b172937c",
+  "capture": "Demonstração do navegador, com relógio fixo e só dados fictícios",
+  "generator": "media/",
+  "licenses": {
+    "app": "Apache-2.0",
+    "font": "Atkinson Hyperlegible Next, SIL OFL 1.1",
+    "logoIcon": "Lucide heart-pulse, ISC",
+    "voiceModel": "Apache-2.0"
+  },
+  "videos": {
+    "pt-BR": {
+      "file": "prescripta-tour.pt-BR.mp4",
+      "seconds": 288.6,
+      "bytes": 28022213,
+      "sha256": "00afd69fd0413ff4aa0a45839a4171a55d152075f66126ccdaff145501d404c0",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "pixelFormat": "yuv420p"
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2
+      },
+      "loudness": {
+        "lufs": -16.02,
+        "truePeak": -1.73,
+        "megabytes": 28
+      },
+      "captions": "captions.vtt",
+      "transcript": "transcript.md",
+      "poster": "poster.jpg",
+      "voice": {
+        "engine": "kokoro",
+        "voice": "pf_dora",
+        "speed": 1,
+        "model": "Kokoro-82M v1.0",
+        "runtime": "kokoro-onnx 0.7.0 + espeak-ng 1.52 (pt-br)",
+        "license": "Apache-2.0",
+        "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M"
+      }
+    },
+    "en-US": {
+      "file": "prescripta-tour.en-US.mp4",
+      "seconds": 299.733333,
+      "bytes": 27787857,
+      "sha256": "87610dc39fb9e965a11b49adfe7b2f3db1e0eea4342248db6bd7b7f89083c75f",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "pixelFormat": "yuv420p"
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2
+      },
+      "loudness": {
+        "lufs": -16.02,
+        "truePeak": -2.31,
+        "megabytes": 27.8
+      },
+      "captions": "captions.vtt",
+      "transcript": "transcript.md",
+      "poster": "poster.jpg",
+      "voice": {
+        "engine": "kokoro",
+        "voice": "af_heart",
+        "speed": 1,
+        "model": "Kokoro-82M v1.0",
+        "runtime": "kokoro-onnx 0.7.0 + misaki 0.9.4 (en-us)",
+        "license": "Apache-2.0",
+        "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M"
+      }
+    },
+    "es-ES": {
+      "file": "prescripta-tour.es-ES.mp4",
+      "seconds": 296.067,
+      "bytes": 28979563,
+      "sha256": "7edc0c01c27d9c4de283155ec706264a383ee10625f71faa2651dfc0a8b1d9ae",
+      "video": {
+        "codec": "h264",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "pixelFormat": "yuv420p"
+      },
+      "audio": {
+        "codec": "aac",
+        "sampleRate": 48000,
+        "channels": 2
+      },
+      "loudness": {
+        "lufs": -16.02,
+        "truePeak": -2.07,
+        "megabytes": 29
+      },
+      "captions": "captions.vtt",
+      "transcript": "transcript.md",
+      "poster": "poster.jpg",
+      "voice": {
+        "engine": "kokoro",
+        "voice": "ef_dora",
+        "speed": 1,
+        "model": "Kokoro-82M v1.0",
+        "runtime": "kokoro-onnx 0.7.0 + espeak-ng 1.52 (es)",
+        "license": "Apache-2.0",
+        "licenseUrl": "https://huggingface.co/hexgrad/Kokoro-82M"
+      }
+    }
+  }
+}

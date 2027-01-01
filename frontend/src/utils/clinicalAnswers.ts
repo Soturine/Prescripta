@@ -48,6 +48,19 @@ export function withCurrentValue(options: VocabularyOption[], value: string | nu
     : [...options, { value, label: formatClinicalValue(value) }];
 }
 
+const CONFLICT = " (registros em conflito)";
+
+/** O servidor manda a lacuna já escrita em português, e isso é contrato. Aqui ela volta a ser código para sair no idioma da tela. */
+export function formatMissing(label: string) {
+  const conflicting = label.endsWith(CONFLICT);
+  const name = conflicting ? label.slice(0, -CONFLICT.length) : label;
+  const names = i18n.getResource("pt-BR", "translation", "missingItems") as Record<string, string>;
+  const code = Object.keys(names).find((key) => names[key] === name);
+  if (!code) return label;
+  const text = i18n.t(`missingItems.${code}`);
+  return conflicting ? i18n.t("missingItems.conflicting", { name: text }) : text;
+}
+
 /** Quanto do perfil tem resposta. É medida de preenchimento, não de segurança. */
 export function profileLevel(score: number) {
   if (score >= 75) return { level: "complete", tone: "success" } as const;

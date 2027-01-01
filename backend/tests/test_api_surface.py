@@ -44,6 +44,18 @@ PUBLIC = {
     ("GET", "/api/auth/demo-accounts"),
     ("POST", "/api/auth/invitations/preview"),
     ("POST", "/api/auth/invitations/accept"),
+    # O que a tela de entrada oferece, sem nada de conta nenhuma.
+    ("GET", "/api/auth/options"),
+    # Não dizem se a conta existe, e pedem o código que foi por e-mail.
+    ("POST", "/api/auth/password/forgotten"),
+    ("POST", "/api/auth/password/reset"),
+    ("POST", "/api/auth/email/confirm"),
+    # Conta externa: só valem com o cookie cifrado de quem começou; `test_identity_provider`.
+    ("POST", "/api/auth/provider/start"),
+    ("POST", "/api/auth/provider/finish"),
+    ("POST", "/api/auth/provider/mfa"),
+    # Pede o código do próprio endereço; `test_calendar_feed`.
+    ("GET", "/api/calendar/{token}.ics"),
     ("POST", "/api/public/booking/slots"),
     ("POST", "/api/public/booking/request"),
     ("POST", "/api/portal/invitations/preview"),

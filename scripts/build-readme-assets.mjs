@@ -1,4 +1,4 @@
-// Gera o logotipo, os recortes e o GIF curto dos READMEs em docs/assets/readme/.
+// Gera o logotipo e os recortes dos READMEs em docs/assets/readme/, com os recortes em uma pasta por idioma.
 // A origem é sempre docs/assets/current/: nada aqui abre a aplicação. Requer Chromium do Playwright e ffmpeg.
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -42,26 +42,26 @@ for (const [theme, ink] of [["light", "#141b2b"], ["dark", "#edf1f8"]]) {
 await browser.close();
 
 // Recortes sem menu lateral, para o texto continuar legível em um celular.
-for (const [source, name, crop] of [
-  ["clinical-result.png", "blocked.png", "620:456:296:448"],
-  ["clinical-abstention.png", "missing-data.png", "620:366:296:448"],
-  ["document-review.png", "document-review.png", "676:400:320:428"],
-]) ffmpeg("-i", path.join(current, source), "-vf", `crop=${crop}`, "-frames:v", "1", path.join(out, name));
+const locales = ["pt-BR", "en-US", "es-ES"];
+for (const locale of locales) {
+  await fs.mkdir(path.join(out, locale), { recursive: true });
+  for (const [source, name, crop] of [
+    ["clinical-result", "blocked", "930:684:444:672"],
+    ["clinical-abstention", "missing-data", "930:548:444:672"],
+    ["document-review", "document-review", "1014:600:480:642"],
+  ]) ffmpeg("-i", path.join(current, locale, `${source}.webp`), "-vf", `crop=${crop}`, "-c:v", "libwebp", "-quality", "90", "-compression_level", "6", path.join(out, locale, `${name}.webp`));
+}
 
-// GIF curto: anexar o laudo, aceitar a alergia, checar o medicamento e ver o bloqueio.
-// Os cortes seguem as legendas do vídeo, para uma nova gravação não deslocar as cenas.
-const captions = await fs.readFile(path.join(current, "overview.pt-BR.vtt"), "utf8");
-const [, , record, items, check, blocked] = [...captions.matchAll(/(\d+):(\d+):([\d.]+) -->/g)].map(([, h, m, s]) => h * 3600 + m * 60 + Number(s));
-const cuts = [[record + 6.2, items - 1.4], [items + 1.1, check - 2.8], [blocked - 3.8, blocked + 6.2]];
-const trims = cuts.map(([a, b], i) => `[0:v]trim=${a}:${b},setpts=PTS-STARTPTS[v${i}]`).join(";");
-ffmpeg("-i", path.join(current, "overview.mp4"), "-filter_complex",
-  `${trims};${cuts.map((_, i) => `[v${i}]`).join("")}concat=n=${cuts.length}:v=1,crop=566:560:276:64,fps=8,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
-  "-loop", "0", path.join(out, "demo.gif"));
-
+const size = (data, type) => ({
+  ".webp": () => [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff],
+  ".gif": () => [data.readUInt16LE(6), data.readUInt16LE(8)],
+  ".png": () => [data.readUInt32BE(16), data.readUInt32BE(20)],
+})[type]();
 const assets = [];
-for (const file of (await fs.readdir(out)).filter((name) => /\.(png|gif)$/.test(name)).sort()) {
+const files = (await fs.readdir(out, { recursive: true })).map((file) => file.replaceAll("\\", "/"));
+for (const file of files.filter((name) => /\.(webp|png|gif)$/.test(name)).sort()) {
   const data = await fs.readFile(path.join(out, file));
-  const [width, height] = file.endsWith(".gif") ? [data.readUInt16LE(6), data.readUInt16LE(8)] : [data.readUInt32BE(16), data.readUInt32BE(20)];
+  const [width, height] = size(data, path.extname(file));
   assets.push({ file, bytes: data.length, width, height, sha256: crypto.createHash("sha256").update(data).digest("hex") });
 }
 const { version } = JSON.parse(await fs.readFile(path.join(current, "manifest.json"), "utf8"));

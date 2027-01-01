@@ -92,7 +92,7 @@ API key em documentação, log ou `localStorage`.
 
 Esses componentes são necessários para E2E/captura, não para uso normal do produto. Instale o browser
 do Playwright no frontend com `npx playwright install chromium`. Instale `ffmpeg` somente se for gerar
-o GIF por `scripts/capture-current-assets.mjs`.
+as imagens por `scripts/capture-current-assets.mjs`.
 
 ## PDF com caracteres estranhos
 

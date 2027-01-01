@@ -1,0 +1,317 @@
+WEBVTT
+Language: en-US
+
+00:00:00.450 --> 00:00:03.643
+This is Prescripta:
+an open-source system for clinics
+
+00:00:03.710 --> 00:00:06.400
+where several professions
+care for the same people.
+
+00:00:06.727 --> 00:00:08.657
+It is an educational project.
+
+00:00:08.907 --> 00:00:13.377
+It has not been clinically validated, and
+everyone you are about to see is made up.
+
+00:00:14.417 --> 00:00:16.917
+You don't need to install
+anything to look around.
+
+00:00:17.237 --> 00:00:22.627
+The demo runs entirely in your browser, in
+three languages, in a light or dark theme.
+
+00:00:22.956 --> 00:00:25.329
+Each button signs
+you in with a different job,
+
+00:00:25.396 --> 00:00:28.186
+and the guided tours
+walk you through it step by step.
+
+00:00:28.509 --> 00:00:31.947
+Let's follow one day,
+with a fictional patient called Ana.
+
+00:00:32.750 --> 00:00:35.740
+On her phone, Ana signs
+in to the clinic's portal.
+
+00:00:36.090 --> 00:00:39.480
+Her visits are there, along
+with the documents the team has shared.
+
+00:00:39.817 --> 00:00:43.387
+She picks the kind of visit
+and a free time, and sends her request.
+
+00:00:43.917 --> 00:00:46.027
+The time is held until the clinic answers.
+
+00:00:46.512 --> 00:00:48.625
+The portal never opens the medical record.
+
+00:00:48.692 --> 00:00:52.542
+Ana sees only what was shared,
+and the team can take it back.
+
+00:00:53.617 --> 00:00:56.487
+At the front desk, today's
+schedule is already open:
+
+00:00:56.877 --> 00:00:59.767
+who is coming, who has arrived,
+and who will see them.
+
+00:01:00.063 --> 00:01:01.913
+Requests from the portal land here.
+
+00:01:02.163 --> 00:01:05.733
+One click approves the visit,
+and its history shows what happened.
+
+00:01:06.106 --> 00:01:09.096
+Booking a visit gives no access
+to the medical record.
+
+00:01:09.386 --> 00:01:12.076
+For that, you need to be
+part of the person's care.
+
+00:01:13.117 --> 00:01:15.467
+Each profession writes
+in its own kind of note.
+
+00:01:15.837 --> 00:01:19.647
+This one is from physiotherapy,
+with pain, function and plan.
+
+00:01:20.023 --> 00:01:22.233
+Once signed, the text never changes.
+
+00:01:22.703 --> 00:01:25.716
+If something is wrong,
+the correction goes alongside it,
+
+00:01:25.783 --> 00:01:27.913
+with the reason, and both stay visible.
+
+00:01:29.017 --> 00:01:30.807
+Ana has brought an old report.
+
+00:01:31.177 --> 00:01:34.727
+The physician attaches the file,
+and the system reads the text.
+
+00:01:35.426 --> 00:01:37.726
+It picks out possible
+allergies and medicines,
+
+00:01:37.793 --> 00:01:41.403
+and shows the sentence
+and page each one came from.
+
+00:01:41.873 --> 00:01:45.003
+The diabetes is her mother's,
+so it stays off the list.
+
+00:01:45.305 --> 00:01:47.455
+Nothing enters the chart by itself.
+
+00:01:47.658 --> 00:01:49.358
+The physician accepts the allergy,
+
+00:01:49.425 --> 00:01:53.035
+and whatever is left unticked
+is recorded as rejected.
+
+00:01:54.150 --> 00:01:55.300
+Now, the prescription.
+
+00:01:55.910 --> 00:01:59.303
+The physician picks Ana and Novalgina,
+a pain reliever,
+
+00:01:59.370 --> 00:02:02.392
+then sets the dose,
+how often, and the route.
+
+00:02:02.492 --> 00:02:04.002
+The prescription is blocked.
+
+00:02:04.372 --> 00:02:09.605
+Ana has a recorded allergy to dipyrone,
+the active ingredient in Novalgina.
+
+00:02:09.672 --> 00:02:13.242
+The app is in English,
+but the rule text is still in Portuguese.
+
+00:02:13.839 --> 00:02:18.489
+A fixed rule makes the decision, and the
+same data always gets the same answer.
+
+00:02:18.959 --> 00:02:23.049
+Artificial intelligence may explain it,
+but it never changes the result.
+
+00:02:23.411 --> 00:02:25.741
+And when something is missing, it says so.
+
+00:02:26.071 --> 00:02:30.161
+For Carlos, the answer is that there
+isn't enough data, rather than a guess.
+
+00:02:31.817 --> 00:02:34.367
+The pharmacist reviews
+the case independently,
+
+00:02:34.677 --> 00:02:38.067
+records an intervention,
+and waits for the prescriber's answer.
+
+00:02:38.401 --> 00:02:40.734
+In the catalogue,
+every medicine shows where
+
+00:02:40.801 --> 00:02:43.951
+its data came from and whether
+someone has reviewed it.
+
+00:02:44.281 --> 00:02:46.571
+Anything unreviewed is marked as pending.
+
+00:02:46.963 --> 00:02:49.876
+Data from other systems
+can arrive in the FHIR standard,
+
+00:02:49.943 --> 00:02:52.373
+and is accepted item by item.
+
+00:02:52.697 --> 00:02:57.527
+And stock keeps track of gloves, gauze
+and other supplies by lot and expiry date.
+
+00:02:58.617 --> 00:03:01.227
+Back at the front desk,
+the visit becomes a charge.
+
+00:03:01.677 --> 00:03:05.007
+The payment is written down,
+and Ana's balance goes to zero.
+
+00:03:05.371 --> 00:03:09.761
+Nothing is erased from the history:
+a correction goes in as a new line.
+
+00:03:10.031 --> 00:03:12.721
+And Prescripta only writes
+down what was paid.
+
+00:03:13.031 --> 00:03:14.131
+It doesn't move money.
+
+00:03:15.150 --> 00:03:17.980
+This psychologist works
+at two clinics with one account.
+
+00:03:18.410 --> 00:03:22.320
+When she switches, the patients,
+schedule and permissions all change.
+
+00:03:23.450 --> 00:03:27.800
+Administrators look after the team,
+the active modules and the plan limits.
+
+00:03:28.310 --> 00:03:30.740
+Running the system gives
+no clinical access.
+
+00:03:31.145 --> 00:03:34.095
+External artificial
+intelligence comes switched off.
+
+00:03:34.305 --> 00:03:37.175
+Even without it, everything
+you have seen keeps working.
+
+00:03:38.250 --> 00:03:40.820
+For researchers,
+there are studies with a protocol,
+
+00:03:41.030 --> 00:03:44.700
+a cohort and an analysis,
+using synthetic data only.
+
+00:03:45.190 --> 00:03:48.000
+The results are exploratory
+and don't prove cause.
+
+00:03:49.150 --> 00:03:51.400
+The audit trail keeps
+who did what, and when.
+
+00:03:53.615 --> 00:03:55.988
+Each report carries a verification code,
+
+00:03:56.055 --> 00:03:58.355
+so you can check whether
+the file was altered.
+
+00:03:59.483 --> 00:04:01.893
+Inside, the path is always the same.
+
+00:04:02.343 --> 00:04:07.513
+The screen talks to the API, and the API
+calls the services, where the rules live.
+
+00:04:07.855 --> 00:04:10.405
+The database checks
+the clinic on every row.
+
+00:04:10.755 --> 00:04:14.845
+If the program forgets a filter,
+it won't hand over another clinic's data.
+
+00:04:15.179 --> 00:04:19.329
+The decision comes back with the evidence
+behind it, and can become a report.
+
+00:04:19.759 --> 00:04:24.489
+Artificial intelligence stays to one side:
+it explains, but doesn't decide.
+
+00:04:25.650 --> 00:04:29.900
+A version is only published after
+passing thousands of tests: rules,
+
+00:04:30.110 --> 00:04:34.440
+screens, accessibility, security
+and full journeys in a real browser.
+
+00:04:34.782 --> 00:04:38.092
+The project also puts its own
+quality tools to the test.
+
+00:04:38.442 --> 00:04:42.932
+When it finds a fault in one, it proposes
+the fix in that tool's repository.
+
+00:04:44.150 --> 00:04:47.850
+To run it on your computer, download
+the project and start it with Docker.
+
+00:04:48.210 --> 00:04:51.600
+The guide explains every step,
+with or without Docker.
+
+00:04:51.983 --> 00:04:55.233
+Don't enter real data, and don't
+use it to decide a treatment.
+
+00:04:55.663 --> 00:04:58.493
+Explore it, question it,
+and tell us what you find.

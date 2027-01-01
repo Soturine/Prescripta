@@ -8,12 +8,12 @@ import type { Patient } from "../types/patient";
 import PatientDetails from "./PatientDetails";
 
 const apiMocks = vi.hoisted(() => ({
-  createPatientAccessGrant: vi.fn(), createPatientDocument: vi.fn(), extractPatientDocument: vi.fn(), uploadPatientDocument: vi.fn(), downloadPatientDocument: vi.fn(), fetchPatientDocumentExtraction: vi.fn(),
-  fetchPatient: vi.fn(), fetchPatientAccessGrants: vi.fn(), fetchPatientCareTeam: vi.fn(),
+  createPatientDocument: vi.fn(), extractPatientDocument: vi.fn(), uploadPatientDocument: vi.fn(), downloadPatientDocument: vi.fn(), fetchPatientDocumentExtraction: vi.fn(),
+  fetchPatient: vi.fn(),
   fetchPatientClinicalContext: vi.fn(), fetchPatientDocuments: vi.fn(), fetchPatientFunctionalProfile: vi.fn(),
   fetchPatientKnowledgeBundle: vi.fn(), fetchPatientPsychologicalContext: vi.fn(), fetchCareTimeline: vi.fn(),
   fetchFollowUp: vi.fn(), endFollowUp: vi.fn(),
-  quickTriagePatient: vi.fn(), reviewPatientDocumentExtraction: vi.fn(), revokePatientAccessGrant: vi.fn(),
+  quickTriagePatient: vi.fn(), reviewPatientDocumentExtraction: vi.fn(),
   updatePatient: vi.fn(), updatePatientFunctionalProfile: vi.fn(), updatePatientPsychologicalContext: vi.fn(),
 }));
 const authMock = vi.hoisted(() => vi.fn());
@@ -60,16 +60,12 @@ beforeEach(() => {
   apiMocks.fetchCareTimeline.mockResolvedValue({ items: [event], total: 1, not_shown: [] });
   apiMocks.fetchPatientKnowledgeBundle.mockResolvedValue({ reviewed_documents: [{}], reviewed_extractions: [{}], medication_history: [], missing_data: ["creatinina"] });
   apiMocks.fetchPatientPsychologicalContext.mockResolvedValue({ id: 4, patient_id: 7, purpose: "treatment", medication_safety_factors: ["adesão"], confidential_notes: "Nota confidencial fictícia", consent_status: "recorded", policy_reference: "POL-DEMO", updated_by_user_id: 3, created_at: "2026-01-01", updated_at: "2026-07-29" });
-  apiMocks.fetchPatientAccessGrants.mockResolvedValue([{ id: 5, patient_id: 7, user_id: 2, institution_id: "demo", capability: "patient.read", purpose: "treatment", reason: "Equipe assistencial", starts_at: "2026-01-01", expires_at: null, revoked_at: null, status: "active", care_episode_id: null }]);
-  apiMocks.fetchPatientCareTeam.mockResolvedValue([{ id: 6, patient_id: 7, user_id: 3, institution_id: "demo", team_code: "equipe-demo", care_role: "farmacêutico", capabilities: ["patient.read"], purpose: "treatment", starts_at: "2026-01-01", expires_at: null, revoked_at: null }]);
   const extraction = { id: 9, provider: "fallback", confidence: 0.8, review_status: "pending_review", extracted_entities: { allergies: ["Dipirona"] }, candidates: [], coverage: null };
   apiMocks.extractPatientDocument.mockResolvedValue(extraction);
   apiMocks.fetchPatientDocumentExtraction.mockResolvedValue(extraction);
   apiMocks.reviewPatientDocumentExtraction.mockResolvedValue({});
   apiMocks.createPatientDocument.mockResolvedValue({});
   apiMocks.updatePatientPsychologicalContext.mockResolvedValue({});
-  apiMocks.createPatientAccessGrant.mockResolvedValue({});
-  apiMocks.revokePatientAccessGrant.mockResolvedValue({});
   apiMocks.updatePatient.mockResolvedValue(patient);
   apiMocks.quickTriagePatient.mockResolvedValue(patient);
   apiMocks.updatePatientFunctionalProfile.mockResolvedValue({});
@@ -168,14 +164,12 @@ describe("workspace do paciente", () => {
     confirm.mockRestore();
   });
 
-  it("segmenta perfil, documentos, contexto sensível e vínculo", async () => {
+  it("segmenta perfil, documentos e contexto sensível", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Paciente Workspace" })).toBeVisible();
     expect(screen.getByRole("navigation", { name: "Seções do paciente" })).toBeVisible();
     expect(screen.getByText("Contexto psicológico segmentado")).toBeVisible();
     expect(screen.getByText("Nota confidencial fictícia")).toBeVisible();
-    expect(screen.getByText("Profissional #2")).toBeVisible();
-    expect(screen.getByText("equipe-demo: Ler paciente autorizado")).toBeVisible();
     expect(screen.getByText("creatinina")).toBeVisible();
   });
 
@@ -186,22 +180,6 @@ describe("workspace do paciente", () => {
     fireEvent.change(screen.getByRole("textbox", { name: /Notas confidenciais/ }), { target: { value: "Conteúdo fictício" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar segmento protegido" }));
     await waitFor(() => expect(apiMocks.updatePatientPsychologicalContext).toHaveBeenCalledWith(7, expect.objectContaining({ medication_safety_factors: ["adesão", "sedação"], confidential_notes: "Conteúdo fictício" })));
-  });
-
-  it("concede e revoga grant com motivo auditável", async () => {
-    renderPage();
-    await screen.findByText("Equipe, vínculo e grants");
-    fireEvent.change(screen.getByLabelText("ID do profissional"), { target: { value: "8" } });
-    fireEvent.change(screen.getByLabelText("Permissão"), { target: { value: "patient.write" } });
-    fireEvent.change(screen.getByLabelText("Motivo do vínculo"), { target: { value: "Atendimento temporário" } });
-    fireEvent.click(screen.getByRole("button", { name: "Conceder acesso" }));
-    await waitFor(() => expect(apiMocks.createPatientAccessGrant).toHaveBeenCalledWith(7, expect.objectContaining({ user_id: 8, capability: "patient.write" })));
-
-    fireEvent.click(screen.getByRole("button", { name: "Revogar grant" }));
-    const dialog = screen.getByRole("dialog", { name: "Revogar acesso ao paciente" });
-    fireEvent.change(within(dialog).getByLabelText("Motivo da revogação"), { target: { value: "Fim do atendimento" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirmar revogação" }));
-    await waitFor(() => expect(apiMocks.revokePatientAccessGrant).toHaveBeenCalledWith(5, "Fim do atendimento"));
   });
 
   it("extrai o documento e abre a revisão sem aceitar nada sozinho", async () => {
@@ -219,7 +197,6 @@ describe("workspace do paciente", () => {
     expect(await screen.findByText("Segmento psicológico protegido")).toBeVisible();
     expect(screen.getByText(/Nenhum conteúdo sensível foi consultado/)).toBeVisible();
     expect(apiMocks.fetchPatientPsychologicalContext).not.toHaveBeenCalled();
-    expect(apiMocks.fetchPatientAccessGrants).not.toHaveBeenCalled();
     expect(screen.getByText("Vínculo assistencial aplicado")).toBeVisible();
   });
 

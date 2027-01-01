@@ -118,7 +118,7 @@
     "mfaFormat": "Use os seis dígitos ou um código de recuperação completo.",
     "invalid": "E-mail ou senha inválidos, ou usuário inativo.",
     "demoCredentials": "Perfis demonstrativos",
-    "profileHint": "Escolha um perfil para preencher as credenciais e conhecer seu escopo.",
+    "profileHint": "Escolha um perfil para entrar e conhecer o que ele pode fazer.",
     "band": {
       "blocked": "Bloqueado",
       "blockedDetail": "Uma regra com fonte impede seguir.",
@@ -135,7 +135,9 @@
       "body": "Entre de novo como {{email}} para continuar. O que você escreveu continua guardado nesta aba.",
       "continue": "Continuar de onde parei",
       "leave": "Sair sem salvar"
-    }
+    },
+    "forgot": "Esqueci a senha",
+    "withProvider": "Entrar com {{name}}"
   },
   "dashboard": {
     "loading": "Carregando visão geral",
@@ -144,8 +146,6 @@
     "hello": "Olá, {{name}}",
     "professionalFallback": "profissional",
     "description": "Prioridades e atalhos para {{role}}, conforme as permissões da sua conta.",
-    "updating": "Atualizando",
-    "synced": "Dados sincronizados",
     "operationalSummary": "Resumo operacional",
     "assignedPatients": "Pacientes atribuídos",
     "authorizedLinks": "Vínculos autorizados",
@@ -155,14 +155,13 @@
     "accumulatedTrail": "Trilha acumulada",
     "highAlerts": "Alertas altos e críticos",
     "requireAttention": "Exigem atenção",
-    "availableActions": "Próximos passos",
+    "availableActions": "Atalhos do seu trabalho",
     "actionsDescription": "Atalhos para o seu perfil.",
     "systemHealth": "Saúde do sistema",
     "adminVisibility": "Visível para a administração",
     "database": "Banco",
     "ai": "IA",
     "unavailable": "Indisponível",
-    "deterministicFallback": "Regras locais, sem IA",
     "sessionScope": "Escopo da sessão",
     "sessionScopeBody": "Você vê só os módulos permitidos para o seu perfil. Para abrir um paciente também é preciso ter vínculo com ele.",
     "catalogQuality": "Qualidade do catálogo",
@@ -180,7 +179,7 @@
     "metricNoDose": "Regra de dose pendente",
     "metricNoPolicy": "Política pendente",
     "metricCounseling": "Resumos para orientação",
-    "continueDescription": "Retome uma tarefa clínica ou de pesquisa com uma ação principal clara. Nenhuma decisão é tomada nesta tela.",
+    "continueDescription": "As áreas que a sua função mais usa.",
     "attentionNow": "Atenção agora",
     "attentionDescription": "Itens que merecem revisão profissional antes de avançar. As contagens são demonstrativas, não incidência clínica.",
     "reviewAlerts": "Revisar trilha e alertas",
@@ -201,7 +200,27 @@
     "auditTitle": "Trilha de auditoria",
     "auditDescription": "Decisões, negações e eventos de segurança.",
     "aiTitle": "Saúde da IA",
-    "aiDescription": "Situação da IA configurada, sem mostrar credenciais."
+    "aiDescription": "Situação da IA configurada, sem mostrar credenciais.",
+    "scheduleTitle": "Agenda",
+    "scheduleDescription": "Horários do dia, pedidos e fila de espera.",
+    "recordsTitle": "Atendimentos",
+    "recordsDescription": "Continuar um rascunho ou rever o que você assinou.",
+    "pharmacyTitle": "Farmácia clínica",
+    "pharmacyDescription": "Intervenções abertas e respostas de quem prescreveu.",
+    "portalTitle": "Portal do paciente",
+    "portalDescription": "Convites, liberações e o que os pacientes enviaram.",
+    "teamTitle": "Equipe",
+    "teamDescription": "Convidar pessoas e ajustar o que cada uma pode fazer.",
+    "organizationTitle": "Dados da organização",
+    "organizationDescription": "Nome, país, plano, cópia e encerramento.",
+    "financeTitle": "Financeiro",
+    "financeDescription": "Receber, pagar e fechar o caixa.",
+    "stockTitle": "Estoque",
+    "stockDescription": "Insumos por lote, validade e o que está acabando.",
+    "researchTitle": "Pesquisa",
+    "researchDescription": "Estudos, coortes e análises com dados fictícios.",
+    "evidenceTitle": "Evidências",
+    "evidenceDescription": "Buscar e avaliar as fontes que sustentam as regras."
   },
   "status": {
     "liberado": "Liberado",
@@ -404,7 +423,7 @@
     "synthetic": "Sintético / Demo",
     "aggregate": "Agregado primeiro",
     "useLimit": "Limite de uso",
-    "useLimitBody": "Métricas não representam população real e não devem ser usadas para inferência clínica.",
+    "useLimitBody": "A pesquisa usa só dados sintéticos e demonstrativos. Métricas não representam população real e não devem ser usadas para inferência clínica.",
     "summary": "Resumo de pesquisa",
     "studies": "Estudos",
     "conceptSets": "Conjuntos de conceitos",
@@ -1063,7 +1082,6 @@
     "documents": "Documentos",
     "functional": "Perfil funcional",
     "psychology": "Contexto psicológico",
-    "access": "Equipe e acesso",
     "edit": "Editar cadastro",
     "listLabel": "Pacientes autorizados",
     "pagination": "Paginação de pacientes",
@@ -1710,7 +1728,15 @@
     "ai_configuration_model_list_refreshed": "Atualizou a lista de modelos de IA",
     "ai_configuration_connection_tested": "Testou a conexão com a IA",
     "research_patient_journey_read": "Leu a linha do tempo de um paciente fictício",
-    "clinical_import_linked": "Ligou importação a um paciente"
+    "clinical_import_linked": "Ligou importação a um paciente",
+    "auth_password_link_requested": "Pediu senha nova por e-mail",
+    "auth_email_link_requested": "Pediu para confirmar o e-mail",
+    "auth_password_reset": "Criou senha nova pelo e-mail",
+    "auth_email_confirmed": "Confirmou o e-mail",
+    "calendar_feed_created": "Criou um endereço de calendário",
+    "calendar_feed_removed": "Desligou o endereço de calendário",
+    "auth_provider_linked": "Ligou a conta externa",
+    "auth_provider_unlinked": "Desligou a conta externa"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
@@ -2030,7 +2056,8 @@
       "error": "erro",
       "blocked": "bloqueado",
       "not_persistent": "não persistida"
-    }
+    },
+    "localRules": "Regras locais, sem IA"
   },
   "reportsPage": {
     "showMore": "Mostrar mais ({{shown}} de {{total}})",
@@ -2050,7 +2077,6 @@
     "fallback": "Texto local",
     "timeline": "Timeline da decisão",
     "evidence": "Evidências",
-    "deterministic": "determinístico",
     "evidenceHash": "Código de verificação das evidências: {{hash}}",
     "source": "fonte",
     "types": {
@@ -2174,7 +2200,41 @@
     "reviewPending": "revisão pendente",
     "pagination": "Páginas do catálogo",
     "reject": "Rejeitar",
-    "reviewError": "A decisão não foi gravada. Atualize a fila e tente de novo."
+    "reviewError": "A decisão não foi gravada. Atualize a fila e tente de novo.",
+    "lookupGuidance": {
+      "local_match": "Registro encontrado no catálogo local. A consulta externa fica assistida por link oficial e deve permanecer pendente de revisão quando criada.",
+      "assisted_lookup": "Nenhuma API pública oficial foi assumida nesta versão. Use o link assistido para consulta no Bulário/Anvisa e revise manualmente antes de validar."
+    },
+    "routeNames": {
+      "oral": "Oral",
+      "intravenosa": "Intravenosa",
+      "intramuscular": "Intramuscular",
+      "subcutanea": "Subcutânea",
+      "inalatoria": "Inalatória",
+      "topica": "Tópica",
+      "a_revisar": "A revisar"
+    },
+    "classNames": {
+      "demo_pendente_de_revisao": "Classe a revisar",
+      "analgesico_antitermico": "Analgésico e antitérmico",
+      "anti_inflamatorio_nao_esteroidal": "Anti-inflamatório não esteroidal",
+      "macrolideo": "Macrolídeo",
+      "antidiabetico": "Antidiabético",
+      "inibidor_seletivo_da_recaptacao_de_serotonina": "Inibidor seletivo da recaptação de serotonina",
+      "antimicrobiano_rifamicina": "Antimicrobiano (rifamicina)",
+      "alfa_bloqueador_urologico": "Alfabloqueador urológico",
+      "estabilizador_de_humor": "Estabilizador do humor",
+      "analgesico": "Analgésico",
+      "antitermico": "Antitérmico",
+      "aine": "Anti-inflamatório não esteroidal",
+      "antibiotico": "Antibiótico",
+      "anti_hipertensivo": "Anti-hipertensivo",
+      "anticoagulante_antiagregante": "Anticoagulante ou antiagregante",
+      "psicotropico": "Psicotrópico",
+      "respiratorio": "Respiratório",
+      "gastrointestinal": "Gastrointestinal",
+      "demo_pending_review": "Classe a revisar"
+    }
   },
   "medicationForm": {
     "errors": {
@@ -2319,7 +2379,6 @@
     "editPayload": "Editar dados",
     "import": "Importar",
     "importing": "Importando...",
-    "importError": "Não foi possível importar. Confira o consentimento e os dados.",
     "batches": "Lotes importados",
     "loading": "Carregando importações",
     "empty": "Nenhuma importação registrada.",
@@ -2446,7 +2505,15 @@
     "linkError": "Não foi possível ligar. Atualize a página: o lote pode já ter paciente.",
     "unlinked": "Este lote ainda não tem paciente. Confira a identidade na origem antes de ligar: a ligação não muda depois.",
     "unlinkedNoAccess": "Este lote ainda não tem paciente. Peça a quem abre fichas que faça a ligação.",
-    "reviewConflict": "Nada foi gravado: este lote ou item já foi decidido, ou a ficha mudou. Atualize a página e confira."
+    "reviewConflict": "Nada foi gravado: este lote ou item já foi decidido, ou a ficha mudou. Atualize a página e confira.",
+    "errors": {
+      "format": "O conteúdo não está no formato escolhido. Confira o arquivo ou mude o tipo de importação.",
+      "one_patient": "O arquivo fala de mais de uma pessoa. Importe um paciente por vez.",
+      "too_large": "O arquivo passa do limite de um lote. Divida-o em partes menores.",
+      "unsupported": "O arquivo traz um tipo de registro que ainda não é aceito. Nada foi importado.",
+      "invalid": "Confira a finalidade, quem autorizou e o consentimento.",
+      "unknown": "Não foi possível importar. Tente de novo."
+    }
   },
   "patientDetails": {
     "savePatient": "Salvar paciente",
@@ -2475,33 +2542,6 @@
     "psychologySaved": "Contexto salvo e acesso auditado.",
     "accessApplied": "Vínculo assistencial aplicado",
     "accessAppliedBody": "Você vê só o que seu vínculo e suas permissões liberam. Apenas responsáveis autorizados mudam acessos.",
-    "accessTitle": "Equipe, vínculo e grants",
-    "accessBody": "Conceda só permissões que o profissional já tem. Toda alteração registra o motivo.",
-    "professionalId": "ID do profissional",
-    "linkReason": "Motivo do vínculo",
-    "linkReasonPlaceholder": "Motivo assistencial auditável",
-    "granting": "Concedendo…",
-    "grantAccess": "Conceder acesso",
-    "accessError": "A operação foi recusada. Confirme o profissional, a permissão e o motivo.",
-    "revoked": "Revogado",
-    "revokeGrant": "Revogar grant",
-    "noGrants": "Nenhum grant individual registrado.",
-    "ended": "Encerrado",
-    "noTeam": "Nenhum vínculo de equipe registrado.",
-    "revokeTitle": "Revogar acesso ao paciente",
-    "revokeBody": "A revogação é imediata e auditada. O histórico do grant será preservado.",
-    "revokeReason": "Motivo da revogação",
-    "revoking": "Revogando…",
-    "confirmRevoke": "Confirmar revogação",
-    "capability": "Permissão",
-    "grants": "Grants individuais ({{total}})",
-    "careTeam": "Equipe assistencial ({{total}})",
-    "professional": "Profissional #{{id}}",
-    "purposes": {
-      "treatment": "tratamento",
-      "nursing_care": "cuidado de enfermagem",
-      "medication_safety": "segurança medicamentosa"
-    },
     "records": "Registros de atendimento",
     "noWeight": "Peso não informado",
     "followUp": {
@@ -2510,10 +2550,6 @@
       "confirm": "Encerrar o acompanhamento? Você deixa de abrir a ficha até o próximo atendimento.",
       "failed": "Não foi possível encerrar. Tente de novo."
     },
-    "careRoles": {
-      "follow_up": "Acompanhamento"
-    },
-    "teamUntil": "Até {{date}}",
     "loadError": "Não foi possível carregar o paciente.",
     "loadErrorBody": "Confira a conexão e tente de novo.",
     "bringCurrent": "Trazer o cadastro atual",
@@ -2723,7 +2759,7 @@
       "noBirthDate": "Sem data de nascimento",
       "serviceFirst": "Escolha o serviço para ver os horários livres.",
       "reminder": "O paciente quer lembrete",
-      "reminderHint": "Simulado. Só sai se o paciente ligar um canal no portal.",
+      "reminderHint": "Só sai se o paciente ligar um canal no portal. Sem servidor de e-mail nesta instalação, nada chega a ele.",
       "submit": "Marcar horário",
       "saving": "Marcando",
       "done": "Horário marcado: {{name}}, {{day}} às {{time}}.",
@@ -2793,9 +2829,9 @@
       "affected_one": "{{count}} compromisso já marcado cai neste bloqueio e precisa de atenção.",
       "affected_other": "{{count}} compromissos já marcados caem neste bloqueio e precisam de atenção.",
       "reminders": "Lembretes",
-      "remindersHint": "Canal simulado: nada é enviado a telefone ou e-mail. O texto traz só data e hora. Quem escolhe receber, e por onde, é o paciente, no portal.",
+      "remindersHint": "Envia agora o que já está na hora de sair. O texto traz só data e hora. Quem escolhe receber, e por onde, é o paciente, no portal. Sem servidor de e-mail nesta instalação, nada chega a ele.",
       "dispatch": "Processar lembretes vencidos",
-      "dispatched": "{{sent}} enviados ao canal simulado, {{postponed}} adiados, {{failed}} com falha, {{cancelled}} descartados, {{without_contact}} sem canal ligado pelo paciente."
+      "dispatched": "{{sent}} entregues ao canal de envio, {{postponed}} adiados, {{failed}} com falha, {{cancelled}} descartados, {{without_contact}} sem canal ligado pelo paciente."
     },
     "errors": {
       "unknown": "Não foi possível concluir. Verifique a conexão e tente de novo.",
@@ -2889,7 +2925,7 @@
     "repeatPassword": "Repita a senha nova",
     "passwordsDiffer": "As senhas não são iguais.",
     "savePassword": "Salvar senha nova",
-    "passwordChanged": "Senha trocada. As outras sessões foram encerradas.",
+    "passwordChanged": "Senha trocada. As outras sessões foram encerradas, e a conta externa e o endereço do calendário foram desligados.",
     "mfaTitle": "Segundo fator",
     "mfaOff": "Com o segundo fator, entrar exige a senha e um código do aplicativo autenticador. Ativar encerra as outras sessões.",
     "mfaOn_one": "Ativo. Resta {{count}} código de recuperação.",
@@ -3068,7 +3104,15 @@
     "creating": "Criando...",
     "done": "Já enviei o convite",
     "link": "Convite de {{email}}",
-    "linkHint": "Envie este endereço por um canal seguro. Ele não aparece de novo e nenhum e-mail é enviado pelo sistema."
+    "linkHint": "Esta instalação não envia e-mail: entregue o endereço por um canal seguro. Ele não aparece de novo.",
+    "linkHintEmailed": "O convite também vai por e-mail para {{email}}. Este endereço não aparece de novo.",
+    "mail": {
+      "pending": "E-mail na fila",
+      "sent": "E-mail enviado",
+      "delivered": "E-mail entregue",
+      "dead": "O e-mail não saiu. Cancele e convide de novo, ou entregue o endereço em mãos.",
+      "cancelled": "E-mail não enviado"
+    }
   },
   "invitationPage": {
     "title": "Entrar em {{organization}}",
@@ -3473,7 +3517,8 @@
       "submit": "Mandar o link",
       "sent": "Se este e-mail tem acesso ao portal, o link chega em alguns minutos e vale por pouco tempo. Se não chegar, peça ajuda na recepção.",
       "back": "Ir para a entrada",
-      "simulated": "Por enquanto os envios são simulados e nenhuma mensagem chega. Peça o link na recepção."
+      "simulated": "Por enquanto os envios são simulados e nenhuma mensagem chega. Peça o link na recepção.",
+      "off": "Esta clínica não envia e-mail. Peça o endereço de senha nova na recepção."
     },
     "reset": {
       "title": "Criar outra senha",
@@ -3646,7 +3691,7 @@
       "by_whatsapp": "WhatsApp",
       "phone": "Telefone com código do país",
       "phoneHint": "Por exemplo: +55 11 90000-0000",
-      "emailFailed": "O último e-mail voltou como endereço que não existe. Peça a correção à clínica.",
+      "emailFailed": "O último e-mail voltou como endereço que não existe. Se ele estiver certo, desligue e ligue de novo o aviso por e-mail. Se mudou, peça a correção à clínica.",
       "phoneFailed": "Este número não recebeu o último aviso. Confira e salve de novo.",
       "quiet": "Horário de silêncio",
       "quiet_start": "De",
@@ -3655,7 +3700,9 @@
       "save": "Salvar escolhas",
       "saved": "Escolhas salvas.",
       "language": "Idioma dos avisos",
-      "simulated": "Por enquanto os envios são simulados: nada chega ao seu e-mail ou telefone. A escolha fica guardada."
+      "simulated": "Por enquanto os envios são simulados: nada chega ao seu e-mail ou telefone. A escolha fica guardada.",
+      "noChannel": "Esta clínica não envia avisos. Veja as novidades aqui no portal.",
+      "simulatedSome": "Por enquanto o envio é simulado por {{list}}: nada chega ao seu telefone. A escolha fica guardada."
     },
     "password": {
       "title": "Senha",
@@ -3777,7 +3824,8 @@
       "scopes": "O que esta pessoa vê",
       "submit": "Criar convite",
       "link": "Convite de {{name}}",
-      "linkHint": "Vale por 7 dias e aparece só agora. O sistema não envia: entregue à pessoa. Ela confirma com a data de nascimento do paciente."
+      "linkHint": "Vale por 7 dias e aparece só agora. Entregue à pessoa: esta instalação não envia e-mail. Ela confirma com a data de nascimento do paciente.",
+      "linkHintEmailed": "Vale por 7 dias, aparece só agora e também vai por e-mail. A pessoa confirma com a data de nascimento do paciente."
     },
     "requests": {
       "show": "Mostrar",
@@ -3810,8 +3858,6 @@
       "cannotKeep": "Só quem pode alterar o prontuário deste paciente guarda o arquivo. Você pode abrir e, se não servir, recusar."
     },
     "messages": {
-      "simulated": "Canal simulado",
-      "simulatedBody": "Nenhum e-mail, SMS ou WhatsApp sai daqui. A lista mostra o que sairia, sem texto nem endereço. Cada pessoa liga ou desliga os avisos no próprio portal.",
       "show": "Mostrar",
       "status": {
         "dead": "Não saíram: precisam de atenção",
@@ -3851,7 +3897,16 @@
       "attempts_other": "{{count}} tentativas.",
       "next": "Próxima em {{date}}.",
       "created": "Criado em {{date}}.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "mail": {
+        "real": "E-mail ligado",
+        "realBody": "Os e-mails saem de verdade.",
+        "simulated": "Envio simulado",
+        "simulatedBody": "Nenhum e-mail, SMS ou WhatsApp sai daqui.",
+        "off": "Envio desligado",
+        "offBody": "Esta instalação não tem servidor de e-mail. Entregue os endereços em mãos."
+      },
+      "privacy": "A lista mostra o que aconteceu, sem texto nem endereço. Cada pessoa liga ou desliga os avisos no próprio portal."
     },
     "rules": {
       "title": "Regras do portal",
@@ -4557,7 +4612,7 @@
       "billing_off": "A contratação pelo sistema não está ligada aqui.",
       "checkout_closed": "Esta página de pagamento não vale mais. Escolha o plano de novo.",
       "checkout_not_found": "Página de pagamento não encontrada.",
-      "payment_declined": "Pagamento recusado (simulado). Nada foi cobrado e nada mudou.",
+      "payment_declined": "Pagamento recusado. Nada foi cobrado e nada mudou.",
       "subscription_ended": "O período pago já terminou. Assine de novo.",
       "subscription_not_found": "Assinatura não encontrada.",
       "not_subscribed": "Não há assinatura em vigor.",
@@ -4571,7 +4626,8 @@
       "idempotency_key_reused": "Este pedido já foi enviado com outros dados. Atualize e tente de novo.",
       "nothing_due": "Não há fatura em aberto.",
       "organization_not_active": "A organização precisa estar ativa para assinar ou mudar de plano.",
-      "provider_unavailable": "O fornecedor de cobrança não respondeu. Tente de novo em alguns minutos."
+      "provider_unavailable": "O fornecedor de cobrança não respondeu. Tente de novo em alguns minutos.",
+      "provider_refused": "O fornecedor de cobrança recusou o pedido, e nada mudou. Avise quem opera a instalação."
     },
     "check": "Já paguei, conferir",
     "payInvoice": "Pagar a fatura em aberto",
@@ -4579,7 +4635,9 @@
     "confirmNow": "Trocar para {{plan}}, {{price}}? Vale agora, com cobrança da diferença proporcional aos dias que faltam.",
     "confirmLater": "Trocar para {{plan}}, {{price}}? Vale a partir de {{date}}, quando termina o período já pago.",
     "confirmEnd": "Cancelar agora? Como o pagamento não passou, a assinatura encerra agora e anula a fatura em aberto. Dá para criar e alterar até {{date}}; depois, só leitura e exportação.",
-    "unconfirmed": "A renovação ainda não foi confirmada"
+    "unconfirmed": "A renovação ainda não foi confirmada",
+    "testMode": "Pagamento em modo de teste",
+    "testModeHint": "A página de pagamento é da Stripe, com uma chave de teste: nada é cobrado. Use um cartão de teste da documentação dela, nunca um cartão de verdade."
   },
   "countries": {
     "BR": "Brasil",
@@ -4666,7 +4724,7 @@
   },
   "portugueseText": {
     "title": "Textos em português",
-    "body": "As explicações das regras e os relatórios são escritos em português."
+    "body": "As explicações das regras, os protocolos e os relatórios são escritos em português."
   },
   "quickOpen": {
     "title": "Ir para",
@@ -4939,5 +4997,129 @@
     "failed": "Não foi possível carregar a lista",
     "shown": "Mostrando {{shown}} de {{count}}. Escreva para encontrar os outros.",
     "nothing": "Nada encontrado com esse texto."
+  },
+  "accountMail": {
+    "back": "Voltar para a entrada",
+    "home": "Ir para o início",
+    "forgot": {
+      "title": "Senha nova",
+      "body": "Informe o e-mail da sua conta. Você recebe um endereço para criar outra senha.",
+      "submit": "Receber o endereço por e-mail",
+      "sent": "Se houver uma conta com este e-mail ({{email}}), o endereço chega em alguns minutos e vale por uma hora.",
+      "off": "Esta instalação não envia e-mail. Peça uma senha provisória a quem administra a sua organização."
+    },
+    "reset": {
+      "title": "Criar outra senha",
+      "done": "Senha trocada. As sessões abertas foram encerradas; entre com a senha nova."
+    },
+    "confirm": {
+      "title": "Confirmar e-mail",
+      "body": "Confirme que este e-mail é seu e que você o recebe.",
+      "submit": "Confirmar este e-mail",
+      "done": "E-mail confirmado."
+    },
+    "errors": {
+      "reset_invalid": "Endereço incompleto, usado ou vencido. Peça outro.",
+      "mail_off": "Esta instalação não envia e-mail.",
+      "already_confirmed": "Este e-mail já foi confirmado.",
+      "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
+      "invalid": "Confira os campos e tente de novo.",
+      "unknown": "Não foi possível concluir. Tente de novo."
+    }
+  },
+  "providerReturn": {
+    "receiving": "Conferindo a sua conta",
+    "failed": "Não foi possível usar a conta externa",
+    "denied": "A entrada foi cancelada",
+    "account": "Voltar para Segurança da conta",
+    "mfaTitle": "Falta o seu código",
+    "errors": {
+      "provider_off": "Esta instalação não usa conta externa.",
+      "provider_refused": "A conta externa não confirmou quem é você. Tente de novo ou entre com a senha.",
+      "trip_invalid": "A entrada venceu ou começou em outra aba. Comece de novo.",
+      "login_not_linked": "Esta conta externa ainda não está ligada. Entre com e-mail e senha e ligue em Segurança da conta.",
+      "login_taken": "Esta conta externa já está ligada a outra pessoa.",
+      "reauthentication_failed": "Senha incorreta.",
+      "mfa_invalid": "Código incorreto, vencido ou já usado. Gere outro no aplicativo.",
+      "locked": "Muitas tentativas. Aguarde 15 minutos e tente de novo.",
+      "invalid": "A resposta da conta externa veio incompleta. Comece de novo.",
+      "unknown": "Não foi possível concluir. Tente de novo."
+    }
+  },
+  "accountEmail": {
+    "title": "E-mail de entrada",
+    "confirmed": "Confirmado. É por ele que você cria outra senha se esquecer a atual.",
+    "pending": "Ainda não confirmado. Confirme para saber que as mensagens chegam a você.",
+    "off": "Esta instalação não envia e-mail. Se esquecer a senha, peça uma provisória a quem administra.",
+    "ask": "Enviar confirmação",
+    "sent": "Abra a mensagem enviada a {{email}}. Ela vale por um dia."
+  },
+  "externalAccount": {
+    "off": "Ligue {{name}} para entrar sem digitar a senha daqui. O Prescripta não recebe o seu e-mail nem o seu perfil de lá.",
+    "linked": "Ligada desde {{date}}.",
+    "used": "Última entrada em {{date}}.",
+    "link": "Ligar {{name}}",
+    "remove": "Desligar"
+  },
+  "calendarFeed": {
+    "title": "Agenda no seu calendário",
+    "body": "Um endereço para o Google Agenda, o Outlook ou o calendário do celular mostrar os seus horários. Ele diz quando e onde, e nunca o nome do paciente nem o motivo.",
+    "create": "Criar endereço",
+    "replace": "Trocar endereço",
+    "replaceHint": "Trocar desliga o endereço atual em todos os calendários que o usam.",
+    "remove": "Desligar",
+    "link": "Endereço do seu calendário",
+    "linkHint": "Aparece só agora. No seu calendário, escolha assinar ou adicionar por URL. Quem tiver o endereço vê os seus horários.",
+    "since": "Ligado desde {{date}}.",
+    "lastRead": "Última leitura em {{date}}.",
+    "neverRead": "Nenhum calendário leu este endereço ainda."
+  },
+  "firstSteps": {
+    "title": "Primeiros passos da clínica",
+    "progress": "{{done}} de {{total}} passos prontos",
+    "done": "pronto",
+    "open": "Abrir",
+    "team": {
+      "title": "Convidar a equipe",
+      "body": "Quem atende precisa de uma conta própria. A conta de administração não abre prontuário."
+    },
+    "location": {
+      "title": "Cadastrar o local de atendimento",
+      "body": "Em Agenda, Configuração. Pode ser também o atendimento por vídeo."
+    },
+    "service": {
+      "title": "Cadastrar um serviço",
+      "body": "A duração e o intervalo definem os horários livres."
+    },
+    "hours": {
+      "title": "Definir os horários de quem atende",
+      "body": "Sem eles a agenda não oferece nenhum horário."
+    },
+    "portal_term": {
+      "title": "Publicar os termos do portal",
+      "body": "O paciente lê e responde antes de usar. O texto é da clínica."
+    },
+    "email": {
+      "title": "Confirmar o seu e-mail",
+      "body": "É por ele que você recupera a conta."
+    },
+    "second_factor": {
+      "title": "Ligar o segundo fator",
+      "body": "A conta de administração é a mais visada da clínica."
+    }
+  },
+  "missingItems": {
+    "height_cm": "altura",
+    "allergies": "alergias",
+    "current_medications": "medicamentos atuais",
+    "renal_condition": "condição renal",
+    "hepatic_condition": "condição hepática",
+    "cardiac_condition": "condição cardíaca",
+    "gastrointestinal_history": "histórico gastrointestinal",
+    "hypertension": "status de hipertensão",
+    "diabetes": "status de diabetes",
+    "pregnancy_or_lactation": "gestação ou lactação",
+    "reviewed_documents": "documentos revisados",
+    "conflicting": "{{name}} (registros em conflito)"
   }
 }

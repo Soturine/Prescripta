@@ -15,7 +15,7 @@ test.describe("Research, RWE e workflows profissionais", () => {
         name: "Estudo sintético de segurança medicamentosa",
       }),
     ).toBeVisible();
-    await expect(page.getByText(/exclusivamente sobre dados sintéticos/)).toBeVisible();
+    await expect(page.getByText(/usa só dados sintéticos/)).toBeVisible();
     await page.getByRole("tab", { name: "Coorte" }).click();
     await expect(page.getByRole("heading", { name: "Construtor de coorte" })).toBeVisible();
     await expect(page.getByText(/JSON avançado/)).toBeVisible();

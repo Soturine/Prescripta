@@ -26,6 +26,7 @@ from app.core.security import (
 from app.database.models import IdentityModel, MfaRecoveryCodeModel, UserModel
 from app.domain.organization import OrganizationError
 from app.services.audit_service import AuditService
+from app.services.identity_provider import LinkedLogins
 
 RECOVERY_CODE_COUNT = 10
 
@@ -137,15 +138,25 @@ class AccountSecurityService:
         self.end_sessions(user)
 
     def change_password(self, user: UserModel, new_password: str) -> None:
-        """Encerra todas as sessões: quem sabia a senha anterior perde o acesso."""
+        """Quem sabia a senha anterior perde o acesso."""
 
         identity = user.identity
         if verify_password(new_password, identity.hashed_password):
             raise OrganizationError("same_password", "Escolha uma senha diferente da atual.")
         identity.hashed_password = hash_password(new_password)
         identity.password_set_by_other = False
-        self.end_sessions(user)
+        self.close_entries(user)
         self._audit(user, "auth.password_changed")
+
+    def close_entries(self, user: UserModel) -> None:
+        """Fecha tudo por onde alguém com a senha anterior continuaria entrando ou lendo."""
+
+        # Importado aqui: a agenda depende das organizações, que dependem deste módulo.
+        from app.services.calendar_feed import CalendarFeed
+
+        self.end_sessions(user)
+        LinkedLogins(self.db).remove(user)
+        CalendarFeed(self.db).remove_everywhere(user.identity_id)
 
     def end_sessions(self, user: UserModel) -> None:
         """Encerra as sessões da pessoa em todas as organizações."""

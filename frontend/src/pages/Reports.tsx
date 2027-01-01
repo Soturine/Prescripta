@@ -21,7 +21,7 @@ import {
   fetchReports,
 } from "../services/api";
 import type { DecisionEvidenceItem, DecisionTimelineItem, GeneratedReport } from "../types/report";
-import { formatDateTime, translateCode } from "../utils/formatters";
+import { formatAI, formatDateTime, translateCode } from "../utils/formatters";
 
 const PAGE_SIZE = 50;
 
@@ -90,7 +90,7 @@ export default function Reports() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold text-ink">{t("reportsPage.title")}</h1>
+        <h1 className="text-3xl font-bold text-ink outline-none" id="page-title" tabIndex={-1}>{t("reportsPage.title")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {t("reportsPage.description")}
         </p>
@@ -234,7 +234,7 @@ function ReportDetail({
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <ReportMeta label={t("reportsPage.template")} value={report.template_version} />
         <ReportMeta label={t("reportsPage.appVersion")} value={report.prescripta_version} />
-        <ReportMeta label={t("reportsPage.ai")} value={`${report.ai_provider ?? "fallback"} / ${report.ai_model ?? t("reportsPage.deterministic")}`} />
+        <ReportMeta label={t("reportsPage.ai")} value={report.ai_provider && report.ai_provider !== "fallback" ? `${report.ai_provider} / ${report.ai_model ?? "-"}` : formatAI(null)} />
         <ReportMeta label={t("reportsPage.prompt")} value={report.ai_prompt_version ?? "-"} />
         <ReportMeta label={t("reportsPage.fileHash")} value={report.file_hash ?? "-"} />
         <ReportMeta label={t("reportsPage.fallback")} value={report.fallback_used ? t("common.yes") : t("common.no")} />

@@ -6,7 +6,7 @@ type Python = {
   unpackArchive(data: Uint8Array, format: string, options: { extractDir: string }): void;
   runPythonAsync(code: string): Promise<unknown>;
   toPy(value: unknown): unknown;
-  globals: { get(name: string): (...args: unknown[]) => Promise<PythonReply> };
+  globals: { get(name: string): (...args: unknown[]) => Promise<PythonReply>; set(name: string, value: string): void };
 };
 type PythonReply = {
   toJs(options: { create_proxies: false }): [number, [string, string][], Uint8Array<ArrayBuffer>];
@@ -15,6 +15,8 @@ type PythonReply = {
 type Files = Record<string, { size: number; version: string }>;
 type Scope = {
   location: Location;
+  /** O idioma da página, que dá nome ao worker: os dados fictícios nascem nele. */
+  name: string;
   postMessage(message: DemoReply, transfer: Transferable[]): void;
   onmessage: ((event: MessageEvent<DemoRequest>) => void) | null;
 };
@@ -74,6 +76,7 @@ async function start() {
   python.unpackArchive(files.get("server.zip")!, "zip", { extractDir: "/srv" });
   files.clear();
   await python.runPythonAsync('import sys; sys.path[:0] = ["/srv/backend", "/srv/site"]');
+  python.globals.set("demo_locale", scope.name);
   await python.runPythonAsync(boot);
   return python;
 }

@@ -403,6 +403,16 @@ class PublicBookingRead(BaseModel):
     starts_at: UtcDatetime
 
 
+class CalendarFeedRead(BaseModel):
+    active: bool
+    created_at: UtcDatetime | None = None
+    last_read_at: UtcDatetime | None = None
+
+
+class CalendarFeedIssued(BaseModel):
+    token: str = Field(description="Aparece só nesta resposta.")
+
+
 class ReminderDispatchRead(BaseModel):
     sent: int
     cancelled: int

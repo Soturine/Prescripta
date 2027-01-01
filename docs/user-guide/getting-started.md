@@ -8,9 +8,17 @@ Entrar no ambiente, reconhecer o escopo da conta e chegar à primeira tarefa aut
 
 1. Abra `/login`, informe uma conta da [tabela pública de perfis demo](../../README.md#perfis-demonstrativos) e selecione **Entrar**.
 2. Confirme seu nome, papel e organização no cabeçalho.
-3. Escolha PT-BR ou EN-US no seletor de idioma.
+3. Escolha português, inglês ou espanhol no seletor de idioma.
 4. Abra o dashboard e verifique os atalhos liberados para seu perfil.
 5. Em demonstrações, use somente pacientes e medicamentos sintéticos.
+
+## Quem abre uma clínica nova
+
+A tela inicial de quem administra mostra **Primeiros passos da clínica**: convidar a equipe, cadastrar o local e um serviço, definir os
+horários de quem atende, publicar os termos do portal, confirmar o e-mail e ligar o segundo fator. Cada passo fica pronto quando o
+trabalho foi feito de verdade, em qualquer ordem, e só aparecem os dos módulos ligados.
+
+A conta de administração não abre prontuário. Quem administra e também atende precisa de uma segunda conta, com outro e-mail.
 
 ## Exemplo e erros comuns
 

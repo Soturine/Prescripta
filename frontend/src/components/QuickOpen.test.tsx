@@ -99,3 +99,11 @@ it.each([
   else expect(window.confirm).toHaveBeenCalledOnce();
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(ends));
 });
+
+it("na demonstração, um link que só muda o que vem depois do # também pergunta", () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const Writing = () => { useUnsavedWork(true); return <a href="#/medications">sair</a>; };
+  show(["medication.read"], testOrganization, <Writing />);
+  expect(fireEvent.click(screen.getByText("sair"))).toBe(false);
+  expect(confirm).toHaveBeenCalledOnce();
+});

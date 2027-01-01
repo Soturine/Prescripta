@@ -57,6 +57,47 @@ Testes em `backend/tests/test_finding_records.py` e nos testes de cada tela.
 | V201-32 | baixa | 2.0.0 | O painel lia todos os alertas da história para contá-los. | A conta é feita no banco |
 | V201-33 | média | 2.0.1, antes da tag | A medição da qualificação montava um Bundle com cem pacientes, que a regra nova recusa. A falha só apareceu na qualificação da `main`. | Um paciente com 99 registros; a suíte comum passou a rodar a medição |
 
+## Operar e apresentar (v2.1.0)
+
+Testes em `test_clinical_text_extraction.py`, `test_seed_content.py`, `test_seed_language.py`, `test_mail.py`, `test_stripe_billing.py` e nos
+testes de cada tela. De V210-17 em diante, o que as duas revisões independentes acharam.
+
+| ID | Sev. | Origem | O que foi encontrado | Correção |
+| --- | --- | --- | --- | --- |
+| V210-01 | **crítica** | 2.1, antes da tag | No PostgreSQL, a carga de demonstração parava: a mesma paciente tinha duas consultas no mesmo horário. Uma instalação nova não abria. O SQLite dos testes comuns aceitava. | Horários separados, e um teste que confere qualquer banco |
+| V210-02 | alta | 2.0.0 | Uma doença da mãe, escrita abaixo da lista de alergias, virava a alergia "Mãe" do paciente. | Parentesco encerra a lista, nos três idiomas |
+| V210-03 | alta | 2.0.0 | "Stopped taking X" era lido como uso atual. | Vira uso passado |
+| V210-04 | média | 2.0.0 | Em inglês, a leitura não reconhecia remédios da base pelo nome internacional, e eles sumiam do laudo. | Nomes em inglês na lista da base |
+| V210-05 | média | 2.0.0 | O registro de pedidos não saía. Ligado, mostraria números de paciente e endereços secretos. | Registra só a rota sem valores |
+| V210-06 | baixa | 2.0.0 | A ficha do paciente tinha uma seção de permissões que nenhum perfil conseguia abrir: quem administra acessos não vê ficha. | Retirada da tela. A liberação avulsa continua na API |
+| V210-07 | média | 2.0.0 | Na demonstração, sair de um formulário pela metade não avisava. | O aviso entende os endereços com `#` |
+| V210-08 | média | 2.0.0 | Uma importação recusada dizia só que falhou. | Motivo com código, no idioma da tela |
+| V210-09 | média | 2.0.0 | Depois de rolar uma página, a tela seguinte abria no meio, e o foco ficava perdido para quem usa leitor de tela. | Abre no topo, com foco no título. Voltar mantém a posição |
+| V210-10 | média | 2.1, antes da tag | Um lembrete que sai por e-mail continuava chamado de simulado. | O texto segue o canal |
+| V210-11 | baixa | 2.0.0 | Rótulos em português ou em código nas telas em inglês e espanhol. | Traduzidos. O que só existe em português avisa |
+| V210-12 | baixa | 2.0.0 | O nome da página era cortado no celular. | Aparece inteiro |
+| V210-13 | baixa | 2.0.0 | Na Pesquisa, duas abas tinham o mesmo identificador, e as setas de um grupo mexiam no outro. | Cada grupo cuida das suas |
+| V210-14 | baixa | 2.1, antes da tag | Mudar o idioma da clínica impedia o servidor de iniciar de novo com dados de demonstração. | A carga não repete o que já existe |
+| V210-15 | baixa | 2.1, antes da tag | O endereço de uma página de pagamento de verdade não cabia no campo do banco. | Campo maior, na mesma migração |
+| V210-16 | média | 2.1, antes da tag | Recuperar a senha encerrava as sessões, mas o endereço do calendário continuava aberto para quem o tivesse copiado. | Desligado em todas as organizações da pessoa |
+| V210-17 | alta | 2.1, antes da tag | Excluir uma clínica falhava no PostgreSQL se alguém dela tivesse pedido senha nova ou ligado uma conta externa. | A exclusão apaga também o que é da conta da pessoa |
+| V210-18 | alta | 2.1, antes da tag | Repetir na Stripe uma troca para um plano menor, depois de perder a resposta, cancelava a troca. | Lê o estado antes de escrever |
+| V210-19 | alta | 2.1, antes da tag | A correção da V210-02 foi longe demais: "Mãe informa penicilina" sumia da lista de alergias. | Só sai da lista o que o parente tem, e não o que ele conta |
+| V210-20 | média | 2.1, antes da tag | Um servidor de e-mail que recusa o remetente marcava o endereço do paciente como inexistente. | Só a recusa do destinatário conta. Religar o aviso dá nova chance |
+| V210-21 | média | 2.1, antes da tag | Trocar a senha não desligava a conta externa nem o endereço do calendário. | Troca, recuperação e senha dada por quem opera fecham as mesmas entradas |
+| V210-22 | média | 2.1, antes da tag | O Entra ID era recusado, porque não publica um campo opcional. | Aceito. O pedido continua com PKCE |
+| V210-23 | média | 2.1, antes da tag | Um cartão recusado ao subir de plano apagava a troca que já estava marcada. | A troca marcada volta |
+| V210-24 | média | 2.1, antes da tag | Quem usou o simulador de assinatura não conseguia assinar pela Stripe. | Só valem os registros do fornecedor em uso |
+| V210-25 | baixa | 2.1, antes da tag | Na conferência geral, a recusa sobre uma organização parava as outras. | Cada organização é conferida à parte |
+| V210-26 | baixa | 2.1, antes da tag | O endereço do calendário continuava valendo para quem mudou de função e deixou a agenda. | A função é conferida a cada leitura |
+| V210-27 | baixa | 2.1, antes da tag | Voltar a migração falhava com um endereço de pagamento longo. | O endereço vencido é apagado antes |
+| V210-28 | alta | 2.1, antes da tag | Na demonstração, o segundo roteiro seguido abria em "Acesso negado". | A troca de conta acontece numa tela de todos |
+| V210-29 | média | 2.0.0 | Quatro telas e a de acesso negado não recebiam o foco ao abrir. | Foco no título, e um teste que confere todas |
+| V210-30 | média | 2.0.0 | Em Medicamentos, a via aparecia em código e a classe, em português nos três idiomas. | Nomes no idioma da tela |
+| V210-31 | baixa | 2.1, antes da tag | A recepção via a oferta de um calendário que ficaria vazio. | Só aparece para quem atende |
+| V210-32 | média | 2.1, na CI do PR | No celular, a demonstração escondia atrás do cabeçalho o ponto do passo que muda de tela: o título da tela anterior era destacado primeiro, e a página não acompanhava o da nova. Falhava em 5 de 6 tentativas no WebKit. | A página segue o ponto até a pessoa mexer nela; 36 repetições sem falha |
+| V210-33 | baixa | 2.1, na CI do PR | Uma sessão que caía no instante em que a tela abria deixava um erro no navegador. | A tela não espera um título que já não existe; há teste |
+
 ## Anotações que não são defeito
 
 - Uma dose única acima do máximo por vez continua sendo alerta alto, e não bloqueio. Mudar isso exige decisão clínica.

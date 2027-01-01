@@ -26,10 +26,11 @@ não chega ao servidor nem a registros de acesso. Quem já tem conta confirma a 
 não tem cria a senha. Senha errada conta para o bloqueio da conta. O convite vale 7 dias e uma vez.
 
 A pessoa troca a própria senha em `POST /api/auth/password`, com a senha atual e o segundo fator quando ativo. A troca
-encerra as outras sessões em todas as organizações. Conta com senha escolhida por quem a criou só aceita convite de
+encerra as outras sessões em todas as organizações, desliga a conta externa e apaga o endereço do calendário. Conta com senha escolhida por quem a criou só aceita convite de
 outra organização junto com uma senha nova.
 
-O sistema não envia e-mail nem confirma a posse dele. A pessoa que recebe o endereço é a que entra.
+Com servidor de e-mail configurado, o convite também vai por e-mail, e abrir o endereço recebido confirma a posse. Sem
+servidor, quem recebe o endereço é quem entra.
 
 Token sem `jti` é recusado, porque não poderia ser revogado.
 
@@ -49,7 +50,8 @@ A administração pode remover o segundo fator de outra conta da mesma institui�
 aparelho. Não pode fazer isso com a própria conta nem com a de quem também trabalha em outra organização.
 
 Senha, token, segredo e chave de API não aparecem em auditoria nem em respostas de leitura. Não há
-SSO/OIDC, recuperação de senha por e-mail nem chaves de acesso (*passkeys*).
+chaves de acesso (*passkeys*). A entrada por OpenID Connect e a senha nova por e-mail são opcionais: veja
+[contas externas](../operations/sign-in.md) e [e-mails](../operations/messages.md).
 
 ## Profissão, papel e capacidades
 

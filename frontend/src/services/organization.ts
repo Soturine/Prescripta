@@ -31,11 +31,14 @@ export const switchOrganization = async (institution_id: string) =>
 export const previewInvitation = async (token: string) =>
   (await api.post<InvitationPreview>("/auth/invitations/preview", { token })).data;
 
-export const acceptInvitation = async (payload: Confirmation & { token: string; new_password?: string }) =>
+export const acceptInvitation = async (payload: Confirmation & { token: string; new_password?: string; mail_proof?: string }) =>
   (await api.post<LoginResponse>("/auth/invitations/accept", payload)).data;
 
 export const updateOrganization = async (payload: Pick<Organization, "name" | "kind" | "country" | "timezone" | "locale">) =>
   (await api.patch<Organization>("/organization", payload)).data;
+
+export type FirstStep = { code: "team" | "location" | "service" | "hours" | "portal_term" | "email" | "second_factor"; done: boolean };
+export const fetchFirstSteps = async () => (await api.get<FirstStep[]>("/organization/first-steps")).data;
 
 export const fetchCountries = async () =>
   (await api.get<{ version: string; reviewed: boolean; items: CountryProfile[] }>("/organization/countries")).data;
