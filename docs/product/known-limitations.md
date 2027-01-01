@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.9.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -34,7 +34,7 @@ clínico.
 
 ## Inteligência artificial
 
-- Nenhum provedor real foi testado nesta versão: faltam credenciais autorizadas. Os testes simulam as
+- Nenhum provedor real foi testado: faltam credenciais autorizadas. Os testes simulam as
   respostas na camada de rede.
 - A conferência do texto da IA compara números com unidade e recusa frases conhecidas de liberação ou de
   mudança de tratamento. A lista é finita: uma frase nova pode passar, e uma frase correta pode ser recusada.
@@ -116,8 +116,7 @@ clínico.
 
 ## Interoperabilidade e pesquisa
 
-- FHIR R4 cobre um recorte de importação em JSON. Não há servidor FHIR, SMART App Launch nem CDS
-  Hooks.
+- FHIR R4 cobre um recorte: importação em JSON e leitura de quatro recursos. Não é um servidor FHIR completo.
 - O adaptador OMOP é parcial e segue o CDM 5.4. A versão corrente da comunidade OHDSI é a 5.5. DQD,
   Achilles e ATLAS não foram executados.
 - PSM e IPTW são experimentais e não sustentam inferência causal. O ajuste usa o solver `liblinear`,
@@ -134,5 +133,5 @@ clínico.
 - O hash da decisão revela alteração acidental ou parcial. Quem controla o banco pode trocar o registro e
   recalcular o hash.
 - Os números de desempenho valem para uma máquina e um conjunto sintético. Não são SLA.
-- A imagem do backend tem cerca de 640 MB, quase tudo das bibliotecas numéricas da pesquisa.
+- A imagem do backend com a parte de pesquisa passa de 700 MB. Sem ela, [fica bem menor](../operations/deployment.md).
 - Dependências sem correção disponível ficam em [riscos aceitos](../security/accepted-risks.md).

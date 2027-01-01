@@ -11,7 +11,7 @@
 
 ## Estado e fluxo
 
-Entradas são validadas no formulário e reenviadas ao backend. Resultados clínicos exibem status, cobertura, fontes e auditoria retornados pela API. Nenhum componente recalcula severidade. A preferência de idioma é o único estado do redesign persistido localmente.
+Entradas são validadas no formulário e reenviadas ao backend. Resultados clínicos exibem status, cobertura, fontes e auditoria retornados pela API. Nenhum componente recalcula severidade. O navegador guarda só preferências, como idioma, tema e modo da agenda; nunca dado de paciente.
 
 ## Responsividade e acessibilidade
 

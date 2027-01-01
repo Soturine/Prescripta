@@ -1,22 +1,28 @@
 # Visão do produto
 
-O Prescripta combina três pilares: **Medication Safety**, **Evidence Intelligence** e
-**Research & RWE**, com uma [agenda](clinic-operations.md) opcional como porta de entrada. A regra comum é: **LLMs propose. Deterministic systems calculate. Humans approve.
-Sources substantiate.**
+O Prescripta é uma plataforma demonstrativa para clínicas, com dados sintéticos. Ela junta
+[agenda](clinic-operations.md), prontuário por profissão, portal do paciente, financeiro e estoque a três áreas de estudo:
 
-Medication Safety organiza uma checagem demonstrativa em cinco perguntas: quem é o paciente, qual é o
-medicamento, qual exposição foi informada, quais regras documentadas se aplicam e o que precisa de
-revisão humana. A resposta separa decisão determinística, explicação assistida, evidência e
-auditoria.
+- **Segurança de medicamentos:** cinco perguntas sobre quem é o paciente, qual é o medicamento, qual a exposição informada,
+  quais regras documentadas se aplicam e o que precisa de revisão humana.
+- **Evidências:** fonte, trecho, versão, direitos de uso e vínculo auditável.
+- **Pesquisa:** estudos sobre dados sintéticos, com saída agregada. Os métodos experimentais não sustentam conclusão causal.
 
-Para médicos e enfermagem, a interface prioriza dados considerados, lacunas, alertas e orientação.
-Para administração e auditoria, expõe fonte, versão, hash, policy, provider/modelo e JSON. O
-backend é a fonte de autorização; esconder um botão nunca substitui permissão de API.
+A regra comum é: **LLMs propose. Deterministic systems calculate. Humans approve. Sources substantiate.**
 
-O produto resolve demonstração, ensino, avaliação arquitetural e prototipação segura. Não resolve
-prescrição real, diagnóstico, validação regulatória, integração hospitalar contratada ou curadoria
-completa de medicamentos.
+## Em uma leitura
 
-Evidence Intelligence preserva fonte, locator, versão, rights e vínculo auditável. Research & RWE
-trabalha com estudos e resultados sintéticos aggregate-first; seus métodos experimentais não
-constituem inferência causal nem validação epidemiológica externa.
+- As regras determinísticas decidem. O backend é a única autoridade de permissão e de risco; esconder um botão não
+  substitui a permissão da API.
+- A IA é opcional, propõe e explica. Contexto de paciente não vai para provedor externo.
+- Dado ausente ou termo desconhecido impede um resultado favorável.
+- PostgreSQL é o banco da stack. SQLite serve só para desenvolvimento local.
+- Não há validação clínica, regulatória, epidemiológica ou institucional.
+
+## Para quem
+
+Quem avalia ou estuda arquitetura de saúde digital, ensino e prototipação com dados fictícios. Ele não serve para prescrição
+real, diagnóstico, operação como dispositivo médico, integração hospitalar contratada nem curadoria completa de medicamentos.
+
+O que existe, com limite e evidência de cada item, está na [matriz de capacidades](capability-matrix.md). O que falta está em
+[limitações conhecidas](known-limitations.md) e no [roadmap](../ROADMAP.md).

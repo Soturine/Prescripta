@@ -1,8 +1,9 @@
 # Agenda e atendimento
 
 A agenda é a porta de entrada opcional do Prescripta: organiza horários e liga a consulta ao
-prontuário sintético e à checagem de segurança. Não é um ERP. Cobrança, convênio, nota fiscal,
-telemedicina e estoque estão fora do escopo.
+prontuário sintético e à checagem de segurança. Cobrança e estoque são módulos à parte
+([financeiro](../user-guide/finance.md) e [estoque](../user-guide/stock.md)). Convênio, nota fiscal e telemedicina estão fora do
+escopo.
 
 Os dados são fictícios. Nenhuma mensagem real sai do sistema.
 
