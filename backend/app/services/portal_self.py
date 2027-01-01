@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
+from functools import cached_property
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -14,9 +15,14 @@ from app.database.clinic_models import (
     ClinicServiceModel,
 )
 from app.database.models import InstitutionModel
-from app.database.portal_models import PortalAccountModel, PortalSessionModel
+from app.database.portal_models import (
+    PortalAccountModel,
+    PortalSessionModel,
+    PortalSettingsModel,
+)
 from app.domain.clinic import RESCHEDULABLE, AppointmentStatus, zone
-from app.domain.portal import OPEN_REQUESTS, PortalError, Scope, as_utc
+from app.domain.instant import as_utc
+from app.domain.portal import OPEN_REQUESTS, PortalError, Scope
 from app.schemas.clinic_schema import AppointmentTransition
 from app.schemas.portal_schema import PortalBooking
 from app.services.clinic_service import MAX_SLOTS, ClinicService
@@ -35,9 +41,13 @@ class PortalSelf:
         # Sem usuário profissional: a agenda age em nome da organização, e o recorte é feito aqui.
         self.clinic = ClinicService(db, None, account.institution_id)
 
+    @cached_property
+    def settings(self) -> PortalSettingsModel:
+        return portal_settings(self.db, self.institution_id)
+
     def me(self) -> dict[str, object]:
         institution = self.db.get_one(InstitutionModel, self.institution_id)
-        settings = portal_settings(self.db, self.institution_id)
+        settings = self.settings
         return {
             "account_id": self.account.id,
             "name": self.account.name,
@@ -154,7 +164,7 @@ class PortalSelf:
         """Arquivo para a agenda do telefone. A agenda pode ser de família: o título é neutro."""
 
         record = self._appointment(appointment_id)
-        settings = portal_settings(self.db, self.institution_id)
+        settings = self.settings
         title = {"en-US": "Appointment", "es-ES": "Cita"}.get(self.account.locale, "Compromisso")
         cancelled = record.status == AppointmentStatus.CANCELLED
         moments = {
@@ -309,7 +319,7 @@ class PortalSelf:
         starts_at = as_utc(record.starts_at)
         if record.status == AppointmentStatus.REQUESTED:
             return starts_at > now
-        notice = portal_settings(self.db, self.institution_id).cancel_notice_hours
+        notice = self.settings.cancel_notice_hours
         return starts_at - now >= timedelta(hours=notice) and starts_at > now
 
     def _offered(self, model: type, *conditions: object) -> list:

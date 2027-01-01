@@ -5,6 +5,7 @@ from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.services.risk_engine import RiskEngine, RuleAssessment
+from tests.doses import mg_dose
 
 
 def _patient(**overrides: object) -> Patient:
@@ -42,7 +43,7 @@ def test_polypharmacy_generates_moderate_alert() -> None:
     result = RiskEngine().evaluate(
         _patient(current_medications=["a", "b", "c", "d", "e"]),
         _medication(),
-        PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral"),
+        PrescriptionInput(dose=mg_dose(100, 1)),
     )
 
     polypharmacy = next(alert for alert in result.alerts if alert.code == "POLYPHARMACY")
@@ -59,7 +60,7 @@ def test_release_when_no_relevant_risk_exists() -> None:
     result = RiskEngine().evaluate(
         _patient(),
         _medication(),
-        PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral"),
+        PrescriptionInput(dose=mg_dose(100, 1)),
     )
 
     assert result.alerts == []
@@ -69,7 +70,7 @@ def test_invalid_route_generates_high_alert() -> None:
     result = RiskEngine().evaluate(
         _patient(),
         _medication(allowed_routes=["oral"]),
-        PrescriptionInput(dose_mg=100, frequency_per_day=1, route="intravenosa"),
+        PrescriptionInput(dose=mg_dose(100, 1, "intravenosa")),
     )
 
     invalid_route = next(alert for alert in result.alerts if alert.code == "INVALID_ROUTE")

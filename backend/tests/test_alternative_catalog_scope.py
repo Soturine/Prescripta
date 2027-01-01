@@ -14,6 +14,7 @@ from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.repositories.medication_repository import MedicationRepository
 from app.services.alternative_service import AlternativeService
+from tests.doses import mg_dose
 
 USER = SimpleNamespace(
     role="medico", specialty_code="medicina_geral", credential_verification_status="verified"
@@ -52,7 +53,7 @@ def _options(db, original, dose_mg: float) -> list[dict]:
     return AlternativeService(MedicationRepository(db)).evaluated_options(
         _patient(),
         Medication.from_record(original),
-        PrescriptionInput(dose_mg=dose_mg, frequency_per_day=1, route="oral"),
+        PrescriptionInput(dose=mg_dose(dose_mg, 1)),
         should_include=True,
         user=USER,
     )
@@ -97,7 +98,7 @@ def test_screening_findings_still_block(db_session) -> None:
     [option] = AlternativeService(MedicationRepository(db_session)).evaluated_options(
         patient,
         Medication.from_record(original),
-        PrescriptionInput(dose_mg=10, frequency_per_day=1, route="oral"),
+        PrescriptionInput(dose=mg_dose(10, 1)),
         should_include=True,
         user=USER,
     )

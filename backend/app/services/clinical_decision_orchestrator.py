@@ -51,7 +51,7 @@ POLICY_BLOCKING_STATUSES = {"blocked_by_policy"}
 @dataclass(frozen=True)
 class ClinicalDecisionEvaluation:
     envelope: ClinicalDecisionEnvelope
-    legacy_result: PrescriptionResult
+    result: PrescriptionResult
     dose_intelligence: dict[str, Any]
     psychotropic_safety: list[dict[str, Any]]
     prescribing_policy: dict[str, Any]
@@ -134,7 +134,7 @@ class ClinicalDecisionOrchestrator:
             unresolved_terms=unresolved,
         )
         unevaluated_inputs = list(unevaluated_inputs or [])
-        if include_dose and prescription.dose is not None and (
+        if include_dose and (
             prescription.dose.concentration_value is not None
         ):
             # Não há regra de concentração máxima cadastrável (ex.: eletrólitos concentrados):
@@ -162,12 +162,12 @@ class ClinicalDecisionOrchestrator:
             unevaluated=bool(unevaluated_inputs) or foreign,
         )  # fmt: skip
         highest_severity = self._highest_severity(findings)
-        legacy_status = self._legacy_status(decision_status)
+        prescription_status = self._prescription_status(decision_status)
         required_actions = self._required_actions(findings, coverage, missing)
         human_review = decision_status != DecisionStatus.EVALUATED_NO_ISSUE
         envelope = ClinicalDecisionEnvelope(
             decision_status=decision_status,
-            legacy_status=legacy_status,
+            prescription_status=prescription_status,
             highest_severity=highest_severity,
             coverage=coverage,
             findings=findings,
@@ -181,10 +181,10 @@ class ClinicalDecisionOrchestrator:
             recommendation=self._recommendation(decision_status, coverage),
             evaluated_at=datetime.now(UTC),
         )
-        legacy_result = PrescriptionResult(
-            status=envelope.legacy_status,
+        result = PrescriptionResult(
+            status=envelope.prescription_status,
             risk_level=envelope.highest_severity,
-            alerts=[finding.to_legacy_alert() for finding in findings],
+            alerts=[finding.to_alert() for finding in findings],
             recommendation=envelope.recommendation,
             human_review_required=envelope.human_review_required,
             dose_summary=base.dose_summary,
@@ -193,13 +193,13 @@ class ClinicalDecisionOrchestrator:
                 patient,
                 medication,
                 prescription,
-                [finding.to_legacy_alert().to_dict() for finding in findings],
+                [finding.to_alert().to_dict() for finding in findings],
                 rag_evidence,
             ),
         )
         return ClinicalDecisionEvaluation(
             envelope=envelope,
-            legacy_result=legacy_result,
+            result=result,
             dose_intelligence=dose,
             psychotropic_safety=psychotropic,
             prescribing_policy=policy,
@@ -522,7 +522,7 @@ class ClinicalDecisionOrchestrator:
         )
         return compose_risk_level((finding.severity for finding in findings), elderly=elderly)
 
-    def _legacy_status(self, status: DecisionStatus) -> PrescriptionStatus:
+    def _prescription_status(self, status: DecisionStatus) -> PrescriptionStatus:
         if status == DecisionStatus.BLOCKED:
             return PrescriptionStatus.BLOCKED
         if status == DecisionStatus.EVALUATED_NO_ISSUE:
@@ -538,7 +538,7 @@ class ClinicalDecisionOrchestrator:
             "risk_engine:1",
             f"dose:{medication.id}:{medication.source_version or 'unversioned'}",
             f"policy:{medication.policy_version}",
-            "psychotropic_safety:demo-v0.8.4",
+            "psychotropic_safety:demo",
         ]
         versions.extend(
             f"{finding.module}:{finding.rule_version}"

@@ -1,6 +1,6 @@
 # Qualidade dos dados
 
-`DataQualityRun` persiste horário, executor, escopo opcional do estudo, resumo por regra/severidade,
+`DataQualityRun` persiste horário, executor, estudo e execução de coorte avaliados, resumo por regra/severidade,
 dimensões e hash de conteúdo. Findings não contêm PII e são deduplicados pelo fingerprint lógico de
 instituição, regra, recurso, identificador e campo.
 

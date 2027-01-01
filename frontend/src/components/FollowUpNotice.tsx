@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 
 import { currentLocale } from "../i18n";
 import { endFollowUp, fetchFollowUp } from "../services/api";
-import { instantOf } from "../utils/formatters";
 
 /** Quem acompanha a pessoa entre os atendimentos vê até quando e pode encerrar o próprio acesso. */
 export default function FollowUpNotice({ patientId }: { patientId: number }) {
@@ -24,7 +23,7 @@ export default function FollowUpNotice({ patientId }: { patientId: number }) {
     },
   });
   if (!data?.until) return null;
-  const until = new Intl.DateTimeFormat(currentLocale(), { dateStyle: "long" }).format(instantOf(data.until));
+  const until = new Intl.DateTimeFormat(currentLocale(), { dateStyle: "long" }).format(new Date(data.until));
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-cyan-200 bg-cyan-50 px-4 py-3">
       <p className="text-sm text-cyan-950">{t("patientDetails.followUp.until", { date: until })}</p>

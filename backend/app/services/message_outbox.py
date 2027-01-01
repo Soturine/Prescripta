@@ -36,6 +36,7 @@ from app.database.portal_models import (
 )
 from app.database.tenancy import act_for_institution, declare
 from app.domain.clinic import RESCHEDULABLE
+from app.domain.instant import as_utc
 from app.domain.messaging import (
     KEEP_TRYING_FOR,
     RESET_VALID_FOR,
@@ -48,7 +49,7 @@ from app.domain.messaging import (
     retry_at,
 )
 from app.domain.organization import Module
-from app.domain.portal import PortalError, Relation, Scope, as_utc, link_is_active
+from app.domain.portal import PortalError, Relation, Scope, link_is_active
 from app.schemas.portal_schema import PortalPreferencesWrite
 from app.services.audit_service import AuditService
 from app.services.message_channels import (
@@ -478,7 +479,7 @@ class MessageOutbox:
         self._audit("messages.retried", message.id)
 
     def _audit(self, action: str, message_id: int | None, **details: object) -> None:
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.user,
             action=action,
             resource_type="outbound_message",

@@ -1,56 +1,24 @@
-# Arquitetura da Central de Protocolos Rápidos
+# Protocolos rápidos
 
-## Contexto
+Roteiros educacionais para situações de urgência: anafilaxia, parada cardiorrespiratória, convulsão, hipoglicemia, dor torácica,
+broncoespasmo e intoxicação medicamentosa. Apoiam o estudo de um fluxo; não são protocolo clínico completo nem conduta.
 
-A auditoria de paridade até v0.8.1 indicava uma lacuna clara: o Prescripta já
-tinha prescrição, IA explicativa, reconciliação, relatórios e auditoria, mas não
-tinha uma área para fluxos rápidos de urgência.
+## Como funciona
 
-## Objetivo
+- `EmergencyProtocolService` traz a biblioteca com fonte, jurisdição, estado de validação e aviso de cada protocolo.
+- O banco guarda a versão do protocolo e cada execução, com contexto, passos, cálculos e relatório. Mudar o protocolo não muda uma
+  execução já feita.
+- `POST /api/protocols/{id}/run` confere o contexto mínimo, grava a execução e audita.
+- `POST /api/protocols/{id}/explain` explica a estrutura enviada, por IA ou texto local.
+- O relatório de uma execução sai em PDF, JSON e CSV.
 
-A Central de Protocolos Rápidos entrega apoio estruturado para cenários
-demonstrativos de emergência sem transformar o sistema em dispositivo médico ou
-motor autônomo de conduta.
+## Limites
 
-## Como Funciona
+- A IA recebe só o protocolo e o contexto reduzido. Ela não cria etapa, dose, fonte ou evidência, e resposta que cite referência
+  inexistente é descartada.
+- Calculadoras são demonstrativas e sempre pedem confirmação humana.
+- Não há revisão clínica externa nem versões separadas para adulto e criança.
+- O sistema não aciona SAMU, CIAT nem outro serviço.
 
-- Os protocolos ficam em `EmergencyProtocolService`.
-- Cada protocolo tem metadados de fonte, jurisdição, status de validação e aviso.
-- Os passos são imutáveis para a execução e sempre exigem julgamento humano.
-- `POST /api/protocols/{id}/run` valida contexto mínimo e registra auditoria.
-- `POST /api/protocols/{id}/explain` permite narrativa de IA/fallback sem alterar
-  passos, doses ou fonte.
-- Relatório, PDF, JSON e CSV são derivados do protocolo e do evento auditado.
-
-## Escopo v0.8.2
-
-- Anafilaxia.
-- PCR.
-- Convulsão/crise convulsiva.
-- Hipoglicemia.
-- Dor torácica/suspeita de SCA.
-- Broncoespasmo/crise asmática.
-- Intoxicação medicamentosa.
-
-## Decisões de Segurança
-
-- IA recebe apenas protocolo e contexto minimizado.
-- IA não pode inventar etapa, dose, fonte ou evidência.
-- Calculadoras são demonstrativas e retornam aviso de confirmação humana.
-- A execução usa `AuditService` com `secret_logged=false`.
-- Não há integração com sistema hospitalar real nem acionamento automático.
-
-## Limitações
-
-- Protocolos são educacionais e não clinicamente completos.
-- Não há validação clínica externa formal.
-- Não há versionamento de protocolo em banco.
-- Não há protocolo pediátrico/adulto separado além de avisos demonstrativos.
-
-## Próximos Passos
-
-- Versionar protocolos em base própria.
-- Adicionar revisão clínica externa.
-- Criar diffs entre versões de protocolo.
-- Expandir relatórios de protocolo para `GeneratedReport`.
-- Adicionar filtros dedicados de protocolo na auditoria.
+Os critérios de fonte estão na [política de fontes](protocol-source-policy.md), e o uso na tela, no
+[guia do usuário](../user-guide/protocols.md).

@@ -110,7 +110,6 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
     await onSubmit({
       patient_id: values.patient_id,
       medication_id: values.medication_id,
-      route: values.route,
       dose: {
         amount: values.amount,
         amount_unit: values.amount_unit,
@@ -131,12 +130,9 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
         procedure_context: values.procedure_context || null,
         prn: isPrn,
         max_administrations_per_day: isPrn ? values.max_administrations_per_day ?? null : null,
-        source_id: "ui-structured-dose-v0.8.9",
-        source_version: "0.8.9",
         precision: "0.0001",
         rounding_policy: "prescripta-half-even-v1",
       },
-      duration_days: values.duration_unit === "day" && Number.isInteger(values.duration_value) ? values.duration_value ?? null : null,
       indication: values.indication || null,
       professional_notes: values.professional_notes || null,
     });

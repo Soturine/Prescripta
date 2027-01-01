@@ -1,28 +1,18 @@
-# Exportação JSON/CSV
+# Exportação JSON e CSV
 
-Exportações da v0.8.0 são estruturadas, versionadas e auditadas.
+Exportações são estruturadas e auditadas.
 
-Endpoints:
+| Rota | Capacidade |
+| --- | --- |
+| `GET /api/exports/prescriptions/{audit_id}.json` ou `.csv` | `report.read` |
+| `GET /api/exports/imports/{import_id}.json` ou `.csv` | `report.read` |
+| `GET /api/exports/reports/{report_id}.json` | `report.read` |
+| `GET /api/exports/audit-events.json` ou `.csv` | `audit.read` |
 
-```txt
-GET /api/exports/prescriptions/{audit_id}.json
-GET /api/exports/prescriptions/{audit_id}.csv
-GET /api/exports/imports/{import_id}.json
-GET /api/exports/imports/{import_id}.csv
-GET /api/exports/audit-events.json
-GET /api/exports/audit-events.csv
-GET /api/exports/reports/{report_id}.json
-```
+- O JSON inclui `export_type`, `export_version`, `generated_at` e `data`.
+- O CSV tem cabeçalho e achata objetos quando necessário.
+- Prescrição e importação aceitam `anonymized=true`, com os limites descritos em
+  [privacidade dos relatórios](../security/report-anonymization.md).
+- Chaves, tokens e segredos não são exportados.
 
-Regras:
-
-- JSON inclui `export_type`, `export_version`, `generated_at` e `data`.
-- CSV usa cabeçalhos claros e achata objetos quando necessário.
-- Exportação registra auditoria.
-- Exportação anonimizada está disponível para prescrição e importação.
-- API Keys, tokens e segredos não são exportados.
-
-Permissões:
-
-- `admin`, `médico` e `auditor` podem exportar dados clínicos conforme rota.
-- `admin` e `auditor` podem exportar auditoria.
+A exportação completa de uma organização é outro recurso, descrito em [operar organizações](../operations/organizations.md).

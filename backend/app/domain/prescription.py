@@ -6,53 +6,49 @@ from app.domain.dose import MedicationDoseInput
 
 @dataclass(frozen=True)
 class PrescriptionInput:
-    dose_mg: float | None
-    frequency_per_day: int | None
-    route: str
-    duration_days: int | None = None
+    dose: MedicationDoseInput
     indication: str | None = None
     professional_notes: str | None = None
-    dose: MedicationDoseInput | None = None
     protocol_version_id: int | None = None
     condition_codes: tuple[str, ...] = ()
     second_review_id: int | None = None
 
     @property
-    def effective_dose(self) -> MedicationDoseInput:
-        if self.dose is not None:
-            return self.dose
-        if self.dose_mg is None or self.frequency_per_day is None:
-            raise ValueError("Dose legada incompleta.")
-        return MedicationDoseInput.legacy_mg(
-            dose_mg=self.dose_mg,
-            frequency_per_day=self.frequency_per_day,
-            route=self.route,
-            duration_days=self.duration_days,
-        )
+    def route(self) -> str:
+        return self.dose.route or "não informada"
+
+    @property
+    def duration_days(self) -> int | None:
+        """Só a duração escrita em dias inteiros. Horas e minutos ficam em `duration_total_days`."""
+
+        days = self.dose.duration_value
+        if days is None or self.dose.duration_unit != "day" or days != days.to_integral_value():
+            return None
+        return int(days)
 
     @property
     def daily_total_mg(self) -> float | None:
-        value = self.effective_dose.daily_mass_mg
+        value = self.dose.daily_mass_mg
         return float(value) if value is not None else None
 
     @property
     def daily_upper_mg(self) -> float | None:
-        value = self.effective_dose.daily_mass_upper_mg
+        value = self.dose.daily_mass_upper_mg
         return float(value) if value is not None else None
 
     @property
     def duration_total_days(self) -> float | None:
-        value = self.effective_dose.duration_days
+        value = self.dose.duration_days
         return float(value) if value is not None else None
 
     @property
     def cumulative_total_mg(self) -> float | None:
-        value = self.effective_dose.cumulative_mass_mg
+        value = self.dose.cumulative_mass_mg
         return float(value) if value is not None else None
 
     @property
     def cumulative_upper_mg(self) -> float | None:
-        value = self.effective_dose.cumulative_mass_upper_mg
+        value = self.dose.cumulative_mass_upper_mg
         return float(value) if value is not None else None
 
 

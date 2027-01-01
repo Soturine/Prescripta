@@ -81,6 +81,7 @@ from app.schemas.research_schema import (
 )
 from app.schemas.stock_schema import StockEntry, StockItemWrite
 from app.services.billing_providers import provider_name
+from app.services.canonical_json import canonical_sha256
 from app.services.capability_policy import allowed_capabilities
 from app.services.clinical_profile import normalize_patient_payload
 from app.services.clinical_record_service import ClinicalRecordService
@@ -123,14 +124,13 @@ def seed_demo_data(db: Session) -> None:
     _seed_knowledge_sources(db, ingredients)
     _seed_clinical_vocabulary(db)
     _seed_medications(db, ingredients)
-    _seed_v084_medications(db, ingredients)
+    _seed_reference_medications(db, ingredients)
     db.flush()
     _seed_patients(db)
     db.flush()
     _seed_functional_profiles(db)
     db.flush()
     _seed_patient_identifiers(db)
-    _normalize_existing_patients(db)
     _link_existing_medications(db, ingredients)
     db.flush()
     _seed_counseling_summaries(db)
@@ -141,7 +141,7 @@ def seed_demo_data(db: Session) -> None:
     db.flush()
     _seed_demo_patient_access(db)
     db.flush()
-    _seed_v088_workflows(db)
+    _seed_workflows(db)
     _seed_clinic(db)
     _seed_records(db)
     _seed_portal(db)
@@ -152,7 +152,7 @@ def seed_demo_data(db: Session) -> None:
     db.commit()
 
 
-def _v083_active_ingredient_specs() -> list[dict]:
+def _more_ingredient_specs() -> list[dict]:
     names_by_class = {
         "analgesico_antitermico": ["acido acetilsalicilico", "codeina", "tramadol"],
         "aine": ["diclofenaco", "naproxeno", "cetoprofeno", "meloxicam", "celecoxibe"],
@@ -301,7 +301,7 @@ def _seed_active_ingredients(db: Session) -> dict[str, ActiveIngredientModel]:
             "validation_status": "demo",
         },
     ]
-    specs.extend(_v083_active_ingredient_specs())
+    specs.extend(_more_ingredient_specs())
     ingredients: dict[str, ActiveIngredientModel] = {}
     for spec in specs:
         normalized_name = normalize_text(spec["dcb_name"])
@@ -498,7 +498,7 @@ def _seed_knowledge_sources(
                     jurisdiction=jurisdiction,
                     source_url=source_url,
                     retrieved_at=datetime.now(UTC),
-                    version="v0.5.0-demo",
+                    version="demo",
                     evidence_sections=sections,
                     confidence_level=confidence,
                     validation_status=validation_status,
@@ -541,7 +541,7 @@ def _seed_medications(
 ) -> None:
     has_medications = db.scalar(select(MedicationModel.id).limit(1))
     if has_medications:
-        _seed_v07_medications(db, ingredients)
+        _seed_mental_health_medications(db, ingredients)
         return
 
     db.add_all(
@@ -585,7 +585,7 @@ def _seed_medications(
                 therapeutic_action="analgesia e antitermico",
                 alternative_group="analgesia",
                 related_medications=["paracetamol", "ibuprofeno"],
-                knowledge_source="DCB/Anvisa/manual_curated demonstrativo v0.5.0",
+                knowledge_source="DCB/Anvisa/manual_curated demonstrativo",
                 notes="Seed educacional centrado em princípio ativo e aliases comerciais.",
             ),
             MedicationModel(
@@ -632,7 +632,7 @@ def _seed_medications(
                 therapeutic_action="analgesia e anti-inflamatorio",
                 alternative_group="analgesia anti-inflamatoria",
                 related_medications=["paracetamol", "nimesulida"],
-                knowledge_source="DCB/Anvisa/manual_curated demonstrativo v0.5.0",
+                knowledge_source="DCB/Anvisa/manual_curated demonstrativo",
                 notes="Medicamento demonstrativo inspirado em regra comum de dose maxima.",
             ),
             MedicationModel(
@@ -674,7 +674,7 @@ def _seed_medications(
                 therapeutic_action="analgesia e anti-inflamatorio",
                 alternative_group="analgesia anti-inflamatoria",
                 related_medications=["ibuprofeno", "paracetamol"],
-                knowledge_source="Base interna demonstrativa v0.5.0",
+                knowledge_source="Base interna demonstrativa",
                 notes="Seed educacional para cautela renal, hepática e gastrointestinal.",
             ),
             MedicationModel(
@@ -711,7 +711,7 @@ def _seed_medications(
                 therapeutic_action="analgesia",
                 alternative_group="analgesia anti-inflamatoria",
                 related_medications=["ibuprofeno", "nimesulida"],
-                knowledge_source="Base interna demonstrativa v0.5.0",
+                knowledge_source="Base interna demonstrativa",
                 notes="Seed educacional para alternativa avaliada.",
             ),
             MedicationModel(
@@ -775,7 +775,7 @@ def _seed_medications(
                 hepatic_metabolism_level="alto",
                 cyp_interactions=["inducao_enzimatica_a_revisar"],
                 reproductive_cautions=["uso_anticoncepcional_hormonal"],
-                knowledge_source="Base interna demonstrativa v0.6.0",
+                knowledge_source="Base interna demonstrativa",
                 notes="Não generalizar para todos os antibióticos.",
             ),
             MedicationModel(
@@ -802,16 +802,16 @@ def _seed_medications(
                 hepatic_metabolism_level="alto",
                 cyp_interactions=["inducao_enzimatica_a_revisar"],
                 reproductive_cautions=["uso_anticoncepcional_hormonal"],
-                knowledge_source="Base interna demonstrativa v0.6.0",
+                knowledge_source="Base interna demonstrativa",
                 notes="Não generalizar para todos os antibióticos.",
             ),
         ]
     )
     db.flush()
-    _seed_v07_medications(db, ingredients)
+    _seed_mental_health_medications(db, ingredients)
 
 
-def _seed_v07_medications(
+def _seed_mental_health_medications(
     db: Session,
     ingredients: dict[str, ActiveIngredientModel],
 ) -> None:
@@ -852,7 +852,7 @@ def _seed_v07_medications(
             organs_involved=["cardiovascular", "urologico"],
             therapeutic_action="sintomas urinarios",
             alternative_group="urologia",
-            knowledge_source="Base interna demonstrativa v0.7.0",
+            knowledge_source="Base interna demonstrativa",
             notes="Seed demo para orientação prática; não substitui bula.",
         ),
         MedicationModel(
@@ -883,7 +883,7 @@ def _seed_v07_medications(
             organs_involved=["renal", "neurologico"],
             therapeutic_action="estabilizacao de humor",
             alternative_group="saude mental",
-            knowledge_source="Base interna demonstrativa v0.7.0",
+            knowledge_source="Base interna demonstrativa",
             notes="Seed demo para tremor, temperatura e monitoramento.",
         ),
     ]
@@ -914,7 +914,7 @@ def _seed_v07_medications(
                 setattr(existing, field, [] if value is None else value)
 
 
-def _seed_v084_medications(db: Session, ingredients: dict[str, ActiveIngredientModel]) -> None:
+def _seed_reference_medications(db: Session, ingredients: dict[str, ActiveIngredientModel]) -> None:
     common = ["dipirona", "ibuprofeno", "amoxicilina", "losartana", "metformina"]
     psychotropic = [
         "sertralina",
@@ -1071,6 +1071,8 @@ def _seed_patients(db: Session) -> None:
             ),
         ]
     )
+    db.flush()
+    _normalize_patients(db)
 
 
 def _seed_functional_profiles(db: Session) -> None:
@@ -1099,7 +1101,7 @@ def _seed_functional_profiles(db: Session) -> None:
             history_of_falls=True,
             low_tolerance_to_sedation_or_dizziness=True,
             source="seed_demo",
-            notes="Perfil funcional demonstrativo para v0.7.0.",
+            notes="Perfil funcional demonstrativo.",
             last_reviewed_at=datetime.now(UTC),
         )
     )
@@ -1138,7 +1140,7 @@ def _seed_counseling_summaries(db: Session) -> None:
                 "alterações ejaculatórias."
             ),
             "professional_summary": (
-                "Demo v0.7: revisar hipotensão ortostática, quedas, direção/máquinas e "
+                "Demo: revisar hipotensão ortostática, quedas, direção/máquinas e "
                 "efeitos ejaculatórios; resumo pendente de revisão."
             ),
         },
@@ -1177,7 +1179,7 @@ def _seed_counseling_summaries(db: Session) -> None:
                 "cabeça. Associações serotoninérgicas exigem revisão."
             ),
             "professional_summary": (
-                "Demo v0.7: orientar sono, apetite, humor, efeitos sexuais, cefaleia e "
+                "Demo: orientar sono, apetite, humor, efeitos sexuais, cefaleia e "
                 "risco serotoninergico quando combinado."
             ),
         },
@@ -1200,7 +1202,7 @@ def _seed_counseling_summaries(db: Session) -> None:
                 "atendimento se sintomas forem intensos ou houver piora importante."
             ),
             "professional_summary": (
-                "Demo v0.7: revisar tremor, temperatura/sudorese e monitoramento renal."
+                "Demo: revisar tremor, temperatura/sudorese e monitoramento renal."
             ),
         },
     ]
@@ -1223,7 +1225,8 @@ def _seed_counseling_summaries(db: Session) -> None:
             "jurisdiction": "BR",
             "source_name": spec["source_name"],
             "source_url": None,
-            "source_version": "v0.7.0-demo",
+            "source_version": "demo",
+            "source_hash": canonical_sha256(spec["patient_friendly_summary"]),
             "validation_status": "pending_review",
             "generated_by": "seed_demo",
             "provider_name": "seed_demo",
@@ -1309,7 +1312,7 @@ def _seed_patient_identifiers(db: Session) -> None:
         )
 
 
-def _normalize_existing_patients(db: Session) -> None:
+def _normalize_patients(db: Session) -> None:
     for patient in db.scalars(select(PatientModel)):
         values = {
             "allergies": list(patient.allergies or []),
@@ -2029,8 +2032,8 @@ def _seed_plan_prices(db: Session) -> None:
         )
 
 
-def _seed_v088_workflows(db: Session) -> None:
-    """Cria o vertical slice v0.8.8 somente com fixtures sintéticas e idempotentes."""
+def _seed_workflows(db: Session) -> None:
+    """Cria o vertical slice somente com fixtures sintéticas e idempotentes."""
 
     admin = _demo_user(db, "admin@prescripta.local")
     reviewer = _demo_user(db, "safety@prescripta.local")
@@ -2059,14 +2062,14 @@ def _seed_v088_workflows(db: Session) -> None:
     protocol = db.scalar(
         select(InstitutionalClinicalProtocolModel).where(
             InstitutionalClinicalProtocolModel.institution_id == admin.institution_id,
-            InstitutionalClinicalProtocolModel.code == "nursing-primary-care-v088",
+            InstitutionalClinicalProtocolModel.code == "nursing-primary-care",
         )
     )
     if protocol is None:
         protocol = protocol_service.create_protocol(
             InstitutionalClinicalProtocolCreate(
-                code="nursing-primary-care-v088",
-                name="Protocolo demonstrativo de enfermagem v0.8.8",
+                code="nursing-primary-care",
+                name="Protocolo demonstrativo de enfermagem",
                 program="segurança medicamentosa sintética",
             ),
             admin,
@@ -2077,7 +2080,7 @@ def _seed_v088_workflows(db: Session) -> None:
                 version="2026.08-demo",
                 effective_from=datetime(2026, 8, 1, tzinfo=UTC),
                 effective_until=datetime(2030, 1, 1, tzinfo=UTC),
-                source_refs=["fixture:institutional-protocol:v088"],
+                source_refs=["fixture:institutional-protocol:v1"],
                 clinical_context={
                     "demo_only": True,
                     "condition": "E11-DEMO",
@@ -2104,7 +2107,7 @@ def _seed_v088_workflows(db: Session) -> None:
                 medications=[
                     {
                         "medication_id": medication.id,
-                        "concept_set_ref": "fixture:medication:v088",
+                        "concept_set_ref": "fixture:medication:v1",
                     }
                 ],
                 conditions=[
@@ -2150,7 +2153,7 @@ def _seed_v088_workflows(db: Session) -> None:
         "nursing_prescribing_enabled": True,
         "nursing_protocols": {
             str(protocol.id): {
-                "source": "fixture:institutional-protocol:v088",
+                "source": "fixture:institutional-protocol:v1",
                 "version": getattr(protocol_version, "version", "2026.08-demo"),
                 "allowed_medications": [medication.id],
                 "allowed_conditions": ["E11-DEMO"],
@@ -2169,9 +2172,9 @@ def _seed_v088_workflows(db: Session) -> None:
             priority="priority",
             problem="Dose sintética requer conferência humana independente.",
             recommendation="Revisar a dimensão e a unidade com o prescritor demonstrativo.",
-            source_refs=["fixture:pharmacy-intervention:v088"],
+            source_refs=["fixture:pharmacy-intervention:v1"],
             dose_snapshot={"value": "100", "unit": "mg", "demo_only": True},
-            idempotency_key="seed-v088-pharmacy-dose-001",
+            idempotency_key="seed-pharmacy-dose-001",
             cosignature_required=False,
         ),
         pharmacist,
@@ -2182,7 +2185,7 @@ def _seed_v088_workflows(db: Session) -> None:
             "event_type": "diagnosis",
             "title": "Condição metabólica sintética",
             "summary": "Diagnóstico fictício para validar o motor agregado de coortes.",
-            "source_ref": "seed-v088:timeline:diagnosis:001",
+            "source_ref": "seed:timeline:diagnosis:001",
             "concept_system": "CID-10",
             "concept_code": "E11-DEMO",
             "concept_label": "Condição metabólica sintética",
@@ -2193,7 +2196,7 @@ def _seed_v088_workflows(db: Session) -> None:
             "event_type": "measurement",
             "title": "Medição sintética para Data Quality",
             "summary": "Fixture intencional com unidade desconhecida; não é dado clínico real.",
-            "source_ref": "seed-v088:timeline:measurement:001",
+            "source_ref": "seed:timeline:measurement:001",
             "concept_system": "LOINC",
             "concept_code": "LOINC-DEMO-088",
             "concept_label": "Medição sintética",
@@ -2214,8 +2217,8 @@ def _seed_v088_workflows(db: Session) -> None:
                     patient_id=patient.id,
                     institution_id=patient.institution_id,
                     source_type="synthetic_fixture",
-                    source_system="Prescripta demo v0.8.8",
-                    provenance={"demo_only": True, "fixture_version": "v088"},
+                    source_system="Prescripta demo",
+                    provenance={"demo_only": True, "fixture_version": "v1"},
                     visibility_classification="clinical",
                     validation_status="pending_review",
                     created_by=admin.id,
@@ -2224,12 +2227,10 @@ def _seed_v088_workflows(db: Session) -> None:
             )
     db.flush()
 
-    _seed_legacy_research_v088(db, researcher, research_reviewer)
-
     existing_study = db.scalar(
         select(ResearchStudyModel).where(
             ResearchStudyModel.institution_id == researcher.institution_id,
-            ResearchStudyModel.slug == "seguranca-medicamentosa-sintetica-v090",
+            ResearchStudyModel.slug == "seguranca-medicamentosa-sintetica",
         )
     )
     if existing_study is not None:
@@ -2238,8 +2239,8 @@ def _seed_v088_workflows(db: Session) -> None:
     research_service = ResearchService(db)
     study = research_service.create_study(
         ResearchStudyCreate(
-            title="Estudo sintético de segurança medicamentosa v0.9.0",
-            slug="seguranca-medicamentosa-sintetica-v090",
+            title="Estudo sintético de segurança medicamentosa",
+            slug="seguranca-medicamentosa-sintetica",
             description="Vertical slice demonstrativo e reprodutível, sem dados reais.",
             research_question=(
                 "Qual é o perfil agregado da condição sintética entre pacientes adultos demo?"
@@ -2267,7 +2268,7 @@ def _seed_v088_workflows(db: Session) -> None:
             missing_data_strategy={"strategy": "report_missingness"},
             statistical_plan={"methods": ["descriptive_only"]},
             limitations=["Fixture sem validade clínica ou externa."],
-            source_refs=["synthetic-dataset:prescripta:v090"],
+            source_refs=["synthetic-dataset:prescripta:v1"],
         ),
         researcher,
     )
@@ -2281,11 +2282,11 @@ def _seed_v088_workflows(db: Session) -> None:
     )
     concept = research_service.create_concept_set(
         ConceptSetCreate(
-            name="Condição metabólica sintética v0.9.0",
+            name="Condição metabólica sintética",
             domain="condition",
             terminology_versions={"CID-10": "2026-demo"},
             include_descendants=False,
-            source_refs=["terminology-fixture:cid10:v090"],
+            source_refs=["terminology-fixture:cid10:v1"],
             license_metadata={"fixture": True, "redistribution": "synthetic-only"},
             provenance={"origin": "prescripta-demo-seed", "demo_only": True},
             members=[
@@ -2315,21 +2316,25 @@ def _seed_v088_workflows(db: Session) -> None:
         CohortDefinitionCreate(
             name="Adultos com condição sintética",
             definition={
-                "all": [
-                    {
-                        "criterion": "age",
-                        "operator": "gte",
-                        "value": 18,
-                        "label": "Adultos",
-                    },
-                    {
-                        "criterion": "condition",
-                        "operator": "exists",
-                        "concept_set_version_id": concept_version_id,
-                        "label": "Condição metabólica sintética",
-                    },
-                ],
-                "exclude": [],
+                "schema_version": "2",
+                "inclusion": {
+                    "operator": "all",
+                    "items": [
+                        {
+                            "criterion": "age",
+                            "operator": "gte",
+                            "value": 18,
+                            "label": "Adultos",
+                        },
+                        {
+                            "criterion": "condition",
+                            "operator": "exists",
+                            "concept_set_version_id": concept_version_id,
+                            "label": "Condição metabólica sintética",
+                        },
+                    ],
+                },
+                "exclusion": {"operator": "any", "items": []},
             },
         ),
         researcher,
@@ -2351,7 +2356,7 @@ def _seed_v088_workflows(db: Session) -> None:
             event_qualification={"minimum_events": 1},
             observation_window={"after_index_days": 90},
             temporal_relationship="after_index",
-            source_refs=["synthetic-dataset:prescripta:v090"],
+            source_refs=["synthetic-dataset:prescripta:v1"],
             limitations=["Outcome demonstrativo sem validação clínica."],
         ),
         researcher,
@@ -2366,7 +2371,7 @@ def _seed_v088_workflows(db: Session) -> None:
     )
     cohort_run = research_service.execute_cohort(
         cohort.id,
-        CohortRunRequest(data_snapshot_marker="synthetic-seed-v090-001"),
+        CohortRunRequest(data_snapshot_marker="synthetic-seed-001"),
         researcher,
     )
     DataQualityService(db).run(researcher, study.id)
@@ -2411,7 +2416,7 @@ def _seed_v088_workflows(db: Session) -> None:
                 "research_package",
             ],
             output_specification={"small_cell_threshold": 5, "aggregate_only": True},
-            source_refs=["synthetic-dataset:prescripta:v090"],
+            source_refs=["synthetic-dataset:prescripta:v1"],
             limitations=["Fixture sintética sem validade clínica ou externa."],
         ),
         researcher,
@@ -2426,146 +2431,3 @@ def _seed_v088_workflows(db: Session) -> None:
     )
     analysis_run = analysis_service.execute(plan.id, researcher)
     analysis_service.export_package(analysis_run.id, researcher)
-
-
-def _seed_legacy_research_v088(
-    db: Session,
-    researcher: UserModel,
-    research_reviewer: UserModel,
-) -> None:
-    existing_study = db.scalar(
-        select(ResearchStudyModel).where(
-            ResearchStudyModel.institution_id == researcher.institution_id,
-            ResearchStudyModel.slug == "seguranca-medicamentosa-sintetica-v088",
-        )
-    )
-    if existing_study is not None:
-        return
-
-    research_service = ResearchService(db)
-    study = research_service.create_study(
-        ResearchStudyCreate(
-            title="Estudo sintético de segurança medicamentosa v0.8.8",
-            slug="seguranca-medicamentosa-sintetica-v088",
-            description="Vertical slice demonstrativo e reprodutível, sem dados reais.",
-            research_question=(
-                "Qual é o perfil agregado da condição sintética entre pacientes adultos demo?"
-            ),
-            objective="Demonstrar coorte, attrition, provenance e Data Quality determinísticos.",
-            design="retrospective_cohort",
-            data_source_classification="synthetic",
-        ),
-        researcher,
-    )
-    protocol = research_service.create_protocol_version(
-        study.id,
-        StudyProtocolVersionCreate(
-            population={"description": "Pacientes adultos exclusivamente sintéticos"},
-            exposure={"description": "Condição codificada na timeline demo"},
-            comparator={"description": "Sem comparação causal"},
-            outcome={"description": "Presença agregada do evento sintético"},
-            index_date={"event": "data_snapshot_marker"},
-            washout={"days": 0},
-            follow_up={"days": 90},
-            censoring={"strategy": "none_demo"},
-            inclusion=[{"criterion": "age_gte_18"}],
-            exclusion=[],
-            covariates=[],
-            missing_data_strategy={"strategy": "report_missingness"},
-            statistical_plan={"methods": ["descriptive_only"]},
-            limitations=["Fixture sem validade clínica ou externa."],
-            source_refs=["synthetic-dataset:prescripta:v088"],
-        ),
-        researcher,
-    )
-    research_service.review_protocol(
-        protocol.id,
-        ResearchReviewRequest(
-            decision="reviewed_demo",
-            note="Revisão metodológica humana independente para demonstração sintética.",
-        ),
-        research_reviewer,
-    )
-    concept = research_service.create_concept_set(
-        ConceptSetCreate(
-            name="Condição metabólica sintética v0.8.8",
-            domain="condition",
-            terminology_versions={"CID-10": "2026-demo"},
-            include_descendants=False,
-            source_refs=["terminology-fixture:cid10:v088"],
-            license_metadata={"fixture": True, "redistribution": "synthetic-only"},
-            provenance={"origin": "prescripta-demo-seed", "demo_only": True},
-            members=[
-                {
-                    "terminology_system": "CID-10",
-                    "terminology_version": "2026-demo",
-                    "concept_code": "E11-DEMO",
-                    "label": "Condição metabólica sintética",
-                    "excluded": False,
-                }
-            ],
-        ),
-        researcher,
-    )
-    concept_version_id = concept["version"]["id"]
-    for decision in ("human_reviewed", "approved_for_demo_study"):
-        research_service.review_concept_set(
-            concept_version_id,
-            ConceptSetReviewRequest(
-                decision=decision,
-                note="Revisão humana independente da terminologia sintética demonstrativa.",
-            ),
-            research_reviewer,
-        )
-    cohort = research_service.create_cohort_version(
-        study.id,
-        CohortDefinitionCreate(
-            name="Adultos com condição sintética",
-            definition={
-                "all": [
-                    {
-                        "criterion": "age",
-                        "operator": "gte",
-                        "value": 18,
-                        "label": "Adultos",
-                    },
-                    {
-                        "criterion": "condition",
-                        "operator": "exists",
-                        "concept_set_version_id": concept_version_id,
-                        "label": "Condição metabólica sintética",
-                    },
-                ],
-                "exclude": [],
-            },
-        ),
-        researcher,
-    )
-    research_service.review_cohort(
-        cohort.id,
-        CohortReviewRequest(
-            decision="reviewed_demo",
-            note="DSL e concept set revisados por pessoa independente do autor.",
-        ),
-        research_reviewer,
-    )
-    research_service.create_outcome(
-        study.id,
-        OutcomeDefinitionCreate(
-            name="Condição sintética em até 90 dias",
-            domain="condition",
-            concept_set_version_ids=[concept_version_id],
-            event_qualification={"minimum_events": 1},
-            observation_window={"after_index_days": 90},
-            temporal_relationship="after_index",
-            source_refs=["synthetic-dataset:prescripta:v088"],
-            limitations=["Outcome demonstrativo sem validação clínica."],
-        ),
-        researcher,
-    )
-    cohort_run = research_service.execute_cohort(
-        cohort.id,
-        CohortRunRequest(data_snapshot_marker="synthetic-seed-v088-001"),
-        researcher,
-    )
-    DataQualityService(db).run(researcher, study.id, cohort_run.id)

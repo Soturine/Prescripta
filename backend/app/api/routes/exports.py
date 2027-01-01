@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.core.auth import require_capabilities
 from app.database.models import UserModel
@@ -11,6 +10,7 @@ from app.database.session import DbSession
 from app.domain.user import Capability
 from app.reports.service import ReportNotFoundError, ReportService
 from app.repositories.audit_repository import AuditRepository
+from app.schemas.audit_schema import AuditFilters
 
 router = APIRouter(prefix="/exports", tags=["exports"])
 ClinicalExporter = Annotated[
@@ -98,46 +98,11 @@ def export_import_csv(
 def export_audit_json(
     db: DbSession,
     current_user: AuditExporter,
-    user: str | None = None,
-    patient: str | None = None,
-    medication: str | None = None,
-    protocol: str | None = None,
-    protocol_category: str | None = None,
-    protocol_severity: str | None = None,
-    protocol_version: str | None = None,
-    execution: str | None = None,
-    report_type: str | None = None,
-    risk_level: str | None = None,
-    status_filter: str | None = Query(default=None, alias="status"),
-    ai_provider: str | None = None,
-    ai_model: str | None = None,
-    action: str | None = None,
-    date_from: datetime | None = None,
-    date_to: datetime | None = None,
-    text: str | None = None,
+    filters: Annotated[AuditFilters, Depends()],
 ) -> Response:
-    filters = _audit_filters(
-        user=user,
-        patient=patient,
-        medication=medication,
-        protocol=protocol,
-        protocol_category=protocol_category,
-        protocol_severity=protocol_severity,
-        protocol_version=protocol_version,
-        execution=execution,
-        report_type=report_type,
-        risk_level=risk_level,
-        status=status_filter,
-        ai_provider=ai_provider,
-        ai_model=ai_model,
-        action=action,
-        date_from=date_from,
-        date_to=date_to,
-        text=text,
-    )
-    events, manifest = AuditRepository(db).list_all_filtered(**filters)
+    events, manifest = AuditRepository(db).list_all_filtered(**filters.used())
     content = ReportService(db).export_audit_json(
-        events, filters=filters, manifest=manifest, user=current_user
+        events, filters=filters.written(), manifest=manifest, user=current_user
     )
     return _download(content, "application/json", "audit-events.json")
 
@@ -146,46 +111,11 @@ def export_audit_json(
 def export_audit_csv(
     db: DbSession,
     current_user: AuditExporter,
-    user: str | None = None,
-    patient: str | None = None,
-    medication: str | None = None,
-    protocol: str | None = None,
-    protocol_category: str | None = None,
-    protocol_severity: str | None = None,
-    protocol_version: str | None = None,
-    execution: str | None = None,
-    report_type: str | None = None,
-    risk_level: str | None = None,
-    status_filter: str | None = Query(default=None, alias="status"),
-    ai_provider: str | None = None,
-    ai_model: str | None = None,
-    action: str | None = None,
-    date_from: datetime | None = None,
-    date_to: datetime | None = None,
-    text: str | None = None,
+    filters: Annotated[AuditFilters, Depends()],
 ) -> Response:
-    filters = _audit_filters(
-        user=user,
-        patient=patient,
-        medication=medication,
-        protocol=protocol,
-        protocol_category=protocol_category,
-        protocol_severity=protocol_severity,
-        protocol_version=protocol_version,
-        execution=execution,
-        report_type=report_type,
-        risk_level=risk_level,
-        status=status_filter,
-        ai_provider=ai_provider,
-        ai_model=ai_model,
-        action=action,
-        date_from=date_from,
-        date_to=date_to,
-        text=text,
-    )
-    events, manifest = AuditRepository(db).list_all_filtered(**filters)
+    events, manifest = AuditRepository(db).list_all_filtered(**filters.used())
     content = ReportService(db).export_audit_csv(
-        events, filters=filters, manifest=manifest, user=current_user
+        events, filters=filters.written(), manifest=manifest, user=current_user
     )
     return _download(content, "text/csv; charset=utf-8", "audit-events.csv")
 
@@ -209,7 +139,3 @@ def _download(content: bytes, media_type: str, filename: str) -> Response:
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
-
-
-def _audit_filters(**kwargs) -> dict:
-    return {key: value for key, value in kwargs.items() if value is not None}

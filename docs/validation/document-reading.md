@@ -2,7 +2,7 @@
 
 Quanto a leitura acerta em cada tipo de página, e onde ela erra. Os números saem de
 `python -m tests.reading_report`, na pasta `backend`, e estão completos em
-[document-reading-results.json](document-reading-results.json). Medição de 2026-12-31, com a v1.5.0.
+[document-reading-results.json](document-reading-results.json). Medição de 2026-12-31.
 
 **Não é avaliação clínica.** São textos inventados por quem escreveu as regras, transformados em imagem por programa.
 Um digitalizador real tem carimbo, dobra, sombra e letra de mão, e o resultado será pior.

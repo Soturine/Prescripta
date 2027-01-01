@@ -52,6 +52,3 @@ class TerminologyMapper:
 
     def reproductive_gynecologic(self, values: list[str]) -> list[str]:
         return normalize_clinical_terms("reproductive_gynecologic", values)
-
-    def clinical_code(self, category: str, value: str | None) -> str | None:
-        return normalize_clinical_code(category, value)

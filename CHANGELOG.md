@@ -2,6 +2,61 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
+Version 2.0 drops everything kept only for older versions. Tags, releases and the git history still hold it.
+
+### Upgrade notes
+
+- **A database of a 1.x version is not converted.** It is refused and left untouched. Start with an empty one: on a local
+  copy, `python scripts/prescripta.py reset-demo`; on Docker, `docker compose down --volumes` deletes the old data first.
+- The answer of a prescription check has one decision, in `decision`. The repeated fields `status`, `risk_level`,
+  `recommendation` and `human_review_required` at the top are gone, and `decision.legacy_status` is now
+  `decision.prescription_status`.
+- A dose is sent only as `dose`, with value and unit. `dose_mg` and `frequency_per_day` are refused.
+- Removed from the API: `GET /patients/{id}/timeline` (use `care-timeline`) and the cohort format without
+  `schema_version`. A data quality run needs its study and cohort run.
+- The audit no longer stores a copy of the person's name and e-mail. It shows the current name.
+
+### Added
+
+- The second reviewer of a clinical exception finally has a screen: what waits for them, the reason and the findings, to
+  approve or refuse with a note. Before, only the API could answer a request made on the screen.
+- Every action, resource and state in the audit has a name in the three languages. A test fails if a new one lacks it.
+
+### Changed
+
+- The database starts from one migration in place of 31.
+- Research packages say which version of Prescripta wrote them.
+- The home panel, financial reports, patient timeline and portal releases answer much faster with a large history. With 2,000
+  checks stored, the panel went from about 1.6 s to 60 ms.
+
+### Removed
+
+- Captures, audits, notes and scripts of earlier versions, about 130 MB. The repository keeps only the current gallery.
+- The old dose path, the first AI explainer, unused import adapters, the Asaas notice reader and interface parts nothing
+  used.
+- The second name of the AI task for cohort drafts. Only `cohort_drafting` stays.
+- About sixty documents that repeated or contradicted the current ones.
+
+### Fixed
+
+- Exporting the audit with a date filter failed with an internal error, and the exports ignored some filters of the screen.
+- The last day of an audit filter was left out, and days followed UTC instead of the clinic's clock.
+- The name of who did something was always empty in the audit.
+- SQLite stored a time written with another offset as if it were UTC.
+- An unexpected error reached the browser as a network failure. It is now a readable answer with the request number.
+- An unknown state in the audit had the same green as a released prescription.
+- Starting the demonstration again rewrote the clinical fields of patients that were already there.
+- Docker Compose ignored the encryption key and the session length set in `.env`.
+- The invitation page opened on the next day for anyone looking after 21:00 in Brazil.
+- Two reviewers answering the same exception together both saw success, and the last answer erased the first.
+- A long treatment written in hours skipped the prolonged use notice, and a protocol with a limit in days refused it. No limit
+  changed.
+- A treatment of more than ten years is refused as a typing error. A huge number ended in an internal error.
+- Study designs, source types, pharmacy reasons and assistant tools now have a name in the three languages.
+- The role of the second reviewer must exist. A misspelled one left the request with nobody able to answer.
+
 ## [1.9.0] - 2026-12-31
 
 ### Upgrade notes
@@ -730,15 +785,6 @@ causal, regulatory or production-readiness claim.
 
 - IA continua impedida de validar regra, alterar risco/dose ou criar bloqueio legal.
 - Credenciais demo permanecem não verificadas e nenhuma consulta externa a CRM/CFM/RQE é feita.
-
-Todas as mudanças relevantes deste projeto são documentadas aqui.
-
-## [Unreleased]
-
-### Planned
-
-- v0.9.0: Docker/PostgreSQL/migrações/deploy demo.
-- v1.0.0: versão final de portfólio.
 
 ## [0.8.3] - 2026-07-11
 

@@ -50,7 +50,7 @@ class KnowledgeHit:
             "commercial_names": self.metadata.get("commercial_names", []),
             "extracted_sections": self.metadata.get("extracted_sections", []),
             "retrieved_at": self.metadata.get("retrieved_at"),
-            "version": self.metadata.get("version", "v0.5.0-demo"),
+            "version": self.metadata.get("version", "demo"),
             "valid_until": self.metadata.get("valid_until"),
         }
 

@@ -346,19 +346,19 @@ class Ledger:
                 .group_by(column)
                 .subquery()
             )
-            for item, amount in self.db.execute(
-                select(model, left.c.left)
+            for item in self.db.execute(
+                select(model.id, model.total, model.settled, model.cancelled_at, left.c.left)
                 .outerjoin(left, left.c.owner == model.id)
                 .where(model.institution_id == self.institution_id)
             ):
                 expected = 0 if item.cancelled_at else item.total - item.settled
-                if sign * (amount or 0) != expected:
+                if sign * (item.left or 0) != expected:
                     yield name, item.id
 
     def audit(self, action: str, resource: str, resource_id: object) -> None:
         """A auditoria diz quem fez o quê. Valor, nome e referência ficam só no financeiro."""
 
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.user,
             action=action,
             resource_type=resource,

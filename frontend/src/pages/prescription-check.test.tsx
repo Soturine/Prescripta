@@ -12,7 +12,7 @@ const apiMocks = vi.hoisted(() => ({
   checkPrescription: vi.fn(), downloadPatientGuidanceReport: vi.fn(), downloadPrescriptionTechnicalReport: vi.fn(),
   explainPrescription: vi.fn(), exportPrescriptionJson: vi.fn(), fetchMedications: vi.fn(), fetchPatients: vi.fn(),
   fetchPrescriptionEvidence: vi.fn(), fetchPrescriptionReportPreview: vi.fn(), fetchPrescriptionTimeline: vi.fn(),
-  requestDecisionOverride: vi.fn(),
+  requestDecisionOverride: vi.fn(), fetchDecisionOverrides: vi.fn(), reviewDecisionOverride: vi.fn(),
 }));
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("../services/api", () => apiMocks);
@@ -22,7 +22,7 @@ const alert = { code: "DOSE_DEMO", title: "Dose requer revisão", description: "
 
 const result = {
   decision: {
-    schema_version: "1", decision_status: "review_required", legacy_status: "atencao", highest_severity: "alto",
+    schema_version: "1", decision_status: "review_required", prescription_status: "atencao", highest_severity: "alto",
     coverage: { status: "partially_covered", sufficient: false, evaluated: ["dose"], not_evaluated: [{ module: "interaction" }], reasons: ["fonte pendente"], source_ids: ["rule-demo"] },
     findings: [{ ...alert, module: "dose", source_ids: ["rule-demo"], hard_block: false }],
     required_actions: ["Revisar dose com segundo profissional"], missing_data: ["creatinina"], rule_versions: ["dose-v1"], source_snapshot: [],
@@ -69,6 +69,7 @@ beforeEach(() => {
   apiMocks.fetchPatients.mockResolvedValue([{ id: 7, name: "Paciente Demo", clinical_profile_completeness_score: 88 }]);
   apiMocks.fetchMedications.mockResolvedValue([{ id: 1, brand_name: "Medicamento Demo", active_ingredient: "substância demo", source_jurisdiction: "BR", evidence_source_type: "Anvisa", validation_status: "pending_review" }]);
   apiMocks.checkPrescription.mockResolvedValue(result);
+  apiMocks.fetchDecisionOverrides.mockResolvedValue([]);
   apiMocks.explainPrescription.mockResolvedValue({ provider: "fallback", model: null, used_fallback: true, simple_explanation: "Explicação simples fictícia", technical_summary: "Resumo técnico", review_questions: ["Confirmar dose?"], educational_notice: "IA não decide", prescription_status: "atencao", risk_level: "alto", critical_alert_codes: [], missing_patient_data: ["creatinina"], rag_sources: ["rule-demo"], how_to_explain_to_patient: "Orientar revisão" });
   apiMocks.fetchPrescriptionReportPreview.mockResolvedValue({ report_mode: "complete_internal", evidence_bundle_hash: "hash-demo", narrative: { executive_summary: "Resumo do bundle", confidence: 0.8 }, narrative_metadata: { fallback_used: true, provider: "fallback", model: null } });
   apiMocks.fetchPrescriptionEvidence.mockResolvedValue([{ code: "DOSE_DEMO", severity: "alto", jurisdiction: "BR", evidence_type: "rule", validation_status: "validated", evidence_summary: "Regra determinística" }]);

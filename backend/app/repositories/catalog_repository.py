@@ -21,13 +21,6 @@ class MedicationCatalogRepository:
     def get_active_ingredient(self, active_ingredient_id: int) -> ActiveIngredientModel | None:
         return self.db.get(ActiveIngredientModel, active_ingredient_id)
 
-    def find_active_by_normalized_name(self, normalized_name: str) -> ActiveIngredientModel | None:
-        return self.db.scalar(
-            select(ActiveIngredientModel).where(
-                ActiveIngredientModel.normalized_name == normalized_name
-            )
-        )
-
     def list_drug_products(self, active_ingredient_id: int | None = None) -> list[DrugProductModel]:
         statement = select(DrugProductModel).order_by(DrugProductModel.commercial_name)
         if active_ingredient_id is not None:

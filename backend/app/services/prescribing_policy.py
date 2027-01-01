@@ -16,6 +16,7 @@ from app.database.models import (
     ProtocolPrescribingScopeModel,
 )
 from app.domain.clinical_intelligence import PrescribingPolicyResult
+from app.domain.instant import as_utc, parse_utc
 from app.services.audit_service import AuditService
 from app.services.object_authorization import ObjectAuthorizationService
 
@@ -317,16 +318,16 @@ class PrescribingPolicyService:
         route = self._get(prescription, "route")
         if scope.allowed_routes and route not in set(scope.allowed_routes):
             errors.append("route outside protocol scope")
-        effective_dose = self._get(prescription, "effective_dose")
-        if effective_dose is not None and scope.dose_unit:
-            amount = effective_dose.amount_as(scope.dose_unit)
+        dose = self._get(prescription, "dose")
+        if dose is not None and scope.dose_unit:
+            amount = dose.amount_as(scope.dose_unit)
             if amount is None:
                 errors.append("dose unit outside protocol scope")
             elif (scope.dose_min is not None and amount < scope.dose_min) or (
                 scope.dose_max is not None and amount > scope.dose_max
             ):
                 errors.append("dose outside protocol scope")
-            frequency = effective_dose.inferred_frequency_per_day
+            frequency = dose.inferred_frequency_per_day
             if frequency is not None and (
                 (
                     scope.frequency_min_per_day is not None
@@ -338,7 +339,7 @@ class PrescribingPolicyService:
                 )
             ):
                 errors.append("frequency outside protocol scope")
-        duration = self._get(prescription, "duration_days")
+        duration = self._get(prescription, "duration_total_days")
         if scope.max_duration_days is not None and (
             duration is None or duration > scope.max_duration_days
         ):
@@ -479,7 +480,7 @@ class PrescribingPolicyService:
             or verification != "verified"
             or rules[0]["validation_status"] != "validated",
             capability_status="granted" if role in PRESCRIBING_ROLES else "missing",
-            relationship_status="not_required_by_legacy_policy",
+            relationship_status="not_required",
         )
 
     @staticmethod
@@ -487,10 +488,7 @@ class PrescribingPolicyService:
         if obj is None:
             return default
         value = obj.get(key, default) if isinstance(obj, dict) else getattr(obj, key, default)
-        try:
-            return value() if key == "effective_dose" and callable(value) else value
-        except ValueError:
-            return default
+        return value
 
     @staticmethod
     def _text(value: Any) -> str:
@@ -500,9 +498,7 @@ class PrescribingPolicyService:
     def _aware(value: Any) -> datetime | None:
         if value is None:
             return None
-        if isinstance(value, str):
-            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+        return parse_utc(value) if isinstance(value, str) else as_utc(value)
 
     @staticmethod
     def _decimal(value: Any) -> Decimal | None:
@@ -512,6 +508,3 @@ class PrescribingPolicyService:
             return Decimal(str(value))
         except (InvalidOperation, ValueError):
             return None
-
-
-PrescriberPolicyService = PrescribingPolicyService

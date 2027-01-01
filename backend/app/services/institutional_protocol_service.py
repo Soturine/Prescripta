@@ -16,6 +16,7 @@ from app.database.models import (
     ProtocolPrescribingScopeModel,
     UserModel,
 )
+from app.domain.instant import as_utc
 from app.schemas.clinical_protocol_schema import (
     InstitutionalClinicalProtocolCreate,
     InstitutionalClinicalProtocolVersionCreate,
@@ -85,8 +86,8 @@ class InstitutionalClinicalProtocolService:
             version=payload.version,
             status="draft",
             review_status="pending_review",
-            effective_from=self._aware(payload.effective_from),
-            effective_until=self._aware(payload.effective_until),
+            effective_from=payload.effective_from and as_utc(payload.effective_from),
+            effective_until=payload.effective_until and as_utc(payload.effective_until),
             source_refs=payload.source_refs,
             clinical_context=json_compatible(payload.clinical_context),
             eligible_professions=sorted(set(payload.eligible_professions)),
@@ -261,8 +262,3 @@ class InstitutionalClinicalProtocolService:
             column.name: getattr(model, column.name) for column in model.__table__.columns
         }
 
-    @staticmethod
-    def _aware(value: datetime | None) -> datetime | None:
-        if value is None:
-            return None
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)

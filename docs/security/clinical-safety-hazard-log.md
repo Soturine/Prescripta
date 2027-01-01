@@ -10,7 +10,7 @@ Nenhum item foi avaliado por comitê clínico externo.
 | H-03 | erro de unidade, concentração, frequência ou taxa em dose | catastrófica | quantidades dimensionais exatas, concentração × volume, intervalo, PRN/taxa separados, rounding rastreado e abstention adversarial | rulesets não são clinicamente aprovados |
 | H-04 | fórmula corporal usa sexo imputado | maior | input explícito e abstention quando ausente | sexo biológico/contexto clínico requer governança cuidadosa |
 | H-05 | cliente altera regra, limite ou decisão | catastrófica | CDS resolve catálogo no servidor; explicação usa `audit_id` e snapshot | superfícies futuras precisam manter o contrato |
-| H-06 | relatório histórico muda com cadastro | maior | snapshot imutável, relatório e explicação só leem o snapshot e conferem o hash a cada leitura; `test_snapshot_and_uow_v086.py` | falta assinatura/WORM externa |
+| H-06 | relatório histórico muda com cadastro | maior | snapshot imutável, relatório e explicação só leem o snapshot e conferem o hash a cada leitura; `test_snapshot_and_uow.py` | falta assinatura/WORM externa |
 | H-07 | decisão parcial é persistida sem auditoria | maior | unit of work, flush/commit único e teste de rollback | integração distribuída exigiria outbox/coordenação |
 | H-08 | usuário acessa paciente sem relação, inclusive no mesmo tenant | maior | capability + relação/purpose, scoping no banco, break-glass governado e testes same/cross-tenant | modelo institucional demo não representa organizações reais |
 | H-09 | override apaga alerta ou reduz severidade | catastrófica | entidade separada, crítico/hard block não admite override, coassinatura independente | efetividade da policy depende de instituição real |
@@ -32,7 +32,7 @@ Nenhum item foi avaliado por comitê clínico externo.
 | H-25 | formulário de prescrição já vem com paciente ou dose de exemplo e é enviado sem perceber | maior | formulário abre vazio e exige escolha explícita | nenhum conhecido |
 | H-26 | agendamento é tratado como atendimento ocorrido | moderada | entidades separadas; agenda não escreve prontuário nem pesquisa (ADR 013) | nenhum conhecido |
 | H-27 | reserva perdida ou dobrada atrasa o cuidado | moderada | garantia no banco e testes de concorrência (ADR 014) | não substitui triagem nem canal de urgência |
-| H-28 | "não informado" lido como "não" | catastrófica | quatro estados únicos (ADR 024), migração que desfaz o padrão antigo, lista do que falta na tela e no relatório; `test_clinical_unknown_states.py` | quem responde pode errar ao confirmar uma ausência |
+| H-28 | "não informado" lido como "não" | catastrófica | quatro estados únicos (ADR 024), campo sem resposta nasce desconhecido, lista do que falta na tela e no relatório; `test_clinical_unknown_states.py` | quem responde pode errar ao confirmar uma ausência |
 | H-29 | registro descartado ou encerrado na origem entra como atual pela importação | catastrófica | leitura do estado declarado, fora do aceite em lote; `test_import_assertions.py` | origem que não declara o estado |
 | H-30 | importação grava no cadastro de paciente de outra instituição | catastrófica | mesma instituição e vínculo exigidos, política de linha no PostgreSQL; `test_authorization_matrix.py`, `test_row_level_security.py` | SQLite só tem a barreira da aplicação |
 | H-31 | texto de IA cortado ou com quantidade inventada é lido como conclusão | catastrófica | resposta incompleta descartada, quantidade conferida com as evidências; `test_ai_provider_contract.py` | número por extenso não é reconhecido |

@@ -1,3 +1,4 @@
+import gc
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -54,6 +55,7 @@ from app.api.routes import (
 from app.core.auth import require_capabilities, require_module
 from app.core.config import is_local_environment, settings, validate_runtime_settings
 from app.core.observability import (
+    ReadableErrorMiddleware,
     SafeObservabilityMiddleware,
     metrics_snapshot,
     prometheus_text,
@@ -102,6 +104,11 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             seed_demo_data(db)
         finally:
             db.close()
+    # O que foi carregado até aqui dura o processo inteiro: percorrê-lo a cada limpeza de memória
+    # custava pausas de até 0,2 s no meio de um pedido.
+    if not gc.get_freeze_count():
+        gc.collect()
+        gc.freeze()
     yield
 
 
@@ -115,6 +122,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# A última registrada fica por fora: o erro precisa sair por dentro do CORS.
+app.add_middleware(ReadableErrorMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

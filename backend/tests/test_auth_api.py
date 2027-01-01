@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.security import create_access_token
 from app.domain.user import UserRole
 from app.repositories.user_repository import UserRepository
+from tests.doses import mg
 
 
 def test_valid_login_returns_token_and_user(client: TestClient, create_test_user) -> None:
@@ -144,9 +145,7 @@ def test_doctor_can_check_prescription_and_audit_keeps_user(
         json={
             "patient_id": patient["id"],
             "medication_id": medication["id"],
-            "dose_mg": 100,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(100, 1),
         },
     )
 
@@ -154,5 +153,5 @@ def test_doctor_can_check_prescription_and_audit_keeps_user(
 
     audit = client.get("/api/audit", headers=admin_headers).json()["items"]
     prescription_events = [event for event in audit if event["action"] == "prescription.check"]
-    assert prescription_events[0]["user_email"] is None
+    assert prescription_events[0]["user_name"] is not None
     assert prescription_events[0]["user_id"] is not None

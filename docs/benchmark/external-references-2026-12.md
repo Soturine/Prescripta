@@ -1,6 +1,6 @@
 # Referências externas, dezembro de 2026
 
-O que outros sistemas, normas e estudos mudaram nas decisões da versão 1.2.0. Consulta em 2026-12-30.
+O que outros sistemas, normas e estudos mudaram nas decisões do projeto. Consulta em 2026-12-30.
 Nada aqui foi copiado para o produto. Citar uma norma não significa cumpri-la.
 
 **Tipo da fonte:** oficial, projeto (documentação ou repositório do próprio software), estudo ou
@@ -44,9 +44,9 @@ enquadramento.
 
 | Fonte | O que diz | Efeito no Prescripta |
 | --- | --- | --- |
-| OMOP CDM ([documentação](https://ohdsi.github.io/CommonDataModel/)), projeto | A versão atual é a 5.5. | O adaptador continua declarado como 5.4 parcial. A migração está no roadmap. |
+| OMOP CDM ([documentação](https://ohdsi.github.io/CommonDataModel/)), projeto | A versão atual é a 5.5. | O adaptador é declarado como 5.4 parcial. O que falta para mudar está no [roadmap](../ROADMAP.md). |
 | DQD 2.9.1, Achilles 1.7.2 e ATLAS 3.0, projeto | Ferramentas de qualidade do ecossistema. | Não executadas; nenhuma conformidade é declarada. |
-| CDS Hooks 2.0.1 ([especificação](https://cds-hooks.hl7.org/)), projeto | Define cartões e motivos codificados para ignorar alertas. | A API usa a ideia de cartões e não se declara CDS Hooks. |
+| CDS Hooks 2.0.1 ([especificação](https://cds-hooks.hl7.org/)), projeto | Define cartões e motivos codificados para ignorar alertas. | O serviço `order-sign` segue a especificação e foi testado só com cliente simulado ([conectar](../interoperability/connecting.md)). |
 | RNDS, oficial | Exige certificado e credenciamento. | Nenhuma conexão foi tentada. |
 
 ## Lacunas desta pesquisa

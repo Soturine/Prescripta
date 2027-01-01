@@ -11,7 +11,6 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from enum import StrEnum
-from types import SimpleNamespace
 from typing import Any, Literal, get_args
 
 from app.services.normalizer import normalize_text
@@ -198,13 +197,9 @@ def clinical_states(source: Any) -> dict[str, str]:
 
 
 def snapshot_states(patient: dict) -> dict[str, str]:
-    """Estados gravados na decisão. Na v1 do snapshot, `false` não distinguia "não tem" de
-    "não informado", então só pode ser lido como desconhecido."""
+    """Estados gravados na decisão. Sem eles não se lê o snapshot: falta não vira "não tem"."""
 
-    if recorded := patient.get("clinical_states"):
-        return dict(recorded)
-    flags = {field: patient.get(field) or None for field in ("hypertension", "diabetes")}
-    return clinical_states(SimpleNamespace(**(patient | flags)))
+    return dict(patient["clinical_states"])
 
 
 def is_known(source: Any, field: str) -> bool:

@@ -233,7 +233,6 @@ PUT,/api/patients/{patient_id}/psychological-context,nao,nao,nao,nao,sim,nao,nao
 PATCH,/api/patients/{patient_id}/quick-triage,nao,sim,sim,nao,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 GET,/api/patients/{patient_id}/records,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
 POST,/api/patients/{patient_id}/records,nao,sim,sim,sim,sim,nao,nao,nao,nao,sim,sim,sim,sim,sim
-GET,/api/patients/{patient_id}/timeline,nao,sim,sim,sim,nao,nao,nao,nao,nao,sim,sim,sim,sim,sim
 POST,/api/pharmacy/formulation-reviews,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/pharmacy/interventions,nao,sim,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/pharmacy/interventions,nao,nao,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
@@ -314,6 +313,7 @@ GET,/api/portal/shares/{share_id},so paciente,so paciente,so paciente,so pacient
 GET,/api/portal/shares/{share_id}/file,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente,so paciente
 POST,/api/prescriptions/check,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/prescriptions/explain,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/prescriptions/overrides,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/prescriptions/overrides/{override_id}/review,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/prescriptions/{audit_id}/overrides,nao,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/prescriptions/{audit_id}/patient-counseling,nao,sim,sim,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao

@@ -123,8 +123,8 @@ def _evaluate_audit_and_store(
     evaluation: ClinicalDecisionEvaluation,
     observations_evaluation: CDSObservationsEvaluation,
 ) -> CDSPrescriptionCheckResponse:
-    result = evaluation.legacy_result
-    audit = AuditService(db, auto_commit=False).record_action(
+    result = evaluation.result
+    audit = AuditService(db).record_action(
         user=current_user,
         action="cds.prescription_check",
         resource_type="cds",
@@ -364,15 +364,10 @@ def _patient_from_payload(
 
 
 def _prescription_from_payload(payload: CDSMedicationRequest) -> PrescriptionInput:
-    structured = MedicationDoseInput(**payload.dose.model_dump()) if payload.dose else None
     return PrescriptionInput(
-        dose_mg=payload.dose_mg,
-        frequency_per_day=payload.frequency_per_day,
-        route=payload.route or (structured.route if structured else None) or "não informada",
-        duration_days=payload.duration_days,
+        dose=MedicationDoseInput(**payload.dose.model_dump()),
         indication=payload.indication,
         professional_notes=payload.professional_notes,
-        dose=structured,
     )
 
 

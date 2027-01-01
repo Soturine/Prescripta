@@ -980,8 +980,8 @@
             "type": "boolean"
           },
           "schema_version": {
+            "const": "v1",
             "default": "v1",
-            "maxLength": 40,
             "title": "Schema Version",
             "type": "string"
           },
@@ -1020,7 +1020,6 @@
               "cohort_drafting",
               "analysis_plan_draft",
               "results_explanation",
-              "cohort_draft",
               "evidence_summary",
               "evidence_extraction",
               "evidence_synthesis",
@@ -2679,17 +2678,6 @@
             ],
             "title": "Status"
           },
-          "user_email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "User Email"
-          },
           "user_id": {
             "anyOf": [
               {
@@ -2728,7 +2716,6 @@
           "id",
           "user_id",
           "user_name",
-          "user_email",
           "user_role",
           "action",
           "resource_type",
@@ -3622,52 +3609,7 @@
             "title": "Active Ingredient"
           },
           "dose": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MedicationDoseInputSchema"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "dose_mg": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dose Mg"
-          },
-          "duration_days": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 365.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Duration Days"
-          },
-          "frequency_per_day": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 24.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Frequency Per Day"
+            "$ref": "#/components/schemas/MedicationDoseInputSchema"
           },
           "indication": {
             "anyOf": [
@@ -3704,21 +3646,11 @@
               }
             ],
             "title": "Professional Notes"
-          },
-          "route": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Route"
           }
         },
+        "required": [
+          "dose"
+        ],
         "title": "CDSMedicationRequest",
         "type": "object"
       },
@@ -5086,10 +5018,6 @@
             "title": "Human Review Required",
             "type": "boolean"
           },
-          "legacy_status": {
-            "title": "Legacy Status",
-            "type": "string"
-          },
           "missing_data": {
             "items": {
               "type": "string"
@@ -5101,6 +5029,10 @@
             "additionalProperties": true,
             "title": "Override Policy",
             "type": "object"
+          },
+          "prescription_status": {
+            "title": "Prescription Status",
+            "type": "string"
           },
           "recommendation": {
             "title": "Recommendation",
@@ -5136,7 +5068,7 @@
         "required": [
           "schema_version",
           "decision_status",
-          "legacy_status",
+          "prescription_status",
           "highest_severity",
           "coverage",
           "human_review_required",
@@ -7169,41 +7101,20 @@
             "type": "object"
           },
           "cohort_run_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cohort Run Id"
+            "title": "Cohort Run Id",
+            "type": "string"
           },
           "content_hash": {
             "title": "Content Hash",
             "type": "string"
           },
           "data_snapshot_hash": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data Snapshot Hash"
+            "title": "Data Snapshot Hash",
+            "type": "string"
           },
           "data_snapshot_marker": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data Snapshot Marker"
+            "title": "Data Snapshot Marker",
+            "type": "string"
           },
           "executed_at": {
             "format": "date-time",
@@ -7234,24 +7145,13 @@
             "title": "Ruleset Version",
             "type": "string"
           },
-          "scope_status": {
-            "title": "Scope Status",
-            "type": "string"
-          },
           "status": {
             "title": "Status",
             "type": "string"
           },
           "study_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Study Id"
+            "title": "Study Id",
+            "type": "string"
           },
           "summary": {
             "additionalProperties": true,
@@ -7273,7 +7173,6 @@
           "data_snapshot_hash",
           "terminology_snapshot",
           "ruleset_version",
-          "scope_status",
           "status",
           "summary",
           "content_hash",
@@ -7290,17 +7189,65 @@
         "additionalProperties": false,
         "properties": {
           "cohort_run_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cohort Run Id"
+            "title": "Cohort Run Id",
+            "type": "string"
           },
           "study_id": {
+            "title": "Study Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "study_id",
+          "cohort_run_id"
+        ],
+        "title": "DataQualityRunRequest",
+        "type": "object"
+      },
+      "DecisionOverrideItem": {
+        "description": "O que o segundo revisor precisa para decidir, ou a resposta que o solicitante espera.",
+        "properties": {
+          "findings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "medication_name": {
+            "title": "Medication Name",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "patient_id": {
+            "title": "Patient Id",
+            "type": "integer"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by": {
+            "title": "Requested By",
+            "type": "string"
+          },
+          "review_note": {
             "anyOf": [
               {
                 "type": "string"
@@ -7309,10 +7256,32 @@
                 "type": "null"
               }
             ],
-            "title": "Study Id"
+            "title": "Review Note"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
           }
         },
-        "title": "DataQualityRunRequest",
+        "required": [
+          "id",
+          "status",
+          "mine",
+          "requested_by",
+          "requested_at",
+          "reason",
+          "patient_id",
+          "patient_name",
+          "medication_name",
+          "risk_level",
+          "findings",
+          "review_note"
+        ],
+        "title": "DecisionOverrideItem",
         "type": "object"
       },
       "DecisionOverrideRead": {
@@ -9980,14 +9949,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "maxLength": 40,
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_refs": {
             "items": {
@@ -10825,15 +10792,8 @@
             "title": "Red Flags"
           },
           "summary_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Summary Id"
+            "title": "Summary Id",
+            "type": "integer"
           },
           "validation_status": {
             "enum": [
@@ -10847,6 +10807,7 @@
           }
         },
         "required": [
+          "summary_id",
           "validation_status"
         ],
         "title": "MedicationCounselingReviewRequest",
@@ -11779,13 +11740,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_jurisdiction": {
             "default": "BR",
@@ -11893,6 +11853,7 @@
         "type": "object"
       },
       "MedicationDoseInputSchema": {
+        "additionalProperties": false,
         "properties": {
           "administration_kind": {
             "default": "intermittent",
@@ -13235,13 +13196,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_jurisdiction": {
             "default": "BR",
@@ -14702,13 +14662,12 @@
           "second_reviewer_role": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/UserRole"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Second Reviewer Role"
+            ]
           },
           "source_jurisdiction": {
             "anyOf": [
@@ -22572,6 +22531,7 @@
         "type": "object"
       },
       "PrescriptionCheckRequest": {
+        "additionalProperties": false,
         "properties": {
           "condition_codes": {
             "items": {
@@ -22594,54 +22554,7 @@
             "title": "Contextual Activity Answer"
           },
           "dose": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MedicationDoseInputSchema"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "dose_mg": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Campo legado em mg",
-            "title": "Dose Mg"
-          },
-          "duration_days": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 365.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Duration Days"
-          },
-          "frequency_per_day": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "maximum": 24.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Campo legado",
-            "title": "Frequency Per Day"
+            "$ref": "#/components/schemas/MedicationDoseInputSchema"
           },
           "indication": {
             "anyOf": [
@@ -22688,19 +22601,6 @@
             ],
             "title": "Protocol Version Id"
           },
-          "route": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Route"
-          },
           "second_review_id": {
             "anyOf": [
               {
@@ -22716,7 +22616,8 @@
         },
         "required": [
           "patient_id",
-          "medication_id"
+          "medication_id",
+          "dose"
         ],
         "title": "PrescriptionCheckRequest",
         "type": "object"
@@ -22784,11 +22685,6 @@
             "title": "Dose Summary",
             "type": "object"
           },
-          "human_review_required": {
-            "deprecated": true,
-            "title": "Human Review Required",
-            "type": "boolean"
-          },
           "medication_factors_considered": {
             "items": {
               "type": "string"
@@ -22849,21 +22745,6 @@
             "title": "Rag Evidence",
             "type": "array"
           },
-          "recommendation": {
-            "deprecated": true,
-            "title": "Recommendation",
-            "type": "string"
-          },
-          "risk_level": {
-            "deprecated": true,
-            "title": "Risk Level",
-            "type": "string"
-          },
-          "status": {
-            "deprecated": true,
-            "title": "Status",
-            "type": "string"
-          },
           "technical_details": {
             "additionalProperties": true,
             "title": "Technical Details",
@@ -22873,11 +22754,7 @@
         "required": [
           "decision",
           "coverage_status",
-          "status",
-          "risk_level",
           "alerts",
-          "recommendation",
-          "human_review_required",
           "audit_id",
           "dose_summary",
           "compatibility",
@@ -25276,7 +25153,7 @@
             "type": "string"
           },
           "template_version": {
-            "default": "prescripta_report_template_v0.8.1",
+            "default": "prescripta_report_template_v1",
             "title": "Template Version",
             "type": "string"
           },
@@ -25511,13 +25388,6 @@
       "ResearchQueryPreviewRequest": {
         "additionalProperties": false,
         "properties": {
-          "cost_budget": {
-            "default": 10000,
-            "maximum": 1000000.0,
-            "minimum": 1.0,
-            "title": "Cost Budget",
-            "type": "integer"
-          },
           "dataset_snapshot_marker": {
             "maxLength": 160,
             "minLength": 3,
@@ -31693,6 +31563,29 @@
         "parameters": [
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "user",
             "required": false,
             "schema": {
@@ -32166,6 +32059,10 @@
                   "type": "string"
                 },
                 {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
                   "type": "null"
                 }
               ],
@@ -32180,6 +32077,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -32211,31 +32112,12 @@
             "required": false,
             "schema": {
               "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
               "title": "Sort",
               "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "minimum": 1,
-              "title": "Page",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page_size",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "maximum": 500,
-              "minimum": 1,
-              "title": "Page Size",
-              "type": "integer"
             }
           },
           {
@@ -37060,11 +36942,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DataQualityRunRequest",
-                "default": {}
+                "$ref": "#/components/schemas/DataQualityRunRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -37777,6 +37659,22 @@
           },
           {
             "in": "query",
+            "name": "user_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Role"
+            }
+          },
+          {
+            "in": "query",
             "name": "patient",
             "required": false,
             "schema": {
@@ -37805,6 +37703,22 @@
                 }
               ],
               "title": "Medication"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active_ingredient",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active Ingredient"
             }
           },
           {
@@ -37905,6 +37819,38 @@
           },
           {
             "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Type"
+            }
+          },
+          {
+            "in": "query",
             "name": "risk_level",
             "required": false,
             "schema": {
@@ -37933,6 +37879,22 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
             }
           },
           {
@@ -37969,7 +37931,23 @@
           },
           {
             "in": "query",
-            "name": "action",
+            "name": "fallback_used",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fallback Used"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
             "required": false,
             "schema": {
               "anyOf": [
@@ -37980,7 +37958,151 @@
                   "type": "null"
                 }
               ],
-              "title": "Action"
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jurisdiction",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Jurisdiction"
+            }
+          },
+          {
+            "in": "query",
+            "name": "specialty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Specialty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_strength",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Strength"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dose_rule_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dose Rule Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "psychotropic_signal_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Psychotropic Signal Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prescriber_policy_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescriber Policy Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "credential_verification_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Credential Verification Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "high_alert_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "High Alert Category"
             }
           },
           {
@@ -37991,6 +38113,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -38008,6 +38134,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -38031,6 +38161,20 @@
                 }
               ],
               "title": "Text"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sort",
+              "type": "string"
             }
           },
           {
@@ -38103,6 +38247,22 @@
           },
           {
             "in": "query",
+            "name": "user_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Role"
+            }
+          },
+          {
+            "in": "query",
             "name": "patient",
             "required": false,
             "schema": {
@@ -38131,6 +38291,22 @@
                 }
               ],
               "title": "Medication"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active_ingredient",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active Ingredient"
             }
           },
           {
@@ -38231,6 +38407,38 @@
           },
           {
             "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Type"
+            }
+          },
+          {
+            "in": "query",
             "name": "risk_level",
             "required": false,
             "schema": {
@@ -38259,6 +38467,22 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
             }
           },
           {
@@ -38295,7 +38519,23 @@
           },
           {
             "in": "query",
-            "name": "action",
+            "name": "fallback_used",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fallback Used"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
             "required": false,
             "schema": {
               "anyOf": [
@@ -38306,7 +38546,151 @@
                   "type": "null"
                 }
               ],
-              "title": "Action"
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jurisdiction",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Jurisdiction"
+            }
+          },
+          {
+            "in": "query",
+            "name": "specialty",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Specialty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_strength",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Strength"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dose_rule_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dose Rule Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "psychotropic_signal_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Psychotropic Signal Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prescriber_policy_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescriber Policy Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "credential_verification_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Credential Verification Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "high_alert_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "High Alert Category"
             }
           },
           {
@@ -38317,6 +38701,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -38334,6 +38722,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -38357,6 +38749,20 @@
                 }
               ],
               "title": "Text"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sort",
+              "type": "string"
             }
           },
           {
@@ -47319,76 +47725,6 @@
         ]
       }
     },
-    "/api/patients/{patient_id}/timeline": {
-      "get": {
-        "deprecated": true,
-        "description": "Só os eventos clínicos gravados. Prefira `/care-timeline`, com todas as fontes.",
-        "operationId": "patient_timeline_api_patients__patient_id__timeline_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "patient_id",
-            "required": true,
-            "schema": {
-              "title": "Patient Id",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "cookie",
-            "name": "prescripta_session",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Prescripta Session"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "additionalProperties": true,
-                    "type": "object"
-                  },
-                  "title": "Response Patient Timeline Api Patients  Patient Id  Timeline Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Patient Timeline",
-        "tags": [
-          "patients"
-        ]
-      }
-    },
     "/api/pharmacy/formulation-reviews": {
       "post": {
         "operationId": "create_formulation_review_api_pharmacy_formulation_reviews_post",
@@ -52729,6 +53065,64 @@
         ]
       }
     },
+    "/api/prescriptions/overrides": {
+      "get": {
+        "operationId": "list_decision_overrides_api_prescriptions_overrides_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionOverrideItem"
+                  },
+                  "title": "Response List Decision Overrides Api Prescriptions Overrides Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Decision Overrides",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
     "/api/prescriptions/overrides/{override_id}/review": {
       "post": {
         "operationId": "review_decision_override_api_prescriptions_overrides__override_id__review_post",
@@ -55378,6 +55772,22 @@
           },
           {
             "in": "query",
+            "name": "user_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Role"
+            }
+          },
+          {
+            "in": "query",
             "name": "patient",
             "required": false,
             "schema": {
@@ -55406,6 +55816,22 @@
                 }
               ],
               "title": "Medication"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active_ingredient",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active Ingredient"
             }
           },
           {
@@ -55506,6 +55932,38 @@
           },
           {
             "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Type"
+            }
+          },
+          {
+            "in": "query",
             "name": "risk_level",
             "required": false,
             "schema": {
@@ -55534,6 +55992,22 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
             }
           },
           {
@@ -55570,6 +56044,22 @@
           },
           {
             "in": "query",
+            "name": "fallback_used",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fallback Used"
+            }
+          },
+          {
+            "in": "query",
             "name": "source",
             "required": false,
             "schema": {
@@ -55602,7 +56092,7 @@
           },
           {
             "in": "query",
-            "name": "action",
+            "name": "specialty",
             "required": false,
             "schema": {
               "anyOf": [
@@ -55613,7 +56103,119 @@
                   "type": "null"
                 }
               ],
-              "title": "Action"
+              "title": "Specialty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_strength",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Strength"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dose_rule_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dose Rule Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "psychotropic_signal_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Psychotropic Signal Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prescriber_policy_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescriber Policy Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "credential_verification_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Credential Verification Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "high_alert_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "High Alert Category"
             }
           },
           {
@@ -55624,6 +56226,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -55641,6 +56247,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -55664,6 +56274,20 @@
                 }
               ],
               "title": "Text"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sort",
+              "type": "string"
             }
           },
           {
@@ -55734,6 +56358,22 @@
           },
           {
             "in": "query",
+            "name": "user_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Role"
+            }
+          },
+          {
+            "in": "query",
             "name": "patient",
             "required": false,
             "schema": {
@@ -55762,6 +56402,22 @@
                 }
               ],
               "title": "Medication"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active_ingredient",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active Ingredient"
             }
           },
           {
@@ -55862,6 +56518,38 @@
           },
           {
             "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Type"
+            }
+          },
+          {
+            "in": "query",
             "name": "risk_level",
             "required": false,
             "schema": {
@@ -55890,6 +56578,22 @@
                 }
               ],
               "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
             }
           },
           {
@@ -55926,6 +56630,22 @@
           },
           {
             "in": "query",
+            "name": "fallback_used",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fallback Used"
+            }
+          },
+          {
+            "in": "query",
             "name": "source",
             "required": false,
             "schema": {
@@ -55958,7 +56678,7 @@
           },
           {
             "in": "query",
-            "name": "action",
+            "name": "specialty",
             "required": false,
             "schema": {
               "anyOf": [
@@ -55969,7 +56689,119 @@
                   "type": "null"
                 }
               ],
-              "title": "Action"
+              "title": "Specialty"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policy_strength",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Policy Strength"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dose_rule_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dose Rule Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "psychotropic_signal_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Psychotropic Signal Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prescriber_policy_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescriber Policy Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "credential_verification_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Credential Verification Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "high_alert_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "High Alert Category"
             }
           },
           {
@@ -55980,6 +56812,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -55997,6 +56833,10 @@
               "anyOf": [
                 {
                   "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
                   "type": "string"
                 },
                 {
@@ -56020,6 +56860,20 @@
                 }
               ],
               "title": "Text"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Sort",
+              "type": "string"
             }
           },
           {

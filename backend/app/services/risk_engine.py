@@ -234,7 +234,7 @@ class RiskEngine:
         self, medication: Medication, prescription: PrescriptionInput
     ) -> list[Alert]:
         alerts: list[Alert] = []
-        if medication.continuous_use and prescription.duration_days is None:
+        if medication.continuous_use and prescription.duration_total_days is None:
             alerts.append(
                 Alert(
                     code="CONTINUOUS_USE_REVIEW",
@@ -262,9 +262,10 @@ class RiskEngine:
                     ),
                 )
             )
+        duration_days = prescription.duration_total_days
         if (
-            prescription.duration_days is not None
-            and prescription.duration_days > 30
+            duration_days is not None
+            and duration_days > 30
             and (medication.monitoring_required or medication.continuous_use)
         ):
             alerts.append(
@@ -272,7 +273,7 @@ class RiskEngine:
                     code="PROLONGED_USE_REVIEW",
                     title="Uso prolongado a revisar",
                     description=(
-                        f"Duração planejada: {prescription.duration_days} dias. "
+                        f"Duração planejada: {duration_days:g} dias. "
                         "Uso prolongado pode exigir seguimento mesmo com dose diária baixa."
                     ),
                     severity=RiskLevel.MODERATE,
@@ -772,8 +773,8 @@ class RiskEngine:
             "was_considered": bool(medication.dose_by_weight_enabled and medication.dose_mg_per_kg),
         }
         return {
-            "dose_input": prescription.effective_dose.to_dict(),
-            "dose_dimension": prescription.effective_dose.dimension.value,
+            "dose_input": prescription.dose.to_dict(),
+            "dose_dimension": prescription.dose.dimension.value,
             "daily_total_mg": prescription.daily_total_mg,
             "duration_days": prescription.duration_total_days,
             "estimated_cumulative_dose_mg": cumulative,
@@ -785,17 +786,17 @@ class RiskEngine:
             "monitoring_notes": medication.monitoring_notes,
             "exposure_plan": {
                 "dose_per_administration_mg": (
-                    float(prescription.effective_dose.amount_mg)
-                    if prescription.effective_dose.amount_mg is not None
+                    float(prescription.dose.amount_mg)
+                    if prescription.dose.amount_mg is not None
                     else None
                 ),
                 "administrations_per_day": (
-                    float(prescription.effective_dose.inferred_frequency_per_day)
-                    if prescription.effective_dose.inferred_frequency_per_day is not None
+                    float(prescription.dose.inferred_frequency_per_day)
+                    if prescription.dose.inferred_frequency_per_day is not None
                     else None
                 ),
                 "max_administrations_per_day": (
-                    prescription.effective_dose.max_administrations_per_day
+                    prescription.dose.max_administrations_per_day
                 ),
                 "calculated_daily_dose_mg": prescription.daily_total_mg,
                 "calculated_daily_upper_bound_mg": prescription.daily_upper_mg,

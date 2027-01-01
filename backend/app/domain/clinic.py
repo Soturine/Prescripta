@@ -98,12 +98,6 @@ def zone(name: str) -> ZoneInfo:
         raise ClinicError("invalid_timezone", "Fuso horário IANA desconhecido.") from exc
 
 
-def as_utc(value: datetime) -> datetime:
-    """SQLite devolve datetime sem fuso; o que foi gravado sempre é UTC."""
-
-    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
-
-
 def local_instant(day: date, clock: time, tz: ZoneInfo) -> datetime | None:
     """Instante UTC da hora local; None quando a hora não existe (salto do horário de verão)."""
 

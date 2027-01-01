@@ -96,11 +96,11 @@ As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Dinheiro em lançamentos que não se apagam | [O livro da clínica só cresce](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), com [pagamentos simultâneos no PostgreSQL](backend/tests/test_finance.py) |
 | Leitura de documentos medida | [Acertos e erros por tipo de página](docs/validation/document-reading.md), do PDF limpo ao digitalizado sujo |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Desempenho medido | [Lista de relatórios: 95% das respostas de 280 ms para 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
+| Desempenho medido | [Lista de relatórios: 95% das respostas em até 31 ms](docs/performance/http-benchmark.md) |
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 1.900 testes no backend, 346 na interface e 85 no navegador, repetidos pela
+São mais de 2.000 testes no backend, 351 na interface e 86 no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 

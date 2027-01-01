@@ -25,7 +25,8 @@ from app.database.clinic_models import (
     ClinicReminderModel,
     ClinicSeriesModel,
 )
-from app.domain.clinic import as_utc, series_dates
+from app.domain.clinic import series_dates
+from app.domain.instant import as_utc
 
 
 def test_a_series_keeps_the_local_hour_across_daylight_saving() -> None:

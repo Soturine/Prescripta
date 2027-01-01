@@ -17,6 +17,7 @@ from app.domain.prescription import PrescriptionInput
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.clinical_terms import ClinicalTermResolver
 from app.services.dcb_registry import DcbError, DcbRegistry, parse_dcb, valid_cas
+from tests.doses import mg_dose
 
 # Números inventados: a lista oficial não é redistribuída com o projeto.
 FIXTURE = Path(__file__).parent / "fixtures" / "dcb-ficticia.csv"
@@ -157,7 +158,7 @@ def _patient(**changes) -> Patient:
 
 
 def test_dcb_confirms_identity_and_never_releases_a_check(db_session: Session) -> None:
-    prescription = PrescriptionInput(dose_mg=10, frequency_per_day=1, route="oral")
+    prescription = PrescriptionInput(dose=mg_dose(10, 1))
 
     def evaluate(patient: Patient, ingredient: str):
         return ClinicalDecisionOrchestrator(db_session).evaluate(

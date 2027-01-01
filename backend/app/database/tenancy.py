@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from sqlalchemy import Connection, event, text
+from sqlalchemy import Connection, event, func, select, text
 from sqlalchemy.orm import Session
 
 PREFIX = "prescripta."
@@ -27,12 +27,9 @@ OWNED_ON_WRITE = frozenset({"audit_events", "consent_records", "generated_report
 
 def _apply(connection: Connection, values: dict[str, str]) -> None:
     if connection.dialect.name == "postgresql":
-        for key, value in values.items():
-            # `true` limita o valor à transação: a conexão volta limpa para o próximo do pool.
-            connection.execute(
-                text("SELECT set_config(:name, :value, true)"),
-                {"name": f"{PREFIX}{key}", "value": value},
-            )
+        # `true` limita o valor à transação: a conexão volta limpa para o próximo do pool.
+        calls = (func.set_config(f"{PREFIX}{key}", value, True) for key, value in values.items())
+        connection.execute(select(*calls))
 
 
 def declare(db: Session, **values: str | int | None) -> None:

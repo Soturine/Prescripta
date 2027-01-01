@@ -6,8 +6,13 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.database.models import AgentRunModel, EvidenceSourceModel, ResearchStudyModel, UserModel
+from app.domain.instant import as_utc
 from app.domain.user import Capability
-from app.schemas.research_v093_schema import AgentReviewRequest, AgentRunCreate, AgentStepRequest
+from app.schemas.research_evidence_schema import (
+    AgentReviewRequest,
+    AgentRunCreate,
+    AgentStepRequest,
+)
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 from app.services.research_service import ResearchConflict, ResearchNotFound
@@ -249,8 +254,7 @@ class AgenticResearchService:
 
     @staticmethod
     def _elapsed_seconds(created_at: datetime) -> float:
-        normalized = created_at if created_at.tzinfo else created_at.replace(tzinfo=UTC)
-        return (datetime.now(UTC) - normalized).total_seconds()
+        return (datetime.now(UTC) - as_utc(created_at)).total_seconds()
 
     def _audit(self, actor: UserModel, run: AgentRunModel, action: str) -> None:
         AuditService(self.db).record_action(

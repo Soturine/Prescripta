@@ -39,6 +39,7 @@ from app.database.portal_models import (
     PortalUploadModel,
 )
 from app.database.record_models import ClinicalRecordModel
+from app.domain.instant import as_utc
 from app.domain.messaging import MessageKind
 from app.domain.organization import Limit, Module
 from app.domain.portal import (
@@ -50,7 +51,6 @@ from app.domain.portal import (
     Scope,
     ShareKind,
     TermKind,
-    as_utc,
 )
 from app.domain.user import Capability
 from app.schemas.clinical_record_schema import RecordClass, RecordForm
@@ -171,7 +171,16 @@ class PortalSharing:
             )
             .order_by(PortalShareModel.id.desc())
         )
-        return [self.describe(share) for share in found if self._may_see(share)]
+        seen = [share for share in found if self._may_see(share)]
+        links = current_links(self.db, self.institution_id, patient_id)
+        wanted = [share.record_id for share in seen if share.record_id]
+        records = {
+            record.id: record
+            for record in self.db.scalars(
+                select(ClinicalRecordModel).where(ClinicalRecordModel.id.in_(wanted))
+            )
+        }
+        return [self._described(share, links, records.get(share.record_id)) for share in seen]
 
     def share(self, payload: PortalShareCreate) -> PortalShareModel:
         self._patient(payload.patient_id)
@@ -251,8 +260,9 @@ class PortalSharing:
             .order_by(PortalShareModel.id.desc())
         )
         names = ("id", "kind", "shared_by_name", "created_at")
+        links = current_links(self.db, self.institution_id, patient_id)
         return [
-            {name: getattr(share, name) for name in names} | {"viewers": self._viewers(share)}
+            {name: getattr(share, name) for name in names} | {"viewers": _viewers(share, links)}
             for share in found
         ]
 
@@ -280,13 +290,22 @@ class PortalSharing:
         self._audit("portal.share.revoked", "portal_share", share)
 
     def describe(self, share: PortalShareModel) -> dict[str, Any]:
-        released_at = as_utc(share.created_at)
         record = self.db.get(ClinicalRecordModel, share.record_id) if share.record_id else None
+        links = current_links(self.db, self.institution_id, share.patient_id)
+        return self._described(share, links, record)
+
+    def _described(
+        self,
+        share: PortalShareModel,
+        links: Iterable[PortalLinkModel],
+        record: ClinicalRecordModel | None,
+    ) -> dict[str, Any]:
+        released_at = as_utc(share.created_at)
         names = ("id", "kind", "title", "document_id", "record_id", "with_representatives",
                  "shared_by_name", "created_at", "valid_until", "first_opened_at")  # fmt: skip
         return {
             **{name: getattr(share, name) for name in names},
-            "viewers": self._viewers(share),
+            "viewers": _viewers(share, links),
             "withheld_fields": withheld_labels(record) if record else [],
             "newer_addenda": newer_addenda(record, released_at) if record else 0,
         }
@@ -417,13 +436,6 @@ class PortalSharing:
             self.user, Capability.RECORD_READ
         )
 
-    def _viewers(self, share: PortalShareModel) -> list[str]:
-        return [
-            link.account.name
-            for link in current_links(self.db, self.institution_id, share.patient_id)
-            if Scope.DOCUMENTS in link.scopes and _reaches(share, link)
-        ]
-
     def _close_expired(self, share: PortalShareModel, now: datetime) -> None:
         """Uma liberação vencida não impede liberar de novo."""
 
@@ -453,6 +465,14 @@ def _tell_sender(db: Session, item: PortalUploadModel | PortalRequestModel, what
     MessageOutbox(db, item.institution_id).notify_account(
         MessageKind.CLINIC_ANSWERED, item.account, item.patient_id, f"{what}:{item.id}"
     )
+
+
+def _viewers(share: PortalShareModel, links: Iterable[PortalLinkModel]) -> list[str]:
+    return [
+        link.account.name
+        for link in links
+        if Scope.DOCUMENTS in link.scopes and _reaches(share, link)
+    ]
 
 
 def _reaches(share: PortalShareModel, link: PortalLinkModel) -> bool:

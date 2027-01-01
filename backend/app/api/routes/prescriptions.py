@@ -21,6 +21,7 @@ from app.repositories.medication_repository import MedicationRepository
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.prescription_schema import (
     AlertRead,
+    DecisionOverrideItem,
     DecisionOverrideRead,
     DecisionOverrideRequest,
     DecisionOverrideReviewRequest,
@@ -38,6 +39,7 @@ from app.services.clinical_snapshot import build_clinical_snapshot, verified_cli
 from app.services.decision_override_service import (
     DecisionOverrideError,
     DecisionOverrideService,
+    reviewer_role,
 )
 from app.services.object_authorization import ObjectAuthorizationService
 from app.services.patient_counseling_service import PatientCounselingService
@@ -86,19 +88,10 @@ def check_prescription(
             detail={"code": "weight_required", "message": str(exc)},
         ) from exc
     medication = Medication.from_record(medication_record)
-    structured_dose = MedicationDoseInput(**payload.dose.model_dump()) if payload.dose else None
     prescription = PrescriptionInput(
-        dose_mg=payload.dose_mg,
-        frequency_per_day=payload.frequency_per_day,
-        route=(
-            payload.route
-            or (structured_dose.route if structured_dose else None)
-            or "não informada"
-        ),
-        duration_days=payload.duration_days,
+        dose=MedicationDoseInput(**payload.dose.model_dump()),
         indication=payload.indication,
         professional_notes=payload.professional_notes,
-        dose=structured_dose,
         protocol_version_id=payload.protocol_version_id,
         condition_codes=tuple(code.casefold() for code in payload.condition_codes),
         second_review_id=payload.second_review_id,
@@ -119,7 +112,7 @@ def check_prescription(
         rag_evidence=rag_evidence,
         missing_context=list(patient_knowledge_bundle.get("missing_data") or []),
     )
-    result = evaluation.legacy_result
+    result = evaluation.result
     should_include_alternatives = (
         result.compatibility["level"] == "baixa" or result.status.value == "bloqueado"
     )
@@ -152,7 +145,7 @@ def check_prescription(
         rag_evidence=rag_evidence,
         patient_knowledge_bundle=patient_knowledge_bundle,
     )
-    audit_service = AuditService(db, auto_commit=False)
+    audit_service = AuditService(db)
     try:
         audit = audit_service.record_check(
             patient,
@@ -206,7 +199,7 @@ def check_prescription(
     clinical_view = {
         "decision_status": evaluation.envelope.decision_status.value,
         "coverage_status": evaluation.envelope.coverage.status.value,
-        "status": evaluation.envelope.legacy_status.value,
+        "status": evaluation.envelope.prescription_status.value,
         "risk_level": evaluation.envelope.highest_severity.value,
         "primary_recommendation": evaluation.envelope.recommendation,
         "patient_data_considered": patient_data_considered,
@@ -229,11 +222,7 @@ def check_prescription(
     return PrescriptionCheckResponse(
         decision=evaluation.envelope.to_dict(),
         coverage_status=evaluation.envelope.coverage.status.value,
-        status=result.status.value,
-        risk_level=result.risk_level.value,
         alerts=[AlertRead(**alert.to_dict()) for alert in result.alerts],
-        recommendation=result.recommendation,
-        human_review_required=result.human_review_required,
         audit_id=audit.id,
         dose_summary=result.dose_summary,
         compatibility=result.compatibility,
@@ -277,7 +266,7 @@ def request_decision_override(
         override = DecisionOverrideService(db).request(
             audit=audit, requester=current_user, reason=payload.reason
         )
-        AuditService(db, auto_commit=False).record_action(
+        AuditService(db).record_action(
             user=current_user,
             action="decision_override.requested",
             resource_type="prescription",
@@ -294,6 +283,11 @@ def request_decision_override(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
+@router.get("/overrides", response_model=list[DecisionOverrideItem])
+def list_decision_overrides(db: DbSession, current_user: SecondReviewer) -> list[dict]:
+    return DecisionOverrideService(db).listing(current_user)
+
+
 @router.post("/overrides/{override_id}/review", response_model=DecisionOverrideRead)
 def review_decision_override(
     override_id: int,
@@ -301,7 +295,8 @@ def review_decision_override(
     db: DbSession,
     current_user: SecondReviewer,
 ) -> DecisionOverrideRead:
-    override = db.get(DecisionOverrideModel, override_id)
+    # Com trava: de dois revisores ao mesmo tempo, a última resposta apagaria a outra.
+    override = db.get(DecisionOverrideModel, override_id, with_for_update=True)
     audit = (
         ObjectAuthorizationService(db).find(PrescriptionAuditModel, override.prescription_audit_id)
         if override is not None
@@ -314,21 +309,15 @@ def review_decision_override(
         )
     ):
         raise HTTPException(status_code=404, detail="Solicitação de override não encontrada.")
-    required_role = str(
-        (audit.clinical_decision.get("override_policy") or {}).get(
-            "second_reviewer_role"
-        )
-        or "medico"
-    )
     try:
         reviewed = DecisionOverrideService(db).review(
             override=override,
             reviewer=current_user,
             decision=payload.decision,
             note=payload.note,
-            required_role=required_role,
+            required_role=reviewer_role(audit),
         )
-        AuditService(db, auto_commit=False).record_action(
+        AuditService(db).record_action(
             user=current_user,
             action="decision_override.reviewed",
             resource_type="prescription",

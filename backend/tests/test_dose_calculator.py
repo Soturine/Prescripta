@@ -8,6 +8,7 @@ from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.services.dose_calculator import check_max_daily_dose, check_weight_based_dose
+from tests.doses import mg_dose
 
 
 def _medication(**changes: object) -> Medication:
@@ -35,7 +36,7 @@ def _patient(weight_kg: float = 20) -> Patient:
 
 
 def _daily(dose_mg: float, frequency_per_day: int = 1) -> PrescriptionInput:
-    return PrescriptionInput(dose_mg=dose_mg, frequency_per_day=frequency_per_day, route="oral")
+    return PrescriptionInput(dose=mg_dose(dose_mg, frequency_per_day))
 
 
 def _as_needed(amount_mg: str, maximum: int | None) -> PrescriptionInput:
@@ -46,7 +47,7 @@ def _as_needed(amount_mg: str, maximum: int | None) -> PrescriptionInput:
         prn=True,
         max_administrations_per_day=maximum,
     )
-    return PrescriptionInput(dose_mg=None, frequency_per_day=None, route="oral", dose=dose)
+    return PrescriptionInput(dose=dose)
 
 
 def test_blocks_when_daily_dose_exceeds_maximum() -> None:

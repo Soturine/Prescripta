@@ -30,7 +30,7 @@ export const changeRetention = async (id: number, retention_years: number | null
   (await api.put<RecordTemplate>(`/record-templates/${id}/retention`, { retention_years, retention_basis })).data;
 
 type PackAbout = { id: string; version: string; name: string; publisher: string; license: string; locale: string; description?: string | null };
-/** Modelos em um arquivo, sem código: docs/extending.md. */
+/** Modelos em um arquivo, sem código: docs/interoperability/extending.md. */
 export type TemplatePack = PackAbout & { format: "prescripta.pack/1"; templates: { title: string }[] };
 export const addPack = async (pack: TemplatePack) => (await api.post<RecordTemplate[]>("/record-templates/packs", pack)).data;
 export const exportPack = async (request: PackAbout & { template_ids: number[] }) =>

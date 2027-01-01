@@ -58,10 +58,7 @@ for relative in (
     expect(f"Node mínimo em {relative}", {max(found) for found in stated}, {node_minimum})
 
 wrong_pattern = re.compile(r"(?<!\d)(?:v?8\.6\.0|v860)(?!\d)", re.IGNORECASE)
-historical_prefixes = (
-    "docs/audits/",
-    "docs/releases/v8.6.0",
-)
+historical_prefixes = ("docs/audits/",)
 historical_files = {"CHANGELOG.md"}
 for path in ROOT.rglob("*"):
     if not path.is_file() or path.suffix.lower() not in {".py", ".ts", ".tsx", ".js", ".mjs", ".json", ".md", ".toml", ".yml", ".yaml", ".ps1", ".sh"}:

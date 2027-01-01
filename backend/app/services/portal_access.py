@@ -20,6 +20,7 @@ from app.database.portal_models import (
     PortalSettingsModel,
 )
 from app.database.tenancy import act_for_institution, declare
+from app.domain.instant import as_utc
 from app.domain.organization import Access, Module
 from app.domain.portal import (
     ALL_SCOPES,
@@ -28,7 +29,6 @@ from app.domain.portal import (
     PortalError,
     Relation,
     Scope,
-    as_utc,
     check_link,
     link_is_active,
 )

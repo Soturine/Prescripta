@@ -1,6 +1,6 @@
 # Reprodutibilidade de Research/RWE
 
-Reprodutibilidade, nesta versão, significa conseguir relacionar um resultado agregado à entrada
+Reprodutibilidade aqui significa conseguir relacionar um resultado agregado à entrada
 serializada que o produziu. Não significa validade externa, causalidade nem reprodução em uma base
 clínica real.
 
@@ -21,5 +21,5 @@ Protocolos, concept sets e coortes revisados, assim como runs concluídos, não 
 correção cria nova versão ou nova execução. A unidade de trabalho da requisição confirma objeto,
 eventos de auditoria e relações em um único commit; falha provoca rollback integral.
 
-Para reproduzir um run, é necessário preservar também o dataset indicado pelo marcador. A v0.8.8
-persiste o marcador e o snapshot agregado, mas não implementa armazenamento WORM do dataset externo.
+Para reproduzir um run, é necessário preservar também o dataset indicado pelo marcador. O sistema
+persiste o marcador e o snapshot agregado, mas não tem armazenamento WORM do dataset externo.

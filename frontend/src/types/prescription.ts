@@ -15,11 +15,7 @@ export type Alert = {
 export type PrescriptionCheckPayload = {
   patient_id: number;
   medication_id: number;
-  dose_mg?: number | null;
-  frequency_per_day?: number | null;
-  route?: string | null;
-  dose?: StructuredDoseInput | null;
-  duration_days: number | null;
+  dose: StructuredDoseInput;
   indication: string | null;
   professional_notes: string | null;
   contextual_activity_answer?: string | null;
@@ -45,8 +41,6 @@ export type StructuredDoseInput = {
   procedure_context?: string | null;
   prn: boolean;
   max_administrations_per_day?: number | null;
-  source_id?: string | null;
-  source_version?: string | null;
   precision: string;
   rounding_policy: string;
 };
@@ -62,6 +56,21 @@ export type DecisionOverride = {
   review_note: string | null;
   requested_at: string;
   reviewed_at: string | null;
+};
+
+export type DecisionOverrideItem = {
+  id: number;
+  status: string;
+  mine: boolean;
+  requested_by: string;
+  requested_at: string;
+  reason: string;
+  patient_id: number;
+  patient_name: string;
+  medication_name: string;
+  risk_level: RiskLevel;
+  findings: string[];
+  review_note: string | null;
 };
 
 export type DoseSummary = {
@@ -212,7 +221,7 @@ export type PrescriptionCheckResult = {
       | "review_required"
       | "blocked"
       | "evaluated_no_issue";
-    legacy_status: PrescriptionStatus;
+    prescription_status: PrescriptionStatus;
     highest_severity: RiskLevel;
     coverage: {
       status: string;
@@ -240,11 +249,7 @@ export type PrescriptionCheckResult = {
     recommendation: string;
   };
   coverage_status: string;
-  status: PrescriptionStatus;
-  risk_level: RiskLevel;
   alerts: Alert[];
-  recommendation: string;
-  human_review_required: boolean;
   audit_id: number;
   dose_summary: DoseSummary;
   compatibility: Compatibility;

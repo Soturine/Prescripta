@@ -14,7 +14,6 @@ AITaskType = Literal[
     "cohort_drafting",
     "analysis_plan_draft",
     "results_explanation",
-    "cohort_draft",
     "evidence_summary",
     "evidence_extraction",
     "evidence_synthesis",
@@ -41,7 +40,7 @@ class AIRequestSchema(BaseModel):
     patient_id: int | None = Field(default=None, gt=0)
     source_ids: list[str] = Field(default_factory=list, max_length=30)
     requires_structured_output: bool = True
-    schema_version: str = Field(default="v1", max_length=40)
+    schema_version: Literal["v1"] = "v1"
     preferred_provider: str | None = Field(default=None, max_length=60)
     allowed_providers: list[str] = Field(default_factory=list, max_length=5)
     allowed_models: list[str] = Field(default_factory=list, max_length=20)
@@ -66,7 +65,6 @@ class AIRequestSchema(BaseModel):
                 "analysis_plan_draft",
                 "results_explanation",
                 "data_quality_explanation",
-                "cohort_draft",
                 "study_protocol_draft",
                 "concept_set_suggestion",
                 "comparative_analysis_interpretation",

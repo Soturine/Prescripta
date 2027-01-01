@@ -25,6 +25,7 @@ from app.services.ai_settings import (
     AIConfigurationError,
     AISettingsService,
 )
+from tests.doses import mg
 
 CANARY = "CANARIO-SINTETICO-7731"
 
@@ -175,10 +176,7 @@ def test_every_patient_flow_keeps_canaries_off_the_wire(
         json={
             "patient_id": patient_id,
             "medication_id": medication_id,
-            "dose_mg": 500,
-            "frequency_per_day": 2,
-            "route": "oral",
-            "duration_days": 3,
+            "dose": mg(500, 2, days=3),
         },
     )
     audit_id = checked.json()["audit_id"]

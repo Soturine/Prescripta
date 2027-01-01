@@ -178,10 +178,7 @@ export default function ClinicalImports() {
         },
         medication_request: {
           active_ingredient: "rifampicina",
-          dose_mg: 300,
-          frequency_per_day: 1,
-          route: "oral",
-          duration_days: 5,
+          dose: { amount: 300, amount_unit: "mg", frequency_per_day: 1, route: "oral", duration_value: 5, duration_unit: "day" },
         },
         allergies: [],
         conditions: [],

@@ -37,11 +37,11 @@ from app.domain.clinic import (
     AppointmentStatus,
     SlotConflictError,
     WeeklyWindow,
-    as_utc,
     free_slots,
     next_status,
     windows_on,
 )
+from app.domain.instant import as_utc
 from app.domain.user import Capability, UserRole
 from app.main import app
 from app.services.clinic_service import ENCOUNTER_CAPABILITIES, ClinicService

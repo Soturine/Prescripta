@@ -18,6 +18,7 @@ from app.services.clinical_decision_orchestrator import (
     DOSE_BLOCKING_STATUSES,
     ClinicalDecisionOrchestrator,
 )
+from tests.doses import mg_dose
 
 
 def patient(*, current_medications: list[str] | None = None) -> Patient:
@@ -65,10 +66,7 @@ def user(*, role: str = "medico") -> SimpleNamespace:
 
 def prescription(*, dose_mg: float = 100) -> PrescriptionInput:
     return PrescriptionInput(
-        dose_mg=dose_mg,
-        frequency_per_day=1,
-        route="oral",
-        duration_days=1,
+        dose=mg_dose(dose_mg, 1, days=1),
     )
 
 
@@ -88,7 +86,7 @@ def test_evaluated_no_issue_requires_covered_sources_and_validated_rules() -> No
 
     assert result.envelope.decision_status == DecisionStatus.EVALUATED_NO_ISSUE
     assert result.envelope.coverage.status == CoverageStatus.COVERED
-    assert result.envelope.legacy_status == PrescriptionStatus.RELEASED
+    assert result.envelope.prescription_status == PrescriptionStatus.RELEASED
     assert result.envelope.human_review_required is False
     assert "dentro da cobertura disponível" in result.envelope.recommendation
 
@@ -104,7 +102,7 @@ def test_pending_rule_never_produces_favorable_decision() -> None:
 
     assert result.envelope.coverage.status == CoverageStatus.RULE_PENDING_REVIEW
     assert result.envelope.decision_status == DecisionStatus.REVIEW_REQUIRED
-    assert result.envelope.legacy_status == PrescriptionStatus.ATTENTION
+    assert result.envelope.prescription_status == PrescriptionStatus.ATTENTION
     assert result.envelope.human_review_required is True
 
 
@@ -140,7 +138,7 @@ def test_critical_psychotropic_signal_blocks_aggregate_decision() -> None:
 
     assert result.envelope.highest_severity == RiskLevel.CRITICAL
     assert result.envelope.decision_status == DecisionStatus.BLOCKED
-    assert result.envelope.legacy_status == PrescriptionStatus.BLOCKED
+    assert result.envelope.prescription_status == PrescriptionStatus.BLOCKED
     assert any(
         finding.code == "SEROTONERGIC_MAOI_COMBINATION"
         for finding in result.envelope.findings
@@ -179,7 +177,7 @@ def test_non_blocking_finding_under_full_coverage_still_requires_review() -> Non
     assert [f.code for f in result.envelope.findings if f.hard_block] == []
     assert result.envelope.highest_severity != RiskLevel.CRITICAL
     assert result.envelope.decision_status == DecisionStatus.REVIEW_REQUIRED
-    assert result.envelope.legacy_status == PrescriptionStatus.ATTENTION
+    assert result.envelope.prescription_status == PrescriptionStatus.ATTENTION
     assert result.envelope.human_review_required is True
 
 
@@ -196,7 +194,7 @@ def test_envelope_rejects_favorable_decision_with_findings() -> None:
     with pytest.raises(ValueError, match="achados clínicos"):
         ClinicalDecisionEnvelope(
             decision_status=DecisionStatus.EVALUATED_NO_ISSUE,
-            legacy_status=PrescriptionStatus.RELEASED,
+            prescription_status=PrescriptionStatus.RELEASED,
             highest_severity=RiskLevel.MODERATE,
             coverage=ClinicalCoverage(status=CoverageStatus.COVERED, evaluated=["test"]),
             findings=[moderate],
@@ -239,7 +237,7 @@ def test_dose_intelligence_block_alone_blocks_aggregate_decision(dose_status: st
 
     assert not any(f.module == "risk_engine" for f in result.envelope.findings)
     assert result.envelope.decision_status == DecisionStatus.BLOCKED
-    assert result.envelope.legacy_status == PrescriptionStatus.BLOCKED
+    assert result.envelope.prescription_status == PrescriptionStatus.BLOCKED
     blocking = [f for f in result.envelope.findings if f.module == "dose_intelligence"]
     assert [(f.code, f.hard_block) for f in blocking] == [(dose_status.upper(), True)]
 
@@ -258,7 +256,7 @@ def test_envelope_rejects_favorable_critical_contradiction() -> None:
     with pytest.raises(ValueError, match="severidade crítica"):
         ClinicalDecisionEnvelope(
             decision_status=DecisionStatus.EVALUATED_NO_ISSUE,
-            legacy_status=PrescriptionStatus.RELEASED,
+            prescription_status=PrescriptionStatus.RELEASED,
             highest_severity=RiskLevel.CRITICAL,
             coverage=ClinicalCoverage(status=CoverageStatus.COVERED, evaluated=["test"]),
             findings=[critical],

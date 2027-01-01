@@ -14,15 +14,12 @@ def build_clinical_context_graph(
     rag_evidence: list[dict] | None = None,
 ) -> dict:
     daily_total = prescription.daily_total_mg
-    cumulative = (
-        daily_total * prescription.duration_days
-        if daily_total is not None and prescription.duration_days
-        else None
-    )
+    cumulative = prescription.cumulative_total_mg
+    duration = prescription.duration_total_days
     dose_label = (
         f"{daily_total:g} mg/dia"
         if daily_total is not None
-        else f"{prescription.effective_dose.dimension.value}: não comparável em mg/dia"
+        else f"{prescription.dose.dimension.value}: não comparável em mg/dia"
     )
     nodes = [
         {"id": "patient", "label": patient.name, "type": "Paciente"},
@@ -30,7 +27,7 @@ def build_clinical_context_graph(
         {"id": "dose", "label": dose_label, "type": "Dimensão de dose"},
         {
             "id": "duration",
-            "label": str(prescription.duration_days or "não informada"),
+            "label": f"{duration:g}" if duration else "não informada",
             "type": "Duração",
         },
         {

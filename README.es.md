@@ -100,11 +100,11 @@ Todo sale del sistema real, mediante un [script](docs/assets/README.md).
 | Dinero en asientos que no se borran | [El libro de la clínica solo crece](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), con [pagos simultáneos en PostgreSQL](backend/tests/test_finance.py) |
 | Lectura de documentos medida | [Aciertos y errores por tipo de página](docs/validation/document-reading.md), del PDF limpio al escaneo sucio |
 | Límites para la IA | [El contexto del paciente no sale hacia una IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Rendimiento medido | [Lista de informes: el 95 % de las respuestas pasa de 280 ms a 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
+| Rendimiento medido | [Lista de informes: el 95 % de las respuestas en hasta 31 ms](docs/performance/http-benchmark.md) |
 | Pruebas que demuestran que fallan | [Protecciones rotas a propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | Lo que todavía no está bien | [Limitaciones](docs/product/known-limitations.md) y [riesgos aceptados](docs/security/accepted-risks.md) |
 
-Son más de 1900 pruebas en el backend, 346 en la interfaz y 85 en el navegador, que la
+Son más de 2000 pruebas en el backend, 351 en la interfaz y 86 en el navegador, que la
 [CI](https://github.com/Soturine/Prescripta/actions) repite con cada cambio. La
 [demostración](docs/product/browser-demo.md) ejecuta la misma API en el navegador y se prueba en Chromium, Firefox y WebKit.
 

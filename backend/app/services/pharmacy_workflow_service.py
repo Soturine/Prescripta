@@ -214,13 +214,13 @@ class PharmacyWorkflowService:
             statement = statement.where(PharmacyInterventionModel.status == status)
         if priority:
             statement = statement.where(PharmacyInterventionModel.priority == priority)
-        statement = statement.order_by(PharmacyInterventionModel.created_at.desc())
-        rows = list(self.db.scalars(statement))
-        return [
-            row
-            for row in rows
-            if self._can_access_patient(actor, row.patient_id)
-        ]
+        reachable = select(PatientModel.id).where(
+            ObjectAuthorizationService(self.db).patient_scope(actor)
+        )
+        statement = statement.where(PharmacyInterventionModel.patient_id.in_(reachable))
+        return list(
+            self.db.scalars(statement.order_by(PharmacyInterventionModel.created_at.desc()))
+        )
 
     def events(
         self, intervention_id: int, actor: UserModel

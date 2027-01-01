@@ -5,20 +5,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ValidationStatus = Literal[
-    "generated_by_ai",
-    "pending_review",
-    "curated",
-    "validated",
-    "rejected",
-    "obsolete",
-]
-GeneratedBy = Literal[
-    "ai_provider",
-    "fallback_deterministic",
-    "manual_curated",
-    "seed_demo",
-]
 ConfidenceLevel = Literal["low", "medium", "high", "insufficient_evidence"]
 
 
@@ -116,8 +102,8 @@ class MedicationCounselingGenerateRequest(BaseModel):
 
 
 class MedicationCounselingReviewRequest(BaseModel):
-    # O resumo que a pessoa leu. Sem ele, vale o atual, como nas versões anteriores.
-    summary_id: int | None = None
+    # O resumo que a pessoa leu: um mais novo não é aprovado sem leitura.
+    summary_id: int
     validation_status: Literal["curated", "validated", "rejected", "obsolete"]
     patient_friendly_summary: str | None = None
     professional_summary: str | None = None

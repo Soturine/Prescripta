@@ -16,7 +16,7 @@ export default function PublicBooking() {
   const { t } = useTranslation();
   const locale = currentLocale();
   const token = useLocation().hash.slice(1);
-  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const [day, setDay] = useState(() => localTime(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone).day);
   const [chosen, setChosen] = useState("");
   const query = useQuery({
     queryKey: ["invite-slots", token, day],

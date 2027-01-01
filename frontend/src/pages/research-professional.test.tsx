@@ -16,7 +16,6 @@ const apiMocks = vi.hoisted(() => ({
   acknowledgeDataQualityFinding: vi.fn(),
   createAnalysisPlan: vi.fn(),
   createCohortVersion: vi.fn(),
-  createConceptSet: vi.fn(),
   createEvidenceLink: vi.fn(),
   createEvidenceSource: vi.fn(),
   createOutcomeDefinition: vi.fn(),
@@ -42,7 +41,6 @@ const apiMocks = vi.hoisted(() => ({
   resolvePharmacyIntervention: vi.fn(),
   reviewAnalysisPlan: vi.fn(),
   reviewCohortVersion: vi.fn(),
-  reviewConceptSetVersion: vi.fn(),
   reviewOutcomeDefinition: vi.fn(),
   reviewStudyProtocolVersion: vi.fn(),
   runDataQuality: vi.fn(),
@@ -93,7 +91,7 @@ const run = {
     categorical: { sex: { n: 1, missing: 0, categories: [{ value: "female", n: null, percent: null, suppressed: true }], small_cell_threshold: 5 } },
   },
   engine_version: "prescripta-cohort-deterministic-v2",
-  prescripta_version: "0.9.1",
+  prescripta_version: "2.0.0",
   status: "completed_demo",
   warnings: ["demo"],
   run_hash: "d".repeat(64),
@@ -143,7 +141,6 @@ const studyWorkspace = {
     data_snapshot_marker: "snapshot:synthetic-v1",
     data_snapshot_hash: "z".repeat(64),
     ruleset_version: "prescripta-data-quality-v3",
-    scope_status: "scoped",
     content_hash: "q".repeat(64),
     analysis_blocked: false,
     dimensions: { completeness: 0, validity: 1, consistency: 0, conformance: 0 },
@@ -198,6 +195,7 @@ describe("Research & RWE", () => {
     renderPage(<Research />);
     expect(await screen.findByRole("heading", { name: "Estudo sintético" })).toBeVisible();
     expect(screen.getByText(/exclusivamente sobre dados sintéticos/)).toBeVisible();
+    expect(screen.getAllByText("Coorte retrospectiva")).not.toHaveLength(0);
     fireEvent.click(screen.getByRole("tab", { name: "Protocolo" }));
     fireEvent.click(screen.getByRole("button", { name: "Nova versão" }));
     await waitFor(() => expect(apiMocks.createStudyProtocolVersion).toHaveBeenCalled());
@@ -308,7 +306,7 @@ describe("Evidence e Pharmacy", () => {
   it("renderiza apenas fontes/vínculos reais e cria source", async () => {
     renderPage(<Evidence />);
     expect(await screen.findByRole("heading", { name: "Fonte demo" })).toBeVisible();
-    expect(screen.getByText(/study:study-1/)).toBeVisible();
+    expect(screen.getByText("study-1").parentElement).toHaveTextContent("Estudo study-1");
     fireEvent.change(screen.getByLabelText("Título da fonte"), { target: { value: "Nova fonte demo" } });
     fireEvent.change(screen.getByLabelText("Identificador da fonte"), { target: { value: "fixture:2" } });
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));

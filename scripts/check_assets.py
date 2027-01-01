@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the stable product gallery and release-scoped visual evidence."""
+"""Validate the product gallery and the README images."""
 
 from __future__ import annotations
 
@@ -188,21 +188,9 @@ readme_errors, _, readme_count = validate_gallery(
 )
 errors.extend(readme_errors)
 
-release_dir = ASSETS_ROOT / f"v{VERSION}"
-release_errors, _, release_count = validate_gallery(
-    release_dir,
-    expected_version=VERSION,
-    required=None,
-)
-errors.extend(release_errors)
-for path in release_dir.glob("*.*") if release_dir.is_dir() else []:
-    if path.suffix.lower() in MAX_BYTES and f"-v{VERSION}" not in path.stem:
-        errors.append(f"Release asset lacks version suffix: {path.name}")
-
 if errors:
     print("\n".join(errors))
     sys.exit(1)
 print(
-    f"Assets OK: stable gallery v{current_version} ({current_count}) and "
-    f"release v{VERSION} ({release_count}); README ({readme_count})."
+    f"Assets OK: gallery v{current_version} ({current_count}); README ({readme_count})."
 )

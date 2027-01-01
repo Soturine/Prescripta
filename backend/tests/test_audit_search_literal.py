@@ -9,10 +9,10 @@ from app.repositories.audit_repository import AuditRepository
 def _event(db, resource_id: str) -> None:
     db.add(
         AuditEventModel(
-            action="synthetic.literal_search",
-            resource_type="synthetic",
+            action="patient.update",
+            resource_type="patient",
             resource_id=resource_id,
-            status="ok",
+            status="completed",
             details={"note": resource_id},
         )
     )

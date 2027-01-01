@@ -5,13 +5,15 @@ O Prescripta é um monorepo com API FastAPI, aplicação React/TypeScript e pers
 ## Camadas
 
 - `backend/app/domain`: contratos de domínio, decisões, dose, paciente e medicamento;
-- `backend/app/services`: regras determinísticas, autorização, Research, Evidence e AI Task Router;
+- `backend/app/services`: regras determinísticas, autorização, agenda, prontuário, portal, financeiro, estoque, pesquisa,
+  evidência e [tarefas de IA](../ai/task-router.md);
 - `backend/app/repositories`: queries, paginação, instituição e escopo por objeto;
 - `backend/app/reports`: EvidenceBundle, snapshot, PDF/JSON/CSV e narrativa controlada;
-- `backend/app/integrations`: adapters demonstrativos, consentimento e reconciliação;
-- `backend/migrations`: schema versionado por Alembic;
+- `backend/app/integrations`: importação e exportação FHIR, CDS Hooks, consentimento e reconciliação;
+- `backend/migrations`: esquema do PostgreSQL em uma migração Alembic; as próximas partem dela;
 - `frontend/src`: shell responsivo, páginas, contratos, sessão e cliente HTTP;
-- `frontend/src/i18n`: resolução de locale e catálogos PT-BR/EN-US;
+- `frontend/src/i18n`: resolução de locale e catálogos em português, inglês e espanhol;
+- `frontend/src/portal`: aplicativo do paciente;
 - `compose.yaml`: PostgreSQL, migração one-shot, backend e frontend sem root.
 
 ## Fluxo de decisão
@@ -27,6 +29,12 @@ request tipado
 ```
 
 `ClinicalDecisionOrchestrator` é a agregação autorizada de status. CRITICAL ou hard block vence indicação favorável; cobertura insuficiente nunca vira verde. Override cria outro evento e não reescreve a decisão. Locale traduz apresentação, nunca valor canônico, unidade, código ou autorização.
+
+## Banco
+
+Fora do ambiente local, o esquema vem do Alembic e a API só inicia na revisão esperada. No SQLite local, as tabelas vêm dos
+modelos. Um arquivo de outra versão é recusado com uma mensagem que indica `python scripts/prescripta.py reset-demo`, que
+recria os dados fictícios. Commit, rollback e auditoria seguem as [fronteiras transacionais](transaction-boundaries.md).
 
 ## Agenda e documentos
 

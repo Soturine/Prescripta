@@ -6,7 +6,7 @@ from app.core.auth import require_capabilities
 from app.database.models import UserModel
 from app.database.session import DbSession
 from app.domain.user import Capability
-from app.schemas.research_v093_schema import (
+from app.schemas.research_evidence_schema import (
     AgentReviewRequest,
     AgentRunCreate,
     AgentRunRead,

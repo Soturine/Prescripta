@@ -8,7 +8,7 @@ Cada transição exige `expected_version`, gera evento imutável e usa chave ide
 independente pode ser exigida; quem criou não pode satisfazer sozinho essa revisão. A decisão humana
 permanece separada da autoria farmacêutica e nenhuma intervenção altera prescrição automaticamente.
 
-A reconciliação continua granular por item e preserva o valor importado. Ela só termina quando não
+A reconciliação é granular por item e preserva o valor importado. Ela só termina quando não
 há item pendente ou não resolvido. A revisão de formulação reutiliza quantidades dimensionais e
 sempre retorna necessidade de revisão humana; não representa dispensação real.
 

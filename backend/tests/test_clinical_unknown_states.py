@@ -6,21 +6,16 @@ snapshot, relatório e migração.
 
 from __future__ import annotations
 
-import os
-import subprocess
-import sys
 from dataclasses import replace
 from datetime import date
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
 
 from app.database.models import PatientModel, PrescriptionAuditModel
 from app.domain.alert import PrescriptionStatus
-from app.domain.clinical_state import ClinicalState, clinical_states, snapshot_states, state_of
+from app.domain.clinical_state import ClinicalState, clinical_states, state_of
 from app.domain.document_review import states_pregnancy
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
@@ -29,10 +24,10 @@ from app.reports.evidence_bundle import ReportEvidenceBundleBuilder
 from app.services.ai_explainer import AIExplainer
 from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.risk_engine import RiskEngine
+from tests.doses import mg, mg_dose
 from tests.test_age_risk_composition import evaluate, medication, user
-from tests.test_migrations_v086 import _alembic
 
-RX = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral", duration_days=3)
+RX = PrescriptionInput(dose=mg_dose(100, 1, days=3))
 
 
 def _patient(**overrides: object) -> Patient:
@@ -161,7 +156,7 @@ def test_a_caution_that_needs_an_unanswered_question_is_never_favorable(
 
     unknown = decide(_patient(), **drug).envelope
     assert unknown.missing_data == [label]
-    assert unknown.legacy_status == PrescriptionStatus.ATTENTION
+    assert unknown.prescription_status == PrescriptionStatus.ATTENTION
     # Falta de dado não vira bloqueio.
     assert unknown.decision_status.value == "insufficient_data"
 
@@ -178,7 +173,7 @@ def test_compatibility_follows_the_final_decision() -> None:
 
     patient = _patient(clinical_profile_completeness_score=100)
     favorable = evaluate(patient=patient, medication=medication(), prescription=RX, user=user())
-    assert favorable.legacy_result.compatibility["level"] == "alta"
+    assert favorable.result.compatibility["level"] == "alta"
 
     over_single_dose = evaluate(
         patient=patient,
@@ -194,9 +189,9 @@ def test_compatibility_follows_the_final_decision() -> None:
     )
     for result in (over_single_dose, no_credentials):
         assert result.envelope.decision_status.value != "evaluated_no_issue"
-        assert result.legacy_result.compatibility["level"] != "alta"
+        assert result.result.compatibility["level"] != "alta"
         titles = [finding.title for finding in result.envelope.findings]
-        assert result.legacy_result.compatibility["reasons"] == titles[:5]
+        assert result.result.compatibility["reasons"] == titles[:5]
 
 
 def replace_user(**values: object):
@@ -407,9 +402,7 @@ def _check(client, headers, patient_id: int) -> dict:
         json={
             "patient_id": patient_id,
             "medication_id": drug.json()["id"],
-            "dose_mg": 10,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(10, 1),
         },
     )
     assert checked.status_code == 200, checked.text
@@ -446,19 +439,13 @@ def test_the_same_state_reaches_decision_snapshot_and_report(client, headers, db
     }
 
 
-def test_old_snapshot_false_is_read_as_unknown() -> None:
-    """Na v1 o `false` era o valor padrão; o relatório não pode apresentá-lo como resposta."""
-
-    states = snapshot_states({"hypertension": False, "diabetes": True, "allergies": ["x"]})
-    assert (states["hypertension"], states["diabetes"]) == ("unknown", "present")
-
-
-def test_the_model_does_not_receive_an_old_false_as_an_answer(db_session) -> None:
+def test_the_model_does_not_receive_an_unasked_false_as_an_answer(db_session) -> None:
+    states = {"hypertension": "unknown", "diabetes": "present"}
     given = AIExplainer(db_session)._minimized_snapshot(
-        {"patient": {"hypertension": False, "diabetes": True}}, "medico"
+        {"patient": {"hypertension": False, "diabetes": True, "clinical_states": states}}, "medico"
     )["patient_context"]
     assert (given["hypertension"], given["diabetes"]) == (None, True)
-    assert given["clinical_states"]["hypertension"] == "unknown"
+    assert given["clinical_states"] == states
 
 
 def test_import_that_contradicts_a_confirmed_absence_is_a_conflict(client, headers) -> None:
@@ -530,9 +517,7 @@ def test_cds_reports_the_caution_it_could_not_evaluate(client, headers, db_sessi
                 },
                 "medication_request": {
                     "medication_id": drug.id,
-                    "dose_mg": 10,
-                    "frequency_per_day": 1,
-                    "route": "oral",
+                    "dose": mg(10, 1),
                 },
                 "allergies": [],
                 "conditions": [],
@@ -547,44 +532,6 @@ def test_cds_reports_the_caution_it_could_not_evaluate(client, headers, db_sessi
 
 
 # --- Migração ----------------------------------------------------------------------------------
-
-
-def test_migration_keeps_true_and_turns_ambiguous_false_into_unknown(tmp_path: Path) -> None:
-    backend = Path(__file__).parents[1]
-    url = f"sqlite:///{(tmp_path / 'states.db').as_posix()}"
-    env = os.environ | {
-        "PRESCRIPTA_ENV": "test",
-        "PRESCRIPTA_AUTO_SEED": "false",
-        "PRESCRIPTA_DATABASE_URL": url,
-    }
-    _alembic(backend, env, "upgrade", "f45e60718293")
-    engine = create_engine(url)
-    insert = text(
-        "INSERT INTO patients (id, institution_id, name, weight_kg, allergies, comorbidities,"
-        " current_medications, mental_health_factors, reproductive_gynecologic_factors,"
-        " adverse_reactions, hypertension, diabetes, clinical_profile_completeness_score)"
-        " VALUES (:id, 'demo', 'F', 70, '[]', '[]', '[]', '[]', '[]', '[]', :h, :d, :s)"
-    )
-    with engine.begin() as connection:
-        connection.execute(insert, {"id": 1, "h": True, "d": False, "s": 50.0})
-        connection.execute(insert, {"id": 2, "h": False, "d": False, "s": 18.18})
-    _alembic(backend, env, "upgrade", "head")
-    query = text(
-        "SELECT hypertension, diabetes, confirmed_absent, clinical_profile_completeness_score"
-        " FROM patients ORDER BY id"
-    )
-    with engine.connect() as connection:
-        rows = connection.execute(query).all()
-    assert [tuple(row[:3]) for row in rows] == [(1, None, "[]"), (None, None, "[]")]
-    assert [row[3] for row in rows] == pytest.approx([50 - 100 / 11, 0], abs=0.02)
-
-    _alembic(backend, env, "downgrade", "f45e60718293")
-    with engine.connect() as connection:
-        flags = connection.execute(
-            text("SELECT hypertension, diabetes FROM patients ORDER BY id")
-        ).all()
-    engine.dispose()
-    assert [tuple(row) for row in flags] == [(1, 0), (0, 0)]
 
 
 def test_record_and_domain_entity_agree_on_every_state() -> None:
@@ -602,39 +549,3 @@ def test_record_and_domain_entity_agree_on_every_state() -> None:
     )
     entity = Patient.from_record(record)
     assert clinical_states(record) == entity.states == replace(entity, name="G").states
-
-
-def test_a_local_database_from_1_2_1_accepts_a_patient_without_answers(tmp_path: Path) -> None:
-    """O modo local não usa migração: abrir a versão nova sobre o arquivo antigo tem de bastar."""
-
-    backend = Path(__file__).parents[1]
-    url = f"sqlite:///{(tmp_path / 'local.db').as_posix()}"
-    env = os.environ | {
-        "PRESCRIPTA_ENV": "test",
-        "PRESCRIPTA_AUTO_SEED": "false",
-        "PRESCRIPTA_DATABASE_URL": url,
-    }
-    _alembic(backend, env, "upgrade", "f45e60718293")
-    engine = create_engine(url)
-    insert = text(
-        "INSERT INTO patients (id, institution_id, name, weight_kg, allergies, comorbidities,"
-        " current_medications, mental_health_factors, reproductive_gynecologic_factors,"
-        " adverse_reactions, hypertension, diabetes, clinical_profile_completeness_score)"
-        " VALUES (:id, 'demo', 'F', 70, '[]', '[]', '[]', '[]', '[]', '[]', :h, :d, 50.0)"
-    )
-    with engine.begin() as connection:
-        connection.execute(insert, {"id": 1, "h": True, "d": False})
-    script = "from app.database.session import init_db; init_db()"
-    for _ in range(2):
-        subprocess.run([sys.executable, "-c", script], cwd=backend, env=env, check=True)
-    with engine.begin() as connection:
-        connection.execute(insert, {"id": 2, "h": None, "d": None})
-        rows = connection.execute(
-            text(
-                "SELECT hypertension, diabetes, clinical_profile_completeness_score"
-                " FROM patients ORDER BY id"
-            )
-        ).all()
-    engine.dispose()
-    assert tuple(rows[0][:2]) == (1, None) and tuple(rows[1][:2]) == (None, None)
-    assert rows[0][2] == pytest.approx(50 - 100 / 11, abs=0.02)

@@ -92,13 +92,13 @@ def build_clinical_snapshot(
             },
         },
         "prescription": {
-            "dose": prescription.effective_dose.to_dict(),
+            "dose": prescription.dose.to_dict(),
             "route": prescription.route,
             "duration_days": prescription.duration_total_days,
             "indication": prescription.indication,
         },
         "decision": decision.to_dict(),
-        "legacy_result": {
+        "result": {
             "status": result.status.value,
             "risk_level": result.risk_level.value,
             "recommendation": result.recommendation,

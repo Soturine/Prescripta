@@ -48,13 +48,13 @@ from app.domain.clinic import (
     Interval,
     SlotConflictError,
     WeeklyWindow,
-    as_utc,
     free_slots,
     next_status,
     overlaps,
     windows_on,
     zone,
 )
+from app.domain.instant import as_utc
 from app.domain.messaging import MessageKind
 from app.domain.organization import Access, Limit, Module
 from app.domain.user import Capability
@@ -676,7 +676,7 @@ class ClinicService:
         membership.starts_at, membership.expires_at = now, until
         membership.revoked_at, membership.granted_by_user_id = None, self._actor_id()
         self.db.flush()
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.user,
             action="care_team.assign",
             resource_type="care_team_membership",
@@ -749,8 +749,13 @@ class ClinicService:
         begin = datetime.combine(date_from, time.min, tzinfo=tz).astimezone(UTC)
         end = datetime.combine(date_to + timedelta(days=1), time.min, tzinfo=tz).astimezone(UTC)
         records = list(
-            self.db.scalars(
-                select(ClinicAppointmentModel).where(
+            self.db.execute(
+                select(
+                    ClinicAppointmentModel.id,
+                    ClinicAppointmentModel.status,
+                    ClinicAppointmentModel.starts_at,
+                    ClinicAppointmentModel.ends_at,
+                ).where(
                     ClinicAppointmentModel.institution_id == self.institution_id,
                     ClinicAppointmentModel.location_id == location.id,
                     ClinicAppointmentModel.starts_at >= begin,
@@ -1171,7 +1176,7 @@ class ClinicService:
         resource_id: int | None,
         details: dict[str, Any] | None = None,
     ) -> None:
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.user,
             action=action,
             resource_type=resource_type,

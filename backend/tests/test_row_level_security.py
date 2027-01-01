@@ -6,7 +6,7 @@ import os
 
 import pytest
 import sqlalchemy as sa
-from conftest import engine, row_security, runtime_engine
+from conftest import engine, runtime_engine, schema
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
@@ -72,7 +72,7 @@ def test_the_application_user_is_not_the_owner_and_cannot_change_the_rules() -> 
         assert tuple(role) == (False, False, False, False)
     for statement in (
         "ALTER TABLE patients DISABLE ROW LEVEL SECURITY",
-        f"DROP POLICY {row_security.POLICY} ON patients",
+        f"DROP POLICY {schema.POLICY} ON patients",
         "TRUNCATE patients CASCADE",
         "CREATE TABLE intrusa (id integer)",
     ):

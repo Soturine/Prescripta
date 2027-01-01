@@ -13,7 +13,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.domain.clinic import as_utc
+from app.domain.instant import as_utc
 from app.schemas.patient_schema import age_on_date
 
 # Resposta sempre com fuso explícito: sem ele o navegador leria UTC como hora local.

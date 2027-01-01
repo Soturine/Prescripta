@@ -55,6 +55,6 @@ class ClinicalRAGService:
                 "commercial_names": medication.commercial_aliases or [medication.brand_name],
                 "extracted_sections": [],
                 "retrieved_at": None,
-                "version": "v0.5.0-demo",
+                "version": "demo",
             }
         ]

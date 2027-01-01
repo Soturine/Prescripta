@@ -289,34 +289,6 @@ class ResearchSnapshotRead(BaseModel):
     created_at: datetime
 
 
-class TimelineEventCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    patient_id: int = Field(gt=0)
-    event_type: Literal[
-        "medication_start",
-        "medication_stop",
-        "dose_change",
-        "diagnosis",
-        "measurement",
-        "procedure",
-        "adverse_event",
-        "hospitalization",
-        "encounter",
-        "pharmacy_intervention",
-    ]
-    occurred_at: datetime
-    source: str = Field(min_length=2, max_length=100)
-    source_ref: str = Field(min_length=3, max_length=220)
-    concept_system: str | None = Field(default=None, max_length=40)
-    concept_code: str | None = Field(default=None, max_length=120)
-    concept_label: str | None = Field(default=None, max_length=240)
-    summary: str = Field(min_length=3, max_length=500)
-    structured_payload: dict = Field(default_factory=dict)
-    provenance: dict = Field(default_factory=dict)
-    visibility_classification: Literal["clinical", "restricted"] = "clinical"
-
-
 class DataQualityFindingRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -340,13 +312,12 @@ class DataQualityRunRead(BaseModel):
 
     id: str
     institution_id: str
-    study_id: str | None
-    cohort_run_id: str | None
-    data_snapshot_marker: str | None
-    data_snapshot_hash: str | None
+    study_id: str
+    cohort_run_id: str
+    data_snapshot_marker: str
+    data_snapshot_hash: str
     terminology_snapshot: dict
     ruleset_version: str
-    scope_status: str
     status: str
     summary: dict
     content_hash: str
@@ -360,8 +331,8 @@ class DataQualityRunRead(BaseModel):
 class DataQualityRunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    study_id: str | None = None
-    cohort_run_id: str | None = None
+    study_id: str
+    cohort_run_id: str
 
 
 class DataQualityAcknowledgeRequest(BaseModel):

@@ -1,26 +1,8 @@
-# Modo Sem Histórico
+# Modo sem histórico
 
-O modo sem histórico deixa claro quando a analise esta limitada por dados ausentes.
+Quando faltam dados do paciente, a checagem diz o que falta e o que isso limita. A tela mostra o quadro **Dados faltantes**
+com alergias, medicamentos contínuos, condição renal e hepática, gestação ou lactação, perfil funcional e atividades que exigem
+atenção.
 
-Mensagem base:
-
-```text
-Histórico clínico incompleto. A analise sera baseada em medicamento, dose, duracao, efeitos principais e dados minimos disponiveis.
-```
-
-Dados faltantes listados:
-
-- alergias;
-- medicamentos continuos;
-- condicao renal;
-- condicao hepatica;
-- gestacao/lactacao;
-- perfil funcional;
-- atividades que exigem atencao.
-
-## Regras
-
-- Falta de histórico não bloqueia automaticamente.
-- O backend retorna `does_not_block_flow = true`.
-- O risco personalizado fica explicitamente limitado.
-- A UI mostra card `Dados faltantes` na checagem.
+- Falta de histórico não bloqueia sozinha: o backend devolve `does_not_block_flow = true`.
+- Dado ausente também não vira resposta negativa. O resultado não sai como favorável.

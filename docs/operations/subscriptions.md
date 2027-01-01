@@ -63,7 +63,7 @@ até 5 minutos. Assinatura errada ou vencida recebe 401 e não é gravada.
 O adaptador entra em `backend/app/services/billing_providers.py`. Antes dele:
 
 1. conta e contrato de quem opera a instalação, com credencial de teste e depois de produção em cofre;
-2. leitura da documentação vigente do fornecedor. A assinatura e os eventos da Stripe e do Asaas já têm teste com
+2. leitura da documentação vigente do fornecedor. A assinatura e os eventos da Stripe já têm teste com
    exemplos montados a partir da documentação oficial, sem chamada real. O caminho da fatura até a assinatura na
    Stripe não foi confirmado, e o Mercado Pago ficou de fora porque a página oficial lida não define o texto assinado;
 3. nota fiscal do serviço, cancelamento e reembolso conforme a lei do país;

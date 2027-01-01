@@ -45,19 +45,29 @@ Outras opções: `--open` abre o navegador e `--reload` recarrega a API quando o
 | `PRESCRIPTA_ENV` | `development` libera seed e contas demonstrativas |
 | `PRESCRIPTA_DATABASE_URL` | SQLite local por padrão |
 | `PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS` | `false` por padrão |
-| `PRESCRIPTA_CONFIG_ENCRYPTION_KEY` | Cifra credenciais de IA e segredos do segundo fator |
+| `PRESCRIPTA_SECRET_KEY` | Assina as sessões e cifra os segredos do segundo fator; troque o valor de exemplo fora da demonstração |
+| `PRESCRIPTA_CONFIG_ENCRYPTION_KEY` | Cifra só as chaves de IA salvas pela tela |
 | `PRESCRIPTA_PLATFORM_INSTITUTION_ID` | Instituição que administra a IA da instalação; `demo` por padrão |
 | `PRESCRIPTA_PUBLIC_BOOKING_ENABLED` | `false` por padrão; ver [agenda](../product/clinic-operations.md) |
 
-A lista completa, com comentários, está em `.env.example`.
+As variáveis comuns, com comentários, estão em `.env.example`. As de IA, busca de evidência e OCR estão em
+[configuração de IA e serviços externos](../ai/provider-configuration.md).
 
 ## Saúde
 
 - `GET /health` diz que o processo está vivo e não consulta o banco.
-- `GET /ready` diz que o banco responde e que as migrations estão aplicadas. Responde `503` quando não.
+- `GET /ready` diz que o banco responde e, fora do modo local, que o esquema está na versão da API. Responde `503` quando
+  não.
 - `GET /api/health` mostra versão e ambiente, sem segredos.
 
 ## Banco demonstrativo
+
+As tabelas do SQLite local são criadas a partir dos modelos quando a API inicia; não há migração nem conversão. Se o arquivo
+for de outra versão, a API não inicia, não altera o arquivo e diz qual comando recria os dados fictícios:
+
+```powershell
+python scripts/prescripta.py reset-demo
+```
 
 `reset-demo` apaga somente o arquivo SQLite dentro deste repositório. Ele não toca no volume do Docker
 nem em outro banco configurado em `PRESCRIPTA_DATABASE_URL`. Nunca coloque dados reais de paciente nesse banco.

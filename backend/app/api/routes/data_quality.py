@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
@@ -15,7 +15,6 @@ from app.schemas.research_schema import (
 from app.services.data_quality_service import DataQualityService
 
 router = APIRouter(prefix="/data-quality", tags=["data-quality"])
-EMPTY_DQ_RUN_REQUEST = DataQualityRunRequest()
 DQReader = Annotated[
     UserModel,
     Depends(require_any_capability(Capability.DATA_QUALITY_READ, Capability.DATA_QUALITY_RUN)),
@@ -34,13 +33,9 @@ DQAcknowledger = Annotated[
 def run_data_quality(
     db: DbSession,
     current_user: DQRunner,
-    payload: Annotated[DataQualityRunRequest, Body()] = EMPTY_DQ_RUN_REQUEST,
+    payload: DataQualityRunRequest,
 ) -> DataQualityRunRead:
     try:
-        if payload.study_id is None and payload.cohort_run_id is None:
-            return DataQualityRunRead.model_validate(
-                DataQualityService(db).run_legacy_timeline(current_user)
-            )
         return DataQualityRunRead.model_validate(
             DataQualityService(db).run(
                 current_user, payload.study_id, payload.cohort_run_id

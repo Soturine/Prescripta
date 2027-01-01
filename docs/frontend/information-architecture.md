@@ -5,17 +5,21 @@
 ```text
 Início
 Cuidado e segurança
-  Pacientes · Medicamentos · Checagem clínica · Farmácia clínica
+  Agenda · Pacientes · Portal do paciente · Meus registros · Medicamentos
+  Checagem clínica · Farmácia clínica · Reconciliação
+Administração
+  Financeiro · Estoque de insumos
 Evidência
-  Fontes e relatórios
+  Protocolos · Relatórios · Evidências
 Pesquisa
-  Estudos e RWE
+  Pesquisa e RWE
 Governança
-  Reconciliação · Auditoria · IA · Usuários
+  Auditoria · IA assistiva · Acessos e perfis · Modelos de registro · Organização · Plataforma
 Ajuda
 ```
 
-Destinos são derivados das capacidades da sessão. Em mobile, as tarefas principais ficam na barra inferior e o conjunto completo no drawer.
+Os destinos ficam em `frontend/src/config/routes.ts` e dependem das capacidades da sessão e dos módulos da organização.
+**Plataforma** só aparece para quem opera a instalação. Em mobile, as tarefas principais ficam na barra inferior e o conjunto completo no drawer.
 
 ## Profundidade progressiva
 

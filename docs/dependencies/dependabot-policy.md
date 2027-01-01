@@ -23,7 +23,7 @@ oficiais, reproduzido em commit próprio e submetido aos gates do produto.
 3. Consultar release notes, migration guide, advisories, engines, peers e licença em fonte oficial.
 4. Confirmar a versão estável atual; títulos antigos não determinam a versão adotada.
 5. Implementar a decisão na `main` em commit próprio e atualizar o lockfile com a ferramenta oficial.
-6. Executar instalação limpa, lint, testes, build, audits e, quando aplicável, migrations e E2E.
+6. Executar instalação limpa, lint, testes, build, audits e, quando aplicável, migração do banco e E2E.
 7. Depois da publicação, comentar o commit substituto e fechar o PR sem merge.
 
 ## Regras adicionais

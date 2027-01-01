@@ -31,8 +31,7 @@ outra organização junto com uma senha nova.
 
 O sistema não envia e-mail nem confirma a posse dele. A pessoa que recebe o endereço é a que entra.
 
-Tokens sem `jti`, emitidos antes da 1.1.0, são recusados. Tokens da 1.1.0 continuam válidos até
-vencer.
+Token sem `jti` é recusado, porque não poderia ser revogado.
 
 ## Segundo fator
 

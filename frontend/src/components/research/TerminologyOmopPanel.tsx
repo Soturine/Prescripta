@@ -13,7 +13,7 @@ import {
   reviewTerminologyMapping,
   searchTerminologyConcepts,
 } from "../../services/api";
-import { humanizeTechnicalValue, translateCode } from "../../utils/formatters";
+import { translateCode } from "../../utils/formatters";
 import Badge from "../ui/Badge";
 import StatusPanel from "../ui/StatusPanel";
 
@@ -144,7 +144,7 @@ export default function TerminologyOmopPanel(props: Props) {
             {(mappings.data ?? []).map((mapping) => (
               <div className="rounded-xl border border-slate-200 p-3" key={mapping.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2"><strong>v{mapping.version}, {mapping.relationship_type}</strong><Badge>{translateCode("research.terminology.mappingStatus", mapping.status)}</Badge></div>
-                <p className="mt-1 text-xs text-slate-500">{mapping.mapping_hash.slice(0, 16)}…, {humanizeTechnicalValue(mapping.mapping_method)}</p>
+                <p className="mt-1 text-xs text-slate-500">{mapping.mapping_hash.slice(0, 16)}…, {translateCode("researchCodes", mapping.mapping_method)}</p>
                 {mapping.status === "proposed" && props.canReviewMappings ? <button className="btn-secondary mt-3" disabled={review.isPending} onClick={() => review.mutate(mapping.id)} type="button"><CheckCircle2 aria-hidden="true" className="h-4 w-4" />{t("research.terminology.approve")}</button> : null}
               </div>
             ))}

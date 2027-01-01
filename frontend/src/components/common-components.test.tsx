@@ -22,6 +22,13 @@ describe("estados comuns", () => {
     expect(screen.getByRole("link", { name: "Voltar" })).toBeVisible();
   });
 
+  it.each(["denied", "needs_review", "estado_novo"])("o estado %s não aparece com a cor de liberado", (status) => {
+    const { container, rerender } = render(<RiskBadge status="liberado" />);
+    const released = container.firstElementChild!.className;
+    rerender(<RiskBadge status={status} />);
+    expect(container.firstElementChild!.className).not.toBe(released);
+  });
+
   it("não usa apenas cor para risco e fonte", () => {
     render(<><RiskBadge level="critico" /><SourceBadge jurisdiction="BR" source="Anvisa" status="pending_review" /></>);
     expect(screen.getByText("Crítico")).toBeVisible();

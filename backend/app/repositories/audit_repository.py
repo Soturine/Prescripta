@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy import Select, String, cast, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.database.models import (
     AuditEventModel,
     PatientModel,
     PrescriptionAuditModel,
+    UserModel,
 )
+from app.domain.clinic import zone
 from app.services.canonical_json import json_compatible
 
 
@@ -42,6 +44,25 @@ class AuditRepository:
                 AuditEventModel.institution_id.is_(None),
             )
         )
+
+    def _people(self, name: str) -> Select[tuple[int]]:
+        """O evento guarda só o número de quem fez; o nome é procurado no cadastro."""
+
+        found = select(UserModel.id).where(
+            or_(_icontains(UserModel.name, name), _icontains(UserModel.email, name))
+        )
+        user = self.db.info.get("current_user")
+        return found.where(UserModel.institution_id == user.institution_id) if user else found
+
+    def _instant(self, moment: date) -> datetime:
+        """Dia, ou hora sem fuso, segue o relógio da organização de quem pergunta."""
+
+        if not isinstance(moment, datetime):
+            moment = datetime.combine(moment, time.min)
+        if moment.tzinfo is None:
+            user = self.db.info.get("current_user")
+            moment = moment.replace(tzinfo=zone(user.institution.timezone) if user else UTC)
+        return moment.astimezone(UTC)
 
     def _checks(self) -> Select[tuple[PrescriptionAuditModel]]:
         statement = select(PrescriptionAuditModel)
@@ -84,8 +105,8 @@ class AuditRepository:
         prescriber_policy_status: str | None = None,
         credential_verification_status: str | None = None,
         high_alert_category: str | None = None,
-        date_from: datetime | None = None,
-        date_to: datetime | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
         text: str | None = None,
         sort: str = "desc",
         page: int = 1,
@@ -106,15 +127,17 @@ class AuditRepository:
         if user:
             statement = statement.where(
                 or_(
-                    _icontains(AuditEventModel.user_name, user),
-                    _icontains(AuditEventModel.user_email, user),
+                    AuditEventModel.user_id.in_(self._people(user)),
                     _icontains(cast(AuditEventModel.user_id, String), user),
                 )
             )
         if date_from:
-            statement = statement.where(AuditEventModel.created_at >= date_from)
-        if date_to:
-            statement = statement.where(AuditEventModel.created_at <= date_to)
+            statement = statement.where(AuditEventModel.created_at >= self._instant(date_from))
+        if date_to and not isinstance(date_to, datetime):
+            after = self._instant(date_to + timedelta(days=1))
+            statement = statement.where(AuditEventModel.created_at < after)
+        elif date_to:
+            statement = statement.where(AuditEventModel.created_at <= self._instant(date_to))
 
         details_text = cast(AuditEventModel.details, String)
         detail_values = (
@@ -154,8 +177,7 @@ class AuditRepository:
                     _icontains(AuditEventModel.action, text),
                     _icontains(AuditEventModel.resource_type, text),
                     _icontains(AuditEventModel.resource_id, text),
-                    _icontains(AuditEventModel.user_name, text),
-                    _icontains(AuditEventModel.user_email, text),
+                    AuditEventModel.user_id.in_(self._people(text)),
                     _icontains(details_text, text),
                 )
             )
@@ -165,10 +187,23 @@ class AuditRepository:
             if sort.lower() == "asc"
             else (AuditEventModel.created_at.desc(), AuditEventModel.id.desc())
         )
-        total = self.db.scalar(select(func.count()).select_from(statement.subquery())) or 0
+        total = self._total(statement)
         statement = statement.order_by(*order).offset((page - 1) * page_size).limit(page_size)
-        items = list(self.db.scalars(statement))
+        items = list(self.db.scalars(statement.options(selectinload(AuditEventModel.author))))
         return (items, total) if include_total else items
+
+    def _total(self, statement: Select[tuple[AuditEventModel]]) -> int:
+        """Conta em duas partes: com `OR`, o banco percorre os eventos de todas as organizações."""
+
+        user = self.db.info.get("current_user")
+        owner = AuditEventModel.institution_id
+        parts = [statement] if user is None else [
+            statement.where(owner == user.institution_id), statement.where(owner.is_(None))
+        ]  # fmt: skip
+        counts = (
+            select(func.count()).select_from(part.subquery()).scalar_subquery() for part in parts
+        )
+        return sum(self.db.execute(select(*counts)).one())
 
     def list_all_filtered(
         self,
@@ -187,24 +222,12 @@ class AuditRepository:
             "maximum_export_items": max_items,
         }
 
-    def list_prescription_checks(self) -> list[PrescriptionAuditModel]:
-        return list(
-            self.db.scalars(
-                self._checks().order_by(PrescriptionAuditModel.checked_at.desc())
-            )
-        )
-
     def count(self) -> int:
         return self.db.scalar(select(func.count()).select_from(self._checks().subquery())) or 0
 
-    def create_prescription_check(
-        self, *, commit: bool = True, **values: object
-    ) -> PrescriptionAuditModel:
-        """Stage a prescription audit in the caller-owned transaction.
+    def create_prescription_check(self, **values: object) -> PrescriptionAuditModel:
+        """Stage a prescription audit in the caller-owned transaction."""
 
-        ``commit`` is retained for source compatibility through v0.8.x but no
-        longer commits. The request/application unit of work owns durability.
-        """
         for field in (
             "alerts",
             "dose_intelligence",
@@ -219,23 +242,20 @@ class AuditRepository:
         audit = PrescriptionAuditModel(**values)
         self.db.add(audit)
         self.db.flush()
-        if commit:
-            self.db.refresh(audit)
         return audit
 
-    def create_event(self, *, commit: bool = True, **values: object) -> AuditEventModel:
+    def create_event(self, **values: object) -> AuditEventModel:
         """Stage an event without crossing the caller's transaction boundary."""
         event = AuditEventModel(**values)
         self.db.add(event)
         self.db.flush()
-        if commit:
-            self.db.refresh(event)
         return event
 
     def alerts_by_severity(self) -> dict[str, int]:
         counters = {"baixo": 0, "moderado": 0, "alto": 0, "critico": 0}
-        for audit in self.list_prescription_checks():
-            for alert in audit.alerts or []:
+        found = self._checks().with_only_columns(PrescriptionAuditModel.alerts)
+        for alerts in self.db.scalars(found):
+            for alert in alerts or []:
                 severity = alert.get("severity")
                 if severity in counters:
                     counters[severity] += 1

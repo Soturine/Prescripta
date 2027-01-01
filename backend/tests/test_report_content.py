@@ -7,6 +7,7 @@ import pytest
 from pypdf import PdfReader
 
 from app.database.seed import DEMO_USERS, seed_demo_data
+from tests.doses import mg
 
 INTERNAL = re.compile(
     r"\b(atencao|critico|manual_curated|lexical_demo|demo_curated|pending_review|"
@@ -34,10 +35,7 @@ def checked(client, db_session, auth_headers):
             json={
                 "patient_id": patient["id"],
                 "medication_id": 2,
-                "dose_mg": dose_mg,
-                "frequency_per_day": 2,
-                "duration_days": 5,
-                "route": "oral",
+                "dose": mg(dose_mg, 2, days=5),
             },
         ).json()
         root = f"/api/reports/prescriptions/{result['audit_id']}"
@@ -88,7 +86,7 @@ def test_report_uses_words_and_brazilian_numbers(checked) -> None:
 
 def test_a_blocked_prescription_does_not_become_an_instruction_for_the_patient(checked) -> None:
     result, page, _, guidance = checked(dose_mg=40_000)
-    assert result["status"] == "bloqueado"
+    assert result["decision"]["prescription_status"] == "bloqueado"
     assert "Bloqueado" in page
     assert "bloqueou esta prescrição" in guidance
     assert "40000 mg" not in guidance and "Dose registrada" not in guidance

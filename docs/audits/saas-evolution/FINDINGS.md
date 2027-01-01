@@ -159,7 +159,7 @@ ensaio de implantação, no contrato da API e nas telas.
 | INT-15 | média | Desta onda | Os avisos dos pacotes FHIR não tinham endereço próprio, exigido pela norma. | Validador oficial da HL7 e `test_unknown_is_not_sent_as_none` |
 | INT-16 | média | Desta onda | Um tipo novo mudou o nome de outro já publicado na API do portal. Clientes gerados quebrariam. | `openapi_contract.py compat` |
 | INT-17 | alta | Desta onda | Voltar para a v1.7.0 trataria a regra brasileira como local em uma clínica de outro país. | `test_country_migration.py`: a volta é recusada |
-| INT-18 | média | Existente antes | Cada método HTTP inventado criava um contador novo, sem limite. | `test_observability_v010.py` |
+| INT-18 | média | Existente antes | Cada método HTTP inventado criava um contador novo, sem limite. | `test_observability.py` |
 | INT-19 | média | Existente antes | Quem trabalha sozinho não conseguia marcar a própria sessão. | `test_spanish_practice.py`. Permissão opcional de recepção |
 | INT-20 | baixa | Existente antes | A tela dizia que a exportação leva as notas restritas. Elas saem sem o texto. | Texto corrigido nos três idiomas |
 | INT-21 | baixa | Existente antes | Pix era oferecido em clínica que trabalha em euro. | `finance.test.tsx` |
@@ -199,6 +199,37 @@ vêm de uma revisão independente, que não achou vazamento entre organizações
 | EXT-20 | baixa | Publicado antes, só no teste | `records.spec.ts` abria o primeiro registro da tela. Ela tem duas listas, carregadas em separado, e às vezes o teste pegava um registro assinado de outro teste. Falhou na CI do `main`. | Repetido atrasando a lista de rascunhos. O teste agora procura só nela |
 | EXT-21 | média | Desta onda | O prazo total do envio se perdia se ele acabasse antes de a conexão abrir: com prazo de 2 s, uma chamada levou 11,5 s. Cada endereço do mesmo destino também recomeçava o prazo. Apareceu ao conferir a documentação contra o código. | `test_outbound_deadline.py`, com e sem TLS |
 | EXT-22 | média | Publicado antes | Com SQLite, relatórios, auditoria, usuários e prazos de conexão mostravam a hora UTC como se fosse local. Valia também para a demonstração do site. Com PostgreSQL a hora vem com fuso. Apareceu ao conferir as capturas. | `formatters.test.ts` |
+
+## Consolidação (v2.0.0)
+
+A v2.0.0 tirou o que só existia para versões anteriores e releu o sistema inteiro. Os defeitos abaixo já estavam publicados, salvo
+onde está escrito outra coisa.
+
+| ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- | --- |
+| CON-01 | alta | Publicado antes | A exceção clínica pedida na tela esperava um segundo revisor que não tinha onde responder. Só a API aceitava a resposta. | `OverrideReviews.test.tsx`, `test_decision_override.py`, `clinical-dose.spec.ts` |
+| CON-02 | alta | Publicado antes | Exportar a auditoria com filtro de data dava erro interno, e a exportação ignorava parte dos filtros da tela. | `test_the_export_takes_every_filter_of_the_screen` |
+| CON-03 | média | Publicado antes | O último dia do filtro da auditoria ficava de fora, e o dia seguia o relógio UTC. | `test_the_last_day_counts_whole_and_follows_the_clock_of_the_clinic` |
+| CON-04 | média | Publicado antes | A auditoria nunca mostrava quem fez, e guardava cópia do nome e do e-mail em cada evento. | `test_the_reader_sees_and_finds_who_did_it_without_copying_names_into_the_event` |
+| CON-05 | média | Publicado antes | Cerca de 190 ações, recursos e estados da auditoria apareciam como código interno, e um estado desconhecido saía com o mesmo verde de uma prescrição liberada. | A suíte reprova evento sem nome nos três idiomas: `audited_codes_have_a_label`, em `conftest.py`; `common-components.test.tsx` |
+| CON-06 | média | Publicado antes | Com SQLite, um horário escrito em outro fuso era gravado como se fosse UTC. | `test_sqlite_time.py` |
+| CON-07 | média | Publicado antes | Um erro não previsto saía sem cabeçalho CORS, e a interface o mostrava como falha de rede. | `test_unexpected_error.py` |
+| CON-08 | média | Publicado antes | Ligar a demonstração de novo regravava os campos clínicos de pacientes que já existiam. | `test_a_second_start_leaves_what_someone_wrote_about_a_patient` |
+| CON-09 | média | Publicado antes | O Docker Compose ignorava a chave de criptografia e a duração da sessão definidas no `.env`. | `compose.yaml`; conferido com `docker compose config` |
+| CON-10 | baixa | Publicado antes | A página do convite abria no dia seguinte para quem entrava depois das 21h no Brasil. | `schedule.test.tsx` |
+| CON-11 | média | Desta onda | Ao tirar o formato antigo de coorte, o rascunho sem IA continuou a usá-lo e passaria a falhar na tela. | `test_research_copilot_acceptance_creates_an_unreviewed_draft[texto-padrao]` |
+| CON-12 | baixa | Publicado antes, só no teste | Testes que guardavam a data de hoje ao carregar reprovavam se a execução passasse da meia-noite. Aconteceu na CI da v1.9.0. | `today()` em `test_finance.py`, `test_stock.py` e `test_subscriptions.py` |
+| CON-13 | alta | Publicado antes | Com 2.000 checagens, o painel levava cerca de 1,6 s porque lia cada checagem inteira só para contar alertas. Os relatórios financeiros, a conferência e os liberados no portal tinham o mesmo tipo de defeito: leitura excessiva ou uma consulta por item. | `test_query_growth.py`; [medidas](../../performance/server-queries.md) |
+| CON-14 | média | Publicado antes | Faltavam índices para os registros de cada pessoa, as checagens por paciente e a auditoria recente, e 36 índices repetiam a chave primária. | Modelos e migração; [medidas](../../performance/server-queries.md) |
+| CON-15 | alta | Desta onda | A recusa do banco de outra versão só via coluna que falta. Um banco da 1.x com colunas a mais era aceito, e a primeira gravação falharia. Revisão independente. | `test_a_local_file_from_another_version_is_refused_and_left_as_it_was` |
+| CON-16 | média | Publicado antes | Dois revisores que respondiam juntos à mesma exceção recebiam "deu certo", e a última resposta apagava a primeira. Revisão independente. | `test_two_reviewers_at_once_leave_one_answer`, no PostgreSQL |
+| CON-17 | média | Publicado antes | O aviso de uso prolongado, a dose acumulada do resumo e o limite de dias do protocolo só entendiam duração em dias inteiros: 1.440 horas não avisava, e o protocolo recusava. Nenhum limite mudou. Revisão independente. | `test_a_long_use_is_noticed_in_any_unit` |
+| CON-18 | baixa | Publicado antes | Uma duração absurda, como três bilhões de dias, terminava em erro interno. Agora acima de dez anos é recusada com explicação. É um limite contra erro de digitação, não uma regra clínica. Revisão independente. | `test_a_duration_of_more_than_ten_years_is_refused` |
+| CON-19 | média | Desta onda | Numa fila longa, pedidos destinados a outro perfil ocupavam o lugar dos que a pessoa podia responder, e a resposta ao pedido dela não aparecia. Revisão independente. | `test_a_long_queue_hides_neither_what_i_can_answer_nor_what_i_asked` |
+| CON-20 | baixa | Desta onda | Quando outra pessoa respondia antes, o cartão sumia da tela e levava o aviso junto. Revisão independente. | `OverrideReviews.test.tsx` |
+| CON-21 | baixa | Publicado antes | O perfil do segundo revisor era texto livre: um nome errado deixava o pedido sem quem pudesse responder. Revisão independente. | `test_the_second_reviewer_must_be_a_role_that_exists` |
+| CON-22 | baixa | Desta onda | Uma data extrema no filtro da auditoria, como 9999-12-31, terminava em erro interno. Revisão independente. | `test_a_date_that_does_not_exist_is_refused` |
+| CON-23 | baixa | Publicado antes | Desenho do estudo, tipo de fonte, motivo da farmácia e ferramentas do assistente apareciam em inglês ou sem acento em qualquer idioma. Apareceu ao conferir as capturas. | `test_screen_labels.py`, `research-professional.test.tsx` |
 
 ## Aceitos e documentados
 

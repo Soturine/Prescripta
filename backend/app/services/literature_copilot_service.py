@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database.models import EvidenceExtractionModel, EvidenceSourceModel, UserModel
-from app.schemas.research_v092_schema import EvidenceExtractionCreate
+from app.schemas.research_comparison_schema import EvidenceExtractionCreate
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 from app.services.evidence_service import EvidenceError

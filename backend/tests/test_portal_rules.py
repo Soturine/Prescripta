@@ -4,13 +4,13 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
+from app.domain.instant import as_utc
 from app.domain.portal import (
     ALL_SCOPES,
     MAX_REPRESENTATION,
     PortalError,
     Relation,
     Scope,
-    as_utc,
     check_link,
     link_is_active,
 )

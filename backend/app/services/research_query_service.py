@@ -12,7 +12,7 @@ from sqlglot.errors import ParseError
 
 from app.database.models import ResearchQueryPreviewModel, ResearchStudyModel, UserModel
 from app.database.tenancy import SETTING, declared
-from app.schemas.research_v092_schema import ResearchQueryPreviewRequest
+from app.schemas.research_comparison_schema import ResearchQueryPreviewRequest
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 from app.services.research_service import ResearchConflict, ResearchNotFound
@@ -83,7 +83,6 @@ class ResearchQueryService:
             "snapshot_scope": payload.dataset_snapshot_marker,
             "row_limit": payload.row_limit,
             "timeout_ms": payload.timeout_ms,
-            "legacy_cost_budget_not_authoritative": payload.cost_budget,
             "max_total_cost": payload.max_total_cost,
             "max_plan_rows": payload.max_plan_rows,
             "max_plan_nodes": payload.max_plan_nodes,
@@ -173,7 +172,7 @@ class ResearchQueryService:
         ):
             raise ResearchQueryPolicyError("Query deve usar somente approved research views.")
         if len(tables) != 1:
-            raise ResearchQueryPolicyError("Joins não são permitidos no piloto v0.9.3.")
+            raise ResearchQueryPolicyError("Joins não são permitidos.")
         columns = {column.name for column in statement.find_all(exp.Column)}
         if columns - ALLOWED_COLUMNS:
             raise ResearchQueryPolicyError("Query contém coluna não aprovada.")

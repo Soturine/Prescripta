@@ -1,27 +1,22 @@
-# Escopo Médico E Limitacoes
+# Escopo médico e limites
 
-Prescripta e uma ferramenta educacional/demonstrativa. Ele não e dispositivo
-médico validado e não deve ser usado para atendimento real sem validação,
-contrato, segurança, curadoria clínica e aprovacao institucional.
+O Prescripta é educacional e demonstrativo. Não é dispositivo médico regularizado e não deve ser usado em atendimento real. As
+condições que faltam estão em [limitações conhecidas](known-limitations.md).
 
-## O Que O Sistema Faz
+## O que faz
 
-- Organiza dados de paciente, medicamentos, documentos e importacoes.
-- Aplica regras deterministicas cadastradas.
-- Mostra alertas, dados considerados e dados faltantes.
+- Organiza dados fictícios de pacientes, medicamentos, documentos e importações.
+- Aplica regras determinísticas cadastradas e mostra alertas, dados considerados e dados que faltam.
 - Gera relatórios e auditoria.
-- Permite IA assistiva com fonte e fallback.
+- Oferece IA assistiva com fonte e texto local quando ela não está disponível.
 
-## O Que O Sistema Não Faz
+## O que não faz
 
-- Não diagnostica.
-- Não libera prescrição.
-- Não altera dose ou risco por IA.
-- Não substitui bula, Anvisa, protocolo institucional ou julgamento profissional.
-- Não acessa sistema hospitalar sem API, contrato, permissao e configuração.
+- Não diagnostica, não libera prescrição e não muda dose ou risco por IA.
+- Não substitui bula, norma da Anvisa, protocolo institucional ou julgamento profissional.
+- Não acessa sistema hospitalar sem API oficial, contrato, permissão e configuração.
 
-## Fontes E Jurisdição
+## Fontes e jurisdição
 
-Para contexto brasileiro, fontes como Anvisa, Bulario Eletronico e DCB devem ter
-prioridade. Fontes internacionais podem ajudar como referencia secundaria, desde
-que marcadas com jurisdição e status de validação.
+No contexto brasileiro, Anvisa, Bulário Eletrônico e DCB têm prioridade. Fonte internacional é referência secundária, marcada com
+jurisdição e estado de validação.

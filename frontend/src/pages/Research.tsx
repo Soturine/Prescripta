@@ -19,7 +19,7 @@ import CohortBuilder, {
   initialCohortDefinition,
 } from "../components/research/CohortBuilder";
 import PopulationAnalytics from "../components/research/PopulationAnalytics";
-import ResearchV092Panel from "../components/research/ResearchV092Panel";
+import ComparativeResearchPanel from "../components/research/ComparativeResearchPanel";
 import TerminologyOmopPanel from "../components/research/TerminologyOmopPanel";
 import Badge from "../components/ui/Badge";
 import ClinicalPictogram from "../components/ui/ClinicalPictogram";
@@ -54,14 +54,14 @@ import {
 } from "../services/api";
 import type {
   AnalysisPlanPayload,
-  CohortDefinitionV2,
+  CohortDefinition,
   ResearchStudyPayload,
   StudyWorkspace,
 } from "../types/research";
 import {
   formatDateTime,
   formatStatus,
-  humanizeTechnicalValue,
+  translateCode,
 } from "../utils/formatters";
 import { nothingToShow } from "../services/network";
 
@@ -86,7 +86,7 @@ const defaultProtocol = {
   censoring: "none_demo",
   missingData: "report_missingness",
   limitations: "Synthetic data without external validity.",
-  sourceRef: "synthetic-dataset:prescripta:v090",
+  sourceRef: "synthetic-dataset:prescripta",
 };
 
 export default function Research() {
@@ -108,10 +108,10 @@ export default function Research() {
   const [studyForm, setStudyForm] = useState(emptyStudy);
   const [protocol, setProtocol] = useState(defaultProtocol);
   const [cohortName, setCohortName] = useState("Synthetic adult cohort");
-  const [cohort, setCohort] = useState<CohortDefinitionV2>(
+  const [cohort, setCohort] = useState<CohortDefinition>(
     initialCohortDefinition(),
   );
-  const [snapshot, setSnapshot] = useState("synthetic-demo-v090");
+  const [snapshot, setSnapshot] = useState("synthetic-demo");
   const [journeyPatientId, setJourneyPatientId] = useState(1);
   const [copilotTask, setCopilotTask] = useState(
     "research_question_structuring",
@@ -405,8 +405,8 @@ export default function Research() {
         {workspaceQuery.data.synthetic_demo_notice} {t("research.useLimitBody")}
       </StatusPanel>
       {searchParams.get("finding") ? (
-        <StatusPanel title={t("research.v092.bridge.title")} tone="info">
-          <p>{t("research.v092.bridge.body")}</p>
+        <StatusPanel title={t("research.comparative.bridge.title")} tone="info">
+          <p>{t("research.comparative.bridge.body")}</p>
           <button
             className="btn-primary mt-3"
             disabled={!selectedStudyId || medicationDraftMutation.isPending}
@@ -414,7 +414,7 @@ export default function Research() {
             type="button"
           >
             <FlaskConical aria-hidden="true" className="h-4 w-4" />
-            {t("research.v092.bridge.create")}
+            {t("research.comparative.bridge.create")}
           </button>
         </StatusPanel>
       ) : null}
@@ -436,7 +436,7 @@ export default function Research() {
               >
                 <span className="block text-sm font-bold">{study.title}</span>
                 <span className="mt-1 block text-xs text-slate-500">
-                  {humanizeTechnicalValue(study.design)}
+                  {translateCode("researchCodes", study.design)}
                 </span>
               </button>
             ))}
@@ -614,7 +614,7 @@ export default function Research() {
                       { id: "quality", label: t("research.analysisTabs.quality") },
                     ]} value={shownAnalysisArea} />
                   </div>
-                  {shownAnalysisArea === "comparison" ? <ResearchV092Panel
+                  {shownAnalysisArea === "comparison" ? <ComparativeResearchPanel
                     canExecute={can("research.analysis.execute")}
                     canExport={can("research.package.export")}
                     canUseAI={can("research.ai.use")}
@@ -826,7 +826,7 @@ function StudyOverview({ workspace }: { workspace: StudyWorkspace }) {
   const items = [
     [t("research.overview.question"), workspace.study.research_question],
     [t("research.overview.objective"), workspace.study.objective],
-    [t("research.overview.design"), humanizeTechnicalValue(workspace.study.design)],
+    [t("research.overview.design"), translateCode("researchCodes", workspace.study.design)],
     [t("research.overview.exposure"), String(protocol?.exposure.description ?? "—")],
     [t("research.overview.comparator"), String(protocol?.comparator.description ?? "—")],
     [t("research.overview.outcome"), String(protocol?.outcome.description ?? "—")],
@@ -1065,7 +1065,7 @@ function AnalysisPanel({
             <div className="rounded-xl bg-slate-50 p-3" key={name}>
               <strong className="text-xl">{value}</strong>
               <span className="block text-xs text-slate-500">
-                {humanizeTechnicalValue(name)}
+                {translateCode("researchCodes", name)}
               </span>
             </div>
           ))}

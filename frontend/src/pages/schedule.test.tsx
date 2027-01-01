@@ -422,6 +422,21 @@ describe("agenda", () => {
 });
 
 describe("pedido por convite", () => {
+  it("abre no dia de quem olha, e não no do relógio UTC", async () => {
+    const zone = { ...Intl.DateTimeFormat().resolvedOptions(), timeZone: "America/Sao_Paulo" };
+    const here = vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue(zone);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-06T01:30:00Z") });
+    vi.mocked(clinic.fetchInviteSlots).mockResolvedValue({ timezone: "Asia/Tokyo", location_name: "Unidade Norte", slots: [] });
+    try {
+      const token = "t".repeat(43);
+      show([], `/booking#${token}`);
+      await waitFor(() => expect(clinic.fetchInviteSlots).toHaveBeenCalledWith(token, "2027-01-05"));
+    } finally {
+      vi.useRealTimers();
+      here.mockRestore();
+    }
+  });
+
   it("não consulta nada sem convite e envia só o horário escolhido", async () => {
     const empty = show([], "/booking");
     expect(screen.getByRole("alert")).toHaveTextContent("só funciona com um convite");

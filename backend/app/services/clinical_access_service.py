@@ -14,6 +14,7 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
+from app.domain.instant import as_utc
 from app.schemas.access_schema import (
     BreakGlassCreate,
     BreakGlassReview,
@@ -43,8 +44,8 @@ class ClinicalAccessService:
     ) -> PatientAccessGrantModel:
         patient, target = self._patient_and_user(patient_id, payload.user_id, grantor)
         self._validate_capability_and_purpose(target, payload.capability, payload.purpose)
-        starts_at = self._aware(payload.starts_at) or datetime.now(UTC)
-        expires_at = self._aware(payload.expires_at)
+        starts_at = as_utc(payload.starts_at or datetime.now(UTC))
+        expires_at = payload.expires_at and as_utc(payload.expires_at)
         if expires_at is not None and expires_at <= starts_at:
             raise ClinicalAccessError("A expiração deve ocorrer após o início do grant.")
         grant = self.db.scalar(
@@ -113,8 +114,8 @@ class ClinicalAccessService:
         patient, target = self._patient_and_user(patient_id, payload.user_id, grantor)
         for capability in payload.capabilities:
             self._validate_capability_and_purpose(target, capability, payload.purpose)
-        starts_at = self._aware(payload.starts_at) or datetime.now(UTC)
-        expires_at = self._aware(payload.expires_at)
+        starts_at = as_utc(payload.starts_at or datetime.now(UTC))
+        expires_at = payload.expires_at and as_utc(payload.expires_at)
         if expires_at is not None and expires_at <= starts_at:
             raise ClinicalAccessError("A expiração deve ocorrer após o início do vínculo.")
         membership = CareTeamMembershipModel(
@@ -167,7 +168,7 @@ class ClinicalAccessService:
                 "id": item.id,
                 "professional_name": professional,
                 "patient_name": patient,
-                "until": self._aware(item.expires_at),
+                "until": item.expires_at and as_utc(item.expires_at),
             }
             for item, professional, patient in rows
         ]
@@ -181,8 +182,8 @@ class ClinicalAccessService:
         patient, target = self._patient_and_user(patient_id, payload.user_id, grantor)
         for capability in payload.capabilities:
             self._validate_capability_and_purpose(target, capability, payload.purpose)
-        starts_at = self._aware(payload.starts_at) or datetime.now(UTC)
-        expires_at = self._aware(payload.expires_at)
+        starts_at = as_utc(payload.starts_at or datetime.now(UTC))
+        expires_at = payload.expires_at and as_utc(payload.expires_at)
         if expires_at is not None and expires_at <= starts_at:
             raise ClinicalAccessError("A expiração deve ocorrer após o início do episódio.")
         assignment = self.db.scalar(
@@ -380,8 +381,3 @@ class ClinicalAccessService:
         if capability not in set(user.capabilities or []):
             raise ClinicalAccessError("O grant não pode ampliar a capacidade profissional.")
 
-    @staticmethod
-    def _aware(value: datetime | None) -> datetime | None:
-        if value is None:
-            return None
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)

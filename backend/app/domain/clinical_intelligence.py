@@ -17,7 +17,7 @@ class PsychotropicRiskSignal:
     interacting_medications: list[str] = field(default_factory=list)
     missing_data: list[str] = field(default_factory=list)
     recommendation: str = "Revisar clinicamente antes de prosseguir."
-    source_ids: list[str] = field(default_factory=lambda: ["prescripta:demo:v0.8.4"])
+    source_ids: list[str] = field(default_factory=lambda: ["prescripta:demo"])
     policy_status: str = "demo_seed"
     requires_human_review: bool = True
 

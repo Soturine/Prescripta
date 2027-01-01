@@ -1,1 +1,0 @@
-"""Mock hospital demonstrative adapter."""

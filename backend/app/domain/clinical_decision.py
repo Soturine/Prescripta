@@ -48,7 +48,7 @@ class ClinicalFinding:
         payload["severity"] = self.severity.value
         return payload
 
-    def to_legacy_alert(self) -> Alert:
+    def to_alert(self) -> Alert:
         return Alert(
             code=self.code,
             title=self.title,
@@ -80,7 +80,7 @@ class ClinicalCoverage:
 @dataclass(frozen=True)
 class ClinicalDecisionEnvelope:
     decision_status: DecisionStatus
-    legacy_status: PrescriptionStatus
+    prescription_status: PrescriptionStatus
     highest_severity: RiskLevel
     coverage: ClinicalCoverage
     findings: list[ClinicalFinding]
@@ -112,7 +112,7 @@ class ClinicalDecisionEnvelope:
         return {
             "schema_version": self.schema_version,
             "decision_status": self.decision_status.value,
-            "legacy_status": self.legacy_status.value,
+            "prescription_status": self.prescription_status.value,
             "highest_severity": self.highest_severity.value,
             "coverage": self.coverage.to_dict(),
             "findings": [finding.to_dict() for finding in self.findings],

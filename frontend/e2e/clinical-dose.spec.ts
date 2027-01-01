@@ -109,11 +109,13 @@ test.describe("dose dimensional e decisão clínica", () => {
       expect(selfReview.status()).toBe(409);
 
       await loginWith(page, "anestesia@prescripta.local", "Anestesia@12345");
-      const secondReview = await page.request.post(`${apiBaseUrl}/prescriptions/overrides/${override.id}/review`, {
-        data: { decision: "approved", note: "Segunda revisão fictícia independente aprovada." },
-      });
-      expect(secondReview.ok()).toBe(true);
-      expect((await secondReview.json() as { status: string }).status).toBe("approved");
+      await page.getByRole("link", { name: "Checagem clínica", exact: true }).click();
+      const waiting = page.getByRole("article").filter({ hasText: "Contexto fictício submetido para revisão humana independente." });
+      await waiting.getByRole("textbox", { name: /Sua avaliação/ }).fill("Segunda revisão fictícia independente aprovada.");
+      const reviewed = page.waitForResponse((response) => response.url().endsWith(`/prescriptions/overrides/${override.id}/review`));
+      await waiting.getByRole("button", { name: "Aprovar exceção" }).click();
+      expect((await (await reviewed).json() as { status: string }).status).toBe("approved");
+      await expect(waiting).toHaveCount(0);
 
       await loginWith(page, credentials.auditor[0], credentials.auditor[1]);
       await page.getByRole("link", { name: "Auditoria", exact: true }).click();

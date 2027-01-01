@@ -1,33 +1,30 @@
 # Guia para TI e integrações
 
-O frontend React consome uma API FastAPI. Serviços concentram regras; Pydantic valida contratos;
-SQLAlchemy persiste dados; relatórios compõem EvidenceBundles. Integrações seguem Ports & Adapters:
-ports descrevem capacidades, adapters mock convertem payloads FHIR-like/JSON/CSV e reconciliação
-grava aceite ou rejeição por item.
+O frontend React consome uma API FastAPI. Serviços concentram regras, Pydantic valida contratos e SQLAlchemy persiste dados.
+PostgreSQL é o banco da stack em containers; SQLite serve só ao ambiente local.
 
-Não há scraping de Anvisa, conexão hospitalar real, leitura de letra de mão ou validação CRM/RQE. Uma fonte
-futura exige API oficial/contrato, autenticação, consentimento, minimização, criptografia, retenção,
-auditoria e avaliação LGPD. Identificadores externos devem ser mapeados sem substituir dado local
-antes da decisão humana.
+## Instalar e operar
 
-Para plugar uma fonte, implemente o port, normalize em DTO interno, preserve fonte/versão/data,
-crie fila `pending_review`, teste falhas e mantenha fallback. Segredos ficam no backend; nunca em
-payload de resposta, log ou `localStorage`. Migrações, PostgreSQL, backup e storage binário estão
-planejados para v0.9.0.
+- Esquema: uma migração Alembic cria o banco, e as próximas partem dela. `python -m app.cli.database` migra e prepara o
+  usuário comum que a API usa.
+- Segredos ficam no servidor, nas variáveis de ambiente ou cifrados no banco, nunca em resposta, log ou `localStorage`. Veja
+  [configuração de IA e serviços externos](../ai/provider-configuration.md).
+- Implantação, cópia, restauração e incidentes estão em [operação](../operations/README.md).
 
-## Passo a passo de adapter
+## Conectar outro sistema
 
-Defina contrato e consentimento; valide payload; normalize preservando original; resolva
-identificador; grave lote; reconcilie por item; aplique decisão humana; audite. Use os
-[exemplos fictícios](../integration/sample-payloads.md).
+| Caminho | Para quê |
+| --- | --- |
+| [Conexões, FHIR, CDS Hooks e avisos](../interoperability/connecting.md) | outro sistema lê, propõe dados ou pede a checagem em nome de uma pessoa |
+| [Pacotes e extensões](../interoperability/extending.md) | formulários prontos e sistemas à parte que usam a API |
+| [Contratos de importação](../integration/adapter-contracts.md) | trazer um `Bundle` FHIR com consentimento e revisão por item |
 
-## O que a equipe vê
+O que chega de fora entra como proposta. Uma pessoa aceita ou rejeita cada item antes de ele virar dado do paciente.
 
-Importações mostram origem, status, conflito e decisão. Relatórios mostram target/hash/fallback.
-Isso não significa interoperabilidade FHIR certificada ou conexão hospitalar ativa.
+## Limites
 
-## FAQ, glossário e links
+Não há conexão com hospital real, scraping de portais, certificação FHIR nem validação de CRM ou RQE. Uma fonte nova exige
+API oficial, contrato, consentimento, retenção definida e avaliação de LGPD.
 
-**Há migrations?** Ainda não. **Posso usar SQLite em produção?** Não é a proposta. **Onde ficam
-segredos?** Configuração backend criptografada/ambiente. Veja [contratos](../integration/adapter-contracts.md),
-[segurança](../integration/security-and-lgpd.md) e [baseline](../performance/v0.8.5-baseline.md).
+Veja também o [contrato da API](../api/README.md), a [matriz de capacidades](../product/capability-matrix.md) e o
+[desempenho medido](../performance/http-benchmark.md).

@@ -17,10 +17,10 @@ O arquivo `.env` é opcional. As portas são publicadas só em `127.0.0.1`; mude
 Abra o frontend em <http://localhost:8080>, a API em <http://localhost:8000/api/health> e a
 documentação da API em <http://localhost:8000/docs>. PostgreSQL não publica porta no host.
 
-O serviço `migrate` executa `python -m app.cli.database` uma vez antes do backend: aplica as migrations
+O serviço `migrate` executa `python -m app.cli.database` uma vez antes do backend: aplica a migração
 como dono do banco e cria o usuário `prescripta_app`, com que o backend se conecta. A senha dele vem de
 `PRESCRIPTA_RUNTIME_DATABASE_PASSWORD`; sem ela, vale a de `PRESCRIPTA_POSTGRES_PASSWORD`. Réplicas da aplicação
-não executam migration concorrentemente. O backend cria somente dados fictícios quando
+não executam migração ao mesmo tempo. O backend cria somente dados fictícios quando
 `PRESCRIPTA_AUTO_SEED=true`; IA externa permanece desligada.
 
 ## Operação
@@ -45,7 +45,7 @@ banco entre reinícios, use apenas `docker compose down`.
 - o backend não é dono das tabelas, então as políticas de linha valem para ele. `/api/readiness` mostra
   `row_security: active`;
 - secrets não entram na imagem; `.env` é ignorado e deve conter apenas valores locais nesta demo;
-- `/health` diz que o processo está vivo; `/ready` exige banco no ar e migrations aplicadas e responde
+- `/health` diz que o processo está vivo; `/ready` exige banco no ar e esquema na versão da API e responde
   `503` quando falta algo. Nenhum dos dois depende de provedor de IA.
 
 O estágio Node usa cache BuildKit em `/root/.npm`, `--prefer-offline` e retries limitados para não

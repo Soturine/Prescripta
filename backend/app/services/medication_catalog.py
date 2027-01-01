@@ -60,17 +60,6 @@ class MedicationCatalogService:
             return None
         return results[0]["active_ingredient"]
 
-    def find_alias_matches(self, query: str) -> list[str]:
-        normalized_query = self.normalize_medication_name(query)
-        if not normalized_query:
-            return []
-        matches: list[str] = []
-        for ingredient in self.repository.list_active_ingredients():
-            for alias in [*(ingredient.synonyms or []), *(ingredient.common_brands or [])]:
-                if self._matches_text(alias, normalized_query):
-                    matches.append(alias)
-        return sorted(set(matches))
-
     def _match_type(
         self,
         ingredient: ActiveIngredientModel,

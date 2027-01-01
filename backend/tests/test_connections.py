@@ -34,6 +34,7 @@ from app.integrations.adapters.fhir.fhir_exporter import patient_resource
 from app.integrations.mapping.fhir_mapper import FhirMappingService
 from app.integrations.services.integration_service import IntegrationService
 from app.main import app
+from tests.doses import mg
 
 READ = ["user/Patient.rs", "user/AllergyIntolerance.rs", "user/Condition.rs",
         "user/MedicationStatement.rs"]  # fmt: skip
@@ -549,12 +550,12 @@ def test_hours_become_times_a_day() -> None:
                        | repeat},
             "route": {"coding": [{"display": "oral"}]},
             "doseAndRate": [{"doseQuantity": {"value": 2.5, "unit": "mg"}}],
-        }]})  # fmt: skip
+        }]})["dose"]  # fmt: skip
 
-    assert dose(1, 8, "h") == {"dose_mg": 2.5, "frequency_per_day": 3, "route": "oral"}
+    assert dose(1, 8, "h") == mg(2.5, 3) | {"amount": "2.5"}
     assert dose(2, 12, "h")["frequency_per_day"] == 4
     week = dose(3, 1, "d", boundsDuration={"value": 7, "code": "d"})
-    assert (week["frequency_per_day"], week["duration_days"]) == (3, 7)
+    assert (week["frequency_per_day"], week["duration_value"]) == (3, 7)
 
 
 def test_two_orders_in_the_same_call_are_checked_against_each_other(outside, order) -> None:

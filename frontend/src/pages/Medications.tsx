@@ -140,7 +140,7 @@ export default function Medications() {
   const reviewCounselingMutation = useMutation({
     mutationFn: (validation_status: "curated" | "validated") =>
       reviewMedicationCounselingSummary(Number(counselingMedication?.id), {
-        summary_id: counselingSummary?.id,
+        summary_id: Number(counselingSummary?.id),
         validation_status,
         justification: "Revisão demonstrativa.",
       }),
@@ -168,7 +168,7 @@ export default function Medications() {
   const bulkImportMutation = useMutation({
     mutationFn: () =>
       bulkImportMedicationKnowledge({
-        source_name: "importacao_lote_v083",
+        source_name: "importacao_lote",
         items: JSON.parse(bulkImportText) as Array<Record<string, unknown>>,
       }),
     onSuccess: async () => {

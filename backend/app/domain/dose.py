@@ -148,27 +148,6 @@ class MedicationDoseInput:
             if inferred is None or inferred != Decimal(self.frequency_per_day):
                 raise ValueError("Frequência e intervalo representam esquemas divergentes.")
 
-    @classmethod
-    def legacy_mg(
-        cls,
-        *,
-        dose_mg: float,
-        frequency_per_day: int,
-        route: str,
-        duration_days: int | None,
-    ) -> MedicationDoseInput:
-        return cls(
-            amount=decimal_value(dose_mg),
-            amount_unit="mg",
-            administration_kind=AdministrationKind.INTERMITTENT,
-            frequency_per_day=frequency_per_day,
-            duration_value=decimal_value(duration_days),
-            duration_unit="day" if duration_days is not None else None,
-            route=route,
-            source_id="legacy:dose_mg",
-            source_version="deprecated-v1",
-        )
-
     @property
     def dimension(self) -> DoseDimension:
         if self.rate_value is not None or self.administration_kind == AdministrationKind.CONTINUOUS:

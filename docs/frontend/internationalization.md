@@ -2,7 +2,8 @@
 
 ## Escopo
 
-PT-BR é o locale canônico e EN-US é suportado na interface. A arquitetura aceita novos catálogos, como `es-419`, sem tradução por IA em runtime.
+PT-BR é o locale canônico. EN-US e ES-ES cobrem a interface, e o que faltar neles aparece em português. Não há tradução por IA em tempo de
+execução.
 
 ## Resolução
 
@@ -19,7 +20,7 @@ Catálogos traduzem rótulos, instruções, estados humanos e mensagens. Não tr
 
 ## Quality gates
 
-`scripts/check_i18n_catalogs.mjs` falha em chave ausente ou órfã, placeholders divergentes e texto literal nas superfícies migradas. Testes verificam fallback, persistência, equivalência de status e troca sem alteração de autorização. Playwright e screenshots representativos cobrem PT-BR e EN-US.
+`scripts/check_i18n_catalogs.mjs` falha em chave ausente ou órfã, placeholders divergentes e texto literal fora dos catálogos. Testes verificam fallback, persistência, equivalência de status e troca sem alteração de autorização. Playwright e screenshots representativos cobrem os três idiomas.
 
 ## Glossário
 

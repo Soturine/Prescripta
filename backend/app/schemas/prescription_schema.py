@@ -4,10 +4,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.dose_units import convert_value
 from app.schemas.counseling_schema import MedicationCounselingSummaryRead
+
+# Limite técnico contra erro de digitação, não regra clínica.
+MAX_DURATION_DAYS = 3650
 
 
 class MedicationDoseInputSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     amount: Decimal = Field(gt=0)
     amount_unit: str = Field(min_length=1, max_length=40)
     administration_kind: Literal["bolus", "intermittent", "continuous", "prn"] = (
@@ -45,6 +51,10 @@ class MedicationDoseInputSchema(BaseModel):
         ):
             if (value is None) != (unit is None):
                 raise ValueError(f"{label} exige valor e unidade")
+        if self.duration_value is not None:
+            days = convert_value(self.duration_value, self.duration_unit, "day")
+            if days is not None and days > MAX_DURATION_DAYS:
+                raise ValueError("duração acima de dez anos: confira o valor e a unidade")
         if self.administration_kind == "continuous" and self.rate_value is None:
             raise ValueError("infusão contínua exige taxa explícita")
         if self.prn and self.administration_kind != "prn":
@@ -61,43 +71,18 @@ class MedicationDoseInputSchema(BaseModel):
 
 
 class PrescriptionCheckRequest(BaseModel):
+    # Campo desconhecido é recusado: ignorar uma dose ou duração mal escrita mudaria a conferência.
+    model_config = ConfigDict(extra="forbid")
+
     patient_id: int = Field(gt=0)
     medication_id: int = Field(gt=0)
-    dose_mg: float | None = Field(default=None, gt=0, description="Campo legado em mg")
-    frequency_per_day: int | None = Field(
-        default=None, gt=0, le=24, description="Campo legado"
-    )
-    route: str | None = Field(default=None, min_length=2, max_length=80)
-    dose: MedicationDoseInputSchema | None = None
-    duration_days: int | None = Field(default=None, gt=0, le=365)
+    dose: MedicationDoseInputSchema
     indication: str | None = Field(default=None, max_length=180)
     professional_notes: str | None = None
     contextual_activity_answer: str | None = Field(default=None, max_length=40)
     protocol_version_id: int | None = Field(default=None, gt=0)
     condition_codes: list[str] = Field(default_factory=list, max_length=20)
     second_review_id: int | None = Field(default=None, gt=0)
-
-    @model_validator(mode="after")
-    def ensure_dose_contract(self) -> "PrescriptionCheckRequest":
-        legacy_complete = (
-            self.dose_mg is not None
-            and self.frequency_per_day is not None
-            and self.route is not None
-        )
-        if self.dose is None and not legacy_complete:
-            raise ValueError("informe dose estruturada ou todos os campos legados")
-        if self.dose is not None and any(
-            value is not None for value in (self.dose_mg, self.frequency_per_day)
-        ):
-            raise ValueError("não misture dose estruturada com campos legados")
-        if (
-            self.dose is not None
-            and self.route
-            and self.dose.route
-            and self.route != self.dose.route
-        ):
-            raise ValueError("a via da dose diverge da via da prescrição")
-        return self
 
 
 class AlertRead(BaseModel):
@@ -171,7 +156,7 @@ class ClinicalFindingRead(BaseModel):
 class ClinicalDecisionEnvelopeRead(BaseModel):
     schema_version: str
     decision_status: str
-    legacy_status: str
+    prescription_status: str
     highest_severity: str
     coverage: ClinicalCoverageRead
     findings: list[ClinicalFindingRead] = Field(default_factory=list)
@@ -191,11 +176,7 @@ class PrescriptionCheckResponse(BaseModel):
 
     decision: ClinicalDecisionEnvelopeRead
     coverage_status: str
-    status: str = Field(deprecated=True)
-    risk_level: str = Field(deprecated=True)
     alerts: list[AlertRead]
-    recommendation: str = Field(deprecated=True)
-    human_review_required: bool = Field(deprecated=True)
     audit_id: int
     dose_summary: dict
     compatibility: dict
@@ -239,90 +220,21 @@ class DecisionOverrideRead(BaseModel):
     reviewed_at: datetime | None = None
 
 
-class PrescriptionExplainPatient(BaseModel):
-    id: int | None = Field(default=None, gt=0)
-    name: str = Field(min_length=2, max_length=160)
-    birth_date: str | None = None
-    age: int | None = Field(default=None, ge=0, le=130)
-    weight_kg: float = Field(gt=0, le=400)
-    height_cm: float | None = Field(default=None, gt=0, le=260)
-    allergies: list[str] = Field(default_factory=list)
-    comorbidities: list[str] = Field(default_factory=list)
-    current_medications: list[str] = Field(default_factory=list)
-    renal_condition: str | None = None
-    hepatic_condition: str | None = None
-    cardiac_condition: str | None = None
-    gastrointestinal_history: str | None = None
-    hypertension: bool = False
-    diabetes: bool = False
-    pregnancy_or_lactation: bool | None = None
-    adverse_reactions: list[str] = Field(default_factory=list)
-    clinical_notes: str | None = None
-    clinical_profile_completeness_score: float = 0
+class DecisionOverrideItem(BaseModel):
+    """O que o segundo revisor precisa para decidir, ou a resposta que o solicitante espera."""
 
-
-class PrescriptionExplainMedication(BaseModel):
-    id: int | None = Field(default=None, gt=0)
-    active_ingredient_id: int | None = Field(default=None, gt=0)
-    brand_name: str = Field(min_length=2, max_length=160)
-    active_ingredient: str = Field(min_length=2, max_length=160)
-    commercial_aliases: list[str] = Field(default_factory=list)
-    therapeutic_class: str = Field(min_length=2, max_length=160)
-    therapeutic_classes: list[str] = Field(default_factory=list)
-    source_jurisdiction: str = "BR"
-    evidence_source_type: str = "demo_seed"
-    validation_status: str = "demo"
-    concentration: str | None = None
-    pharmaceutical_form: str | None = None
-    evidence_source_url: str | None = None
-    max_daily_dose_mg: float = Field(gt=0)
-    max_duration_days: int | None = None
-    max_cumulative_dose_mg: float | None = None
-    condition_specific_limits: dict[str, float] = Field(default_factory=dict)
-    allowed_routes: list[str] = Field(default_factory=list)
-    contraindications: list[str] = Field(default_factory=list)
-    renal_caution: bool = False
-    hepatic_caution: bool = False
-    cardiac_caution: bool = False
-    gastrointestinal_caution: bool = False
-    elderly_caution: bool = False
-    metabolism_organs: list[str] = Field(default_factory=list)
-    elimination_organs: list[str] = Field(default_factory=list)
-    organs_involved: list[str] = Field(default_factory=list)
-    relevant_adverse_effects: list[str] = Field(default_factory=list)
-    structured_contraindications: list[str] = Field(default_factory=list)
-    therapeutic_action: str | None = None
-    alternative_group: str | None = None
-    related_medications: list[str] = Field(default_factory=list)
-    knowledge_source: str | None = None
-    notes: str | None = None
-
-
-class PrescriptionExplainRequest(BaseModel):
-    patient: PrescriptionExplainPatient
-    medication: PrescriptionExplainMedication
-    dose_mg: float = Field(gt=0)
-    frequency_per_day: int = Field(gt=0, le=24)
-    route: str = Field(min_length=2, max_length=80)
-    duration_days: int | None = Field(default=None, gt=0, le=365)
-    indication: str | None = None
-    professional_notes: str | None = None
-    status: str = Field(min_length=2, max_length=40)
-    risk_level: str = Field(min_length=2, max_length=40)
-    alerts: list[AlertRead] = Field(default_factory=list)
-    recommendation: str = Field(min_length=2)
-    human_review_required: bool
-    audit_id: int | None = Field(default=None, gt=0)
-    user_profile: str = Field(min_length=2, max_length=80)
-    dose_summary: dict = Field(default_factory=dict)
-    compatibility: dict = Field(default_factory=dict)
-    patient_factors_considered: list[str] = Field(default_factory=list)
-    medication_factors_considered: list[str] = Field(default_factory=list)
-    rag_evidence: list[dict] = Field(default_factory=list)
-    clinical_context_graph: dict = Field(default_factory=dict)
-    alternatives: list[dict] = Field(default_factory=list)
-    patient_counseling: PatientCounselingResponse | None = None
-    patient_knowledge_bundle: dict = Field(default_factory=dict)
+    id: int
+    status: str
+    mine: bool
+    requested_by: str
+    requested_at: datetime
+    reason: str
+    patient_id: int
+    patient_name: str
+    medication_name: str
+    risk_level: str
+    findings: list[str]
+    review_note: str | None
 
 
 class PrescriptionExplainResponse(BaseModel):

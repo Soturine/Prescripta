@@ -25,12 +25,12 @@ from app.domain.clinic import (
     AppointmentStatus,
     ClinicError,
     SeriesConflictError,
-    as_utc,
     local_instant,
     next_status,
     series_dates,
     zone,
 )
+from app.domain.instant import as_utc
 from app.schemas.clinic_schema import SeriesCancel, SeriesMove, SeriesPlan
 from app.services.clinic_service import ClinicService
 

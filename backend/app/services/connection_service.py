@@ -6,16 +6,17 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database.connection_models import ApiConnectionModel
 from app.database.models import UserModel
 from app.database.tenancy import act_for_institution, declare
 from app.domain.connection import NEEDS, ConnectionProblem, ConnectionScope, ConnectionStatus
+from app.domain.instant import as_utc
 from app.domain.user import Capability
 from app.schemas.connection_schema import ConnectionIssued, ConnectionRead, ConnectionRequest
 from app.services.audit_service import AuditService
-from app.services.organization_service import as_utc, digest
+from app.services.organization_service import digest
 
 PREFIX = "pcx_"
 # Evita uma gravação por leitura.
@@ -66,7 +67,8 @@ class ConnectionService:
         if not self.manages:
             statement = statement.where(ApiConnectionModel.user_id == self.user.id)
         return [self.read(item) for item in self.db.scalars(
-            statement.order_by(ApiConnectionModel.id.desc())
+            statement.options(joinedload(ApiConnectionModel.user))
+            .order_by(ApiConnectionModel.id.desc())
         )]  # fmt: skip
 
     def read(self, connection: ApiConnectionModel) -> ConnectionRead:

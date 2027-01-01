@@ -23,7 +23,7 @@ from app.database.record_models import (
     RecordTemplateModel,
     RecordTemplateVersionModel,
 )
-from app.domain.clinic import as_utc
+from app.domain.instant import as_utc
 from app.domain.user import Capability, Profession
 from app.schemas.clinical_record_schema import (
     AddendumCreate,
@@ -697,7 +697,7 @@ class ClinicalRecordService:
         resource_id: int,
         details: dict[str, Any] | None = None,
     ) -> None:
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.user,
             action=action,
             resource_type=resource_type,

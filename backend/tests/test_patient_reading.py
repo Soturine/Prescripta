@@ -204,3 +204,25 @@ def test_the_demo_still_opens_next_year(
     assert db_session.scalars(both).all() == []
     headers = auth_headers("medico@prescripta.local", "Medico@12345")
     assert client.get("/api/patients", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("first", "again", "code"),
+    [
+        ({"age": 40}, {"age": 40}, 409),
+        ({"age": None, "birth_date": "1980-05-02"}, {"age": None, "birth_date": "1980-05-02"}, 409),
+        ({"age": 40}, {"age": 41}, 201),
+        ({"age": None, "birth_date": "1980-05-02"}, {"age": None, "birth_date": "1980-05-03"}, 201),
+    ],
+    ids=["mesma-idade", "mesmo-nascimento", "outra-idade", "outro-nascimento"],
+)
+def test_the_same_person_is_not_registered_twice(
+    clinic: Clinic, first: dict, again: dict, code: int  # noqa: F811
+) -> None:
+    _new(clinic, **first)
+    answer = clinic.client.post(
+        "/api/patients",
+        headers=clinic.headers["doctor"],
+        json={"name": "  eva FICTÍCIA ", "age": 40, "weight_kg": 60} | again,
+    )
+    assert answer.status_code == code, answer.text

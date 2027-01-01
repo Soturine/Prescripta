@@ -858,7 +858,7 @@ def test_a_long_history_can_be_erased(clinic_admin, db_session, monkeypatch) -> 
     monkeypatch.setattr(archive, "BATCH", 7)
     db_session.add_all(
         AuditEventModel(
-            action="teste", resource_type="teste", institution_id="clinica-b", details={}
+            action="patient.update", resource_type="patient", institution_id="clinica-b", details={}
         )
         for _ in range(40)
     )

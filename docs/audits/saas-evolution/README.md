@@ -146,6 +146,19 @@ As decisões estão nas ADR 028 a 049 em [decisões](../../architecture/decision
 | Recepção e paciente no telefone, clínica no computador | Entregue | `omnichannel.spec.ts` e `patient-portal.spec.ts` |
 | Aparelho físico | Não testado | Só telas e toque simulados |
 
+## v2.0.0: pedido e entrega
+
+| Pedido | Situação | Onde está |
+| --- | --- | --- |
+| Reler o sistema inteiro, com limite | Entregue | 23 achados corrigidos, de CON-01 a CON-23, nos [achados](FINDINGS.md) |
+| Tirar repetição de dado, configuração, código e documento | Entregue | Uma migração no lugar de 31, um formato de dose e de coorte, cerca de 60 documentos e 130 MB a menos |
+| Ensaio de atualização desde a v1.3.1 | Trocado por decisão de quem mantém | Ninguém usa as versões antigas. O banco delas é recusado, sem alteração, e a nota diz como recomeçar. `test_migrations.py` |
+| Corrigir P0 e P1 antes de publicar | Entregue | Nenhum aberto |
+| Medir depois da evolução | Entregue | [Servidor](../../performance/http-benchmark.md) e [consultas com histórico grande](../../performance/server-queries.md) |
+| Matriz por implantação, perfil e país, com prova | Entregue | [Matriz de capacidades](../../product/capability-matrix.md) |
+| Site, demonstração, capturas, vídeo e guias | Entregue | Refeitos na versão 2.0.0 |
+| Operação com clientes, validação clínica e homologação | Não existe | Exige contrato, credencial e avaliação independente. [Caminho](../../ROADMAP.md) |
+
 ## O que esta evidência não prova
 
 Não houve revisão clínica, teste de invasão independente nem avaliação jurídica. Os planos são exemplos e não têm preço.

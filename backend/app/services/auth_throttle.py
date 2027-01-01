@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.models import AuditEventModel, LoginThrottleModel
+from app.domain.instant import as_utc
 
 LOGIN_WINDOW = timedelta(minutes=15)
 LOGIN_LOCKOUT = timedelta(minutes=15)
@@ -25,7 +26,7 @@ class LoginThrottle:
         row = self.db.get(LoginThrottleModel, self.identifier(email))
         if row is None or row.locked_until is None:
             return False
-        locked_until = self._aware(row.locked_until)
+        locked_until = as_utc(row.locked_until)
         return locked_until > datetime.now(UTC)
 
     def failure(
@@ -99,6 +100,3 @@ class LoginThrottle:
         if row is not None:
             self.db.delete(row)
 
-    @staticmethod
-    def _aware(value: datetime) -> datetime:
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value

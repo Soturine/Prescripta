@@ -110,15 +110,12 @@ export type CohortCriterion = {
     | "age"
     | "sex"
     | "drug_exposure"
-    | "medication_exposure"
     | "condition"
     | "measurement"
-    | "measurement_exists"
     | "procedure"
     | "visit"
     | "medication_concurrency"
     | "date_window"
-    | "date"
     | "demographic";
   operator: string;
   value?: string | number | string[] | number[] | null;
@@ -137,18 +134,12 @@ export type CohortGroup = {
   label?: string;
 };
 
-export type CohortDefinitionV1 = {
-  all: CohortCriterion[];
-  exclude: CohortCriterion[];
-};
-
-export type CohortDefinitionV2 = {
+export type CohortDefinition = {
   schema_version: "2";
   inclusion: CohortGroup;
   exclusion: CohortGroup;
 };
 
-export type CohortDefinition = CohortDefinitionV1 | CohortDefinitionV2;
 
 export type OutcomeDefinition = {
   id: string;
@@ -412,7 +403,6 @@ export type DataQualityRun = {
   data_snapshot_hash: string | null;
   terminology_snapshot: Record<string, unknown>;
   ruleset_version: string;
-  scope_status: string;
   status: string;
   summary: Record<string, unknown>;
   content_hash: string;

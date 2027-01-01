@@ -279,7 +279,7 @@ class StockService:
         ]
 
     def _audit(self, action: str, resource_id: int) -> None:
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.user,
             action=action,
             resource_type="stock",

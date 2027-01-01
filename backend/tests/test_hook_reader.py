@@ -70,7 +70,7 @@ def test_a_plain_order_is_read_whole() -> None:
     assert asked.allergies == ["Penicilina", "Dipirona"]
     assert (asked.conditions, asked.current_medications) == (None, None)
     dose = asked.medication_request
-    assert (dose.dose_mg, dose.frequency_per_day, dose.route) == (100, 3, "oral")
+    assert (dose.dose.amount, dose.dose.frequency_per_day, dose.dose.route) == (100, 3, "oral")
 
 
 @pytest.mark.parametrize(
@@ -216,7 +216,7 @@ def test_a_dose_that_is_not_plain_says_why(where: tuple[str, ...], value: Any, w
 @pytest.mark.parametrize(
     ("where", "value", "expected"),
     [
-        (("doseAndRate",), [{"doseQuantity": {"value": 0.5, "code": "mg"}}], {"dose_mg": 0.5}),
+        (("doseAndRate",), [{"doseQuantity": {"value": 0.5, "code": "mg"}}], {"amount": "0.5"}),
         (("timing", "repeat"), {"frequency": 2, "period": 1, "periodUnit": "d"},
          {"frequency_per_day": 2}),
         (("timing", "repeat"), {"frequency": 1, "period": 1, "periodUnit": "h"},
@@ -224,11 +224,13 @@ def test_a_dose_that_is_not_plain_says_why(where: tuple[str, ...], value: Any, w
         (("timing", "repeat"), {"period": 24, "periodUnit": "h"}, {"frequency_per_day": 1}),
         (("timing", "repeat"), {"frequency": 2, "period": 12, "periodUnit": "h"},
          {"frequency_per_day": 4}),
-        (("timing", "repeat", "boundsDuration"), {"value": 7, "code": "d"}, {"duration_days": 7}),
+        (("timing", "repeat", "boundsDuration"), {"value": 7, "code": "d"},
+         {"duration_value": "7", "duration_unit": "day"}),
     ],
 )  # fmt: skip
 def test_a_plain_dose_keeps_its_numbers(where: tuple[str, ...], value: Any, expected: Json) -> None:
-    dose = read(_changed(where, value)).orders[0].check.medication_request.model_dump()
+    request = read(_changed(where, value)).orders[0].check.medication_request
+    dose = request.dose.model_dump(mode="json")
     assert {name: dose[name] for name in expected} == expected
 
 

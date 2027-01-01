@@ -138,7 +138,7 @@ beforeEach(() => {
     canAny: (...capabilities: string[]) => capabilities.some((item) => allCapabilities.has(item)),
   });
   apiMocks.fetchDashboard.mockResolvedValue(dashboard);
-  apiMocks.fetchApiHealth.mockResolvedValue({ version: "0.8.7", database: "ok", ai_provider: "fallback" });
+  apiMocks.fetchApiHealth.mockResolvedValue({ version: "2.0.0", database: "ok", ai_provider: "fallback" });
   apiMocks.fetchPatients.mockResolvedValue([]);
   apiMocks.fetchUsers.mockResolvedValue([user]);
   apiMocks.createPatient.mockResolvedValue(patientFixture());

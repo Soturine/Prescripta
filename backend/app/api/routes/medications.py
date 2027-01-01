@@ -200,7 +200,7 @@ def review_counseling_summary(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Resumo de orientação não encontrado.",
         )
-    if payload.summary_id is not None and payload.summary_id != summary.id:
+    if payload.summary_id != summary.id:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Há um resumo mais novo. Atualize a página e revise o texto atual.",

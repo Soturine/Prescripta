@@ -68,11 +68,11 @@ class AlternativeService:
             envelope = evaluation.envelope
             status = (
                 PrescriptionStatus.BLOCKED
-                if envelope.legacy_status == PrescriptionStatus.BLOCKED
+                if envelope.prescription_status == PrescriptionStatus.BLOCKED
                 else PrescriptionStatus.ATTENTION
             )
             screening_alerts = [
-                finding.to_legacy_alert().to_dict()
+                finding.to_alert().to_dict()
                 for finding in envelope.findings
                 if finding.module != "dose_intelligence"
             ]

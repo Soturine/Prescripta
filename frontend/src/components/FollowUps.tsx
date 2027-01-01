@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n";
 import { fetchFollowUps, revokeCareTeam } from "../services/api";
 import { nothingToShow } from "../services/network";
-import { instantOf } from "../utils/formatters";
 
 /** Para a administração: quem mantém acesso a uma ficha entre atendimentos, e até quando. */
 export default function FollowUps() {
@@ -30,7 +29,7 @@ export default function FollowUps() {
           <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5" key={item.id}>
             <span>
               <strong className="block">{item.professional_name}</strong>
-              <span className="text-sm text-slate-600">{t("followUps.row", { patient: item.patient_name, date: day.format(instantOf(item.until)) })}</span>
+              <span className="text-sm text-slate-600">{t("followUps.row", { patient: item.patient_name, date: day.format(new Date(item.until)) })}</span>
             </span>
             <button
               aria-label={t("followUps.endFor", { professional: item.professional_name, patient: item.patient_name })}

@@ -1,25 +1,25 @@
-# Fluxos Clínicos
+# Fluxos clínicos
 
-## Checagem De Prescrição
+## Checagem de prescrição
 
-1. Selecione paciente e medicamento.
-2. Informe dose, frequencia, via e duracao.
-3. O backend monta `PrescriptionContextBundle` e `PatientKnowledgeBundle`.
-4. O motor calcula alertas deterministicos.
-5. A UI mostra visão clínica por padrão.
-6. Relatórios e IA explicativa podem ser acionados sem alterar decisão.
+1. Escolha paciente e medicamento.
+2. Informe a dose: quantidade, unidade, frequência, via e duração.
+3. O backend reúne o contexto do paciente e calcula os alertas.
+4. A tela mostra primeiro a visão clínica. Detalhes técnicos ficam recolhidos.
+5. Relatório e explicação podem ser pedidos sem alterar a decisão.
 
-## Histórico Do Paciente
+Veja [motor de risco](../clinical-rules/risk-engine.md) e [modo sem histórico](no-history-mode.md).
 
-O histórico longitudinal une documentos revisados, observacoes, medicamentos
-anteriores, importacoes aceitas, perfil funcional e eventos de protocolo.
+## Histórico do paciente
+
+A linha do tempo junta atendimentos, registros, documentos revisados, exames, importações aceitas e protocolos. Cada perfil vê os
+tipos que já pode ler. O [perfil funcional](patient-functional-profile.md) fica na ficha.
 
 ## Protocolos
 
-Protocolos sao versionados. Cada execução guarda protocolo, versão, contexto,
-passos, calculos, paciente selecionado, flags e relatório gerado.
+Protocolos são versionados. Cada execução guarda versão, contexto, passos, cálculos e relatório. Veja
+[protocolos rápidos](../protocols/emergency-protocols-architecture.md).
 
 ## Relatórios
 
-Relatórios usam bundles fechados, hash e metadados de IA/fallback. A narrativa
-pode ser assistida por IA, mas o conteudo decisorio vem do backend.
+O conteúdo vem do backend, com hash. A narrativa pode ser assistida por IA. Veja [relatórios](../reports/README.md).

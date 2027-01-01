@@ -22,6 +22,8 @@ test("páginas principais têm snapshots visuais estáveis @visual", async ({ pa
   test.skip(testInfo.project.name !== "desktop-chromium");
   // O dia de hoje muda a cada execução.
   await page.route("**/api/clinic/appointments?*", (route) => route.fulfill({ json: [] }));
+  // Outro teste deixa uma exceção clínica respondida.
+  await page.route("**/api/prescriptions/overrides", (route) => route.fulfill({ json: [] }));
   await login(page, "medico");
   await expect(page.getByText("Nenhum atendimento até o fim do dia.")).toBeVisible();
   await expect(page.locator(".page-enter")).toHaveCSS("opacity", "1");

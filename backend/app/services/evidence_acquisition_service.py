@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.version import APP_VERSION
 from app.database.models import (
     EvidenceAcquisitionRunModel,
     EvidenceSearchPlanModel,
@@ -20,7 +21,7 @@ from app.database.models import (
     UserModel,
 )
 from app.schemas.evidence_schema import EvidenceSourceCreate
-from app.schemas.research_v093_schema import EvidenceSearchPlanCreate
+from app.schemas.research_evidence_schema import EvidenceSearchPlanCreate
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 from app.services.evidence_gateway_governance import CACHE, GOVERNOR, POLICIES
@@ -251,7 +252,7 @@ class EvidenceAcquisitionService:
         body = self._json_request(
             "https://api.crossref.org/works",
             {"query": query, "rows": min(int(filters.get("limit", 20)), 50), "mailto": email},
-            headers={"User-Agent": f"Prescripta/0.9.3 (mailto:{email})"},
+            headers={"User-Agent": f"Prescripta/{APP_VERSION} (mailto:{email})"},
         )
         items = body.get("message", {}).get("items", [])
         results = [

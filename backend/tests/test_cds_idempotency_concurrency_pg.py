@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 
 from app.database.models import AuditEventModel, CDSIdempotencyModel, MedicationModel
 from app.domain.user import UserRole
+from tests.doses import mg
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "").startswith("postgresql"),
@@ -30,9 +31,7 @@ def _body(dose: int) -> dict:
         "patient": {"age": 40, "weight_kg": 70, "hypertension": False, "diabetes": False},
         "medication_request": {
             "active_ingredient": "concorrina",
-            "dose_mg": dose,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(dose, 1),
         },
         "allergies": [],
         "conditions": [],

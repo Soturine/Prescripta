@@ -6,6 +6,8 @@ import socket
 from dataclasses import dataclass
 from urllib.parse import urlsplit, urlunsplit
 
+from app.core.config import is_local_environment
+
 
 class UnsafeOutboundURLError(ValueError):
     pass
@@ -26,7 +28,6 @@ class ResolvedOutboundTarget:
     path: str = "/"
 
 
-_LOCAL_ENVIRONMENTS = {"local", "dev", "development", "test", "testing"}
 _LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 _ALTERNATIVE_IPV4 = re.compile(
     r"^(?:0x[0-9a-f]+|[0-9]+|(?:[0-9]+\.){1,3}[0-9]+)$", re.IGNORECASE
@@ -62,7 +63,7 @@ def resolve_outbound_url(
     if not raw or "\\" in raw or any(ord(character) < 32 for character in raw):
         raise UnsafeOutboundURLError("A URL externa possui formato não permitido.")
     parsed = urlsplit(raw)
-    local_environment = environment.strip().lower() in _LOCAL_ENVIRONMENTS
+    local_environment = is_local_environment(environment)
     local_mode = local_environment and allow_local_development
     allowed_schemes = {"http", "https"} if local_mode else {"https"}
     if parsed.scheme.casefold() not in allowed_schemes:

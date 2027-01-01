@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.models import PatientAccessGrantModel, PatientModel
@@ -79,7 +79,14 @@ class PatientRepository:
             statement = statement.where(
                 ObjectAuthorizationService(self.db).patient_scope(current_user)
             )
-        for patient in self.db.scalars(statement):
+        same = []
+        if data.birth_date is not None:
+            same.append(PatientModel.birth_date == data.birth_date)
+        if data.age is not None:
+            same.append(PatientModel.age == data.age)
+        if not same:
+            return None
+        for patient in self.db.scalars(statement.where(or_(*same))):
             same_name = normalize_text(patient.name) == normalized_name
             same_birth = patient.birth_date and patient.birth_date == data.birth_date
             same_age = data.age is not None and patient.age == data.age

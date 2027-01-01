@@ -2,9 +2,9 @@
 
 ## Objetivo e estrutura
 
-O menu mostra só o que a sua conta pode usar. A recepção, por exemplo, vê apenas **Agenda** e **Ajuda**.
+O menu mostra só o que a sua conta pode usar. A recepção, por exemplo, vê **Agenda**, **Portal do paciente**, **Financeiro** e **Ajuda**.
 
-A navegação agrupa tarefas em **Início**, **Cuidado e segurança**, **Evidência**, **Pesquisa**, **Governança** e **Ajuda**. Em telas estreitas, os destinos principais aparecem na barra inferior e o restante no menu.
+A navegação agrupa tarefas em **Início**, **Cuidado e segurança**, **Administração**, **Evidência**, **Pesquisa**, **Governança** e **Ajuda**. Em telas estreitas, os destinos principais aparecem na barra inferior e o restante no menu.
 
 ## Uso
 

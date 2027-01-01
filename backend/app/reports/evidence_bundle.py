@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
@@ -77,7 +76,7 @@ class ReportEvidenceBundleBuilder:
         prescription = dict(snapshot.get("prescription") or {})
         dose = dict(prescription.get("dose") or {})
         decision = dict(snapshot.get("decision") or {})
-        legacy = dict(snapshot.get("legacy_result") or {})
+        result = snapshot["result"]
         modules = dict(snapshot.get("modules") or {})
         source_payloads = list(decision.get("source_snapshot") or [])
         sources = [
@@ -109,7 +108,7 @@ class ReportEvidenceBundleBuilder:
         default_source_id = sources[0].source_id
         alerts = [
             self._alert_evidence(alert, default_source_id)
-            for alert in list(legacy.get("alerts") or [])
+            for alert in result["alerts"]
             if isinstance(alert, dict)
         ]
         daily_mass = dose.get("daily_mass_mg")
@@ -145,8 +144,8 @@ class ReportEvidenceBundleBuilder:
             generated_at=datetime.now(UTC),
             patient_context=patient_context,
             prescription_result=ReportPrescriptionResult(
-                risk_level=str(legacy.get("risk_level") or "unknown"),
-                status=str(legacy.get("status") or "unknown"),
+                risk_level=result["risk_level"],
+                status=result["status"],
                 medication_name=str(medication.get("brand_name") or audit.medication_name),
                 active_ingredient=medication.get("active_ingredient"),
                 commercial_name=medication.get("brand_name"),
@@ -483,10 +482,6 @@ class ReportEvidenceBundleBuilder:
         for source in sources:
             unique[source.source_id] = source
         return list(unique.values())
-
-    def _source_id(self, value: str) -> str:
-        normalized = re.sub(r"[^a-zA-Z0-9_]+", "_", value.strip().lower()).strip("_")
-        return normalized or "source"
 
     def _redact_secrets(self, details: dict[str, Any]) -> dict[str, Any]:
         redacted = {}

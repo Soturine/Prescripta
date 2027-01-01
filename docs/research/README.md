@@ -1,6 +1,6 @@
 # Research & RWE
 
-A v0.9.0 fecha o fluxo demonstrativo e sintético:
+O fluxo é demonstrativo e usa só dados sintéticos:
 
 `Pergunta → Estudo → Protocolo → Coorte → Qualidade dos dados → Plano de análise → Análise determinística → Resultados → Evidência/Proveniência → Pacote de pesquisa`.
 
@@ -14,7 +14,7 @@ detalhes técnicos, sem dominar o fluxo principal.
 - a DSL de coorte aceita apenas critérios, operadores e temporalidade allowlisted, sem SQL livre;
 - análises são determinísticas e descritivas: contagem, resumos numéricos/categóricos, prevalência,
   Table 1 e utilização de recursos;
-- incidência v0.9.2 exige pessoa-tempo explícito e positivo e permanece sintética/não validada;
+- incidência exige pessoa-tempo explícito e positivo e permanece sintética/não validada;
 - resultados e pacotes são aggregate-only e aplicam supressão de células com `N < 5`;
 - hashes de conteúdo excluem timestamps e outros campos voláteis;
 - Patient Journey exige estudo e eventos comprovadamente sintéticos e falha fechado nos demais casos;
@@ -30,6 +30,7 @@ ou validade epidemiológica automática.
 
 Detalhes: [modelo de estudo](study-model.md), [DSL de coorte](cohort-definition.md),
 [análises e pacote](analysis-and-package.md), [reprodutibilidade](reproducibility.md),
-[qualidade dos dados](data-quality.md) e [Copilot](research-copilot.md). Na v0.9.2, consulte também
+[qualidade dos dados](data-quality.md), [assistente](research-copilot.md),
 [comparações](comparative-analytics.md), [métodos](statistical-methods.md),
-[PSM](propensity-score.md), [IPTW](ipw.md) e [pressupostos causais](causal-assumptions.md).
+[PSM](propensity-score.md), [IPTW](ipw.md), [sensibilidade](sensitivity-analysis.md) e
+[pressupostos causais](causal-assumptions.md).

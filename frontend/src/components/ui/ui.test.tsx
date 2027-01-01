@@ -6,7 +6,6 @@ import Badge from "./Badge";
 import Modal from "./Modal";
 import StatusPanel from "./StatusPanel";
 import Tabs from "./Tabs";
-import Tooltip from "./Tooltip";
 
 describe("design system acessível", () => {
   it("combina texto e ícone no badge", () => {
@@ -46,10 +45,5 @@ describe("design system acessível", () => {
     expect(screen.getByRole("dialog", { name: "Revisar override" })).toHaveAttribute("open");
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  it("oferece descrição sem depender de hover", () => {
-    render(<Tooltip label="Explicação"><button type="button">Fonte</button></Tooltip>);
-    expect(screen.getByText("Explicação")).toBeInTheDocument();
   });
 });

@@ -17,7 +17,7 @@ import {
   fetchPharmacyInterventions,
   resolvePharmacyIntervention,
 } from "../services/api";
-import { formatDateTime, formatStatus, humanizeTechnicalValue } from "../utils/formatters";
+import { formatDateTime, formatStatus, translateCode } from "../utils/formatters";
 import { nothingToShow } from "../services/network";
 
 export default function Pharmacy() {
@@ -61,7 +61,7 @@ export default function Pharmacy() {
           {query.data?.map((item) => (
             <article className="surface-card overflow-hidden" key={item.id}>
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/70 p-5">
-                <div className="flex gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800"><MessageSquareWarning aria-hidden="true" className="h-5 w-5" /></span><div><h3 className="font-bold">{humanizeTechnicalValue(item.intervention_type)}</h3><p className="mt-1 text-xs text-slate-500">{t("pharmacy.version", { version: item.version })}</p></div></div>
+                <div className="flex gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800"><MessageSquareWarning aria-hidden="true" className="h-5 w-5" /></span><div><h3 className="font-bold">{translateCode("interventionType", item.intervention_type)}</h3><p className="mt-1 text-xs text-slate-500">{t("pharmacy.version", { version: item.version })}</p></div></div>
                 <Badge tone={item.status === "resolved" ? "success" : item.priority === "urgent" ? "danger" : "warning"}>{formatStatus(item.status)}</Badge>
               </div>
               <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_15rem]">

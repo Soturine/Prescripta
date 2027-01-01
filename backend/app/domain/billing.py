@@ -88,12 +88,6 @@ def signed_by_stripe(header: str, body: bytes, secret: str, now: float) -> bool:
     )
 
 
-def signed_by_asaas(token: str, secret: str) -> bool:
-    """O Asaas não assina o corpo: devolve o token combinado no cabeçalho `asaas-access-token`."""
-
-    return bool(secret) and hmac.compare_digest(token.encode(), secret.encode())
-
-
 def _object(body: bytes) -> dict[str, Any]:
     try:
         value = json.loads(body)
@@ -120,17 +114,6 @@ def read_stripe(body: bytes) -> Notice:
     item = _dict(_dict(event.get("data")).get("object"))
     known = item.get("object") == "subscription"
     return Notice(event_id, kind, _word(item.get("id")) if known else None)
-
-
-def read_asaas(body: bytes) -> Notice:
-    event = _object(body)
-    event_id, kind = _word(event.get("id")), _word(event.get("event"))
-    if "subscription" in event:
-        reference = _dict(event["subscription"]).get("id")
-    else:
-        # Só a cobrança que nasceu de uma assinatura traz este campo.
-        reference = _dict(event.get("payment", {})).get("subscription")
-    return Notice(event_id, kind, _word(reference) if reference else None)
 
 
 # Acesso e período -----------------------------------------------------------------------------

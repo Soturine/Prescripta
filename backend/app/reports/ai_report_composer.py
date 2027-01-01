@@ -36,7 +36,7 @@ RESERVED_AI_OUTPUT_FIELDS = {
 
 
 def prompt_version_for(report_type: str) -> str:
-    return PROMPT_VERSIONS.get(report_type, "report_generic_v0.8.1")
+    return PROMPT_VERSIONS.get(report_type, "report_generic_v1")
 
 
 class AIReportComposer:
