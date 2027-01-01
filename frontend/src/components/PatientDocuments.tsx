@@ -27,6 +27,7 @@ import ReleaseButton from "./portal/ReleaseButton";
 import Badge from "./ui/Badge";
 import StatusPanel from "./ui/StatusPanel";
 import { nothingToShow } from "../services/network";
+import { instantOf } from "../utils/formatters";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PREGNANCY = "pregnancy_or_lactation";
@@ -291,7 +292,7 @@ function DocumentRow({ document, patientId, open, extracting, readingScans, canM
           <h3 className="font-bold text-ink">{document.title}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
             <Badge tone={tone}>{t(`documents.status.${status}`, { defaultValue: t("documents.status.reviewed") })}</Badge>
-            <span>{new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(document.uploaded_at))}</span>
+            <span>{new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(instantOf(document.uploaded_at))}</span>
             {document.file ? <span>{t("documents.pages", { count: document.file.pages_total })}</span> : null}
           </p>
           {scans && !document.scans?.available ? (

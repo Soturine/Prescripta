@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { selectLocale } from "../i18n";
-import { formatAuditAction, formatDose, formatRisk, formatRole, formatStatus, joinList, splitList } from "./formatters";
+import { formatAuditAction, formatDateTime, formatDose, formatRisk, formatRole, formatStatus, instantOf, joinList, splitList } from "./formatters";
 
 describe("formatadores de domínio", () => {
   beforeEach(async () => {
@@ -44,5 +44,23 @@ describe("formatDose sem ambiguidade (NEW-14)", () => {
     expect(formatDose(0.0625)).toBe("0.0625 mg");
     expect(formatDose(1200.5)).toBe("1200.5 mg");
     await i18n.changeLanguage("pt-BR");
+  });
+});
+
+describe("instante sem fuso", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it("é UTC, e não a hora local de quem olha", () => {
+    vi.stubEnv("TZ", "America/Sao_Paulo");
+    expect(new Date("2027-01-01T12:00:00").getTimezoneOffset()).toBe(180);
+    expect(instantOf("2027-04-01T02:20:00").toISOString()).toBe("2027-04-01T02:20:00.000Z");
+    expect(instantOf("2027-04-01T02:20:00.123456").getUTCHours()).toBe(2);
+    expect(formatDateTime("2027-04-01T02:20:00")).toBe(formatDateTime("2027-04-01T02:20:00Z"));
+  });
+
+  it("com fuso escrito, ou só com o dia, fica como está", () => {
+    expect(instantOf("2027-04-01T02:20:00-03:00").toISOString()).toBe("2027-04-01T05:20:00.000Z");
+    expect(instantOf("2027-04-01T02:20:00+00:00").toISOString()).toBe("2027-04-01T02:20:00.000Z");
+    expect(instantOf("2027-04-01").toISOString()).toBe("2027-04-01T00:00:00.000Z");
   });
 });
