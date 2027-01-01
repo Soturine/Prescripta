@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- Run `python -m app.cli.database`. Going back to v1.8.0 ends the notices and drops their queue. Nothing else changes.
+- `PRESCRIPTA_WEBHOOK_HOSTS` is new and optional. Empty, no notice leaves the installation.
+- If another server or a CDN sits in front of the interface, keep the `Cache-Control` that comes from the image.
+
+### Added
+
+- The interface and the patient portal install as an app, each clinic with its own. Nothing about patients is kept on the
+  device, and there is no offline use of records.
+- Signed notices to connected systems when a patient or an import changes. They carry a reference, never the data.
+- Packs of record templates: one JSON file, checked field by field, that enters as drafts. No code from others runs here.
+- Ctrl+K goes straight to a screen or a patient, among those the menu already offers.
+- A panel on the home page with who is left to see today and the drafts to sign.
+- The schedule remembers the location and whether you use day, week or list. It never remembers a search or a filter.
+
+### Changed
+
+- English and Spanish load only when chosen, which takes about 57 kB off the first visit.
+
+### Fixed
+
+- An action asked without a connection was kept and sent on its own when the network came back, even from another screen.
+  Now it fails at once and waits for you to ask again.
+- Losing the network in the middle of an action replaced nine screens with an error and lost what was being typed.
+- Losing the network showed "you do not have access" on patient records.
+- A screen that failed to load left the page blank. It now says so and offers to try again.
+- The keyboard lost its place when a window was closed.
+- The interface served its files without the security headers of the page, and kept the theme script for a week after an
+  upgrade.
+
 ## [1.8.0] - 2026-12-31
 
 ### Upgrade notes

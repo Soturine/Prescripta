@@ -106,7 +106,8 @@ São mais de 1.800 testes no backend, 308 na interface e 77 no navegador, repeti
 
 ## O que tem dentro
 
-A interface funciona em português e inglês, em tema claro e escuro, no computador e no celular.
+A interface funciona em português, inglês e espanhol, em tema claro e escuro, no computador e no celular. Ela se instala como
+aplicativo sem guardar paciente nem agenda no aparelho.
 O estado real de cada função, com o limite e o teste que a cobre, está na
 [matriz de capacidades](docs/product/capability-matrix.md).
 

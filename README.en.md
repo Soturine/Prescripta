@@ -68,7 +68,7 @@ All names below are made up.
 
 ### The three screens that tell the story
 
-The interface also works in English; these captures are in Portuguese.
+The interface also works in English and Spanish; these captures are in Portuguese.
 
 **1. The letter is read, and a person chooses what to accept.** Each item shows its source sentence and page.
 
@@ -110,7 +110,8 @@ There are more than 1,800 backend tests, 308 interface tests and 77 browser test
 
 ## What is inside
 
-The interface works in Portuguese and English, in light and dark themes, on desktop and mobile.
+The interface works in Portuguese, English and Spanish, in light and dark themes, on desktop and mobile. It installs as an
+app without keeping patients or schedules on the device.
 The real state of each feature, with its limit and the test that covers it, is in the
 [capability matrix](docs/product/capability-matrix.md). Guides are in Portuguese.
 

@@ -110,6 +110,10 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Português, inglês e espanhol, tema claro e escuro | Disponível | Texto das regras, relatórios e documentação completa só em português | `i18n.test.tsx`, `check_i18n_catalogs.mjs` |
 | País da organização, documentos e moeda | Disponível | Perfis de BR, ES e EUA, sem revisão profissional; catálogo só do Brasil | `test_countries.py`, `test_spanish_practice.py`, ADR 046 |
 | Conexões de outros sistemas, por prazo e com aprovação | Disponível | Só vê o que a pessoa vê | `test_connections.py`, E2E `connections.spec.ts`, ADR 047 |
+| Avisos assinados para outros sistemas | Disponível | Só a referência; endereços liberados por quem opera; sem teste com terceiros | `test_webhooks.py`, E2E `connections.spec.ts`, ADR 050 |
+| Pacotes de modelos de registro | Disponível | Entram como rascunho; sem assinatura do autor | `test_template_packs.py`, ADR 053 |
+| Aplicativo instalável | Disponível | Não funciona sem rede; sem loja; não testado em aparelho físico | E2E `installable.spec.ts`, ADR 051 |
+| Consulta ou registro sem conexão | Não existe | De propósito: dado de saúde não fica no aparelho | ADR 051 |
 | Saída em FHIR R4 | Parcial | Quatro recursos, só leitura e envio para revisão; sem perfis nacionais | [Conectar](../interoperability/connecting.md) |
 | CDS Hooks 2.0, `order-sign` | Parcial | Só com cliente simulado; catálogo do Brasil | `test_connections.py` |
 | Busca em outro prontuário por SMART | Experimental | Só no modo local | `test_smart_launch.py`, ADR 048 |

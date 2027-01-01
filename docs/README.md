@@ -54,7 +54,8 @@ ser usado em atendimento real.
   [métodos](research/statistical-methods.md) e [guia por tarefa](user-guide/research/README.md)
 - **IA:** [configuração](ai/provider-configuration.md), [Task Router](ai/task-router.md),
   [provenance](ai/ai-provenance.md) e [workflows governados](ai/agentic-research-workflows.md)
-- **Interoperabilidade:** [conectar outro sistema](interoperability/connecting.md), [arquitetura](interoperability/architecture.md),
+- **Interoperabilidade:** [conectar outro sistema](interoperability/connecting.md),
+  [estender sem alterar o código](interoperability/extending.md), [arquitetura](interoperability/architecture.md),
   [FHIR delimitado](interoperability/fhir-mapping.md),
   [reconciliação](interoperability/clinical-reconciliation.md) e
   [OMOP parcial](architecture/terminology-and-omop-v091.md)

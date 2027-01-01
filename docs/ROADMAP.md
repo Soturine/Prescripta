@@ -131,6 +131,13 @@ demonstrativa enquanto não existir validação independente.
 - entregue: ensaio com HTTPS, cópia cifrada e restauração medida, monitoramento e imagem sem a análise estatística;
 - entregue: transferência de uma organização entre instalações.
 
+## v1.9.0 — No telefone e em extensões
+
+- entregue: instalação como aplicativo, sem paciente nem agenda guardados no aparelho, e o porquê de não haver aplicativo nativo;
+- entregue: sem conexão, a ação falha na hora em vez de sair sozinha depois;
+- entregue: avisos assinados para outros sistemas e pacotes de modelos sem código;
+- entregue: ir direto a uma tela ou paciente pelo teclado e o quadro do que falta hoje.
+
 ## Próximos passos possíveis
 
 Em ordem de valor. Nenhum tem data.
@@ -139,7 +146,6 @@ Em ordem de valor. Nenhum tem data.
    catálogo que diferem dela. Identidade oficial não cria regra clínica.
 2. **Revisão por especialistas** das regras de idade, dose e psicotrópicos.
 3. **OMOP CDM 5.5** e execução de DQD e Achilles sobre a base sintética.
-4. **Aplicativo instalável** no celular e no computador, sem guardar dado de saúde no aparelho.
 
 ## Caminho para operar com vários clientes
 

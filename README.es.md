@@ -110,7 +110,8 @@ Son más de 1800 pruebas en el backend, 308 en la interfaz y 77 en el navegador,
 
 ## Qué incluye
 
-La interfaz funciona en portugués, inglés y español, en tema claro y oscuro, en el ordenador y en el móvil.
+La interfaz funciona en portugués, inglés y español, en tema claro y oscuro, en el ordenador y en el móvil. Se instala
+como aplicación sin guardar pacientes ni agenda en el dispositivo.
 El estado real de cada función, con su límite y la prueba que la cubre, está en la
 [matriz de capacidades](docs/product/capability-matrix.md). Las [guías esenciales](docs/es/README.md) están en español; el
 resto de la documentación está en portugués.

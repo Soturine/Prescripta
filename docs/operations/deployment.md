@@ -37,6 +37,24 @@ pagamento simulado e SMART de teste.
 - nenhuma porta da API, da interface ou do banco publicada além da do proxy;
 - sem registro do endereço pedido, que pode trazer o número de um paciente.
 
+## Avisos para outros sistemas
+
+Só funcionam se você ligar. `PRESCRIPTA_WEBHOOK_HOSTS` lista os endereços para onde a instalação pode enviar, e um processo à parte
+faz a entrega:
+
+```bash
+PRESCRIPTA_WEBHOOK_HOSTS=ehr.exemplo.org docker compose --profile webhooks up -d
+```
+
+Esse processo precisa sair para a internet; a API não precisa. Libere na rede só os mesmos endereços. Se ele parar, a fila espera no
+banco e nada se perde. [Como quem recebe confere a assinatura](../interoperability/connecting.md).
+
+## O que a interface serve
+
+O Nginx da imagem manda os cabeçalhos de segurança em todos os arquivos e deixa guardar por um ano só o que tem o conteúdo no nome, em
+`/assets/`. O resto é conferido a cada visita, e por isso uma versão nova aparece no próximo carregamento. Se você puser outro
+servidor ou uma CDN na frente, mantenha o `Cache-Control` que vem da imagem, principalmente em `/sw.js`.
+
 ## Configuração
 
 Tudo entra por variável de ambiente; [.env.example](../../.env.example) lista cada uma. Fora do modo local são obrigatórias

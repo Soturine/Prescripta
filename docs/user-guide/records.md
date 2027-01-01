@@ -38,6 +38,10 @@ Cada pessoa vê os tipos que o próprio perfil lê. O rodapé da lista diz quais
 Quem administra abre **Modelos de registro**, começa por um modelo pronto ou cria o seu, e publica. A versão nova vale
 para os próximos registros. Os modelos prontos ainda não passaram por revisão de especialista.
 
+**Pacotes de modelos** traz modelos de um arquivo que outra pessoa preparou, e **Exportar modelos** cria esse arquivo com os seus. O que
+chega entra como rascunho: leia e publique um por um. O arquivo nunca leva registros de pacientes. Veja
+[como montar um pacote](../interoperability/extending.md).
+
 O prazo de guarda começa vazio porque muda por profissão e por lei. O sistema mostra o prazo e nunca apaga sozinho.
 
 Se alguém da psicologia sair, a administração transfere a guarda dos registros restritos para outra pessoa da psicologia,

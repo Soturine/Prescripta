@@ -640,3 +640,44 @@ opera a instalação lista os endereços permitidos; a administração só escol
 
 Consequência: há uma leitura a mais por mudança. Em troca, um aviso extraviado não conta nada além de um número de cadastro, e a
 revogação vale também para o que já estava na fila.
+
+## ADR 051 — O aplicativo se instala pelo navegador e não funciona sem rede
+
+Contexto: recepção e paciente usam o telefone. As opções eram a própria página instalável, um aplicativo em Expo/React Native, um
+programa de mesa em Tauri, e qualquer uma delas guardando dados para uso sem conexão.
+
+| Opção | Ganho | Custo |
+| --- | --- | --- |
+| Página instalável | Ícone, janela própria e o mesmo código, com a mesma permissão conferida no servidor | Sem loja, e o convite de instalação depende do navegador |
+| Expo/React Native | Loja, câmera e avisos nativos | Segunda interface inteira para manter, contas de loja, assinatura e teste em aparelho físico |
+| Tauri | Arquivos e impressoras da máquina | Instalador assinado e atualização por sistema, sem necessidade conhecida hoje |
+| Dados no aparelho | Consultar sem rede | Dado de saúde em telefone perdido ou compartilhado, acesso revogado que continua valendo ali e decisão com dado velho |
+
+Decisão: só a página instalável. O service worker guarda três arquivos, a página de aviso e o ícone, e nunca uma resposta da API nem
+uma tela. Sem rede, a pessoa vê que está sem rede. Aplicativo nativo volta à mesa quando alguém precisar de algo que o navegador não
+faz, com contas de loja e aparelhos para testar.
+
+Consequência: quem perde a conexão para de trabalhar no sistema e volta ao papel, o que um serviço de saúde já precisa ter previsto.
+Trocar a versão no servidor basta: ninguém fica com uma tela antiga guardada.
+
+## ADR 052 — Sem conexão, a ação falha na hora
+
+Contexto: a biblioteca de dados da interface guardava em memória o que fosse pedido sem conexão e enviava quando a rede voltasse. A
+pessoa podia já estar em outra tela, com outro paciente, quando a assinatura ou o cancelamento saísse.
+
+Decisão: o pedido sempre tenta e falha. A tela diz que não deu, mantém o que foi digitado e espera a pessoa pedir de novo. Ao voltar a
+rede, o que está aberto é relido. Falha de rede nunca é mostrada como falta de permissão, e recusa do servidor tira o dado da tela.
+
+Consequência: é preciso clicar outra vez. Nada é gravado sem alguém olhando.
+
+## ADR 053 — Extensão é arquivo ou outro sistema, nunca código
+
+Contexto: clínicas querem formulários próprios, e fabricantes querem acrescentar funções. Um plugin com código dentro da aplicação
+enxergaria o que a aplicação enxerga, de todas as clínicas.
+
+Decisão: há duas formas de estender. O **pacote** é um arquivo JSON com modelos de registro, versão de formato e licença; o servidor
+confere cada campo, recusa o que não conhece e cria só rascunhos, que uma pessoa da administração publica. A **conexão** é um sistema à
+parte, com escopo, prazo, aprovação e avisos assinados. Nenhum código de terceiro roda no servidor nem no navegador.
+
+Consequência: quem quer uma função nova escreve um sistema que usa a API. A API publicada é o contrato, e a CI recusa mudança que
+quebre quem já usa.
