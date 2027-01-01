@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from test_organizations import Person, _code, clinic_admin, operator  # noqa: F401  (fixtures)
 
+from app.cli.subscriptions import check_all
 from app.core.config import settings, validate_runtime_settings
 from app.database.billing_models import (
     BillingEventModel,
@@ -305,6 +306,26 @@ def test_the_reconciliation_finds_a_subscription_nobody_was_told_about(shop: Sho
 
 
 # Trocar, atrasar e cancelar -------------------------------------------------------------------
+
+
+def test_the_scheduled_check_finds_it_without_anybody_asking(shop: Shop, monkeypatch) -> None:
+    url = _ok(shop.checkout())["url"]
+    SimulatedProvider(shop.db).pay_checkout(url.rsplit("/", 1)[1])
+    shop.db.commit()
+    shop.admin.get("/api/subscription")
+    assert shop.read()["subscription"] is None
+    saved = []
+    monkeypatch.setattr(shop.db, "commit", lambda: saved.append(shop.db.flush()))
+    result = check_all(shop.db)
+    assert (result.checked, result.changed, result.unavailable) == (1, 1, 0)
+    # Uma organização por transação: a consulta à rede de uma não trava as outras.
+    assert len(saved) > shop.db.scalar(select(func.count()).select_from(InstitutionModel))
+    assert shop.organization().plan == "practice"
+
+
+def test_the_scheduled_check_does_nothing_with_billing_off(shop: Shop, monkeypatch) -> None:
+    monkeypatch.setattr(billing_providers, "settings", replace(settings, billing_provider="off"))
+    assert check_all(shop.db) is None
 
 
 def test_who_owes_can_pay_the_open_invoice(shop: Shop) -> None:

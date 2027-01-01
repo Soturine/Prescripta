@@ -57,6 +57,14 @@ vale no próximo período, e até lá dá para desistir em **Continuar no plano 
 abertas, e corrige o que um aviso perdido deixou para trás. A tela também lista os avisos recebidos, quantas vezes cada um se repetiu e o que não foi
 reconhecido. O conteúdo do aviso não fica guardado.
 
+Para conferir sem depender de ninguém, deixe este comando rodando na pasta `backend`, ou agende sem `--every`:
+
+```bash
+python -m app.cli.subscriptions --every 3600
+```
+
+Cada organização é conferida em uma transação própria. Repetir não muda nada.
+
 ## Aviso do fornecedor
 
 `POST /api/billing/webhooks/{fornecedor}`, com `simulated` ou `stripe` no lugar do fornecedor e até 100 kB. A assinatura é conferida sobre o corpo exato, com horário de
@@ -97,5 +105,4 @@ O código recusa a chave de produção de propósito. Antes de mudar isso:
 2. um ciclo completo em modo de teste: contratar, renovar, atrasar, trocar, cancelar e perder um aviso. O Mercado Pago ficou de
    fora porque a página oficial lida não define o texto assinado;
 3. nota fiscal do serviço, cancelamento e reembolso conforme a lei do país;
-4. preços definidos por quem opera;
-5. uma tarefa periódica que chame a conferência.
+4. preços definidos por quem opera.

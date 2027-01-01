@@ -6,7 +6,7 @@ Nem a volta da página de pagamento nem o conteúdo de um aviso mudam alguma coi
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime
 
 from sqlalchemy import select
@@ -585,8 +585,11 @@ class SubscriptionPlatform:
     def events(self):
         return select(BillingEventModel).order_by(BillingEventModel.id.desc())
 
-    def reconcile(self) -> ReconciliationRead:
-        """Consulta tudo de novo: cobre aviso perdido e aviso que chegou com o fornecedor fora."""
+    def reconcile(self, commit: Callable[[], None] = lambda: None) -> ReconciliationRead:
+        """Consulta tudo de novo: cobre aviso perdido e aviso que chegou com o fornecedor fora.
+
+        `commit` solta a trava de cada organização antes de passar à seguinte.
+        """
 
         provider, checked, changed, unavailable = provider_for(self.db), 0, 0, 0
         for institution in self._institutions():
@@ -598,6 +601,7 @@ class SubscriptionPlatform:
                     unavailable += 1
                     continue
                 checked, changed = checked + seen, changed + moved
+                commit()
         notices = SubscriptionNotices(self.db)
         for event in self.db.scalars(
             select(BillingEventModel)
@@ -608,6 +612,7 @@ class SubscriptionPlatform:
             before = self.db.info.get("tenancy", {}).get("institution_id")
             notices.handle(provider, event)
             declare(self.db, institution_id=before or None)
+            commit()
         self._audit("platform.billing.reconciled", "all")
         return ReconciliationRead(checked=checked, changed=changed, unavailable=unavailable)
 
