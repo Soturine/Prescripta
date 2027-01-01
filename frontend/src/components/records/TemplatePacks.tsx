@@ -11,7 +11,9 @@ import FormField from "../FormField";
 function read(text: string): TemplatePack | null {
   try {
     const found = JSON.parse(text) as TemplatePack | null;
-    return found?.format === "prescripta.pack/1" && Array.isArray(found.templates) ? found : null;
+    if (found?.format !== "prescripta.pack/1" || !Array.isArray(found.templates)) return null;
+    const shown: unknown[] = [found.name, found.version, found.publisher, found.license, found.description ?? "", ...found.templates.map((item) => item?.title)];
+    return shown.every((text) => typeof text === "string") ? found : null;
   } catch {
     return null;
   }

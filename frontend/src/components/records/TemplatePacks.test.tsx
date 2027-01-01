@@ -30,7 +30,7 @@ it("mostra o que o arquivo traz antes de qualquer envio", async () => {
   expect(screen.queryByText("Primeira consulta")).toBeNull();
 });
 
-it.each(["não é json", "[]", JSON.stringify({ ...pack, format: "outro/9" }), JSON.stringify({ ...pack, templates: "x" })])("arquivo que não é pacote não chega ao servidor: %s", async (content) => {
+it.each(["não é json", "[]", JSON.stringify({ ...pack, format: "outro/9" }), JSON.stringify({ ...pack, templates: "x" }), JSON.stringify({ ...pack, templates: [null] }), JSON.stringify({ ...pack, name: { pt: "x" } })])("arquivo que não é pacote não chega ao servidor: %s", async (content) => {
   show();
   choose(content);
   expect(await screen.findByRole("alert")).toHaveTextContent("não é um pacote");

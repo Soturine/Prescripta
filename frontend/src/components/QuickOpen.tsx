@@ -2,11 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { KeyRound, Search, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { APP_ROUTES, routeAllowed } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
 import { fetchPatients } from "../services/api";
+import { leavingIsGuarded } from "../hooks/useUnsavedWork";
 import { plain } from "../utils/plain";
 import Modal from "./ui/Modal";
 
@@ -42,6 +43,7 @@ function Chooser({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const { can, canAny, user } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const listId = useId();
   const [text, setText] = useState("");
   const [position, setPosition] = useState(0);
@@ -67,7 +69,7 @@ function Chooser({ onClose }: { onClose: () => void }) {
 
   const choose = (to: string) => {
     onClose();
-    void navigate(to);
+    if (to !== pathname && !leavingIsGuarded(to)) void navigate(to);
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];

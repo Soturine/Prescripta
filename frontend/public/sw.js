@@ -1,7 +1,8 @@
 /* global self, caches, fetch, Request, URL */
 // Só existe para haver uma página que explica a falta de conexão. Telas, respostas da API e dados de
 // pacientes nunca são guardados: o que não veio do servidor agora não aparece.
-const CACHE = "prescripta-offline-1";
+// O build troca "dev" pela soma destes arquivos: se um deles muda, os aplicativos instalados percebem.
+const CACHE = "prescripta-offline-dev";
 const FILES = ["/offline.html", "/offline.js", "/icons/app-192.png"];
 
 self.addEventListener("install", (event) => {

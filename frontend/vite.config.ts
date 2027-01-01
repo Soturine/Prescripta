@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Connect, type Plugin } from "vite";
@@ -13,8 +17,20 @@ const sameAddressesAsNginx: Plugin = {
   configurePreviewServer: (server) => void server.middlewares.use(portalManifest),
 };
 
+const offlineVersion: Plugin = {
+  name: "prescripta-offline-version",
+  apply: "build",
+  writeBundle({ dir }) {
+    const worker = join(dir!, "sw.js");
+    const source = readFileSync(worker, "utf8");
+    const files = [...source.matchAll(/"(\/[^"]+\.\w+)"/g)].map(([, name]) => readFileSync(join(dir!, name)));
+    const sum = files.reduce((hash, file) => hash.update(file), createHash("sha256")).digest("hex").slice(0, 8);
+    writeFileSync(worker, source.replace("prescripta-offline-dev", `prescripta-offline-${sum}`));
+  },
+};
+
 export default defineConfig({
-  plugins: [tailwindcss(), react(), sameAddressesAsNginx],
+  plugins: [tailwindcss(), react(), sameAddressesAsNginx, offlineVersion],
   server: {
     port: 5173,
   },

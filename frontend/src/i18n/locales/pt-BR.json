@@ -4607,10 +4607,13 @@
       "connection_ended": "A conexão já tinha terminado.",
       "too_old": "O aviso ficou velho demais.",
       "no_access": "A conexão não pode ver isso.",
-      "repeated": "Um aviso mais novo ocupou o lugar."
+      "repeated": "Um aviso mais novo ocupou o lugar.",
+      "redirected": "O outro sistema mandou para outro endereço. Informe o endereço final.",
+      "not_approved": "A conexão ainda espera aprovação.",
+      "not_chosen": "Este aviso foi desligado antes do envio."
     },
     "errors": {
-      "address_invalid": "Use um endereço https, sem senha, parâmetros ou porta própria.",
+      "address_invalid": "Use um endereço https, sem senha, parâmetros, espaços, acentos ou porta própria.",
       "address_not_allowed": "Este endereço não foi liberado por quem opera a instalação.",
       "event_above_connection": "A conexão não pode ler o que este aviso anuncia.",
       "not_active": "Esta conexão já terminou.",

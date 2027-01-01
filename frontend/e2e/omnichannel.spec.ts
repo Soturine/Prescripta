@@ -12,7 +12,7 @@ function localNow(offsetMinutes: number) {
   return { day: text.slice(0, 10), time: text.slice(11, 16) };
 }
 
-test("recepção no telefone e medicina no computador veem o mesmo atendimento, mesmo com a rede caindo", async ({ browser, page }) => {
+test("recepção no telefone e fisioterapia no computador veem o mesmo atendimento, mesmo com a rede caindo", async ({ browser, page }) => {
   test.setTimeout(120_000);
   const start = localNow(6);
   test.skip(start.day !== localNow(0).day, "a jornada precisa caber no mesmo dia local");
@@ -33,7 +33,7 @@ test("recepção no telefone e medicina no computador veem o mesmo atendimento, 
   await booking.getByLabel(/Encaixe fora/).check();
   await booking.getByLabel("Dia", { exact: true }).fill(start.day);
   await booking.getByLabel("Hora", { exact: true }).fill(start.time);
-  await booking.getByLabel("Profissional").last().selectOption({ label: "Médico geral demo" });
+  await booking.getByLabel("Profissional").last().selectOption({ label: "Fisioterapia demonstração" });
   await booking.getByRole("button", { name: "Marcar horário" }).tap();
   await expect(reception.getByText(/^Horário marcado:/)).toBeVisible();
 
@@ -62,7 +62,7 @@ test("recepção no telefone e medicina no computador veem o mesmo atendimento, 
   expect((await new AxeBuilder({ page: reception }).analyze()).violations).toEqual([]);
   await context.close();
 
-  await login(page, "medico");
+  await login(page, "fisioterapia");
   const today = page.getByRole("list", { name: "Ainda hoje" });
   await expect(today.getByRole("listitem").filter({ hasText: start.time })).toContainText("Chegou");
   await page.keyboard.press("Control+k");

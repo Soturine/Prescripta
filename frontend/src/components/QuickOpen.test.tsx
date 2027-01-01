@@ -1,8 +1,10 @@
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
 
+import { useUnsavedWork } from "../hooks/useUnsavedWork";
 import { testOrganization } from "../test/organization";
 import QuickOpen from "./QuickOpen";
 
@@ -12,7 +14,7 @@ vi.mock("../services/api", () => ({ fetchPatients: mocks.fetchPatients }));
 
 const Here = () => <output>{useLocation().pathname}</output>;
 
-function show(capabilities: string[], organization = testOrganization) {
+function show(capabilities: string[], organization = testOrganization, extra: ReactNode = null) {
   mocks.useAuth.mockReturnValue({
     user: { organization },
     can: (...wanted: string[]) => wanted.every((item) => capabilities.includes(item)),
@@ -20,7 +22,7 @@ function show(capabilities: string[], organization = testOrganization) {
   });
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter><QuickOpen /><Here /></MemoryRouter>
+      <MemoryRouter><QuickOpen /><Here />{extra}</MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -78,4 +80,20 @@ it("as setas dão a volta e o texto não fica para a próxima vez", () => {
   fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
   open();
   expect(screen.getByRole("combobox")).toHaveValue("");
+});
+
+it.each([
+  ["salva antes de sair", () => Promise.resolve(), "/medications"],
+  ["fica se não conseguir salvar", () => Promise.reject(new Error("sem rede")), "/"],
+  ["fica se a pessoa não quiser perder o texto", undefined, "/"],
+])("com texto por salvar: %s", async (_, store, ends) => {
+  vi.spyOn(window, "confirm").mockReturnValue(false);
+  const save = store && vi.fn(store);
+  const Writing = () => { useUnsavedWork(true, save); return null; };
+  show(["medication.read"], testOrganization, <Writing />);
+  open();
+  fireEvent.click(screen.getByRole("option", { name: "Medicamentos" }));
+  if (save) await waitFor(() => expect(save).toHaveBeenCalledOnce());
+  else expect(window.confirm).toHaveBeenCalledOnce();
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(ends));
 });

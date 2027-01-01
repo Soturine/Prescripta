@@ -21,5 +21,6 @@ export function nothingToShow(query: { data: unknown; error: unknown }) {
 /** O servidor respondeu que não, o que é diferente de ele não ter respondido. */
 export function refused(error: unknown) {
   const status = isAxiosError(error) ? error.response?.status : undefined;
-  return status !== undefined && status < 500;
+  // 408 e 429 são passageiros: pedir de novo resolve.
+  return status !== undefined && status < 500 && status !== 408 && status !== 429;
 }

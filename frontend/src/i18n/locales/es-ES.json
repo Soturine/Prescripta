@@ -4607,10 +4607,13 @@
       "connection_ended": "La conexión ya había terminado.",
       "too_old": "El aviso quedó demasiado antiguo.",
       "no_access": "La conexión no puede ver esto.",
-      "repeated": "Un aviso más reciente ocupó su lugar."
+      "repeated": "Un aviso más reciente ocupó su lugar.",
+      "redirected": "El otro sistema envió a otra dirección. Indique la dirección final.",
+      "not_approved": "La conexión todavía espera aprobación.",
+      "not_chosen": "Este aviso se desactivó antes del envío."
     },
     "errors": {
-      "address_invalid": "Use una dirección https, sin contraseña, parámetros ni puerto propio.",
+      "address_invalid": "Use una dirección https, sin contraseña, parámetros, espacios, acentos ni puerto propio.",
       "address_not_allowed": "Quien opera la instalación no permitió esta dirección.",
       "event_above_connection": "La conexión no puede leer lo que este aviso anuncia.",
       "not_active": "Esta conexión ya terminó.",
@@ -4620,15 +4623,15 @@
     }
   },
   "packs": {
-    "title": "Paquetes de modelos",
-    "hint": "Un paquete es un archivo con modelos listos, hecho aquí o en otra clínica. No lleva código y los modelos entran como borrador.",
+    "title": "Paquetes de plantillas",
+    "hint": "Un paquete es un archivo con plantillas listas, hecho aquí o en otra clínica. No lleva código y las plantillas entran como borrador.",
     "file": "Archivo del paquete",
-    "invalid": "Este archivo no es un paquete de modelos de Prescripta, o es de una versión más nueva.",
+    "invalid": "Este archivo no es un paquete de plantillas de Prescripta, o es de una versión más nueva.",
     "about": "Versión {{version}}, de {{publisher}}. Licencia {{license}}.",
     "add": "Añadir como borrador",
-    "added": "Modelos añadidos. Revíselos y publique los que vaya a usar.",
-    "export": "Exportar modelos",
-    "which": "Qué modelos entran",
+    "added": "Plantillas añadidas. Revíselas y publique las que vaya a usar.",
+    "export": "Exportar plantillas",
+    "which": "Qué plantillas entran",
     "name": "Nombre del paquete",
     "id": "Identificador",
     "idHint": "Como una dirección al revés: org.ejemplo.nutricion.",

@@ -2,10 +2,16 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-const open = new Set<object>();
+/** Devolve verdadeiro quando assumiu a saída: salva antes, ou a pessoa preferiu ficar. */
+type Guard = (path: string) => boolean;
+
+const open = new Set<Guard>();
 
 /** Há texto digitado que o servidor ainda não tem. A sessão vencida consulta isto antes de fechar a tela. */
 export const hasUnsavedWork = () => open.size > 0;
+
+/** Para quem muda de tela sem um link. Falso: pode ir. */
+export const leavingIsGuarded = (path: string) => [...open].some((guard) => guard(path));
 
 function destination(event: MouseEvent) {
   if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return null;
@@ -26,23 +32,25 @@ export function useUnsavedWork(dirty: boolean, save?: () => Promise<unknown>) {
 
   useEffect(() => {
     if (!dirty) return;
-    const mark = {};
-    open.add(mark);
+    const guard: Guard = (path) => {
+      const store = latest.current;
+      if (!store) return !window.confirm(t("records.leaveUnsaved"));
+      // Se não salvar, a pessoa continua na página, com o texto e o motivo.
+      void store().then(() => navigate(path), () => undefined);
+      return true;
+    };
+    open.add(guard);
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     const leave = (event: MouseEvent) => {
       const path = destination(event);
-      if (!path) return;
-      const store = latest.current;
-      if (!store && window.confirm(t("records.leaveUnsaved"))) return;
+      if (!path || !guard(path)) return;
       event.preventDefault();
       event.stopPropagation();
-      // Se não salvar, a pessoa continua na página, com o texto e o motivo.
-      if (store) void store().then(() => navigate(path), () => undefined);
     };
     window.addEventListener("beforeunload", warn);
     document.addEventListener("click", leave, true);
     return () => {
-      open.delete(mark);
+      open.delete(guard);
       window.removeEventListener("beforeunload", warn);
       document.removeEventListener("click", leave, true);
     };

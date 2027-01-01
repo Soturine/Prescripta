@@ -4607,10 +4607,13 @@
       "connection_ended": "The connection had already ended.",
       "too_old": "The notice became too old.",
       "no_access": "The connection cannot see this.",
-      "repeated": "A newer notice took its place."
+      "repeated": "A newer notice took its place.",
+      "redirected": "The other system pointed to another address. Enter the final address.",
+      "not_approved": "The connection is still waiting for approval.",
+      "not_chosen": "This notice was turned off before it was sent."
     },
     "errors": {
-      "address_invalid": "Use an https address, without a password, parameters or its own port.",
+      "address_invalid": "Use an https address without a password, parameters, spaces, accents or its own port.",
       "address_not_allowed": "This address was not allowed by the operator of this installation.",
       "event_above_connection": "The connection cannot read what this notice announces.",
       "not_active": "This connection has already ended.",

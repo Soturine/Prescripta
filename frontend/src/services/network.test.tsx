@@ -49,6 +49,7 @@ it("sem rede, o que já foi lido continua na tela; com recusa do servidor, sai",
   expect(nothingToShow({ data: "lido", error: null })).toBe(false);
   expect(nothingToShow({ data: "lido", error: answer() })).toBe(false);
   expect(nothingToShow({ data: "lido", error: answer(503) })).toBe(false);
+  expect(nothingToShow({ data: "lido", error: answer(429) })).toBe(false);
   expect(nothingToShow({ data: "lido", error: answer(403) })).toBe(true);
   expect(nothingToShow({ data: undefined, error: answer() })).toBe(true);
 });

@@ -31,6 +31,8 @@ test("instalável: a equipe abre no início e cada clínica tem o seu portal", a
   // O Chrome faz a própria conferência do que é preciso para instalar.
   await page.goto("/login");
   await ready(page);
+  // Sem a soma no nome, uma página de aviso nova nunca chegaria a quem já instalou.
+  expect(await page.evaluate(() => caches.keys())).toEqual([expect.stringMatching(/^prescripta-offline-[0-9a-f]{8}$/)]);
   const session = await page.context().newCDPSession(page);
   const { installabilityErrors } = await session.send("Page.getInstallabilityErrors");
   expect(installabilityErrors.filter(({ errorId }) => errorId !== "in-incognito")).toEqual([]);
