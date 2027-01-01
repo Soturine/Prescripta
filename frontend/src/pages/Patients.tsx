@@ -1,23 +1,26 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, ChevronLeft, ChevronRight, Filter, Plus, Search, UsersRound } from "lucide-react";
-import { useMemo, useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Filter, Plus, Search, UsersRound } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
+import Pager from "../components/Pager";
 import PatientForm from "../components/PatientForm";
 import Badge from "../components/ui/Badge";
 import Modal from "../components/ui/Modal";
 import StatusPanel from "../components/ui/StatusPanel";
 import { useAuth } from "../context/AuthContext";
-import { createPatient, fetchPatients } from "../services/api";
+import { leavingIsGuarded } from "../hooks/useUnsavedWork";
+import { useSettled } from "../hooks/useSettled";
+import { createPatient, fetchPatients, type PatientFilter } from "../services/api";
+import { nothingToShow } from "../services/network";
 import type { PatientPayload } from "../types/patient";
-import { currentLocale } from "../i18n";
-import { formatPatientList } from "../utils/clinicalAnswers";
+import { formatPatientList, profileLevel } from "../utils/clinicalAnswers";
 
-const pageSize = 8;
+const pageSize = 20;
 
 export default function Patients() {
   const { can } = useAuth();
@@ -26,13 +29,20 @@ export default function Patients() {
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "incomplete" | "allergies">("all");
+  const [filter, setFilter] = useState<"all" | PatientFilter>("all");
   const [page, setPage] = useState(1);
-  const { data: patients = [], isLoading, error, refetch } = useQuery({
-    queryKey: ["patients"],
-    queryFn: fetchPatients,
+  const q = useSettled(search.trim());
+  const query = useQuery({
+    queryKey: ["patients", "list", q, filter, page],
+    queryFn: () => fetchPatients({ q: q || undefined, filter: filter === "all" ? undefined : filter, page, page_size: pageSize }),
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
   });
+  const { isLoading, refetch } = query;
+  const error = nothingToShow(query);
+  const visiblePatients = query.data?.items ?? [];
+  const total = query.data?.total ?? 0;
+  const narrowed = Boolean(q) || filter !== "all";
   const createMutation = useMutation({
     mutationFn: createPatient,
     onSuccess: async () => {
@@ -41,24 +51,6 @@ export default function Patients() {
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
-
-  const filtered = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase(currentLocale());
-    return patients.filter((patient) => {
-      const matchesSearch = !term || [patient.name, ...patient.allergies, ...patient.current_medications]
-        .join(" ")
-        .toLocaleLowerCase(currentLocale())
-        .includes(term);
-      const matchesFilter = filter === "all"
-        || (filter === "incomplete" && patient.clinical_profile_completeness_score < 80)
-        || (filter === "allergies" && patient.allergies.length > 0);
-      return matchesSearch && matchesFilter;
-    });
-  }, [filter, patients, search]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const visiblePatients = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   async function handleCreate(payload: PatientPayload) {
     await createMutation.mutateAsync(payload);
@@ -93,14 +85,14 @@ export default function Patients() {
             </span>
           </label>
           <div className="flex min-h-11 items-center justify-end text-sm font-bold text-slate-600" aria-live="polite">
-            {t("patients.count", { count: filtered.length })}
+            {query.data ? t("patients.count", { count: total }) : null}
           </div>
         </div>
       </section>
 
       {isLoading ? <LoadingState label={t("patients.loading")} /> : null}
       {error ? <StatusPanel actions={<button className="btn-secondary" onClick={() => void refetch()} type="button">{t("common.tryAgain")}</button>} title={t("patients.errorTitle")} tone="danger">{t("patients.errorBody")}</StatusPanel> : null}
-      {!isLoading && !error && filtered.length === 0 ? <EmptyState title={patients.length ? t("patients.noMatches") : t("patients.empty")} description={patients.length ? t("patients.changeFilters") : t("patients.requestAccess")} /> : null}
+      {!isLoading && !error && visiblePatients.length === 0 ? <EmptyState title={narrowed ? t("patients.noMatches") : t("patients.empty")} description={narrowed ? t("patients.changeFilters") : t("patients.requestAccess")} /> : null}
 
       {!isLoading && !error && visiblePatients.length > 0 ? (
         <section aria-label={t("patients.listLabel")}>
@@ -115,7 +107,7 @@ export default function Patients() {
                         <p className="font-bold text-ink">{patient.name}</p>
                         <p className="mt-1 text-xs text-slate-500">{patient.age !== null ? t("patients.years", { age: patient.age }) : t("patients.ageByBirth")}, {t("patients.authorizedLink")}</p>
                       </td>
-                      <td><Completeness score={patient.clinical_profile_completeness_score} label={patient.clinical_profile_badge} /></td>
+                      <td><Completeness score={patient.clinical_profile_completeness_score} /></td>
                       <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{formatPatientList(patient, "allergies", t("clinicalStates.none_allergies"))}</span></td>
                       <td className="max-w-64"><span className="block whitespace-normal leading-5 text-slate-700">{formatPatientList(patient, "current_medications", t("clinicalStates.none_current_medications"))}</span></td>
                       <td className="text-right"><Link aria-label={t("patients.openWorkspace", { name: patient.name })} className="btn-secondary" to={`/patients/${patient.id}`}>{t("patients.open")} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></td>
@@ -137,7 +129,7 @@ export default function Patients() {
                   </div>
                   <Badge tone="info">{t("patients.authorized")}</Badge>
                 </div>
-                <div className="mt-4"><Completeness score={patient.clinical_profile_completeness_score} label={patient.clinical_profile_badge} /></div>
+                <div className="mt-4"><Completeness score={patient.clinical_profile_completeness_score} /></div>
                 <dl className="mt-4 grid gap-3 text-sm">
                   <div><dt className="text-xs font-bold text-slate-500">{t("patients.allergies")}</dt><dd className="mt-1 leading-5 text-slate-700">{formatPatientList(patient, "allergies", t("clinicalStates.none_allergies"))}</dd></div>
                   <div><dt className="text-xs font-bold text-slate-500">{t("patients.continuousUse")}</dt><dd className="mt-1 leading-5 text-slate-700">{formatPatientList(patient, "current_medications", t("clinicalStates.none_current_medications"))}</dd></div>
@@ -147,31 +139,25 @@ export default function Patients() {
             ))}
           </div>
 
-          <nav aria-label={t("patients.pagination")} className="mt-4 flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold text-slate-600">{t("patients.page", { page: currentPage, pages: totalPages })}</p>
-            <div className="flex gap-2">
-              <button aria-label={t("patients.previousPage")} className="icon-button" disabled={currentPage === 1} onClick={() => setPage((value) => Math.max(1, value - 1))} type="button"><ChevronLeft aria-hidden="true" className="h-4 w-4" /></button>
-              <button aria-label={t("patients.nextPage")} className="icon-button" disabled={currentPage === totalPages} onClick={() => setPage((value) => Math.min(totalPages, value + 1))} type="button"><ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
-            </div>
-          </nav>
+          <Pager label={t("patients.pagination")} onPage={setPage} page={page} pageSize={pageSize} total={total} />
         </section>
       ) : null}
 
-      <Modal description={t("patients.demoModal")} onClose={() => setCreateOpen(false)} open={createOpen} title={t("patients.new")}>
-        <PatientForm onSubmit={handleCreate} submitLabel={t("patients.create")} />
+      <Modal description={t("patients.demoModal")} onClose={() => { if (!leavingIsGuarded("")) setCreateOpen(false); }} open={createOpen} title={t("patients.new")}>
+        {createOpen ? <PatientForm onSubmit={handleCreate} submitLabel={t("patients.create")} /> : null}
         {createMutation.isError ? <p className="field-error mt-3" role="alert">{t("patients.createError")}</p> : null}
       </Modal>
     </div>
   );
 }
 
-function Completeness({ score, label }: { score: number; label: string }) {
+function Completeness({ score }: { score: number }) {
   const { t } = useTranslation();
-  const tone = score >= 80 ? "success" : score >= 50 ? "warning" : "danger";
+  const { level, tone } = profileLevel(score);
   return (
     <div className="min-w-40">
-      <div className="flex items-center justify-between gap-2"><Badge tone={tone}>{label}</Badge><span className="text-xs font-bold text-slate-600">{score}%</span></div>
-      <div aria-label={t("patients.completeness", { score })} aria-valuemax={100} aria-valuemin={0} aria-valuenow={score} className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar"><span className={`block h-full rounded-full ${score >= 80 ? "bg-emerald-600" : score >= 50 ? "bg-amber-600" : "bg-red-600"}`} style={{ width: `${Math.min(100, Math.max(0, score))}%` }} /></div>
+      <div className="flex items-center justify-between gap-2"><Badge tone={tone}>{t(`clinicalProfile.levels.${level}`)}</Badge><span className="text-xs font-bold text-slate-600">{score}%</span></div>
+      <div aria-label={t("patients.completeness", { score })} aria-valuemax={100} aria-valuemin={0} aria-valuenow={score} className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar"><span className={`block h-full rounded-full ${{ success: "bg-emerald-600", warning: "bg-amber-600", danger: "bg-red-600" }[tone]}`} style={{ width: `${Math.min(100, Math.max(0, score))}%` }} /></div>
     </div>
   );
 }

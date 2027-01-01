@@ -1,11 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { TFunction } from "i18next";
 import { Plus, Save } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, type DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
+import { useUnsavedWork } from "../hooks/useUnsavedWork";
 import type { Patient, PatientPayload } from "../types/patient";
 import {
   answers,
@@ -103,14 +104,15 @@ function initialValues(patient?: Patient): DefaultValues<PatientFormValues> {
 type PatientFormProps = {
   initialPatient?: Patient;
   submitLabel: string;
-  onSubmit: (payload: PatientPayload) => Promise<void> | void;
+  /** Na edição vai junto a versão em que a ficha foi aberta. Se rejeitar, o que foi digitado fica. */
+  onSubmit: (payload: PatientPayload & { expected_revision?: string }) => Promise<void> | void;
 };
 
 export default function PatientForm({ initialPatient, submitLabel, onSubmit }: PatientFormProps) {
   const { t } = useTranslation();
   const schema = useMemo(() => createPatientSchema(t), [t]);
   const {
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
     handleSubmit,
     register,
     reset,
@@ -120,10 +122,21 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
     defaultValues: initialValues(initialPatient),
   });
 
+  // A versão que preencheu os campos, e não a mais nova que a tela conhece: com a mais nova, o que outra
+  // pessoa gravou nesse meio tempo seria apagado sem ninguém ver.
+  const [opened, setOpened] = useState(initialPatient);
+  useEffect(() => {
+    if (!initialPatient || isDirty || initialPatient.revision === opened?.revision) return;
+    reset(initialValues(initialPatient));
+    setOpened(initialPatient);
+  }, [initialPatient, isDirty, opened, reset]);
+
+  useUnsavedWork(isDirty && !isSubmitting);
+
   const Icon = initialPatient ? Save : Plus;
 
   async function submit(values: PatientFormValues) {
-    await onSubmit({
+    const payload = {
       name: values.name,
       birth_date: values.birth_date || null,
       // Com data de nascimento, a idade é calculada; reenviar a antiga recusaria a edição após o aniversário.
@@ -151,16 +164,19 @@ export default function PatientForm({ initialPatient, submitLabel, onSubmit }: P
       adverse_reactions: splitList(values.adverse_reactions ?? ""),
       clinical_notes: values.clinical_notes || null,
       confirmed_absent: [
-        ...(initialPatient?.confirmed_absent ?? []).filter(
+        ...(opened?.confirmed_absent ?? []).filter(
           (field) => !confirmableLists.some((item) => item === field),
         ),
         ...confirmableLists.filter((field) => values[`none_${field}`]),
       ],
-    });
-
-    if (!initialPatient) {
-      reset(initialValues());
+    };
+    try {
+      await onSubmit(opened ? { ...payload, expected_revision: opened.revision } : payload);
+    } catch {
+      // Quem enviou mostra o motivo.
+      return;
     }
+    reset(opened ? values : initialValues());
   }
 
   return (

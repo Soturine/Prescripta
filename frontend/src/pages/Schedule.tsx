@@ -29,13 +29,14 @@ export default function Schedule() {
     canAny("schedule.read_unit", "schedule.configure") ? "metrics" : null,
     can("schedule.configure") ? "setup" : null,
   ].filter((item) => item !== null);
-  const tab = tabs.find((item) => item === params.get("tab")) ?? tabs[0];
-
   if (query.isPending) return <LoadingState label={t("schedule.loading")} />;
   if (!query.data || nothingToShow(query)) return <StatusPanel title={t("schedule.loadFailed")} tone="danger">{clinicErrorMessage(query.error)}</StatusPanel>;
 
   const setup = query.data;
   const location = setup.locations.find((item) => item.id === Number(params.get("location") ?? remembered("schedule-location"))) ?? setup.locations[0] ?? null;
+  // Sem unidade não há agenda nem indicador a mostrar: quem pode cadastrar começa por ela.
+  const first = !location && tabs.includes("setup") ? "setup" : tabs[0];
+  const tab = tabs.find((item) => item === params.get("tab")) ?? first;
   const select = (key: string, value: string) =>
     setParams((current) => {
       current.set(key, value);

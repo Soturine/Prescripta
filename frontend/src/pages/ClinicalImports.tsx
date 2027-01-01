@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import LoadingState from "../components/LoadingState";
+import RecordPicker from "../components/RecordPicker";
 import RiskBadge from "../components/RiskBadge";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
@@ -29,14 +30,17 @@ import {
   downloadReconciliationReport,
   fetchClinicalImports,
   fetchClinicalReconciliation,
+  fetchPatients,
   importClinicalCsv,
   importClinicalFhir,
   importClinicalJson,
   exportImportCsv,
   exportImportJson,
+  linkImportToPatient,
   rejectClinicalImport,
   rejectClinicalReconciliationItem,
 } from "../services/api";
+import { isConflict } from "../services/clinic";
 import { fetchSmartIssuers } from "../services/connections";
 import type {
   ClinicalImportBatch,
@@ -69,9 +73,12 @@ export default function ClinicalImports() {
   const { t } = useTranslation();
   const canReview = can("reconciliation.review");
   const canExport = can("report.read");
+  // Quem importa nem sempre abre fichas: sem a lista, o lote entra sem paciente e outra pessoa o liga.
+  const canFindPatients = can("patient.read");
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mode, setMode] = useState<"json" | "fhir" | "csv">("json");
+  const [patientId, setPatientId] = useState<number | null>(null);
   const [sourceSystem, setSourceSystem] = useState("hospital_teste");
   const [purpose, setPurpose] = useState(() => t("importsPage.defaultPurpose"));
   const [authorizedBy, setAuthorizedBy] = useState(() => t("importsPage.defaultAuthorizedBy"));
@@ -102,7 +109,7 @@ export default function ClinicalImports() {
         purpose,
         authorized_by: authorizedBy,
         source_system: sourceSystem,
-        patient_id: null,
+        patient_id: patientId,
       };
       if (mode === "csv") {
         return importClinicalCsv(consent, body);
@@ -115,6 +122,14 @@ export default function ClinicalImports() {
     onSuccess: async (batch) => {
       setSelectedId(batch.id);
       await queryClient.invalidateQueries({ queryKey: ["clinical-imports"] });
+      await queryClient.invalidateQueries({ queryKey: ["audit"] });
+    },
+  });
+  const linkMutation = useMutation({
+    mutationFn: ({ batchId, patient }: { batchId: number; patient: number }) => linkImportToPatient(batchId, patient),
+    onSuccess: async (batch) => {
+      await queryClient.invalidateQueries({ queryKey: ["clinical-imports"] });
+      await queryClient.invalidateQueries({ queryKey: ["clinical-reconciliation", batch.id] });
       await queryClient.invalidateQueries({ queryKey: ["audit"] });
     },
   });
@@ -207,6 +222,10 @@ export default function ClinicalImports() {
     },
   });
 
+  const failed = [acceptItemMutation, rejectItemMutation, acceptSafeMutation, acceptMutation, rejectMutation].filter(
+    (mutation) => mutation.isError,
+  );
+
   function changeMode(nextMode: "json" | "fhir" | "csv") {
     setMode(nextMode);
     setBody(nextMode === "json" ? jsonDemo : nextMode === "fhir" ? fhirDemo : csvDemo);
@@ -254,6 +273,19 @@ export default function ClinicalImports() {
                 </button>
               ))}
             </div>
+            {canFindPatients ? (
+              <RecordPicker
+                describe={(patient) => patient.name}
+                find={fetchPatients}
+                hint={t("importsPage.patientHint")}
+                label={t("importsPage.patient")}
+                name="patients"
+                none={t("importsPage.patientLater")}
+                onChange={(patient) => setPatientId(patient?.id ?? null)}
+                searchLabel={t("picker.patient")}
+                value={patientId}
+              />
+            ) : null}
             <label className="grid gap-1.5">
               <span className="label">{t("importsPage.source")}</span>
               <input className="field" value={sourceSystem} onChange={(event) => setSourceSystem(event.target.value)} />
@@ -386,17 +418,20 @@ export default function ClinicalImports() {
           onExportJson={() => exportImportJsonMutation.mutate(selected.id)}
           onRejectItem={(item) => rejectItemMutation.mutate(item)}
           itemJustification={itemJustification}
+          linking={canFindPatients ? {
+            busy: linkMutation.isPending,
+            failed: linkMutation.isError && linkMutation.variables.batchId === selected.id,
+            link: (patient) => linkMutation.mutate({ batchId: selected.id, patient }),
+          } : null}
           reconciliation={reconciliation ?? null}
           rejectReason={rejectReason}
           setItemJustification={setItemJustification}
           setRejectReason={setRejectReason}
         />
       ) : null}
-      {[acceptItemMutation, rejectItemMutation, acceptSafeMutation, acceptMutation, rejectMutation].some(
-        (mutation) => mutation.isError,
-      ) ? (
+      {failed.length ? (
         <p className="text-sm font-semibold text-danger" role="alert">
-          {t("importsPage.reviewError")}
+          {t(failed.some((mutation) => isConflict(mutation.error)) ? "importsPage.reviewConflict" : "importsPage.reviewError")}
         </p>
       ) : null}
 
@@ -468,6 +503,7 @@ function ImportDetail({
   onExportJson,
   onReject,
   onRejectItem,
+  linking,
   reconciliation,
   rejectReason,
   setItemJustification,
@@ -489,12 +525,15 @@ function ImportDetail({
   onExportJson: () => void;
   onReject: () => void;
   onRejectItem: (item: ClinicalReconciliationItem) => void;
+  linking: { busy: boolean; failed: boolean; link: (patientId: number) => void } | null;
   reconciliation: ClinicalReconciliation | null;
   rejectReason: string;
   setItemJustification: (value: string) => void;
   setRejectReason: (value: string) => void;
 }) {
   const { t } = useTranslation();
+  const open = canReview && batch.status === "pending_review";
+  const linked = batch.patient_id !== null;
   return (
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -554,9 +593,10 @@ function ImportDetail({
           </article>
         ))}
       </div>
+      {open && !linked ? <LinkPatient key={batch.id} linking={linking} /> : null}
       {reconciliation ? (
         <ReconciliationPanel
-          canReview={canReview && batch.status === "pending_review"}
+          canReview={open && linked}
           onAcceptItem={onAcceptItem}
           onAcceptSafe={onAcceptSafe}
           onRejectItem={onRejectItem}
@@ -565,18 +605,20 @@ function ImportDetail({
           setItemJustification={setItemJustification}
         />
       ) : null}
-      {canReview && batch.status === "pending_review" ? (
+      {open ? (
         <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
-          <button
-            className="btn-primary"
-            disabled={isAccepting}
-            onClick={onAccept}
-            title={t("importsPage.acceptImport")}
-            type="button"
-          >
-            <Check aria-hidden="true" className="h-4 w-4" />
-            {t("importsPage.accept")}
-          </button>
+          {linked ? (
+            <button
+              className="btn-primary"
+              disabled={isAccepting}
+              onClick={onAccept}
+              title={t("importsPage.acceptImport")}
+              type="button"
+            >
+              <Check aria-hidden="true" className="h-4 w-4" />
+              {t("importsPage.accept")}
+            </button>
+          ) : null}
           <input
             aria-label={t("importsPage.rejectReason")}
             className="field sm:max-w-md"
@@ -596,6 +638,35 @@ function ImportDetail({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Sem saber de quem são os dados, nada entra em ficha nenhuma. */
+function LinkPatient({ linking }: { linking: { busy: boolean; failed: boolean; link: (patientId: number) => void } | null }) {
+  const { t } = useTranslation();
+  const [patientId, setPatientId] = useState<number | null>(null);
+  return (
+    <div className="mt-4 grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <p className="text-sm font-semibold text-amber-950">{t(linking ? "importsPage.unlinked" : "importsPage.unlinkedNoAccess")}</p>
+      {linking ? (
+        <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(event) => { event.preventDefault(); if (patientId) linking.link(patientId); }}>
+          <div className="min-w-0 flex-1">
+            <RecordPicker
+              describe={(patient) => patient.name}
+              error={linking.failed ? t("importsPage.linkError") : undefined}
+              find={fetchPatients}
+              label={t("importsPage.batchPatient")}
+              name="patients"
+              none={t("importsPage.choosePatient")}
+              onChange={(patient) => setPatientId(patient?.id ?? null)}
+              searchLabel={t("picker.patient")}
+              value={patientId}
+            />
+          </div>
+          <button className="btn-primary" disabled={!patientId || linking.busy} type="submit">{t("importsPage.link")}</button>
+        </form>
+      ) : null}
+    </div>
   );
 }
 

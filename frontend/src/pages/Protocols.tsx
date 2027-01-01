@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
 import LoadingState from "../components/LoadingState";
+import RecordPicker from "../components/RecordPicker";
 import { useAuth } from "../context/AuthContext";
 import {
   downloadProtocolRunReportPdf,
@@ -29,7 +30,6 @@ import {
   fetchPatients,
   runProtocol,
 } from "../services/api";
-import type { Patient } from "../types/patient";
 import type {
   EmergencyProtocol,
   ProtocolContext,
@@ -62,11 +62,6 @@ export default function Protocols() {
   const { data: protocols = [], isLoading } = useQuery({
     queryKey: ["protocols"],
     queryFn: () => fetchProtocols(),
-  });
-  const { data: patients = [] } = useQuery({
-    queryKey: ["patients"],
-    queryFn: fetchPatients,
-    enabled: canReadPatients,
   });
 
   const selectedProtocol = protocols.find((protocol) => protocol.id === selectedId) ?? protocols[0];
@@ -262,7 +257,7 @@ export default function Protocols() {
                 onNotesChange={setNotes}
                 onRun={() => runMutation.mutate()}
                 onPatientChange={setSelectedPatientId}
-                patients={patients}
+                canReadPatients={canReadPatients}
                 protocol={selectedProtocol}
                 selectedPatientId={selectedPatientId}
               />
@@ -425,7 +420,7 @@ function ContextPanel({
   protocol,
   fieldValues,
   notes,
-  patients,
+  canReadPatients,
   selectedPatientId,
   canRun,
   isRunning,
@@ -437,7 +432,7 @@ function ContextPanel({
   protocol: EmergencyProtocol;
   fieldValues: FieldValues;
   notes: string;
-  patients: Patient[];
+  canReadPatients: boolean;
   selectedPatientId: number | null;
   canRun: boolean;
   isRunning: boolean;
@@ -451,30 +446,19 @@ function ContextPanel({
     <section className="rounded-lg border border-slate-200 bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-bold text-ink">{t("protocolsPage.minimumContext")}</h2>
       <div className="mt-4 grid gap-3">
-        <label className="grid gap-1.5">
-          <span className="label">{t("protocolsPage.selectPatient")}</span>
-          <select
-            className="field"
-            onChange={(event) =>
-              onPatientChange(event.target.value ? Number(event.target.value) : null)
-            }
-            value={selectedPatientId ?? ""}
-          >
-            <option value="">{t("protocolsPage.noPatient")}</option>
-            {patients.map((patient) => (
-              <option key={patient.id} value={patient.id}>
-                {t("protocolsPage.patientOption", {
-                  name: patient.name,
-                  age: patient.age ?? "?",
-                  weight: patient.weight_kg ?? "?",
-                })}
-              </option>
-            ))}
-          </select>
-          <span className="text-xs text-slate-500">
-            {t("protocolsPage.patientHint")}
-          </span>
-        </label>
+        {canReadPatients ? (
+          <RecordPicker
+            describe={(patient) => t("protocolsPage.patientOption", { name: patient.name, age: patient.age ?? "?", weight: patient.weight_kg ?? "?" })}
+            find={fetchPatients}
+            hint={t("protocolsPage.patientHint")}
+            label={t("protocolsPage.selectPatient")}
+            name="patients"
+            none={t("protocolsPage.noPatient")}
+            onChange={(patient) => onPatientChange(patient?.id ?? null)}
+            searchLabel={t("picker.patient")}
+            value={selectedPatientId}
+          />
+        ) : null}
         {protocol.context_fields.map((field) => (
           <ContextInput
             field={field}

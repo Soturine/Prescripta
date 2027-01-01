@@ -41,6 +41,13 @@ export const SCHEDULE_CAPABILITIES = [
 /** A recepção cuida dos acessos; quem atende libera conteúdo e confere o que chega. */
 export const PORTAL_CAPABILITIES = ["portal.manage", "portal.share"] as const satisfies readonly Capability[];
 
+/** Quem decide uma intervenção, como o médico, também precisa chegar até ela. */
+export const PHARMACY_CAPABILITIES = [
+  "pharmacy.intervention.read",
+  "pharmacy.intervention.write",
+  "pharmacy.intervention.decide",
+] as const satisfies readonly Capability[];
+
 export type AppRoute = {
   to: string;
   labelKey: string;
@@ -62,7 +69,7 @@ export const APP_ROUTES: readonly AppRoute[] = [
   { to: "/records", labelKey: "nav.records", icon: NotebookPen, section: "clinical", capability: "record.read", module: "records" },
   { to: "/medications", labelKey: "nav.medications", icon: Pill, section: "clinical", capability: "medication.read", module: "medication_safety" },
   { to: "/prescription-check", labelKey: "nav.prescriptionCheck", icon: ClipboardCheck, section: "clinical", capability: "prescription.check", module: "medication_safety" },
-  { to: "/pharmacy", labelKey: "nav.pharmacy", icon: MessagesSquare, section: "clinical", capability: "pharmacy.intervention.read", module: "pharmacy" },
+  { to: "/pharmacy", labelKey: "nav.pharmacy", icon: MessagesSquare, section: "clinical", capability: PHARMACY_CAPABILITIES, module: "pharmacy" },
   { to: "/clinical-imports", labelKey: "nav.reconciliation", icon: DatabaseZap, section: "clinical", capability: "reconciliation.review", module: "records" },
   { to: "/finance", labelKey: "nav.finance", icon: Wallet, section: "administration", capability: FINANCE_CAPABILITIES, module: "finance" },
   { to: "/stock", labelKey: "nav.stock", icon: Boxes, section: "administration", capability: STOCK_CAPABILITIES, module: "stock" },

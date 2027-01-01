@@ -10,6 +10,8 @@ export type ClinicalListField =
 
 export type Patient = {
   id: number;
+  /** Muda a cada gravação. Quem edita devolve a que leu. */
+  revision: string;
   name: string;
   birth_date: string | null;
   age: number | null;
@@ -45,6 +47,7 @@ export type Patient = {
 export type PatientPayload = Omit<
   Patient,
   | "id"
+  | "revision"
   | "clinical_states"
   | "clinical_profile_reviewed_at"
   | "clinical_profile_completeness_score"

@@ -5,7 +5,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import LoadingState from "./components/LoadingState";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { APP_ROUTES, PORTAL_CAPABILITIES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes";
+import { APP_ROUTES, PHARMACY_CAPABILITIES, PORTAL_CAPABILITIES, routeAllowed, SCHEDULE_CAPABILITIES } from "./config/routes";
 import { FINANCE_CAPABILITIES } from "./types/finance";
 import { STOCK_CAPABILITIES } from "./types/stock";
 import { useAuth } from "./context/AuthContext";
@@ -97,7 +97,7 @@ export default function App() {
             <Route element={<ProtectedRoute capabilities={["medication.read"]} />}>
               <Route path="medications" element={<Medications />} />
             </Route>
-            <Route element={<ProtectedRoute capabilities={["pharmacy.intervention.read", "pharmacy.intervention.write", "pharmacy.intervention.decide"]} requireAnyCapability />}>
+            <Route element={<ProtectedRoute capabilities={[...PHARMACY_CAPABILITIES]} requireAnyCapability />}>
               <Route path="pharmacy" element={<Pharmacy />} />
             </Route>
             <Route element={<ProtectedRoute capabilities={["prescription.check"]} />}>

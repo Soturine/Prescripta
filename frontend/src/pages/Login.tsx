@@ -4,7 +4,7 @@ import { LogIn } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, type Path } from "react-router-dom";
 import { z } from "zod";
 
 import FormField from "../components/FormField";
@@ -47,8 +47,8 @@ export default function Login() {
   async function submit(values: LoginFormValues) {
     try {
       await login(values.email, values.password, values.mfa_code);
-      const target = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-      navigate(target || "/", { replace: true });
+      const from = (location.state as { from?: Partial<Path> } | null)?.from;
+      navigate(from?.pathname ? { pathname: from.pathname, search: from.search, hash: from.hash } : "/", { replace: true });
     } catch (error) {
       const code = authErrorCode(error);
       if (code === "mfa_required" || code === "mfa_invalid") setNeedsCode(true);

@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import { fillPrescription } from "../test/prescription";
 import type { PrescriptionCheckResult } from "../types/prescription";
 import PrescriptionCheck from "./PrescriptionCheck";
+import { listed } from "../test/listed";
 
 const apiMocks = vi.hoisted(() => ({
   checkPrescription: vi.fn(), downloadPatientGuidanceReport: vi.fn(), downloadPrescriptionTechnicalReport: vi.fn(),
@@ -66,8 +67,8 @@ function renderPage() {
 
 beforeEach(() => {
   authMock.mockReturnValue({ can: () => true });
-  apiMocks.fetchPatients.mockResolvedValue([{ id: 7, name: "Paciente Demo", clinical_profile_completeness_score: 88 }]);
-  apiMocks.fetchMedications.mockResolvedValue([{ id: 1, brand_name: "Medicamento Demo", active_ingredient: "substância demo", source_jurisdiction: "BR", evidence_source_type: "Anvisa", validation_status: "pending_review" }]);
+  apiMocks.fetchPatients.mockResolvedValue(listed({ id: 7, name: "Paciente Demo", clinical_profile_completeness_score: 88 }));
+  apiMocks.fetchMedications.mockResolvedValue(listed({ id: 1, brand_name: "Medicamento Demo", active_ingredient: "substância demo", source_jurisdiction: "BR", evidence_source_type: "Anvisa", validation_status: "pending_review" }));
   apiMocks.checkPrescription.mockResolvedValue(result);
   apiMocks.fetchDecisionOverrides.mockResolvedValue([]);
   apiMocks.explainPrescription.mockResolvedValue({ provider: "fallback", model: null, used_fallback: true, simple_explanation: "Explicação simples fictícia", technical_summary: "Resumo técnico", review_questions: ["Confirmar dose?"], educational_notice: "IA não decide", prescription_status: "atencao", risk_level: "alto", critical_alert_codes: [], missing_patient_data: ["creatinina"], rag_sources: ["rule-demo"], how_to_explain_to_patient: "Orientar revisão" });
@@ -158,7 +159,7 @@ describe("checagem de prescrição", () => {
     await runCheck();
     expect(await screen.findByText("A checagem não foi executada")).toBeVisible();
     unmount();
-    apiMocks.fetchPatients.mockResolvedValue([]);
+    apiMocks.fetchPatients.mockResolvedValue(listed());
     renderPage();
     expect(await screen.findByRole("heading", { name: "Cadastre ao menos um paciente e um medicamento" })).toBeVisible();
   });

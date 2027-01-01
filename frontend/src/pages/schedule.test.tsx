@@ -246,6 +246,15 @@ describe("agenda", () => {
     await waitFor(() => expect(submit).toBeDisabled());
   });
 
+  it("sem nenhuma unidade, quem configura cai na configuração e os outros sabem a quem pedir", async () => {
+    vi.mocked(clinic.fetchClinicSetup).mockResolvedValue({ ...setup, locations: [] });
+    const { unmount } = show(["schedule.configure", "schedule.read_unit"], "/schedule");
+    expect(await screen.findByRole("tab", { name: "Configuração" })).toHaveAttribute("aria-selected", "true");
+    unmount();
+    show(["schedule.read_unit"], "/schedule");
+    expect(await screen.findByText(/Quem administra precisa cadastrar/)).toBeVisible();
+  });
+
   it("mostra cada área conforme a capacidade e não inventa taxa sem base", async () => {
     vi.mocked(clinic.fetchClinicMetrics).mockResolvedValue({
       timezone: "Asia/Tokyo", date_from: "2027-01-01", date_to: "2027-01-02", offered_minutes: 0, booked_minutes: 0,

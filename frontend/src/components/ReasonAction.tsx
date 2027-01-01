@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import FormField from "./FormField";
 
 /** Botão que, antes de agir, abre o pedido do motivo. O motivo fica guardado junto do que mudou. */
-export default function ReasonAction({ label, about, describe, busy, error, onOpen, onSend, children }: {
+export default function ReasonAction({ label, about, describe, busy, error, onOpen, onSend, minLength = 3, maxLength = 200, children }: {
   label: string;
   /** Nome completo para quem não vê ao lado de que item o botão está. */
   about?: string;
@@ -13,6 +13,8 @@ export default function ReasonAction({ label, about, describe, busy, error, onOp
   error?: string | null;
   onOpen?: () => void;
   onSend: (reason: string, done: () => void) => void;
+  minLength?: number;
+  maxLength?: number;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -24,7 +26,7 @@ export default function ReasonAction({ label, about, describe, busy, error, onOp
       {describe ? <p className="text-sm">{describe}</p> : null}
       {children}
       <FormField label={t("common.reason")}>
-        <input autoComplete="off" className="field" maxLength={200} minLength={3} onChange={(event) => setReason(event.target.value)} required value={reason} />
+        <input autoComplete="off" className="field" maxLength={maxLength} minLength={minLength} onChange={(event) => setReason(event.target.value)} required value={reason} />
       </FormField>
       {error ? <p className="field-error" role="alert">{error}</p> : null}
       <div className="flex flex-wrap gap-2">

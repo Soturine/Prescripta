@@ -2,7 +2,7 @@ import { ClipboardList } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { Patient } from "../types/patient";
-import { formatFlag, formatPatientList } from "../utils/clinicalAnswers";
+import { formatFlag, formatPatientList, profileLevel } from "../utils/clinicalAnswers";
 import { formatClinicalValue } from "../utils/clinicalVocabulary";
 import { formatDateTime, translateCode } from "../utils/formatters";
 
@@ -39,7 +39,7 @@ export default function ClinicalProfileCard({ onAddIdentifier, patient }: Clinic
           <div>
             <h2 className="text-lg font-bold text-ink">{t("clinicalProfile.title")}</h2>
             <p className="mt-1 text-sm text-slate-600">
-              {patient.clinical_profile_badge} ({patient.clinical_profile_completeness_score}%)
+              {t(`clinicalProfile.levels.${profileLevel(patient.clinical_profile_completeness_score).level}`)} ({patient.clinical_profile_completeness_score}%)
             </p>
           </div>
         </div>

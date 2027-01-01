@@ -364,7 +364,9 @@
     "reject": "Reject",
     "resolve": "Close",
     "emptyTitle": "No intervention in scope",
-    "emptyBody": "New records will appear here without exposing patients outside the authorized care relationship."
+    "emptyBody": "New records will appear here without exposing patients outside the authorized care relationship.",
+    "pagination": "Intervention pages",
+    "decisionError": "The decision was not saved. Someone else may have decided first: refresh the list."
   },
   "evidence": {
     "loading": "Loading evidence",
@@ -1010,7 +1012,8 @@
       "above_cumulative_maximum": "Above the cumulative maximum"
     },
     "weightRequiredTitle": "The patient's weight is missing",
-    "weightRequiredBody": "Add the weight to the patient's file to run the check."
+    "weightRequiredBody": "Add the weight to the patient's file to run the check.",
+    "loadErrorBody": "The check needs the patient and medication lists. Nothing was checked."
   },
   "patients": {
     "title": "Patients",
@@ -1706,7 +1709,8 @@
     "ai_configuration_model_selected": "Chose the AI model",
     "ai_configuration_model_list_refreshed": "Refreshed the AI model list",
     "ai_configuration_connection_tested": "Tested the AI connection",
-    "research_patient_journey_read": "Read a fictional patient's timeline"
+    "research_patient_journey_read": "Read a fictional patient's timeline",
+    "clinical_import_linked": "Linked an import to a patient"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",
@@ -1844,7 +1848,12 @@
     "identifiers": "Masked identifiers",
     "noIdentifiers": "No identifier registered.",
     "lastReview": "Last review: {{date}}",
-    "noReview": "not recorded"
+    "noReview": "not recorded",
+    "levels": {
+      "complete": "Profile filled in",
+      "partial": "Part of the history is missing",
+      "incomplete": "Incomplete profile"
+    }
   },
   "functionalProfile": {
     "notes": "Notes",
@@ -2132,7 +2141,6 @@
     "generateTitle": "Generate summary from the source/RAG",
     "generate": "Generate summary",
     "reviewTitle": "Review and approve summary",
-    "reviewing": "Reviewing...",
     "approveSummary": "Approve summary",
     "patientGuidance": "Patient guidance",
     "mainEffects": "Main effects",
@@ -2163,7 +2171,10 @@
     "guidanceOf": "Guidance for {{name}}",
     "editOf": "Edit {{name}}",
     "confidence": "confidence: {{level}}",
-    "reviewPending": "review pending"
+    "reviewPending": "review pending",
+    "pagination": "Catalog pages",
+    "reject": "Reject",
+    "reviewError": "The decision was not saved. Refresh the queue and try again."
   },
   "medicationForm": {
     "errors": {
@@ -2425,7 +2436,17 @@
       "confirmed_absent_cardiac_condition": "No known heart disease",
       "confirmed_absent_gastrointestinal_history": "No known gastrointestinal history"
     },
-    "reviewError": "The decision was not saved. If the record already has data in this field, remove it before accepting that there is none."
+    "reviewError": "The decision was not saved. If the record already has data in this field, remove it before accepting that there is none.",
+    "patient": "Patient for this import",
+    "patientLater": "Choose later",
+    "patientHint": "Without a patient, the batch can be checked but nothing can be accepted.",
+    "batchPatient": "Patient for this batch",
+    "choosePatient": "Choose the patient",
+    "link": "Link to patient",
+    "linkError": "Could not link. Refresh the page: the batch may already have a patient.",
+    "unlinked": "This batch has no patient yet. Check the identity at the source before linking: the link cannot be changed later.",
+    "unlinkedNoAccess": "This batch has no patient yet. Ask someone who can open records to link it.",
+    "reviewConflict": "Nothing was saved: this batch or item was already decided, or the record changed. Refresh the page and check."
   },
   "patientDetails": {
     "savePatient": "Save patient",
@@ -2492,7 +2513,12 @@
     "careRoles": {
       "follow_up": "Follow-up"
     },
-    "teamUntil": "Until {{date}}"
+    "teamUntil": "Until {{date}}",
+    "loadError": "Could not load the patient.",
+    "loadErrorBody": "Check your connection and try again.",
+    "bringCurrent": "Load the current record",
+    "changedByOther": "Someone else changed this record",
+    "changedByOtherBody": "Nothing was saved, so their change is not lost. Note what you typed, load the current record and make your change again."
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Local text, no AI",
@@ -3125,7 +3151,8 @@
     "deletion_not_requested": "There is no open deletion request.",
     "invalid_profile": "The permissions do not fit the chosen role.",
     "subscription_running": "A subscription is still running. Cancel it and wait for the period to end.",
-    "plan_from_subscription": "This organization's plan comes from its subscription and changes there."
+    "plan_from_subscription": "This organization's plan comes from its subscription and changes there.",
+    "account_just_created": "This email just got an account. Try again with its password."
   },
   "professions": {
     "administration": "Administration",
@@ -4905,5 +4932,12 @@
     "disponibilidade_demo": "Availability",
     "contraindicacao": "Contraindication",
     "informacao_insuficiente": "Not enough information"
+  },
+  "picker": {
+    "patient": "Search patients by name",
+    "medication": "Search medications by name",
+    "failed": "The list could not be loaded",
+    "shown": "Showing {{shown}} of {{count}}. Type to find the others.",
+    "nothing": "Nothing matches that text."
   }
 }
