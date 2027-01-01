@@ -55,6 +55,7 @@ Testes em `backend/tests/test_finding_records.py` e nos testes de cada tela.
 | V201-30 | média | 2.0.0 | Fechar o cadastro de paciente no meio perdia o texto sem avisar. | Pergunta antes |
 | V201-31 | baixa | 2.0.0 | Falha de rede na ficha aparecia como "paciente não encontrado". Os atalhos da ficha levavam a seções sem acesso e não funcionavam na demonstração. | Falha e ausência separadas; só atalhos que funcionam |
 | V201-32 | baixa | 2.0.0 | O painel lia todos os alertas da história para contá-los. | A conta é feita no banco |
+| V201-33 | média | 2.0.1, antes da tag | A medição da qualificação montava um Bundle com cem pacientes, que a regra nova recusa. A falha só apareceu na qualificação da `main`. | Um paciente com 99 registros; a suíte comum passou a rodar a medição |
 
 ## Anotações que não são defeito
 
