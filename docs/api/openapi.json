@@ -7473,6 +7473,16 @@
         "title": "DeletionRequest",
         "type": "object"
       },
+      "DeliveryStatus": {
+        "enum": [
+          "pending",
+          "sent",
+          "failed",
+          "dropped"
+        ],
+        "title": "DeliveryStatus",
+        "type": "string"
+      },
       "DemoAccount": {
         "properties": {
           "email": {
@@ -15875,6 +15885,116 @@
           }
         },
         "title": "PSMConfig",
+        "type": "object"
+      },
+      "PackExport": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "license": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "License",
+            "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "pt-BR",
+              "en-US",
+              "es-ES"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "publisher": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Publisher",
+            "type": "string"
+          },
+          "template_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Template Ids",
+            "type": "array"
+          },
+          "version": {
+            "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "name",
+          "publisher",
+          "license",
+          "locale",
+          "template_ids"
+        ],
+        "title": "PackExport",
+        "type": "object"
+      },
+      "PackTemplate": {
+        "additionalProperties": false,
+        "description": "Sem prazo de guarda: quem decide é a organização que recebe.",
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/RecordForm"
+          },
+          "profession": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record_class": {
+            "$ref": "#/components/schemas/RecordClass",
+            "default": "chart"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "form"
+        ],
+        "title": "PackTemplate",
         "type": "object"
       },
       "PackageCreate": {
@@ -28012,6 +28132,88 @@
         "title": "TemplateFromStarter",
         "type": "object"
       },
+      "TemplatePack": {
+        "additionalProperties": false,
+        "description": "Modelos em um arquivo, sem código. Campo desconhecido é recusado, não ignorado.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "format": {
+            "const": "prescripta.pack/1",
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "license": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "License",
+            "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "pt-BR",
+              "en-US",
+              "es-ES"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "publisher": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Publisher",
+            "type": "string"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/PackTemplate"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Templates",
+            "type": "array"
+          },
+          "version": {
+            "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "name",
+          "publisher",
+          "license",
+          "locale",
+          "format",
+          "templates"
+        ],
+        "title": "TemplatePack",
+        "type": "object"
+      },
       "TemplateRead": {
         "properties": {
           "active": {
@@ -30087,6 +30289,214 @@
           "practitioner"
         ],
         "title": "WaitlistRead",
+        "type": "object"
+      },
+      "WebhookDeliveryRead": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "event": {
+            "$ref": "#/components/schemas/WebhookEvent"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "next_attempt_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Attempt At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "response_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Code"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeliveryStatus"
+          }
+        },
+        "required": [
+          "message_id",
+          "event",
+          "status",
+          "attempts",
+          "response_code",
+          "problem",
+          "created_at",
+          "finished_at",
+          "next_attempt_at"
+        ],
+        "title": "WebhookDeliveryRead",
+        "type": "object"
+      },
+      "WebhookEvent": {
+        "enum": [
+          "patient.changed",
+          "import.reviewed",
+          "connection.test"
+        ],
+        "title": "WebhookEvent",
+        "type": "string"
+      },
+      "WebhookIssued": {
+        "properties": {
+          "secret": {
+            "description": "Aparece só agora. Quem recebe usa para conferir a assinatura.",
+            "title": "Secret",
+            "type": "string"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/WebhookRead"
+          }
+        },
+        "required": [
+          "webhook",
+          "secret"
+        ],
+        "title": "WebhookIssued",
+        "type": "object"
+      },
+      "WebhookOverview": {
+        "properties": {
+          "hosts": {
+            "description": "Endereços que quem opera a instalação permitiu.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Hosts",
+            "type": "array"
+          },
+          "webhooks": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookRead"
+            },
+            "title": "Webhooks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hosts",
+          "webhooks"
+        ],
+        "title": "WebhookOverview",
+        "type": "object"
+      },
+      "WebhookRead": {
+        "properties": {
+          "connection_id": {
+            "title": "Connection Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "paused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused At"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "url",
+          "events",
+          "created_at",
+          "paused_at"
+        ],
+        "title": "WebhookRead",
+        "type": "object"
+      },
+      "WebhookWrite": {
+        "properties": {
+          "events": {
+            "items": {
+              "enum": [
+                "patient.changed",
+                "import.reviewed"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          },
+          "url": {
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "events"
+        ],
+        "title": "WebhookWrite",
         "type": "object"
       }
     },
@@ -35900,6 +36310,60 @@
         ]
       }
     },
+    "/api/connections/webhooks": {
+      "get": {
+        "operationId": "list_webhooks_api_connections_webhooks_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Webhooks",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/connections/{connection_id}": {
       "delete": {
         "operationId": "revoke_connection_api_connections__connection_id__delete",
@@ -36014,6 +36478,327 @@
           }
         ],
         "summary": "Approve Connection",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/connections/{connection_id}/webhook": {
+      "delete": {
+        "operationId": "remove_webhook_api_connections__connection_id__webhook_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Webhook",
+        "tags": [
+          "connections"
+        ]
+      },
+      "put": {
+        "operationId": "save_webhook_api_connections__connection_id__webhook_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookIssued"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Webhook",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/connections/{connection_id}/webhook/deliveries": {
+      "get": {
+        "operationId": "list_webhook_deliveries_api_connections__connection_id__webhook_deliveries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WebhookDeliveryRead"
+                  },
+                  "title": "Response List Webhook Deliveries Api Connections  Connection Id  Webhook Deliveries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Webhook Deliveries",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/connections/{connection_id}/webhook/resume": {
+      "post": {
+        "operationId": "resume_webhook_api_connections__connection_id__webhook_resume_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resume Webhook",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/connections/{connection_id}/webhook/test": {
+      "post": {
+        "description": "Entra na fila como qualquer outro; o envio acontece no processo de entrega.",
+        "operationId": "test_webhook_api_connections__connection_id__webhook_test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "title": "Connection Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Test Webhook",
         "tags": [
           "connections"
         ]
@@ -53382,6 +54167,138 @@
           }
         ],
         "summary": "Create From Starter",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/packs": {
+      "post": {
+        "operationId": "add_template_pack_api_record_templates_packs_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplatePack"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateRead"
+                  },
+                  "title": "Response Add Template Pack Api Record Templates Packs Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Template Pack",
+        "tags": [
+          "clinical-records"
+        ]
+      }
+    },
+    "/api/record-templates/packs/export": {
+      "post": {
+        "operationId": "export_template_pack_api_record_templates_packs_export_post",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackExport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Template Pack",
         "tags": [
           "clinical-records"
         ]

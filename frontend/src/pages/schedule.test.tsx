@@ -63,6 +63,7 @@ function conflict(code: string) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.clearAllMocks();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.mocked(clinic.fetchClinicSetup).mockResolvedValue(setup);
@@ -71,6 +72,20 @@ beforeEach(() => {
 });
 
 describe("agenda", () => {
+  it("lembra como a pessoa prefere ver a agenda, mas não o filtro que esconde gente", async () => {
+    const first = show(["schedule.read_unit"]);
+    fireEvent.click(await screen.findByRole("radio", { name: "Semana" }));
+    fireEvent.change(screen.getByLabelText("Profissional"), { target: { value: "7" } });
+    first.unmount();
+    show(["schedule.read_unit"]);
+    expect(await screen.findByRole("radio", { name: "Semana" })).toBeChecked();
+    expect(screen.getByLabelText("Profissional")).toHaveValue("");
+    // Abrir um dia da semana mostra o dia, sem mudar a preferência.
+    fireEvent.click(within(await screen.findByRole("listitem", { name: /5 de janeiro/ })).getAllByRole("button")[0]);
+    expect(screen.getByRole("radio", { name: "Dia" })).toBeChecked();
+    expect(window.localStorage.getItem("prescripta:schedule-view")).toBe("week");
+  });
+
   it("cadastra na recepção quem ainda não existe, só com dados administrativos", async () => {
     vi.mocked(clinic.searchDirectory).mockResolvedValue([]);
     vi.mocked(clinic.registerPatient)

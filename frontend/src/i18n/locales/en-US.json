@@ -4636,5 +4636,16 @@
     "version": "Version",
     "license": "License",
     "download": "Download pack"
+  },
+  "today": {
+    "title": "Still today",
+    "free": "No visits until the end of the day.",
+    "failed": "Today's schedule could not be read.",
+    "open": "Open the schedule",
+    "more_one": "{{count}} more in the schedule",
+    "more_other": "{{count}} more in the schedule",
+    "drafts_one": "{{count}} note is waiting for your signature",
+    "drafts_other": "{{count}} notes are waiting for your signature",
+    "manyDrafts": "{{count}} or more notes are waiting for your signature"
   }
 }

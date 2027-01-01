@@ -4636,5 +4636,16 @@
     "version": "Versión",
     "license": "Licencia",
     "download": "Descargar paquete"
+  },
+  "today": {
+    "title": "Lo que queda de hoy",
+    "free": "Ninguna cita hasta el final del día.",
+    "failed": "No se pudo leer la agenda de hoy.",
+    "open": "Abrir la agenda",
+    "more_one": "{{count}} más en la agenda",
+    "more_other": "{{count}} más en la agenda",
+    "drafts_one": "{{count}} registro espera su firma",
+    "drafts_other": "{{count}} registros esperan su firma",
+    "manyDrafts": "{{count}} registros o más esperan su firma"
   }
 }

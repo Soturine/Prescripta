@@ -22,6 +22,7 @@ import DemoContext from "../components/ui/DemoContext";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import RiskBadge from "../components/RiskBadge";
+import Today from "../components/Today";
 import Badge from "../components/ui/Badge";
 import StatusPanel from "../components/ui/StatusPanel";
 import { APP_VERSION } from "../config/appVersion";
@@ -81,9 +82,10 @@ export default function Dashboard() {
         <div className="mt-5"><DemoContext /></div>
       </section>
 
+      <Today />
+
       <section className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,.55fr)]">
         <div>
-          
           <h2 className="mt-2 text-2xl font-bold text-ink">{t("dashboard.availableActions")}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{t("dashboard.continueDescription")}</p>
           {primaryAction ? <Link className="group mt-6 flex items-center gap-4 border-y border-slate-200 py-5" to={primaryAction.to}><span className="flex h-12 w-12 items-center justify-center rounded-lg bg-nav-active text-white"><primaryAction.icon aria-hidden="true" className="h-6 w-6" /></span><span className="min-w-0 flex-1"><span className="block text-base font-bold text-ink">{primaryAction.label}</span><span className="mt-1 block text-sm text-slate-600">{primaryAction.description}</span></span><ArrowRight aria-hidden="true" className="h-5 w-5 text-ocean transition group-hover:translate-x-1" /></Link> : null}

@@ -8,6 +8,7 @@ import { useAuth } from "../../context/AuthContext";
 import { currentLocale } from "../../i18n";
 import { clinicErrorMessage, fetchAppointments } from "../../services/clinic";
 import type { Appointment, ClinicLocation, ClinicSetup } from "../../types/clinic";
+import { remember, remembered } from "../../utils/remembered";
 import { addDays, formatClock, formatDay, localTime, startOfWeek, zonedInstant } from "../../utils/zonedTime";
 import LoadingState from "../LoadingState";
 import StatusPanel from "../ui/StatusPanel";
@@ -46,7 +47,7 @@ export default function Agenda({ setup, location }: { setup: ClinicSetup; locati
   const today = localTime(new Date(), zone).day;
   const requestedDay = params.get("date") ?? "";
   const day = /^\d{4}-\d{2}-\d{2}$/.test(requestedDay) && !Number.isNaN(Date.parse(requestedDay)) ? requestedDay : today;
-  const view: View = VIEWS.find((item) => item === params.get("view")) ?? "day";
+  const view: View = VIEWS.find((item) => item === (params.get("view") ?? remembered("schedule-view"))) ?? "day";
   const practitionerId = Number(params.get("practitioner")) || null;
   const first = view === "day" ? day : startOfWeek(day);
   const length = view === "day" ? 1 : 7;
@@ -125,7 +126,7 @@ export default function Agenda({ setup, location }: { setup: ClinicSetup; locati
                 checked={view === item}
                 className="sr-only"
                 name="schedule-view"
-                onChange={() => update({ view: item === "day" ? null : item })}
+                onChange={() => { remember("schedule-view", item); update({ view: item }); }}
                 type="radio"
               />
               {t(`schedule.views.${item}`)}
@@ -164,7 +165,7 @@ export default function Agenda({ setup, location }: { setup: ClinicSetup; locati
                 <button
                   aria-current={item === today ? "date" : undefined}
                   className="mb-2 w-full rounded-lg px-2 py-1 text-left text-sm font-bold hover:bg-slate-100 aria-[current]:bg-action aria-[current]:text-white"
-                  onClick={() => update({ view: null, date: item })}
+                  onClick={() => update({ view: "day", date: item })}
                   type="button"
                 >
                   {formatDay(item, locale, { weekday: "short", day: "numeric" })}

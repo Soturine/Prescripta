@@ -4636,5 +4636,16 @@
     "version": "Versão",
     "license": "Licença",
     "download": "Baixar pacote"
+  },
+  "today": {
+    "title": "Ainda hoje",
+    "free": "Nenhum atendimento até o fim do dia.",
+    "failed": "Não foi possível ler a agenda de hoje.",
+    "open": "Abrir a agenda",
+    "more_one": "Mais {{count}} na agenda",
+    "more_other": "Mais {{count}} na agenda",
+    "drafts_one": "{{count}} registro espera sua assinatura",
+    "drafts_other": "{{count}} registros esperam sua assinatura",
+    "manyDrafts": "{{count}} registros ou mais esperam sua assinatura"
   }
 }
