@@ -6,17 +6,12 @@ snapshot, relatório e migração.
 
 from __future__ import annotations
 
-import os
-import subprocess
-import sys
 from dataclasses import replace
 from datetime import date
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
 
 from app.database.models import PatientModel, PrescriptionAuditModel
 from app.domain.alert import PrescriptionStatus
@@ -30,7 +25,6 @@ from app.services.ai_explainer import AIExplainer
 from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.risk_engine import RiskEngine
 from tests.test_age_risk_composition import evaluate, medication, user
-from tests.test_migrations_v086 import _alembic
 
 RX = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral", duration_days=3)
 
@@ -549,44 +543,6 @@ def test_cds_reports_the_caution_it_could_not_evaluate(client, headers, db_sessi
 # --- Migração ----------------------------------------------------------------------------------
 
 
-def test_migration_keeps_true_and_turns_ambiguous_false_into_unknown(tmp_path: Path) -> None:
-    backend = Path(__file__).parents[1]
-    url = f"sqlite:///{(tmp_path / 'states.db').as_posix()}"
-    env = os.environ | {
-        "PRESCRIPTA_ENV": "test",
-        "PRESCRIPTA_AUTO_SEED": "false",
-        "PRESCRIPTA_DATABASE_URL": url,
-    }
-    _alembic(backend, env, "upgrade", "f45e60718293")
-    engine = create_engine(url)
-    insert = text(
-        "INSERT INTO patients (id, institution_id, name, weight_kg, allergies, comorbidities,"
-        " current_medications, mental_health_factors, reproductive_gynecologic_factors,"
-        " adverse_reactions, hypertension, diabetes, clinical_profile_completeness_score)"
-        " VALUES (:id, 'demo', 'F', 70, '[]', '[]', '[]', '[]', '[]', '[]', :h, :d, :s)"
-    )
-    with engine.begin() as connection:
-        connection.execute(insert, {"id": 1, "h": True, "d": False, "s": 50.0})
-        connection.execute(insert, {"id": 2, "h": False, "d": False, "s": 18.18})
-    _alembic(backend, env, "upgrade", "head")
-    query = text(
-        "SELECT hypertension, diabetes, confirmed_absent, clinical_profile_completeness_score"
-        " FROM patients ORDER BY id"
-    )
-    with engine.connect() as connection:
-        rows = connection.execute(query).all()
-    assert [tuple(row[:3]) for row in rows] == [(1, None, "[]"), (None, None, "[]")]
-    assert [row[3] for row in rows] == pytest.approx([50 - 100 / 11, 0], abs=0.02)
-
-    _alembic(backend, env, "downgrade", "f45e60718293")
-    with engine.connect() as connection:
-        flags = connection.execute(
-            text("SELECT hypertension, diabetes FROM patients ORDER BY id")
-        ).all()
-    engine.dispose()
-    assert [tuple(row) for row in flags] == [(1, 0), (0, 0)]
-
-
 def test_record_and_domain_entity_agree_on_every_state() -> None:
     record = PatientModel(
         name="F",
@@ -602,39 +558,3 @@ def test_record_and_domain_entity_agree_on_every_state() -> None:
     )
     entity = Patient.from_record(record)
     assert clinical_states(record) == entity.states == replace(entity, name="G").states
-
-
-def test_a_local_database_from_1_2_1_accepts_a_patient_without_answers(tmp_path: Path) -> None:
-    """O modo local não usa migração: abrir a versão nova sobre o arquivo antigo tem de bastar."""
-
-    backend = Path(__file__).parents[1]
-    url = f"sqlite:///{(tmp_path / 'local.db').as_posix()}"
-    env = os.environ | {
-        "PRESCRIPTA_ENV": "test",
-        "PRESCRIPTA_AUTO_SEED": "false",
-        "PRESCRIPTA_DATABASE_URL": url,
-    }
-    _alembic(backend, env, "upgrade", "f45e60718293")
-    engine = create_engine(url)
-    insert = text(
-        "INSERT INTO patients (id, institution_id, name, weight_kg, allergies, comorbidities,"
-        " current_medications, mental_health_factors, reproductive_gynecologic_factors,"
-        " adverse_reactions, hypertension, diabetes, clinical_profile_completeness_score)"
-        " VALUES (:id, 'demo', 'F', 70, '[]', '[]', '[]', '[]', '[]', '[]', :h, :d, 50.0)"
-    )
-    with engine.begin() as connection:
-        connection.execute(insert, {"id": 1, "h": True, "d": False})
-    script = "from app.database.session import init_db; init_db()"
-    for _ in range(2):
-        subprocess.run([sys.executable, "-c", script], cwd=backend, env=env, check=True)
-    with engine.begin() as connection:
-        connection.execute(insert, {"id": 2, "h": None, "d": None})
-        rows = connection.execute(
-            text(
-                "SELECT hypertension, diabetes, clinical_profile_completeness_score"
-                " FROM patients ORDER BY id"
-            )
-        ).all()
-    engine.dispose()
-    assert tuple(rows[0][:2]) == (1, None) and tuple(rows[1][:2]) == (None, None)
-    assert rows[0][2] == pytest.approx(50 - 100 / 11, abs=0.02)

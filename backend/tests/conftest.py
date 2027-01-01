@@ -80,45 +80,12 @@ def _migration(name: str):
     return module
 
 
-row_security = _migration("c78d9e0f1a23_institution_row_security")
-tenant_security = _migration("e90f1a2b3c45_organizations_and_identities")
-record_security = _migration("fa1b2c3d4e56_clinical_records")
-series_security = _migration("ab2c3d4e5f60_clinic_series")
-portal_security = _migration("bc3d4e5f6071_patient_portal")
-portal_content_security = _migration("cd4e5f607182_portal_content")
-message_security = _migration("de5f60718293_patient_messages")
-finance_security = _migration("ef60718293a4_clinic_finance")
-billing_security = _migration("f0718293a4b5_subscriptions")
-stock_security = _migration("0718293a4b5c_stock")
-connection_security = _migration("293a4b5c6d7e_api_connections")
-webhook_security = _migration("3a4b5c6d7e8f_webhooks")
-ROW_SECURITY = (
-    row_security,
-    tenant_security,
-    record_security,
-    series_security,
-    portal_security,
-    portal_content_security,
-    message_security,
-    finance_security,
-    billing_security,
-    stock_security,
-    connection_security,
-    webhook_security,
-)
+schema = _migration("3a4b5c6d7e8f_schema")
+# Migração nova que criar tabela de uma organização entra aqui.
+ROW_SECURITY = (schema,)
 
-# Views criadas por migração Alembic (não por `create_all`). No modo PostgreSQL o harness as recria
-# para não haver falso vermelho/verde por schema incompleto (NEW-05). Mantido igual à migração
-# e8f3a921c4d0; a paridade é verificada por test_postgres_harness_parity.py.
-MIGRATION_VIEWS = {
-    "research_aggregate_comparisons": (
-        "CREATE VIEW research_aggregate_comparisons AS "
-        "SELECT id, study_id, institution_id, dataset_snapshot_marker, status, "
-        "exposed_n, comparator_n, "
-        "exposed_events, comparator_events, content_hash, executed_at "
-        "FROM research_comparison_runs"
-    ),
-}
+# Visões criadas pela migração, não por `create_all`: sem elas o banco de teste ficaria incompleto.
+MIGRATION_VIEWS = {schema.VIEW: schema.CREATE_VIEW}
 
 
 @pytest.fixture(scope="session", autouse=True)

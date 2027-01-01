@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 import sqlalchemy as sa
@@ -43,46 +40,3 @@ def test_a_second_start_keeps_the_demo_data_identical(
         "/api/medications", headers=auth_headers("medico@prescripta.local", "Medico@12345")
     )
     assert listed.status_code == 200
-
-
-def test_the_migration_repairs_a_catalog_already_damaged(tmp_path: Path) -> None:
-    url = f"sqlite:///{(tmp_path / 'antigo.db').as_posix()}"
-    env = {**os.environ, "PRESCRIPTA_DATABASE_URL": url, "PRESCRIPTA_AUTO_SEED": "false"}
-
-    def alembic(target: str) -> None:
-        subprocess.run(
-            [sys.executable, "-m", "alembic", "upgrade", target],
-            cwd=BACKEND,
-            env=env,
-            check=True,
-            capture_output=True,
-        )
-
-    alembic("a56b7c8d9e01")
-    engine = sa.create_engine(url)
-    with Session(engine) as db:
-        medications = sa.Table("medications", sa.MetaData(), autoload_with=engine)
-        required = {
-            column.name: {"TEXT": "x", "VARCHAR": "x"}.get(type(column.type).__name__.upper(), 0)
-            for column in medications.columns
-            if not column.nullable and column.name != "id"
-        }
-        clock = sa.func.current_timestamp()
-        values = required | {name: clock for name in CLOCKS if name in required}
-        values |= {name: "[]" for name in required if required[name] == 0 and "JSON" in str(
-            medications.c[name].type
-        )}
-        db.execute(
-            sa.insert(sa.table("medications", *(sa.column(name) for name in values))).values(
-                values
-                | {"reproductive_cautions": "null", "neuropsychiatric_cautions": '["tremor"]'}
-            )
-        )
-        db.commit()
-    alembic("head")
-    with engine.connect() as connection:
-        row = connection.exec_driver_sql(
-            "SELECT reproductive_cautions, neuropsychiatric_cautions FROM medications"
-        ).one()
-    engine.dispose()
-    assert tuple(row) == ("[]", '["tremor"]')
