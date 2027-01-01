@@ -73,6 +73,7 @@ function Content({ data }: { data: Subscription }) {
   return (
     <>
       {data.provider === "simulated" ? <StatusPanel title={t("billing.simulated")} tone="info">{t("billing.simulatedHint")}</StatusPanel> : null}
+      {data.provider === "stripe" ? <StatusPanel title={t("billing.testMode")} tone="warning">{t("billing.testModeHint")}</StatusPanel> : null}
       {current ? <Current current={current} /> : <p>{t("billing.none")}</p>}
       {data.waiting_checkout && !live ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">

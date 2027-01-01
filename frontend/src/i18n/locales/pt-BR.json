@@ -4582,7 +4582,7 @@
       "billing_off": "A contratação pelo sistema não está ligada aqui.",
       "checkout_closed": "Esta página de pagamento não vale mais. Escolha o plano de novo.",
       "checkout_not_found": "Página de pagamento não encontrada.",
-      "payment_declined": "Pagamento recusado (simulado). Nada foi cobrado e nada mudou.",
+      "payment_declined": "Pagamento recusado. Nada foi cobrado e nada mudou.",
       "subscription_ended": "O período pago já terminou. Assine de novo.",
       "subscription_not_found": "Assinatura não encontrada.",
       "not_subscribed": "Não há assinatura em vigor.",
@@ -4596,7 +4596,8 @@
       "idempotency_key_reused": "Este pedido já foi enviado com outros dados. Atualize e tente de novo.",
       "nothing_due": "Não há fatura em aberto.",
       "organization_not_active": "A organização precisa estar ativa para assinar ou mudar de plano.",
-      "provider_unavailable": "O fornecedor de cobrança não respondeu. Tente de novo em alguns minutos."
+      "provider_unavailable": "O fornecedor de cobrança não respondeu. Tente de novo em alguns minutos.",
+      "provider_refused": "O fornecedor de cobrança recusou o pedido, e nada mudou. Avise quem opera a instalação."
     },
     "check": "Já paguei, conferir",
     "payInvoice": "Pagar a fatura em aberto",
@@ -4604,7 +4605,9 @@
     "confirmNow": "Trocar para {{plan}}, {{price}}? Vale agora, com cobrança da diferença proporcional aos dias que faltam.",
     "confirmLater": "Trocar para {{plan}}, {{price}}? Vale a partir de {{date}}, quando termina o período já pago.",
     "confirmEnd": "Cancelar agora? Como o pagamento não passou, a assinatura encerra agora e anula a fatura em aberto. Dá para criar e alterar até {{date}}; depois, só leitura e exportação.",
-    "unconfirmed": "A renovação ainda não foi confirmada"
+    "unconfirmed": "A renovação ainda não foi confirmada",
+    "testMode": "Pagamento em modo de teste",
+    "testModeHint": "A página de pagamento é da Stripe, com uma chave de teste: nada é cobrado. Use um cartão de teste da documentação dela, nunca um cartão de verdade."
   },
   "countries": {
     "BR": "Brasil",

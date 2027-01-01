@@ -27,7 +27,7 @@ export type SubscriptionState = {
   synced_at: string;
 };
 export type Subscription = {
-  provider: "off" | "simulated";
+  provider: "off" | "simulated" | "stripe";
   subscription: SubscriptionState | null;
   waiting_checkout: string | null;
   trial_available: boolean;

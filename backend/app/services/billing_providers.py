@@ -1,8 +1,8 @@
-"""Porta para quem cobra a assinatura. O único fornecedor ligado é o simulador.
+"""Porta para quem cobra a assinatura, e o simulador.
 
 O simulador segue o que a Stripe documenta: assinatura do aviso sobre o corpo cru, chave de
-idempotência, entrega repetida e estados da assinatura. Um fornecedor de verdade entra aqui com
-credencial e contrato de quem opera a instalação.
+idempotência, entrega repetida e estados da assinatura. A Stripe em modo de teste fica em
+`stripe_billing`.
 """
 
 from __future__ import annotations
@@ -97,7 +97,12 @@ def provider_name() -> str:
 
 
 def provider_for(db: Session) -> Provider:
-    if provider_name() != "simulated":
+    name = provider_name()
+    if name == "stripe":
+        from app.services.stripe_billing import StripeProvider
+
+        return StripeProvider()
+    if name != "simulated":
         raise BillingError("billing_off", "A contratação pelo sistema não está ligada aqui.")
     return SimulatedProvider(db)
 

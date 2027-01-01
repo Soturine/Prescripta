@@ -2,5 +2,7 @@
   "baseline_tag": "v2.0.1",
   "baseline_path": "docs/api/openapi.json",
   "baseline_sha256": "2f0ccecfc2d1a293f6f877c495d81d1a28e6b314982626d6ae2d617bbcb9220e",
-  "reviewed_changes": {}
+  "reviewed_changes": {
+    "enum_added:/components/schemas/SubscriptionRead/properties/provider/enum/stripe": "Valor novo que só aparece quando quem opera liga a Stripe em modo de teste. Sem isso, a resposta é a mesma de antes."
+  }
 }

@@ -28114,7 +28114,8 @@
           "provider": {
             "enum": [
               "off",
-              "simulated"
+              "simulated",
+              "stripe"
             ],
             "title": "Provider",
             "type": "string"

@@ -88,8 +88,17 @@ class Settings:
     oidc_name: str = os.getenv("PRESCRIPTA_OIDC_NAME", "")
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
-    # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
+    # Quem cobra a assinatura: `simulated`, `stripe` (modo de teste) ou `off`. Vazio: simulador
+    # só em ambiente local.
     billing_provider: str = os.getenv("PRESCRIPTA_BILLING_PROVIDER", "")
+    billing_stripe_key: str = field(
+        default=os.getenv("PRESCRIPTA_BILLING_STRIPE_KEY", ""), repr=False
+    )
+    billing_stripe_webhook_secret: str = field(
+        default=os.getenv("PRESCRIPTA_BILLING_STRIPE_WEBHOOK_SECRET", ""), repr=False
+    )
+    # Troque só para o `stripe-mock`.
+    billing_stripe_url: str = os.getenv("PRESCRIPTA_BILLING_STRIPE_URL", "https://api.stripe.com")
     # Prontuários de teste que podem abrir o Prescripta (SMART App Launch). Vazio: desligado.
     smart_issuers: dict[str, str] = field(
         default_factory=lambda: _issuers(os.getenv("PRESCRIPTA_SMART_ISSUERS", ""))
@@ -137,6 +146,16 @@ def is_local_environment(environment: str) -> bool:
 
 
 def validate_runtime_settings(app_settings: Settings) -> None:
+    # Em qualquer ambiente: nenhuma versão do Prescripta move dinheiro de verdade.
+    stripe, key = app_settings.billing_provider == "stripe", app_settings.billing_stripe_key
+    if (stripe or key) and not key.startswith(("sk_test_", "rk_test_")):
+        raise UnsafeRuntimeConfiguration(
+            "PRESCRIPTA_BILLING_STRIPE_KEY precisa ser uma chave de teste da Stripe"
+        )
+    if stripe and not app_settings.billing_stripe_webhook_secret:
+        raise UnsafeRuntimeConfiguration(
+            "PRESCRIPTA_BILLING_STRIPE_WEBHOOK_SECRET é necessário para aceitar os avisos"
+        )
     if is_local_environment(app_settings.environment):
         return
     errors: list[str] = []
@@ -167,7 +186,9 @@ def validate_runtime_settings(app_settings: Settings) -> None:
             f"PRESCRIPTA_METRICS_TOKEN precisa de ao menos {MIN_SECRET_KEY_LENGTH} bytes"
         )
     if app_settings.billing_provider not in {"", "off"}:
-        errors.append("PRESCRIPTA_BILLING_PROVIDER simulado libera plano sem pagamento")
+        errors.append(
+            "PRESCRIPTA_BILLING_PROVIDER simulado ou de teste libera plano sem pagamento"
+        )
     if app_settings.smart_issuers:
         errors.append("PRESCRIPTA_SMART_ISSUERS é só para teste com dados fictícios")
     if app_settings.public_url and not app_settings.public_url.startswith("https://"):

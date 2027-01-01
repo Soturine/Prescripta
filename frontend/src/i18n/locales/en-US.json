@@ -4582,7 +4582,7 @@
       "billing_off": "Subscribing through the system is turned off here.",
       "checkout_closed": "This payment page is no longer valid. Choose the plan again.",
       "checkout_not_found": "Payment page not found.",
-      "payment_declined": "Payment declined (simulated). Nothing was charged and nothing changed.",
+      "payment_declined": "Payment declined. Nothing was charged and nothing changed.",
       "subscription_ended": "The paid period has ended. Subscribe again.",
       "subscription_not_found": "Subscription not found.",
       "not_subscribed": "There is no active subscription.",
@@ -4596,7 +4596,8 @@
       "idempotency_key_reused": "This request was already sent with other data. Refresh and try again.",
       "nothing_due": "There is no open invoice.",
       "organization_not_active": "The organization must be active to subscribe or change plans.",
-      "provider_unavailable": "The billing provider did not answer. Try again in a few minutes."
+      "provider_unavailable": "The billing provider did not answer. Try again in a few minutes.",
+      "provider_refused": "The payment provider refused the request, and nothing changed. Tell whoever runs this installation."
     },
     "check": "I already paid, check",
     "payInvoice": "Pay the open invoice",
@@ -4604,7 +4605,9 @@
     "confirmNow": "Change to {{plan}}, {{price}}? It applies now, and the difference is charged for the remaining days.",
     "confirmLater": "Change to {{plan}}, {{price}}? It applies from {{date}}, when the paid period ends.",
     "confirmEnd": "Cancel now? Since the payment did not go through, the subscription ends now and the open invoice is voided. You can create and change things until {{date}}; after that, only reading and exporting.",
-    "unconfirmed": "The renewal has not been confirmed yet"
+    "unconfirmed": "The renewal has not been confirmed yet",
+    "testMode": "Payment in test mode",
+    "testModeHint": "The payment page belongs to Stripe and uses a test key: nothing is charged. Use a test card from Stripe's documentation, never a real card."
   },
   "countries": {
     "BR": "Brazil",

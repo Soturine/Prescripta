@@ -46,7 +46,16 @@ def _moment(name: str, *, nullable: bool = False) -> sa.Column:
     return sa.Column(name, sa.DateTime(timezone=True), nullable=nullable)
 
 
+def _page_address(was: int, now: int) -> None:
+    """O endereço de uma página de pagamento de verdade passa de 500 letras."""
+
+    with op.batch_alter_table("billing_checkouts") as table:
+        table.alter_column("url", existing_type=sa.String(was), type_=sa.String(now),
+                           existing_nullable=False)  # fmt: skip
+
+
 def upgrade() -> None:
+    _page_address(500, 2000)
     op.add_column("identities", _moment("email_confirmed_at", nullable=True))
     op.add_column("portal_accounts", _moment("email_confirmed_at", nullable=True))
     op.create_table(
@@ -121,3 +130,4 @@ def downgrade() -> None:
         op.drop_table(table)
     op.drop_column("portal_accounts", "email_confirmed_at")
     op.drop_column("identities", "email_confirmed_at")
+    _page_address(2000, 500)

@@ -4582,7 +4582,7 @@
       "billing_off": "La contratación desde el sistema no está activada aquí.",
       "checkout_closed": "Esta página de pago ya no es válida. Elija el plan de nuevo.",
       "checkout_not_found": "Página de pago no encontrada.",
-      "payment_declined": "Pago rechazado (simulado). No se ha cobrado nada y nada ha cambiado.",
+      "payment_declined": "Pago rechazado. No se cobró nada y nada cambió.",
       "subscription_ended": "El periodo pagado ya ha terminado. Suscríbase de nuevo.",
       "subscription_not_found": "Suscripción no encontrada.",
       "not_subscribed": "No hay ninguna suscripción en vigor.",
@@ -4596,7 +4596,8 @@
       "idempotency_key_reused": "Esta solicitud ya se envió con otros datos. Actualice la página e inténtelo de nuevo.",
       "nothing_due": "No hay ninguna factura pendiente de pago.",
       "organization_not_active": "La organización debe estar activa para suscribirse o cambiar de plan.",
-      "provider_unavailable": "El proveedor de pagos no ha respondido. Inténtelo de nuevo en unos minutos."
+      "provider_unavailable": "El proveedor de pagos no ha respondido. Inténtelo de nuevo en unos minutos.",
+      "provider_refused": "El proveedor de cobro rechazó la solicitud y nada cambió. Avise a quien opera la instalación."
     },
     "check": "Ya he pagado, comprobar",
     "payInvoice": "Pagar la factura pendiente",
@@ -4604,7 +4605,9 @@
     "confirmNow": "¿Cambiar a {{plan}}, {{price}}? Se aplica ahora y se cobra la diferencia proporcional a los días que faltan.",
     "confirmLater": "¿Cambiar a {{plan}}, {{price}}? Se aplica a partir del {{date}}, cuando termina el periodo ya pagado.",
     "confirmEnd": "¿Cancelar ahora? Como el pago no se ha completado, la suscripción finaliza ahora y se anula la factura pendiente. Se puede crear y modificar hasta el {{date}}; después, solo lectura y exportación.",
-    "unconfirmed": "La renovación aún no se ha confirmado"
+    "unconfirmed": "La renovación aún no se ha confirmado",
+    "testMode": "Pago en modo de prueba",
+    "testModeHint": "La página de pago es de Stripe, con una clave de prueba: no se cobra nada. Use una tarjeta de prueba de su documentación, nunca una tarjeta real."
   },
   "countries": {
     "BR": "Brasil",
