@@ -1,9 +1,15 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+
+def _not_reserved(key: str) -> str:
+    if key.startswith("connection:"):
+        raise ValueError("Este começo é reservado aos envios de uma conexão.")
+    return key
 
 
 class ImportConsentPayload(BaseModel):
@@ -15,7 +21,9 @@ class ImportConsentPayload(BaseModel):
 
 
 class FhirBundleImportRequest(ImportConsentPayload):
-    idempotency_key: str = Field(min_length=8, max_length=160)
+    idempotency_key: Annotated[
+        str, Field(min_length=8, max_length=160), AfterValidator(_not_reserved)
+    ]
     bundle: dict
 
 

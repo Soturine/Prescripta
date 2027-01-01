@@ -7,8 +7,10 @@ import hashlib
 import hmac
 import importlib.util
 import json
+import socket
 import threading
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -30,7 +32,9 @@ from app.database.models import (
     ClinicalImportBatchModel,
     PatientAccessGrantModel,
     PatientModel,
+    UserModel,
 )
+from app.database.session import engine
 from app.database.webhook_models import WebhookDeliveryModel, WebhookModel
 from app.domain.webhook import BACKOFF, retry_after, sign
 from app.services import webhook_service
@@ -352,7 +356,8 @@ def test_giving_up_pauses_and_keeps_the_rest_waiting(notices: Notices) -> None:
     assert listed[0]["paused_at"]
     notices.receiver.answer = 204
     assert notices.call("POST", "/resume").json()["paused_at"] is None
-    assert notices.send() == {"sent": 1}
+    # O que falhou volta, e o aviso mais novo sobre o mesmo paciente ocupa o lugar dele.
+    assert notices.send() == {"dropped": 1, "sent": 1}
     actions = set(notices.outside.db.scalars(select(AuditEventModel.action)))
     assert {"webhook.saved", "webhook.paused", "webhook.resumed"} <= actions
 
@@ -374,8 +379,9 @@ def test_waiting_grows_and_ends() -> None:
     ("ends", "problem"),
     [
         ("connection", "connection_ended"),
-        ("approval", "connection_ended"),
+        ("approval", "not_approved"),
         ("person", "connection_ended"),
+        ("choice", "not_chosen"),
         ("capability", "no_access"),
         ("patient", "no_access"),
         ("scope", "no_access"),
@@ -390,6 +396,8 @@ def test_losing_access_ends_the_notice_too(notices: Notices, ends: str, problem:
         connection.revoked_at = now
     elif ends == "approval":
         connection.approved_at = None
+    elif ends == "choice":
+        db.scalar(select(WebhookModel)).events = ["import.reviewed"]
     elif ends == "person":
         connection.user.is_active = False
     elif ends == "capability":
@@ -440,6 +448,245 @@ def test_a_try_goes_through_the_same_path(notices: Notices) -> None:
     (shown,) = notices.call("GET", "/deliveries").json()
     assert (shown["status"], shown["response_code"]) == ("sent", 204)
     assert shown["next_attempt_at"] is None
+
+
+# Quem recebe pode responder qualquer coisa -----------------------------------------------
+
+
+@pytest.fixture
+def raw() -> Iterator[Callable[[bytes | Callable[[socket.socket], None]], tuple[str, list[bytes]]]]:
+    """Um outro lado que responde bytes crus, para o que um servidor comum não deixa escrever."""
+
+    opened: list[socket.socket] = []
+
+    def start(reply: bytes | Callable[[socket.socket], None]) -> tuple[str, list[bytes]]:
+        listener = socket.create_server(("127.0.0.1", 0))
+        opened.append(listener)
+        seen: list[bytes] = []
+
+        def serve() -> None:
+            while True:
+                try:
+                    caller, _ = listener.accept()
+                except OSError:
+                    return
+                with caller:
+                    asked = b""
+                    while not asked.endswith(b"}}"):
+                        asked += caller.recv(65536)
+                    seen.append(asked)
+                    try:
+                        caller.sendall(reply) if isinstance(reply, bytes) else reply(caller)
+                    except OSError:
+                        pass
+
+        threading.Thread(target=serve, daemon=True).start()
+        return f"http://127.0.0.1:{listener.getsockname()[1]}", seen
+
+    yield start
+    for listener in opened:
+        listener.close()
+
+
+@pytest.mark.parametrize(
+    ("reply", "result", "problem"),
+    [
+        ("HTTP/1.1 200 OK\r\nX-Aviso: Não lido\r\nContent-Length: 0\r\n\r\n", "sent", None),
+        ("HTTP/1.1 200 OK\r\nContent-Length: abc\r\n\r\n", "sent", None),
+        ("HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: 2\r\n\r\nok", "sent", None),
+        ("bom dia\r\n\r\n", "pending", "unreachable"),
+    ],
+)
+def test_a_strange_answer_never_stops_the_queue(
+    notices: Notices, raw: Any, reply: str, result: str, problem: str | None
+) -> None:
+    address, seen = raw(reply.encode("latin-1"))
+    assert notices.save(url=address + "/avisos").status_code == 200
+    notices.call("POST", "/test")
+    assert notices.send() == {result: 1}
+    assert notices.send() == {}
+    (item,) = notices.queue()
+    assert (item.attempts, item.problem, len(seen)) == (1, problem, 1)
+
+
+def test_what_nobody_foresaw_counts_as_a_failure(
+    notices: Notices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(_: object) -> None:
+        raise RuntimeError("imprevisto")
+
+    monkeypatch.setattr("app.cli.webhooks.post", broken)
+    notices.call("POST", "/test")
+    assert notices.send() == {"pending": 1}
+    assert (notices.queue()[0].attempts, notices.send()) == (1, {})
+
+
+def test_a_slow_answer_is_cut_and_the_others_do_not_wait(
+    notices: Notices, raw: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Um byte de cada vez reiniciaria o prazo do socket para sempre."""
+
+    def drip(caller: socket.socket) -> None:
+        for letter in b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n":
+            caller.sendall(bytes([letter]))
+            time.sleep(0.3)
+
+    monkeypatch.setattr(webhook_service, "TIMEOUT_SECONDS", 1)
+    address, seen = raw(drip)
+    notices.save(url=address + "/avisos")
+    first = notices.outside.id
+    notices.outside.open()
+    assert notices.save().status_code == 200
+    for connection in (first, first, notices.outside.id):
+        notices.outside.id = connection
+        notices.call("POST", "/test")
+    started = time.monotonic()
+    assert notices.send() == {"pending": 1, "sent": 1}
+    assert time.monotonic() - started < 5
+    # O segundo aviso ao mesmo destino espera a próxima rodada.
+    assert len(seen) == 1
+    assert [item.problem for item in notices.queue()] == ["timeout", None, None]
+
+
+def test_no_transaction_stays_open_while_the_other_side_thinks(
+    notices: Notices, raw: Any
+) -> None:
+    states: list[bool] = []
+
+    def watch(caller: socket.socket) -> None:
+        states.append(notices.outside.db.in_transaction())
+        caller.sendall(b"HTTP/1.1 204 No Content\r\n\r\n")
+
+    notices.save(url=raw(watch)[0] + "/avisos")
+    notices.call("POST", "/test")
+    notices.outside.db.commit()
+    assert notices.send() == {"sent": 1}
+    assert states == [False]
+
+
+def test_the_address_is_used_as_written(notices: Notices, raw: Any) -> None:
+    address, seen = raw(b"HTTP/1.1 204 No Content\r\n\r\n")
+    notices.save(url=address + "/avisos/")
+    notices.call("POST", "/test")
+    assert notices.send() == {"sent": 1}
+    assert seen[0].startswith(b"POST /avisos/ HTTP/1.1\r\n")
+
+
+def test_a_name_that_does_not_answer_is_not_a_forbidden_address(
+    notices: Notices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def nobody(*_: Any, **__: Any) -> None:
+        raise socket.gaierror("temporary failure in name resolution")
+
+    assert notices.save(url="https://ehr.example.org/avisos").status_code == 200
+    notices.call("POST", "/test")
+    monkeypatch.setattr("app.services.safe_url.socket.getaddrinfo", nobody)
+    assert notices.send() == {"pending": 1}
+    assert notices.queue()[0].problem == "unreachable"
+
+
+def test_resuming_sends_again_what_had_failed(notices: Notices) -> None:
+    notices.receiver.answer = 410
+    notices.change_patient(allergies=["Dipirona"])
+    assert notices.send() == {"failed": 1}
+    notices.receiver.answer = 204
+    notices.call("POST", "/resume")
+    assert notices.send() == {"sent": 1}
+    assert notices.queue()[0].finished_at is not None
+
+
+def test_the_same_address_keeps_the_same_secret(
+    notices: Notices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kept = notices.outside.db.scalar(select(WebhookModel.secret_encrypted))
+    assert notices.save().json()["secret"] is None
+    notices.outside.db.expire_all()
+    assert notices.outside.db.scalar(select(WebhookModel.secret_encrypted)) == kept
+    assert notices.save(url=notices.receiver.url + "/novo").json()["secret"].startswith("whsec_")
+    # Com a chave da instalação trocada, o guardado não se lê mais, e salvar resolve.
+    notices.outside.db.scalar(select(WebhookModel)).secret_encrypted = "ilegível"
+    notices.outside.db.commit()
+    assert notices.save(url=notices.receiver.url + "/novo").json()["secret"].startswith("whsec_")
+
+
+def test_history_ends_and_an_ended_connection_stops_adding_to_it(notices: Notices) -> None:
+    notices.change_patient(allergies=["Dipirona"])
+    notices.queue()[0].created_at = datetime.now(UTC) - timedelta(days=31)
+    notices.outside.db.commit()
+    assert notices.send() == {}
+    assert notices.queue() == []
+    notices.outside.db.get(ApiConnectionModel, notices.outside.id).revoked_at = datetime.now(UTC)
+    notices.outside.db.commit()
+    notices.change_patient(allergies=["Latex"])
+    assert notices.queue() == []
+
+
+def test_a_key_that_looks_like_a_connection_is_refused_and_never_breaks_a_review(
+    notices: Notices,
+) -> None:
+    clinic_, db = notices.outside.clinic, notices.outside.db
+    doctor = db.get(UserModel, clinic_.ids["doctor"])
+    doctor.capabilities = [*doctor.capabilities, "reconciliation.review"]
+    db.commit()
+    answer = clinic_.client.post(
+        "/api/integrations/fhir/import-bundle",
+        headers=clinic_.headers["doctor"],
+        json={
+            "source_system": "manual", "consent_confirmed": True, "authorized_by": "Ana Exemplo",
+            "purpose": "Teste com dados fictícios", "idempotency_key": "connection:1:12345",
+            "bundle": {"resourceType": "Bundle", "type": "collection", "entry": []},
+        },
+    )  # fmt: skip
+    assert answer.status_code == 422
+    # Um lote antigo pode ter uma chave assim.
+    batch = ClinicalImportBatchModel(
+        institution_id="demo", source_system="x", source_type="fhir_bundle",
+        status="pending_review", idempotency_key="connection:abc:12345",
+    )  # fmt: skip
+    db.add(batch)
+    db.commit()
+    batch.status = "rejected"
+    db.commit()
+    assert notices.queue() == []
+
+
+@pytest.mark.skipif(
+    engine.dialect.name != "postgresql", reason="O SQLite deixa gravar um de cada vez."
+)
+@pytest.mark.parametrize("first", ["remove", "patient"])
+def test_removing_notices_never_costs_a_patient_change(notices: Notices, first: str) -> None:
+    """Os dois ao mesmo tempo: o segundo espera o primeiro, e nenhum falha."""
+
+    failures: list[Exception] = []
+
+    def patient(db: Session) -> None:
+        db.get(PatientModel, notices.outside.patient).allergies = ["Dipirona"]
+        db.flush()
+
+    def remove(db: Session) -> None:
+        admin = db.get(UserModel, notices.outside.clinic.ids["admin"])
+        webhook_service.WebhookService(db, admin).remove(notices.outside.id)
+
+    def second(db: Session) -> None:
+        try:
+            (patient if first == "remove" else remove)(db)
+            db.commit()
+        except Exception as error:
+            failures.append(error)
+
+    with Session(engine) as one, Session(engine) as other:
+        for db in (one, other):
+            db.info.update(notices.outside.db.info)
+        (remove if first == "remove" else patient)(one)
+        waiting = threading.Thread(target=second, args=(other,))
+        waiting.start()
+        waiting.join(0.5)
+        one.commit()
+        waiting.join(10)
+        assert not waiting.is_alive()
+    assert failures == []
+    assert notices.queue() == []
+    assert notices.outside.db.get(PatientModel, notices.outside.patient).allergies == ["Dipirona"]
 
 
 def test_removing_takes_the_queue_along(notices: Notices, db_session: Session) -> None:

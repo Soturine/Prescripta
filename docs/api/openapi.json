@@ -30385,9 +30385,16 @@
       "WebhookIssued": {
         "properties": {
           "secret": {
-            "description": "Aparece só agora. Quem recebe usa para conferir a assinatura.",
-            "title": "Secret",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aparece só agora. Vazio se o endereço não mudou: o segredo é o mesmo.",
+            "title": "Secret"
           },
           "webhook": {
             "$ref": "#/components/schemas/WebhookRead"

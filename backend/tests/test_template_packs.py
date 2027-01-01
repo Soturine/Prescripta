@@ -142,3 +142,9 @@ def test_the_published_example_still_enters(manager: Clinic) -> None:
     example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
     done = _install(manager, example)
     assert done.status_code == 201, done.text
+
+
+def test_the_smallest_pack_of_the_guide_enters(manager: Clinic) -> None:
+    guide = EXAMPLE.parents[2] / "docs" / "interoperability" / "extending.md"
+    example = guide.read_text(encoding="utf-8").split("```json")[1].split("```")[0]
+    assert _install(manager, json.loads(example)).status_code == 201

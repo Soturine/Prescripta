@@ -23,7 +23,7 @@ from app.database.session import SessionLocal
 from app.database.tenancy import act_for_institution, declare
 from app.domain.organization import Access
 from app.services.organization_service import access_to
-from app.services.webhook_service import WebhookSender
+from app.services.webhook_service import Notice, WebhookSender, post
 
 logger = logging.getLogger("prescripta.webhooks")
 # Uma organização com fila grande não faz as outras esperarem até o fim dela.
@@ -47,18 +47,37 @@ def send_all(db: Session) -> dict[str, dict[str, int]]:
     for institution_id in open_ones:
         counts: Counter[str] = Counter()
         try:
+            sender = WebhookSender(db, institution_id)
+            act_for_institution(db, institution_id)
+            sender.forget_old()
+            db.commit()
             for _ in range(PER_ROUND):
                 act_for_institution(db, institution_id)
-                status = WebhookSender(db, institution_id).send_next()
+                step = sender.claim()
                 db.commit()
-                if status is None:
+                if step is None:
                     break
-                counts[status] += 1
+                if isinstance(step, Notice):
+                    answer = _send(step)
+                    act_for_institution(db, institution_id)
+                    step = sender.settle(step, *answer)
+                    db.commit()
+                counts[step] += 1
         except Exception:
             db.rollback()
             logger.exception("Envio interrompido em %s", institution_id)
         results[institution_id] = dict(counts)
     return results
+
+
+def _send(notice: Notice) -> tuple[int | None, str | None]:
+    """Uma resposta que ninguém previu conta como falha deste aviso e não para os outros."""
+
+    try:
+        return post(notice)
+    except Exception:
+        logger.exception("Falha inesperada ao enviar %s", notice.message_id)
+        return None, "unreachable"
 
 
 def main(argv: list[str] | None = None) -> int:

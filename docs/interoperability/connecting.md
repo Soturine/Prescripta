@@ -93,9 +93,12 @@ Confira a assinatura sobre o corpo como chegou, recuse hora com mais de cinco mi
 pode chegar duas vezes. [webhook_receiver.py](../../scripts/webhook_receiver.py) faz as três conferências em poucas linhas, e
 os testes o usam contra a entrega real.
 
-Responda com um código 2xx em até 10 segundos. Outra resposta gera novas tentativas por cerca de dois dias. Depois disso, ou com
-a resposta 410, os avisos ficam pausados até a administração retomar. Redirecionamento conta como falha. Trocar o endereço cria
-outro segredo e descarta o que estava na fila.
+Responda com um código 2xx em até 10 segundos, contados para a resposta inteira. O corpo não é lido. Outra resposta gera novas
+tentativas por cerca de dois dias. Depois disso, ou com a resposta 410, os avisos ficam pausados até a administração retomar, e então
+o que falhou nos últimos sete dias sai de novo. Redirecionamento conta como falha.
+
+Trocar o endereço cria outro segredo e descarta o que estava na fila. Trocar só os avisos mantém o segredo. Para trocar só o segredo,
+retire os avisos e ligue de novo. O histórico de envios some depois de 30 dias.
 
 ## Ver funcionando
 

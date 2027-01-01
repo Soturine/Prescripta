@@ -17,6 +17,8 @@ BACKOFF = tuple(
 )
 # Depois disto o aviso perdeu o sentido: quem recebe já deve ter relido tudo.
 KEEP_FOR = timedelta(days=7)
+# O histórico serve para entender uma falha recente. Depois, só ocuparia espaço.
+HISTORY_FOR = timedelta(days=30)
 
 
 class WebhookEvent(StrEnum):

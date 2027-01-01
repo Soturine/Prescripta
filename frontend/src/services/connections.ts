@@ -59,7 +59,7 @@ export type Delivery = {
 };
 export const fetchWebhooks = async () => (await api.get<{ hosts: string[]; webhooks: Webhook[] }>("/connections/webhooks")).data;
 export const saveWebhook = async (id: number, payload: { url: string; events: WebhookEvent[] }) =>
-  (await api.put<{ webhook: Webhook; secret: string }>(`/connections/${id}/webhook`, payload)).data;
+  (await api.put<{ webhook: Webhook; secret: string | null }>(`/connections/${id}/webhook`, payload)).data;
 export const removeWebhook = async (id: number) => { await api.delete(`/connections/${id}/webhook`); };
 export const resumeWebhook = async (id: number) => { await api.post(`/connections/${id}/webhook/resume`); };
 export const testWebhook = async (id: number) => { await api.post(`/connections/${id}/webhook/test`); };

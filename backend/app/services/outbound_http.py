@@ -4,9 +4,10 @@ import http.client
 import json
 import socket
 import ssl
+import threading
 from collections.abc import Mapping
 from typing import Any
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode
 
 import httpx
 
@@ -66,7 +67,10 @@ class SafeOutboundHTTPClient:
         params: Mapping[str, Any] | None = None,
         timeout_seconds: int | float = 10,
         credential_hosts: set[str] | None = None,
+        status_only: bool = False,
     ) -> httpx.Response:
+        """Com `status_only`, o prazo vale para a chamada inteira e o corpo nem é lido."""
+
         target = resolve_outbound_url(
             url,
             environment=self.environment,
@@ -91,6 +95,7 @@ class SafeOutboundHTTPClient:
             form_body=form_body,
             params=params or {},
             timeout=timeout,
+            status_only=status_only,
         )
         if 300 <= response.status_code < 400:
             raise OutboundRedirectBlocked("Redirect externo bloqueado pela política de saída.")
@@ -109,6 +114,7 @@ class SafeOutboundHTTPClient:
         timeout: float,
         content: bytes | None = None,
         form_body: Mapping[str, str] | None = None,
+        status_only: bool = False,
     ) -> httpx.Response:
         # `content` já vem pronto quando a assinatura vale para os bytes exatos.
         body = content
@@ -133,8 +139,7 @@ class SafeOutboundHTTPClient:
             if target.port == default_port
             else f"{rendered_host}:{target.port}"
         )
-        parsed = urlsplit(target.url)
-        request_target = parsed.path or "/"
+        request_target = target.path
         if params:
             request_target += "?" + urlencode(params, doseq=True)
 
@@ -156,9 +161,12 @@ class SafeOutboundHTTPClient:
                     target.port,
                     timeout=timeout,
                 )
+            limit = _TotalLimit(connection, timeout) if status_only else None
             try:
                 connection.request(method, request_target, body=body, headers=headers)
                 raw_response = connection.getresponse()
+                if status_only:
+                    return httpx.Response(raw_response.status, request=request)
                 content_length = raw_response.getheader("Content-Length")
                 if content_length and int(content_length) > self.max_response_bytes:
                     raise OutboundResponseTooLarge(
@@ -171,7 +179,11 @@ class SafeOutboundHTTPClient:
                     )
                 return httpx.Response(
                     raw_response.status,
-                    headers=dict(raw_response.getheaders()),
+                    # Cabeçalho com acento chega em latin-1. Como texto, o httpx o recusaria.
+                    headers=[
+                        (name.encode("latin-1"), value.encode("latin-1"))
+                        for name, value in raw_response.getheaders()
+                    ],
                     content=content,
                     request=request,
                 )
@@ -182,11 +194,18 @@ class SafeOutboundHTTPClient:
                 break
             except OutboundResponseTooLarge:
                 raise
-            except (OSError, ssl.SSLError, http.client.HTTPException):
+            except (OSError, ssl.SSLError, http.client.HTTPException, ValueError):
+                if limit is not None and limit.reached:
+                    last_error = httpx.TimeoutException(
+                        "Tempo limite da chamada externa excedido.", request=request
+                    )
+                    break
                 last_error = httpx.ConnectError(
                     "Falha na conexão externa validada.", request=request
                 )
             finally:
+                if limit is not None:
+                    limit.timer.cancel()
                 connection.close()
         if last_error is not None:
             raise last_error
@@ -208,6 +227,26 @@ class SafeOutboundHTTPClient:
             raise OutboundCredentialScopeError(
                 "Credencial externa não pode ser enviada a este host."
             )
+
+
+class _TotalLimit:
+    """O prazo do socket recomeça a cada byte. Este corta a conexão na hora marcada."""
+
+    def __init__(self, connection: http.client.HTTPConnection, seconds: float) -> None:
+        self.reached = False
+        self._connection = connection
+        self.timer = threading.Timer(seconds, self._cut)
+        self.timer.daemon = True
+        self.timer.start()
+
+    def _cut(self) -> None:
+        self.reached = True
+        opened = self._connection.sock
+        if opened is not None:
+            try:
+                socket.socket.shutdown(opened, socket.SHUT_RDWR)
+            except OSError:
+                pass
 
 
 class _PinnedHTTPConnection(http.client.HTTPConnection):

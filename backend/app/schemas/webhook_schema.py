@@ -25,7 +25,9 @@ class WebhookRead(BaseModel):
 
 class WebhookIssued(BaseModel):
     webhook: WebhookRead
-    secret: str = Field(description="Aparece só agora. Quem recebe usa para conferir a assinatura.")
+    secret: str | None = Field(
+        description="Aparece só agora. Vazio se o endereço não mudou: o segredo é o mesmo."
+    )
 
 
 class WebhookOverview(BaseModel):

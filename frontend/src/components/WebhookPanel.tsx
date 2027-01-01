@@ -35,7 +35,7 @@ export default function WebhookPanel({ connection: { id, name, scopes } }: { con
 
   return (
     <div className="grid gap-3 border-t border-slate-200 pt-3">
-      {save.data ? <CopyLink hint={t("webhooks.secretHint")} label={t("webhooks.secret")} link={save.data.secret} /> : null}
+      {save.data?.secret ? <CopyLink hint={t("webhooks.secretHint")} label={t("webhooks.secret")} link={save.data.secret} /> : null}
       {webhook ? (
         <>
           <p className="flex flex-wrap items-center gap-2 text-sm">
