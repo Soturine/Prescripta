@@ -26,7 +26,7 @@ que não existe mais também reprova.
 ```powershell
 python scripts/openapi_contract.py write      # depois de mudar uma rota ou schema
 python scripts/openapi_contract.py compat     # compara com a tag de referência
-python scripts/openapi_contract.py release openapi-v2.0.0.json
+python scripts/openapi_contract.py release openapi-v2.0.1.json
 ```
 
 Publicada uma release, atualize `baseline_tag`, `baseline_path` e `baseline_sha256`, e esvazie `reviewed_changes`.

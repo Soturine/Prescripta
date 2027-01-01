@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2.0.1] - 2027-01-01
+
+Nothing has to be migrated from 2.0.0. [Release note](docs/releases/v2.0.1.md).
+
 ### Security
 
 - Clinical checks no longer lose a proven risk. A combined product keeps all its substances, a dose above the maximum is
