@@ -200,6 +200,26 @@ vêm de uma revisão independente, que não achou vazamento entre organizações
 | EXT-21 | média | Desta onda | O prazo total do envio se perdia se ele acabasse antes de a conexão abrir: com prazo de 2 s, uma chamada levou 11,5 s. Cada endereço do mesmo destino também recomeçava o prazo. Apareceu ao conferir a documentação contra o código. | `test_outbound_deadline.py`, com e sem TLS |
 | EXT-22 | média | Publicado antes | Com SQLite, relatórios, auditoria, usuários e prazos de conexão mostravam a hora UTC como se fosse local. Valia também para a demonstração do site. Com PostgreSQL a hora vem com fuso. Apareceu ao conferir as capturas. | `formatters.test.ts` |
 
+## Consolidação (v2.0.0)
+
+A v2.0.0 tirou o que só existia para versões anteriores e releu o sistema inteiro. Os defeitos abaixo já estavam publicados, salvo
+onde está escrito outra coisa.
+
+| ID | Sev. | Origem | O que foi encontrado | Teste ou prova |
+| --- | --- | --- | --- | --- |
+| CON-01 | alta | Publicado antes | A exceção clínica pedida na tela esperava um segundo revisor que não tinha onde responder. Só a API aceitava a resposta. | `OverrideReviews.test.tsx`, `test_decision_override.py`, `clinical-dose.spec.ts` |
+| CON-02 | alta | Publicado antes | Exportar a auditoria com filtro de data dava erro interno, e a exportação ignorava parte dos filtros da tela. | `test_the_export_takes_every_filter_of_the_screen` |
+| CON-03 | média | Publicado antes | O último dia do filtro da auditoria ficava de fora, e o dia seguia o relógio UTC. | `test_the_last_day_counts_whole_and_follows_the_clock_of_the_clinic` |
+| CON-04 | média | Publicado antes | A auditoria nunca mostrava quem fez, e guardava cópia do nome e do e-mail em cada evento. | `test_the_reader_sees_and_finds_who_did_it_without_copying_names_into_the_event` |
+| CON-05 | média | Publicado antes | Cerca de 190 ações, recursos e estados da auditoria apareciam como código interno, e um estado desconhecido saía com o mesmo verde de uma prescrição liberada. | A suíte reprova evento sem nome nos três idiomas: `audited_codes_have_a_label`, em `conftest.py`; `common-components.test.tsx` |
+| CON-06 | média | Publicado antes | Com SQLite, um horário escrito em outro fuso era gravado como se fosse UTC. | `test_sqlite_time.py` |
+| CON-07 | média | Publicado antes | Um erro não previsto saía sem cabeçalho CORS, e a interface o mostrava como falha de rede. | `test_unexpected_error.py` |
+| CON-08 | média | Publicado antes | Ligar a demonstração de novo regravava os campos clínicos de pacientes que já existiam. | `test_a_second_start_leaves_what_someone_wrote_about_a_patient` |
+| CON-09 | média | Publicado antes | O Docker Compose ignorava a chave de criptografia e a duração da sessão definidas no `.env`. | `compose.yaml`; conferido com `docker compose config` |
+| CON-10 | baixa | Publicado antes | A página do convite abria no dia seguinte para quem entrava depois das 21h no Brasil. | `schedule.test.tsx` |
+| CON-11 | média | Desta onda | Ao tirar o formato antigo de coorte, o rascunho sem IA continuou a usá-lo e passaria a falhar na tela. | `test_research_copilot_acceptance_creates_an_unreviewed_draft[texto-padrao]` |
+| CON-12 | baixa | Publicado antes, só no teste | Testes que guardavam a data de hoje ao carregar reprovavam se a execução passasse da meia-noite. Aconteceu na CI da v1.9.0. | `today()` em `test_finance.py`, `test_stock.py` e `test_subscriptions.py` |
+
 ## Aceitos e documentados
 
 | Tema | Por que fica |

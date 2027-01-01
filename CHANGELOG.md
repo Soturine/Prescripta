@@ -32,6 +32,7 @@ Version 2.0 drops everything kept only for older versions. Tags, releases and th
 - Captures, audits, notes and scripts of earlier versions, about 130 MB. The repository keeps only the current gallery.
 - The old dose path, the first AI explainer, unused import adapters, the Asaas notice reader and interface parts nothing
   used.
+- The second name of the AI task for cohort drafts. Only `cohort_drafting` stays.
 - About sixty documents that repeated or contradicted the current ones.
 
 ### Fixed
@@ -45,7 +46,6 @@ Version 2.0 drops everything kept only for older versions. Tags, releases and th
 - Starting the demonstration again rewrote the clinical fields of patients that were already there.
 - Docker Compose ignored the encryption key and the session length set in `.env`.
 - The invitation page opened on the next day for anyone looking after 21:00 in Brazil.
-- An AI task name for cohort drafts existed twice. Only `cohort_drafting` stays.
 
 ## [1.9.0] - 2026-12-31
 
