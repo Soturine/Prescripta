@@ -4552,5 +4552,65 @@
     "how": "Prescripta se abre en su propia ventana, en el ordenador o en el móvil. En el menú de su cuenta, elija Instalar la aplicación. En iPhone y iPad, use Compartir y luego Añadir a pantalla de inicio.",
     "storage": "Ningún dato de pacientes queda en el dispositivo. Por eso necesita la red para abrirse.",
     "shortcut": "Ctrl+K, o ⌘K en Mac, lleva directo a una pantalla o a un paciente."
+  },
+  "webhooks": {
+    "start": "Enviar avisos",
+    "startOf": "Avisar a {{name}} de los cambios",
+    "goesTo": "Avisos a {{url}}",
+    "on": "Activos",
+    "paused": "En pausa",
+    "pausedHint": "En pausa desde {{date}}, tras varios fallos seguidos. Lo que quedó en la cola sale cuando usted los reanude.",
+    "resume": "Reanudar",
+    "resumeOf": "Reanudar avisos a {{name}}",
+    "test": "Enviar prueba",
+    "testOf": "Enviar prueba a {{name}}",
+    "watch": "Ver envíos",
+    "watchOf": "Ver envíos a {{name}}",
+    "edit": "Cambiar",
+    "editOf": "Cambiar avisos a {{name}}",
+    "remove": "Quitar",
+    "removeOf": "Quitar avisos a {{name}}",
+    "confirmRemove": "¿Quitar los avisos a {{name}}? Lo que está en la cola no se enviará.",
+    "address": "Dirección que recibe los avisos",
+    "addressHint": "Permitidas por quien opera la instalación: {{hosts}}.",
+    "tellWhen": "Avisar cuando",
+    "noData": "El aviso solo dice que algo cambió. No lleva ningún dato del paciente.",
+    "save": "Guardar avisos",
+    "secret": "Secreto de la firma",
+    "secretHint": "Cópielo ahora: no se vuelve a mostrar. El otro sistema lo usa para comprobar que el aviso salió de aquí.",
+    "none": "Todavía no hay avisos.",
+    "events": {
+      "patient_changed": "Un paciente cambió",
+      "import_reviewed": "Se revisó un envío de esta conexión",
+      "connection_test": "Prueba"
+    },
+    "states": {
+      "pending": "En la cola desde {{date}}.",
+      "again": "Espera otro intento, el {{date}}.",
+      "sent": "Entregado el {{date}}.",
+      "failed": "No entregado. Último intento el {{date}}.",
+      "dropped": "No enviado, el {{date}}."
+    },
+    "problems": {
+      "refused": "El otro sistema respondió {{code}}.",
+      "timeout": "El otro sistema tardó demasiado en responder.",
+      "unreachable": "No se pudo llegar al otro sistema.",
+      "address_not_allowed": "La dirección dejó de estar permitida.",
+      "secret_unreadable": "No se pudo leer el secreto. Guarde los avisos otra vez.",
+      "address_changed": "La dirección cambió antes del envío.",
+      "connection_ended": "La conexión ya había terminado.",
+      "too_old": "El aviso quedó demasiado antiguo.",
+      "no_access": "La conexión no puede ver esto.",
+      "repeated": "Un aviso más reciente ocupó su lugar."
+    },
+    "errors": {
+      "address_invalid": "Use una dirección https, sin contraseña, parámetros ni puerto propio.",
+      "address_not_allowed": "Quien opera la instalación no permitió esta dirección.",
+      "event_above_connection": "La conexión no puede leer lo que este aviso anuncia.",
+      "not_active": "Esta conexión ya terminó.",
+      "not_found": "Esta conexión no tiene avisos.",
+      "invalid": "Revise los campos e inténtelo de nuevo.",
+      "unknown": "No se pudo completar. Inténtelo de nuevo."
+    }
   }
 }

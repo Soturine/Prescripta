@@ -4552,5 +4552,65 @@
     "how": "O Prescripta abre em janela própria, no computador ou no celular. No menu da sua conta, toque em Instalar o aplicativo. No iPhone e no iPad, use Compartilhar e depois Adicionar à Tela de Início.",
     "storage": "Nada de paciente fica guardado no aparelho. Por isso ele precisa da rede para abrir.",
     "shortcut": "Ctrl+K, ou ⌘K no Mac, vai direto a uma tela ou a um paciente."
+  },
+  "webhooks": {
+    "start": "Enviar avisos",
+    "startOf": "Avisar {{name}} de mudanças",
+    "goesTo": "Avisos para {{url}}",
+    "on": "Ligados",
+    "paused": "Pausados",
+    "pausedHint": "Pausados em {{date}}, depois de falhas seguidas. O que ficou na fila sai quando você retomar.",
+    "resume": "Retomar",
+    "resumeOf": "Retomar avisos para {{name}}",
+    "test": "Enviar teste",
+    "testOf": "Enviar teste para {{name}}",
+    "watch": "Ver envios",
+    "watchOf": "Ver envios para {{name}}",
+    "edit": "Mudar",
+    "editOf": "Mudar avisos para {{name}}",
+    "remove": "Retirar",
+    "removeOf": "Retirar avisos para {{name}}",
+    "confirmRemove": "Retirar os avisos para {{name}}? O que está na fila não será enviado.",
+    "address": "Endereço que recebe os avisos",
+    "addressHint": "Liberados por quem opera a instalação: {{hosts}}.",
+    "tellWhen": "Avisar quando",
+    "noData": "O aviso diz só que algo mudou. Nenhum dado do paciente sai nele.",
+    "save": "Salvar avisos",
+    "secret": "Segredo da assinatura",
+    "secretHint": "Copie agora: ele não aparece de novo. O outro sistema usa o segredo para conferir que o aviso veio daqui.",
+    "none": "Nenhum aviso ainda.",
+    "events": {
+      "patient_changed": "Um paciente mudou",
+      "import_reviewed": "Um envio desta conexão foi revisado",
+      "connection_test": "Teste"
+    },
+    "states": {
+      "pending": "Na fila desde {{date}}.",
+      "again": "Esperando nova tentativa, em {{date}}.",
+      "sent": "Entregue em {{date}}.",
+      "failed": "Não entregue. Última tentativa em {{date}}.",
+      "dropped": "Não enviado, em {{date}}."
+    },
+    "problems": {
+      "refused": "O outro sistema respondeu {{code}}.",
+      "timeout": "O outro sistema demorou a responder.",
+      "unreachable": "Não foi possível chegar ao outro sistema.",
+      "address_not_allowed": "O endereço deixou de ser liberado.",
+      "secret_unreadable": "O segredo não pôde ser lido. Salve os avisos de novo.",
+      "address_changed": "O endereço mudou antes do envio.",
+      "connection_ended": "A conexão já tinha terminado.",
+      "too_old": "O aviso ficou velho demais.",
+      "no_access": "A conexão não pode ver isso.",
+      "repeated": "Um aviso mais novo ocupou o lugar."
+    },
+    "errors": {
+      "address_invalid": "Use um endereço https, sem senha, parâmetros ou porta própria.",
+      "address_not_allowed": "Este endereço não foi liberado por quem opera a instalação.",
+      "event_above_connection": "A conexão não pode ler o que este aviso anuncia.",
+      "not_active": "Esta conexão já terminou.",
+      "not_found": "Esta conexão não tem avisos.",
+      "invalid": "Confira os campos e tente de novo.",
+      "unknown": "Não foi possível concluir. Tente de novo."
+    }
   }
 }

@@ -41,3 +41,26 @@ export const startSmart = async (payload: SmartRequest) =>
   (await api.post<{ authorize_url: string }>("/integrations/smart/start", payload)).data.authorize_url;
 export const finishSmart = async (code: string, state: string) =>
   (await api.post<{ id: number }>("/integrations/smart/finish", { code, state })).data;
+
+/** O que cada aviso exige da conexão. */
+export const EVENTS = { "patient.changed": "user/Patient.rs", "import.reviewed": "import/Bundle.c" } as const;
+export type WebhookEvent = keyof typeof EVENTS;
+export type Webhook = { connection_id: number; url: string; events: WebhookEvent[]; created_at: string; paused_at: string | null };
+export type Delivery = {
+  message_id: string;
+  event: WebhookEvent | "connection.test";
+  status: "pending" | "sent" | "failed" | "dropped";
+  attempts: number;
+  response_code: number | null;
+  problem: string | null;
+  created_at: string;
+  finished_at: string | null;
+  next_attempt_at: string | null;
+};
+export const fetchWebhooks = async () => (await api.get<{ hosts: string[]; webhooks: Webhook[] }>("/connections/webhooks")).data;
+export const saveWebhook = async (id: number, payload: { url: string; events: WebhookEvent[] }) =>
+  (await api.put<{ webhook: Webhook; secret: string }>(`/connections/${id}/webhook`, payload)).data;
+export const removeWebhook = async (id: number) => { await api.delete(`/connections/${id}/webhook`); };
+export const resumeWebhook = async (id: number) => { await api.post(`/connections/${id}/webhook/resume`); };
+export const testWebhook = async (id: number) => { await api.post(`/connections/${id}/webhook/test`); };
+export const fetchDeliveries = async (id: number) => (await api.get<Delivery[]>(`/connections/${id}/webhook/deliveries`)).data;

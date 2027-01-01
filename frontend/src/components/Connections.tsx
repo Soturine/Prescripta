@@ -11,6 +11,7 @@ import FormField from "./FormField";
 import LoadingState from "./LoadingState";
 import Badge from "./ui/Badge";
 import StatusPanel from "./ui/StatusPanel";
+import WebhookPanel from "./WebhookPanel";
 
 const TONES = { waiting: "warning", active: "success", expired: "neutral", revoked: "neutral" } as const;
 const EMPTY = { name: "", purpose: "", scopes: [] as string[], days: 90 };
@@ -64,6 +65,7 @@ export default function Connections({ everyone = false }: { everyone?: boolean }
                   <button aria-label={t("connections.revokeOf", { name: item.name })} className="btn-secondary" disabled={revoke.isPending} onClick={() => { if (window.confirm(t("connections.confirmRevoke", { name: item.name }))) { approve.reset(); revoke.mutate(item.id); } }} type="button">{t("connections.revoke")}</button>
                 </div>
               ) : null}
+              {everyone && open(item) ? <WebhookPanel connection={item} /> : null}
             </li>
           ))}
         </ul>
