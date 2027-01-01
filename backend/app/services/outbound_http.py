@@ -5,6 +5,7 @@ import json
 import socket
 import ssl
 import threading
+import time
 from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlencode
@@ -145,7 +146,10 @@ class SafeOutboundHTTPClient:
 
         request = httpx.Request(method, target.url)
         last_error: Exception | None = None
+        deadline = time.monotonic() + timeout
         for address in target.addresses:
+            if status_only:
+                timeout = max(0.001, deadline - time.monotonic())
             connection: http.client.HTTPConnection
             if target.scheme == "https":
                 connection = _PinnedHTTPSConnection(
@@ -205,7 +209,7 @@ class SafeOutboundHTTPClient:
                 )
             finally:
                 if limit is not None:
-                    limit.timer.cancel()
+                    limit.cancel()
                 connection.close()
         if last_error is not None:
             raise last_error
@@ -235,18 +239,22 @@ class _TotalLimit:
     def __init__(self, connection: http.client.HTTPConnection, seconds: float) -> None:
         self.reached = False
         self._connection = connection
-        self.timer = threading.Timer(seconds, self._cut)
-        self.timer.daemon = True
-        self.timer.start()
+        self._over = threading.Event()
+        threading.Thread(target=self._watch, args=(seconds,), daemon=True).start()
 
-    def _cut(self) -> None:
-        self.reached = True
-        opened = self._connection.sock
-        if opened is not None:
-            try:
-                socket.socket.shutdown(opened, socket.SHUT_RDWR)
-            except OSError:
-                pass
+    def _watch(self, seconds: float) -> None:
+        # Na hora marcada a conexão pode ainda não existir. Insiste até a chamada acabar.
+        while not self._over.wait(seconds):
+            self.reached, seconds = True, 0.05
+            opened = self._connection.sock
+            if opened is not None:
+                try:
+                    socket.socket.shutdown(opened, socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+    def cancel(self) -> None:
+        self._over.set()
 
 
 class _PinnedHTTPConnection(http.client.HTTPConnection):
@@ -292,4 +300,8 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
             self.timeout,
             self.source_address,
         )
-        self.sock = self._context.wrap_socket(raw_socket, server_hostname=self.host)
+        # Guardado antes do aperto de mão, para o prazo total alcançar também essa parte.
+        self.sock = self._context.wrap_socket(
+            raw_socket, server_hostname=self.host, do_handshake_on_connect=False
+        )
+        self.sock.do_handshake()
