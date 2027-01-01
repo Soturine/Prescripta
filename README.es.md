@@ -100,7 +100,7 @@ Todo sale del sistema real, mediante un [script](docs/assets/README.md).
 | Dinero en asientos que no se borran | [El libro de la clínica solo crece](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), con [pagos simultáneos en PostgreSQL](backend/tests/test_finance.py) |
 | Lectura de documentos medida | [Aciertos y errores por tipo de página](docs/validation/document-reading.md), del PDF limpio al escaneo sucio |
 | Límites para la IA | [El contexto del paciente no sale hacia una IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Rendimiento medido | [Lista de informes: el 95 % de las respuestas en hasta 30 ms](docs/performance/http-benchmark.md) |
+| Rendimiento medido | [Lista de informes: el 95 % de las respuestas en hasta 31 ms](docs/performance/http-benchmark.md) |
 | Pruebas que demuestran que fallan | [Protecciones rotas a propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | Lo que todavía no está bien | [Limitaciones](docs/product/known-limitations.md) y [riesgos aceptados](docs/security/accepted-risks.md) |
 

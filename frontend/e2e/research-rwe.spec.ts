@@ -12,7 +12,7 @@ test.describe("Research, RWE e workflows profissionais", () => {
     await expect(page.getByRole("heading", { name: "Pesquisa e RWE" })).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Estudo sintético de segurança medicamentosa v0.9.0",
+        name: "Estudo sintético de segurança medicamentosa",
       }),
     ).toBeVisible();
     await expect(page.getByText(/exclusivamente sobre dados sintéticos/)).toBeVisible();
