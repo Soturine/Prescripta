@@ -5,9 +5,10 @@
   <img src="docs/assets/readme/logo-light.png" alt="Prescripta" width="300">
 </picture>
 
-**Checks a prescription, shows the rule it used and says when information is missing.**
+**Clinic management for several professions, with a prescription check that says what it does not know.**
 
-[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [See the website](https://soturine.github.io/Prescripta/en/) | [Install](#install) | [If you are evaluating this project](#if-you-are-evaluating-this-project) | [Ler em português](README.md) | [Leer en español](README.es.md)
+[**Try it in your browser**](https://soturine.github.io/Prescripta/demo/?lang=en-US) | [**Watch the video**](https://soturine.github.io/Prescripta/en/#video) | [Install](#install) | [Documentation](#documentation) | [If you are evaluating this project](#if-you-are-evaluating-this-project)<br>
+[Ler em português](README.md) | [Leer en español](README.es.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
@@ -16,22 +17,38 @@
 
 </div>
 
-Prescripta is an educational project about medication safety. It compares the prescribed drug with what is
-known about a fictional patient and answers whether it is blocked, needs review or lacks the data to answer.
-It always shows why.
+Prescripta is an open-source educational project for clinics where psychology, physiotherapy, medicine, pharmacy and nursing
+care for the same people. It brings together the schedule, visit notes, a patient portal, charges and supplies. When someone
+prescribes a medicine, it checks allergy, dose and interaction, shows the rule it used and says when information is missing.
 
 <p align="center">
-  <img src="docs/assets/readme/demo.gif" width="566" alt="A fictional letter is attached, the ibuprofen allergy is accepted and the ibuprofen prescription is blocked">
+  <a href="https://soturine.github.io/Prescripta/en/#video"><img src="docs/assets/readme/en-US/video.jpg" width="760" alt="Narrated video: a day at the clinic, with a prescription blocked by an allergy"></a>
 </p>
 
 <p align="center">
-  <a href="https://soturine.github.io/Prescripta/demo/?lang=en-US"><b>Open the demo</b></a>: sign in as a physician,
-  pharmacist, front desk or patient and explore freely, with nothing to install.<br>It is about 20 MB the first time, and what you do is gone when you reload.
+  <a href="https://soturine.github.io/Prescripta/en/#video"><b>Watch the narrated video in English</b></a>
+</p>
+
+A day at the clinic, 5 min with captions and chapters. You can also [download the file](https://github.com/Soturine/Prescripta/releases/download/media-2.1.0/prescripta-tour.en-US.mp4) or [read the transcript](docs/assets/video/en-US/transcript.md).
+
+<p align="center">
+  <a href="https://soturine.github.io/Prescripta/demo/?lang=en-US"><b>Open the demo</b></a> and sign in as front desk, psychologist, pharmacist, physician or patient, with guided tours to show the way.<br>It is about 20 MB the first time, and what you do is gone when you reload.
 </p>
 
 > [!WARNING]
 > **Do not use it with patients.** Prescripta is not a medical device, has no clinical or regulatory
 > validation and does not issue valid prescriptions. Use fictional data only.
+
+## Who it is made for
+
+| Who | What they find |
+| --- | --- |
+| Psychology practice | A schedule, the profession's own notes and a restricted note that opens only for its keeper. The medicines module can be switched off. |
+| Clinic with several professions | Each profession writes in its own template. Whoever books a visit cannot see the record. |
+| Clinical pharmacy | Interventions answered by the prescriber, and a catalog that shows its sources and what is still pending. |
+| Front desk and management | Portal requests, charges, payouts, supplies by lot, team, modules and plan limits. |
+| Patient | Visits, released documents and requests, on the phone and with a separate account. |
+| Research and audit | Studies on synthetic data only, and the history of who did what. |
 
 ## In plain words
 
@@ -68,23 +85,33 @@ All names below are made up.
 
 ### The three screens that tell the story
 
-The interface also works in English and Spanish; these captures are in Portuguese.
-
 **1. The letter is read, and a person chooses what to accept.** Each item shows its source sentence and page.
 
-<img src="docs/assets/readme/document-review.png" width="676" alt="Items found in a fictional letter; the ibuprofen allergy is ticked, with its source sentence and page">
+<img src="docs/assets/readme/en-US/document-review.webp" width="676" alt="Items found in a fictional letter; the ibuprofen allergy is ticked, with its source sentence and page">
 
 **2. The accepted allergy blocks the drug,** even when it is prescribed by its brand name.
 
-<img src="docs/assets/readme/blocked.png" width="620" alt="Prescription blocked: Ibuvida for Ana Exemplo, critical level, with the list of required actions">
+<img src="docs/assets/readme/en-US/blocked.webp" width="620" alt="Prescription blocked: Ibuvida for Ana Exemplo, critical level, with the list of required actions">
 
 **3. When information is missing, the system says so.** The broken band means there was no conclusion.
 
-<img src="docs/assets/readme/missing-data.png" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
+<img src="docs/assets/readme/en-US/missing-data.webp" width="620" alt="Not enough data: Metfor for Ana Exemplo, with the list of what to complete">
 
-The [39 full images](docs/assets/current/) include dark theme, English and mobile, and there is a
-[one-minute captioned video](docs/assets/current/overview.mp4). All of it comes from the real system, through a
-[script](docs/assets/README.md).
+In half a minute: the letter comes in, a person accepts the allergy, and the prescription by brand name is blocked.
+
+<p align="center">
+  <img src="docs/assets/readme/en-US/demo.gif" width="760" alt="A made-up letter is attached, the ibuprofen allergy is accepted and the ibuprofen prescription is blocked">
+</p>
+
+### The rest of the clinic
+
+| | |
+| :---: | :---: |
+| <img src="docs/assets/current/en-US/schedule.webp" width="400" alt="The day's schedule by professional"><br>The day's schedule by professional | <img src="docs/assets/current/en-US/clinical-record.webp" width="400" alt="A signed physiotherapy note"><br>A signed physiotherapy note |
+| <img src="docs/assets/current/en-US/portal-phone.webp" width="400" alt="The patient portal on a phone"><br>The patient portal on a phone | <img src="docs/assets/current/en-US/finance-charge.webp" width="400" alt="Charge and payment"><br>Charge and payment |
+| <img src="docs/assets/current/en-US/pharmacy.webp" width="400" alt="A pharmacy intervention"><br>A pharmacy intervention | <img src="docs/assets/current/en-US/research-workspace.webp" width="400" alt="A study on synthetic data"><br>A study on synthetic data |
+
+There are 46 screens in each language, with dark theme, tablet and phone: see the [gallery on the website](https://soturine.github.io/Prescripta/en/#screens) or the [files](docs/assets/current/). They all come from the real system, through a [script](docs/assets/README.md). The explanations of the rules are still in Portuguese, and the screens say so.
 
 ## If you are evaluating this project
 
@@ -100,11 +127,11 @@ The [39 full images](docs/assets/current/) include dark theme, English and mobil
 | Money kept as entries nobody can edit | [The clinic ledger only grows](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), with [simultaneous payments on PostgreSQL](backend/tests/test_finance.py) |
 | Measured document reading | [Hits and misses by kind of page](docs/validation/document-reading.md), from a clean PDF to a dirty scan |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Measured performance | [Report list: 95% of answers within 31 ms](docs/performance/http-benchmark.md) |
+| Measured performance | [Report list: 95% of answers within 33 ms](docs/performance/http-benchmark.md) |
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 2,000 backend tests, 351 interface tests and 86 browser tests, repeated by
+There are more than 2,300 backend tests, 391 interface tests and 87 browser journeys, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
@@ -198,6 +225,7 @@ only in the demo database.
 | Pharmacy | `farmacia@prescripta.local`<br>`Farmacia@12345` | Interventions |
 | Research | `pesquisa@prescripta.local`<br>`Pesquisa@12345` | Studies |
 | Audit | `auditor@prescripta.local`<br>`Auditor@12345` | Events |
+| Physiotherapy | `fisioterapia@prescripta.local`<br>`Fisioterapia@12345` | Visit records |
 | Administration | `admin@prescripta.local`<br>`Admin@12345` | Access and AI |
 
 The fictional patient signs in at `/portal/demo`, with `ana@portal.local` and `Portal@12345`.
@@ -240,8 +268,9 @@ Details are in [architecture](docs/architecture/overview.md), the
 - The catalog and the rules are Brazilian. Outside Brazil, the check never clears anything as suitable.
 - It does not read handwriting. Printed scans are read on the server itself, and each number must be checked.
 - It does not move money, issue tax documents or handle insurance. Finance records what was already paid, and the
-  subscription to the system itself is simulated.
-- Notices to patients only go out by email, and only with a configured server. SMS and WhatsApp are simulated.
+  subscription to the system itself is simulated or goes through Stripe in test mode.
+- SMS and WhatsApp are simulated: no message goes out. Invitations, password resets and portal notices are emailed only when
+  the installation has a mail server configured.
 
 The full list is in [known limitations](docs/product/known-limitations.md). The regulatory context is in the
 [external references](docs/benchmark/external-references-2026-12.md).

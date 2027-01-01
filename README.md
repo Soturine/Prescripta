@@ -5,9 +5,10 @@
   <img src="docs/assets/readme/logo-light.png" alt="Prescripta" width="300">
 </picture>
 
-**Confere uma prescrição, mostra a regra que usou e avisa quando falta informação.**
+**Gestão de clínicas com várias profissões, e uma checagem de prescrição que diz o que não sabe.**
 
-[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/) | [Ver o site](https://soturine.github.io/Prescripta/) | [Instalar](#instalar) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto) | [Read in English](README.en.md) | [Leer en español](README.es.md)
+[**Experimentar no navegador**](https://soturine.github.io/Prescripta/demo/?lang=pt-BR) | [**Assistir ao vídeo**](https://soturine.github.io/Prescripta/#video) | [Instalar](#instalar) | [Documentação](#documentação) | [Para quem avalia o projeto](#para-quem-avalia-o-projeto)<br>
+[Read in English](README.en.md) | [Leer en español](README.es.md)
 
 [![CI](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/ci.yml)
 [![Security](https://github.com/Soturine/Prescripta/actions/workflows/security.yml/badge.svg)](https://github.com/Soturine/Prescripta/actions/workflows/security.yml)
@@ -16,21 +17,38 @@
 
 </div>
 
-O Prescripta é um projeto educacional de segurança de medicamentos. Ele compara o remédio receitado com o que
-se sabe sobre um paciente fictício e responde se há um bloqueio, se alguém precisa revisar ou se faltam dados
-para responder. Em todos os casos, mostra por quê.
+O Prescripta é um projeto educacional de código aberto para clínicas em que psicologia, fisioterapia, medicina, farmácia e
+enfermagem atendem as mesmas pessoas. Ele junta agenda, registros de atendimento, portal do paciente, cobrança e estoque. Quando
+alguém receita um remédio, confere alergia, dose e interação, mostra a regra usada e avisa se falta informação.
 
 <p align="center">
-  <img src="docs/assets/readme/demo.gif" width="566" alt="Um laudo fictício é anexado, a alergia a ibuprofeno é aceita e a prescrição de ibuprofeno é bloqueada">
+  <a href="https://soturine.github.io/Prescripta/#video"><img src="docs/assets/readme/pt-BR/video.jpg" width="760" alt="Vídeo narrado: um dia na clínica, com uma prescrição bloqueada por alergia"></a>
 </p>
 
 <p align="center">
-  <a href="https://soturine.github.io/Prescripta/demo/"><b>Abra a demonstração</b></a>: entre como médico, farmácia,
-  recepção ou paciente e mexa à vontade, sem instalar nada.<br>São cerca de 20 MB na primeira vez, e o que você fizer some ao recarregar.
+  <a href="https://soturine.github.io/Prescripta/#video"><b>Assista ao vídeo narrado em português</b></a>
 </p>
 
+Um dia na clínica, 4 min 49 s com legendas e capítulos. Também dá para [baixar o arquivo](https://github.com/Soturine/Prescripta/releases/download/media-2.1.0/prescripta-tour.pt-BR.mp4) ou [ler a transcrição](docs/assets/video/pt-BR/transcript.md).
+
+<p align="center">
+  <a href="https://soturine.github.io/Prescripta/demo/?lang=pt-BR"><b>Abra a demonstração</b></a> e entre como recepção, psicologia, farmácia, médico ou paciente, com roteiros que mostram o caminho.<br>São cerca de 20 MB na primeira vez, e o que você fizer some ao recarregar.
+</p>
+
+> [!WARNING]
 > **Não use com pacientes.** O Prescripta não é dispositivo médico, não tem validação clínica nem
 > regulatória e não emite receita válida. Use somente dados fictícios.
+
+## Para quem ele foi pensado
+
+| Quem | O que encontra |
+| --- | --- |
+| Consultório de psicologia | Agenda, registro próprio da profissão e um registro restrito que só abre para quem o guarda. Dá para desligar o módulo de medicamentos. |
+| Clínica com várias profissões | Cada profissão escreve no seu modelo. Quem marca horário não vê o prontuário. |
+| Farmácia clínica | Intervenções com resposta de quem prescreveu, catálogo com fonte e pendências à vista. |
+| Recepção e gestão | Pedidos do portal, cobrança, repasse, estoque por lote, equipe, módulos e limites do plano. |
+| Paciente | Horários, documentos liberados e pedidos, no telefone e com conta separada. |
+| Pesquisa e auditoria | Estudos só com dados sintéticos e o histórico de quem fez o quê. |
 
 ## Em palavras simples
 
@@ -68,19 +86,31 @@ Todos os nomes abaixo são inventados.
 
 **1. O laudo é lido, e a pessoa escolhe o que aceitar.** Cada item traz a frase e a página de origem.
 
-<img src="docs/assets/readme/document-review.png" width="676" alt="Itens encontrados em um laudo fictício; a alergia a ibuprofeno está marcada, com o trecho e a página de origem">
+<img src="docs/assets/readme/pt-BR/document-review.webp" width="676" alt="Itens encontrados em um laudo fictício; a alergia a ibuprofeno está marcada, com o trecho e a página de origem">
 
 **2. A alergia aceita bloqueia o remédio,** mesmo receitado pelo nome da marca.
 
-<img src="docs/assets/readme/blocked.png" width="620" alt="Prescrição bloqueada: Ibuvida para Ana Exemplo, nível crítico, com a lista de ações necessárias">
+<img src="docs/assets/readme/pt-BR/blocked.webp" width="620" alt="Prescrição bloqueada: Ibuvida para Ana Exemplo, nível crítico, com a lista de ações necessárias">
 
 **3. Quando falta informação, o sistema diz.** A faixa partida é o sinal de que não houve conclusão.
 
-<img src="docs/assets/readme/missing-data.png" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
+<img src="docs/assets/readme/pt-BR/missing-data.webp" width="620" alt="Dados insuficientes: Metfor para Ana Exemplo, com a lista do que completar">
 
-As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e celular, e há um
-[vídeo de um minuto com legendas](docs/assets/current/overview.mp4). Tudo sai do sistema real, por
-[script](docs/assets/README.md).
+Em meio minuto: o laudo entra, uma pessoa aceita a alergia, e a receita pelo nome da marca é bloqueada.
+
+<p align="center">
+  <img src="docs/assets/readme/pt-BR/demo.gif" width="760" alt="Um laudo fictício é anexado, a alergia a ibuprofeno é aceita e a prescrição de ibuprofeno é bloqueada">
+</p>
+
+### O resto da clínica
+
+| | |
+| :---: | :---: |
+| <img src="docs/assets/current/pt-BR/schedule.webp" width="400" alt="Agenda do dia por profissional"><br>Agenda do dia por profissional | <img src="docs/assets/current/pt-BR/clinical-record.webp" width="400" alt="Registro assinado da fisioterapia"><br>Registro assinado da fisioterapia |
+| <img src="docs/assets/current/pt-BR/portal-phone.webp" width="400" alt="Portal do paciente no telefone"><br>Portal do paciente no telefone | <img src="docs/assets/current/pt-BR/finance-charge.webp" width="400" alt="Cobrança e recebimento"><br>Cobrança e recebimento |
+| <img src="docs/assets/current/pt-BR/pharmacy.webp" width="400" alt="Intervenção da farmácia"><br>Intervenção da farmácia | <img src="docs/assets/current/pt-BR/research-workspace.webp" width="400" alt="Estudo com dados sintéticos"><br>Estudo com dados sintéticos |
+
+São 46 telas em cada idioma, com tema escuro, tablet e celular: veja a [galeria no site](https://soturine.github.io/Prescripta/#screens) ou os [arquivos](docs/assets/current/). Todas saem do sistema real, por [script](docs/assets/README.md).
 
 ## Para quem avalia o projeto
 
@@ -96,11 +126,11 @@ As [39 imagens completas](docs/assets/current/) incluem tema escuro, inglês e c
 | Dinheiro em lançamentos que não se apagam | [O livro da clínica só cresce](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), com [pagamentos simultâneos no PostgreSQL](backend/tests/test_finance.py) |
 | Leitura de documentos medida | [Acertos e erros por tipo de página](docs/validation/document-reading.md), do PDF limpo ao digitalizado sujo |
 | Limites para a IA | [Contexto de paciente não sai para IA externa](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Desempenho medido | [Lista de relatórios: 95% das respostas em até 31 ms](docs/performance/http-benchmark.md) |
+| Desempenho medido | [Lista de relatórios: 95% das respostas em até 33 ms](docs/performance/http-benchmark.md) |
 | Testes que provam que falham | [Proteções quebradas de propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | O que ainda não está bom | [Limitações](docs/product/known-limitations.md) e [riscos aceitos](docs/security/accepted-risks.md) |
 
-São mais de 2.000 testes no backend, 351 na interface e 86 no navegador, repetidos pela
+São mais de 2.300 testes no servidor, 391 na interface e 87 percursos no navegador, repetidos pela
 [CI](https://github.com/Soturine/Prescripta/actions) a cada mudança. A
 [demonstração](docs/product/browser-demo.md) roda a mesma API no navegador e é testada em Chromium, Firefox e WebKit.
 
@@ -236,8 +266,9 @@ O detalhe está em [arquitetura](docs/architecture/overview.md),
 - O catálogo e as regras são brasileiros. Fora do Brasil, a conferência não libera nada como adequado.
 - Não lê letra de mão. Página digitalizada impressa é lida no próprio servidor, e cada número precisa ser conferido.
 - Não move dinheiro, não emite nota fiscal e não fatura convênio. O financeiro anota o que já foi pago, e a assinatura do
-  próprio sistema é simulada.
-- Os avisos ao paciente só saem por e-mail, e só com um servidor configurado. SMS e WhatsApp são simulados.
+  próprio sistema é simulada ou passa pela Stripe em modo de teste.
+- SMS e WhatsApp são simulados: nenhuma mensagem sai. Convite, senha nova e avisos do portal vão por e-mail só quando a
+  instalação tem servidor configurado.
 
 As [limitações conhecidas](docs/product/known-limitations.md) trazem a lista completa. O enquadramento
 regulatório está nas [referências externas](docs/benchmark/external-references-2026-12.md).

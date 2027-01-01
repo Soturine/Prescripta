@@ -11,7 +11,8 @@ anteriores funcionam continua descrito no [ponto de retomada da v2.0.0](../saas-
 - **Conta externa.** `identity_provider.py` liga pelo emissor e identificador, nunca pelo e-mail (ADR 054). O teste usa um provedor
   de mentira em `backend/tests/identity_provider.py`.
 - **Calendário.** `calendar_feed.py` responde a quem tem o endereço secreto, sem sessão. Nunca inclua ali nome de paciente nem motivo.
-  Recuperar a senha desliga o endereço em todas as organizações da pessoa.
+  Ao nascer um jeito novo de entrar ou ler sem senha, feche-o também em `AccountSecurityService.close_entries`: é o que trocar,
+  recuperar e receber senha chamam.
 - **Assinatura.** `billing_providers.py` é a porta e o simulador; `stripe_billing.py` é a Stripe em modo de teste (ADR 056). Mudou um
   pedido à Stripe? Rode o teste com o `stripe-mock` (`PRESCRIPTA_TEST_STRIPE_MOCK`). Ao trocar a versão da API, troque também o digest
   da imagem na CI, porque o `stripe-mock` só conhece a versão mais nova.
