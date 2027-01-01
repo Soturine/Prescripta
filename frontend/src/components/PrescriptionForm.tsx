@@ -166,6 +166,7 @@ export default function PrescriptionForm({ findPatients, findMedications, onSubm
                 describe={(patient) => `${patient.name} (${t("prescription.form.contextScore", { score: patient.clinical_profile_completeness_score })})`}
                 disabled={disabled}
                 error={errors.patient_id?.message}
+                field={field.name}
                 find={findPatients}
                 label={t("prescription.form.patient")}
                 name="patients"
@@ -185,6 +186,7 @@ export default function PrescriptionForm({ findPatients, findMedications, onSubm
                 describe={(medication) => `${medication.brand_name} (${medication.active_ingredient})`}
                 disabled={disabled}
                 error={errors.medication_id?.message}
+                field={field.name}
                 find={findMedications}
                 label={t("prescription.form.medication")}
                 name="medications"

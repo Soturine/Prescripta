@@ -20,6 +20,8 @@ type Props<T extends Item> = {
   hint?: string;
   disabled?: boolean;
   searchLabel: string;
+  /** Nome do campo no formulário. */
+  field?: string;
   /** O campo que recebe o foco quando a escolha falta. */
   ref?: Ref<HTMLSelectElement>;
 };
@@ -29,7 +31,7 @@ type Props<T extends Item> = {
  * cabendo, aparece a busca, que pergunta ao servidor. O que já foi escolhido nunca some da lista.
  */
 export default function RecordPicker<T extends Item>({
-  label, name, find, describe, value, onChange, none, error, hint, disabled, searchLabel, ref,
+  label, name, find, describe, value, onChange, none, error, hint, disabled, searchLabel, field, ref,
 }: Props<T>) {
   const { t } = useTranslation();
   const id = useId();
@@ -69,6 +71,7 @@ export default function RecordPicker<T extends Item>({
         className="field"
         disabled={disabled}
         id={id}
+        name={field}
         ref={ref}
         onChange={(event) => {
           const item = options.find((option) => option.id === Number(event.target.value)) ?? null;
