@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.api.pagination import PageParams
 from app.core.auth import require_capabilities
 from app.database.models import CareEpisodeAssignmentModel, CareTeamMembershipModel, UserModel
 from app.database.session import DbSession
@@ -297,9 +298,10 @@ def invoke_break_glass(
 def list_break_glass(
     db: DbSession,
     current_user: SafetyReviewer,
+    page: PageParams,
     review_status: str | None = None,
 ) -> list[BreakGlassRead]:
-    return ClinicalAccessService(db).list_break_glass(current_user, review_status)
+    return page.apply(db, ClinicalAccessService(db).break_glass_query(current_user, review_status))
 
 
 @router.post("/break-glass/{access_id}/end", response_model=BreakGlassRead)

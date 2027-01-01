@@ -22,7 +22,7 @@ from app.database.session import (
     build_engine,
     finish_denied_request,
     get_db,
-    keep_time_zones,
+    prepare_sqlite,
     reserve_sqlite_writer,
 )
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
@@ -37,7 +37,7 @@ security.password_hash = PasswordHash((Argon2Hasher(time_cost=1, memory_cost=64,
 # PostgreSQL descartável (as tabelas são recriadas a cada teste). Padrão: SQLite em memória.
 _TEST_DATABASE_URL = os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "sqlite://")
 engine = (
-    keep_time_zones(
+    prepare_sqlite(
         create_engine(
             _TEST_DATABASE_URL,
             connect_args={"check_same_thread": False},

@@ -201,7 +201,7 @@ def test_alternatives_are_evaluated_by_risk_engine(db_session: Session) -> None:
     )
     db_session.commit()
     repository = MedicationRepository(db_session)
-    original = Medication.from_record(repository.list()[0])
+    original = Medication.from_record(repository.search()[0][0])
 
     options = AlternativeService(repository).evaluated_options(
         _patient(renal_condition="renal"),

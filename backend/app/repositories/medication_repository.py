@@ -1,9 +1,10 @@
 from collections.abc import Iterator
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.models import MedicationModel
+from app.database.text_search import mentions
 from app.schemas.medication_schema import MedicationCreate, MedicationUpdate
 from app.services.medication_metadata import normalize_medication_payload
 
@@ -12,14 +13,36 @@ class MedicationRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def list(self, *, offset: int = 0, limit: int = 50) -> list[MedicationModel]:
-        statement = (
-            select(MedicationModel)
-            .order_by(MedicationModel.brand_name)
-            .offset(offset)
-            .limit(limit)
-        )
-        return list(self.db.scalars(statement))
+    def search(
+        self,
+        text: str | None = None,
+        *,
+        validation_status: str | None = None,
+        offset: int = 0,
+        limit: int = 50,
+    ) -> tuple[list[MedicationModel], int]:
+        """Uma página e o total. Procura em todos os nomes do medicamento."""
+
+        statement = select(MedicationModel)
+        if text and text.strip():
+            statement = statement.where(
+                or_(
+                    *(
+                        mentions(column, text)
+                        for column in (
+                            MedicationModel.brand_name,
+                            MedicationModel.active_ingredient,
+                            MedicationModel.commercial_aliases,
+                            MedicationModel.therapeutic_class,
+                        )
+                    )
+                )
+            )
+        if validation_status:
+            statement = statement.where(MedicationModel.validation_status == validation_status)
+        total = self.db.scalar(select(func.count()).select_from(statement.subquery())) or 0
+        page = statement.order_by(MedicationModel.brand_name, MedicationModel.id)
+        return list(self.db.scalars(page.offset(offset).limit(limit))), total
 
     def iter_all(self) -> Iterator[MedicationModel]:
         """Percorre o catálogo inteiro em lotes; para varreduras que não podem ser paginadas."""

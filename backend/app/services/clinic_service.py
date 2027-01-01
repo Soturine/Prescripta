@@ -39,6 +39,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.tenancy import act_for_institution, declare
+from app.database.text_search import mentions
 from app.domain.clinic import (
     RELEASED,
     RESCHEDULABLE,
@@ -253,13 +254,12 @@ class ClinicService:
         self._audit("clinic.block.removed", "clinic_block", record_id)
 
     def directory(self, query: str) -> list[PatientModel]:
-        pattern = query.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         found = list(
             self.db.scalars(
                 select(PatientModel)
                 .where(
                     PatientModel.institution_id == self.institution_id,
-                    PatientModel.name.ilike(f"%{pattern}%", escape="\\"),
+                    mentions(PatientModel.name, query),
                 )
                 .order_by(PatientModel.name)
                 .limit(20)
@@ -733,6 +733,7 @@ class ClinicService:
 
     def leave_waitlist(self, record_id: int) -> None:
         record = self._owned(ClinicWaitlistModel, record_id)
+        self.db.refresh(record, with_for_update={"of": ClinicWaitlistModel})
         if record.status != "waiting":
             raise SlotConflictError("waitlist_closed", "Este pedido de espera já foi encerrado.")
         record.status, record.closed_at = "removed", datetime.now(UTC)

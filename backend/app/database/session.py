@@ -10,6 +10,7 @@ from sqlalchemy.dialects.sqlite import DATETIME
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.core.config import is_local_environment, settings
+from app.database.text_search import SQLITE_FUNCTION, fold_stored
 
 
 class SqliteInstant(DATETIME):
@@ -37,10 +38,15 @@ class SqliteInstant(DATETIME):
         return process if self.timezone else load
 
 
-def keep_time_zones(engine: Engine) -> Engine:
-    """Um relógio só para toda a aplicação, igual ao do PostgreSQL."""
+def prepare_sqlite(engine: Engine) -> Engine:
+    """O mesmo relógio e a mesma busca sem acento do PostgreSQL."""
 
     engine.dialect.colspecs = {**engine.dialect.colspecs, DateTime: SqliteInstant}
+
+    @event.listens_for(engine, "connect")
+    def add_functions(dbapi_connection, _record) -> None:
+        dbapi_connection.create_function(SQLITE_FUNCTION, 1, fold_stored, deterministic=True)
+
     return engine
 
 
@@ -49,7 +55,7 @@ def build_engine(url: str) -> Engine:
 
     if not url.startswith("sqlite"):
         return create_engine(url)
-    built = keep_time_zones(
+    built = prepare_sqlite(
         create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
     )
 

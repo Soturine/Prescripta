@@ -1,27 +1,44 @@
+from typing import Literal
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.models import PatientAccessGrantModel, PatientModel
+from app.database.text_search import folded, mentions
 from app.domain.organization import Limit
 from app.schemas.patient_schema import PatientCreate, PatientUpdate, age_on_date
-from app.services.clinical_profile import clinical_profile_badge, normalize_patient_payload
+from app.services.clinical_profile import (
+    COMPLETE_PROFILE_SCORE,
+    clinical_profile_badge,
+    normalize_patient_payload,
+)
 from app.services.normalizer import normalize_text
 from app.services.object_authorization import ObjectAuthorizationService
 from app.services.organization_service import OrganizationService
+
+PatientFilter = Literal["incomplete", "allergies"]
+
+
+class StalePatientError(Exception):
+    """O cadastro mudou depois que a pessoa o abriu."""
 
 
 class PatientRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def list(
+    def search(
         self,
+        text: str | None = None,
         *,
+        only: PatientFilter | None = None,
         offset: int = 0,
         limit: int = 50,
         capability: str = "patient.read",
         purpose: str = "treatment",
-    ) -> list[PatientModel]:
+    ) -> tuple[list[PatientModel], int]:
+        """Uma página e o total. Procura no nome, nas alergias e nos medicamentos em uso."""
+
         statement = select(PatientModel)
         current_user = self.db.info.get("current_user")
         if current_user is not None:
@@ -30,8 +47,23 @@ class PatientRepository:
                     current_user, capability=capability, purpose=purpose
                 )
             )
-        statement = statement.order_by(PatientModel.name).offset(offset).limit(limit)
-        return list(self.db.scalars(statement))
+        if text and text.strip():
+            statement = statement.where(
+                or_(
+                    mentions(PatientModel.name, text),
+                    mentions(PatientModel.allergies, text),
+                    mentions(PatientModel.current_medications, text),
+                )
+            )
+        if only == "incomplete":
+            statement = statement.where(
+                PatientModel.clinical_profile_completeness_score < COMPLETE_PROFILE_SCORE
+            )
+        elif only == "allergies":
+            statement = statement.where(folded(PatientModel.allergies).not_in(("[]", "null")))
+        total = self.db.scalar(select(func.count()).select_from(statement.subquery())) or 0
+        page = statement.order_by(PatientModel.name, PatientModel.id).offset(offset).limit(limit)
+        return list(self.db.scalars(page)), total
 
     def get(
         self,
@@ -39,7 +71,10 @@ class PatientRepository:
         *,
         capability: str = "patient.read",
         purpose: str = "treatment",
+        lock: bool = False,
     ) -> PatientModel | None:
+        """`lock`: quem vai somar ao que está gravado relê e espera quem estiver gravando."""
+
         patient = ObjectAuthorizationService(self.db).find(PatientModel, patient_id)
         current_user = self.db.info.get("current_user")
         if (
@@ -53,6 +88,8 @@ class PatientRepository:
             )
         ):
             return None
+        if patient is not None and lock:
+            self.db.refresh(patient, with_for_update=True)
         return patient
 
     def count(
@@ -140,7 +177,13 @@ class PatientRepository:
         return patient
 
     def update(self, patient: PatientModel, data: PatientUpdate) -> PatientModel:
-        values = normalize_patient_payload(data.model_dump(exclude_unset=True), patient)
+        sent = data.model_dump(exclude_unset=True)
+        expected = sent.pop("expected_revision", None)
+        if expected is not None and expected != patient.revision:
+            raise StalePatientError(
+                "O cadastro mudou depois que você o abriu. Recarregue e confira antes de salvar."
+            )
+        values = normalize_patient_payload(sent, patient)
         effective_birth_date = values.get("birth_date", patient.birth_date)
         supplied_age = values.get("age")
         if effective_birth_date is not None:
