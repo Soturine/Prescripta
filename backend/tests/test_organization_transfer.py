@@ -107,7 +107,7 @@ def test_everything_arrives_the_same_and_nobody_else_comes(
     db_session.flush()
 
 
-def test_the_person_enters_with_a_password_given_by_the_server(
+def test_the_person_enters_with_a_password_given_by_the_operator(
     db_session: Session, leaving: bytes, client: TestClient, capsys, monkeypatch, tmp_path
 ) -> None:
     _new_installation(db_session)
@@ -116,9 +116,13 @@ def test_the_person_enters_with_a_password_given_by_the_server(
     assert main(["import", str(file)], db_session) == 0
     assert "sem senha" in capsys.readouterr().out
     email = "medico@prescripta.local"
+    password = "Provisoria-2026"
     assert main(["new-password", email, "--confirm", "outra"], db_session) == 1
-    assert main(["new-password", email, "--confirm", email], db_session) == 0
-    password = capsys.readouterr().out.split("provisória: ")[1].split()[0]
+    for typed, code in (("curta\n", 1), ("x" * 129, 1), (f"{password}\n", 0)):
+        monkeypatch.setattr("sys.stdin", io.StringIO(typed))
+        assert main(["new-password", email, "--confirm", email], db_session) == code
+    shown = capsys.readouterr()
+    assert password not in shown.out + shown.err
     entered = client.post("/api/auth/login", json={"email": email, "password": password})
     assert entered.status_code == 200, entered.text
     assert db_session.scalar(select(IdentityModel.password_set_by_other).filter_by(email=email))
@@ -287,20 +291,19 @@ def test_the_old_subscription_does_not_close_the_new_installation(db_session: Se
     assert db_session.get(InstitutionModel, "demo").subscribed_until is None
 
 
-def test_documents_that_will_not_be_recognized_are_counted(
+def test_documents_that_will_not_be_recognized_are_announced(
     db_session: Session, monkeypatch
 ) -> None:
     """O número não é guardado, só um resumo feito com a chave da instalação."""
 
     seed_demo_data(db_session)
-    kept = db_session.scalar(select(func.count()).select_from(PatientIdentifierModel))
-    assert kept
+    assert db_session.scalar(select(func.count()).select_from(PatientIdentifierModel))
     content = _leave(db_session)
     _new_installation(db_session)
-    assert receive(db_session, io.BytesIO(content))["documents_to_type_again"] == 0
+    assert receive(db_session, io.BytesIO(content))["documents_to_type_again"] is False
     db_session.rollback()
     monkeypatch.setattr(security, "settings", replace(settings, secret_key="outra-chave" * 4))
-    assert receive(db_session, io.BytesIO(content))["documents_to_type_again"] == kept
+    assert receive(db_session, io.BytesIO(content))["documents_to_type_again"] is True
 
 
 def test_the_common_catalog_goes_whole(db_session: Session, leaving: bytes) -> None:

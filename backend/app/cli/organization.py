@@ -13,16 +13,17 @@
 instalação nova. `purge` só funciona depois do pedido de exclusão e do prazo de espera.
 `reset-mfa` atende quem perdeu o aparelho e os códigos e trabalha em mais de uma organização:
 confirme antes, por outro canal, que é a própria pessoa. `new-password` serve a quem a perdeu ou
-chegou em uma transferência. A transferência leva o prontuário inteiro, com o texto restrito: ela só
-sai para outro comando, nunca para um arquivo aberto.
+chegou em uma transferência, e pede uma senha provisória. A pessoa troca depois. A
+transferência leva o prontuário inteiro, com o texto restrito: ela só sai para outro comando, nunca
+para um arquivo aberto.
 """
 
 from __future__ import annotations
 
 import argparse
+import getpass
 import io
 import os
-import secrets
 import stat
 import sys
 from collections.abc import Callable
@@ -120,6 +121,20 @@ def _for_person(
     return len(members)
 
 
+def _typed_password() -> str:
+    """Sem eco e sem argumento: não fica na tela, no histórico nem no registro do terminal."""
+
+    if not sys.stdin.isatty():
+        password = sys.stdin.readline().rstrip("\r\n")
+    else:
+        password = getpass.getpass("Senha provisória, de 8 a 128 caracteres: ")
+        if getpass.getpass("Repita: ") != password:
+            raise OrganizationError("password_mismatch", "As senhas não são iguais.")
+    if not 8 <= len(password) <= 128:
+        raise OrganizationError("password_length", "Use de 8 a 128 caracteres.")
+    return password
+
+
 def run(args: argparse.Namespace, db: Session) -> int:
     if args.command == "create":
         _institution, _invitation, token = create_organization(
@@ -171,9 +186,9 @@ def run(args: argparse.Namespace, db: Session) -> int:
         db.commit()
         print(f"{result['records']} registros recebidos em {result['organization']}.")
         print(f"{result['released_references']} referências a pessoas de fora ficaram sem autoria.")
-        if again := result["documents_to_type_again"]:
+        if result["documents_to_type_again"]:
             print(
-                f"{again} documentos de pacientes não serão reconhecidos, porque a chave desta "
+                "Os documentos dos pacientes não serão reconhecidos, porque a chave desta "
                 "instalação é outra. Digite cada um de novo no cadastro."
             )
         print(f"{result['people']} pessoas sem senha. Para cada uma: new-password E-MAIL.")
@@ -184,7 +199,7 @@ def run(args: argparse.Namespace, db: Session) -> int:
             count = _for_person(db, args.email, "user.mfa_reset", _reset_second_factor)
             done = "Segundo fator removido e sessões encerradas"
         else:
-            password = secrets.token_urlsafe(18)
+            password = _typed_password()
 
             def change(session: Session, person: UserModel) -> None:
                 person.identity.hashed_password = hash_password(password)
@@ -192,7 +207,7 @@ def run(args: argparse.Namespace, db: Session) -> int:
                 AccountSecurityService(session).end_sessions(person)
 
             count = _for_person(db, args.email, "user.password_reset", change)
-            done = f"Senha provisória: {password}\nSessões encerradas"
+            done = "Senha provisória gravada e sessões encerradas"
         db.commit()
         print(f"{done} em {count} organização(ões).")
     else:

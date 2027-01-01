@@ -204,9 +204,8 @@ def receive(db: Session, source: IO[bytes]) -> dict[str, Any]:
         "records": sum(counts.values()),
         "released_references": released,
         "documents_to_type_again": (
-            0
-            if archive.manifest.get("secret_fingerprint") == secret_fingerprint()
-            else counts.get("patient_identifiers", 0)
+            "patient_identifiers" in counts
+            and archive.manifest.get("secret_fingerprint") != secret_fingerprint()
         ),
         "people": counts.get("identities", 0),
         "tables": counts,

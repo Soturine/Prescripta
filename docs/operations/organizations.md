@@ -91,7 +91,7 @@ gpg -d central.gpg | python -m app.cli.organization import -
 - Não vão: senhas, segundo fator, convites, conexões de outros sistemas e assinatura. Dê uma senha provisória a cada pessoa com
   `new-password`, por um canal seguro. Pacientes pedem outra pelo portal.
 - Documentos de pacientes são guardados como um resumo feito com `PRESCRIPTA_SECRET_KEY`. Se a chave da instalação nova for outra,
-  o comando diz quantos precisam ser digitados de novo. Até lá, uma importação não reconhece a pessoa pelo documento.
+  o comando avisa que precisam ser digitados de novo. Até lá, uma importação não reconhece a pessoa pelo documento.
 - Confira a organização nova antes de encerrar a antiga. A antiga não é apagada por este comando.
 
 ## Senha perdida
@@ -102,7 +102,7 @@ Confirme por outro canal que é a própria pessoa e rode:
 python -m app.cli.organization new-password pessoa@exemplo.org --confirm pessoa@exemplo.org
 ```
 
-A senha provisória aparece uma vez, as sessões são encerradas e cada organização da pessoa recebe o registro na auditoria.
+O comando pede a senha provisória, que não aparece na tela. As sessões são encerradas e cada organização da pessoa recebe o registro na auditoria.
 
 ## Apagar
 
