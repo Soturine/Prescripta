@@ -11,6 +11,7 @@ from app.database.models import (
     UserModel,
 )
 from app.domain.user import Capability, UserRole
+from tests.doses import mg
 
 
 def _create_patient_and_medication(
@@ -158,10 +159,7 @@ def test_nursing_prescribing_is_bound_to_reviewed_protocol_scope(
     base_request = {
         "patient_id": patient_id,
         "medication_id": medication_id,
-        "dose_mg": 500,
-        "frequency_per_day": 2,
-        "route": "oral",
-        "duration_days": 5,
+        "dose": mg(500, 2, days=5),
         "condition_codes": ["Z00.0"],
     }
     missing_protocol = client.post(
@@ -192,7 +190,7 @@ def test_nursing_prescribing_is_bound_to_reviewed_protocol_scope(
         headers=nurse_headers,
         json={
             **base_request,
-            "dose_mg": 750,
+            "dose": mg(750, 2, days=5),
             "protocol_version_id": version.json()["id"],
         },
     )

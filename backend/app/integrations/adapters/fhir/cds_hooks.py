@@ -259,11 +259,13 @@ def _simple_dose(draft: dict) -> dict[str, Any]:
     names = [route.get("text"), *(item.get("display") for item in route.get("coding") or [])]
     if not (name := next((str(item) for item in names if item), None)):
         raise HookDose("Falta a via.")
-    result = {"dose_mg": float(amount), "frequency_per_day": frequency, "route": name}
+    dose = {
+        "amount": str(amount), "amount_unit": "mg", "frequency_per_day": frequency, "route": name,
+    }  # fmt: skip
     bounds = repeat.get("boundsDuration")
     if bounds:
         days = bounds.get("value")
         if bounds.get("code", bounds.get("unit")) != "d" or type(days) is not int:
             raise HookDose("A duração precisa vir em dias inteiros.")
-        result["duration_days"] = days
-    return result
+        dose |= {"duration_value": days, "duration_unit": "day"}
+    return {"dose": dose}

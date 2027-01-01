@@ -15,6 +15,7 @@ from app.domain.prescription import PrescriptionInput
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.clinical_terms import OTHER_NAMES, ClinicalTermResolver
 from app.services.normalizer import normalize_text
+from tests.doses import mg_dose
 
 PATIENT = Patient(id=1, name="P", birth_date=None, age=40, weight_kg=70, height_cm=170)
 
@@ -62,7 +63,7 @@ def _evaluate(db: Session, medication: Medication, **patient: list[str]):
         .evaluate(
             patient=replace(PATIENT, **patient),
             medication=medication,
-            prescription=PrescriptionInput(dose_mg=500, frequency_per_day=2, route="oral"),
+            prescription=PrescriptionInput(dose=mg_dose(500, 2)),
             user={"role": "medico"},
         )
         .envelope

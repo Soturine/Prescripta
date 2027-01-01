@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 from app.domain.user import UserRole
+from tests.doses import mg
 
 
 def _admin_headers(client: TestClient, create_test_user, auth_headers) -> dict[str, str]:
@@ -47,10 +48,7 @@ def _checked_prescription(client: TestClient, headers: dict[str, str]) -> int:
         json={
             "patient_id": patient.json()["id"],
             "medication_id": medication.json()["id"],
-            "dose_mg": 0.4,
-            "frequency_per_day": 1,
-            "route": "oral",
-            "duration_days": 7,
+            "dose": mg(0.4, 1, days=7),
         },
     )
     assert checked.status_code == 200

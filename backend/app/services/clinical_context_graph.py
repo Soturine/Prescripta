@@ -22,7 +22,7 @@ def build_clinical_context_graph(
     dose_label = (
         f"{daily_total:g} mg/dia"
         if daily_total is not None
-        else f"{prescription.effective_dose.dimension.value}: não comparável em mg/dia"
+        else f"{prescription.dose.dimension.value}: não comparável em mg/dia"
     )
     nodes = [
         {"id": "patient", "label": patient.name, "type": "Paciente"},

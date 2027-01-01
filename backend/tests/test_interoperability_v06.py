@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from app.database.models import MedicationModel, PatientModel
 from app.domain.user import UserRole
+from tests.doses import mg
 
 
 def _headers(client: TestClient, create_test_user, auth_headers, role: UserRole) -> dict[str, str]:
@@ -186,10 +187,7 @@ def test_cds_prescription_check_persist_false_does_not_create_patient(
             },
             "medication_request": {
                 "active_ingredient": "rifampicina",
-                "dose_mg": 300,
-                "frequency_per_day": 1,
-                "route": "oral",
-                "duration_days": 5,
+                "dose": mg(300, 1, days=5),
             },
             "allergies": [],
             "conditions": [],
@@ -217,9 +215,7 @@ def test_cds_rejects_client_supplied_clinical_rule(
             "patient": {"weight_kg": 70},
             "medication_request": {
                 "active_ingredient": "rifampicina",
-                "dose_mg": 1,
-                "frequency_per_day": 1,
-                "route": "oral",
+                "dose": mg(1, 1),
                 "max_daily_dose_mg": 999999,
             },
         },
@@ -248,9 +244,7 @@ def test_cds_is_idempotent_per_user_and_rejects_key_reuse(
         "patient": {"weight_kg": 70},
         "medication_request": {
             "active_ingredient": "dose demo",
-            "dose_mg": 1,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(1, 1),
         },
     }
     first = client.post("/api/cds/prescription-check", headers=headers, json=body)

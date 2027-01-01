@@ -8,6 +8,8 @@ from app.schemas.counseling_schema import MedicationCounselingSummaryRead
 
 
 class MedicationDoseInputSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     amount: Decimal = Field(gt=0)
     amount_unit: str = Field(min_length=1, max_length=40)
     administration_kind: Literal["bolus", "intermittent", "continuous", "prn"] = (
@@ -61,43 +63,18 @@ class MedicationDoseInputSchema(BaseModel):
 
 
 class PrescriptionCheckRequest(BaseModel):
+    # Campo desconhecido é recusado: ignorar uma dose ou duração mal escrita mudaria a conferência.
+    model_config = ConfigDict(extra="forbid")
+
     patient_id: int = Field(gt=0)
     medication_id: int = Field(gt=0)
-    dose_mg: float | None = Field(default=None, gt=0, description="Campo legado em mg")
-    frequency_per_day: int | None = Field(
-        default=None, gt=0, le=24, description="Campo legado"
-    )
-    route: str | None = Field(default=None, min_length=2, max_length=80)
-    dose: MedicationDoseInputSchema | None = None
-    duration_days: int | None = Field(default=None, gt=0, le=365)
+    dose: MedicationDoseInputSchema
     indication: str | None = Field(default=None, max_length=180)
     professional_notes: str | None = None
     contextual_activity_answer: str | None = Field(default=None, max_length=40)
     protocol_version_id: int | None = Field(default=None, gt=0)
     condition_codes: list[str] = Field(default_factory=list, max_length=20)
     second_review_id: int | None = Field(default=None, gt=0)
-
-    @model_validator(mode="after")
-    def ensure_dose_contract(self) -> "PrescriptionCheckRequest":
-        legacy_complete = (
-            self.dose_mg is not None
-            and self.frequency_per_day is not None
-            and self.route is not None
-        )
-        if self.dose is None and not legacy_complete:
-            raise ValueError("informe dose estruturada ou todos os campos legados")
-        if self.dose is not None and any(
-            value is not None for value in (self.dose_mg, self.frequency_per_day)
-        ):
-            raise ValueError("não misture dose estruturada com campos legados")
-        if (
-            self.dose is not None
-            and self.route
-            and self.dose.route
-            and self.route != self.dose.route
-        ):
-            raise ValueError("a via da dose diverge da via da prescrição")
-        return self
 
 
 class AlertRead(BaseModel):

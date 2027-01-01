@@ -92,7 +92,7 @@ def build_clinical_snapshot(
             },
         },
         "prescription": {
-            "dose": prescription.effective_dose.to_dict(),
+            "dose": prescription.dose.to_dict(),
             "route": prescription.route,
             "duration_days": prescription.duration_total_days,
             "indication": prescription.indication,

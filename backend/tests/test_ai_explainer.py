@@ -12,6 +12,7 @@ from app.schemas.prescription_schema import (
     PrescriptionExplainRequest,
 )
 from app.services.ai_explainer import AIExplainer
+from tests.doses import mg, mg_dose
 
 
 def _sample_explain_request() -> PrescriptionExplainRequest:
@@ -37,9 +38,7 @@ def _sample_explain_request() -> PrescriptionExplainRequest:
             contraindications=["doenca renal grave"],
             notes="Teste",
         ),
-        dose_mg=400,
-        frequency_per_day=2,
-        route="oral",
+        dose=mg_dose(400, 2),
         status="bloqueado",
         risk_level="critico",
         alerts=[
@@ -95,9 +94,7 @@ def _create_blocked_check(
         json={
             "patient_id": patient_response.json()["id"],
             "medication_id": medication_response.json()["id"],
-            "dose_mg": 400,
-            "frequency_per_day": 2,
-            "route": "oral",
+            "dose": mg(400, 2),
         },
     )
 

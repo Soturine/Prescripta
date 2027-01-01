@@ -17,6 +17,7 @@ from app.domain.dose_units import format_clinical_decimal
 from app.domain.medication import Medication
 from app.domain.prescription import PrescriptionInput
 from app.services.dose_calculator import check_max_daily_dose
+from tests.doses import mg_dose
 
 DECIMALS = st.decimals(
     min_value=Decimal("0.000001"),
@@ -54,7 +55,7 @@ def test_daily_dose_alert_text_is_plain() -> None:
         contraindications=[],
     )
     [alert] = check_max_daily_dose(
-        medication, PrescriptionInput(dose_mg=600, frequency_per_day=2, route="oral")
+        medication, PrescriptionInput(dose=mg_dose(600, 2))
     )
     assert "Dose diária calculada: 1200 mg" in alert.description
     assert "Limite cadastrado: 1000 mg" in alert.description

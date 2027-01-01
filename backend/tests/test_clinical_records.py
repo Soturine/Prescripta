@@ -27,6 +27,7 @@ from app.database.models import (
 )
 from app.database.record_models import ClinicalRecordModel
 from app.domain.user import UserRole
+from tests.doses import mg
 
 FORM = {
     "sections": [
@@ -744,9 +745,7 @@ def test_a_prescription_check_without_weight_is_refused(world: World) -> None:
     body = {
         "patient_id": world.patient_id,
         "medication_id": medication.id,
-        "dose_mg": 10,
-        "frequency_per_day": 1,
-        "route": "oral",
+        "dose": mg(10, 1),
     }
     refused = world.call("doctor", "POST", "/prescriptions/check", body, expect=422)
     assert refused["detail"]["code"] == "weight_required"

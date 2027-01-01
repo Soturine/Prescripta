@@ -13,6 +13,7 @@ from app.domain.user import UserRole
 from app.reports.evidence_bundle import ReportEvidenceBundleBuilder
 from app.services.audit_service import AuditService
 from app.services.canonical_json import CANONICAL_HASH_ALGORITHM, canonical_sha256
+from tests.doses import mg
 
 
 def _create_decision(client, create_test_user, auth_headers):
@@ -48,9 +49,7 @@ def _create_decision(client, create_test_user, auth_headers):
         json={
             "patient_id": patient["id"],
             "medication_id": medication["id"],
-            "dose_mg": 10,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(10, 1),
         },
     )
     assert checked.status_code == 200
@@ -160,9 +159,7 @@ def test_prescription_transaction_rolls_back_audit_and_events_on_failure(
             json={
                 "patient_id": patient["id"],
                 "medication_id": medication["id"],
-                "dose_mg": 10,
-                "frequency_per_day": 1,
-                "route": "oral",
+                "dose": mg(10, 1),
             },
         )
     assert db_session.query(PrescriptionAuditModel).count() == 0

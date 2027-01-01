@@ -13,6 +13,7 @@ from app.database.models import UserModel
 from app.database.seed import seed_demo_data
 from app.domain.user import Capability
 from app.services.ai_settings import _MEMORY_CREDENTIALS
+from tests.doses import mg
 
 
 class FakeResponse:
@@ -83,9 +84,7 @@ def _explain_payload(client: TestClient, headers: dict[str, str]) -> dict[str, A
         json={
             "patient_id": patient["id"],
             "medication_id": medication["id"],
-            "dose_mg": 100,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(100, 1),
         },
     ).json()
     return {"audit_id": checked["audit_id"]}

@@ -18,6 +18,7 @@ from app.services.clinical_decision_orchestrator import (
     DOSE_BLOCKING_STATUSES,
     ClinicalDecisionOrchestrator,
 )
+from tests.doses import mg_dose
 
 
 def patient(*, current_medications: list[str] | None = None) -> Patient:
@@ -65,10 +66,7 @@ def user(*, role: str = "medico") -> SimpleNamespace:
 
 def prescription(*, dose_mg: float = 100) -> PrescriptionInput:
     return PrescriptionInput(
-        dose_mg=dose_mg,
-        frequency_per_day=1,
-        route="oral",
-        duration_days=1,
+        dose=mg_dose(dose_mg, 1, days=1),
     )
 
 

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.domain.user import UserRole
+from tests.doses import mg
 
 
 def test_prescription_check_endpoint_blocks_allergy_and_writes_audit(
@@ -43,9 +44,7 @@ def test_prescription_check_endpoint_blocks_allergy_and_writes_audit(
         json={
             "patient_id": patient_response.json()["id"],
             "medication_id": medication_response.json()["id"],
-            "dose_mg": 400,
-            "frequency_per_day": 2,
-            "route": "oral",
+            "dose": mg(400, 2),
         },
     )
 

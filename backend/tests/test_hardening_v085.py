@@ -15,6 +15,7 @@ from app.services.patient_history_service import (
 )
 from app.services.prescribing_policy import PrescribingPolicyService
 from app.services.psychotropic_safety import PsychotropicSafetyService
+from tests.doses import mg
 
 
 def test_audit_filters_and_paginates_in_sql(db_session: Session):
@@ -74,7 +75,7 @@ def test_dose_requires_source_and_separates_daily_procedure_and_cumulative_limit
             "validation_status": "pending_review",
         },
         patient,
-        {"dose_mg": 50, "frequency_per_day": 2, "duration_days": 3},
+        {"dose": mg(50, 2, days=3)},
     )
     assert result.status == "above_cumulative_maximum"
     assert result.inputs_used["prescribed_per_administration"] == 50

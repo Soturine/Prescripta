@@ -14,6 +14,7 @@ from app.database.models import (
 )
 from app.domain.user import UserRole
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
+from tests.doses import mg
 
 CDS_URL = "/api/cds/prescription-check"
 
@@ -39,7 +40,7 @@ def _medication(db_session, *, concentration: str, brand: str) -> MedicationMode
 
 
 def _body(**request: object) -> dict:
-    medication_request = {"dose_mg": 10, "frequency_per_day": 1, "route": "oral"} | request
+    medication_request = {"dose": mg(10, 1)} | request
     return {
         "patient": {"age": 40, "weight_kg": 70, "hypertension": False, "diabetes": False},
         "medication_request": medication_request,

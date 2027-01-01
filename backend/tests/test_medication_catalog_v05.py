@@ -20,6 +20,7 @@ from app.services.anvisa_lookup_service import AnvisaMedicationLookupService
 from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.medication_catalog import MedicationCatalogService
 from app.services.risk_engine import RiskEngine
+from tests.doses import mg_dose
 
 
 def _seeded_catalog(db_session: Session) -> MedicationCatalogService:
@@ -195,10 +196,7 @@ def _medication(**overrides: Any) -> Medication:
 
 def _prescription() -> PrescriptionInput:
     return PrescriptionInput(
-        dose_mg=500,
-        frequency_per_day=2,
-        route="oral",
-        duration_days=3,
+        dose=mg_dose(500, 2, days=3),
         indication="dor",
         professional_notes=None,
     )
@@ -226,9 +224,7 @@ def _explain_request(rag_evidence: list[dict]) -> PrescriptionExplainRequest:
             allowed_routes=["oral"],
             contraindications=[],
         ),
-        dose_mg=500,
-        frequency_per_day=2,
-        route="oral",
+        dose=mg_dose(500, 2),
         status="bloqueado",
         risk_level="critico",
         alerts=[

@@ -38,9 +38,6 @@ def _patient(**overrides):
 
 def _prescription(dose: MedicationDoseInput) -> PrescriptionInput:
     return PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route=dose.route or "oral",
         dose=dose,
     )
 

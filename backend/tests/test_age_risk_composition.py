@@ -20,6 +20,7 @@ from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.risk_engine import RISK_ORDER, compose_risk_level
+from tests.doses import mg_dose
 
 
 def medication(**overrides: object) -> Medication:
@@ -121,7 +122,7 @@ def test_the_decision_composes_age_once(
 ) -> None:
     patient = _patient(age, current_medications)
     drug = medication(elderly_caution=elderly_caution)
-    prescription = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral")
+    prescription = PrescriptionInput(dose=mg_dose(100, 1))
 
     orchestrated = evaluate(
         patient=patient, medication=drug, prescription=prescription, user=user()
@@ -134,7 +135,7 @@ def test_the_decision_composes_age_once(
 def test_elderly_caution_never_lowers_an_age_elevated_high_risk() -> None:
     """Antes: base ALTO + idade -> CRÍTICO, mas + cautela em idoso -> ALTO (não monotônico)."""
     patient = _patient(70)
-    prescription = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="intravenosa")
+    prescription = PrescriptionInput(dose=mg_dose(100, 1, "intravenosa"))
     levels = [
         evaluate(
             patient=patient,

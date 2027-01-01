@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 from app.domain.user import UserRole
+from tests.doses import mg
 
 
 def _admin_headers(client: TestClient, create_test_user, auth_headers) -> dict[str, str]:
@@ -178,10 +179,7 @@ def test_weight_age_height_bundle_and_psychotropic_rules_are_used(
         json={
             "patient_id": patient_id,
             "medication_id": medication.json()["id"],
-            "dose_mg": 50,
-            "frequency_per_day": 2,
-            "route": "oral",
-            "duration_days": 7,
+            "dose": mg(50, 2, days=7),
         },
     )
 

@@ -34,9 +34,6 @@ def _patient(**overrides):
 
 def _scheduled_daily(value: Decimal, unit: str = "mg") -> PrescriptionInput:
     return PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="oral",
         dose=MedicationDoseInput(
             amount=value,
             amount_unit=unit,
@@ -137,9 +134,6 @@ def test_surface_based_usual_range_uses_the_same_bsa_for_both_limits():
 
 def test_prn_upper_bound_is_compared_to_usual_range_without_becoming_exact_exposure():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="oral",
         dose=MedicationDoseInput(
             amount=Decimal("50"),
             amount_unit="mg",
@@ -156,9 +150,6 @@ def test_prn_upper_bound_is_compared_to_usual_range_without_becoming_exact_expos
 
 def test_continuous_rate_has_an_explicit_rate_range():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="intravenosa",
         dose=MedicationDoseInput(
             amount=Decimal("1"),
             amount_unit="mg",
@@ -187,9 +178,6 @@ def test_continuous_rate_has_an_explicit_rate_range():
 
 def test_concentration_derived_mass_uses_the_same_daily_range_contract():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="oral",
         dose=MedicationDoseInput(
             amount=Decimal("2"),
             amount_unit="ml",

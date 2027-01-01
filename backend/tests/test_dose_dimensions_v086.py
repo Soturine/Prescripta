@@ -62,9 +62,6 @@ def test_mass_conversion_round_trip_preserves_any_supported_positive_quantity(
 
 def test_structured_microgram_dose_is_compared_in_milligrams():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="oral",
         dose=MedicationDoseInput(
             amount=Decimal("500"),
             amount_unit="mcg",
@@ -79,9 +76,6 @@ def test_structured_microgram_dose_is_compared_in_milligrams():
 
 def test_continuous_infusion_is_not_multiplied_by_frequency():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="intravenosa",
         dose=MedicationDoseInput(
             amount=Decimal("100"),
             amount_unit="mg",
@@ -104,9 +98,6 @@ def test_continuous_infusion_is_not_multiplied_by_frequency():
 
 def test_rate_without_compatible_rule_abstains():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="intravenosa",
         dose=MedicationDoseInput(
             amount=Decimal("1"),
             amount_unit="mg",
@@ -123,9 +114,6 @@ def test_rate_without_compatible_rule_abstains():
 
 def test_procedure_limit_is_separate_from_daily_limit():
     prescription = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="intravenosa",
         dose=MedicationDoseInput(
             amount=Decimal("60"),
             amount_unit="mg",

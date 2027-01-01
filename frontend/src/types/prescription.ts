@@ -15,11 +15,7 @@ export type Alert = {
 export type PrescriptionCheckPayload = {
   patient_id: number;
   medication_id: number;
-  dose_mg?: number | null;
-  frequency_per_day?: number | null;
-  route?: string | null;
-  dose?: StructuredDoseInput | null;
-  duration_days: number | null;
+  dose: StructuredDoseInput;
   indication: string | null;
   professional_notes: string | null;
   contextual_activity_answer?: string | null;
@@ -45,8 +41,6 @@ export type StructuredDoseInput = {
   procedure_context?: string | null;
   prn: boolean;
   max_administrations_per_day?: number | null;
-  source_id?: string | null;
-  source_version?: string | null;
   precision: string;
   rounding_policy: string;
 };

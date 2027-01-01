@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from app.database.models import AuditEventModel
 from app.domain.user import UserRole
+from tests.doses import mg
 
 
 def test_cross_institution_access_is_denied_and_audited(
@@ -52,9 +53,7 @@ def test_cross_institution_access_is_denied_and_audited(
         json={
             "patient_id": patient["id"],
             "medication_id": medication["id"],
-            "dose_mg": 10,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(10, 1),
         },
     ).json()
     audit_id = decision["audit_id"]
@@ -67,9 +66,7 @@ def test_cross_institution_access_is_denied_and_audited(
         json={
             "patient_id": patient["id"],
             "medication_id": medication["id"],
-            "dose_mg": 10,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(10, 1),
         },
     )
     report = client.get(

@@ -35,6 +35,7 @@ from app.services.medication_counseling_extractor import (
 )
 from app.services.narrative_guard import assert_doses_are_given, assert_narrative_is_supported
 from app.services.outbound_http import SafeOutboundHTTPClient
+from tests.doses import mg
 
 SOURCE = "Fonte fictícia: pode causar tontura e sedação. Dose máxima de 3000 mg por dia."
 EXPLANATION = {
@@ -159,8 +160,8 @@ def scene(client: TestClient, create_test_user, auth_headers) -> dict[str, Any]:
             "contraindications": [],
         },
     )
-    check = {"patient_id": patient["id"], "medication_id": medication["id"], "dose_mg": 500}
-    check |= {"frequency_per_day": 2, "route": "oral", "duration_days": 3}
+    check = {"patient_id": patient["id"], "medication_id": medication["id"]}
+    check |= {"dose": mg(500, 2, days=3)}
     decision = post("/prescriptions/check", check)
     document = post(
         f"/patients/{patient['id']}/documents",

@@ -24,9 +24,10 @@ from app.reports.evidence_bundle import ReportEvidenceBundleBuilder
 from app.services.ai_explainer import AIExplainer
 from app.services.controlled_vocabulary import normalize_patient_clinical_fields
 from app.services.risk_engine import RiskEngine
+from tests.doses import mg, mg_dose
 from tests.test_age_risk_composition import evaluate, medication, user
 
-RX = PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral", duration_days=3)
+RX = PrescriptionInput(dose=mg_dose(100, 1, days=3))
 
 
 def _patient(**overrides: object) -> Patient:
@@ -401,9 +402,7 @@ def _check(client, headers, patient_id: int) -> dict:
         json={
             "patient_id": patient_id,
             "medication_id": drug.json()["id"],
-            "dose_mg": 10,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(10, 1),
         },
     )
     assert checked.status_code == 200, checked.text
@@ -524,9 +523,7 @@ def test_cds_reports_the_caution_it_could_not_evaluate(client, headers, db_sessi
                 },
                 "medication_request": {
                     "medication_id": drug.id,
-                    "dose_mg": 10,
-                    "frequency_per_day": 1,
-                    "route": "oral",
+                    "dose": mg(10, 1),
                 },
                 "allergies": [],
                 "conditions": [],

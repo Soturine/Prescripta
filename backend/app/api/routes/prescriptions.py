@@ -86,19 +86,10 @@ def check_prescription(
             detail={"code": "weight_required", "message": str(exc)},
         ) from exc
     medication = Medication.from_record(medication_record)
-    structured_dose = MedicationDoseInput(**payload.dose.model_dump()) if payload.dose else None
     prescription = PrescriptionInput(
-        dose_mg=payload.dose_mg,
-        frequency_per_day=payload.frequency_per_day,
-        route=(
-            payload.route
-            or (structured_dose.route if structured_dose else None)
-            or "não informada"
-        ),
-        duration_days=payload.duration_days,
+        dose=MedicationDoseInput(**payload.dose.model_dump()),
         indication=payload.indication,
         professional_notes=payload.professional_notes,
-        dose=structured_dose,
         protocol_version_id=payload.protocol_version_id,
         condition_codes=tuple(code.casefold() for code in payload.condition_codes),
         second_review_id=payload.second_review_id,

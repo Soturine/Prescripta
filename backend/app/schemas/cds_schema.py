@@ -35,25 +35,14 @@ class CDSMedicationRequest(BaseModel):
 
     medication_id: int | None = Field(default=None, gt=0)
     active_ingredient: str | None = Field(default=None, min_length=2, max_length=160)
-    dose_mg: float | None = Field(default=None, gt=0)
-    frequency_per_day: int | None = Field(default=None, gt=0, le=24)
-    route: str | None = Field(default=None, min_length=2, max_length=80)
-    dose: MedicationDoseInputSchema | None = None
-    duration_days: int | None = Field(default=None, gt=0, le=365)
+    dose: MedicationDoseInputSchema
     indication: str | None = Field(default=None, max_length=180)
     professional_notes: str | None = Field(default=None, max_length=1000)
 
     @model_validator(mode="after")
-    def validate_identity_and_dose(self) -> CDSMedicationRequest:
+    def validate_identity(self) -> CDSMedicationRequest:
         if self.medication_id is None and not self.active_ingredient:
             raise ValueError("informe medication_id ou princípio ativo canônico")
-        legacy = self.dose_mg is not None and self.frequency_per_day is not None and self.route
-        if self.dose is None and not legacy:
-            raise ValueError("informe dose estruturada ou todos os campos legados")
-        if self.dose is not None and any(
-            value is not None for value in (self.dose_mg, self.frequency_per_day)
-        ):
-            raise ValueError("não misture dose estruturada e dose legada")
         return self
 
 

@@ -15,6 +15,7 @@ from app.services.alternative_service import AlternativeService
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.normalizer import dedupe_terms, normalize_text
 from app.services.risk_engine import RiskEngine
+from tests.doses import mg_dose
 
 
 def _patient(**overrides: Any) -> Patient:
@@ -78,10 +79,7 @@ def _medication(**overrides: Any) -> Medication:
 
 def _prescription(**overrides: Any) -> PrescriptionInput:
     values = {
-        "dose_mg": 400,
-        "frequency_per_day": 2,
-        "route": "oral",
-        "duration_days": 3,
+        "dose": mg_dose(400, 2, days=3),
         "indication": "dor",
         "professional_notes": "Teste",
     }
@@ -125,7 +123,7 @@ def test_alerts_for_cumulative_dose_duration_and_condition_specific_limit() -> N
     result = RiskEngine().evaluate(
         _patient(renal_condition="renal"),
         _medication(max_daily_dose_mg=5000),
-        _prescription(dose_mg=700, frequency_per_day=2, duration_days=8),
+        _prescription(dose=mg_dose(700, 2, days=8)),
     )
 
     codes = _codes(result)
@@ -138,7 +136,7 @@ def test_missing_duration_and_incomplete_profile_generate_review_alerts() -> Non
     result = RiskEngine().evaluate(
         _patient(renal_condition="renal", clinical_profile_completeness_score=40),
         _medication(),
-        _prescription(duration_days=None),
+        _prescription(dose=mg_dose(400, 2)),
     )
 
     codes = _codes(result)

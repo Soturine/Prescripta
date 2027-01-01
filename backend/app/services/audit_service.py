@@ -29,8 +29,8 @@ class AuditService:
     ) -> PrescriptionAuditModel:
         snapshot = clinical_snapshot or {}
         hash_algorithm, snapshot_hash = clinical_snapshot_hash(snapshot)
-        effective_dose = prescription.effective_dose
-        amount_mg = effective_dose.amount_mg
+        dose = prescription.dose
+        amount_mg = dose.amount_mg
         prescription_audit = self.repository.create_prescription_check(
             commit=self.auto_commit,
             patient_id=patient.id,
@@ -41,14 +41,14 @@ class AuditService:
             patient_name=f"Paciente #P-{patient.id:05d}" if patient.id else "Paciente externo",
             medication_name=medication.brand_name,
             dose_mg=float(amount_mg) if amount_mg is not None else None,
-            frequency_per_day=effective_dose.frequency_per_day,
+            frequency_per_day=dose.frequency_per_day,
             route=prescription.route,
             duration_days=prescription.duration_days,
             indication=prescription.indication,
             status=result.status.value,
             risk_level=result.risk_level.value,
             alerts=[alert.to_dict() for alert in result.alerts],
-            dose_input=effective_dose.to_dict(),
+            dose_input=dose.to_dict(),
             clinical_decision=clinical_decision or {},
             clinical_snapshot=snapshot,
             snapshot_hash=snapshot_hash,
@@ -70,7 +70,7 @@ class AuditService:
                 "patient_id": patient.id,
                 "medication_id": medication.id,
                 "active_ingredient": medication.active_ingredient,
-                "dose": effective_dose.to_dict(),
+                "dose": dose.to_dict(),
                 "route": prescription.route,
                 "duration_days": prescription.duration_days,
                 "indication": prescription.indication,

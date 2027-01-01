@@ -5,6 +5,7 @@ from app.integrations.services.clinical_deduplication_service import ClinicalDed
 from app.integrations.services.patient_matching_service import PatientMatchingService
 from app.services.patient_identifier_service import PatientIdentifierService
 from app.services.risk_engine import RiskEngine
+from tests.doses import mg_dose
 
 
 def _patient(**overrides: object) -> Patient:
@@ -48,7 +49,7 @@ def test_exposure_plan_calculates_daily_and_cumulative_dose() -> None:
     result = RiskEngine().evaluate(
         _patient(),
         _medication(),
-        PrescriptionInput(dose_mg=250, frequency_per_day=2, route="oral", duration_days=6),
+        PrescriptionInput(dose=mg_dose(250, 2, days=6)),
     )
 
     assert result.dose_summary["daily_total_mg"] == 500
@@ -64,7 +65,7 @@ def test_monitoring_and_pharmacokinetic_profile_generate_review_alerts() -> None
             monitoring_notes="Monitorar funcao renal.",
             renal_elimination_level="alto",
         ),
-        PrescriptionInput(dose_mg=100, frequency_per_day=1, route="oral", duration_days=40),
+        PrescriptionInput(dose=mg_dose(100, 1, days=40)),
     )
 
     codes = _codes(result)
@@ -83,7 +84,7 @@ def test_neuropsychiatric_serotonergic_and_seizure_reviews() -> None:
             therapeutic_class="inibidor seletivo da recaptacao de serotonina",
             neuropsychiatric_cautions=["risco_serotoninergico", "limiar_convulsivo"],
         ),
-        PrescriptionInput(dose_mg=50, frequency_per_day=1, route="oral", duration_days=5),
+        PrescriptionInput(dose=mg_dose(50, 1, days=5)),
     )
 
     codes = _codes(result)
@@ -96,12 +97,12 @@ def test_rifamycin_contraceptive_rule_does_not_apply_to_all_antibiotics() -> Non
     rifampicin = RiskEngine().evaluate(
         patient,
         _medication(active_ingredient="rifampicina"),
-        PrescriptionInput(dose_mg=300, frequency_per_day=1, route="oral", duration_days=5),
+        PrescriptionInput(dose=mg_dose(300, 1, days=5)),
     )
     amoxicillin = RiskEngine().evaluate(
         patient,
         _medication(active_ingredient="amoxicilina", therapeutic_class="antibiotico"),
-        PrescriptionInput(dose_mg=500, frequency_per_day=3, route="oral", duration_days=5),
+        PrescriptionInput(dose=mg_dose(500, 3, days=5)),
     )
 
     assert "RIFAMYCIN_HORMONAL_CONTRACEPTIVE_REVIEW" in _codes(rifampicin)

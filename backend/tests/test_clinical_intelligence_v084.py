@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from app.services.dose_intelligence import DoseIntelligenceService
 from app.services.prescribing_policy import PrescribingPolicyService
 from app.services.psychotropic_safety import PsychotropicSafetyService
+from tests.doses import mg
 
 
 def _patient(**overrides):
@@ -72,7 +73,7 @@ def test_dose_intelligence_weight_bsa_range_and_pending_review():
             "source_refs": ["demo:dose:v0.8.5"],
         },
         _patient(),
-        {"dose_mg": 70, "frequency_per_day": 2},
+        {"dose": mg(70, 2)},
     )
     assert weight.calculated_dose == 140
     assert weight.status == "within_usual_range"

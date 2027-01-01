@@ -134,7 +134,7 @@ class ClinicalDecisionOrchestrator:
             unresolved_terms=unresolved,
         )
         unevaluated_inputs = list(unevaluated_inputs or [])
-        if include_dose and prescription.dose is not None and (
+        if include_dose and (
             prescription.dose.concentration_value is not None
         ):
             # Não há regra de concentração máxima cadastrável (ex.: eletrólitos concentrados):

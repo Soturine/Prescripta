@@ -102,10 +102,14 @@ def under_load(app, patients: int, medication_id: int, workers: int, seconds: fl
                         json={
                             "patient_id": turn % patients + 1,
                             "medication_id": medication_id,
-                            "dose_mg": 100,
-                            "frequency_per_day": 2,
-                            "duration_days": 5,
-                            "route": "oral",
+                            "dose": {
+                                "amount": 100,
+                                "amount_unit": "mg",
+                                "frequency_per_day": 2,
+                                "route": "oral",
+                                "duration_value": 5,
+                                "duration_unit": "day",
+                            },
                         },
                     )
                 spent = (perf_counter() - started) * 1000
@@ -175,10 +179,14 @@ def main() -> int:
         json={
             "patient_id": 1,
             "medication_id": medication["id"],
-            "dose_mg": 100,
-            "frequency_per_day": 2,
-            "duration_days": 5,
-            "route": "oral",
+            "dose": {
+                "amount": 100,
+                "amount_unit": "mg",
+                "frequency_per_day": 2,
+                "route": "oral",
+                "duration_value": 5,
+                "duration_unit": "day",
+            },
         },
     )
     check.raise_for_status()

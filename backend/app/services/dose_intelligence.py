@@ -701,24 +701,10 @@ class DoseIntelligenceService:
     def _dose_input(self, prescription: Any | None) -> MedicationDoseInput | None:
         if prescription is None:
             return None
-        effective = getattr(prescription, "effective_dose", None)
-        if effective is not None:
-            return effective
         structured = self._get(prescription, "dose")
-        if isinstance(structured, MedicationDoseInput):
-            return structured
         if isinstance(structured, dict):
             return MedicationDoseInput(**structured)
-        dose_mg = self._get(prescription, "dose_mg")
-        frequency = self._get(prescription, "frequency_per_day")
-        if dose_mg is None or frequency is None:
-            return None
-        return MedicationDoseInput.legacy_mg(
-            dose_mg=float(dose_mg),
-            frequency_per_day=int(frequency),
-            route=str(self._get(prescription, "route", "não informada")),
-            duration_days=self._get(prescription, "duration_days"),
-        )
+        return structured
 
     @staticmethod
     def _decimal(value: Any) -> Decimal | None:

@@ -17,6 +17,7 @@ from app.domain.user import Capability
 from app.schemas.counseling_schema import MedicationCounselingProviderOutput
 from app.services.adverse_effect_taxonomy import category_for_code, taxonomy_snapshot
 from app.services.medication_counseling_extractor import MedicationCounselingExtractor
+from tests.doses import mg
 
 
 def _seeded_headers(client: TestClient, db_session: Session, auth_headers) -> dict[str, str]:
@@ -198,10 +199,7 @@ def test_functional_profile_and_no_history_mode_shape_prescription_counseling(
         json={
             "patient_id": patient.id,
             "medication_id": medication.id,
-            "dose_mg": 0.4,
-            "frequency_per_day": 1,
-            "route": "oral",
-            "duration_days": 30,
+            "dose": mg(0.4, 1, days=30),
         },
     )
     counseling = response.json()["patient_counseling"]
@@ -222,9 +220,7 @@ def test_functional_profile_and_no_history_mode_shape_prescription_counseling(
         json={
             "patient_id": created.json()["id"],
             "medication_id": medication.id,
-            "dose_mg": 0.4,
-            "frequency_per_day": 1,
-            "route": "oral",
+            "dose": mg(0.4, 1),
         },
     )
     no_history_payload = no_history.json()

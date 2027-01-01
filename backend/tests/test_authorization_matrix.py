@@ -38,6 +38,7 @@ from app.database.record_models import RecordTemplateModel
 from app.database.seed import seed_demo_data
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
 from app.main import app
+from tests.doses import mg
 from tests.test_api_surface import (
     MACHINE_ONLY,
     OPERATIONS,
@@ -254,10 +255,7 @@ BY_LINK: dict[tuple[str, str], Callable[[dict], dict | None]] = {
     ("POST", "/api/prescriptions/check"): lambda s: {
         "patient_id": s["patient"],
         "medication_id": s["medication"],
-        "dose_mg": 100,
-        "frequency_per_day": 2,
-        "duration_days": 5,
-        "route": "oral",
+        "dose": mg(100, 2, days=5),
     },
     ("POST", "/api/protocols/{protocol_id}/run"): lambda s: {
         "patient_id": s["patient"],

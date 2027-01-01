@@ -22,6 +22,7 @@ from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.services.clinical_decision_orchestrator import ClinicalDecisionOrchestrator
 from app.services.dose_calculator import check_max_daily_dose
+from tests.doses import mg_dose
 
 MASS = ["g", "mg", "mcg", "ng"]
 VALUES = st.decimals(min_value=Decimal("0.001"), max_value=Decimal("100000"), places=3)
@@ -74,7 +75,7 @@ def _kcl(limit_unit: str) -> Medication:
 def test_limit_in_unsupported_unit_raises_alert_instead_of_silence() -> None:
     """Classe do alerta 5063: limite em mEq não pode virar 'sem alerta'."""
     alerts = check_max_daily_dose(
-        _kcl("meq"), PrescriptionInput(dose_mg=3000, frequency_per_day=4, route="intravenosa")
+        _kcl("meq"), PrescriptionInput(dose=mg_dose(3000, 4, "intravenosa"))
     )
     assert [alert.code for alert in alerts] == ["DAILY_DOSE_DIMENSION_UNPROVEN"]
     assert alerts[0].severity == RiskLevel.HIGH
@@ -94,7 +95,7 @@ def test_unsupported_limit_unit_never_yields_favorable_decision() -> None:
             current_medications=[],
         ),
         medication=_kcl("meq"),
-        prescription=PrescriptionInput(dose_mg=3000, frequency_per_day=4, route="intravenosa"),
+        prescription=PrescriptionInput(dose=mg_dose(3000, 4, "intravenosa")),
         user=SimpleNamespace(
             role="medico",
             specialty_code="medicina_geral",
@@ -138,15 +139,12 @@ def test_concentration_without_ceiling_rule_is_declared_not_evaluated() -> None:
 
     drug = _kcl("mg")
     drug = Medication(**{**drug.__dict__, "max_daily_dose_mg": 100000})
-    plain = PrescriptionInput(dose_mg=10, frequency_per_day=1, route="intravenosa")
+    plain = PrescriptionInput(dose=mg_dose(10, 1, "intravenosa"))
     assert _validated_patient_eval(plain, drug).envelope.decision_status.value == (
         "evaluated_no_issue"
     )  # controle positivo: mesma droga, sem concentração
 
     concentrated = PrescriptionInput(
-        dose_mg=None,
-        frequency_per_day=None,
-        route="intravenosa",
         dose=MedicationDoseInput(
             amount=Decimal("10"),
             amount_unit="ml",
