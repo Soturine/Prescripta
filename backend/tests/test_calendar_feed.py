@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -127,6 +128,7 @@ def test_the_own_request_log_appears_and_never_has_an_identifier(tmp_path) -> No
     database = f"sqlite:///{(tmp_path / 'log.db').as_posix()}"
     result = subprocess.run(
         [sys.executable, "-c", script],
+        cwd=Path(__file__).parents[1],
         capture_output=True,
         text=True,
         timeout=120,
