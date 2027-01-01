@@ -44,6 +44,11 @@ def test_lines_are_folded_without_cutting_a_letter() -> None:
     assert parts[0] + "".join(part[1:] for part in parts[1:]) == line
 
 
+def test_a_line_uses_up_to_75_octets_counting_the_space_it_starts_with() -> None:
+    parts = fold("A" * 149).split("\r\n")
+    assert [len(part) for part in parts] == [74, 75, 2]
+
+
 def test_a_name_cannot_create_another_field() -> None:
     now = datetime(2027, 1, 4, 12, tzinfo=UTC)
     text = calendar([Event("a@b", 1, now, now, "Casa; Azul, 2\nX:1", "")], now=now)
@@ -64,6 +69,21 @@ def test_the_calendar_shows_only_the_own_appointments_and_no_patient(clinic: Cli
     assert text.count("BEGIN:VEVENT") == 2 and "STATUS:CANCELLED" in text
     for secret in ("Ana Ficticia", "Consulta"):
         assert secret not in text
+    # Hora e local são o motivo do calendário: iguais aos da agenda, em UTC.
+    event = text.replace("\r\n ", "").split(f"UID:prescripta-{mine['id']}@")[1]
+    event = event.split("END:VEVENT")[0]
+    start, end = (
+        datetime.fromisoformat(mine[key]).astimezone(UTC) for key in ("starts_at", "ends_at")
+    )
+    assert end > start
+    for line in (
+        f"DTSTART:{start:%Y%m%dT%H%M%SZ}",
+        f"DTEND:{end:%Y%m%dT%H%M%SZ}",
+        f"LOCATION:{mine['location']['name']}",
+        "STATUS:CONFIRMED",
+    ):
+        assert f"{line}\r\n" in event
+    assert "REFRESH-INTERVAL;VALUE=DURATION:PT60M\r\n" in text
     # Outra pessoa da equipe recebe só os dela.
     assert "BEGIN:VEVENT" not in _read(_create(clinic, "reception")).text
 
