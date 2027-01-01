@@ -40,7 +40,7 @@ for expected in "${script}|immutable" "/sw.js|no-cache" "/|no-cache" "/portal/de
   headers=$(curl --fail --silent --head "http://127.0.0.1:${frontend_port}${expected%%|*}")
   grep -qi "x-content-type-options: nosniff" <<<"$headers"
   grep -qi "content-security-policy" <<<"$headers"
-  grep -qiF "${expected##*|}" <<<"$headers"
+  grep -qF "${expected##*|}" <<<"$headers"
 done
 curl --fail --silent --include --header "Origin: http://localhost:${frontend_port}" \
   http://127.0.0.1:${backend_port}/api/health |
