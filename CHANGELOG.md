@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+### Security
+
+- Clinical checks no longer lose a proven risk. A combined product keeps all its substances, a dose above the maximum is
+  reported even when another data item is missing, and an "as needed" dose is compared with the kidney and liver limits.
+  Dorflex, Lisador and Neosaldina were treated as plain dipyrone: check again any prescription of them.
+- A past reaction written in a sentence, such as "dystonia with Plasil", is found. What nobody recognises is shown as a gap.
+- The adrenaline calculator no longer assumes an adult when the age is missing.
+- The audit trail keeps which patient fields changed, and no longer their values.
+
+### Added
+
+- Patients, medications and pharmacy interventions are searched, filtered and paged by the server. Before, only the first 100
+  could be found on the screen.
+- An imported batch can be linked to its patient, on sending or later. Batches made on the screen could not be accepted.
+- `PatientRead.revision` and `expected_revision`, so that an edit never overwrites a change made by someone else.
+
+### Changed
+
+- Review decisions are final: imported items and batches, curation items and protocol versions.
+- Approving curated knowledge adds names and classes, and never removes those already known.
+- Malformed CSV and JSON imports are refused with the reason and the line, up to 1 MB and 2,000 items.
+- People write the reason of a pharmacy or curation decision. The screen used to write it for them.
+
+### Fixed
+
+- Physicians see Pharmacy in the menu, a new clinic opens the schedule on its setup, sign-in returns to the address that was
+  asked for, and closing a half-filled patient form asks first.
+
 ## [2.0.0] - 2027-01-01
 
 Version 2.0 drops everything kept only for older versions. Tags, releases and the git history still hold it.

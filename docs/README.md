@@ -25,7 +25,8 @@ O sistema é demonstrativo, usa dados sintéticos e não deve ser usado em atend
 - [Fluxos clínicos](product/clinical-workflows.md), [agenda e atendimento](product/clinic-operations.md) e
   [histórico e documentos](product/patient-history-and-documents.md)
 - [Referências externas](benchmark/external-references-2026-12.md) e
-  [plataformas para clínicas](benchmark/saas-platform-landscape.md)
+  [plataformas para clínicas](benchmark/saas-platform-landscape.md) e
+  [operação de um SaaS de saúde](benchmark/operational-readiness-2027-01.md)
 
 ## Áreas
 

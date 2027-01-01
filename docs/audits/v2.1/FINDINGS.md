@@ -1,0 +1,62 @@
+# Achados da v2.0.1 e da v2.1.0
+
+Cada linha foi reproduzida antes da correção, com um teste que falhava. A origem diz em que versão publicada o problema já
+existia. Os testes do servidor rodam em SQLite e PostgreSQL.
+
+## Risco clínico que podia sumir (v2.0.1)
+
+Testes em `backend/tests/test_risk_is_never_lost.py` e `test_review_is_final.py`.
+
+| ID | Sev. | Origem | O que foi encontrado | Correção |
+| --- | --- | --- | --- | --- |
+| V201-01 | **crítica** | 2.0.0 | O cadastro apagava o "+" de uma associação. "Paracetamol + Codeína" virava um nome que nenhuma regra conhecia, e a alergia ou interação de cada parte não era comparada. | As partes ficam separadas, e as associações já gravadas sem separador são reconhecidas na leitura |
+| V201-02 | **crítica** | 2.0.0 | Dorflex, Lisador e Neosaldina eram marcas de dipirona pura. As outras substâncias não entravam na checagem. | As três são associações, com todos os componentes |
+| V201-03 | **crítica** | 2.0.0 | Um dado que faltava em outra regra trocava "dose acima do máximo" por "dados insuficientes". | Excesso comprovado vence qualquer lacuna |
+| V201-04 | alta | 2.0.0 | Dose se necessário com teto por dia não era comparada ao limite de quem tem doença renal ou hepática. | Usa a pior dose permitida pela prescrição |
+| V201-05 | alta | 2.0.0 | Cada regra lia um conjunto diferente de nomes. Um sinônimo bastava para escapar da política de controlados ou da regra de psicotrópicos. | Todas usam os nomes resolvidos |
+| V201-06 | alta | 2.0.0 | Idade vencida no cadastro valia mais do que a data de nascimento na regra de psicotrópicos. | A idade é calculada |
+| V201-07 | alta | 2.0.0 | Um segundo revisor podia suavizar uma recusa da política do prescritor. | Recusa não é suavizada |
+| V201-08 | média | 2.0.0 | "Sem doença renal" marcado junto de um achado renal era tratado como ausência. | O estado vira "conflitante" e pede revisão |
+| V201-09 | média | 2.0.0 | "Insuficiência renal crônica" por extenso não era reconhecida. | Vocabulário completo, com fonte no código |
+| V201-10 | alta | 2.0.0 | Reação anterior escrita em frase ("distonia com Plasil") não era comparada com nada, e a tela não avisava. | Remédio, classe e efeito são achados dentro da frase. O que ninguém reconhece aparece como lacuna |
+| V201-11 | média | 2.0.0 | De duas interações com o mesmo código, só a primeira aparecia. | As duas aparecem |
+| V201-12 | alta | 2.0.0 | A calculadora de adrenalina usava o limite de adulto quando a idade não era informada. | Mostra os dois limites e avisa que falta a idade |
+
+## Prontuário (v2.0.1)
+
+Testes em `backend/tests/test_chart_integrity.py` e `test_review_is_final.py`.
+
+| ID | Sev. | Origem | O que foi encontrado | Correção |
+| --- | --- | --- | --- | --- |
+| V201-13 | alta | 2.0.0 | Duas pessoas com a mesma ficha aberta: a última a salvar apagava a alergia que a outra acabara de incluir. | A edição leva a versão lida. Se mudou, nada é gravado e a tela oferece a ficha atual |
+| V201-14 | alta | 2.0.0 | A auditoria guardava o nome do paciente e os valores clínicos antes e depois. | Guarda só quais campos mudaram |
+| V201-15 | alta | 2.0.0 | Um lote de importação encerrado podia ser aceito de novo, e um item aceito podia ser marcado como rejeitado sem desfazer o dado. | Decisão é final. Repetir a mesma resposta não muda nada |
+| V201-16 | alta | 2.0.0 | Um arquivo FHIR com dois pacientes entrava na ficha de um só. | É recusado |
+| V201-17 | alta | 2.0.0 | A tela de importação nunca informava o paciente. Nenhum lote criado por ela podia ser aceito. | Escolha do paciente no envio, ou depois, uma única vez |
+| V201-18 | média | 2.0.0 | O CDS sem chave de repetição devolvia a resposta antiga depois de uma mudança de regra. | Sem chave, avalia sempre |
+| V201-19 | média | 2.0.0 | Salvar o contexto psicológico trocava os fatores já registrados por quem não podia vê-los. | Os fatores são somados |
+| V201-20 | média | 2.0.0 | Aprovar um item da curadoria apagava sinônimos, marcas e classes que o princípio ativo já tinha. Um item revisado podia ser revisado de novo. | A fonte nova só acrescenta, e a revisão é única |
+| V201-21 | média | 2.0.0 | Versão de protocolo revogada ou recusada podia voltar a valer. | É final. Para voltar, cria-se outra versão |
+| V201-22 | média | 2.0.0 | CSV ou JSON malformado dava erro interno, sem limite de tamanho. | Recusa com o motivo e a linha; até 1 MB e 2.000 itens |
+| V201-23 | média | 2.0.0 | Duas decisões ao mesmo tempo sobre a mesma intervenção, ou sair da espera durante uma marcação: a segunda apagava a primeira. | Linha travada e estado relido |
+| V201-24 | baixa | 2.0.0 | Dois convites aceitos ao mesmo tempo pela mesma pessoa davam erro interno. | Recusa com explicação |
+
+## Chegar ao que existe (v2.0.1)
+
+Testes em `backend/tests/test_finding_records.py` e nos testes de cada tela.
+
+| ID | Sev. | Origem | O que foi encontrado | Correção |
+| --- | --- | --- | --- | --- |
+| V201-25 | **crítica** | 2.0.0 | A API devolvia 100 pacientes, e a tela filtrava só esses. Do 101º em diante, ninguém achava a ficha nem conseguia prescrever. Valia também para medicamentos e intervenções. | Busca, filtro e páginas no servidor, sem acento e sem diferença entre maiúsculas |
+| V201-26 | média | 2.0.0 | O médico decide intervenções farmacêuticas, mas a Farmácia não aparecia no menu dele. | Aparece para quem lê, escreve ou decide |
+| V201-27 | média | 2.0.0 | A Farmácia e a curadoria gravavam um motivo escrito pela própria tela, em português. | Quem decide escreve o motivo |
+| V201-28 | média | 2.0.0 | A agenda de uma clínica nova abria nos indicadores e mandava procurar quem administra, mesmo para essa pessoa. | Quem configura começa pela configuração |
+| V201-29 | média | 2.0.0 | Um endereço aberto sem ter entrado era esquecido no login. | O login volta a ele. Depois de uma saída, não: a próxima pessoa não cai na tela da anterior |
+| V201-30 | média | 2.0.0 | Fechar o cadastro de paciente no meio perdia o texto sem avisar. | Pergunta antes |
+| V201-31 | baixa | 2.0.0 | Falha de rede na ficha aparecia como "paciente não encontrado". Os atalhos da ficha levavam a seções sem acesso e não funcionavam na demonstração. | Falha e ausência separadas; só atalhos que funcionam |
+| V201-32 | baixa | 2.0.0 | O painel lia todos os alertas da história para contá-los. | A conta é feita no banco |
+
+## Anotações que não são defeito
+
+- Uma dose única acima do máximo por vez continua sendo alerta alto, e não bloqueio. Mudar isso exige decisão clínica.
+- Infusão contínua é comparada só pela taxa. Nenhuma regra do catálogo limita a dose total do dia.

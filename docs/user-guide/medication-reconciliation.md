@@ -6,11 +6,12 @@ Revisar itens importados sem sobrescrever silenciosamente o prontuário. A rota 
 
 ## Seções e passos
 
-1. Abra o lote e confirme origem, paciente e consentimento aplicável.
-2. Compare cada item importado com o dado atual.
-3. Aceite ou rejeite cada item individualmente e registre a justificativa.
-4. Revise o resumo antes de concluir.
-5. Confirme no histórico quais itens foram aplicados.
+1. Escolha o paciente ao importar, ou ligue o lote a ele depois. A ligação não muda: confira a identidade na origem.
+2. Abra o lote e confirme origem, paciente e consentimento aplicável.
+3. Compare cada item importado com o dado atual.
+4. Aceite ou rejeite cada item individualmente e registre a justificativa. A decisão é final.
+5. Revise o resumo antes de concluir.
+6. Confirme no histórico quais itens foram aplicados.
 
 ## Exemplo e erros comuns
 
