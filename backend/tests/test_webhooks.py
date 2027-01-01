@@ -5,12 +5,14 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import importlib.util
 import json
 import threading
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -445,3 +447,68 @@ def test_removing_takes_the_queue_along(notices: Notices, db_session: Session) -
     assert notices.call("DELETE").status_code == 204
     assert notices.queue() == []
     assert notices.call("GET", "/deliveries").status_code == 404
+
+
+def _example() -> Any:
+    """`scripts/webhook_receiver.py` é documentação que roda: se a assinatura mudar, isto quebra."""
+
+    path = Path(__file__).parents[2] / "scripts" / "webhook_receiver.py"
+    spec = importlib.util.spec_from_file_location("webhook_receiver", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_published_receiver_accepts_a_real_notice_once(
+    notices: Notices, capsys: pytest.CaptureFixture[str]
+) -> None:
+    server = _example().serve(notices.secret, 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    notices.receiver.url = f"http://127.0.0.1:{server.server_port}/avisos"
+    try:
+        # O endereço novo troca o segredo, e o exemplo ainda tem o antigo.
+        fresh = notices.save().json()["secret"]
+        notices.change_patient(name="Ana Ficticia Um")
+        assert notices.send() == {"pending": 1}
+        server.secret = fresh
+        notices.hurry()
+        assert notices.send() == {"sent": 1}
+        # Uma confirmação perdida faz o mesmo aviso chegar de novo.
+        (row,) = notices.queue()
+        row.status = "pending"
+        notices.outside.db.commit()
+        notices.hurry()
+        assert notices.send() == {"sent": 1}
+    finally:
+        server.shutdown()
+        server.server_close()
+    said = capsys.readouterr().out
+    assert said.count(f"Patient/{notices.outside.patient}") == 1
+    assert "repetido" in said
+
+
+@pytest.mark.parametrize(
+    ("change", "fits"),
+    [
+        ({}, True),
+        ({"webhook-id": "msg_outro"}, False),
+        ({"webhook-timestamp": "1000"}, False),
+        ({"webhook-signature": ""}, False),
+        # Durante a troca de segredo, quem envia pode mandar duas assinaturas.
+        ({"webhook-signature": "v1,AAAA {signature}"}, True),
+        ({"webhook-signature": "v2,{signature}"}, False),
+        ({"webhook-timestamp": "ontem"}, False),
+    ],
+)
+def test_the_published_receiver_checks_what_it_gets(change: dict[str, str], fits: bool) -> None:
+    secret, body, now = webhook_service.new_secret(), b'{"type":"patient.changed"}', 1_800_000_000
+    signature = sign(secret, "msg_1", now, body)
+    headers = {
+        "webhook-id": "msg_1",
+        "webhook-timestamp": str(now),
+        "webhook-signature": signature,
+    } | {name: value.format(signature=signature) for name, value in change.items()}
+    verify = _example().verify
+    assert verify(secret, headers, body, now + 60) is fits
+    assert verify(secret, headers, body + b" ", now + 60) is False
+    assert verify(secret, headers, body, now + 301) is False

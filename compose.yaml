@@ -47,6 +47,7 @@ services:
       PRESCRIPTA_MESSAGE_WEBHOOK_SECRET: ${PRESCRIPTA_MESSAGE_WEBHOOK_SECRET:-}
       PRESCRIPTA_BILLING_PROVIDER: ${PRESCRIPTA_BILLING_PROVIDER:-}
       PRESCRIPTA_METRICS_TOKEN: ${PRESCRIPTA_METRICS_TOKEN:-}
+      PRESCRIPTA_WEBHOOK_HOSTS: ${PRESCRIPTA_WEBHOOK_HOSTS:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,7 +68,7 @@ services:
       dockerfile: backend/Dockerfile
       args:
         PRESCRIPTA_RESEARCH: ${PRESCRIPTA_RESEARCH:-true}
-    environment:
+    environment: &application-environment
       <<: *backend-environment
       # Sem posse das tabelas: as políticas de linha valem para tudo que a aplicação consulta.
       PRESCRIPTA_DATABASE_URL: postgresql+psycopg://prescripta_app:${PRESCRIPTA_RUNTIME_DATABASE_PASSWORD:-${PRESCRIPTA_POSTGRES_PASSWORD:-prescripta_local_demo}}@postgres:5432/${PRESCRIPTA_POSTGRES_DB:-prescripta}
@@ -91,6 +92,37 @@ services:
       - no-new-privileges:true
     mem_limit: 1g
     cpus: 1.5
+
+  # Entrega os avisos aos sistemas conectados: docker compose --profile webhooks up -d
+  webhooks:
+    profiles: [webhooks]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PRESCRIPTA_RESEARCH: ${PRESCRIPTA_RESEARCH:-true}
+    command: ["python", "-m", "app.cli.webhooks", "--every", "60"]
+    entrypoint: []
+    healthcheck:
+      disable: true
+    environment:
+      <<: *application-environment
+      PRESCRIPTA_AUTO_SEED: "false"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - app
+      - data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
 
   frontend:
     build:

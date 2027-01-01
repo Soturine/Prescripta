@@ -628,3 +628,15 @@ restrito, porque perder parte do prontuário na mudança seria pior; em troca, s
 segundo fator, conexões e assinatura ficam. Quem recebe confere tudo antes de gravar.
 
 Consequência: não dá para juntar duas organizações vindas de lugares diferentes em uma instalação já em uso.
+
+## ADR 050 — O aviso diz onde olhar
+
+Contexto: sem avisos, um sistema conectado pergunta a toda hora se algo mudou. Mandar o dado junto do aviso seria mais simples
+para ele, mas levaria dado de paciente a um endereço digitado em uma tela, sem conferir quem pode vê-lo naquele momento.
+
+Decisão: o aviso leva o tipo e a referência. Quem recebe busca o resto pela conexão, com escopo e vínculo conferidos na hora. O
+aviso entra na fila na mesma transação da mudança e sai por um processo à parte, assinado no formato Standard Webhooks. Quem
+opera a instalação lista os endereços permitidos; a administração só escolhe entre eles.
+
+Consequência: há uma leitura a mais por mudança. Em troca, um aviso extraviado não conta nada além de um número de cadastro, e a
+revogação vale também para o que já estava na fila.
