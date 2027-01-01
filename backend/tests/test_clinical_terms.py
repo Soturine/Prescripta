@@ -226,6 +226,19 @@ def test_unknown_ingredient_is_never_a_favorable_silence(
     assert alone.coverage.status != CoverageStatus.TERMINOLOGY_UNRESOLVED
 
 
+def test_the_link_to_one_ingredient_does_not_vouch_for_the_rest_of_the_product(
+    db_session: Session, catalog: dict[str, Medication]
+) -> None:
+    product = _product(
+        db_session,
+        "dipirona + substancia nova",
+        active_ingredient_id=catalog["dipirona"].active_ingredient_id,
+    )
+    envelope = _evaluate(db_session, product, allergies=["ibuprofeno"])
+    assert envelope.coverage.status == CoverageStatus.TERMINOLOGY_UNRESOLVED
+    assert "substancia nova" in " ".join(envelope.coverage.reasons)
+
+
 def test_class_of_the_ingredient_reaches_a_product_that_does_not_state_it(
     db_session: Session, catalog: dict[str, Medication]
 ) -> None:
