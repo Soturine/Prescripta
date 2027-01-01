@@ -645,6 +645,23 @@
    "failure": "Firefox e WebKit não estão instalados nesta máquina. A CI roda os três"
   },
   {
+   "id": "V20-FINAL-PG",
+   "tool": "pytest com PostgreSQL 18.7 e o modelo de leitura digitalizada",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "b797466",
+   "passed": 2022,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "id": "V20-FINAL-UI",
+   "tool": "vitest; no navegador, os arquivos das telas mudadas depois de 1428e36",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "b797466",
+   "passed": "351 e 8",
+   "failed": 0
+  },
+  {
    "id": "V20-SMOKE",
    "tool": "container-smoke.sh",
    "class": "DIRECT_TOOL_FALLBACK",

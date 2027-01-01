@@ -104,7 +104,7 @@ Todo sale del sistema real, mediante un [script](docs/assets/README.md).
 | Pruebas que demuestran que fallan | [Protecciones rotas a propósito](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | Lo que todavía no está bien | [Limitaciones](docs/product/known-limitations.md) y [riesgos aceptados](docs/security/accepted-risks.md) |
 
-Son más de 1900 pruebas en el backend, 351 en la interfaz y 86 en el navegador, que la
+Son más de 2000 pruebas en el backend, 351 en la interfaz y 86 en el navegador, que la
 [CI](https://github.com/Soturine/Prescripta/actions) repite con cada cambio. La
 [demostración](docs/product/browser-demo.md) ejecuta la misma API en el navegador y se prueba en Chromium, Firefox y WebKit.
 

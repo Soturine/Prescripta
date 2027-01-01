@@ -1,6 +1,6 @@
 # Ponto de retomada
 
-Atualizado em 2027-01-01, com a v1.9.0 publicada e a v2.0.0 em validação no ramo `feat/consolidation`. Para quem for
+Atualizado em 2027-01-01, com a v2.0.0 pronta para publicar. Para quem for
 continuar o trabalho, pessoa ou agente.
 
 ## Estado
@@ -13,7 +13,7 @@ continuar o trabalho, pessoa ou agente.
 | v1.7.0: financeiro, assinatura simulada e estoque | Concluída. [Pedido e entrega](README.md) |
 | v1.8.0: outros países, outros sistemas e implantação | Concluída. [Pedido e entrega](README.md) |
 | v1.9.0: celular, PWA e extensões | Concluída. [Pedido e entrega](README.md) |
-| v2.0.0: consolidação | Código pronto, em validação no ramo `feat/consolidation`. [Pedido e entrega](README.md) |
+| v2.0.0: consolidação | Concluída. [Pedido e entrega](README.md) |
 
 ## Como o isolamento funciona
 

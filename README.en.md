@@ -104,7 +104,7 @@ The [39 full images](docs/assets/current/) include dark theme, English and mobil
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 
-There are more than 1,900 backend tests, 351 interface tests and 86 browser tests, repeated by
+There are more than 2,000 backend tests, 351 interface tests and 86 browser tests, repeated by
 [CI](https://github.com/Soturine/Prescripta/actions) on every change. The
 [demo](docs/product/browser-demo.md) runs the same API in the browser and is tested in Chromium, Firefox and WebKit.
 
