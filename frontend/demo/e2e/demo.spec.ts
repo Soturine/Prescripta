@@ -152,6 +152,11 @@ test("o site abre a demonstração em inglês", async ({ page }) => {
   await page.goto("./?lang=en-US");
   await expect(page.getByRole("heading", { name: "Preparing the demo" })).toBeVisible();
   await expect(page).toHaveURL(/\/demo\/$/);
+  // Os dados fictícios também nascem no idioma escolhido.
+  await page.getByRole("button", { name: /psicologia@/ }).click();
+  await expect(page.locator("header details > summary").first()).toContainText("Demo Clinic");
+  await page.locator("header details > summary").first().click();
+  await expect(page.getByRole("button", { name: /Listening Space/ })).toBeVisible();
 });
 
 test("falha no download mostra o que fazer", async ({ page }) => {

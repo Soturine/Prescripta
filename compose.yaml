@@ -82,6 +82,7 @@ services:
       PRESCRIPTA_DATABASE_URL: postgresql+psycopg://prescripta_app:${PRESCRIPTA_RUNTIME_DATABASE_PASSWORD:-${PRESCRIPTA_POSTGRES_PASSWORD:-prescripta_local_demo}}@postgres:5432/${PRESCRIPTA_POSTGRES_DB:-prescripta}
       PRESCRIPTA_RUNTIME_DATABASE_PASSWORD: ""
       PRESCRIPTA_AUTO_SEED: ${PRESCRIPTA_AUTO_SEED:-true}
+      PRESCRIPTA_DEMO_LOCALE: ${PRESCRIPTA_DEMO_LOCALE:-pt-BR}
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -107,6 +107,8 @@ class Settings:
         "PRESCRIPTA_OCR_DATA_DIR", str(Path(__file__).resolve().parents[2] / "ocr-data")
     )
     auto_seed: bool = os.getenv("PRESCRIPTA_AUTO_SEED", "true").lower() == "true"
+    # Idioma dos dados fictícios na primeira carga: pt-BR, en-US ou es-ES.
+    demo_locale: str = os.getenv("PRESCRIPTA_DEMO_LOCALE", "pt-BR")
 
 
 settings = Settings()

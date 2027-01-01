@@ -1,10 +1,11 @@
+import { currentLocale } from "../src/i18n";
 import type { DemoReply, DemoRequest } from "./protocol";
 
 export type DemoProgress = Extract<DemoReply, { type: "progress" }>;
 
 /** Abre o worker e devolve um `fetch` que fala com ele em vez da rede. */
 export function startBackend(onProgress: (progress: DemoProgress) => void) {
-  const worker = new Worker(new URL("./backend.worker.ts", import.meta.url), { type: "module" });
+  const worker = new Worker(new URL("./backend.worker.ts", import.meta.url), { type: "module", name: currentLocale() });
   const waiting = new Map<number, { resolve: (response: Response) => void; reject: (error: Error) => void }>();
   let last = 0;
 

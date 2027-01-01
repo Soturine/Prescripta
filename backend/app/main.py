@@ -105,7 +105,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings.auto_seed:
         db = SessionLocal()
         try:
-            seed_demo_data(db)
+            seed_demo_data(db, settings.demo_locale)
         finally:
             db.close()
     # O que foi carregado até aqui dura o processo inteiro: percorrê-lo a cada limpeza de memória
