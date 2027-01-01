@@ -62,7 +62,7 @@ O sistema é demonstrativo, usa dados sintéticos e não deve ser usado em atend
 - [Modelo de ameaça](security/threat-model.md), [perigos clínicos](security/clinical-safety-hazard-log.md),
   [autenticação e perfis](security/authentication-and-roles.md), [privacidade e LGPD](security/privacy-and-lgpd.md),
   [rede de saída](security/outbound-network.md) e [riscos aceitos](security/accepted-risks.md)
-- [Desempenho medido](performance/http-benchmark.md)
+- [Desempenho medido](performance/http-benchmark.md) e [consultas ao banco com histórico grande](performance/server-queries.md)
 - [Releases](releases/README.md) e [registro da evolução](audits/saas-evolution/README.md)
 
 **Regra de autoridade:** LLMs propose. Deterministic systems calculate. Humans approve. Sources substantiate.

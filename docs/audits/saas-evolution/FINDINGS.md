@@ -219,6 +219,8 @@ onde está escrito outra coisa.
 | CON-10 | baixa | Publicado antes | A página do convite abria no dia seguinte para quem entrava depois das 21h no Brasil. | `schedule.test.tsx` |
 | CON-11 | média | Desta onda | Ao tirar o formato antigo de coorte, o rascunho sem IA continuou a usá-lo e passaria a falhar na tela. | `test_research_copilot_acceptance_creates_an_unreviewed_draft[texto-padrao]` |
 | CON-12 | baixa | Publicado antes, só no teste | Testes que guardavam a data de hoje ao carregar reprovavam se a execução passasse da meia-noite. Aconteceu na CI da v1.9.0. | `today()` em `test_finance.py`, `test_stock.py` e `test_subscriptions.py` |
+| CON-13 | alta | Publicado antes | Com 2.000 checagens, o painel levava cerca de 1,6 s porque lia cada checagem inteira só para contar alertas. Os relatórios financeiros, a conferência e os liberados no portal tinham o mesmo tipo de defeito: leitura excessiva ou uma consulta por item. | `test_query_growth.py`; [medidas](../../performance/server-queries.md) |
+| CON-14 | média | Publicado antes | Faltavam índices para os registros de cada pessoa, as checagens por paciente e a auditoria recente, e 36 índices repetiam a chave primária. | Modelos e migração; [medidas](../../performance/server-queries.md) |
 
 ## Aceitos e documentados
 

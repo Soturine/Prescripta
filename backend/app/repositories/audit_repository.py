@@ -187,10 +187,23 @@ class AuditRepository:
             if sort.lower() == "asc"
             else (AuditEventModel.created_at.desc(), AuditEventModel.id.desc())
         )
-        total = self.db.scalar(select(func.count()).select_from(statement.subquery())) or 0
+        total = self._total(statement)
         statement = statement.order_by(*order).offset((page - 1) * page_size).limit(page_size)
         items = list(self.db.scalars(statement.options(selectinload(AuditEventModel.author))))
         return (items, total) if include_total else items
+
+    def _total(self, statement: Select[tuple[AuditEventModel]]) -> int:
+        """Conta em duas partes: com `OR`, o banco percorre os eventos de todas as organizações."""
+
+        user = self.db.info.get("current_user")
+        owner = AuditEventModel.institution_id
+        parts = [statement] if user is None else [
+            statement.where(owner == user.institution_id), statement.where(owner.is_(None))
+        ]  # fmt: skip
+        counts = (
+            select(func.count()).select_from(part.subquery()).scalar_subquery() for part in parts
+        )
+        return sum(self.db.execute(select(*counts)).one())
 
     def list_all_filtered(
         self,
@@ -247,8 +260,9 @@ class AuditRepository:
 
     def alerts_by_severity(self) -> dict[str, int]:
         counters = {"baixo": 0, "moderado": 0, "alto": 0, "critico": 0}
-        for audit in self.list_prescription_checks():
-            for alert in audit.alerts or []:
+        found = self._checks().with_only_columns(PrescriptionAuditModel.alerts)
+        for alerts in self.db.scalars(found):
+            for alert in alerts or []:
                 severity = alert.get("severity")
                 if severity in counters:
                     counters[severity] += 1

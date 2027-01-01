@@ -11,7 +11,7 @@ from datetime import UTC, datetime, time
 from typing import Any
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, load_only
 
 from app.database.clinic_models import ClinicAppointmentModel, ClinicEncounterModel
 from app.database.models import (
@@ -101,11 +101,14 @@ class CareTimelineService:
             "not_shown": sorted(not_shown),
         }
 
-    def _of(self, model: type, patient_id: int, *conditions) -> Iterable[Any]:
-        return self.db.scalars(select(model).where(model.patient_id == patient_id, *conditions))
+    def _of(self, model: type, patient_id: int, *conditions, options=()) -> Iterable[Any]:
+        return self.db.scalars(
+            select(model).where(model.patient_id == patient_id, *conditions).options(*options)
+        )
 
     def _visits(self, patient_id: int) -> Iterator[Item]:
-        for visit in self._of(ClinicEncounterModel, patient_id):
+        booked = [joinedload(ClinicEncounterModel.appointment)]
+        for visit in self._of(ClinicEncounterModel, patient_id, options=booked):
             yield _item(
                 "visit",
                 visit.id,
@@ -174,7 +177,11 @@ class CareTimelineService:
             )
 
     def _checks(self, patient_id: int) -> Iterator[Item]:
-        for check in self._of(PrescriptionAuditModel, patient_id):
+        check = PrescriptionAuditModel
+        # O resto da checagem é um JSON grande, que a linha do tempo não mostra.
+        shown = [load_only(check.checked_at, check.medication_name, check.status, check.user_id),
+                 joinedload(check.author)]  # fmt: skip
+        for check in self._of(PrescriptionAuditModel, patient_id, options=shown):
             yield _item(
                 "prescription_check",
                 check.id,

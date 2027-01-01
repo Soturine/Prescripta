@@ -31,7 +31,7 @@ from app.domain.document_review import rejected_entities
 class PatientModel(Base):
     __tablename__ = "patients"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     institution_id: Mapped[str] = mapped_column(
         String(100), default="demo", nullable=False, index=True
     )
@@ -106,7 +106,7 @@ class PatientPsychologicalContextModel(Base):
 class ActiveIngredientModel(Base):
     __tablename__ = "active_ingredients"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     dcb_name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     normalized_name: Mapped[str] = mapped_column(String(160), nullable=False, unique=True)
     synonyms: Mapped[list[str]] = mapped_column(JSON, default=list)
@@ -170,7 +170,7 @@ class DcbEntryModel(Base):
 class DrugProductModel(Base):
     __tablename__ = "drug_products"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     active_ingredient_id: Mapped[int] = mapped_column(
         ForeignKey("active_ingredients.id"), nullable=False, index=True
     )
@@ -197,7 +197,7 @@ class DrugProductModel(Base):
 class MedicationKnowledgeSourceModel(Base):
     __tablename__ = "medication_knowledge_sources"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     active_ingredient_id: Mapped[int | None] = mapped_column(
         ForeignKey("active_ingredients.id"), nullable=True, index=True
     )
@@ -228,7 +228,7 @@ class MedicationKnowledgeSourceModel(Base):
 class MedicationCounselingSummaryModel(Base):
     __tablename__ = "medication_counseling_summaries"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     active_ingredient_id: Mapped[int | None] = mapped_column(
         ForeignKey("active_ingredients.id"), nullable=True, index=True
     )
@@ -291,7 +291,7 @@ class MedicationCounselingSummaryModel(Base):
 class ClinicalVocabularyModel(Base):
     __tablename__ = "clinical_vocabulary"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     category: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     code: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     label: Mapped[str] = mapped_column(String(180), nullable=False)
@@ -313,7 +313,7 @@ class ClinicalVocabularyModel(Base):
 class MedicationModel(Base):
     __tablename__ = "medications"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     active_ingredient_id: Mapped[int | None] = mapped_column(
         ForeignKey("active_ingredients.id"), nullable=True, index=True
     )
@@ -436,7 +436,7 @@ class MedicationModel(Base):
 class PatientIdentifierModel(Base):
     __tablename__ = "patient_identifiers"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False, index=True)
     identifier_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     identifier_value_hash: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
@@ -457,7 +457,7 @@ class PatientIdentifierModel(Base):
 class PatientFunctionalProfileModel(Base):
     __tablename__ = "patient_functional_profiles"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(
         ForeignKey("patients.id"), nullable=False, unique=True, index=True
     )
@@ -496,7 +496,7 @@ class ClinicalImportBatchModel(Base):
         UniqueConstraint("institution_id", "source_type", "idempotency_key"),
     )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     source_system: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     source_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
@@ -518,7 +518,7 @@ class ClinicalImportBatchModel(Base):
 class ClinicalSourceRecordModel(Base):
     __tablename__ = "clinical_source_records"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     batch_id: Mapped[int] = mapped_column(
         ForeignKey("clinical_import_batches.id"), nullable=False, index=True
     )
@@ -536,7 +536,7 @@ class ClinicalSourceRecordModel(Base):
 class ClinicalReconciliationDecisionModel(Base):
     __tablename__ = "clinical_reconciliation_decisions"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     batch_id: Mapped[int] = mapped_column(
         ForeignKey("clinical_import_batches.id"), nullable=False, index=True
     )
@@ -564,7 +564,7 @@ class ClinicalReconciliationDecisionModel(Base):
 class ConsentRecordModel(Base):
     __tablename__ = "consent_records"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int | None] = mapped_column(ForeignKey("patients.id"), nullable=True)
     institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     authorized_by: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -580,7 +580,7 @@ class ConsentRecordModel(Base):
 class IntegrationAuditLogModel(Base):
     __tablename__ = "integration_audit_logs"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     patient_id: Mapped[int | None] = mapped_column(ForeignKey("patients.id"), nullable=True)
     batch_id: Mapped[int | None] = mapped_column(
@@ -597,7 +597,7 @@ class IntegrationAuditLogModel(Base):
 class AIProviderCredentialModel(Base):
     __tablename__ = "ai_provider_credentials"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     provider: Mapped[str] = mapped_column(String(40), nullable=False, unique=True, index=True)
     encrypted_api_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     masked_api_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
@@ -624,7 +624,7 @@ class AIProviderCredentialModel(Base):
 class AIProviderSettingsModel(Base):
     __tablename__ = "ai_provider_settings"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     provider: Mapped[str] = mapped_column(String(40), default="fallback", nullable=False)
     selected_model: Mapped[str | None] = mapped_column(String(160), nullable=True)
     enable_external_calls: Mapped[bool] = mapped_column(default=False, nullable=False)
@@ -644,7 +644,7 @@ class AIProviderSettingsModel(Base):
 class AIProviderModelCacheModel(Base):
     __tablename__ = "ai_provider_model_cache"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     provider: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
     model_id: Mapped[str] = mapped_column(String(180), nullable=False, index=True)
     display_name: Mapped[str] = mapped_column(String(220), nullable=False)
@@ -679,7 +679,7 @@ class AIProviderRuntimeStateModel(Base):
 class AIConfigurationAuditLogModel(Base):
     __tablename__ = "ai_configuration_audit_logs"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     action: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     provider: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
@@ -695,7 +695,7 @@ class AIConfigurationAuditLogModel(Base):
 class SpecialtyModel(Base):
     __tablename__ = "specialties"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     code: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -778,7 +778,7 @@ class UserModel(Base):
     __tablename__ = "users"
     __table_args__ = (UniqueConstraint("identity_id", "institution_id"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     identity_id: Mapped[int] = mapped_column(ForeignKey("identities.id"), nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     email: Mapped[str] = mapped_column(String(220), nullable=False, index=True)
@@ -998,8 +998,12 @@ class LoginThrottleModel(Base):
 
 class PrescriptionAuditModel(Base):
     __tablename__ = "prescription_audits"
+    __table_args__ = (
+        Index("ix_prescription_audits_patient", "patient_id"),
+        Index("ix_prescription_audits_user", "user_id", "checked_at"),
+    )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int | None] = mapped_column(ForeignKey("patients.id"), nullable=True)
     medication_id: Mapped[int | None] = mapped_column(ForeignKey("medications.id"), nullable=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
@@ -1051,7 +1055,7 @@ class DecisionOverrideModel(Base):
     __tablename__ = "decision_overrides"
     __table_args__ = (UniqueConstraint("prescription_audit_id"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     prescription_audit_id: Mapped[int] = mapped_column(
         ForeignKey("prescription_audits.id"), nullable=False, index=True
     )
@@ -1090,10 +1094,13 @@ def _preserve_immutable_clinical_snapshot(_mapper, _connection, target) -> None:
 
 class AuditEventModel(Base):
     __tablename__ = "audit_events"
+    __table_args__ = (
+        Index("ix_audit_events_recent", "institution_id", "created_at", "id"),
+    )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     # Preenchida na gravação com a organização da sessão. Nula só em evento sem dono conhecido.
-    institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     user_role: Mapped[str | None] = mapped_column(String(40), nullable=True)
     action: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
@@ -1117,7 +1124,7 @@ class AuditEventModel(Base):
 class GeneratedReportModel(Base):
     __tablename__ = "generated_reports"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     # Preenchida na gravação com a organização da sessão. Nula só em evento sem dono conhecido.
     institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     report_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
@@ -1146,7 +1153,7 @@ class GeneratedReportModel(Base):
 class EmergencyProtocolVersionModel(Base):
     __tablename__ = "emergency_protocol_versions"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     protocol_id: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     slug: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     title: Mapped[str] = mapped_column(String(180), nullable=False)
@@ -1174,7 +1181,7 @@ class EmergencyProtocolVersionModel(Base):
 class EmergencyProtocolRunModel(Base):
     __tablename__ = "emergency_protocol_runs"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     protocol_version_id: Mapped[int] = mapped_column(
         ForeignKey("emergency_protocol_versions.id"), nullable=False, index=True
     )
@@ -1205,7 +1212,7 @@ class EmergencyProtocolRunModel(Base):
 class EmergencyProtocolRunStepModel(Base):
     __tablename__ = "emergency_protocol_run_steps"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     run_id: Mapped[int] = mapped_column(
         ForeignKey("emergency_protocol_runs.id"), nullable=False, index=True
     )
@@ -1219,7 +1226,7 @@ class EmergencyProtocolRunStepModel(Base):
 class EmergencyProtocolRunReportModel(Base):
     __tablename__ = "emergency_protocol_run_reports"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     run_id: Mapped[int] = mapped_column(
         ForeignKey("emergency_protocol_runs.id"), nullable=False, index=True
     )
@@ -1238,7 +1245,7 @@ class PatientClinicalTimelineEventModel(Base):
     __tablename__ = "patient_clinical_timeline_events"
     __table_args__ = (UniqueConstraint("institution_id", "source_ref"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False, index=True)
     institution_id: Mapped[str] = mapped_column(
         String(100), default="demo", nullable=False, index=True
@@ -1270,7 +1277,7 @@ class PatientClinicalTimelineEventModel(Base):
 class PatientClinicalDocumentModel(Base):
     __tablename__ = "patient_clinical_documents"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False, index=True)
     document_type: Mapped[str] = mapped_column(String(80), default="clinical_note", nullable=False)
     title: Mapped[str] = mapped_column(String(180), nullable=False)
@@ -1323,7 +1330,7 @@ class PatientDocumentFileModel(Base):
 class PatientDocumentExtractionModel(Base):
     __tablename__ = "patient_document_extractions"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False, index=True)
     document_id: Mapped[int] = mapped_column(
         ForeignKey("patient_clinical_documents.id"), nullable=False, index=True
@@ -1360,7 +1367,7 @@ class PatientDocumentExtractionModel(Base):
 class PatientMedicationHistoryModel(Base):
     __tablename__ = "patient_medication_history"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False, index=True)
     medication_name: Mapped[str] = mapped_column(String(180), nullable=False, index=True)
     active_ingredient: Mapped[str | None] = mapped_column(String(160), nullable=True)
@@ -1379,7 +1386,7 @@ class PatientMedicationHistoryModel(Base):
 class MedicationKnowledgeCurationModel(Base):
     __tablename__ = "medication_knowledge_curation_queue"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     query: Mapped[str] = mapped_column(String(180), nullable=False, index=True)
     source_name: Mapped[str] = mapped_column(String(180), default="fonte_informada", nullable=False)
     source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
@@ -1405,7 +1412,7 @@ class InstitutionalClinicalProtocolModel(Base):
     __tablename__ = "institutional_clinical_protocols"
     __table_args__ = (UniqueConstraint("institution_id", "code"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     code: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(220), nullable=False)
@@ -1427,7 +1434,7 @@ class InstitutionalClinicalProtocolVersionModel(Base):
     __tablename__ = "institutional_clinical_protocol_versions"
     __table_args__ = (UniqueConstraint("protocol_id", "version"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     protocol_id: Mapped[int] = mapped_column(
         ForeignKey("institutional_clinical_protocols.id"), nullable=False, index=True
     )
@@ -1529,7 +1536,7 @@ class PharmacyInterventionModel(Base):
     __tablename__ = "pharmacy_interventions"
     __table_args__ = (UniqueConstraint("institution_id", "idempotency_key"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False, index=True)
     prescription_audit_id: Mapped[int | None] = mapped_column(

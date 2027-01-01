@@ -113,6 +113,7 @@ class ClinicalRecordModel(Base):
             "status IN ('draft', 'signed', 'discarded')", name="ck_clinical_record_status"
         ),
         Index("ix_clinical_records_patient", "institution_id", "patient_id"),
+        Index("ix_clinical_records_author", "author_user_id", "status", "updated_at", "id"),
         # Dois cliques em "Registrar" não abrem dois rascunhos do mesmo atendimento.
         Index(
             "uq_clinical_record_open_draft",

@@ -28,6 +28,8 @@ Version 2.0 drops everything kept only for older versions. Tags, releases and th
 
 - The database starts from one migration in place of 31.
 - Research packages say which version of Prescripta wrote them.
+- The home panel, financial reports, patient timeline and portal releases answer much faster with a large history. With 2,000
+  checks stored, the panel went from about 1.6 s to 60 ms.
 
 ### Removed
 

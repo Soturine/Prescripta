@@ -1,3 +1,4 @@
+import gc
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -103,6 +104,11 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             seed_demo_data(db)
         finally:
             db.close()
+    # O que foi carregado até aqui dura o processo inteiro: percorrê-lo a cada limpeza de memória
+    # custava pausas de até 0,2 s no meio de um pedido.
+    if not gc.get_freeze_count():
+        gc.collect()
+        gc.freeze()
     yield
 
 

@@ -6,7 +6,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database.connection_models import ApiConnectionModel
 from app.database.models import UserModel
@@ -67,7 +67,8 @@ class ConnectionService:
         if not self.manages:
             statement = statement.where(ApiConnectionModel.user_id == self.user.id)
         return [self.read(item) for item in self.db.scalars(
-            statement.order_by(ApiConnectionModel.id.desc())
+            statement.options(joinedload(ApiConnectionModel.user))
+            .order_by(ApiConnectionModel.id.desc())
         )]  # fmt: skip
 
     def read(self, connection: ApiConnectionModel) -> ConnectionRead:

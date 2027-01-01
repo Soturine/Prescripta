@@ -460,7 +460,6 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_active_ingredients_dcb_name"), "active_ingredients", ["dcb_name"], unique=False
     )
-    op.create_index(op.f("ix_active_ingredients_id"), "active_ingredients", ["id"], unique=False)
     op.create_table(
         "ai_provider_model_cache",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -477,9 +476,6 @@ def upgrade() -> None:
         sa.Column("source", sa.String(length=40), nullable=False),
         sa.Column("refreshed_at", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_ai_provider_model_cache_id"), "ai_provider_model_cache", ["id"], unique=False
     )
     op.create_index(
         op.f("ix_ai_provider_model_cache_model_id"),
@@ -593,7 +589,6 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_clinical_vocabulary_code"), "clinical_vocabulary", ["code"], unique=False
     )
-    op.create_index(op.f("ix_clinical_vocabulary_id"), "clinical_vocabulary", ["id"], unique=False)
     op.create_table(
         "dcb_releases",
         sa.Column("id", sa.String(length=36), nullable=False),
@@ -643,12 +638,6 @@ def upgrade() -> None:
         op.f("ix_emergency_protocol_versions_category"),
         "emergency_protocol_versions",
         ["category"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_emergency_protocol_versions_id"),
-        "emergency_protocol_versions",
-        ["id"],
         unique=False,
     )
     op.create_index(
@@ -746,7 +735,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(op.f("ix_specialties_code"), "specialties", ["code"], unique=True)
-    op.create_index(op.f("ix_specialties_id"), "specialties", ["id"], unique=False)
     op.create_table(
         "stock_items",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -861,7 +849,6 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_drug_products_commercial_name"), "drug_products", ["commercial_name"], unique=False
     )
-    op.create_index(op.f("ix_drug_products_id"), "drug_products", ["id"], unique=False)
     op.create_table(
         "finance_settings",
         sa.Column("institution_id", sa.String(length=100), nullable=False),
@@ -984,7 +971,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_index(op.f("ix_medications_brand_name"), "medications", ["brand_name"], unique=False)
-    op.create_index(op.f("ix_medications_id"), "medications", ["id"], unique=False)
     op.create_table(
         "mfa_recovery_codes",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -1087,7 +1073,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("identity_id", "institution_id"),
     )
     op.create_index(op.f("ix_users_email"), "users", ["email"], unique=False)
-    op.create_index(op.f("ix_users_id"), "users", ["id"], unique=False)
     op.create_index(op.f("ix_users_institution_id"), "users", ["institution_id"], unique=False)
     op.create_index(op.f("ix_users_profession"), "users", ["profession"], unique=False)
     op.create_index(op.f("ix_users_role"), "users", ["role"], unique=False)
@@ -1113,12 +1098,6 @@ def upgrade() -> None:
         op.f("ix_ai_configuration_audit_logs_action"),
         "ai_configuration_audit_logs",
         ["action"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_ai_configuration_audit_logs_id"),
-        "ai_configuration_audit_logs",
-        ["id"],
         unique=False,
     )
     op.create_index(
@@ -1153,9 +1132,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
-        op.f("ix_ai_provider_credentials_id"), "ai_provider_credentials", ["id"], unique=False
-    )
-    op.create_index(
         op.f("ix_ai_provider_credentials_provider"),
         "ai_provider_credentials",
         ["provider"],
@@ -1178,9 +1154,6 @@ def upgrade() -> None:
             ["users.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_ai_provider_settings_id"), "ai_provider_settings", ["id"], unique=False
     )
     op.create_table(
         "api_connections",
@@ -1240,9 +1213,11 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_audit_events_created_at"), "audit_events", ["created_at"], unique=False
     )
-    op.create_index(op.f("ix_audit_events_id"), "audit_events", ["id"], unique=False)
     op.create_index(
-        op.f("ix_audit_events_institution_id"), "audit_events", ["institution_id"], unique=False
+        "ix_audit_events_recent",
+        "audit_events",
+        ["institution_id", "created_at", "id"],
+        unique=False,
     )
     op.create_index(
         op.f("ix_audit_events_resource_type"), "audit_events", ["resource_type"], unique=False
@@ -1647,7 +1622,6 @@ def upgrade() -> None:
         ["generated_by_user_id"],
         unique=False,
     )
-    op.create_index(op.f("ix_generated_reports_id"), "generated_reports", ["id"], unique=False)
     op.create_index(
         op.f("ix_generated_reports_institution_id"),
         "generated_reports",
@@ -1722,12 +1696,6 @@ def upgrade() -> None:
         op.f("ix_institutional_clinical_protocols_code"),
         "institutional_clinical_protocols",
         ["code"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_institutional_clinical_protocols_id"),
-        "institutional_clinical_protocols",
-        ["id"],
         unique=False,
     )
     op.create_index(
@@ -1810,12 +1778,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_index(
-        op.f("ix_medication_counseling_summaries_id"),
-        "medication_counseling_summaries",
-        ["id"],
-        unique=False,
-    )
-    op.create_index(
         op.f("ix_medication_counseling_summaries_medication_id"),
         "medication_counseling_summaries",
         ["medication_id"],
@@ -1858,12 +1820,6 @@ def upgrade() -> None:
             ["users.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_medication_knowledge_curation_queue_id"),
-        "medication_knowledge_curation_queue",
-        ["id"],
-        unique=False,
     )
     op.create_index(
         op.f("ix_medication_knowledge_curation_queue_query"),
@@ -1922,12 +1878,6 @@ def upgrade() -> None:
         ["drug_product_id"],
         unique=False,
     )
-    op.create_index(
-        op.f("ix_medication_knowledge_sources_id"),
-        "medication_knowledge_sources",
-        ["id"],
-        unique=False,
-    )
     op.create_table(
         "patients",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -1968,7 +1918,6 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_patients_created_by_user_id"), "patients", ["created_by_user_id"], unique=False
     )
-    op.create_index(op.f("ix_patients_id"), "patients", ["id"], unique=False)
     op.create_index(
         op.f("ix_patients_institution_id"), "patients", ["institution_id"], unique=False
     )
@@ -2719,7 +2668,6 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index(op.f("ix_consent_records_id"), "consent_records", ["id"], unique=False)
     op.create_index(
         op.f("ix_consent_records_institution_id"),
         "consent_records",
@@ -2767,9 +2715,6 @@ def upgrade() -> None:
             ["users.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_emergency_protocol_runs_id"), "emergency_protocol_runs", ["id"], unique=False
     )
     op.create_index(
         op.f("ix_emergency_protocol_runs_protocol_category"),
@@ -3023,12 +2968,6 @@ def upgrade() -> None:
         op.f("ix_institutional_clinical_protocol_versions_definition_hash"),
         "institutional_clinical_protocol_versions",
         ["definition_hash"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_institutional_clinical_protocol_versions_id"),
-        "institutional_clinical_protocol_versions",
-        ["id"],
         unique=False,
     )
     op.create_index(
@@ -3306,9 +3245,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_index(
-        op.f("ix_patient_clinical_documents_id"), "patient_clinical_documents", ["id"], unique=False
-    )
-    op.create_index(
         op.f("ix_patient_clinical_documents_patient_id"),
         "patient_clinical_documents",
         ["patient_id"],
@@ -3371,12 +3307,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_index(
-        op.f("ix_patient_clinical_timeline_events_id"),
-        "patient_clinical_timeline_events",
-        ["id"],
-        unique=False,
-    )
-    op.create_index(
         op.f("ix_patient_clinical_timeline_events_institution_id"),
         "patient_clinical_timeline_events",
         ["institution_id"],
@@ -3421,12 +3351,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
-        op.f("ix_patient_functional_profiles_id"),
-        "patient_functional_profiles",
-        ["id"],
-        unique=False,
-    )
-    op.create_index(
         op.f("ix_patient_functional_profiles_patient_id"),
         "patient_functional_profiles",
         ["patient_id"],
@@ -3449,7 +3373,6 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index(op.f("ix_patient_identifiers_id"), "patient_identifiers", ["id"], unique=False)
     op.create_index(
         op.f("ix_patient_identifiers_identifier_type"),
         "patient_identifiers",
@@ -3727,11 +3650,19 @@ def upgrade() -> None:
         ["correlation_id"],
         unique=False,
     )
-    op.create_index(op.f("ix_prescription_audits_id"), "prescription_audits", ["id"], unique=False)
+    op.create_index(
+        "ix_prescription_audits_patient", "prescription_audits", ["patient_id"], unique=False
+    )
     op.create_index(
         op.f("ix_prescription_audits_snapshot_hash"),
         "prescription_audits",
         ["snapshot_hash"],
+        unique=False,
+    )
+    op.create_index(
+        "ix_prescription_audits_user",
+        "prescription_audits",
+        ["user_id", "checked_at"],
         unique=False,
     )
     op.create_table(
@@ -4202,9 +4133,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("institution_id", "source_type", "idempotency_key"),
     )
     op.create_index(
-        op.f("ix_clinical_import_batches_id"), "clinical_import_batches", ["id"], unique=False
-    )
-    op.create_index(
         op.f("ix_clinical_import_batches_institution_id"),
         "clinical_import_batches",
         ["institution_id"],
@@ -4379,7 +4307,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("prescription_audit_id"),
     )
-    op.create_index(op.f("ix_decision_overrides_id"), "decision_overrides", ["id"], unique=False)
     op.create_index(
         op.f("ix_decision_overrides_prescription_audit_id"),
         "decision_overrides",
@@ -4425,12 +4352,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_index(
-        op.f("ix_emergency_protocol_run_reports_id"),
-        "emergency_protocol_run_reports",
-        ["id"],
-        unique=False,
-    )
-    op.create_index(
         op.f("ix_emergency_protocol_run_reports_run_id"),
         "emergency_protocol_run_reports",
         ["run_id"],
@@ -4450,12 +4371,6 @@ def upgrade() -> None:
             ["emergency_protocol_runs.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_emergency_protocol_run_steps_id"),
-        "emergency_protocol_run_steps",
-        ["id"],
-        unique=False,
     )
     op.create_index(
         op.f("ix_emergency_protocol_run_steps_run_id"),
@@ -4791,12 +4706,6 @@ def upgrade() -> None:
         unique=False,
     )
     op.create_index(
-        op.f("ix_patient_document_extractions_id"),
-        "patient_document_extractions",
-        ["id"],
-        unique=False,
-    )
-    op.create_index(
         op.f("ix_patient_document_extractions_patient_id"),
         "patient_document_extractions",
         ["patient_id"],
@@ -4861,9 +4770,6 @@ def upgrade() -> None:
             ["patient_clinical_documents.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(
-        op.f("ix_patient_medication_history_id"), "patient_medication_history", ["id"], unique=False
     )
     op.create_index(
         op.f("ix_patient_medication_history_medication_name"),
@@ -4932,9 +4838,6 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("institution_id", "idempotency_key"),
-    )
-    op.create_index(
-        op.f("ix_pharmacy_interventions_id"), "pharmacy_interventions", ["id"], unique=False
     )
     op.create_index(
         op.f("ix_pharmacy_interventions_institution_id"),
@@ -5357,6 +5260,12 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
+        "ix_clinical_records_author",
+        "clinical_records",
+        ["author_user_id", "status", "updated_at", "id"],
+        unique=False,
+    )
+    op.create_index(
         op.f("ix_clinical_records_custodian_user_id"),
         "clinical_records",
         ["custodian_user_id"],
@@ -5401,9 +5310,6 @@ def upgrade() -> None:
         "clinical_source_records",
         ["batch_id"],
         unique=False,
-    )
-    op.create_index(
-        op.f("ix_clinical_source_records_id"), "clinical_source_records", ["id"], unique=False
     )
     op.create_index(
         op.f("ix_clinical_source_records_record_type"),
@@ -5618,9 +5524,6 @@ def upgrade() -> None:
     )
     op.create_index(
         op.f("ix_integration_audit_logs_action"), "integration_audit_logs", ["action"], unique=False
-    )
-    op.create_index(
-        op.f("ix_integration_audit_logs_id"), "integration_audit_logs", ["id"], unique=False
     )
     op.create_table(
         "medication_formulation_reviews",
@@ -5854,12 +5757,6 @@ def upgrade() -> None:
         op.f("ix_clinical_reconciliation_decisions_batch_id"),
         "clinical_reconciliation_decisions",
         ["batch_id"],
-        unique=False,
-    )
-    op.create_index(
-        op.f("ix_clinical_reconciliation_decisions_id"),
-        "clinical_reconciliation_decisions",
-        ["id"],
         unique=False,
     )
     op.create_index(

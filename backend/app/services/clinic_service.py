@@ -749,8 +749,13 @@ class ClinicService:
         begin = datetime.combine(date_from, time.min, tzinfo=tz).astimezone(UTC)
         end = datetime.combine(date_to + timedelta(days=1), time.min, tzinfo=tz).astimezone(UTC)
         records = list(
-            self.db.scalars(
-                select(ClinicAppointmentModel).where(
+            self.db.execute(
+                select(
+                    ClinicAppointmentModel.id,
+                    ClinicAppointmentModel.status,
+                    ClinicAppointmentModel.starts_at,
+                    ClinicAppointmentModel.ends_at,
+                ).where(
                     ClinicAppointmentModel.institution_id == self.institution_id,
                     ClinicAppointmentModel.location_id == location.id,
                     ClinicAppointmentModel.starts_at >= begin,

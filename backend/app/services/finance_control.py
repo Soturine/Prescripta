@@ -7,11 +7,13 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import case, exists, func, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.database.clinic_models import ClinicServiceModel
 from app.database.finance_models import (
     FinanceBillModel,
+    FinanceChargeLineModel,
     FinanceChargeModel,
     FinanceClosingModel,
     FinanceEntryModel,
@@ -341,19 +343,20 @@ class Control:
         )
 
     def _by_service(self, period: tuple) -> list[ReportPart]:
-        amounts: dict[str, int] = defaultdict(int)
-        labels: dict[str, str | None] = {}
-        charges = self.db.execute(
-            select(FinanceEntryModel, FinanceChargeModel)
-            .join(FinanceChargeModel, FinanceChargeModel.id == FinanceEntryModel.charge_id)
-            .where(*period, FinanceEntryModel.kind == EntryKind.CHARGE)
+        line, entry, service = FinanceChargeLineModel, FinanceEntryModel, ClinicServiceModel
+        signed = case((entry.reverses_id.is_(None), line.total), else_=-line.total)
+        rows = self.db.execute(
+            select(line.service_id, service.name, func.sum(signed))
+            .join(entry, entry.charge_id == line.charge_id)
+            .outerjoin(service, service.id == line.service_id)
+            .where(*period, entry.kind == EntryKind.CHARGE)
+            .group_by(line.service_id, service.name)
+        ).all()
+        keys = [str(item or "other") for item, _name, _amount in rows]
+        return _parts(
+            dict(zip(keys, (int(row[2]) for row in rows), strict=True)),
+            dict(zip(keys, (row[1] for row in rows), strict=True)),
         )
-        for entry, charge in charges:
-            for line in charge.lines:
-                key = str(line.service_id or "other")
-                labels.setdefault(key, line.service.name if line.service else None)
-                amounts[key] += line.total if entry.reverses_id is None else -line.total
-        return _parts(amounts, labels)
 
     # Exportação ---------------------------------------------------------------------------
 
