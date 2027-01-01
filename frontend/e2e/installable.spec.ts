@@ -41,7 +41,7 @@ test("sem rede: explica, não mostra paciente e volta sozinho", async ({ context
   await login(page, "medico");
   await ready(page);
   await page.goto("/patients");
-  const name = await page.getByRole("table").getByRole("link").first().innerText();
+  await expect(page.getByText(/Ana Exemplo/).first()).toBeVisible();
   await context.setOffline(true);
 
   // Com a tela aberta, o aviso aparece e o que está nela pode estar velho.
@@ -49,8 +49,8 @@ test("sem rede: explica, não mostra paciente e volta sozinho", async ({ context
 
   await page.goto("/patients");
   await expect(page.getByRole("heading", { name: "Sem conexão" })).toBeVisible();
-  await expect(page.getByText(name.trim())).toHaveCount(0);
-  await expect(page.getByRole("img", { includeHidden: true })).toHaveJSProperty("complete", true);
+  await expect(page.getByText(/Ana Exemplo/)).toHaveCount(0);
+  await expect(page.locator("img")).toHaveJSProperty("naturalWidth", 192);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await context.setOffline(false);
@@ -87,7 +87,7 @@ test("depois de usar e sair, o aparelho guarda só preferências e a página de 
   await logout(page);
   expect(await kept(page)).toEqual({
     cached: ["/icons/app-192.png", "/offline.html", "/offline.js"],
-    local: ["prescripta:sidebar-collapsed", "prescripta:theme"],
+    local: ["prescripta:sidebar-collapsed"],
     session: [],
     databases: 0,
   });
@@ -100,7 +100,7 @@ test("versão trocada com a aba aberta: a tela diz para recarregar", async ({ pa
   await login(page, "medico");
   await page.route(/\/assets\/Reports-[^/]+\.js$/, (route) => route.fulfill({ status: 404, body: "" }));
   await page.keyboard.press("Control+k");
-  await page.getByRole("combobox").fill("relatorios");
+  await page.getByRole("combobox", { name: "Ir para" }).fill("relatorios");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("alert")).toContainText("O Prescripta foi atualizado");
   // O menu continua de pé, e outra tela abre.
