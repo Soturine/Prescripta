@@ -92,6 +92,18 @@ describe("catálogo de medicamentos", () => {
     expect(apiMocks.fetchMedications).toHaveBeenLastCalledWith(expect.objectContaining({ q: "inexistente", page: 1 }));
   });
 
+  it("mostra classe e via com nome, e deixa como veio o que não conhece", async () => {
+    apiMocks.fetchMedications.mockResolvedValue({ total: 2, items: [
+      { ...medication, therapeutic_class: "demo pendente de revisão", allowed_routes: ["a_revisar"] },
+      { ...medication, id: 2, therapeutic_class: "classe da clínica", allowed_routes: ["intravenosa", "nasal"] },
+    ] });
+    renderPage();
+    expect((await screen.findAllByText("Classe a revisar")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("A revisar").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Intravenosa, nasal").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("classe da clínica").length).toBeGreaterThan(0);
+  });
+
   it("percorre o catálogo que não cabe em uma página", async () => {
     apiMocks.fetchMedications.mockResolvedValue({ items: [medication], total: 45 });
     renderPage();

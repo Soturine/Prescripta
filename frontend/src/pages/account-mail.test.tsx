@@ -112,7 +112,7 @@ it("conta externa sem ligação explica o que fazer", async () => {
   expect(screen.getByRole("link", { name: "Voltar para a entrada" })).toBeVisible();
 });
 
-it("a ligação espera a sessão carregar e volta para Minha conta", async () => {
+it("a ligação espera a sessão carregar e volta para Segurança da conta", async () => {
   vi.mocked(account.finishProviderLink).mockResolvedValue(undefined);
   session({ isAuthenticated: true });
   show(<ProviderReturn />, "/aqui?state=link.abc&code=codigo");

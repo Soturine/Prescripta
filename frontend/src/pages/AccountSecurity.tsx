@@ -9,7 +9,6 @@ import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import PasswordForm from "../components/PasswordForm";
 import StatusPanel from "../components/ui/StatusPanel";
-import { SCHEDULE_CAPABILITIES } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
 import {
   authErrorCode,
@@ -26,7 +25,7 @@ const ERRORS = ["reauthentication_failed", "mfa_invalid", "mfa_state", "locked"]
 
 export default function AccountSecurity() {
   const { t } = useTranslation();
-  const { canAny, user } = useAuth();
+  const { can, user } = useAuth();
   const client = useQueryClient();
   const status = useQuery({ queryKey: ["mfa"], queryFn: fetchMfaStatus });
   const [password, setPassword] = useState("");
@@ -157,7 +156,7 @@ export default function AccountSecurity() {
         {endOthers.isError ? <p className="field-error" role="alert">{t("account.error.unknown")}</p> : null}
       </section>
 
-      {canAny(...SCHEDULE_CAPABILITIES) && user?.organization.modules.includes("scheduling") ? <CalendarFeed /> : null}
+      {can("schedule.read_own") && user?.organization.modules.includes("scheduling") ? <CalendarFeed /> : null}
       <Connections />
     </div>
   );

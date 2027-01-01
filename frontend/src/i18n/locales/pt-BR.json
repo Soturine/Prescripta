@@ -2204,6 +2204,26 @@
     "lookupGuidance": {
       "local_match": "Registro encontrado no catálogo local. A consulta externa fica assistida por link oficial e deve permanecer pendente de revisão quando criada.",
       "assisted_lookup": "Nenhuma API pública oficial foi assumida nesta versão. Use o link assistido para consulta no Bulário/Anvisa e revise manualmente antes de validar."
+    },
+    "routeNames": {
+      "oral": "Oral",
+      "intravenosa": "Intravenosa",
+      "intramuscular": "Intramuscular",
+      "subcutanea": "Subcutânea",
+      "inalatoria": "Inalatória",
+      "topica": "Tópica",
+      "a_revisar": "A revisar"
+    },
+    "classNames": {
+      "demo_pendente_de_revisao": "Classe a revisar",
+      "analgesico_antitermico": "Analgésico e antitérmico",
+      "anti_inflamatorio_nao_esteroidal": "Anti-inflamatório não esteroidal",
+      "macrolideo": "Macrolídeo",
+      "antidiabetico": "Antidiabético",
+      "inibidor_seletivo_da_recaptacao_de_serotonina": "Inibidor seletivo da recaptação de serotonina",
+      "antimicrobiano_rifamicina": "Antimicrobiano (rifamicina)",
+      "alfa_bloqueador_urologico": "Alfabloqueador urológico",
+      "estabilizador_de_humor": "Estabilizador do humor"
     }
   },
   "medicationForm": {
@@ -2895,7 +2915,7 @@
     "repeatPassword": "Repita a senha nova",
     "passwordsDiffer": "As senhas não são iguais.",
     "savePassword": "Salvar senha nova",
-    "passwordChanged": "Senha trocada. As outras sessões foram encerradas.",
+    "passwordChanged": "Senha trocada. As outras sessões foram encerradas, e a conta externa e o endereço do calendário foram desligados.",
     "mfaTitle": "Segundo fator",
     "mfaOff": "Com o segundo fator, entrar exige a senha e um código do aplicativo autenticador. Ativar encerra as outras sessões.",
     "mfaOn_one": "Ativo. Resta {{count}} código de recuperação.",
@@ -3661,7 +3681,7 @@
       "by_whatsapp": "WhatsApp",
       "phone": "Telefone com código do país",
       "phoneHint": "Por exemplo: +55 11 90000-0000",
-      "emailFailed": "O último e-mail voltou como endereço que não existe. Peça a correção à clínica.",
+      "emailFailed": "O último e-mail voltou como endereço que não existe. Se ele estiver certo, desligue e ligue de novo o aviso por e-mail. Se mudou, peça a correção à clínica.",
       "phoneFailed": "Este número não recebeu o último aviso. Confira e salve de novo.",
       "quiet": "Horário de silêncio",
       "quiet_start": "De",
@@ -5001,13 +5021,13 @@
     "receiving": "Conferindo a sua conta",
     "failed": "Não foi possível usar a conta externa",
     "denied": "A entrada foi cancelada",
-    "account": "Voltar para Minha conta",
+    "account": "Voltar para Segurança da conta",
     "mfaTitle": "Falta o seu código",
     "errors": {
       "provider_off": "Esta instalação não usa conta externa.",
       "provider_refused": "A conta externa não confirmou quem é você. Tente de novo ou entre com a senha.",
       "trip_invalid": "A entrada venceu ou começou em outra aba. Comece de novo.",
-      "login_not_linked": "Esta conta externa ainda não está ligada. Entre com e-mail e senha e ligue em Minha conta.",
+      "login_not_linked": "Esta conta externa ainda não está ligada. Entre com e-mail e senha e ligue em Segurança da conta.",
       "login_taken": "Esta conta externa já está ligada a outra pessoa.",
       "reauthentication_failed": "Senha incorreta.",
       "mfa_invalid": "Código incorreto, vencido ou já usado. Gere outro no aplicativo.",

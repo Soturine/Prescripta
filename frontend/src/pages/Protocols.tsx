@@ -140,7 +140,7 @@ export default function Protocols() {
               <Siren aria-hidden="true" className="h-4 w-4" />
               {t("protocolsPage.eyebrow")}
             </div>
-            <h1 className="mt-4 text-3xl font-bold">
+            <h1 className="mt-4 text-3xl font-bold outline-none" id="page-title" tabIndex={-1}>
               {t("protocolsPage.title")}
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">

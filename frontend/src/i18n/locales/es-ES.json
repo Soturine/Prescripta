@@ -2204,6 +2204,26 @@
     "lookupGuidance": {
       "local_match": "Encontrado en el catálogo local. La consulta externa se abre por el enlace oficial y lo que se cree a partir de ella queda pendiente de revisión.",
       "assisted_lookup": "Esta versión no da por hecha ninguna API pública oficial. Use el enlace para consultar los prospectos de Anvisa y revise a mano antes de validar."
+    },
+    "routeNames": {
+      "oral": "Oral",
+      "intravenosa": "Intravenosa",
+      "intramuscular": "Intramuscular",
+      "subcutanea": "Subcutánea",
+      "inalatoria": "Inhalatoria",
+      "topica": "Tópica",
+      "a_revisar": "Por revisar"
+    },
+    "classNames": {
+      "demo_pendente_de_revisao": "Clase por revisar",
+      "analgesico_antitermico": "Analgésico y antipirético",
+      "anti_inflamatorio_nao_esteroidal": "Antiinflamatorio no esteroideo",
+      "macrolideo": "Macrólido",
+      "antidiabetico": "Antidiabético",
+      "inibidor_seletivo_da_recaptacao_de_serotonina": "Inhibidor selectivo de la recaptación de serotonina",
+      "antimicrobiano_rifamicina": "Antimicrobiano (rifamicina)",
+      "alfa_bloqueador_urologico": "Alfabloqueante urológico",
+      "estabilizador_de_humor": "Estabilizador del ánimo"
     }
   },
   "medicationForm": {
@@ -2895,7 +2915,7 @@
     "repeatPassword": "Repita la contraseña nueva",
     "passwordsDiffer": "Las contraseñas no coinciden.",
     "savePassword": "Guardar contraseña nueva",
-    "passwordChanged": "Contraseña cambiada. Las demás sesiones se han cerrado.",
+    "passwordChanged": "Contraseña cambiada. Se cerraron las demás sesiones y se desactivaron la cuenta externa y la dirección del calendario.",
     "mfaTitle": "Segundo factor",
     "mfaOff": "Con el segundo factor, iniciar sesión exige la contraseña y un código de la aplicación de autenticación. Al activarlo se cierran las demás sesiones.",
     "mfaOn_one": "Activo. Queda {{count}} código de recuperación.",
@@ -3661,7 +3681,7 @@
       "by_whatsapp": "WhatsApp",
       "phone": "Teléfono con prefijo del país",
       "phoneHint": "Por ejemplo: +34 600 000 000",
-      "emailFailed": "El último correo volvió porque la dirección no existe. Pida a la clínica que la corrija.",
+      "emailFailed": "El último correo volvió porque la dirección no existe. Si es correcta, desactive y vuelva a activar los avisos por correo. Si cambió, pida a la clínica que la corrija.",
       "phoneFailed": "Este número no recibió el último aviso. Revíselo y guarde de nuevo.",
       "quiet": "Horas de silencio",
       "quiet_start": "Desde",
@@ -5001,13 +5021,13 @@
     "receiving": "Comprobando su cuenta",
     "failed": "No se pudo usar la cuenta externa",
     "denied": "La entrada fue cancelada",
-    "account": "Volver a Mi cuenta",
+    "account": "Volver a Seguridad de la cuenta",
     "mfaTitle": "Falta su código",
     "errors": {
       "provider_off": "Esta instalación no usa cuenta externa.",
       "provider_refused": "La cuenta externa no confirmó quién es usted. Inténtelo de nuevo o entre con la contraseña.",
       "trip_invalid": "La entrada venció o empezó en otra pestaña. Empiece de nuevo.",
-      "login_not_linked": "Esta cuenta externa aún no está vinculada. Entre con correo y contraseña y vincúlela en Mi cuenta.",
+      "login_not_linked": "Esta cuenta externa aún no está vinculada. Entre con correo y contraseña y vincúlela en Seguridad de la cuenta.",
       "login_taken": "Esta cuenta externa ya está vinculada a otra persona.",
       "reauthentication_failed": "Contraseña incorrecta.",
       "mfa_invalid": "Código incorrecto, vencido o ya usado. Genere otro en la aplicación.",

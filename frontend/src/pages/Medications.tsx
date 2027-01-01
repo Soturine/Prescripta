@@ -17,6 +17,7 @@ import StatusPanel from "../components/ui/StatusPanel";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
 import { useSettled } from "../hooks/useSettled";
+import { medicineClass, medicineRoute } from "../utils/medicineLabels";
 import {
   createMedication,
   bulkImportMedicationKnowledge,
@@ -264,7 +265,7 @@ export default function Medications() {
                       ))}
                     </div>
                     <p className="mt-3 text-sm text-slate-600">
-                      {t("medicationsPage.classes", { classes: joinList(result.active_ingredient.therapeutic_classes) || "-" })}
+                      {t("medicationsPage.classes", { classes: joinList(result.active_ingredient.therapeutic_classes.map(medicineClass)) || "-" })}
                     </p>
                   </article>
                 ))
@@ -537,12 +538,12 @@ export default function Medications() {
             {medications.map((medication) => (
               <article className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm" key={medication.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><h3 className="font-bold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient}, {medication.therapeutic_class}</p></div>
+                  <div><h3 className="font-bold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient}, {medicineClass(medication.therapeutic_class)}</p></div>
                   <SourceBadge jurisdiction={medication.source_jurisdiction} source={medication.evidence_source_type} status={medication.validation_status} />
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                   <div><dt className="label">{t("medicationsPage.maxDose")}</dt><dd className="mt-1 font-bold text-ink">{formatDose(medication.max_daily_dose_mg)}</dd></div>
-                  <div><dt className="label">{t("medicationsPage.routes")}</dt><dd className="mt-1 text-slate-700">{joinList(medication.allowed_routes) || "-"}</dd></div>
+                  <div><dt className="label">{t("medicationsPage.routes")}</dt><dd className="mt-1 text-slate-700">{joinList(medication.allowed_routes.map(medicineRoute)) || "-"}</dd></div>
                   <div className="col-span-2"><dt className="label">{t("medicationsPage.aliases")}</dt><dd className="mt-1 text-slate-700">{joinList(medication.commercial_aliases) || "-"}</dd></div>
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -585,7 +586,7 @@ export default function Medications() {
                           status={medication.validation_status}
                         />
                       </td>
-                      <td className="px-4 py-3">{medication.therapeutic_class}</td>
+                      <td className="px-4 py-3">{medicineClass(medication.therapeutic_class)}</td>
                       <td className="px-4 py-3">
                         {formatDose(medication.max_daily_dose_mg)}
                         {medication.dose_by_weight_enabled && medication.dose_mg_per_kg ? (
@@ -604,7 +605,7 @@ export default function Medications() {
                           .filter(Boolean)
                           .join(", ") || "-"}
                       </td>
-                      <td className="px-4 py-3">{joinList(medication.allowed_routes)}</td>
+                      <td className="px-4 py-3">{joinList(medication.allowed_routes.map(medicineRoute))}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-2">
                           <button

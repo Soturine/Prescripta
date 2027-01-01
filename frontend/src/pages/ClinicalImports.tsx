@@ -241,7 +241,7 @@ export default function ClinicalImports() {
   return (
     <div className="grid gap-6">
       <header>
-        <h1 className="text-3xl font-bold text-ink">{t("importsPage.title")}</h1>
+        <h1 className="text-3xl font-bold text-ink outline-none" id="page-title" tabIndex={-1}>{t("importsPage.title")}</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
           {t("importsPage.description")}
         </p>

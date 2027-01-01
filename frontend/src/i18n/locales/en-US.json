@@ -2204,6 +2204,26 @@
     "lookupGuidance": {
       "local_match": "Found in the local catalog. The external search opens through the official link, and anything created from it stays pending review.",
       "assisted_lookup": "This version does not assume any official public API. Use the link to search the Anvisa package inserts and review by hand before validating."
+    },
+    "routeNames": {
+      "oral": "Oral",
+      "intravenosa": "Intravenous",
+      "intramuscular": "Intramuscular",
+      "subcutanea": "Subcutaneous",
+      "inalatoria": "Inhaled",
+      "topica": "Topical",
+      "a_revisar": "To review"
+    },
+    "classNames": {
+      "demo_pendente_de_revisao": "Class to review",
+      "analgesico_antitermico": "Analgesic and antipyretic",
+      "anti_inflamatorio_nao_esteroidal": "Nonsteroidal anti-inflammatory",
+      "macrolideo": "Macrolide",
+      "antidiabetico": "Antidiabetic",
+      "inibidor_seletivo_da_recaptacao_de_serotonina": "Selective serotonin reuptake inhibitor",
+      "antimicrobiano_rifamicina": "Antimicrobial (rifamycin)",
+      "alfa_bloqueador_urologico": "Urological alpha blocker",
+      "estabilizador_de_humor": "Mood stabilizer"
     }
   },
   "medicationForm": {
@@ -2895,7 +2915,7 @@
     "repeatPassword": "Repeat the new password",
     "passwordsDiffer": "The passwords do not match.",
     "savePassword": "Save new password",
-    "passwordChanged": "Password changed. Your other sessions have ended.",
+    "passwordChanged": "Password changed. Other sessions were ended, and the external account and the calendar address were turned off.",
     "mfaTitle": "Second factor",
     "mfaOff": "With a second factor, signing in requires the password and a code from your authenticator app. Turning it on ends your other sessions.",
     "mfaOn_one": "On. {{count}} recovery code left.",
@@ -3661,7 +3681,7 @@
       "by_whatsapp": "WhatsApp",
       "phone": "Phone with country code",
       "phoneHint": "For example: +1 555 010 0000",
-      "emailFailed": "The last email came back as a nonexistent address. Ask the clinic to correct it.",
+      "emailFailed": "The last email came back as a nonexistent address. If it is correct, turn email notices off and on again. If it changed, ask the clinic to correct it.",
       "phoneFailed": "This number did not receive the last message. Check it and save again.",
       "quiet": "Quiet hours",
       "quiet_start": "From",
@@ -5001,13 +5021,13 @@
     "receiving": "Checking your account",
     "failed": "The external account could not be used",
     "denied": "Sign-in was cancelled",
-    "account": "Back to My account",
+    "account": "Back to Account security",
     "mfaTitle": "Your code is needed",
     "errors": {
       "provider_off": "This installation does not use an external account.",
       "provider_refused": "The external account did not confirm who you are. Try again or sign in with your password.",
       "trip_invalid": "Sign-in expired or started in another tab. Start again.",
-      "login_not_linked": "This external account is not linked yet. Sign in with email and password and link it in My account.",
+      "login_not_linked": "This external account is not linked yet. Sign in with email and password and link it in Account security.",
       "login_taken": "This external account is already linked to someone else.",
       "reauthentication_failed": "Wrong password.",
       "mfa_invalid": "Wrong, expired or already used code. Generate another one in the app.",
