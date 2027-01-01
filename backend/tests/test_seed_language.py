@@ -1,6 +1,8 @@
 """A demonstração fala o idioma de quem abre; sem escolha, fala português."""
 
+import json
 import re
+from pathlib import Path
 
 import pytest
 from sqlalchemy import select
@@ -8,9 +10,18 @@ from sqlalchemy.orm import Session
 
 from app.database import seed
 from app.database.clinic_models import ClinicServiceModel
-from app.database.models import InstitutionModel, ResearchStudyModel, UserModel
+from app.database.models import (
+    ActiveIngredientModel,
+    InstitutionModel,
+    MedicationModel,
+    ResearchStudyModel,
+    UserModel,
+)
 from app.database.record_models import RecordTemplateModel
 from app.database.seed_texts import TEXTS
+from app.services.normalizer import normalize_text
+
+CATALOGS = Path(__file__).parents[2] / "frontend/src/i18n/locales"
 
 
 @pytest.mark.parametrize(
@@ -35,6 +46,26 @@ def test_the_demo_speaks_the_language_it_was_loaded_in(
     assert db_session.scalar(select(ResearchStudyModel.title)).startswith(study)
     titles = set(db_session.scalars(select(RecordTemplateModel.title)))
     assert ("Evolução de fisioterapia" in titles) is (locale is None)
+
+
+def test_every_class_and_route_of_the_demo_catalog_has_a_name_on_the_screen(
+    db_session: Session,
+) -> None:
+    """O catálogo guarda classe e via como a fonte escreveu; a tela tem de saber dizer cada uma."""
+
+    seed.seed_demo_data(db_session)
+    ingredients = db_session.scalars(select(ActiveIngredientModel.therapeutic_classes))
+    medicines = db_session.scalars(select(MedicationModel)).all()
+    used = {
+        "classNames": {name for names in ingredients for name in names}
+        | {medicine.therapeutic_class for medicine in medicines},
+        "routeNames": {route for medicine in medicines for route in medicine.allowed_routes},
+    }
+    for locale in ("pt-BR", "en-US", "es-ES"):
+        known = json.loads((CATALOGS / f"{locale}.json").read_text("utf-8"))["medicationsPage"]
+        for group, values in used.items():
+            keys = {re.sub(r"[^a-z0-9]+", "_", normalize_text(value)) for value in values}
+            assert keys - set(known[group]) == set(), (locale, group)
 
 
 def test_a_database_loaded_in_one_language_keeps_it(db_session: Session) -> None:

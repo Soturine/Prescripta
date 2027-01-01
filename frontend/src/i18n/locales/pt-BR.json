@@ -2223,7 +2223,17 @@
       "inibidor_seletivo_da_recaptacao_de_serotonina": "Inibidor seletivo da recaptação de serotonina",
       "antimicrobiano_rifamicina": "Antimicrobiano (rifamicina)",
       "alfa_bloqueador_urologico": "Alfabloqueador urológico",
-      "estabilizador_de_humor": "Estabilizador do humor"
+      "estabilizador_de_humor": "Estabilizador do humor",
+      "analgesico": "Analgésico",
+      "antitermico": "Antitérmico",
+      "aine": "Anti-inflamatório não esteroidal",
+      "antibiotico": "Antibiótico",
+      "anti_hipertensivo": "Anti-hipertensivo",
+      "anticoagulante_antiagregante": "Anticoagulante ou antiagregante",
+      "psicotropico": "Psicotrópico",
+      "respiratorio": "Respiratório",
+      "gastrointestinal": "Gastrointestinal",
+      "demo_pending_review": "Classe a revisar"
     }
   },
   "medicationForm": {
