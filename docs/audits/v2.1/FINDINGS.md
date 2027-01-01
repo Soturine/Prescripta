@@ -95,6 +95,8 @@ testes de cada tela. De V210-17 em diante, o que as duas revisões independentes
 | V210-29 | média | 2.0.0 | Quatro telas e a de acesso negado não recebiam o foco ao abrir. | Foco no título, e um teste que confere todas |
 | V210-30 | média | 2.0.0 | Em Medicamentos, a via aparecia em código e a classe, em português nos três idiomas. | Nomes no idioma da tela |
 | V210-31 | baixa | 2.1, antes da tag | A recepção via a oferta de um calendário que ficaria vazio. | Só aparece para quem atende |
+| V210-32 | média | 2.1, na CI do PR | No celular, a demonstração escondia atrás do cabeçalho o ponto do passo que muda de tela: o título da tela anterior era destacado primeiro, e a página não acompanhava o da nova. Falhava em 5 de 6 tentativas no WebKit. | A página segue o ponto até a pessoa mexer nela; 36 repetições sem falha |
+| V210-33 | baixa | 2.1, na CI do PR | Uma sessão que caía no instante em que a tela abria deixava um erro no navegador. | A tela não espera um título que já não existe; há teste |
 
 ## Anotações que não são defeito
 

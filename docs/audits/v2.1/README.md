@@ -82,7 +82,7 @@ Medidos no commit `9faae7b`. O que veio depois só acrescentou nomes de classes 
 | Conjunto | Resultado |
 | --- | --- |
 | Servidor em PostgreSQL 17, com o `stripe-mock` oficial | 2.328 de 2.328, nenhum pulado |
-| Interface (Vitest) | 391 de 391 |
+| Interface (Vitest) | 391 de 391 (392 depois do V210-33) |
 | Navegador, com o servidor real | 87 de 89 cenários. Os outros dois são só para outro tamanho de tela e rodaram nele. Um reprovou na primeira rodada, porque procurava um texto antigo |
 | Demonstração em Chromium | 16 cenários, com todos os roteiros, e um roteiro depois do outro |
 | Site | 3 idiomas, 2 temas e 3 larguras, com axe, teclado e sem JavaScript |

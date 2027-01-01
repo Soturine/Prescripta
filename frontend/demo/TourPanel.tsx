@@ -12,23 +12,36 @@ const TEXT: Record<SupportedLocale, Record<"open" | "title" | "hint" | "next" | 
   "es-ES": { open: "Recorridos", title: "Elija un recorrido", hint: "Cada uno entra con la cuenta ficticia de quien hace ese trabajo.", next: "Siguiente", back: "Anterior", end: "Terminar", close: "Cerrar recorrido", failed: "No se ha podido entrar con la cuenta de este recorrido. Use «Empezar de nuevo» en la parte superior.", step: (at, of) => `Paso ${at} de ${of}` },
 };
 
+const HANDS = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
+
 /** Destaca o ponto do passo assim que a tela o desenha, e desfaz ao sair. */
 function useSpot(selector: string | undefined, key: string) {
   useEffect(() => {
     if (!selector) return;
     let marked: Element | null = null;
+    // A tela anterior pode ter o mesmo ponto, e a nova ainda cresce enquanto carrega: a página acompanha
+    // o ponto até a pessoa mexer nela.
+    let following = true;
+    const release = () => { following = false; };
     const mark = () => {
       const found = document.querySelector(selector);
-      if (!found || found === marked) return;
-      marked?.removeAttribute("data-tour-spot");
-      if (!marked) found.scrollIntoView({ block: "start" });
-      found.setAttribute("data-tour-spot", "");
-      marked = found;
+      if (!found) return;
+      if (found !== marked) {
+        marked?.removeAttribute("data-tour-spot");
+        found.setAttribute("data-tour-spot", "");
+        marked = found;
+      }
+      if (following) found.scrollIntoView({ block: "start" });
     };
+    HANDS.forEach((name) => window.addEventListener(name, release, { passive: true }));
     mark();
     const observer = new MutationObserver(mark);
     observer.observe(document.getElementById("root")!, { childList: true, subtree: true });
-    return () => { observer.disconnect(); marked?.removeAttribute("data-tour-spot"); };
+    return () => {
+      observer.disconnect();
+      HANDS.forEach((name) => window.removeEventListener(name, release));
+      marked?.removeAttribute("data-tour-spot");
+    };
   }, [selector, key]);
 }
 

@@ -397,7 +397,7 @@ def test_who_used_the_simulator_can_subscribe_through_stripe(
     shop.subscribe()
     request.getfixturevalue("stripe")
     assert shop.read()["subscription"] is None
-    assert _ok(shop.checkout(key="contratar-0009"))["url"].startswith("https://checkout.stripe")
+    assert _ok(shop.checkout(key="contratar-0009"))["url"].startswith("https://checkout.stripe.com/")
 
 
 def test_going_up_or_cancelling_first_gives_up_the_change_that_was_waiting(

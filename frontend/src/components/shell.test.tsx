@@ -118,6 +118,16 @@ describe("shell e autorização de rotas", () => {
     expect(logout).toHaveBeenCalledOnce();
   });
 
+  it("sessão encerrada antes do primeiro quadro não deixa a tela procurando o título", () => {
+    const frames: FrameRequestCallback[] = [];
+    const request = vi.spyOn(window, "requestAnimationFrame").mockImplementation((frame) => frames.push(frame));
+    render(<MemoryRouter><Layout /></MemoryRouter>);
+    expect(frames.length).toBeGreaterThan(0);
+    document.getElementById("main-content")!.removeAttribute("id");
+    expect(() => frames.forEach((frame) => frame(0))).not.toThrow();
+    request.mockRestore();
+  });
+
   it("tela nova começa no alto, com o título em foco mesmo quando ela demora a chegar", async () => {
     const scroll = vi.fn();
     vi.stubGlobal("scrollTo", scroll);

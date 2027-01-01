@@ -60,7 +60,9 @@ export default function Layout() {
     };
     const observer = new MutationObserver(() => { if (focusTitle()) observer.disconnect(); });
     const frame = window.requestAnimationFrame(() => {
-      if (!focusTitle()) observer.observe(document.getElementById("main-content")!, { childList: true, subtree: true });
+      // A sessão pode cair antes deste quadro: sem a tela, não há título a esperar.
+      const main = document.getElementById("main-content");
+      if (main && !focusTitle()) observer.observe(main, { childList: true, subtree: true });
     });
     return () => { window.cancelAnimationFrame(frame); observer.disconnect(); };
   // A forma de chegar pertence ao endereço: muda junto com ele.
