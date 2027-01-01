@@ -77,14 +77,15 @@ formulário. Também achou uma hierarquia de títulos errada na Farmácia, que n
 
 ### Testes da v2.1.0
 
-Medidos no commit `9faae7b`. O que veio depois só acrescentou nomes de classes de medicamento, com um teste, e a mídia.
+Medidos no commit `9faae7b`. Depois dele vieram os nomes de classes de medicamento, com um teste, a mídia e as
+correções V210-32 e V210-33, que a CI do PR apontou.
 
 | Conjunto | Resultado |
 | --- | --- |
 | Servidor em PostgreSQL 17, com o `stripe-mock` oficial | 2.328 de 2.328, nenhum pulado |
 | Interface (Vitest) | 391 de 391 (392 depois do V210-33) |
 | Navegador, com o servidor real | 87 de 89 cenários. Os outros dois são só para outro tamanho de tela e rodaram nele. Um reprovou na primeira rodada, porque procurava um texto antigo |
-| Demonstração em Chromium | 16 cenários, com todos os roteiros, e um roteiro depois do outro |
+| Demonstração em Chromium, Firefox e WebKit de celular | 48 de 48, depois do V210-32 |
 | Site | 3 idiomas, 2 temas e 3 larguras, com axe, teclado e sem JavaScript |
 | Segredos nos commits (gitleaks 8.24.3) | Nenhum |
 
