@@ -3,6 +3,28 @@
 **Nativo** quer dizer que a própria ferramenta rodou e gerou o resultado. **Conduzido** quer dizer que um agente aplicou
 o método dela.
 
+## v2.0.0
+
+| Ferramenta | Versão | Uso | Classe | Resultado |
+| --- | --- | --- | --- | --- |
+| Assertiva | 1.10.0 (com a correção do #118) | Auditoria estática das mudanças desde a v1.9.0 | `NATIVE_EXECUTED` | Um sinal verdadeiro: a recusa de data inválida só conferia o código HTTP. Agora confere o campo |
+| Derivanta Engine | 0.1.0 (`809de3c`) | `inspect --maintainability` | `NATIVE_EXECUTED` | De 260 sinais na v1.9.0 para 212. As dez definições "sem uso" são rotas e tratadores registrados por decorador |
+| Derivanta (framework) | `4858964` | Controles negativos, medição de desempenho e uma revisão independente | `AGENT_LED_METHOD` | 17 proteções novas, todas vigiadas ao final; CON-13 e CON-14 vieram da medição |
+| VozNativa, functional-test-designer, functional-test-executor, product-backlog-designer | | Sem pergunta que ajudassem a responder nesta onda | `NOT_APPLICABLE` | |
+
+Nenhum defeito novo nas ferramentas.
+
+### Controles negativos
+
+Uma das 17 proteções foi quebrada sem que nenhum teste reclamasse: NC-361, mostrar uma exceção clínica para revisar a quem não tem o
+perfil pedido. O teste aceitava também a recusa por falta de permissão, e era isso que acontecia. Agora a pessoa do teste tem a
+permissão e o perfil errado.
+
+### O que a retirada do legado mostrou
+
+Apagar um formato antigo só é seguro quando um teste usa o caminho padrão. O rascunho de coorte sem IA ainda gerava o formato
+retirado (CON-11), e os testes sempre mandavam a definição pronta, o que a tela nunca faz.
+
 ## v1.9.0
 
 | Ferramenta | Versão | Uso | Classe | Resultado |

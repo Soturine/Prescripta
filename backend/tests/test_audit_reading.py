@@ -85,6 +85,7 @@ def test_a_date_that_does_not_exist_is_refused(client: TestClient, headers) -> N
     for value in ("2026-02-30", "ontem"):
         reply = client.get("/api/audit", headers=headers, params={"date_to": value})
         assert reply.status_code == 422
+        assert reply.json()["detail"][0]["loc"] == ["query", "date_to"]
 
 
 def test_the_reader_sees_and_finds_who_did_it_without_copying_names_into_the_event(
