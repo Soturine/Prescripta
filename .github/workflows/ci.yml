@@ -177,7 +177,7 @@ jobs:
       - name: Demo in three browsers
         run: npm run demo:test
       - name: Site with the demo
-        run: python ../scripts/build_site.py ../_site --with-demo
+        run: python ../scripts/build_site.py ../_site --publish
 
   postgres:
     runs-on: ubuntu-latest
