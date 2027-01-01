@@ -17,7 +17,6 @@ from app.integrations.adapters.csv.csv_importer import CsvImporter
 from app.integrations.adapters.errors import ImportFormatError
 from app.integrations.adapters.fhir.fhir_bundle_importer import (
     FhirBundleImporter,
-    FhirBundleValidationError,
 )
 from app.integrations.adapters.json.generic_json_importer import GenericJsonImporter
 from app.integrations.services.clinical_reconciliation_service import (
@@ -64,9 +63,10 @@ ImportManager = Annotated[
 def _format_checked() -> Iterator[None]:
     try:
         yield
-    except (FhirBundleValidationError, ImportFormatError) as exc:
+    except ImportFormatError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": exc.code, "message": str(exc)},
         ) from exc
 
 

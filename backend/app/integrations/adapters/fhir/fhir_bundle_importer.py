@@ -5,6 +5,7 @@ import json
 import re
 from typing import Any
 
+from app.integrations.adapters.errors import ImportFormatError
 from app.integrations.mapping.fhir_mapper import FhirMappingService
 from app.services.canonical_json import canonical_sha256
 
@@ -27,8 +28,8 @@ _PATIENT_REFERENCE = re.compile(r"(?:^|/)Patient/([A-Za-z0-9\-.]{1,64})(?:/|$)")
 _RELATIVE_REFERENCE = re.compile(r"^([A-Za-z][A-Za-z0-9]+)/([A-Za-z0-9\-.]{1,64})$")
 
 
-class FhirBundleValidationError(ValueError):
-    pass
+class FhirBundleValidationError(ImportFormatError):
+    """Bundle que não vira lote."""
 
 
 class FhirBundleImporter:
@@ -74,14 +75,18 @@ class FhirBundleImporter:
         if not isinstance(bundle, dict) or bundle.get("resourceType") != "Bundle":
             raise FhirBundleValidationError("Payload deve ser um Bundle FHIR R4 JSON.")
         if bundle.get("type") != "collection":
-            raise FhirBundleValidationError("Somente Bundle.type=collection é suportado.")
+            raise FhirBundleValidationError(
+                "Somente Bundle.type=collection é suportado.", "unsupported"
+            )
         encoded = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
         if len(encoded) > self.max_bytes:
-            raise FhirBundleValidationError("Bundle excede o limite de bytes.")
+            raise FhirBundleValidationError("Bundle excede o limite de bytes.", "too_large")
         self._validate_tree(bundle)
         entries = bundle.get("entry")
         if not isinstance(entries, list) or not entries or len(entries) > self.max_entries:
-            raise FhirBundleValidationError("Bundle deve conter entre 1 e 200 entries.")
+            raise FhirBundleValidationError(
+                "Bundle deve conter entre 1 e 200 entries.", "too_large" if entries else "format"
+            )
 
         resources: list[dict] = []
         identities: set[str] = set()
@@ -92,7 +97,9 @@ class FhirBundleImporter:
             resource_type = resource.get("resourceType")
             resource_id = resource.get("id")
             if resource_type not in SUPPORTED_RESOURCES:
-                raise FhirBundleValidationError(f"Resource não suportado: {resource_type!s}.")
+                raise FhirBundleValidationError(
+                    f"Resource não suportado: {resource_type!s}.", "unsupported"
+                )
             if not isinstance(resource_id, str) or not _ID.fullmatch(resource_id):
                 raise FhirBundleValidationError("Resource sem id FHIR válido.")
             identity = f"{resource_type}/{resource_id}"
@@ -124,7 +131,7 @@ class FhirBundleImporter:
             item, depth = stack.pop()
             nodes += 1
             if nodes > self.max_nodes or depth > self.max_depth:
-                raise FhirBundleValidationError("Bundle excede budget estrutural.")
+                raise FhirBundleValidationError("Bundle excede budget estrutural.", "too_large")
             if isinstance(item, dict):
                 attachment_data = item.get("data") if "contentType" in item else None
                 if isinstance(attachment_data, str):
@@ -133,7 +140,9 @@ class FhirBundleImporter:
                     except ValueError as exc:
                         raise FhirBundleValidationError("Attachment base64 inválido.") from exc
                     if len(decoded) > self.max_attachment_bytes:
-                        raise FhirBundleValidationError("Attachment excede o limite de bytes.")
+                        raise FhirBundleValidationError(
+                            "Attachment excede o limite de bytes.", "too_large"
+                        )
                 stack.extend((child, depth + 1) for child in item.values())
             elif isinstance(item, list):
                 stack.extend((child, depth + 1) for child in item)
@@ -150,7 +159,9 @@ class FhirBundleImporter:
                 if isinstance(reference, str) and (found := _PATIENT_REFERENCE.search(reference)):
                     people.add(found.group(1))
         if len(people) > 1:
-            raise FhirBundleValidationError("O Bundle deve tratar de um paciente só.")
+            raise FhirBundleValidationError(
+                "O Bundle deve tratar de um paciente só.", "one_patient"
+            )
 
     @staticmethod
     def _validate_minimum_fields(resource: dict) -> None:

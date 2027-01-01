@@ -22,6 +22,7 @@ import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
 import fhirScenarios from "../demo/fhirScenarios.json";
 import i18n from "../i18n";
+import { codedMessage } from "../services/errors";
 import {
   acceptClinicalImport,
   acceptClinicalReconciliationItem,
@@ -359,7 +360,7 @@ export default function ClinicalImports() {
             </button>
             {importMutation.isError ? (
               <p className="text-sm font-semibold text-danger">
-                {t("importsPage.importError")}
+                {importMutation.error instanceof SyntaxError ? t("importsPage.errors.format") : codedMessage(importMutation.error, "importsPage.errors")}
               </p>
             ) : null}
           </div>
