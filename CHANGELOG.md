@@ -32,6 +32,8 @@
 
 ### Changed
 
+- A new password, changed by the person, recovered by e-mail or given by the operator, closes every other way in: open
+  sessions, the linked external account and the calendar address.
 - The website was rewritten around a day at a clinic, with what is real, simulated or missing on each topic.
 
 ### Fixed
@@ -43,6 +45,7 @@
   exists only in Portuguese say so. The page name is no longer cut in the top bar on phones and tablets.
 - A reminder that goes out by e-mail is no longer called simulated.
 - The arrow keys move only inside their own group of tabs.
+- The class and the route of a medicine are shown by name, in the language of the screen.
 - The request log is written again, and never with a patient number or a private address in it.
 
 ## [2.0.1] - 2027-01-01
