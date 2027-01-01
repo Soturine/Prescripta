@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import case, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -15,6 +15,7 @@ from app.services.object_authorization import ObjectAuthorizationService
 
 PENDING = "pending_second_review"
 LIST_LIMIT = 50
+DEFAULT_REVIEWER = "medico"
 
 
 class DecisionOverrideError(ValueError):
@@ -23,7 +24,7 @@ class DecisionOverrideError(ValueError):
 
 def reviewer_role(audit: PrescriptionAuditModel) -> str:
     policy = (audit.clinical_decision or {}).get("override_policy") or {}
-    return str(policy.get("second_reviewer_role") or "medico")
+    return str(policy.get("second_reviewer_role") or DEFAULT_REVIEWER)
 
 
 class DecisionOverrideService:
@@ -36,7 +37,7 @@ class DecisionOverrideService:
         scope = ObjectAuthorizationService(self.db).patient_scope(
             user, capability="prescription.override"
         )
-        rows = self.db.execute(
+        asked = (
             select(DecisionOverrideModel, PrescriptionAuditModel, PatientModel, UserModel.name)
             .join(
                 PrescriptionAuditModel,
@@ -44,25 +45,24 @@ class DecisionOverrideService:
             )
             .join(PatientModel, PatientModel.id == PrescriptionAuditModel.patient_id)
             .join(UserModel, UserModel.id == DecisionOverrideModel.requested_by_user_id)
-            .where(
-                scope,
-                or_(
-                    DecisionOverrideModel.requested_by_user_id == user.id,
-                    DecisionOverrideModel.status == PENDING,
-                ),
-            )
-            .order_by(
-                DecisionOverrideModel.requested_by_user_id == user.id,
-                case(
-                    (
-                        DecisionOverrideModel.requested_by_user_id == user.id,
-                        -DecisionOverrideModel.id,
-                    ),
-                    else_=DecisionOverrideModel.id,
-                ),
-            )
+            .where(scope)
             .limit(LIST_LIMIT)
         )
+        mine = DecisionOverrideModel.requested_by_user_id == user.id
+        policy = PrescriptionAuditModel.clinical_decision["override_policy"]
+        role = func.coalesce(
+            func.nullif(policy["second_reviewer_role"].as_string(), ""), DEFAULT_REVIEWER
+        )
+        # Cada lista com o seu limite: uma fila longa não esconde a resposta que a pessoa espera,
+        # nem o pedido de outro perfil ocupa o lugar do que ela pode responder.
+        rows = [
+            *self.db.execute(
+                asked.where(
+                    ~mine, DecisionOverrideModel.status == PENDING, role == user.role
+                ).order_by(DecisionOverrideModel.id)
+            ),
+            *self.db.execute(asked.where(mine).order_by(DecisionOverrideModel.id.desc())),
+        ]
         return [
             {
                 "id": item.id,
@@ -82,7 +82,6 @@ class DecisionOverrideService:
                 "review_note": item.review_note,
             }
             for item, audit, patient, requester in rows
-            if item.requested_by_user_id == user.id or user.role == reviewer_role(audit)
         ]
 
     def request(

@@ -222,13 +222,6 @@ class AuditRepository:
             "maximum_export_items": max_items,
         }
 
-    def list_prescription_checks(self) -> list[PrescriptionAuditModel]:
-        return list(
-            self.db.scalars(
-                self._checks().order_by(PrescriptionAuditModel.checked_at.desc())
-            )
-        )
-
     def count(self) -> int:
         return self.db.scalar(select(func.count()).select_from(self._checks().subquery())) or 0
 

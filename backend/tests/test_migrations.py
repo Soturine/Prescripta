@@ -138,14 +138,24 @@ def _open(monkeypatch, path: Path) -> sa.Engine:
     return engine
 
 
+@pytest.mark.parametrize(
+    "difference",
+    [
+        ("ALTER TABLE institutions DROP COLUMN country", "DROP TABLE webhook_deliveries"),
+        # A v1.9.0 tinha tudo o que a v2.0.0 tem, e mais colunas obrigatórias.
+        ("ALTER TABLE data_quality_runs ADD COLUMN scope_status VARCHAR(40) NOT NULL DEFAULT 'x'",),
+        ("CREATE TABLE covariate_definitions (id INTEGER PRIMARY KEY)",),
+    ],
+    ids=["falta", "coluna-a-mais", "tabela-a-mais"],
+)
 def test_a_local_file_from_another_version_is_refused_and_left_as_it_was(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, monkeypatch, difference: tuple[str, ...]
 ) -> None:
     path = tmp_path / "local.db"
     engine = _open(monkeypatch, path)
     with engine.begin() as connection:
-        connection.exec_driver_sql("ALTER TABLE institutions DROP COLUMN country")
-        connection.exec_driver_sql("DROP TABLE webhook_deliveries")
+        for statement in difference:
+            connection.exec_driver_sql(statement)
     engine.dispose()
     before = path.read_bytes()
     with pytest.raises(RuntimeError, match="reset-demo") as refused:

@@ -50,6 +50,11 @@ Version 2.0 drops everything kept only for older versions. Tags, releases and th
 - Starting the demonstration again rewrote the clinical fields of patients that were already there.
 - Docker Compose ignored the encryption key and the session length set in `.env`.
 - The invitation page opened on the next day for anyone looking after 21:00 in Brazil.
+- Two reviewers answering the same exception together both saw success, and the last answer erased the first.
+- A long treatment written in hours skipped the prolonged use notice, and a protocol with a limit in days refused it. No limit
+  changed.
+- A treatment of more than ten years is refused as a typing error. A huge number ended in an internal error.
+- The role of the second reviewer must exist. A misspelled one left the request with nobody able to answer.
 
 ## [1.9.0] - 2026-12-31
 

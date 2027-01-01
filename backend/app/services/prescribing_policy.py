@@ -339,7 +339,7 @@ class PrescribingPolicyService:
                 )
             ):
                 errors.append("frequency outside protocol scope")
-        duration = self._get(prescription, "duration_days")
+        duration = self._get(prescription, "duration_total_days")
         if scope.max_duration_days is not None and (
             duration is None or duration > scope.max_duration_days
         ):

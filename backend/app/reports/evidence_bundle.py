@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
@@ -483,10 +482,6 @@ class ReportEvidenceBundleBuilder:
         for source in sources:
             unique[source.source_id] = source
         return list(unique.values())
-
-    def _source_id(self, value: str) -> str:
-        normalized = re.sub(r"[^a-zA-Z0-9_]+", "_", value.strip().lower()).strip("_")
-        return normalized or "source"
 
     def _redact_secrets(self, details: dict[str, Any]) -> dict[str, Any]:
         redacted = {}

@@ -93,20 +93,3 @@ class PatientIdentifierService:
                 .order_by(PatientIdentifierModel.is_primary.desc(), PatientIdentifierModel.id)
             )
         )
-
-    def find_by_value(
-        self,
-        *,
-        identifier_type: str,
-        identifier_value: str,
-    ) -> list[PatientIdentifierModel]:
-        normalized_type = normalize_identifier_type(identifier_type)
-        identifier_hash = hash_identifier(normalized_type, identifier_value)
-        return list(
-            self.db.scalars(
-                select(PatientIdentifierModel).where(
-                    PatientIdentifierModel.identifier_type == normalized_type,
-                    PatientIdentifierModel.identifier_value_hash == identifier_hash,
-                )
-            )
-        )

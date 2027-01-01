@@ -142,15 +142,19 @@ def _refuse_another_version() -> None:
     """O banco local nasce dos modelos e não passa por migração: o de outra versão não serve."""
 
     found = inspect(engine)
-    missing = []
-    for name in found.get_table_names():
-        if (table := Base.metadata.tables.get(name)) is not None:
-            existing = {column["name"] for column in found.get_columns(name)}
-            missing += [f"{name}.{column}" for column in table.c.keys() if column not in existing]
-    if missing:
+    differences = []
+    for name in set(found.get_table_names()) - {"alembic_version"}:
+        if (table := Base.metadata.tables.get(name)) is None:
+            differences.append(name)
+            continue
+        # Também a coluna que sobra: se for obrigatória, a primeira gravação falharia.
+        existing = {column["name"] for column in found.get_columns(name)}
+        differences += [f"{name}.{column}" for column in existing ^ set(table.c.keys())]
+    if differences:
         raise RuntimeError(
-            f"O banco {engine.url.database} é de outra versão (falta {missing[0]}) e não foi "
-            "alterado. Para recriar os dados fictícios: python scripts/prescripta.py reset-demo."
+            f"O banco {engine.url.database} é de outra versão (difere em {min(differences)}) e "
+            "não foi alterado. Para recriar os dados fictícios: "
+            "python scripts/prescripta.py reset-demo."
         )
 
 

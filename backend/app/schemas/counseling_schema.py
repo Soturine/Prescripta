@@ -5,20 +5,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ValidationStatus = Literal[
-    "generated_by_ai",
-    "pending_review",
-    "curated",
-    "validated",
-    "rejected",
-    "obsolete",
-]
-GeneratedBy = Literal[
-    "ai_provider",
-    "fallback_deterministic",
-    "manual_curated",
-    "seed_demo",
-]
 ConfidenceLevel = Literal["low", "medium", "high", "insufficient_evidence"]
 
 

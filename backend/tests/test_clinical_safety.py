@@ -1,10 +1,17 @@
+from dataclasses import replace
+from decimal import Decimal
+
+import pytest
+
 from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
 from app.integrations.services.clinical_deduplication_service import ClinicalDeduplicationService
+from app.schemas.prescription_schema import MedicationDoseInputSchema
+from app.services.clinical_context_graph import build_clinical_context_graph
 from app.services.patient_identifier_service import PatientIdentifierService
 from app.services.risk_engine import RiskEngine
-from tests.doses import mg_dose
+from tests.doses import mg, mg_dose
 
 
 def _patient(**overrides: object) -> Patient:
@@ -71,6 +78,28 @@ def test_monitoring_and_pharmacokinetic_profile_generate_review_alerts() -> None
     assert "MONITORING_REQUIRED" in codes
     assert "PROLONGED_USE_REVIEW" in codes
     assert "RENAL_ELIMINATION_REVIEW" in codes
+
+
+@pytest.mark.parametrize(("value", "unit"), [("60", "day"), ("1440", "h"), ("60.5", "day")])
+def test_a_long_use_is_noticed_in_any_unit(value: str, unit: str) -> None:
+    dose = replace(mg_dose(100, 1), duration_value=Decimal(value), duration_unit=unit)
+    patient, medication = _patient(), _medication(continuous_use=True)
+    prescription = PrescriptionInput(dose=dose)
+
+    codes = _codes(RiskEngine().evaluate(patient, medication, prescription))
+    assert "PROLONGED_USE_REVIEW" in codes and "CONTINUOUS_USE_REVIEW" not in codes
+    graph = build_clinical_context_graph(patient, medication, prescription, [])
+    labels = [node["label"] for node in graph["nodes"]]
+    assert "não informada" not in labels
+
+
+@pytest.mark.parametrize(
+    ("value", "unit"), [("3000000000", "day"), ("3651", "day"), ("90000", "h")]
+)
+def test_a_duration_of_more_than_ten_years_is_refused(value: str, unit: str) -> None:
+    given = mg(500, 2) | {"duration_value": value, "duration_unit": unit}
+    with pytest.raises(ValueError, match="dez anos"):
+        MedicationDoseInputSchema.model_validate(given)
 
 
 def test_neuropsychiatric_serotonergic_and_seizure_reviews() -> None:

@@ -4,6 +4,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.version import CLINICAL_POLICY_VERSION
+from app.domain.user import UserRole
 
 
 class MedicationBase(BaseModel):
@@ -60,7 +61,7 @@ class MedicationBase(BaseModel):
     policy_effective_until: datetime | None = None
     override_allowed: bool = False
     override_reason_required: bool = True
-    second_reviewer_role: str | None = None
+    second_reviewer_role: UserRole | None = None
     psychotropic_class: str | None = None
     psychotropic_profile: dict = Field(default_factory=dict)
     max_duration_days: int | None = Field(default=None, gt=0, le=365)
@@ -158,7 +159,7 @@ class MedicationUpdate(BaseModel):
     policy_effective_until: datetime | None = None
     override_allowed: bool | None = None
     override_reason_required: bool | None = None
-    second_reviewer_role: str | None = None
+    second_reviewer_role: UserRole | None = None
     psychotropic_class: str | None = None
     psychotropic_profile: dict | None = None
     max_duration_days: int | None = Field(default=None, gt=0, le=365)

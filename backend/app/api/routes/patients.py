@@ -61,15 +61,6 @@ router = APIRouter(prefix="/patients", tags=["patients"])
 PatientReader = Annotated[
     UserModel, Depends(require_capabilities(Capability.PATIENT_READ))
 ]
-TimelineReader = Annotated[
-    UserModel,
-    Depends(
-        require_capabilities(
-            Capability.PATIENT_READ,
-            Capability.PATIENT_TIMELINE_READ,
-        )
-    ),
-]
 PatientManager = Annotated[
     UserModel, Depends(require_capabilities(Capability.PATIENT_WRITE))
 ]

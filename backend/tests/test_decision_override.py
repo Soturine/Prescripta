@@ -1,15 +1,31 @@
-import pytest
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
+from threading import Barrier, BrokenBarrierError
 
-from app.database.models import PatientAccessGrantModel, PatientModel, PrescriptionAuditModel
+import pytest
+from pydantic import ValidationError
+
+from app.database.models import (
+    DecisionOverrideModel,
+    PatientAccessGrantModel,
+    PatientModel,
+    PrescriptionAuditModel,
+)
 from app.domain.user import UserRole
+from app.schemas.clinical_protocol_schema import InstitutionalClinicalProtocolVersionCreate
+from app.schemas.medication_schema import MedicationCreate, MedicationUpdate
 from app.services.decision_override_service import (
+    PENDING,
     DecisionOverrideError,
     DecisionOverrideService,
 )
 
 
-def _audit(db_session, *, user_id: int, severity: str = "moderado"):
+def _audit(
+    db_session, *, user_id: int, severity: str = "moderado", role: str = "medico", patient_id=None
+):
     audit = PrescriptionAuditModel(
+        patient_id=patient_id,
         user_id=user_id,
         patient_name="Paciente pseudonimizado",
         medication_name="Medicamento demo",
@@ -22,7 +38,7 @@ def _audit(db_session, *, user_id: int, severity: str = "moderado"):
             "override_policy": {
                 "allowed": True,
                 "reason_required": True,
-                "second_reviewer_role": "medico",
+                "second_reviewer_role": role,
             },
         },
     )
@@ -137,3 +153,88 @@ def test_the_list_shows_what_waits_and_never_the_own_request_as_reviewable(
     assert answer.status_code == 200, answer.text
     assert seen("reviewer") == []
     assert seen("requester")[0]["review_note"] == "Faltou informar a função renal."
+
+
+def _waiting(db_session, requester_id: int, **audited) -> DecisionOverrideModel:
+    audit = _audit(db_session, user_id=requester_id, **audited)
+    item = DecisionOverrideModel(
+        prescription_audit_id=audit.id, requested_by_user_id=requester_id, status=PENDING,
+        reason="Justificativa fictícia com detalhe.",
+    )  # fmt: skip
+    db_session.add(item)
+    return item
+
+
+def test_a_long_queue_hides_neither_what_i_can_answer_nor_what_i_asked(
+    db_session, create_test_user, monkeypatch
+) -> None:
+    monkeypatch.setattr("app.services.decision_override_service.LIST_LIMIT", 3)
+    patient = PatientModel(name="Paciente fictício", age=40, weight_kg=70)
+    db_session.add(patient)
+    me, other = (
+        create_test_user(email=f"{name}@test.local", role=UserRole.MEDICO)
+        for name in ("me", "other")
+    )
+    db_session.flush()
+    for person in (me, other):
+        db_session.add(
+            PatientAccessGrantModel(
+                patient_id=patient.id, user_id=person.id, reason="Vínculo fictício.",
+                institution_id=patient.institution_id, capability="prescription.override",
+                purpose="treatment",
+            )
+        )  # fmt: skip
+    of = {"patient_id": patient.id}
+    for _ in range(4):
+        _waiting(db_session, other.id, role="farmaceutico", **of)
+    for_me = [_waiting(db_session, other.id, **of) for _ in range(4)]
+    mine = _waiting(db_session, me.id, **of)
+    db_session.commit()
+
+    listed = DecisionOverrideService(db_session).listing(me)
+    assert [item["id"] for item in listed] == [*(item.id for item in for_me[:3]), mine.id]
+
+
+def test_two_reviewers_at_once_leave_one_answer(
+    concurrent_database, client, db_session, create_test_user, auth_headers, monkeypatch
+) -> None:
+    people = [
+        create_test_user(email=f"{name}@test.local", role=UserRole.MEDICO)
+        for name in ("requester", "first", "second")
+    ]
+    item = _waiting(db_session, people[0].id)
+    db_session.commit()
+    override_id = item.id
+    headers = [auth_headers(f"{name}@test.local", "Admin@12345") for name in ("first", "second")]
+    together, review = Barrier(2), DecisionOverrideService.review
+
+    def after_both_read(self, **values):
+        # Sem trava, os dois chegam aqui com a solicitação ainda pendente.
+        with suppress(BrokenBarrierError):
+            together.wait(timeout=5)
+        return review(self, **values)
+
+    monkeypatch.setattr(DecisionOverrideService, "review", after_both_read)
+
+    def answer(number: int) -> int:
+        return client.post(
+            f"/api/prescriptions/overrides/{override_id}/review",
+            headers=headers[number],
+            json={
+                "decision": ("rejected", "approved")[number],
+                "note": "Avaliação fictícia completa.",
+            },
+        ).status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(answer, range(2))) == [200, 409]
+
+
+@pytest.mark.parametrize(
+    "schema", [MedicationCreate, MedicationUpdate, InstitutionalClinicalProtocolVersionCreate]
+)
+def test_the_second_reviewer_must_be_a_role_that_exists(schema) -> None:
+    # Um perfil escrito errado deixaria o pedido sem ninguém que pudesse responder.
+    with pytest.raises(ValidationError) as refused:
+        schema.model_validate({"second_reviewer_role": "cirurgiao", "brand_name": ""})
+    assert "second_reviewer_role" in {error["loc"][0] for error in refused.value.errors()}

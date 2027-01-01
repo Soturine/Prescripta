@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.user import UserRole
+
 
 class ProtocolMedicationScopeInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -96,7 +98,7 @@ class InstitutionalClinicalProtocolVersionCreate(BaseModel):
     required_parameters: list[str] = Field(default_factory=list, max_length=20)
     contraindications: list[str] = Field(default_factory=list, max_length=30)
     requires_second_review: bool = False
-    second_reviewer_role: str | None = Field(default=None, max_length=40)
+    second_reviewer_role: UserRole | None = None
     override_policy: dict = Field(default_factory=lambda: {"allowed": False})
     prescribing_scope: ProtocolPrescribingScopeInput
     medications: list[ProtocolMedicationScopeInput] = Field(min_length=1, max_length=100)

@@ -4,7 +4,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.dose_units import convert_value
 from app.schemas.counseling_schema import MedicationCounselingSummaryRead
+
+# Limite técnico contra erro de digitação, não regra clínica.
+MAX_DURATION_DAYS = 3650
 
 
 class MedicationDoseInputSchema(BaseModel):
@@ -47,6 +51,10 @@ class MedicationDoseInputSchema(BaseModel):
         ):
             if (value is None) != (unit is None):
                 raise ValueError(f"{label} exige valor e unidade")
+        if self.duration_value is not None:
+            days = convert_value(self.duration_value, self.duration_unit, "day")
+            if days is not None and days > MAX_DURATION_DAYS:
+                raise ValueError("duração acima de dez anos: confira o valor e a unidade")
         if self.administration_kind == "continuous" and self.rate_value is None:
             raise ValueError("infusão contínua exige taxa explícita")
         if self.prn and self.administration_kind != "prn":

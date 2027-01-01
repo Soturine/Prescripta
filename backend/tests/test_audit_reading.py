@@ -82,7 +82,8 @@ def test_the_last_day_counts_whole_and_follows_the_clock_of_the_clinic(
 
 
 def test_a_date_that_does_not_exist_is_refused(client: TestClient, headers) -> None:
-    for value in ("2026-02-30", "ontem"):
+    far = ("9999-12-31", "0001-01-01T00:00:00+05:00")
+    for value in ("2026-02-30", "ontem", *far):
         reply = client.get("/api/audit", headers=headers, params={"date_to": value})
         assert reply.status_code == 422
         assert reply.json()["detail"][0]["loc"] == ["query", "date_to"]

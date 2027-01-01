@@ -23,6 +23,8 @@ from app.domain.instant import as_utc, parse_utc
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 
+RULESET_VERSION = "prescripta-data-quality-v3"
+
 
 class DataQualityService:
     """Executa checks determinísticos e persiste apenas metadados sem PII."""
@@ -49,7 +51,7 @@ class DataQualityService:
         )
         if snapshot is None:
             raise ValueError("Snapshot da coorte não encontrado.")
-        ruleset_version = "prescripta-data-quality-v3"
+        ruleset_version = RULESET_VERSION
         terminology_snapshot = {
             "source_version_refs": sorted(cohort_run.source_version_refs or [])
         }
@@ -378,7 +380,7 @@ class DataQualityService:
             "resource_id": str(resource_id),
             "field": field,
             "message": message,
-            "source": "prescripta-data-quality-v2",
+            "source": RULESET_VERSION,
         }
 
     @staticmethod

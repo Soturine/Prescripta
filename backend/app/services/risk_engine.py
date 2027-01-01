@@ -234,7 +234,7 @@ class RiskEngine:
         self, medication: Medication, prescription: PrescriptionInput
     ) -> list[Alert]:
         alerts: list[Alert] = []
-        if medication.continuous_use and prescription.duration_days is None:
+        if medication.continuous_use and prescription.duration_total_days is None:
             alerts.append(
                 Alert(
                     code="CONTINUOUS_USE_REVIEW",
@@ -262,9 +262,10 @@ class RiskEngine:
                     ),
                 )
             )
+        duration_days = prescription.duration_total_days
         if (
-            prescription.duration_days is not None
-            and prescription.duration_days > 30
+            duration_days is not None
+            and duration_days > 30
             and (medication.monitoring_required or medication.continuous_use)
         ):
             alerts.append(
@@ -272,7 +273,7 @@ class RiskEngine:
                     code="PROLONGED_USE_REVIEW",
                     title="Uso prolongado a revisar",
                     description=(
-                        f"Duração planejada: {prescription.duration_days} dias. "
+                        f"Duração planejada: {duration_days:g} dias. "
                         "Uso prolongado pode exigir seguimento mesmo com dose diária baixa."
                     ),
                     severity=RiskLevel.MODERATE,

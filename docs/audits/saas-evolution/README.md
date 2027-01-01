@@ -150,7 +150,7 @@ As decisões estão nas ADR 028 a 049 em [decisões](../../architecture/decision
 
 | Pedido | Situação | Onde está |
 | --- | --- | --- |
-| Reler o sistema inteiro, com limite | Entregue | 14 achados corrigidos, de CON-01 a CON-14, nos [achados](FINDINGS.md) |
+| Reler o sistema inteiro, com limite | Entregue | 22 achados corrigidos, de CON-01 a CON-22, nos [achados](FINDINGS.md) |
 | Tirar repetição de dado, configuração, código e documento | Entregue | Uma migração no lugar de 31, um formato de dose e de coorte, cerca de 60 documentos e 130 MB a menos |
 | Ensaio de atualização desde a v1.3.1 | Trocado por decisão de quem mantém | Ninguém usa as versões antigas. O banco delas é recusado, sem alteração, e a nota diz como recomeçar. `test_migrations.py` |
 | Corrigir P0 e P1 antes de publicar | Entregue | Nenhum aberto |

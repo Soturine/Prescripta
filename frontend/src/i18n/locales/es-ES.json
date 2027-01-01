@@ -4854,7 +4854,7 @@
     "hint": "Mínimo de 10 caracteres. El hallazgo y su gravedad no cambian.",
     "approve": "Aprobar excepción",
     "reject": "Rechazar excepción",
-    "error": "La respuesta no se registró. Otra persona puede haber respondido antes.",
+    "error": "La respuesta para {{who}} no se registró. Otra persona puede haber respondido antes.",
     "loadError": "No se pudieron cargar las excepciones. Actualice la página."
   }
 }

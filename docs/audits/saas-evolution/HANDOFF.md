@@ -1,6 +1,6 @@
 # Ponto de retomada
 
-Atualizado em 2027-01-01, com a v1.9.0 integrada ao `main` e a v2.0.0 em validação no ramo `feat/consolidation`. Para quem for
+Atualizado em 2027-01-01, com a v1.9.0 publicada e a v2.0.0 em validação no ramo `feat/consolidation`. Para quem for
 continuar o trabalho, pessoa ou agente.
 
 ## Estado

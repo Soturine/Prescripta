@@ -50,3 +50,14 @@ it("diz quando não carregou, em vez de parecer que não há pedido", async () =
   open();
   expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível carregar as exceções");
 });
+
+it("quando outra pessoa respondeu antes, diz isso mesmo depois de o pedido sair da lista", async () => {
+  api.fetchDecisionOverrides.mockResolvedValueOnce([item]).mockResolvedValue([]);
+  api.reviewDecisionOverride.mockRejectedValue(new Error("409"));
+  open();
+  const card = within(await screen.findByRole("article"));
+  fireEvent.change(card.getByRole("textbox"), { target: { value: "avaliação completa" } });
+  fireEvent.click(card.getByRole("button", { name: "Aprovar exceção" }));
+  await waitFor(() => expect(screen.queryByRole("article")).not.toBeInTheDocument());
+  expect(screen.getByRole("alert")).toHaveTextContent("Ana Exemplo");
+});

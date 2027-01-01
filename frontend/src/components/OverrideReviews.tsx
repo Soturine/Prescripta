@@ -13,15 +13,19 @@ const MINIMUM = 10;
 /** Exceções que esperam uma segunda pessoa e a resposta às que esta pessoa pediu. */
 export default function OverrideReviews() {
   const { t } = useTranslation();
+  // Fica aqui, e não no cartão: se outra pessoa respondeu antes, o cartão some e levaria o aviso.
+  const [refused, setRefused] = useState<string | null>(null);
   const { data, error } = useQuery({ queryKey: ["decision-overrides"], queryFn: fetchDecisionOverrides });
   if (nothingToShow({ data, error })) return <p className="field-error" role="alert">{t("overrideReviews.loadError")}</p>;
-  if (!data?.length) return null;
+  const warning = refused ? <p className="field-error" role="alert">{t("overrideReviews.error", { who: refused })}</p> : null;
+  if (!data?.length) return warning;
   const waiting = data.filter((item) => !item.mine);
   const mine = data.filter((item) => item.mine);
   return (
     <section aria-labelledby="override-reviews" className="surface-card grid gap-4 p-4 sm:p-6">
       <h2 className="text-lg font-bold text-ink" id="override-reviews">{t("overrideReviews.title")}</h2>
-      {waiting.map((item) => <Review item={item} key={item.id} />)}
+      {warning}
+      {waiting.map((item) => <Review item={item} key={item.id} onRefused={setRefused} />)}
       {mine.length ? (
         <div className="grid gap-2">
           <h3 className="text-sm font-bold text-ink">{t("overrideReviews.mine")}</h3>
@@ -39,12 +43,14 @@ export default function OverrideReviews() {
   );
 }
 
-function Review({ item }: { item: DecisionOverrideItem }) {
+function Review({ item, onRefused }: { item: DecisionOverrideItem; onRefused: (patient: string | null) => void }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [note, setNote] = useState("");
   const review = useMutation({
     mutationFn: (decision: "approved" | "rejected") => reviewDecisionOverride(item.id, decision, note),
+    onMutate: () => onRefused(null),
+    onError: () => onRefused(item.patient_name),
     // Também na recusa: outra pessoa pode ter respondido antes.
     onSettled: () => client.invalidateQueries({ queryKey: ["decision-overrides"] }),
   });
@@ -66,7 +72,6 @@ function Review({ item }: { item: DecisionOverrideItem }) {
         <textarea className="field min-h-20 resize-y" maxLength={2000} onChange={(event) => setNote(event.target.value)} value={note} />
         <span className="field-hint">{t("overrideReviews.hint")}</span>
       </label>
-      {review.isError ? <p className="field-error" role="alert">{t("overrideReviews.error")}</p> : null}
       <div className="flex flex-wrap gap-2">
         <button className="btn-secondary" disabled={!ready} onClick={() => review.mutate("rejected")} type="button">{t("overrideReviews.reject")}</button>
         <button className="btn-primary" disabled={!ready} onClick={() => review.mutate("approved")} type="button">{t("overrideReviews.approve")}</button>

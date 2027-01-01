@@ -109,7 +109,7 @@ test.describe("dose dimensional e decisão clínica", () => {
       expect(selfReview.status()).toBe(409);
 
       await loginWith(page, "anestesia@prescripta.local", "Anestesia@12345");
-      await page.getByRole("link", { name: "Checagem", exact: true }).click();
+      await page.getByRole("link", { name: "Checagem clínica", exact: true }).click();
       const waiting = page.getByRole("article").filter({ hasText: "Contexto fictício submetido para revisão humana independente." });
       await waiting.getByRole("textbox", { name: /Sua avaliação/ }).fill("Segunda revisão fictícia independente aprovada.");
       const reviewed = page.waitForResponse((response) => response.url().endsWith(`/prescriptions/overrides/${override.id}/review`));

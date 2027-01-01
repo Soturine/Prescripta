@@ -4854,7 +4854,7 @@
     "hint": "At least 10 characters. The finding and its severity do not change.",
     "approve": "Approve exception",
     "reject": "Refuse exception",
-    "error": "The answer was not recorded. Someone else may have answered first.",
+    "error": "The answer for {{who}} was not recorded. Someone else may have answered first.",
     "loadError": "The exceptions could not be loaded. Refresh the page."
   }
 }

@@ -295,7 +295,8 @@ def review_decision_override(
     db: DbSession,
     current_user: SecondReviewer,
 ) -> DecisionOverrideRead:
-    override = db.get(DecisionOverrideModel, override_id)
+    # Com trava: de dois revisores ao mesmo tempo, a última resposta apagaria a outra.
+    override = db.get(DecisionOverrideModel, override_id, with_for_update=True)
     audit = (
         ObjectAuthorizationService(db).find(PrescriptionAuditModel, override.prescription_audit_id)
         if override is not None

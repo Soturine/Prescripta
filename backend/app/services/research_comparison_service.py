@@ -391,7 +391,7 @@ class ResearchComparisonService:
             "research_package",
             package.id,
             "completed",
-            {"content_hash": content_hash, "aggregate_only": True, "schema": "v3"},
+            {"content_hash": content_hash, "aggregate_only": True, "schema": COMPARISON_PACKAGE},
         )
         return package
 

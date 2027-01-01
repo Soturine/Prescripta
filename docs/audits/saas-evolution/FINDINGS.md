@@ -221,6 +221,14 @@ onde está escrito outra coisa.
 | CON-12 | baixa | Publicado antes, só no teste | Testes que guardavam a data de hoje ao carregar reprovavam se a execução passasse da meia-noite. Aconteceu na CI da v1.9.0. | `today()` em `test_finance.py`, `test_stock.py` e `test_subscriptions.py` |
 | CON-13 | alta | Publicado antes | Com 2.000 checagens, o painel levava cerca de 1,6 s porque lia cada checagem inteira só para contar alertas. Os relatórios financeiros, a conferência e os liberados no portal tinham o mesmo tipo de defeito: leitura excessiva ou uma consulta por item. | `test_query_growth.py`; [medidas](../../performance/server-queries.md) |
 | CON-14 | média | Publicado antes | Faltavam índices para os registros de cada pessoa, as checagens por paciente e a auditoria recente, e 36 índices repetiam a chave primária. | Modelos e migração; [medidas](../../performance/server-queries.md) |
+| CON-15 | alta | Desta onda | A recusa do banco de outra versão só via coluna que falta. Um banco da 1.x com colunas a mais era aceito, e a primeira gravação falharia. Revisão independente. | `test_a_local_file_from_another_version_is_refused_and_left_as_it_was` |
+| CON-16 | média | Publicado antes | Dois revisores que respondiam juntos à mesma exceção recebiam "deu certo", e a última resposta apagava a primeira. Revisão independente. | `test_two_reviewers_at_once_leave_one_answer`, no PostgreSQL |
+| CON-17 | média | Publicado antes | O aviso de uso prolongado, a dose acumulada do resumo e o limite de dias do protocolo só entendiam duração em dias inteiros: 1.440 horas não avisava, e o protocolo recusava. Nenhum limite mudou. Revisão independente. | `test_a_long_use_is_noticed_in_any_unit` |
+| CON-18 | baixa | Publicado antes | Uma duração absurda, como três bilhões de dias, terminava em erro interno. Agora acima de dez anos é recusada com explicação. É um limite contra erro de digitação, não uma regra clínica. Revisão independente. | `test_a_duration_of_more_than_ten_years_is_refused` |
+| CON-19 | média | Desta onda | Numa fila longa, pedidos destinados a outro perfil ocupavam o lugar dos que a pessoa podia responder, e a resposta ao pedido dela não aparecia. Revisão independente. | `test_a_long_queue_hides_neither_what_i_can_answer_nor_what_i_asked` |
+| CON-20 | baixa | Desta onda | Quando outra pessoa respondia antes, o cartão sumia da tela e levava o aviso junto. Revisão independente. | `OverrideReviews.test.tsx` |
+| CON-21 | baixa | Publicado antes | O perfil do segundo revisor era texto livre: um nome errado deixava o pedido sem quem pudesse responder. Revisão independente. | `test_the_second_reviewer_must_be_a_role_that_exists` |
+| CON-22 | baixa | Desta onda | Uma data extrema no filtro da auditoria, como 9999-12-31, terminava em erro interno. Revisão independente. | `test_a_date_that_does_not_exist_is_refused` |
 
 ## Aceitos e documentados
 

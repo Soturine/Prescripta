@@ -1,4 +1,4 @@
-"""Reproduce the independent v0.9.3 propensity/IPTW golden fixture.
+"""Reproduce the independent propensity/IPTW golden fixture.
 
 This script deliberately does not import Prescripta's analytics engine. It uses
 SciPy's optimizer plus explicit logistic and weight formulas as a second

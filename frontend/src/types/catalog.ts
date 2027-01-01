@@ -46,17 +46,6 @@ export type MedicationKnowledgeSource = {
   updated_at: string;
 };
 
-export type ClinicalVocabularyEntry = {
-  id: number;
-  category: string;
-  code: string;
-  label: string;
-  normalized_label: string;
-  severity_weight: number;
-  description: string | null;
-  is_active: boolean;
-};
-
 export type MedicationCatalogSearchResult = {
   query: string;
   match_type: "active_ingredient" | "brand_alias" | string;

@@ -4854,7 +4854,7 @@
     "hint": "Mínimo de 10 caracteres. O achado e a severidade não mudam.",
     "approve": "Aprovar exceção",
     "reject": "Recusar exceção",
-    "error": "A resposta não foi registrada. Outra pessoa pode ter respondido antes.",
+    "error": "A resposta para {{who}} não foi registrada. Outra pessoa pode ter respondido antes.",
     "loadError": "Não foi possível carregar as exceções. Atualize a página."
   }
 }

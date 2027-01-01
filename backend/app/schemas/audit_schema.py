@@ -7,7 +7,11 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict
 def _moment(value: Any) -> Any:
     if not isinstance(value, str):
         return value
-    return date.fromisoformat(value) if len(value) == 10 else datetime.fromisoformat(value)
+    moment = date.fromisoformat(value) if len(value) == 10 else datetime.fromisoformat(value)
+    if not 1900 <= moment.year <= 2100:
+        # O dia seguinte a 9999-12-31 não existe, e a conta do fuso falharia depois.
+        raise ValueError("ano fora do intervalo de 1900 a 2100")
+    return moment
 
 
 # Só o dia vale o dia inteiro, no fuso da organização; com hora, vale o instante.
