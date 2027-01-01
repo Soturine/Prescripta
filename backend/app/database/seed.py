@@ -1906,7 +1906,7 @@ def _seed_clinic(db: Session) -> None:
         (patients[1], doctor, follow_up, soon, "confirmed", None),
         (patients[0], doctor, follow_up, later, "scheduled", None),
         (patients[1], psychologist, consultation, now - timedelta(minutes=30), "checked_in", None),
-        (patients[0], psychologist, consultation, later, "confirmed", None),
+        (patients[0], psychologist, consultation, soon, "confirmed", None),
         (patients[0], doctor, consultation, _at(day, time(9), tz), "scheduled", None),
         (patients[1], doctor, follow_up, _at(day, time(10), tz), "confirmed", None),
         (patients[1], psychologist, consultation, _at(day, time(14), tz), "scheduled", None),
