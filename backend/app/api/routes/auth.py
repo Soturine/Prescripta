@@ -31,6 +31,10 @@ from app.schemas.auth_schema import (
     PasswordConfirmation,
     PasswordForgotten,
     PasswordReset,
+    ProviderEntered,
+    ProviderLink,
+    ProviderReturn,
+    ProviderStarted,
     RecoveryCodes,
     SignInOptions,
     TokenResponse,
@@ -48,6 +52,15 @@ from app.services.account_mail import AccountTokens
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
 from app.services.auth_throttle import LoginThrottle
+from app.services.identity_provider import (
+    STATE_SECONDS,
+    IdentityProvider,
+    LinkedLogins,
+    Trip,
+    provider_name,
+    returning,
+    seal_trip,
+)
 from app.services.message_channels import channel_state, mail_is_on
 from app.services.organization_service import (
     InvitationAcceptance,
@@ -58,6 +71,10 @@ from app.services.organization_service import (
 from app.services.session_revocation import SessionRevocationService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+PROVIDER_COOKIE = "prescripta_provider"
+PROVIDER_PATH = f"{settings.api_prefix}/auth/provider"
+ProviderCookie = Annotated[str | None, Cookie(alias=PROVIDER_COOKIE)]
 
 
 def _reject_if_locked(throttle: LoginThrottle, email: str) -> None:
@@ -160,7 +177,11 @@ def login(payload: LoginRequest, db: DbSession, response: Response) -> TokenResp
 
 @router.get("/options", response_model=SignInOptions)
 def sign_in_options() -> SignInOptions:
-    return SignInOptions(mail=channel_state(Channel.EMAIL), password_recovery=mail_is_on())
+    return SignInOptions(
+        mail=channel_state(Channel.EMAIL),
+        password_recovery=mail_is_on(),
+        provider=provider_name(),
+    )
 
 
 @router.post("/password/forgotten", status_code=status.HTTP_204_NO_CONTENT)
@@ -193,6 +214,112 @@ def ask_to_confirm_email(current_user: CurrentUser, db: DbSession) -> None:
 @router.post("/email/confirm", status_code=status.HTTP_204_NO_CONTENT)
 def confirm_email(payload: MailedToken, db: DbSession) -> None:
     AccountTokens(db).confirm_email(payload.token)
+
+
+# Conta externa ---------------------------------------------------------------------------------
+
+
+def _remember(response: Response, trip: Trip) -> None:
+    response.set_cookie(
+        PROVIDER_COOKIE,
+        seal_trip(trip),
+        max_age=STATE_SECONDS,
+        path=PROVIDER_PATH,
+        httponly=True,
+        secure=not is_local_environment(settings.environment),
+        samesite="lax",
+    )
+
+
+@router.post("/provider/start", response_model=ProviderStarted)
+def start_provider(response: Response) -> ProviderStarted:
+    url, trip = IdentityProvider().start("enter")
+    _remember(response, trip)
+    return ProviderStarted(authorize_url=url)
+
+
+@router.post("/provider/finish", response_model=ProviderEntered)
+def finish_provider(
+    payload: ProviderReturn, db: DbSession, response: Response, sealed: ProviderCookie = None
+) -> ProviderEntered:
+    login = IdentityProvider().finish(returning(sealed, "enter", payload.state), payload.code)
+    user = _owner_of(db, login)
+    if user.identity.mfa_enabled:
+        _remember(response, Trip(purpose="mfa", login=login))
+        return ProviderEntered(mfa_required=True)
+    response.delete_cookie(PROVIDER_COOKIE, path=PROVIDER_PATH)
+    return ProviderEntered(session=_enter(db, response, user))
+
+
+@router.post("/provider/mfa", response_model=ProviderEntered)
+def finish_provider_mfa(
+    payload: MfaCode, db: DbSession, response: Response, sealed: ProviderCookie = None
+) -> ProviderEntered:
+    """O provedor já disse quem é. Falta o segundo fator, que continua sendo o desta conta."""
+
+    user = _owner_of(db, returning(sealed, "mfa").login)
+    throttle = LoginThrottle(db)
+    _reject_if_locked(throttle, user.email)
+    if not AccountSecurityService(db).accept_code(user, payload.code):
+        throttle.failure(user.email, reason="invalid_mfa", institution_id=user.institution_id)
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "mfa_invalid", "message": "Código incorreto ou expirado."},
+        )
+    response.delete_cookie(PROVIDER_COOKIE, path=PROVIDER_PATH)
+    return ProviderEntered(session=_enter(db, response, user))
+
+
+def _owner_of(db: Session, login: str) -> UserModel:
+    identity = LinkedLogins(db).owner(login)
+    user = next(filter(_usable, UserRepository(db).memberships(identity)), None)
+    if user is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Usuário inativo.")
+    act_for_institution(db, user.institution_id)
+    return user
+
+
+@router.get("/provider/link", response_model=ProviderLink)
+def read_provider_link(current_user: CurrentUser, db: DbSession) -> ProviderLink:
+    found = LinkedLogins(db).of(current_user) if provider_name() else None
+    return ProviderLink(
+        provider=provider_name(),
+        linked=found is not None,
+        linked_at=found.created_at if found else None,
+        last_used_at=found.last_used_at if found else None,
+    )
+
+
+@router.post("/provider/link/start", response_model=ProviderStarted)
+def start_provider_link(
+    payload: PasswordConfirmation, current_user: CurrentUser, db: DbSession, response: Response
+) -> ProviderStarted:
+    confirm_identity(db, current_user, payload.password)
+    url, trip = IdentityProvider().start("link", current_user.id)
+    _remember(response, trip)
+    return ProviderStarted(authorize_url=url)
+
+
+@router.post("/provider/link/finish", status_code=status.HTTP_204_NO_CONTENT)
+def finish_provider_link(
+    payload: ProviderReturn,
+    current_user: CurrentUser,
+    db: DbSession,
+    response: Response,
+    sealed: ProviderCookie = None,
+) -> None:
+    trip = returning(sealed, "link", payload.state, current_user.id)
+    LinkedLogins(db).link(current_user, IdentityProvider().finish(trip, payload.code))
+    response.delete_cookie(PROVIDER_COOKIE, path=PROVIDER_PATH)
+
+
+@router.post("/provider/link/remove", status_code=status.HTTP_204_NO_CONTENT)
+def remove_provider_link(
+    payload: PasswordConfirmation, current_user: CurrentUser, db: DbSession
+) -> None:
+    confirm_identity(db, current_user, payload.password)
+    LinkedLogins(db).remove(current_user)
 
 
 # Organizações da pessoa ------------------------------------------------------------------------

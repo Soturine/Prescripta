@@ -1716,7 +1716,9 @@
     "auth_password_reset": "Created a new password from the e-mail",
     "auth_email_confirmed": "Confirmed the e-mail address",
     "calendar_feed_created": "Created a calendar address",
-    "calendar_feed_removed": "Turned off the calendar address"
+    "calendar_feed_removed": "Turned off the calendar address",
+    "auth_provider_linked": "Linked the external account",
+    "auth_provider_unlinked": "Unlinked the external account"
   },
   "capabilities": {
     "dashboard_view": "View dashboard",

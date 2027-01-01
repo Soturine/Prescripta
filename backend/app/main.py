@@ -86,6 +86,7 @@ from app.services.ai_settings import AIConfigurationError, AISettingsService
 from app.services.billing_providers import ProviderUnavailable
 from app.services.clinical_record_service import RecordError
 from app.services.clinical_snapshot import SnapshotIntegrityError
+from app.services.identity_provider import ProviderProblem
 
 logger = logging.getLogger(__name__)
 
@@ -319,10 +320,23 @@ def connection_rule(_request: Request, exc: ConnectionProblem) -> JSONResponse:
     )
 
 
+_PROVIDER_ERRORS = {
+    "provider_off": status.HTTP_404_NOT_FOUND,
+    "provider_refused": status.HTTP_502_BAD_GATEWAY,
+    "login_not_linked": status.HTTP_403_FORBIDDEN,
+}
 _SMART_ERRORS = {
     "issuer_unknown": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "server_refused": status.HTTP_502_BAD_GATEWAY,
 }
+
+
+@app.exception_handler(ProviderProblem)
+def provider_rule(_request: Request, exc: ProviderProblem) -> JSONResponse:
+    return JSONResponse(
+        {"detail": {"code": exc.code, "message": str(exc)}},
+        status_code=_PROVIDER_ERRORS.get(exc.code, status.HTTP_409_CONFLICT),
+    )
 
 
 @app.exception_handler(SmartProblem)

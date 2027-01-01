@@ -78,6 +78,14 @@ class Settings:
     # Servidor de e-mail: `smtp://usuario:senha@servidor:587` ou `smtps://...`. Vazio: nada sai.
     mail_url: str = field(default=os.getenv("PRESCRIPTA_MAIL_URL", ""), repr=False)
     mail_from: str = os.getenv("PRESCRIPTA_MAIL_FROM", "")
+    # Conta externa para a equipe entrar (OpenID Connect). Sem emissor, a opção não existe.
+    oidc_issuer: str = os.getenv("PRESCRIPTA_OIDC_ISSUER", "")
+    oidc_client_id: str = os.getenv("PRESCRIPTA_OIDC_CLIENT_ID", "")
+    oidc_client_secret: str = field(
+        default=os.getenv("PRESCRIPTA_OIDC_CLIENT_SECRET", ""), repr=False
+    )
+    # O nome no botão, como "Conta da rede".
+    oidc_name: str = os.getenv("PRESCRIPTA_OIDC_NAME", "")
     # Assina os avisos de entrega do canal. Vazio: nenhum aviso é aceito.
     message_webhook_secret: str = os.getenv("PRESCRIPTA_MESSAGE_WEBHOOK_SECRET", "")
     # Quem cobra a assinatura: `simulated` ou `off`. Vazio: simulador só em ambiente local.
@@ -169,6 +177,13 @@ def validate_runtime_settings(app_settings: Settings) -> None:
             errors.append("PRESCRIPTA_MAIL_FROM precisa ser o e-mail de quem envia")
         if not app_settings.public_url:
             errors.append("PRESCRIPTA_PUBLIC_URL é necessário para os endereços dos e-mails")
+    if app_settings.oidc_issuer:
+        if not app_settings.oidc_issuer.startswith("https://"):
+            errors.append("PRESCRIPTA_OIDC_ISSUER precisa ser um endereço https")
+        if not app_settings.oidc_client_id:
+            errors.append("PRESCRIPTA_OIDC_CLIENT_ID é necessário com um emissor")
+        if not app_settings.public_url:
+            errors.append("PRESCRIPTA_PUBLIC_URL é necessário para voltar da conta externa")
     if errors:
         raise UnsafeRuntimeConfiguration(
             "Configuração insegura para ambiente não local: " + "; ".join(errors)

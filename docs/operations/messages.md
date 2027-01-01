@@ -1,6 +1,6 @@
-# Mensagens do portal
+# E-mails e avisos
 
-A API grava os avisos em uma caixa de saída. Este comando envia o que está nela:
+A API grava o que há para enviar em uma caixa de saída. Este comando envia:
 
 ```bash
 cd backend
@@ -8,35 +8,79 @@ python -m app.cli.messages              # envia uma vez e termina
 python -m app.cli.messages --every 60   # repete a cada 60 segundos, até ser parado
 ```
 
-Use o mesmo endereço de banco da aplicação. Dois processos ao mesmo tempo não repetem envio. Organização suspensa ou sem
-o módulo do portal é pulada. A administração também pode processar os avisos da própria organização em
-**Agenda → Configuração → Lembretes**.
+No Compose, ele é o serviço `messages`:
 
-Hoje o único canal é um simulador: nada sai da máquina. Por isso o Compose não inicia este comando.
+```bash
+docker compose --profile mail up -d
+```
 
-## Configuração
+Use o mesmo endereço de banco da aplicação. Dois processos ao mesmo tempo não repetem envio. A administração também pode
+processar os avisos da própria organização em **Agenda → Configuração → Lembretes**.
+
+## O que é enviado
+
+| Mensagem | Para quem | Quando |
+| --- | --- | --- |
+| Convite da equipe | Quem foi convidado | Ao convidar. Vale sete dias |
+| Senha nova da equipe | Quem pediu na tela de entrada | Vale uma hora e uma vez |
+| Confirmação de e-mail | Quem pediu em **Minha conta** | Vale um dia e uma vez |
+| Convite e avisos do portal | O paciente ou responsável | Convite, senha nova, horários, mensagens e documentos |
+
+O texto sai em português, inglês ou espanhol, conforme o país e o idioma da organização. Nenhuma mensagem traz dado
+clínico: ela diz que há algo para ver e leva à tela de entrada.
+
+## Como ligar
 
 | Variável | Para que serve |
 | --- | --- |
-| `PRESCRIPTA_PUBLIC_URL` | Endereço público da interface, usado no link de senha nova. Fora do ambiente local, precisa ser `https`. Vazio: usa a primeira origem de `PRESCRIPTA_CORS_ORIGINS` |
+| `PRESCRIPTA_MAIL_URL` | `smtp://usuario:senha@servidor:587` ou `smtps://usuario:senha@servidor:465` |
+| `PRESCRIPTA_MAIL_FROM` | E-mail de quem envia, como `avisos@clinica.exemplo` |
+| `PRESCRIPTA_PUBLIC_URL` | Endereço público da interface, usado nos endereços dos e-mails |
 | `PRESCRIPTA_MESSAGE_WEBHOOK_SECRET` | Assina a confirmação de entrega. Ao menos 32 bytes. Vazio: toda confirmação é recusada |
 
-## O que acontece com cada aviso
+Fora do ambiente local a API não inicia se faltar o remetente ou o endereço público, e o envio por `smtp://` exige
+STARTTLS com certificado válido. Caracteres especiais na senha precisam do código de URL: `@` vira `%40`.
+
+| Ambiente | `PRESCRIPTA_MAIL_URL` | O que acontece |
+| --- | --- | --- |
+| Local | vazio | O envio é simulado, e a tela diz isso |
+| Local | preenchido | O e-mail sai de verdade |
+| Fora do local | vazio | Não há e-mail. O convite aparece como endereço para copiar, e a senha nova é com a administração |
+| Fora do local | preenchido | O e-mail sai de verdade |
+
+SMS e WhatsApp continuam só simulados. Fora do ambiente local eles não são oferecidos.
+
+### Ver os e-mails sem enviar nada
+
+```bash
+PRESCRIPTA_MAIL_URL=smtp://mailbox:1025 PRESCRIPTA_MAIL_FROM=avisos@prescripta.test \
+  docker compose --profile mail --profile mailbox up -d
+```
+
+A caixa de correio abre em `http://localhost:8025`, só nesta máquina, e é apagada quando o serviço para.
+
+## O que acontece com cada mensagem
 
 | Situação | Significado |
 | --- | --- |
 | Na fila | Espera a hora, o fim do silêncio ou uma nova tentativa |
-| Aceito pelo canal | O canal recebeu. Ainda não há confirmação de entrega |
+| Aceito pelo canal | O servidor de e-mail recebeu. Ainda não há confirmação de entrega |
 | Entregue | O canal confirmou |
-| Não saiu | Acabaram as cinco tentativas, passaram três dias ou o endereço não existe |
+| Não saiu | Acabaram as tentativas, o prazo passou ou o endereço não existe |
 | Descartado | A pessoa desligou o canal, perdeu o acesso, ou o assunto deixou de valer, como um horário que mudou |
+
+Uma falha de rede no fim do envio pode repetir a mensagem. O `Message-ID` é o mesmo, e a maioria dos servidores descarta
+a repetida.
 
 **Tentar de novo** aparece para o que não saiu. Endereço inexistente não tem nova tentativa. Telefone, a pessoa troca no
 portal. E-mail é o login: a recepção encerra o acesso e convida de novo.
 
+O SMTP aceita a mensagem e não conta se ela chegou à caixa da pessoa. Devoluções chegam ao remetente, e o Prescripta não
+as lê.
+
 ## Confirmação de entrega
 
-O fornecedor chama `POST /api/messages/receipts` com o corpo
+Um fornecedor que confirma entregas chama `POST /api/messages/receipts` com o corpo
 `{"event_id": "...", "message_ref": "...", "status": "delivered"}`. O estado pode ser `delivered`, `failed` ou
 `invalid_address`. Dois cabeçalhos são obrigatórios:
 
@@ -45,17 +89,12 @@ O fornecedor chama `POST /api/messages/receipts` com o corpo
 
 Assinatura errada ou com mais de cinco minutos recebe 401. O mesmo `event_id` só conta uma vez.
 
-## Antes de ligar um canal real
+## Antes de enviar a pessoas reais
 
-O adaptador é uma classe com um método, `send`, em `backend/app/services/message_channels.py`. Escrever a classe é a
-parte fácil. Antes disso são necessários:
+Ligar o servidor é uma variável. Antes disso, quem opera precisa de:
 
-1. contrato com fornecedor que ofereça API oficial, e papéis de controlador e operador definidos;
-2. credencial em cofre, nunca no banco nem no repositório;
-3. repasse da chave de idempotência do Prescripta, para o fornecedor não repetir envio;
-4. prova de posse do e-mail e do telefone, que o sistema ainda não faz;
-5. modelo de mensagem aprovado, no caso do WhatsApp, e descadastro no próprio SMS;
-6. texto revisado por quem responde pela privacidade da clínica;
-7. teste com aparelhos da própria equipe, limite de envio e alerta de custo;
-8. retirada do aviso de que os envios são simulados, que hoje aparece ao paciente em **Conta** e em **Senha nova**
-   (`portal.messages.simulated` e `portal.forgot.simulated` nos catálogos).
+1. domínio próprio com SPF, DKIM e DMARC, para o e-mail não cair no lixo nem ser imitado;
+2. contrato com o fornecedor do servidor, com papéis de controlador e operador definidos;
+3. senha do servidor em cofre, nunca no repositório;
+4. textos revisados por quem responde pela privacidade da clínica;
+5. teste com endereços da própria equipe, limite de envio e alguém que leia as devoluções.

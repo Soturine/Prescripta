@@ -50,6 +50,12 @@ services:
       PRESCRIPTA_BILLING_PROVIDER: ${PRESCRIPTA_BILLING_PROVIDER:-}
       PRESCRIPTA_METRICS_TOKEN: ${PRESCRIPTA_METRICS_TOKEN:-}
       PRESCRIPTA_WEBHOOK_HOSTS: ${PRESCRIPTA_WEBHOOK_HOSTS:-}
+      PRESCRIPTA_MAIL_URL: ${PRESCRIPTA_MAIL_URL:-}
+      PRESCRIPTA_MAIL_FROM: ${PRESCRIPTA_MAIL_FROM:-}
+      PRESCRIPTA_OIDC_ISSUER: ${PRESCRIPTA_OIDC_ISSUER:-}
+      PRESCRIPTA_OIDC_CLIENT_ID: ${PRESCRIPTA_OIDC_CLIENT_ID:-}
+      PRESCRIPTA_OIDC_CLIENT_SECRET: ${PRESCRIPTA_OIDC_CLIENT_SECRET:-}
+      PRESCRIPTA_OIDC_NAME: ${PRESCRIPTA_OIDC_NAME:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,7 +102,7 @@ services:
     cpus: 1.5
 
   # Entrega os avisos aos sistemas conectados: docker compose --profile webhooks up -d
-  webhooks:
+  webhooks: &worker
     profiles: [webhooks]
     build:
       context: .
@@ -125,6 +131,34 @@ services:
     security_opt:
       - no-new-privileges:true
     mem_limit: 512m
+
+  # Envia os convites, as senhas novas e os avisos do portal: docker compose --profile mail up -d
+  messages:
+    <<: *worker
+    profiles: [mail]
+    command: ["python", "-m", "app.cli.messages", "--every", "60"]
+
+  # Caixa de correio só desta máquina, para ver os e-mails sem enviar nada a ninguém:
+  #   PRESCRIPTA_MAIL_URL=smtp://mailbox:1025 docker compose --profile mail --profile mailbox up -d
+  mailbox:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: [mailbox]
+    user: "65534:65534"
+    environment:
+      MP_DATABASE: /tmp/mailpit.db
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports:
+      - "127.0.0.1:${PRESCRIPTA_MAILBOX_PORT:-8025}:8025"
+    networks:
+      - app
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
 
   frontend:
     build:

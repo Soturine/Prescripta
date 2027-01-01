@@ -33,6 +33,7 @@ from app.domain.messaging import Channel, MessageStatus, retry_at
 from app.domain.organization import OrganizationError
 from app.services.account_security import AccountSecurityService
 from app.services.audit_service import AuditService
+from app.services.identity_provider import LinkedLogins
 from app.services.message_channels import (
     InvalidAddress,
     Outgoing,
@@ -304,6 +305,8 @@ class AccountTokens:
         identity.email_confirmed_at = identity.email_confirmed_at or datetime.now(UTC)
         # O segundo fator continua: quem só tem acesso à caixa de entrada não entra na conta.
         AccountSecurityService(self.db).end_sessions(member)
+        # Quem recupera a conta pode estar tirando dela quem entrou e ligou a própria entrada.
+        LinkedLogins(self.db).remove(member)
         self._audit(member, "auth.password_reset")
 
     def confirm_email(self, token: str) -> None:

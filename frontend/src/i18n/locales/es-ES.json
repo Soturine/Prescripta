@@ -1716,7 +1716,9 @@
     "auth_password_reset": "Creó una contraseña nueva desde el correo",
     "auth_email_confirmed": "Confirmó el correo",
     "calendar_feed_created": "Creó una dirección de calendario",
-    "calendar_feed_removed": "Desactivó la dirección de calendario"
+    "calendar_feed_removed": "Desactivó la dirección de calendario",
+    "auth_provider_linked": "Vinculó la cuenta externa",
+    "auth_provider_unlinked": "Desvinculó la cuenta externa"
   },
   "capabilities": {
     "dashboard_view": "Ver el panel",

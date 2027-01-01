@@ -1716,7 +1716,9 @@
     "auth_password_reset": "Criou senha nova pelo e-mail",
     "auth_email_confirmed": "Confirmou o e-mail",
     "calendar_feed_created": "Criou um endereço de calendário",
-    "calendar_feed_removed": "Desligou o endereço de calendário"
+    "calendar_feed_removed": "Desligou o endereço de calendário",
+    "auth_provider_linked": "Ligou a conta externa",
+    "auth_provider_unlinked": "Desligou a conta externa"
   },
   "capabilities": {
     "dashboard_view": "Ver dashboard",
