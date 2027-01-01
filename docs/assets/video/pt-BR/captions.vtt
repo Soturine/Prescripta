@@ -1,0 +1,306 @@
+WEBVTT
+Language: pt-BR
+
+00:00:00.450 --> 00:00:03.603
+Este é o Prescripta:
+um sistema aberto para clínicas
+
+00:00:03.670 --> 00:00:06.560
+em que várias profissões
+cuidam das mesmas pessoas.
+
+00:00:07.051 --> 00:00:08.661
+É um projeto educacional.
+
+00:00:08.851 --> 00:00:13.621
+Não passou por validação clínica, e tudo
+o que você vai ver usa pessoas inventadas.
+
+00:00:14.750 --> 00:00:17.080
+Você não precisa instalar
+nada para conhecer.
+
+00:00:17.353 --> 00:00:19.603
+A demonstração roda inteira
+no seu navegador,
+
+00:00:19.670 --> 00:00:22.940
+em três idiomas, com tema claro ou escuro.
+
+00:00:23.186 --> 00:00:25.819
+Cada botão entra
+com uma função da clínica,
+
+00:00:25.886 --> 00:00:28.536
+e os roteiros mostram
+o caminho passo a passo.
+
+00:00:28.848 --> 00:00:32.498
+Vamos acompanhar um dia,
+com uma paciente fictícia: a Ana.
+
+00:00:33.550 --> 00:00:36.500
+Do telefone, a Ana entra
+no portal da clínica.
+
+00:00:36.690 --> 00:00:40.120
+Ali ficam os horários dela e os
+documentos que a equipe liberou.
+
+00:00:40.358 --> 00:00:44.208
+Ela escolhe o atendimento,
+um horário livre, e envia o pedido.
+
+00:00:44.358 --> 00:00:46.968
+O horário fica guardado
+até a clínica responder.
+
+00:00:47.410 --> 00:00:49.320
+O portal nunca abre o prontuário.
+
+00:00:49.510 --> 00:00:53.620
+Ela vê só o que foi liberado,
+e a equipe pode retirar quando precisar.
+
+00:00:54.550 --> 00:00:57.080
+Na recepção, a agenda
+do dia já está aberta:
+
+00:00:57.170 --> 00:01:00.040
+quem vem, quem chegou,
+e com qual profissional.
+
+00:01:00.344 --> 00:01:02.674
+Os pedidos feitos no portal chegam aqui.
+
+00:01:02.884 --> 00:01:06.714
+Com um clique o horário é aprovado,
+e o histórico mostra o que aconteceu.
+
+00:01:07.137 --> 00:01:09.567
+Marcar um horário
+não dá acesso ao prontuário.
+
+00:01:10.017 --> 00:01:13.267
+Para isso, é preciso ter vínculo
+de cuidado com a pessoa.
+
+00:01:14.383 --> 00:01:17.377
+Cada profissão escreve
+no próprio modelo de registro.
+
+00:01:17.443 --> 00:01:20.493
+Este é o da fisioterapia,
+com dor, função e plano.
+
+00:01:20.818 --> 00:01:23.368
+Depois de assinado, o texto não muda mais.
+
+00:01:23.678 --> 00:01:25.692
+Se houver erro, a correção fica ao lado,
+
+00:01:25.758 --> 00:01:29.188
+com o motivo,
+e as duas versões continuam visíveis.
+
+00:01:30.350 --> 00:01:32.180
+A Ana trouxe um laudo antigo.
+
+00:01:32.450 --> 00:01:35.220
+O médico anexa o arquivo,
+e o sistema lê o texto.
+
+00:01:36.942 --> 00:01:39.115
+Ele separa possíveis alergias e remédios,
+
+00:01:39.182 --> 00:01:42.592
+e mostra a frase e a página
+de onde cada item saiu.
+
+00:01:42.822 --> 00:01:45.772
+A diabetes é da mãe,
+então fica fora da lista.
+
+00:01:46.102 --> 00:01:47.952
+Nada entra sozinho na ficha.
+
+00:01:48.222 --> 00:01:52.792
+O médico aceita a alergia, e o que ele
+não marcou fica registrado como rejeitado.
+
+00:01:53.783 --> 00:01:55.213
+Agora, a prescrição.
+
+00:01:55.423 --> 00:01:59.593
+O médico escolhe a Ana, a Novalgina,
+e informa dose, frequência e via.
+
+00:02:01.486 --> 00:02:03.196
+A prescrição foi bloqueada.
+
+00:02:03.406 --> 00:02:07.936
+A Ana tem alergia registrada a dipirona,
+que é o princípio ativo da Novalgina.
+
+00:02:08.216 --> 00:02:09.850
+Quem decide é uma regra fixa,
+
+00:02:09.916 --> 00:02:12.806
+que dá sempre a mesma
+resposta para os mesmos dados.
+
+00:02:13.176 --> 00:02:17.106
+A inteligência artificial pode explicar,
+mas nunca muda o resultado.
+
+00:02:17.514 --> 00:02:19.744
+E quando falta informação, ele avisa.
+
+00:02:20.014 --> 00:02:23.284
+Para o Carlos, o sistema responde
+que não há dados suficientes,
+
+00:02:23.394 --> 00:02:25.244
+em vez de arriscar uma conclusão.
+
+00:02:26.750 --> 00:02:29.420
+A farmácia confere
+o caso por conta própria,
+
+00:02:29.490 --> 00:02:33.440
+registra uma intervenção,
+e espera a resposta de quem prescreveu.
+
+00:02:33.648 --> 00:02:38.498
+No catálogo, cada medicamento mostra de
+onde veio o dado e se alguém já revisou.
+
+00:02:38.708 --> 00:02:41.218
+O que falta revisar aparece como pendente.
+
+00:02:41.525 --> 00:02:46.535
+Dados de outros sistemas podem chegar no
+padrão FHIR, e são aceitos item por item.
+
+00:02:46.910 --> 00:02:51.280
+E o estoque controla luvas,
+gaze e outros insumos por lote e validade.
+
+00:02:52.317 --> 00:02:55.467
+De volta à recepção,
+o atendimento vira cobrança.
+
+00:02:55.717 --> 00:02:58.607
+O recebimento é anotado,
+e o saldo da Ana zera.
+
+00:02:58.868 --> 00:03:02.621
+Nada se apaga do histórico:
+uma correção entra como linha nova.
+
+00:03:02.688 --> 00:03:06.078
+E o Prescripta só anota o que foi pago,
+não movimenta dinheiro.
+
+00:03:07.317 --> 00:03:10.547
+Esta psicóloga trabalha
+em duas clínicas com a mesma conta.
+
+00:03:10.817 --> 00:03:14.367
+Ao trocar, mudam os pacientes,
+a agenda e as permissões.
+
+00:03:15.450 --> 00:03:19.900
+Na administração ficam a equipe,
+os módulos ligados e os limites do plano.
+
+00:03:20.250 --> 00:03:22.740
+Administrar o sistema
+não dá acesso clínico.
+
+00:03:22.971 --> 00:03:25.961
+A inteligência artificial
+externa vem desligada.
+
+00:03:26.071 --> 00:03:29.641
+Mesmo sem ela,
+tudo o que você viu continua funcionando.
+
+00:03:30.617 --> 00:03:33.030
+Para quem pesquisa,
+há estudos com protocolo,
+
+00:03:33.097 --> 00:03:36.547
+coorte e análise, feitos
+só com dados sintéticos.
+
+00:03:36.837 --> 00:03:39.607
+Os resultados são exploratórios
+e não provam causa.
+
+00:03:40.717 --> 00:03:43.307
+A auditoria guarda
+quem fez o quê, e quando.
+
+00:03:45.182 --> 00:03:47.595
+O relatório sai com um
+código de verificação,
+
+00:03:47.662 --> 00:03:50.632
+que permite conferir
+se o arquivo foi alterado.
+
+00:03:51.583 --> 00:03:53.693
+Por dentro, o caminho é sempre o mesmo.
+
+00:03:54.103 --> 00:03:58.573
+A tela fala com a API, e a API chama
+os serviços, onde moram as regras.
+
+00:03:58.845 --> 00:04:01.695
+O banco de dados confere
+a clínica em cada linha.
+
+00:04:01.945 --> 00:04:05.455
+Se o programa esquecer um filtro,
+ele não entrega dados de outra.
+
+00:04:05.742 --> 00:04:10.232
+A decisão volta junto com a evidência
+que a sustenta, e pode virar relatório.
+
+00:04:10.562 --> 00:04:14.452
+A inteligência artificial fica ao lado:
+explica, mas não decide.
+
+00:04:15.650 --> 00:04:20.263
+Uma versão só é publicada depois
+de passar por milhares de testes: regras,
+
+00:04:20.330 --> 00:04:24.760
+telas, acessibilidade, segurança
+e percursos completos no navegador.
+
+00:04:25.042 --> 00:04:28.952
+O projeto também põe à prova
+as ferramentas de qualidade que usa.
+
+00:04:29.162 --> 00:04:33.412
+Quando acha um defeito nelas, propõe
+a correção no repositório de origem.
+
+00:04:34.383 --> 00:04:38.033
+Para usar no seu computador,
+baixe o projeto e inicie com o Docker.
+
+00:04:38.263 --> 00:04:41.053
+O guia explica cada passo,
+também sem Docker.
+
+00:04:41.366 --> 00:04:44.476
+Não use dados reais,
+e não decida um tratamento por aqui.
+
+00:04:44.686 --> 00:04:47.476
+Explore, questione,
+e conte o que encontrou.
