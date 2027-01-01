@@ -75,7 +75,7 @@ Em vez de perguntar a toda hora se algo mudou, o outro sistema pode ser avisado.
 
 | Aviso | Quando sai | A conexão precisa do escopo |
 | --- | --- | --- |
-| `patient.changed` | Mudou nome, nascimento ou uma lista que a conexão pode ler | `user/Patient.rs` |
+| `patient.changed` | Entrou um paciente, ou mudou nome, nascimento, alergias, condições, medicamentos em uso ou a confirmação de que não há | `user/Patient.rs` |
 | `import.reviewed` | Uma pessoa aceitou ou recusou um envio desta conexão | `import/Bundle.c` |
 | `connection.test` | A administração pediu um teste | Nenhum |
 
@@ -98,7 +98,7 @@ tentativas por cerca de dois dias. Depois disso, ou com a resposta 410, os aviso
 o que falhou nos últimos sete dias sai de novo. Redirecionamento conta como falha.
 
 Trocar o endereço cria outro segredo e descarta o que estava na fila. Trocar só os avisos mantém o segredo. Para trocar só o segredo,
-retire os avisos e ligue de novo. O histórico de envios some depois de 30 dias.
+retire os avisos e ligue de novo. Aviso que espera mais de sete dias não sai mais. O histórico de envios some depois de 30 dias.
 
 ## Ver funcionando
 

@@ -127,6 +127,25 @@ As decisões estão nas ADR 028 a 049 em [decisões](../../architecture/decision
 | Clínica brasileira com catálogo oficial e revisão | Já existia | Importação da DCB, da v1.3.1 |
 | Sistema externo simulado | Entregue | `frontend/e2e/connections.spec.ts` |
 
+## v1.9.0: pedido e entrega
+
+| Pedido | Situação | Onde está |
+| --- | --- | --- |
+| Página instalável, de 320 a 1440 px | Entregue | `installable.spec.ts` e `omnichannel.spec.ts`, com sete larguras |
+| Decisão sobre Expo, Tauri e offline | Entregue | ADR 051, com valor e custo de cada um |
+| Sem dado de saúde no navegador nem sessão em `localStorage` | Entregue | `installable.spec.ts` lista tudo o que fica guardado |
+| Nenhuma decisão com dado velho | Entregue | Sem rede, nenhuma ação sai, nem depois. ADR 052 |
+| Perda de rede, nova tentativa, atualização e limpeza | Entregue | Os mesmos testes, mais `network.test.tsx` |
+| API, pacotes com contrato, capacidades e avisos assinados | Entregue | [Estender o Prescripta](../../interoperability/extending.md) |
+| Biblioteca cliente (SDK) | Não feito | O OpenAPI gera em qualquer linguagem. Uma nossa seria mais um contrato para manter |
+| Pacotes por especialidade | Entregue o formato e um exemplo | Conteúdo clínico pronto depende de revisão por profissional |
+| Busca por comandos, com permissões | Entregue | Ctrl+K |
+| Início por função e preferências | Entregue | Quadro **Ainda hoje**. Filtro e busca nunca são lembrados |
+| Notificações | Só dentro do sistema | Aviso no aparelho passaria por terceiros |
+| Atalhos de uma tecla | Não feito | Atrapalham leitor de tela e comando de voz (WCAG 2.1.4) |
+| Recepção e paciente no telefone, clínica no computador | Entregue | `omnichannel.spec.ts` e `patient-portal.spec.ts` |
+| Aparelho físico | Não testado | Só telas e toque simulados |
+
 ## O que esta evidência não prova
 
 Não houve revisão clínica, teste de invasão independente nem avaliação jurídica. Os planos são exemplos e não têm preço.

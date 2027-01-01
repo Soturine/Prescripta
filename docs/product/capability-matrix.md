@@ -1,7 +1,7 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.8.0.
+Estado do código na versão 1.9.0.
 
 **Como ler o estado**
 

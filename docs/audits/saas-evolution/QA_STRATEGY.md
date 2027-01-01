@@ -19,6 +19,9 @@
 | A regra brasileira libera algo em outro país? | Mesmo caso em organização do Brasil e da Espanha, com resultado favorável recusado na segunda |
 | O horário sobrevive à mudança de hora? | Série de sessões em Madri que atravessa outubro, conferida em hora local |
 | A cópia cifrada volta de verdade? | Ensaio em Qualification: copia, altera um byte, tenta senha errada, restaura em outro banco e compara linhas e políticas |
+| O aplicativo instalado guarda algo de saúde? | Lista tudo o que o navegador mantém depois de usar o sistema: cache, armazenamento local e bancos |
+| Uma ação sai sem a pessoa ver? | Rede desligada no meio, pedido contado, rede religada e nova contagem |
+| Um sistema de fora atrapalha os outros? | Servidor que responde bytes crus: cabeçalho inválido, conta-gotas, sem resposta, tamanho errado |
 | Os testes percebem um erro? | Cada proteção é quebrada em cópia descartável. Quebra não percebida vira teste |
 
 Um teste passa a valer depois de falhar pelo motivo certo. O PostgreSQL roda a suíte inteira com o usuário comum da

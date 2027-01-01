@@ -6,7 +6,7 @@ Há duas formas de acrescentar algo sem alterar o código. Nenhuma delas roda c�
 | --- | --- | --- |
 | Formulários da minha especialidade | [Pacote de modelos](#pacote-de-modelos) | A administração publica cada um |
 | Ler pacientes, enviar dados ou ser avisado | [Conexão](connecting.md) | A pessoa pede, a administração aprova |
-| Conferir ou sugerir algo antes da assinatura | [CDS Hooks](connecting.md) | A mesma conexão, com o escopo próprio |
+| Conferir no Prescripta uma prescrição feita em outro sistema | [CDS Hooks](connecting.md) | A mesma conexão, com o escopo próprio |
 
 ## Pacote de modelos
 
@@ -40,8 +40,8 @@ Há duas formas de acrescentar algo sem alterar o código. Nenhuma delas roda c�
 ```
 
 O pacote entra em **Modelos de registro > Pacotes de modelos**. Ou entra inteiro, ou não entra. Tudo chega como rascunho: nada vale para
-os atendimentos até alguém da administração ler e publicar. Prazo de guarda que venha no pacote é uma proposta do autor, não uma
-orientação legal.
+os atendimentos até alguém da administração ler e publicar. O pacote não leva prazo de guarda, e um arquivo com esse campo é
+recusado: quem decide o prazo é a organização que recebe.
 
 Para criar um, monte os modelos na tela e use **Exportar modelos**. O arquivo não traz nenhum registro de paciente.
 [Este exemplo](../../examples/packs/nutrition-first-visit.json) é conferido pelos testes.

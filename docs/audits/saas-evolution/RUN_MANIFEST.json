@@ -492,6 +492,102 @@
    "class": "AGENT_LED_METHOD",
    "target": "a830599",
    "findings": 14
+  },
+  {
+   "id": "V19-SQLITE",
+   "tool": "pytest com SQLite",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "a0ae450",
+   "passed": 1941,
+   "failed": 0,
+   "skipped": 48
+  },
+  {
+   "id": "V19-PG",
+   "tool": "pytest com PostgreSQL 18.7",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "a0ae450; a correção de 3473efd entrou durante a rodada",
+   "passed": 1978,
+   "failed": 0,
+   "skipped": 11
+  },
+  {
+   "id": "V19-AFTER",
+   "tool": "pytest nos dois bancos, só o que a primeira rodada não cobria",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "3473efd",
+   "passed": "11 testes de leitura digitalizada, pulados por falta do modelo na cópia de trabalho, e 3 de prazo de envio",
+   "failed": 0
+  },
+  {
+   "id": "V19-UI",
+   "tool": "vitest",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "3473efd, com a correção de EXT-22",
+   "passed": 346,
+   "failed": 0
+  },
+  {
+   "id": "V19-E2E",
+   "tool": "Playwright com axe",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "a0ae450",
+   "passed": 84,
+   "failed": 1,
+   "skipped": 4,
+   "failure": "Dois testes marcavam a mesma paciente na mesma hora. Corrigido em c8cff3c; os nove testes dos dois arquivos foram repetidos e passaram"
+  },
+  {
+   "id": "V19-DEMO",
+   "tool": "Playwright na demonstração do navegador, só Chromium",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "c8cff3c",
+   "passed": 7,
+   "failed": 0,
+   "failure": "Firefox e WebKit não estão instalados nesta máquina. A CI roda os três"
+  },
+  {
+   "id": "V19-AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "sha": "80fdc5d",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.8.0"
+  },
+  {
+   "id": "V19-CR",
+   "tool": "cosmic_ray",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "modules": {
+    "webhook.py": [
+     148,
+     110
+    ]
+   },
+   "planned": 148,
+   "detected": 110,
+   "survived_configured_limits": 38
+  },
+  {
+   "id": "V19-DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "duplication": 134,
+    "complexity": 98,
+    "unreferenced": 25,
+    "other": 3
+   }
+  },
+  {
+   "id": "V19-NEG",
+   "tool": "pytest e vitest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "target": "a0ae450",
+   "controls": 69,
+   "detected_first": 61,
+   "detected": 69,
+   "details": "negative-controls.json"
   }
  ],
  "rebuilt_commits": {

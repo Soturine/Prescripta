@@ -1,6 +1,9 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, com a v1.7.0 publicada e a v1.8.0 em validação no ramo `feat/international`. Para quem for continuar o trabalho, pessoa ou agente.
+Atualizado em 2026-12-31, com a v1.8.0 publicada e a v1.9.0 em validação no ramo `feat/mobile-extensibility`. Para quem for
+continuar o trabalho, pessoa ou agente.
+
+A v1.8.0 saiu do commit `659ae2bb610e4db62690e707c8f9f46dddc3c9c9`, com a execução 53073054656 de Qualification.
 
 ## Estado
 
@@ -10,8 +13,8 @@ Atualizado em 2026-12-31, com a v1.7.0 publicada e a v1.8.0 em validação no ra
 | v1.5.0: prontuário por profissão e agenda avançada | Concluída. [Pedido e entrega](README.md) |
 | v1.6.0: portal do paciente e comunicação | Concluída. [Pedido e entrega](README.md) |
 | v1.7.0: financeiro, assinatura simulada e estoque | Concluída. [Pedido e entrega](README.md) |
-| v1.8.0: outros países, outros sistemas e implantação | Código pronto, em validação. [Pedido e entrega](README.md) |
-| v1.9.0: celular, PWA e extensões | Começou no ramo `feat/mobile-extensibility`: avisos assinados, instalação e busca rápida |
+| v1.8.0: outros países, outros sistemas e implantação | Concluída. [Pedido e entrega](README.md) |
+| v1.9.0: celular, PWA e extensões | Código pronto, em validação no ramo `feat/mobile-extensibility`. [Pedido e entrega](README.md) |
 | v2.0.0: consolidação | Não começou |
 
 ## Como o isolamento funciona
@@ -81,11 +84,33 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
   e o que chega por importação passa pelas mesmas regras, em `_as_typed`.
 - Na CI, passo com `| tee` precisa de `shell: bash` escrito. Sem isso, a falha do primeiro comando se perde.
 
-## O que começar na v1.9.0
+## Como o aplicativo, os avisos e os pacotes funcionam
 
-Celular e extensões: instalação como aplicativo sem guardar dado de saúde no aparelho, decisão sobre aplicativo nativo, avisos
-assinados para outros sistemas e jornada de recepção e paciente no telefone. As conexões da v1.8.0 são a base das extensões.
-Reler o mandato antes de começar.
+- `sw.js` guarda só a página que diz que não há conexão. Não acrescente nada ali, nem leitura da API. `installable.spec.ts` lista
+  tudo o que o navegador mantém.
+- Ação pedida sem rede falha na hora, pela configuração de `network.ts`. Não use `networkMode` que espere a volta. ADR 052.
+- Tela nova que mostra erro no lugar do conteúdo usa `nothingToShow`, de `network.ts`. Rede caída mantém o que já foi lido;
+  recusa do servidor tira da tela.
+- Aviso para outro sistema nasce na mesma transação da mudança, em `_queue`, e sai em outro processo, `app.cli.webhooks`. O envio
+  acontece fora de qualquer transação, e o acesso é conferido de novo na hora de sair.
+- Evento novo entra em `WebhookEvent` e declara o escopo em `SCOPE_FOR`; a permissão vem de `NEEDS`, das
+  conexões. O aviso leva referência, nunca dado.
+- Em `outbound_http.py`, `status_only=True` tem prazo total e não lê o corpo da resposta.
+- Pacote de modelos é dado, nunca código. Campo novo passa pela mesma conferência do editor de modelos. ADR 053.
+
+## O que começar na v2.0.0
+
+Reler o mandato antes. É consolidação, não tela nova:
+
+- ensaio de atualização desde a v1.3.1, com registros, cópia e restauração;
+- código sem uso: adaptadores e portas FHIR antigos, `TimelineEventCreate`, `MockHospitalAdapter` e `CovariateDefinitionModel`.
+  Conferir cada um antes de apagar;
+- tabela de ambientes locais repetida em `safe_url.py` e `config.py`;
+- resposta 500 não tratada sai sem cabeçalho CORS, e a interface a mostra como falha de rede;
+- com SQLite, a API devolve alguns horários sem fuso. A interface já os lê como UTC; falta a própria API escrever o fuso;
+- a tela de auditoria mostra códigos internos em Status, Recurso e Marcadores, e não diz quem entrou;
+- matriz por implantação, perfil e país, com prova por teste ou commit;
+- relatório final com os dez itens da seção 8.
 
 ## Pendências que dependem de alguém
 

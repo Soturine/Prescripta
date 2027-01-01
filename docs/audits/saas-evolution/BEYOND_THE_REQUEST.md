@@ -22,6 +22,11 @@ completa de defeitos, com o teste de cada um, em [achados](FINDINGS.md).
 | INT-18 | Um cliente podia encher a memória do servidor com métodos inventados | v1.8.0 |
 | INT-19 | Quem trabalha sozinho não conseguia marcar a própria sessão | v1.8.0 |
 | INT-24 | Partes da tela com rolagem não recebiam o teclado, e um campo não tinha nome para leitor de tela | v1.8.0 |
+| EXT-01 | O que era pedido sem conexão saía sozinho quando a rede voltava, até assinatura | v1.9.0 |
+| EXT-02 e EXT-03 | A queda de rede apagava a tela com o texto digitado, ou dizia que a pessoa não tinha acesso | v1.9.0 |
+| EXT-04 | Uma tela que não carregava deixava a página em branco | v1.9.0 |
+| EXT-05 | Arquivos da interface sem cabeçalho de segurança, e um deles velho por sete dias após atualizar | v1.9.0 |
+| EXT-06 | O teclado perdia o lugar ao fechar qualquer janela | v1.9.0 |
 
 ## Lacunas do pedido que foram preenchidas
 
@@ -32,6 +37,7 @@ completa de defeitos, com o teste de cada um, em [achados](FINDINGS.md).
 | Duas pessoas no mesmo telefone, no portal | A aba antiga não age pela conta que entrou depois (v1.6.0) |
 | Falta de pagamento e acesso ao prontuário | Leitura e exportação nunca são bloqueadas (v1.7.0) |
 | O que uma conexão faz quando a pessoa sai da equipe | Ela para junto, porque age em nome da pessoa (v1.8.0) |
+| Dois avisos sobre o mesmo paciente, ou um sistema que não responde | Só o mais novo sai, e quem não responde não atrasa os outros (v1.9.0) |
 | Voltar para a versão anterior | Cada migração recusa a volta quando ela perderia dados ou segurança |
 | Provar que os testes percebem erros | Cada proteção é quebrada de propósito em uma cópia. Está em [controles negativos](negative-controls.json) |
 
@@ -42,6 +48,10 @@ completa de defeitos, com o teste de cada um, em [achados](FINDINGS.md).
 | Portas para RNDS, TISS, HL7 v2 e DICOM | Nenhuma interface vazia. Seria desenhada sem a especificação do parceiro e pareceria pronta |
 | Traduzir PDFs e mensagens das regras | Mensagens, sim. Regras e relatórios, não: uma frase de segurança mal traduzida muda de sentido |
 | Storage S3 | Não. Traria outra permissão, outra cópia e outra exclusão para manter em acordo com o banco |
+| Aplicativo nativo com Expo ou Tauri | Não. A página instalável atende; loja e assinatura exigem contas e aparelhos ([ADR 051](../../architecture/decisions.md)) |
+| Uso sem conexão | Só uma página que explica. Dado de saúde no aparelho continuaria valendo depois de um acesso retirado |
+| Plugin com código | Não. Extensão é arquivo de modelos ou outro sistema ([ADR 053](../../architecture/decisions.md)) |
+| Notificação no aparelho | Não. O texto passaria pelo serviço do fabricante e apareceria na tela bloqueada |
 | OIDC | Adiado. Exige um provedor real para testar |
 | Assinatura e mensagens reais | Só simuladas, sem credencial nem dinheiro |
 

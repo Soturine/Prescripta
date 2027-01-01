@@ -1,6 +1,6 @@
 # Limitações conhecidas
 
-Válidas para o código 1.8.0. Uma função demonstrativa aprovada em testes não está validada para uso
+Válidas para o código 1.9.0. Uma função demonstrativa aprovada em testes não está validada para uso
 clínico.
 
 ## Uso e enquadramento
@@ -71,7 +71,7 @@ clínico.
 ## Extensões e avisos
 
 - Pacote de modelos não é assinado: o arquivo vale o que vale quem o enviou. Tudo entra como rascunho por isso.
-- Aviso a outro sistema pode chegar mais de uma vez e fora de ordem. Não foi testado com produto de terceiros.
+- Aviso a outro sistema pode chegar mais de uma vez e fora de ordem, e não sai se esperar mais de sete dias. Não foi testado com produto de terceiros.
 
 ## Financeiro, assinatura e estoque
 
