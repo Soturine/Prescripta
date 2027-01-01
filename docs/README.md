@@ -58,7 +58,7 @@ ser usado em atendimento real.
   [estender sem alterar o código](interoperability/extending.md), [arquitetura](interoperability/architecture.md),
   [FHIR delimitado](interoperability/fhir-mapping.md),
   [reconciliação](interoperability/clinical-reconciliation.md) e
-  [OMOP parcial](architecture/terminology-and-omop-v091.md)
+  [OMOP parcial](architecture/terminology-and-omop.md)
 
 ## Desenvolver
 

@@ -93,7 +93,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | --- | --- | --- | --- |
 | Estudo, coorte, atrito, qualidade e pacote | Disponível | Somente dados sintéticos | E2E `research-rwe.spec.ts` |
 | PSM e IPTW | Experimental | Sem conclusão causal | `test_causal_reference_v093.py` |
-| OMOP CDM 5.4 | Parcial | DQD, Achilles e ATLAS não executados | [OMOP](../architecture/terminology-and-omop-v091.md) |
+| OMOP CDM 5.4 | Parcial | DQD, Achilles e ATLAS não executados | [OMOP](../architecture/terminology-and-omop.md) |
 | Pergunta em linguagem natural para SQL | Desligada | Visões agregadas; execução humana | [desenho de segurança](../ai/natural-language-analytics-security-design.md) |
 
 ## Plataforma

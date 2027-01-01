@@ -1,6 +1,6 @@
-# Terminologia governada e adaptador OMOP v0.9.1
+# Terminologia governada e adaptador OMOP
 
-Consultado em 2026-08-11. Este documento separa contrato implementado, conteúdo fornecido pelo
+Fontes consultadas em 2026-08-11. Este documento separa contrato implementado, conteúdo fornecido pelo
 operador e compatibilidade externa ainda não demonstrada.
 
 ## Decisão arquitetural
@@ -18,7 +18,7 @@ completas de vocabulário, suporte, custos, provedores ou localização.
 
 ## Fontes primárias e licença
 
-| Sistema | Uso no v0.9.1 | Limite explícito | Fonte oficial |
+| Sistema | Uso | Limite explícito | Fonte oficial |
 | --- | --- | --- | --- |
 | OMOP CDM | contrato parcial v5.4; referência corrente v5.4.2 | não é CDM completo nem certificação | [OHDSI CommonDataModel v5.4.2](https://github.com/OHDSI/CommonDataModel/releases/tag/v5.4.2) |
 | Standardized Vocabularies | metadados e subset fornecido pelo operador | Athena/full tables não são empacotados | [The Book of OHDSI — Standardized Vocabularies](https://ohdsi.github.io/TheBookOfOhdsi/StandardizedVocabularies.html) |
@@ -31,22 +31,17 @@ completas de vocabulário, suporte, custos, provedores ou localização.
 Nenhum conteúdo completo/licenciado desses sistemas entra em seed, teste ou release. Fixtures de
 teste são pequenas, explicitamente sintéticas e não afirmam representar identificadores oficiais.
 
-## Migração e rollback
+## Uso
 
-1. Executar Alembic `d4b7c91a2e30` após backup.
-2. Cadastrar a fonte e o release com licença/checksum antes do upload.
-3. Importar somente CSV/ZIP-CSV autorizado; ZIP rejeita traversal, tipos inesperados e expansão
-   excessiva.
-4. Propor e revisar mappings com usuários distintos.
-5. Gerar preview antes de exportar; comparar manifest e métricas.
-
-O downgrade remove as novas tabelas e colunas v0.9.1. Isso perde registros terminológicos/exports;
-por isso rollback de schema requer backup e janela explícita. Pacotes v0.9.0 existentes permanecem
-imutáveis.
+1. Cadastrar a fonte e a release com licença e checksum antes do envio.
+2. Importar só CSV ou ZIP de CSV autorizado. ZIP com caminho suspeito, tipo inesperado ou expansão excessiva é
+   recusado.
+3. Propor e revisar mapeamentos com usuários distintos.
+4. Gerar a prévia antes de exportar e comparar manifesto e métricas.
 
 ## Compatibilidade externa
 
-| Alvo | Estado v0.9.1 |
+| Alvo | Estado |
 | --- | --- |
 | OMOP CDM 5.4 | adaptador parcial, sete tabelas |
 | Athena/full vocabulary | loader de subset controlado, não bundle completo |

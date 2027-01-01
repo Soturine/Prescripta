@@ -1,4 +1,4 @@
-# FHIR Mapping Demonstrativo
+# Mapeamento FHIR na importação
 
 O importador reconhece um subconjunto educacional de FHIR Bundle JSON.
 
@@ -22,7 +22,8 @@ Cada recurso vira `ClinicalSourceRecord` com:
 - `confidence`: confiança aproximada.
 - `record_type`: tipo interno.
 
-O mapeamento não é FHIR completo e não substitui validação institucional.
+O mapeamento não é FHIR completo e não substitui validação institucional. FHIR não tem campo único para os dados
+ocupacionais do perfil funcional, então eles são preenchidos no próprio Prescripta.
 
 ## O que a origem afirma
 

@@ -6,7 +6,7 @@ Decisão: risco, bloqueio, dose crítica e recomendação final são calculados 
 
 ## ADR 002 — PostgreSQL operacional, SQLite local
 
-Decisão: PostgreSQL é o alvo da stack reprodutível e de ambientes não locais. SQLite reduz dependências no desenvolvimento demonstrativo, mas é rejeitado em produção.
+Decisão: PostgreSQL é o alvo da stack reprodutível e de ambientes não locais, com o esquema criado por uma única migração Alembic; as próximas partem dela. SQLite reduz dependências no desenvolvimento demonstrativo, mas é rejeitado em produção. Nele, as tabelas vêm dos modelos, e um arquivo de outra versão é recusado, não convertido.
 
 ## ADR 003 — Frontend sem regra clínica
 
@@ -14,7 +14,7 @@ Decisão: React coleta entradas e apresenta valores canônicos do backend. Local
 
 ## ADR 004 — Autorização e sessão no backend
 
-Decisão: o backend combina capacidades, instituição, relação/purpose e escopo por objeto. Sessão usa cookie HttpOnly; as decisões históricas de “sem autenticação” e token em `localStorage` foram superadas.
+Decisão: o backend combina capacidades, instituição, relação/purpose e escopo por objeto. Sessão usa cookie HttpOnly; o frontend não guarda token.
 
 ## ADR 005 — Snapshots e unidade de trabalho
 
@@ -38,35 +38,29 @@ Decisão: lockfiles, installs exatos, Actions por SHA, inspeção de install scr
 
 ## ADR 010 — Composição do risco agregado por idade (proposta, pendente de revisão clínica)
 
-Contexto: até a v1.0.0, `RiskEngine` elevava o nível agregado em +1 para idade ≥ 65 (podendo chegar a
-`critico`/`bloqueado`), mas o orquestrador — caminho da checagem e do CDS — recalculava o máximo dos
-achados e descartava a elevação. No próprio motor, acrescentar `ELDERLY_CAUTION` recalculava o
-máximo e **reduzia** `critico` para `alto` (comportamento não monotônico). Tabela de 18 cenários
-(idade 64/65/70 × risco base baixo/moderado/alto × cautela) registrada
-na auditoria de novembro de 2026 (PRE-01), guardada na tag v1.9.0.
+Contexto: se motor, orquestrador e alternativas compõem o nível agregado cada um a seu modo, o mesmo
+paciente recebe respostas diferentes, e acrescentar um achado pode até reduzir o nível.
 
 Decisão: uma única função, `compose_risk_level`, usada por motor, orquestrador e alternativas. É
 monotônica (acrescentar achado nunca reduz o nível) e aplica +1 nível por idade com **teto `alto`**
 (`AGE_ELEVATION_CEILING`). Idade isolada não gera bloqueio: `critico` exige achado crítico próprio.
 
-Efeito observável: no caminho principal, idosos sem achados passam de `baixo` para `moderado` e com
-base `moderado` passam a `alto` (mais conservador que o comportamento anterior do orquestrador). No
-caminho de alternativas, base `alto` + idade deixa de virar `critico/bloqueado`.
+Efeito observável: idoso sem achados recebe `moderado`; com base `moderado`, recebe `alto`; com base
+`alto`, continua em `alto`.
 
 Severidade de achado × nível agregado: o card `AGE_RISK` tem severidade própria `baixo` e descreve que
 eleva o agregado; `highest_severity`/`risk_level` é o **nível agregado** e pode ser maior que todos os
 cards. A UI não deve inferir o agregado a partir dos cards.
 
-Status: decisão de engenharia para remover divergência e não monotonicidade; **não é política clínica
+Status: decisão de engenharia para evitar divergência entre caminhos; **não é política clínica
 validada**. O teto é uma constante revisável. Critérios para revisão por especialista: se idade isolada
 deve poder bloquear; se o +1 deve depender de comorbidades, função renal ou classe do fármaco; como
 `ELDERLY_CAUTION` interage com o +1. Regras demonstrativas, sem uso assistencial.
 
 ## ADR 011 — Alternativas são candidatos para revisão, não substituições
 
-Contexto: alternativas eram avaliadas pelo `RiskEngine` isolado, sem Dose Intelligence, psicotrópicos,
-política do prescritor ou cobertura, e com a **dose do medicamento original** aplicada ao candidato;
-podiam aparecer como `liberado` (selo verde).
+Contexto: aplicar a dose do medicamento original ao candidato, ou avaliá-lo só pelas regras de risco, faria uma
+alternativa parecer liberada sem ter sido avaliada.
 
 Decisão: cada candidato passa pelo mesmo orquestrador em modo `include_dose=False`: checagens
 dependentes de dose são puladas e a dose vira dado ausente (decisão `insufficient_data`, nunca
@@ -77,18 +71,16 @@ desempate por nome e id; no máximo quatro candidatos, buscados no catálogo int
 
 ## ADR 012 — O orquestrador é a única autoridade de decisão
 
-Contexto: `RiskEngine.evaluate` devolvia `status`, `recommendation` e `human_review_required` além dos
-alertas. Ninguém usava esses campos fora do módulo (auditoria 2026-11, NEW-25), e um mutante que
-liberava risco alto ali sobrevivia à suíte inteira. Eram duas respostas para a mesma pergunta.
+Contexto: um status calculado também pelo motor de regras seria uma segunda resposta para a mesma pergunta.
 
-Decisão: toda decisão exibida, gravada ou auditada vem do `ClinicalDecisionOrchestrator`. Na 1.3.0 os
-campos sem uso saíram: `RiskEngine.evaluate` devolve só os alertas das regras e o resumo de dose.
+Decisão: toda decisão exibida, gravada ou auditada vem do `ClinicalDecisionOrchestrator`.
+`RiskEngine.evaluate` devolve só os alertas das regras e o resumo de dose.
 
-Consequências: não existe um segundo status para divergir. O contrato da API não mudou.
+Consequências: não existe um segundo status para divergir.
 
 ## ADR 013 — Agenda como porta de entrada, não como ERP
 
-Contexto: clínicas trabalham a partir da agenda, e o Prescripta começava direto no prontuário. Os
+Contexto: clínicas trabalham a partir da agenda, não do prontuário. Os
 produtos de mercado juntam agenda, cobrança, convênio e telemedicina.
 
 Decisão: um módulo de agenda completo e pequeno, no mesmo monólito, que reutiliza instituição,
@@ -96,9 +88,8 @@ usuários e pacientes. Agendamento e atendimento são entidades separadas. A rec
 sem capacidade clínica. O atendimento cria um vínculo assistencial de até 12 horas pelo mesmo
 mecanismo de episódio que já existia, em vez de uma segunda regra de acesso.
 
-Consequências: financeiro, TISS, nota fiscal, estoque e telemedicina continuam fora. O módulo não
-escreve prescrição, linha do tempo clínica nem dados de pesquisa. Usuários criados antes da 1.2.0 não
-recebem as novas capacidades sozinhos; a administração precisa concedê-las.
+Consequências: o módulo não escreve prescrição, linha do tempo clínica nem dados de pesquisa. Convênio
+(TISS), nota fiscal e telemedicina ficam fora. Financeiro e estoque são módulos próprios (ADR 042).
 
 ## ADR 014 — O banco impede a dupla reserva
 
@@ -121,8 +112,8 @@ trazem modelos e binários que multiplicariam a imagem.
 Decisão: pypdf (BSD), em um processo filho com tempo, memória e CPU limitados. Página sem texto é
 declarada como pendente de OCR, nunca ignorada.
 
-Consequências: sem OCR e sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`. A leitura de imagem veio
-depois, em um segundo processo (ADR 036).
+Consequências: sem tabelas complexas. Trocar o leitor muda só `pdf_text_worker.py`. A leitura de imagem roda em um
+segundo processo (ADR 036).
 
 ## ADR 016 — O arquivo original fica no banco
 
@@ -136,8 +127,8 @@ volume justificar, um armazenamento de objetos entra pelo serviço de ingestão,
 
 ## ADR 017 — Contexto de paciente não sai para IA externa
 
-Contexto: a auditoria encontrou quatro caminhos que enviavam contexto clínico a provedor externo
-depois de uma pseudonimização por expressão regular. Pseudonimizar não é anonimizar.
+Contexto: pseudonimizar por expressão regular não é anonimizar, e contexto clínico enviado a um provedor
+externo não volta.
 
 Decisão: toda chamada externa passa por um único gateway e declara a classe do dado. Conteúdo sensível
 é negado antes de abrir conexão. O caminho permitido é um provedor local autorizado ou o texto
@@ -148,9 +139,8 @@ públicas e resultados agregados de pesquisa continuam podendo usar provedor ext
 
 ## ADR 018 — Nomes de substâncias resolvidos nos dois lados
 
-Contexto: a alergia "amoxicilina" não encontrava o produto "Amoxicilina tri-hidratada + clavulanato",
-porque a comparação era feita por texto. O lado do paciente já resolvia marcas e classes; o do
-medicamento prescrito, não.
+Contexto: comparando texto, a alergia "amoxicilina" não encontra o produto "Amoxicilina tri-hidratada +
+clavulanato".
 
 Decisão: um único resolvedor transforma marca, sal, combinação, nome em inglês e classe em substâncias
 do catálogo, para o paciente e para o produto. Um termo que não é reconhecido vira
@@ -161,18 +151,15 @@ Consequências: mais checagens terminam em dados insuficientes. É o lado certo 
 
 ## ADR 019 — Isolamento por instituição na linha
 
-Estado: a parte sobre *Row-Level Security* foi revista no ADR 023. O escopo por linha na aplicação continua.
+Contexto: várias organizações usam o mesmo banco, e nem todo registro, como execução de protocolo e evento de
+auditoria, tem coluna própria de instituição.
 
-Contexto: registros antigos, como execuções de protocolo e eventos de auditoria, não têm coluna de
-instituição. A revisão encontrou leituras entre instituições por esse motivo.
+Decisão: um banco com escopo por linha na aplicação. Registro sem coluna de instituição pertence à de quem o
+criou. Um teste percorre todas as operações `GET` da API como médico, administração e auditoria de
+outra instituição e falha se o nome de um paciente aparecer. O banco acrescenta uma segunda barreira (ADR 023 e
+ADR 029).
 
-Decisão: manter um banco com escopo por linha. Registro sem instituição pertence à instituição de quem
-o criou. Um teste percorre todas as operações `GET` da API como médico, administração e auditoria de
-outra instituição e falha se o nome de um paciente aparecer.
-
-Alternativas: *Row-Level Security* daria uma segunda barreira, mas exige um papel de banco sem posse
-das tabelas e contexto por conexão; sem isso seria decorativa. Um banco por cliente isola melhor e
-custa mais para operar. As duas opções devem ser revistas antes de hospedar clientes reais.
+Alternativa: um banco por cliente isola melhor e custa mais para operar.
 
 ## ADR 020 — Segundo fator e sessões na conta da própria pessoa
 
@@ -186,18 +173,15 @@ esquema esperado, e é o que o Compose usa para liberar tráfego.
 
 ## ADR 021 — Ler um relatório não emite um relatório
 
-Contexto: abrir um PDF por `GET` chamava IA e gravava um novo registro de relatório a cada leitura.
+Contexto: se abrir um PDF chamasse IA e gravasse uma emissão, cada leitura mudaria o histórico.
 
 Decisão: `GET` devolve o conteúdo sem IA e sem gravação. `POST` emite: compõe a narrativa quando
 permitido, grava hash e autoria, e repetir o pedido sobre o mesmo conteúdo devolve a emissão já feita.
 
-Consequências: clientes que dependiam do `GET` para registrar emissão precisam usar `POST`.
-
 ## ADR 022 — A configuração de IA pertence a quem opera a instalação
 
-Contexto: a chave, o provedor e o modelo de IA valem para a instalação inteira, mas a administração de
-qualquer instituição podia trocá-los. Consultar a lista de modelos também disparava chamada externa a
-partir de um perfil de leitura.
+Contexto: a chave, o provedor e o modelo de IA valem para a instalação inteira. A administração de uma
+clínica não pode trocá-los para as outras.
 
 Decisão: só a instituição operadora (`PRESCRIPTA_PLATFORM_INSTITUTION_ID`) grava, apaga, testa ou
 ativa. As demais veem o estado e não veem a chave. Ler a configuração não chama provedor.
@@ -207,32 +191,21 @@ a pena quando houver mais de um operador real.
 
 ## ADR 023 — Segunda barreira entre instituições no PostgreSQL
 
-Estado: o alcance foi ampliado no ADR 029. O mecanismo descrito aqui continua.
+Contexto: um filtro esquecido na aplicação expõe dados de outra instituição. O PostgreSQL pode recusar isso
+sozinho, mas só para um usuário que não seja dono das tabelas.
 
-Contexto: um filtro esquecido na aplicação expõe dados de outra instituição. Nesta versão a revisão
-achou um caso real: uma importação podia apontar para o paciente de outra instituição, ler o cadastro
-e gravar nele. O PostgreSQL pode recusar isso sozinho, mas só para um usuário que não seja dono das
-tabelas.
-
-Decisão: piloto em 18 tabelas com dados de paciente. A migração cria políticas que comparam cada linha
-com a instituição declarada na transação. O valor vale só até o fim da transação, então a conexão volta
+Decisão: a migração cria políticas que comparam cada linha com a instituição declarada na transação. O ADR 029 diz
+quais tabelas elas alcançam. O valor vale só até o fim da transação, então a conexão volta
 limpa ao pool. `python -m app.cli.database` migra como dono e cria o usuário `prescripta_app`, sem posse
 das tabelas, que a API usa. `/api/readiness` mostra se a barreira está ativa, e a aplicação avisa na
 partida quando está conectada como dono.
 
-Limites: a autorização da aplicação continua sendo a primeira barreira. O SQLite não tem políticas. Sete
-tabelas ligadas a paciente ainda não têm: acesso de emergência, atribuições de episódio, participação em
-equipe, convites de agendamento, consentimentos, auditoria de integração e concessões de acesso. Tabelas
-filhas sem coluna de paciente e as visões de pesquisa também ficam de fora. Um teste falha se surgir
-tabela nova de paciente sem política nem justificativa. Quem controla o dono do banco ignora as políticas.
-
-Reverter: conectar a API com o usuário dono desliga a barreira sem migração. `alembic downgrade` remove
-as políticas.
+Limites: a autorização da aplicação continua sendo a primeira barreira. O SQLite não tem políticas. Quem controla o dono do banco
+ignora as políticas, e conectar a API com ele desliga a barreira.
 
 ## ADR 024 — "Não informado" é um estado próprio
 
-Contexto: campos sim ou não começavam em "não", e "sem doença renal conhecida" disparava o alerta renal.
-O mesmo dado ausente significava coisas diferentes no motor, no relatório e na tela.
+Contexto: um campo sim ou não que começa em "não" transforma falta de resposta em ausência de doença.
 
 Decisão: cada campo clínico tem um de quatro estados: presente, ausente confirmado, desconhecido ou em
 conflito. `app/domain/clinical_state.py` é a única classificação, usada por regras, contexto, relatório,
@@ -242,13 +215,11 @@ presente até ser resolvido.
 Na importação, registro descartado, encerrado ou suspenso na origem não entra como dado atual, e "não há
 nenhum" só vale depois que uma pessoa aceita aquele item.
 
-Consequências: `hypertension` e `diabetes` aceitam `null` na API. A migração não adivinha: todo "não"
-antigo nesses dois campos, que era o valor padrão, virou desconhecido e precisa ser perguntado.
+Consequências: `hypertension` e `diabetes` aceitam `null` na API, que quer dizer desconhecido.
 
 ## ADR 025 — Um contrato de API no Git, comparado com a última release
 
-Contexto: cada release guardava uma cópia completa do OpenAPI, 39 mil linhas, e o comparador reconhecia
-quatro tipos de quebra.
+Contexto: uma cópia completa do OpenAPI por release acrescenta dezenas de milhares de linhas repetidas ao Git.
 
 Decisão: o repositório guarda só o contrato atual. A comparação lê o da última tag, reprova qualquer
 diferença que não seja um acréscimo compatível e exige motivo escrito para cada exceção. O arquivo
@@ -263,7 +234,7 @@ Decisão: o operador baixa a planilha e a importa por `python -m app.cli.dcb`. A
 entra, sai e muda de nome, guarda o hash do arquivo e só passa a valer quando o operador a ativa. A
 versão anterior pode voltar. Nome sem correspondência única continua sem código, para revisão.
 
-Atualização de 31/12/2026: a planilha da IN 473/2026 foi obtida pelo operador e importada. Ela traz CAS
+Em 31/12/2026 a planilha da IN 473/2026 foi obtida pelo operador e importada. Ela traz CAS
 convertidos em data pelo Excel e alguns inválidos. O importador lê o arquivo original, conserta só o que o
 dígito verificador confirma, deixa o resto em branco e relata. A leitura usa a biblioteca padrão, com limite
 de tamanho e sem DTD, para não acrescentar dependência.
@@ -285,12 +256,11 @@ demonstração não prova segurança nem desempenho. Detalhes em `docs/product/b
 
 ## ADR 028 — Organização, pessoa e vínculo são três coisas
 
-Contexto: a instituição era só um texto repetido nas tabelas. Não tinha cadastro, estado nem plano, e um e-mail só
-existia em uma delas. Quem trabalha em duas clínicas precisava de dois e-mails.
+Contexto: quem trabalha em duas clínicas é uma pessoa só, com um e-mail e uma senha, e papéis diferentes em cada uma.
 
 Decisão: `institutions` guarda o cadastro. `identities` é a pessoa que entra: e-mail único, senha e segundo fator.
-`users` passa a ser o vínculo dela com uma organização, com papel, permissões e autoria próprios. Os números antigos
-não mudam: prontuário e auditoria continuam apontando para `users`. A sessão vale para um vínculo. Trocar de
+`users` é o vínculo dela com uma organização, com papel, permissões e autoria próprios; prontuário e auditoria apontam
+para ele. A sessão vale para um vínculo. Trocar de
 organização confere o vínculo no servidor, encerra a sessão atual e abre outra.
 
 Banco: um só para todas, com políticas por linha (ADR 029). Um banco por organização multiplicaria migração, cópia e
@@ -301,7 +271,7 @@ Consequências:
 - Conta que já existe entra em outra organização por convite, com a própria senha e o segundo fator. A administração
   não define senha nem remove o segundo fator de quem também trabalha em outro lugar.
 - Conta criada pela administração nasce com uma senha que outra pessoa conhece. Ela só entra em outra organização
-  depois de trocá-la, e a troca encerra todas as sessões. As contas da 1.3.1 estão nesse caso.
+  depois de trocá-la, e a troca encerra todas as sessões.
 - O convite vale 7 dias e uma vez; o banco guarda só o hash do código. Nenhum e-mail é enviado, então receber o
   endereço é a única prova de posse daquele e-mail.
 - Organização, pessoa jurídica, unidade de atendimento e vínculo com o paciente continuam conceitos separados.
@@ -310,8 +280,8 @@ Adiado: login por OIDC. Exige provedor real para testar troca de chaves, víncul
 
 ## ADR 029 — O banco protege tudo o que tem dono
 
-Contexto: o piloto do ADR 023 cobria 18 tabelas. As tabelas ligadas por outra tabela, a auditoria, a pesquisa e os
-próprios usuários dependiam só do filtro da aplicação. A visão de pesquisa ainda lia com os direitos do dono.
+Contexto: proteger só as tabelas com coluna de paciente deixaria de fora tabelas filhas, auditoria, pesquisa e os
+próprios usuários.
 
 Decisão: toda tabela tem um dono declarado em `app/database/tenant_tables.py`: coluna própria, registro de origem,
 pessoa, catálogo comum ou instalação. A mesma lista serve à política do banco, à exportação e à exclusão, e um teste
@@ -320,8 +290,7 @@ falha se surgir tabela sem classificação. Sem organização declarada na trans
 Antes de saber quem entrou, a sessão só alcança a linha que o pedido prova conhecer: o e-mail digitado, o vínculo do
 token assinado ou o convite do código recebido.
 
-O catálogo de medicamentos e seus tetos de dose valem para todas as organizações. Antes, a administração de qualquer
-uma podia mudá-los para todas. Agora só a organização operadora grava, na aplicação e no banco.
+O catálogo de medicamentos e seus tetos de dose valem para todas as organizações. Só a organização operadora grava, na aplicação e no banco.
 
 Limites:
 
@@ -394,10 +363,9 @@ Limites:
 
 ## ADR 033 — Paciente pode existir sem peso
 
-Contexto: a recepção precisa marcar para quem nunca veio. O cadastro exigia peso, que ela não sabe e não deve perguntar,
-e só a medicina podia cadastrar.
+Contexto: a recepção precisa marcar para quem nunca veio, e não sabe nem deve perguntar o peso.
 
-Decisão: a recepção cadastra nome, nascimento e contato, e não ganha acesso clínico. O peso passa a ser opcional. A
+Decisão: a recepção cadastra nome, nascimento e contato, e não ganha acesso clínico. O peso é opcional. A
 checagem de prescrição recusa o pedido sem peso (`weight_required`) em vez de supor um valor.
 
 ## ADR 034 — Série é um conjunto de agendamentos, não uma regra viva
@@ -414,22 +382,19 @@ mensal ficou fora porque o dia 31 e os feriados exigem uma regra que ninguém pe
 
 ## ADR 035 — A linha do tempo aponta, não copia
 
-Contexto: a linha do tempo antiga lia uma tabela própria, em que documentos e protocolos gravavam um resumo de si mesmos.
-Atendimentos, registros e horários ficavam de fora. A ordem era a de gravação, então um exame antigo importado hoje
-aparecia como novidade.
+Contexto: uma linha do tempo com tabela própria precisaria de cada área gravando um resumo de si mesma, e um exame antigo
+importado hoje apareceria como novidade.
 
 Decisão: `/care-timeline` junta, na leitura, as tabelas de cada área. Cada item traz a fonte e o identificador. A ordem é
 a do fato; quando a data do fato é desconhecida, o item diz isso. Cada tipo exige a permissão da tela de origem, e a
 resposta lista os tipos que o perfil não lê. Um registro restrito de outra pessoa não aparece nem é mencionado.
 
 Consequência: nada precisa ser sincronizado, e uma correção na fonte vale na hora. A consulta lê todas as fontes do
-paciente antes de paginar, o que serve a prontuários de centenas de itens. A rota `/timeline` continua, marcada como
-obsoleta.
+paciente antes de paginar, o que serve a prontuários de centenas de itens.
 
 ## ADR 036 — Página digitalizada é lida no próprio servidor e conferida número a número
 
-Contexto: a ADR 015 deixou a leitura de imagem de fora por causa do tamanho e da licença dos leitores da época. Laudo
-digitalizado é comum, e copiar à mão também erra. Um serviço externo receberia dado de paciente.
+Contexto: laudo digitalizado é comum, e copiar à mão também erra. Um serviço externo receberia dado de paciente.
 
 Decisão: Tesseract (Apache-2.0) pelo pacote `tesserocr` (MIT), com `pypdfium2` (BSD-3 e Apache-2.0) para desenhar a
 página. Tudo roda em outro processo, sem segredos no ambiente, com limite de tempo, memória e CPU. Os dados de português,
@@ -446,9 +411,8 @@ em [leitura de documentos](../validation/document-reading.md).
 
 ## ADR 037 — Acompanhar entre atendimentos é uma escolha com prazo
 
-Contexto: iniciar o atendimento dá acesso à ficha, e encerrar tira. Ao percorrer um consultório de psicologia do início ao
-fim, a pessoa que atende toda semana perdia a ficha entre uma sessão e outra. Restava pedir uma concessão à administração
-a cada semana ou deixar o atendimento aberto, o que falsearia a agenda.
+Contexto: iniciar o atendimento dá acesso à ficha, e encerrar tira. Quem atende a mesma pessoa toda semana perderia a ficha
+entre uma sessão e outra, ou deixaria o atendimento aberto, o que falsearia a agenda.
 
 Decisão: ao encerrar, o profissional pode continuar acompanhando por até 180 dias; a tela oferece 30, 90 e 180. O padrão
 continua sendo encerrar. O vínculo usa a tabela de equipe que já existe, com as permissões que o atendimento daria e que
@@ -533,9 +497,8 @@ Decisão: tabelas, serviços, telas e permissões separados. `finance.*` é o ca
 `subscription.manage` cuida da assinatura e não abre o financeiro. Quem opera vê plano, valor e estado da assinatura, e
 nunca uma cobrança de paciente. Um lado não consulta o outro. O único ponto comum é a organização.
 
-Consequência: algumas palavras aparecem duas vezes no código. Cada tela diz de qual dinheiro fala. A ADR 013 deixava
-financeiro e estoque fora do escopo. Isso muda para o registro administrativo de um e o controle simples do outro.
-Convênio, nota fiscal e telemedicina continuam fora.
+Consequência: algumas palavras aparecem duas vezes no código. Cada tela diz de qual dinheiro fala. O financeiro é um
+registro administrativo, e o estoque é um controle simples de insumos. Convênio, nota fiscal e telemedicina continuam fora.
 
 ## ADR 043 — O livro da clínica só cresce
 
@@ -662,8 +625,8 @@ Trocar a versão no servidor basta: ninguém fica com uma tela antiga guardada.
 
 ## ADR 052 — Sem conexão, a ação falha na hora
 
-Contexto: a biblioteca de dados da interface guardava em memória o que fosse pedido sem conexão e enviava quando a rede voltasse. A
-pessoa podia já estar em outra tela, com outro paciente, quando a assinatura ou o cancelamento saísse.
+Contexto: guardar o pedido feito sem conexão e enviá-lo quando a rede voltar faria uma assinatura ou um cancelamento sair com a
+pessoa já em outra tela, com outro paciente.
 
 Decisão: o pedido sempre tenta e falha. A tela diz que não deu, mantém o que foi digitado e espera a pessoa pedir de novo. Ao voltar a
 rede, o que está aberto é relido. Falha de rede nunca é mostrada como falta de permissão, e recusa do servidor tira o dado da tela.

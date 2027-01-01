@@ -1,32 +1,20 @@
-# Auditoria Avançada
+# Auditoria
 
-A v0.8.0 amplia a auditoria para cobrir relatórios e exportações.
+A tela `/audit` filtra eventos, abre o detalhe com [linha do tempo](decision-timeline.md) e evidências e exporta JSON, CSV e
+PDF. A exportação é ela mesma auditada.
 
-Filtros:
+Filtros: usuário, perfil, paciente, medicamento, princípio ativo, tipo de evento, risco, status, severidade, provedor e modelo
+de IA, fallback, fonte, jurisdição, período e texto livre.
 
-- usuário;
-- perfil;
-- paciente;
-- medicamento;
-- princípio ativo;
-- tipo de evento;
-- risco;
-- status;
-- severidade;
-- provider e modelo de IA;
-- fallback;
-- fonte;
-- jurisdição;
-- data inicial e final;
-- texto livre.
+## Exemplos de eventos
 
-A tela `/audit` permite filtrar, limpar filtros, exportar JSON, exportar CSV,
-gerar PDF e abrir detalhe de evento com timeline e evidências.
+| Assunto | Ações |
+| --- | --- |
+| Prescrição | `prescription.alert_fired` |
+| Relatório e exportação | `report.generated`, `report.pdf_downloaded`, `export.json`, `export.csv` |
+| Orientação de medicamento | `medication_counseling.generate`, `medication_counseling.review` |
+| Perfil funcional | `patient.functional_profile.update` |
+| Reconciliação | `clinical_reconciliation.item.accepted`, `clinical_reconciliation.item.rejected` |
 
-Eventos novos:
-
-- `prescription.alert_fired`;
-- `report.generated`;
-- `report.pdf_downloaded`;
-- `export.json`;
-- `export.csv`.
+Evento não guarda senha, chave, código de acesso nem conteúdo de registro restrito. Quem vê e exporta a auditoria está na
+[matriz de autorização](../security/authorization-matrix.csv).
