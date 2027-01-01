@@ -22,7 +22,7 @@ enfermagem atendem as mesmas pessoas. Ele junta agenda, registros de atendimento
 alguém receita um remédio, confere alergia, dose e interação, mostra a regra usada e avisa se falta informação.
 
 <p align="center">
-  <a href="https://soturine.github.io/Prescripta/#video"><img src="docs/assets/readme/pt-BR/video.jpg" width="760" alt="Vídeo narrado: um dia na clínica, com uma prescrição bloqueada por alergia"></a>
+  <a href="https://soturine.github.io/Prescripta/#video"><img src="docs/assets/readme/pt-BR/video.webp" width="760" alt="Vídeo narrado: um dia na clínica, com uma prescrição bloqueada por alergia"></a>
 </p>
 
 <p align="center">

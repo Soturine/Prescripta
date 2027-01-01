@@ -22,7 +22,7 @@ enfermería atienden a las mismas personas. Reúne agenda, registros de visitas,
 alguien prescribe un medicamento, comprueba alergia, dosis e interacción, muestra la regla usada y avisa si falta información.
 
 <p align="center">
-  <a href="https://soturine.github.io/Prescripta/es/#video"><img src="docs/assets/readme/es-ES/video.jpg" width="760" alt="Vídeo narrado: un día en la clínica, con una prescripción bloqueada por alergia"></a>
+  <a href="https://soturine.github.io/Prescripta/es/#video"><img src="docs/assets/readme/es-ES/video.webp" width="760" alt="Vídeo narrado: un día en la clínica, con una prescripción bloqueada por alergia"></a>
 </p>
 
 <p align="center">

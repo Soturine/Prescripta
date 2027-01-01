@@ -67,7 +67,10 @@ for path in ROOT.rglob("*"):
     if relative == "scripts/check_version_consistency.py":
         continue
     if relative.startswith(
-        (".git/", ".tmp/", ".venv/", "frontend/node_modules/", "frontend/dist/")
+        (
+            ".git/", ".tmp/", ".venv/", "frontend/node_modules/", "frontend/dist/",
+            "media/.venv/", "media/app/", "media/build/", "media/node_modules/", "media/out/",
+        )
     ):
         continue
     if relative.startswith("docs/releases/") and relative not in {

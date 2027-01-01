@@ -10,6 +10,13 @@
       "sha256": "b57119bfa9da896ac9ae6b5ffe819d10a4dcf7733920025d63fb69a5e3670e27"
     },
     {
+      "file": "en-US/demo.gif",
+      "bytes": 2596876,
+      "width": 960,
+      "height": 540,
+      "sha256": "c03148d8a87800371ed3e0392c5d3d317cb05317bb243ae9cc2c852e156e7596"
+    },
+    {
       "file": "en-US/document-review.webp",
       "bytes": 26764,
       "width": 1014,
@@ -24,11 +31,25 @@
       "sha256": "6800709c275342c6b2373c00ed683fd891b015dd35c901a9402ba957f83544e7"
     },
     {
+      "file": "en-US/video.webp",
+      "bytes": 35336,
+      "width": 1280,
+      "height": 720,
+      "sha256": "ffb72aa6fd2403cc36fd455e133807cb3fc55a7780ebf33c58f849f9cef55706"
+    },
+    {
       "file": "es-ES/blocked.webp",
       "bytes": 52776,
       "width": 930,
       "height": 684,
       "sha256": "528df4d9fab0393d08260f979d7904b48532f5b5df1b876ed20446ddad64ad48"
+    },
+    {
+      "file": "es-ES/demo.gif",
+      "bytes": 2842723,
+      "width": 960,
+      "height": 540,
+      "sha256": "77904317f618225a4d8e52367b8ee5b32358403d5bf04fa7f2904e010f2966bb"
     },
     {
       "file": "es-ES/document-review.webp",
@@ -43,6 +64,13 @@
       "width": 930,
       "height": 548,
       "sha256": "a8df31bfc2143ac518880b58af00d9a8f9e84be4d9a1b531c81c6f11e4176b0e"
+    },
+    {
+      "file": "es-ES/video.webp",
+      "bytes": 38496,
+      "width": 1280,
+      "height": 720,
+      "sha256": "e11fd869437146aaba59cf2c1f7170962edd296aa219fdaaec889103c138c43d"
     },
     {
       "file": "logo-dark.png",
@@ -66,6 +94,13 @@
       "sha256": "53843b0eeadc697ca66a6efa4bfdf2ec9f7b21ed3b34d674aa3907efe8e96553"
     },
     {
+      "file": "pt-BR/demo.gif",
+      "bytes": 2732569,
+      "width": 960,
+      "height": 540,
+      "sha256": "912361e6d4b172f658e642591f3e57b1fc479262017eab992876e6dbb143ee2c"
+    },
+    {
       "file": "pt-BR/document-review.webp",
       "bytes": 29530,
       "width": 1014,
@@ -78,6 +113,13 @@
       "width": 930,
       "height": 548,
       "sha256": "c92a2b33a2c40cd10e566248be3e62ab270e78b85af2d27539ce5f5d69cddcca"
+    },
+    {
+      "file": "pt-BR/video.webp",
+      "bytes": 37380,
+      "width": 1280,
+      "height": 720,
+      "sha256": "f526318c6412ef3d7dc3f914f6eb16712e54315cc97aee837bc7c200d4b281fc"
     }
   ]
 }

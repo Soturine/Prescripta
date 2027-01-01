@@ -104,10 +104,14 @@ def main() -> None:
     total = sum(entry["bytes"] for entry in gallery["assets"])
     if total > MAX_GALLERY_BYTES:
         errors.append(f"current: {total} bytes passam do limite de {MAX_GALLERY_BYTES}")
-    # O GIF do README vem de outro roteiro; quando existe, é conferido como os demais.
+    # A animação e a miniatura do vídeo vêm de `media/`; quando existem, são conferidas como as demais.
     readme = ASSETS / "readme"
-    gifs = {path.relative_to(readme).as_posix() for path in readme.rglob("*.gif")}
-    found, crops = check_folder(readme, per_locale(CROPS) | LOGOS | gifs, (320, 160))
+    film = {
+        path.relative_to(readme).as_posix()
+        for name in ("demo.gif", "video.webp")
+        for path in readme.rglob(name)
+    }
+    found, crops = check_folder(readme, per_locale(CROPS) | LOGOS | film, (320, 160))
     errors += found
     if crops.get("version") != gallery.get("version"):
         errors.append("readme: os recortes são de outra versão da vitrine")

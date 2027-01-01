@@ -22,7 +22,7 @@ care for the same people. It brings together the schedule, visit notes, a patien
 prescribes a medicine, it checks allergy, dose and interaction, shows the rule it used and says when information is missing.
 
 <p align="center">
-  <a href="https://soturine.github.io/Prescripta/en/#video"><img src="docs/assets/readme/en-US/video.jpg" width="760" alt="Narrated video: a day at the clinic, with a prescription blocked by an allergy"></a>
+  <a href="https://soturine.github.io/Prescripta/en/#video"><img src="docs/assets/readme/en-US/video.webp" width="760" alt="Narrated video: a day at the clinic, with a prescription blocked by an allergy"></a>
 </p>
 
 <p align="center">

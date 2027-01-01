@@ -1,10 +1,12 @@
 // Copia para docs/assets o que o site e os READMEs usam. Os MP4 ficam em `out/`, para anexar à release.
 import { spawnSync } from "node:child_process";
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { chromium } from "playwright";
+
+import { ffmpeg } from "./tools.mjs";
 
 const RELEASE = "media-2.1.0";
 const json = async (file) => JSON.parse(await readFile(file, "utf8"));
@@ -19,7 +21,10 @@ async function thumbnail(browser, poster, file) {
       b::after{content:"";position:absolute;left:56px;top:42px;border:33px solid transparent;border-left:54px solid #fff;border-right:0}</style><img src="${source}"><b></b>`;
   }, pathToFileURL(poster).href);
   await page.locator("img").evaluate((image) => image.decode());
-  await page.screenshot({ path: file, type: "jpeg", quality: 82 });
+  const shot = file.replace(/webp$/, "png");
+  await page.screenshot({ path: shot });
+  ffmpeg(["-i", shot, "-c:v", "libwebp", "-quality", "85", file]);
+  await rm(shot);
   await page.close();
 }
 
@@ -36,7 +41,7 @@ export async function publish({ root, id, locales }) {
     await cp(`${base}.poster.jpg`, path.join(folder, "poster.jpg"));
     await cp(`${base}.vtt`, path.join(folder, "captions.vtt"));
     await cp(`${base}.transcript.md`, path.join(folder, "transcript.md"));
-    await thumbnail(browser, `${base}.poster.jpg`, path.join(readme, "video.jpg"));
+    await thumbnail(browser, `${base}.poster.jpg`, path.join(readme, "video.webp"));
     await cp(path.join(root, "out", "story", `prescripta-story.${locale}.gif`), path.join(readme, "demo.gif"));
     const made = await json(`${base}.manifest.json`), checked = await json(`${base}.validation.json`);
     if (!checked.ok) throw new Error(`${locale}: o vídeo não passou na validação.`);
