@@ -8,9 +8,10 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(root, ".browsers");
 const python = path.join(root, ".venv", ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]));
 
-const [command, id, ...flags] = process.argv.slice(2);
+// `app` vale para qualquer roteiro.
+const [command, id = command === "app" ? "tour" : undefined, ...flags] = process.argv.slice(2);
 const { buildTimeline, readStoryboard } = await import("./pipeline/timeline.mjs");
-if (!id) throw new Error("Uso: node media.mjs <voice|capture|render|captions|validate|all> <roteiro> [--locale pt-BR] [--captioned]");
+if (!id) throw new Error("Uso: node media.mjs <app|voice|capture|render|captions|validate|gif|publish|all> <roteiro> [--locale pt-BR] [--captioned]");
 const board = await readStoryboard(root, id);
 const chosen = flags.includes("--locale") ? [flags[flags.indexOf("--locale") + 1]] : board.locales;
 

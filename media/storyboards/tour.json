@@ -967,11 +967,11 @@
               "kind": "numbers",
               "items": [
                 [
-                  "2.166",
+                  "2.328",
                   "testes do servidor em PostgreSQL"
                 ],
                 [
-                  "383",
+                  "391",
                   "testes da interface"
                 ],
                 [
@@ -1006,11 +1006,11 @@
               "kind": "numbers",
               "items": [
                 [
-                  "2,166",
+                  "2,328",
                   "server tests on PostgreSQL"
                 ],
                 [
-                  "383",
+                  "391",
                   "interface tests"
                 ],
                 [
@@ -1045,11 +1045,11 @@
               "kind": "numbers",
               "items": [
                 [
-                  "2.166",
+                  "2.328",
                   "pruebas del servidor en PostgreSQL"
                 ],
                 [
-                  "383",
+                  "391",
                   "pruebas de la interfaz"
                 ],
                 [

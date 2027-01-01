@@ -15,7 +15,7 @@ async function thumbnail(browser, poster, file) {
   await page.goto(pathToFileURL(poster).href);
   await page.evaluate((source) => {
     document.body.innerHTML = `<style>body{margin:0}img{width:1280px;height:720px;display:block}
-      b{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:#143d8d;box-shadow:0 0 0 8px #fff}
+      b{position:absolute;left:88%;top:74%;width:150px;height:150px;margin:-75px;border-radius:50%;background:#143d8d;box-shadow:0 0 0 8px #fff}
       b::after{content:"";position:absolute;left:56px;top:42px;border:33px solid transparent;border-left:54px solid #fff;border-right:0}</style><img src="${source}"><b></b>`;
   }, pathToFileURL(poster).href);
   await page.locator("img").evaluate((image) => image.decode());
@@ -24,6 +24,7 @@ async function thumbnail(browser, poster, file) {
 }
 
 export async function publish({ root, id, locales }) {
+  if (id !== "tour") throw new Error("Só o `tour` vai para o site; a animação do README sai do `story` junto com ele.");
   const repository = path.join(root, ".."), assets = path.join(repository, "docs", "assets");
   const origin = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repository, encoding: "utf8" }).stdout.trim();
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });

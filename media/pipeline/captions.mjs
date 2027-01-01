@@ -5,6 +5,7 @@ const WIDTH = 42;
 const MAX_CPS = 20;
 const SHORTEST = 1;
 const GAP = 2 / 30;
+const LEAD = 0.4;
 
 /** Quebra em até duas linhas de 42, com a divisão mais equilibrada e de preferência depois de pontuação. */
 function wrap(words) {
@@ -46,6 +47,16 @@ export function buildCues(timeline) {
     const room = (cues[i + 1]?.start ?? timeline.duration) - GAP;
     const needed = Math.max(SHORTEST, cue.lines.join(" ").length / MAX_CPS);
     cue.end = Math.min(room, Math.max(cue.end + 0.25, cue.start + needed));
+  }
+  // Sem espaço depois, a legenda curta começa um pouco antes da fala, com a folga que a anterior tiver.
+  for (const [i, cue] of cues.entries()) {
+    const before = cues[i - 1];
+    const missing = cue.lines.join(" ").length / MAX_CPS - (cue.end - cue.start);
+    if (!before || missing <= 0) continue;
+    const spare = before.end - before.start - Math.max(SHORTEST, before.lines.join(" ").length / MAX_CPS);
+    const early = Math.min(missing, LEAD, Math.max(0, cue.start - GAP - before.end + Math.max(0, spare)));
+    cue.start -= early;
+    before.end = Math.min(before.end, cue.start - GAP);
   }
   return cues;
 }
