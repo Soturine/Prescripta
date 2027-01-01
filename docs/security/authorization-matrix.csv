@@ -222,6 +222,7 @@ GET,/api/organization/countries,sim,sim,sim,sim,sim,sim,sim,sim,sim,sim,sim,sim,
 POST,/api/organization/deletion,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/organization/deletion/cancel,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/organization/export,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
+GET,/api/organization/first-steps,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 GET,/api/organization/invitations,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 POST,/api/organization/invitations,sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao
 DELETE,/api/organization/invitations/{invitation_id},sim,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao,nao

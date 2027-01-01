@@ -146,8 +146,6 @@
     "hello": "Hola, {{name}}",
     "professionalFallback": "profesional",
     "description": "Prioridades y accesos directos para {{role}}, según los permisos de su cuenta.",
-    "updating": "Actualizando",
-    "synced": "Datos sincronizados",
     "operationalSummary": "Resumen operativo",
     "assignedPatients": "Pacientes asignados",
     "authorizedLinks": "Relaciones asistenciales autorizadas",
@@ -157,7 +155,7 @@
     "accumulatedTrail": "Registro acumulado",
     "highAlerts": "Alertas altas y críticas",
     "requireAttention": "Requieren atención",
-    "availableActions": "Próximos pasos",
+    "availableActions": "Atajos de su trabajo",
     "actionsDescription": "Accesos directos para su perfil.",
     "systemHealth": "Estado del sistema",
     "adminVisibility": "Visible para administración",
@@ -182,7 +180,7 @@
     "metricNoDose": "Regla de dosis pendiente",
     "metricNoPolicy": "Política pendiente",
     "metricCounseling": "Resúmenes para dar indicaciones",
-    "continueDescription": "Retome una tarea clínica o de investigación con una acción principal clara. En esta pantalla no se toma ninguna decisión.",
+    "continueDescription": "Las áreas que su función más usa.",
     "attentionNow": "Atención ahora",
     "attentionDescription": "Elementos que merecen una revisión profesional antes de avanzar. Los recuentos son de demostración, no incidencia clínica.",
     "reviewAlerts": "Revisar auditoría y alertas",
@@ -203,7 +201,27 @@
     "auditTitle": "Registro de auditoría",
     "auditDescription": "Decisiones, denegaciones y eventos de seguridad.",
     "aiTitle": "Estado de la IA",
-    "aiDescription": "Situación de la IA configurada, sin mostrar credenciales."
+    "aiDescription": "Situación de la IA configurada, sin mostrar credenciales.",
+    "scheduleTitle": "Agenda",
+    "scheduleDescription": "Citas del día, solicitudes y lista de espera.",
+    "recordsTitle": "Atenciones",
+    "recordsDescription": "Continuar un borrador o revisar lo que firmó.",
+    "pharmacyTitle": "Farmacia clínica",
+    "pharmacyDescription": "Intervenciones abiertas y respuestas de quien prescribió.",
+    "portalTitle": "Portal del paciente",
+    "portalDescription": "Invitaciones, liberaciones y lo que enviaron los pacientes.",
+    "teamTitle": "Equipo",
+    "teamDescription": "Invitar personas y ajustar lo que puede hacer cada una.",
+    "organizationTitle": "Datos de la organización",
+    "organizationDescription": "Nombre, país, plan, copia y cierre.",
+    "financeTitle": "Finanzas",
+    "financeDescription": "Cobrar, pagar y cerrar la caja.",
+    "stockTitle": "Inventario",
+    "stockDescription": "Insumos por lote, caducidad y lo que se está agotando.",
+    "researchTitle": "Investigación",
+    "researchDescription": "Estudios, cohortes y análisis con datos ficticios.",
+    "evidenceTitle": "Evidencia",
+    "evidenceDescription": "Buscar y evaluar las fuentes que sustentan las reglas."
   },
   "status": {
     "liberado": "Permitido",
@@ -1065,7 +1083,6 @@
     "documents": "Documentos",
     "functional": "Perfil funcional",
     "psychology": "Contexto psicológico",
-    "access": "Equipo y acceso",
     "edit": "Editar datos",
     "listLabel": "Pacientes autorizados",
     "pagination": "Paginación de pacientes",
@@ -2329,7 +2346,6 @@
     "editPayload": "Editar datos",
     "import": "Importar",
     "importing": "Importando...",
-    "importError": "No se ha podido importar. Revise el consentimiento y los datos.",
     "batches": "Lotes importados",
     "loading": "Cargando importaciones",
     "empty": "No hay importaciones registradas.",
@@ -2456,7 +2472,15 @@
     "linkError": "No se pudo vincular. Actualice la página: el lote puede ya tener paciente.",
     "unlinked": "Este lote aún no tiene paciente. Verifique la identidad en el origen antes de vincular: el vínculo no cambia después.",
     "unlinkedNoAccess": "Este lote aún no tiene paciente. Pida a quien abre fichas que lo vincule.",
-    "reviewConflict": "No se guardó nada: este lote o elemento ya fue decidido, o la ficha cambió. Actualice la página y verifique."
+    "reviewConflict": "No se guardó nada: este lote o elemento ya fue decidido, o la ficha cambió. Actualice la página y verifique.",
+    "errors": {
+      "format": "El contenido no está en el formato elegido. Revise el archivo o cambie el tipo de importación.",
+      "one_patient": "El archivo trata de más de una persona. Importe un paciente cada vez.",
+      "too_large": "El archivo supera el límite de un lote. Divídalo en partes menores.",
+      "unsupported": "El archivo trae un tipo de registro que aún no se acepta. No se importó nada.",
+      "invalid": "Revise la finalidad, quién autorizó y el consentimiento.",
+      "unknown": "No se pudo importar. Inténtelo de nuevo."
+    }
   },
   "patientDetails": {
     "savePatient": "Guardar paciente",
@@ -2485,33 +2509,6 @@
     "psychologySaved": "Contexto guardado y acceso auditado.",
     "accessApplied": "Relación asistencial aplicada",
     "accessAppliedBody": "Solo ve lo que permiten su relación asistencial y sus permisos. Solo las personas responsables autorizadas cambian los accesos.",
-    "accessTitle": "Equipo, relación asistencial y permisos individuales",
-    "accessBody": "Conceda solo permisos que el profesional ya tenga. Cada cambio registra el motivo.",
-    "professionalId": "ID del profesional",
-    "linkReason": "Motivo de la relación asistencial",
-    "linkReasonPlaceholder": "Motivo asistencial auditable",
-    "granting": "Concediendo…",
-    "grantAccess": "Conceder acceso",
-    "accessError": "La operación se ha rechazado. Compruebe el profesional, el permiso y el motivo.",
-    "revoked": "Revocado",
-    "revokeGrant": "Revocar permiso",
-    "noGrants": "Ningún permiso individual registrado.",
-    "ended": "Finalizado",
-    "noTeam": "Ninguna relación asistencial registrada.",
-    "revokeTitle": "Revocar el acceso al paciente",
-    "revokeBody": "La revocación es inmediata y queda auditada. Se conservará el historial del permiso.",
-    "revokeReason": "Motivo de la revocación",
-    "revoking": "Revocando…",
-    "confirmRevoke": "Confirmar revocación",
-    "capability": "Permiso",
-    "grants": "Permisos individuales ({{total}})",
-    "careTeam": "Equipo asistencial ({{total}})",
-    "professional": "Profesional #{{id}}",
-    "purposes": {
-      "treatment": "tratamiento",
-      "nursing_care": "cuidados de enfermería",
-      "medication_safety": "seguridad de la medicación"
-    },
     "records": "Registros de visitas",
     "noWeight": "Peso sin datos",
     "followUp": {
@@ -2520,10 +2517,6 @@
       "confirm": "¿Finalizar el seguimiento? No podrá abrir la ficha hasta la próxima visita.",
       "failed": "No se ha podido finalizar. Inténtelo de nuevo."
     },
-    "careRoles": {
-      "follow_up": "Seguimiento"
-    },
-    "teamUntil": "Hasta el {{date}}",
     "loadError": "No se pudo cargar el paciente.",
     "loadErrorBody": "Revise la conexión e intente de nuevo.",
     "bringCurrent": "Traer la ficha actual",
@@ -5044,5 +5037,39 @@
     "since": "Activo desde {{date}}.",
     "lastRead": "Última lectura el {{date}}.",
     "neverRead": "Ningún calendario ha leído esta dirección todavía."
+  },
+  "firstSteps": {
+    "title": "Primeros pasos de la clínica",
+    "progress": "{{done}} de {{total}} pasos listos",
+    "done": "listo",
+    "open": "Abrir",
+    "team": {
+      "title": "Invitar al equipo",
+      "body": "Quien atiende necesita su propia cuenta. La cuenta de administración no abre historias."
+    },
+    "location": {
+      "title": "Registrar el lugar de atención",
+      "body": "En Agenda, Configuración. También puede ser la atención por video."
+    },
+    "service": {
+      "title": "Registrar un servicio",
+      "body": "La duración y el intervalo definen los horarios libres."
+    },
+    "hours": {
+      "title": "Definir los horarios de quien atiende",
+      "body": "Sin ellos la agenda no ofrece ningún horario."
+    },
+    "portal_term": {
+      "title": "Publicar los términos del portal",
+      "body": "El paciente lee y responde antes de usarlo. El texto es de la clínica."
+    },
+    "email": {
+      "title": "Confirmar su correo",
+      "body": "Con él recupera su cuenta."
+    },
+    "second_factor": {
+      "title": "Activar el segundo factor",
+      "body": "La cuenta de administración es la más atacada de la clínica."
+    }
   }
 }

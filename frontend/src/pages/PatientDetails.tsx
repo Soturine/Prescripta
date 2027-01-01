@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
@@ -17,19 +17,14 @@ import PatientTimeline from "../components/PatientTimeline";
 import PatientForm from "../components/PatientForm";
 import QuickTriageForm from "../components/QuickTriageForm";
 import Badge from "../components/ui/Badge";
-import Modal from "../components/ui/Modal";
 import StatusPanel from "../components/ui/StatusPanel";
 import { useAuth } from "../context/AuthContext";
 import {
-  createPatientAccessGrant,
   fetchPatient,
-  fetchPatientAccessGrants,
-  fetchPatientCareTeam,
   fetchPatientClinicalContext,
   fetchPatientFunctionalProfile,
   fetchPatientKnowledgeBundle,
   fetchPatientPsychologicalContext,
-  revokePatientAccessGrant,
   quickTriagePatient,
   updatePatientPsychologicalContext,
   updatePatientFunctionalProfile,
@@ -37,7 +32,6 @@ import {
 } from "../services/api";
 import { isConflict } from "../services/clinic";
 import { refused } from "../services/network";
-import type { CareTeamMembership, PatientAccessGrant } from "../types/access";
 import type {
   PatientFunctionalProfilePayload,
   PatientPayload,
@@ -45,9 +39,8 @@ import type {
   PatientPsychologicalContextPayload,
   QuickTriagePayload,
 } from "../types/patient";
-import type { Capability } from "../types/user";
 import { formatPatientList } from "../utils/clinicalAnswers";
-import { formatCapability, formatDateTime, translateCode } from "../utils/formatters";
+
 
 export default function PatientDetails() {
   const { can } = useAuth();
@@ -55,7 +48,6 @@ export default function PatientDetails() {
   const canManagePatient = can("patient.write");
   const canReadPsychology = can("patient.sensitive_psychology.read");
   const canWritePsychology = can("psychology.context.write");
-  const canManageAccess = can("access.manage");
   const queryClient = useQueryClient();
   const params = useParams();
   const patientId = Number(params.patientId);
@@ -86,16 +78,6 @@ export default function PatientDetails() {
     queryFn: () => fetchPatientPsychologicalContext(patientId),
     enabled: Number.isFinite(patientId) && canReadPsychology,
     retry: false,
-  });
-  const { data: accessGrants = [] } = useQuery({
-    queryKey: ["patients", patientId, "access-grants"],
-    queryFn: () => fetchPatientAccessGrants(patientId),
-    enabled: Number.isFinite(patientId) && canManageAccess,
-  });
-  const { data: careTeam = [] } = useQuery({
-    queryKey: ["patients", patientId, "care-team"],
-    queryFn: () => fetchPatientCareTeam(patientId),
-    enabled: Number.isFinite(patientId) && canManageAccess,
   });
   const updateMutation = useMutation({
     mutationFn: (payload: PatientPayload & { expected_revision?: string }) => updatePatient(patientId, payload),
@@ -132,31 +114,6 @@ export default function PatientDetails() {
       await queryClient.invalidateQueries({ queryKey: ["audit"] });
     },
   });
-  const grantMutation = useMutation({
-    mutationFn: (payload: {
-      user_id: number;
-      capability: string;
-      purpose: string;
-      reason: string;
-    }) => createPatientAccessGrant(patientId, payload),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["patients", patientId, "access-grants"],
-      });
-      await queryClient.invalidateQueries({ queryKey: ["audit"] });
-    },
-  });
-  const revokeGrantMutation = useMutation({
-    mutationFn: ({ grantId, reason }: { grantId: number; reason: string }) =>
-      revokePatientAccessGrant(grantId, reason),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["patients", patientId, "access-grants"],
-      });
-      await queryClient.invalidateQueries({ queryKey: ["audit"] });
-    },
-  });
-
   if (isLoading) {
     return <LoadingState label={t("patients.loading")} />;
   }
@@ -202,7 +159,6 @@ export default function PatientDetails() {
             ["documents", t("patients.documents"), true],
             ["functional", t("patients.functional"), true],
             ["psychology", t("patients.psychology"), canReadPsychology],
-            ["access", t("patients.access"), canManageAccess],
           ] as const).map(([section, label, shown]) => shown ? (
             // Botão, e não âncora: na demonstração o endereço depois do # é a própria tela.
             <button className="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-ink" key={section} onClick={() => document.getElementById(section)?.scrollIntoView()} type="button">
@@ -329,18 +285,7 @@ export default function PatientDetails() {
         saveSuccess={psychologyMutation.isSuccess}
       />
 
-      <AccessSection
-        canManage={canManageAccess}
-        careTeam={careTeam}
-        grants={accessGrants}
-        isCreating={grantMutation.isPending}
-        isRevoking={revokeGrantMutation.isPending}
-        mutationError={grantMutation.isError || revokeGrantMutation.isError}
-        onCreate={async (payload) => grantMutation.mutateAsync(payload)}
-        onRevoke={async (grantId, reason) =>
-          revokeGrantMutation.mutateAsync({ grantId, reason })
-        }
-      />
+      <StatusPanel title={t("patientDetails.accessApplied")} tone="success">{t("patientDetails.accessAppliedBody")}</StatusPanel>
 
       {canManagePatient ? (
         <section className="surface-card p-5">
@@ -465,142 +410,6 @@ function PsychologySection({
           {saveSuccess ? <p className="text-sm font-semibold text-mint" role="status">{t("patientDetails.psychologySaved")}</p> : null}
         </form>
       ) : null}
-    </section>
-  );
-}
-
-const hasEnded = (member: CareTeamMembership) =>
-  Boolean(member.revoked_at || (member.expires_at && new Date(member.expires_at) <= new Date()));
-
-const GRANTABLE_CAPABILITIES: Capability[] = [
-  "patient.read",
-  "patient.write",
-  "patient.sensitive_psychology.read",
-  "psychology.context.write",
-  "prescription.check",
-];
-
-function AccessSection({
-  canManage,
-  careTeam,
-  grants,
-  isCreating,
-  isRevoking,
-  mutationError,
-  onCreate,
-  onRevoke,
-}: {
-  canManage: boolean;
-  careTeam: CareTeamMembership[];
-  grants: PatientAccessGrant[];
-  isCreating: boolean;
-  isRevoking: boolean;
-  mutationError: boolean;
-  onCreate: (payload: { user_id: number; capability: string; purpose: string; reason: string }) => Promise<unknown>;
-  onRevoke: (grantId: number, reason: string) => Promise<unknown>;
-}) {
-  const { t } = useTranslation();
-  const [revoking, setRevoking] = useState<PatientAccessGrant | null>(null);
-
-  if (!canManage) {
-    return (
-      <div className="scroll-mt-28" id="access">
-        <StatusPanel title={t("patientDetails.accessApplied")} tone="success">
-          {t("patientDetails.accessAppliedBody")}
-        </StatusPanel>
-      </div>
-    );
-  }
-
-  return (
-    <section className="scroll-mt-28 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm" id="access">
-      <div className="flex items-start gap-3">
-        <UsersRound aria-hidden="true" className="mt-0.5 h-5 w-5 text-ocean" />
-        <div>
-          <h2 className="text-lg font-bold text-ink">{t("patientDetails.accessTitle")}</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">{t("patientDetails.accessBody")}</p>
-        </div>
-      </div>
-
-      <form
-        className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-2 xl:grid-cols-4"
-        onSubmit={async (event) => {
-          event.preventDefault();
-          const form = event.currentTarget;
-          const data = new FormData(form);
-          await onCreate({
-            user_id: Number(data.get("user_id")),
-            capability: String(data.get("capability")),
-            purpose: "treatment",
-            reason: String(data.get("reason")),
-          });
-          form.reset();
-        }}
-      >
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientDetails.professionalId")}</span>
-          <input className="field" min="1" name="user_id" required type="number" />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="label">{t("patientDetails.capability")}</span>
-          <select className="field" name="capability">
-            {GRANTABLE_CAPABILITIES.map((capability) => <option key={capability} value={capability}>{formatCapability(capability)}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1.5 md:col-span-2">
-          <span className="label">{t("patientDetails.linkReason")}</span>
-          <input className="field" minLength={8} name="reason" placeholder={t("patientDetails.linkReasonPlaceholder")} required />
-        </label>
-        <button className="btn-primary w-fit" disabled={isCreating} type="submit">{isCreating ? t("patientDetails.granting") : t("patientDetails.grantAccess")}</button>
-      </form>
-      {mutationError ? <p className="mt-3 text-sm font-semibold text-danger" role="alert">{t("patientDetails.accessError")}</p> : null}
-
-      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div>
-          <h3 className="text-sm font-bold text-ink">{t("patientDetails.grants", { total: grants.length })}</h3>
-          <div className="mt-3 grid gap-2">
-            {grants.length ? grants.map((grant) => (
-              <article className="rounded-xl border border-slate-200 p-3" key={grant.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div><p className="font-bold text-ink">{t("patientDetails.professional", { id: grant.user_id })}</p><p className="mt-1 text-sm text-slate-600">{formatCapability(grant.capability)} ({translateCode("patientDetails.purposes", grant.purpose)})</p></div>
-                  <Badge tone={grant.revoked_at ? "neutral" : "success"}>{grant.revoked_at ? t("patientDetails.revoked") : t("status.active")}</Badge>
-                </div>
-                {grant.reason ? <p className="mt-2 text-sm text-slate-600">{grant.reason}</p> : null}
-                {!grant.revoked_at ? <button className="btn-secondary mt-3" onClick={() => setRevoking(grant)} type="button">{t("patientDetails.revokeGrant")}</button> : null}
-              </article>
-            )) : <p className="text-sm text-slate-600">{t("patientDetails.noGrants")}</p>}
-          </div>
-        </div>
-        <div>
-          <h3 className="text-sm font-bold text-ink">{t("patientDetails.careTeam", { total: careTeam.length })}</h3>
-          <div className="mt-3 grid gap-2">
-            {careTeam.length ? careTeam.map((member) => (
-              <article className="rounded-xl border border-slate-200 p-3" key={member.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-bold text-ink">{t("patientDetails.professional", { id: member.user_id })}</p><Badge tone={hasEnded(member) ? "neutral" : "info"}>{hasEnded(member) ? t("patientDetails.ended") : translateCode("patientDetails.careRoles", member.care_role, member.care_role)}</Badge></div>
-                <p className="mt-1 text-sm text-slate-600">{translateCode("patientDetails.careRoles", member.team_code, member.team_code)}: {member.capabilities.map(formatCapability).join(", ")}</p>
-                {member.expires_at && !hasEnded(member) ? <p className="mt-1 text-sm text-slate-600">{t("patientDetails.teamUntil", { date: formatDateTime(member.expires_at) })}</p> : null}
-              </article>
-            )) : <p className="text-sm text-slate-600">{t("patientDetails.noTeam")}</p>}
-          </div>
-        </div>
-      </div>
-
-      <Modal onClose={() => setRevoking(null)} open={Boolean(revoking)} title={t("patientDetails.revokeTitle")}>
-        <form
-          className="grid gap-4"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (!revoking) return;
-            const reason = String(new FormData(event.currentTarget).get("reason"));
-            await onRevoke(revoking.id, reason);
-            setRevoking(null);
-          }}
-        >
-          <p className="text-sm leading-6 text-slate-600">{t("patientDetails.revokeBody")}</p>
-          <label className="grid gap-1.5"><span className="label">{t("patientDetails.revokeReason")}</span><textarea className="field min-h-24" minLength={8} name="reason" required /></label>
-          <div className="flex flex-wrap justify-end gap-2"><button className="btn-secondary" onClick={() => setRevoking(null)} type="button">{t("common.cancel")}</button><button className="btn-danger" disabled={isRevoking} type="submit">{isRevoking ? t("patientDetails.revoking") : t("patientDetails.confirmRevoke")}</button></div>
-        </form>
-      </Modal>
     </section>
   );
 }

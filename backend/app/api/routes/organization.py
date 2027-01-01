@@ -15,6 +15,7 @@ from app.schemas.organization_schema import (
     CountryProfilesRead,
     CountryRead,
     DeletionRequest,
+    FirstStepRead,
     InvitationCreate,
     InvitationIssued,
     InvitationRead,
@@ -23,6 +24,7 @@ from app.schemas.organization_schema import (
     PlanUsageRead,
 )
 from app.services.audit_service import AuditService
+from app.services.first_steps import first_steps
 from app.services.message_channels import mail_is_on
 from app.services.organization_archive import export_bytes
 from app.services.organization_service import (
@@ -59,6 +61,11 @@ def update_organization(
     )
     db.flush()
     return describe(institution)
+
+
+@router.get("/first-steps", response_model=list[FirstStepRead])
+def read_first_steps(db: DbSession, current_user: Manager) -> list[dict]:
+    return first_steps(db, current_user)
 
 
 @router.get("/countries", response_model=CountryProfilesRead)

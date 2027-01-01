@@ -17,6 +17,8 @@ function destination(event: MouseEvent) {
   if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return null;
   const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
   if (!link || link.origin !== window.location.origin || link.target === "_blank" || link.hasAttribute("download")) return null;
+  // Na demonstração a tela vive depois do `#`, e um link só muda essa parte.
+  if (link.hash.startsWith("#/")) return link.hash === window.location.hash ? null : link.hash.slice(1);
   const path = `${link.pathname}${link.search}`;
   return path === `${window.location.pathname}${window.location.search}` ? null : `${path}${link.hash}`;
 }

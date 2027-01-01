@@ -9145,6 +9145,24 @@
         "title": "FinanceSettingsWrite",
         "type": "object"
       },
+      "FirstStepRead": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "done"
+        ],
+        "title": "FirstStepRead",
+        "type": "object"
+      },
       "FollowUpRead": {
         "description": "Até quando a própria pessoa acompanha o paciente; nulo quando não acompanha.",
         "properties": {
@@ -47067,6 +47085,64 @@
           }
         ],
         "summary": "Export Organization",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/api/organization/first-steps": {
+      "get": {
+        "operationId": "read_first_steps_api_organization_first_steps_get",
+        "parameters": [
+          {
+            "in": "cookie",
+            "name": "prescripta_session",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prescripta Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FirstStepRead"
+                  },
+                  "title": "Response Read First Steps Api Organization First Steps Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read First Steps",
         "tags": [
           "organization"
         ]

@@ -37,6 +37,9 @@ export const acceptInvitation = async (payload: Confirmation & { token: string; 
 export const updateOrganization = async (payload: Pick<Organization, "name" | "kind" | "country" | "timezone" | "locale">) =>
   (await api.patch<Organization>("/organization", payload)).data;
 
+export type FirstStep = { code: "team" | "location" | "service" | "hours" | "portal_term" | "email" | "second_factor"; done: boolean };
+export const fetchFirstSteps = async () => (await api.get<FirstStep[]>("/organization/first-steps")).data;
+
 export const fetchCountries = async () =>
   (await api.get<{ version: string; reviewed: boolean; items: CountryProfile[] }>("/organization/countries")).data;
 

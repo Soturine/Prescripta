@@ -146,8 +146,6 @@
     "hello": "Olá, {{name}}",
     "professionalFallback": "profissional",
     "description": "Prioridades e atalhos para {{role}}, conforme as permissões da sua conta.",
-    "updating": "Atualizando",
-    "synced": "Dados sincronizados",
     "operationalSummary": "Resumo operacional",
     "assignedPatients": "Pacientes atribuídos",
     "authorizedLinks": "Vínculos autorizados",
@@ -157,7 +155,7 @@
     "accumulatedTrail": "Trilha acumulada",
     "highAlerts": "Alertas altos e críticos",
     "requireAttention": "Exigem atenção",
-    "availableActions": "Próximos passos",
+    "availableActions": "Atalhos do seu trabalho",
     "actionsDescription": "Atalhos para o seu perfil.",
     "systemHealth": "Saúde do sistema",
     "adminVisibility": "Visível para a administração",
@@ -182,7 +180,7 @@
     "metricNoDose": "Regra de dose pendente",
     "metricNoPolicy": "Política pendente",
     "metricCounseling": "Resumos para orientação",
-    "continueDescription": "Retome uma tarefa clínica ou de pesquisa com uma ação principal clara. Nenhuma decisão é tomada nesta tela.",
+    "continueDescription": "As áreas que a sua função mais usa.",
     "attentionNow": "Atenção agora",
     "attentionDescription": "Itens que merecem revisão profissional antes de avançar. As contagens são demonstrativas, não incidência clínica.",
     "reviewAlerts": "Revisar trilha e alertas",
@@ -203,7 +201,27 @@
     "auditTitle": "Trilha de auditoria",
     "auditDescription": "Decisões, negações e eventos de segurança.",
     "aiTitle": "Saúde da IA",
-    "aiDescription": "Situação da IA configurada, sem mostrar credenciais."
+    "aiDescription": "Situação da IA configurada, sem mostrar credenciais.",
+    "scheduleTitle": "Agenda",
+    "scheduleDescription": "Horários do dia, pedidos e fila de espera.",
+    "recordsTitle": "Atendimentos",
+    "recordsDescription": "Continuar um rascunho ou rever o que você assinou.",
+    "pharmacyTitle": "Farmácia clínica",
+    "pharmacyDescription": "Intervenções abertas e respostas de quem prescreveu.",
+    "portalTitle": "Portal do paciente",
+    "portalDescription": "Convites, liberações e o que os pacientes enviaram.",
+    "teamTitle": "Equipe",
+    "teamDescription": "Convidar pessoas e ajustar o que cada uma pode fazer.",
+    "organizationTitle": "Dados da organização",
+    "organizationDescription": "Nome, país, plano, cópia e encerramento.",
+    "financeTitle": "Financeiro",
+    "financeDescription": "Receber, pagar e fechar o caixa.",
+    "stockTitle": "Estoque",
+    "stockDescription": "Insumos por lote, validade e o que está acabando.",
+    "researchTitle": "Pesquisa",
+    "researchDescription": "Estudos, coortes e análises com dados fictícios.",
+    "evidenceTitle": "Evidências",
+    "evidenceDescription": "Buscar e avaliar as fontes que sustentam as regras."
   },
   "status": {
     "liberado": "Liberado",
@@ -1065,7 +1083,6 @@
     "documents": "Documentos",
     "functional": "Perfil funcional",
     "psychology": "Contexto psicológico",
-    "access": "Equipe e acesso",
     "edit": "Editar cadastro",
     "listLabel": "Pacientes autorizados",
     "pagination": "Paginação de pacientes",
@@ -2329,7 +2346,6 @@
     "editPayload": "Editar dados",
     "import": "Importar",
     "importing": "Importando...",
-    "importError": "Não foi possível importar. Confira o consentimento e os dados.",
     "batches": "Lotes importados",
     "loading": "Carregando importações",
     "empty": "Nenhuma importação registrada.",
@@ -2456,7 +2472,15 @@
     "linkError": "Não foi possível ligar. Atualize a página: o lote pode já ter paciente.",
     "unlinked": "Este lote ainda não tem paciente. Confira a identidade na origem antes de ligar: a ligação não muda depois.",
     "unlinkedNoAccess": "Este lote ainda não tem paciente. Peça a quem abre fichas que faça a ligação.",
-    "reviewConflict": "Nada foi gravado: este lote ou item já foi decidido, ou a ficha mudou. Atualize a página e confira."
+    "reviewConflict": "Nada foi gravado: este lote ou item já foi decidido, ou a ficha mudou. Atualize a página e confira.",
+    "errors": {
+      "format": "O conteúdo não está no formato escolhido. Confira o arquivo ou mude o tipo de importação.",
+      "one_patient": "O arquivo fala de mais de uma pessoa. Importe um paciente por vez.",
+      "too_large": "O arquivo passa do limite de um lote. Divida-o em partes menores.",
+      "unsupported": "O arquivo traz um tipo de registro que ainda não é aceito. Nada foi importado.",
+      "invalid": "Confira a finalidade, quem autorizou e o consentimento.",
+      "unknown": "Não foi possível importar. Tente de novo."
+    }
   },
   "patientDetails": {
     "savePatient": "Salvar paciente",
@@ -2485,33 +2509,6 @@
     "psychologySaved": "Contexto salvo e acesso auditado.",
     "accessApplied": "Vínculo assistencial aplicado",
     "accessAppliedBody": "Você vê só o que seu vínculo e suas permissões liberam. Apenas responsáveis autorizados mudam acessos.",
-    "accessTitle": "Equipe, vínculo e grants",
-    "accessBody": "Conceda só permissões que o profissional já tem. Toda alteração registra o motivo.",
-    "professionalId": "ID do profissional",
-    "linkReason": "Motivo do vínculo",
-    "linkReasonPlaceholder": "Motivo assistencial auditável",
-    "granting": "Concedendo…",
-    "grantAccess": "Conceder acesso",
-    "accessError": "A operação foi recusada. Confirme o profissional, a permissão e o motivo.",
-    "revoked": "Revogado",
-    "revokeGrant": "Revogar grant",
-    "noGrants": "Nenhum grant individual registrado.",
-    "ended": "Encerrado",
-    "noTeam": "Nenhum vínculo de equipe registrado.",
-    "revokeTitle": "Revogar acesso ao paciente",
-    "revokeBody": "A revogação é imediata e auditada. O histórico do grant será preservado.",
-    "revokeReason": "Motivo da revogação",
-    "revoking": "Revogando…",
-    "confirmRevoke": "Confirmar revogação",
-    "capability": "Permissão",
-    "grants": "Grants individuais ({{total}})",
-    "careTeam": "Equipe assistencial ({{total}})",
-    "professional": "Profissional #{{id}}",
-    "purposes": {
-      "treatment": "tratamento",
-      "nursing_care": "cuidado de enfermagem",
-      "medication_safety": "segurança medicamentosa"
-    },
     "records": "Registros de atendimento",
     "noWeight": "Peso não informado",
     "followUp": {
@@ -2520,10 +2517,6 @@
       "confirm": "Encerrar o acompanhamento? Você deixa de abrir a ficha até o próximo atendimento.",
       "failed": "Não foi possível encerrar. Tente de novo."
     },
-    "careRoles": {
-      "follow_up": "Acompanhamento"
-    },
-    "teamUntil": "Até {{date}}",
     "loadError": "Não foi possível carregar o paciente.",
     "loadErrorBody": "Confira a conexão e tente de novo.",
     "bringCurrent": "Trazer o cadastro atual",
@@ -5044,5 +5037,39 @@
     "since": "Ligado desde {{date}}.",
     "lastRead": "Última leitura em {{date}}.",
     "neverRead": "Nenhum calendário leu este endereço ainda."
+  },
+  "firstSteps": {
+    "title": "Primeiros passos da clínica",
+    "progress": "{{done}} de {{total}} passos prontos",
+    "done": "pronto",
+    "open": "Abrir",
+    "team": {
+      "title": "Convidar a equipe",
+      "body": "Quem atende precisa de uma conta própria. A conta de administração não abre prontuário."
+    },
+    "location": {
+      "title": "Cadastrar o local de atendimento",
+      "body": "Em Agenda, Configuração. Pode ser também o atendimento por vídeo."
+    },
+    "service": {
+      "title": "Cadastrar um serviço",
+      "body": "A duração e o intervalo definem os horários livres."
+    },
+    "hours": {
+      "title": "Definir os horários de quem atende",
+      "body": "Sem eles a agenda não oferece nenhum horário."
+    },
+    "portal_term": {
+      "title": "Publicar os termos do portal",
+      "body": "O paciente lê e responde antes de usar. O texto é da clínica."
+    },
+    "email": {
+      "title": "Confirmar o seu e-mail",
+      "body": "É por ele que você recupera a conta."
+    },
+    "second_factor": {
+      "title": "Ligar o segundo fator",
+      "body": "A conta de administração é a mais visada da clínica."
+    }
   }
 }

@@ -146,8 +146,6 @@
     "hello": "Hello, {{name}}",
     "professionalFallback": "professional",
     "description": "Priorities and shortcuts for {{role}}, based on your account's permissions.",
-    "updating": "Updating",
-    "synced": "Data synchronized",
     "operationalSummary": "Operational summary",
     "assignedPatients": "Assigned patients",
     "authorizedLinks": "Authorized care relationships",
@@ -157,7 +155,7 @@
     "accumulatedTrail": "Accumulated trail",
     "highAlerts": "High and critical alerts",
     "requireAttention": "Require attention",
-    "availableActions": "Next steps",
+    "availableActions": "Shortcuts for your work",
     "actionsDescription": "Shortcuts for your role.",
     "systemHealth": "System health",
     "adminVisibility": "Visible to administrators",
@@ -182,7 +180,7 @@
     "metricNoDose": "Dose rule pending",
     "metricNoPolicy": "Policy pending",
     "metricCounseling": "Counseling summaries",
-    "continueDescription": "Resume a clinical or research task with one clear primary action. No decision is made on this screen.",
+    "continueDescription": "The areas your role uses most.",
     "attentionNow": "Attention now",
     "attentionDescription": "Items that deserve professional review before moving forward. Counts are demonstrative, not clinical incidence.",
     "reviewAlerts": "Review trail and alerts",
@@ -203,7 +201,27 @@
     "auditTitle": "Audit trail",
     "auditDescription": "Decisions, denials, and security events.",
     "aiTitle": "AI health",
-    "aiDescription": "Status of the configured AI, without showing credentials."
+    "aiDescription": "Status of the configured AI, without showing credentials.",
+    "scheduleTitle": "Schedule",
+    "scheduleDescription": "Today's appointments, requests and waiting list.",
+    "recordsTitle": "Visit records",
+    "recordsDescription": "Continue a draft or review what you signed.",
+    "pharmacyTitle": "Clinical pharmacy",
+    "pharmacyDescription": "Open interventions and answers from prescribers.",
+    "portalTitle": "Patient portal",
+    "portalDescription": "Invitations, releases and what patients sent.",
+    "teamTitle": "Team",
+    "teamDescription": "Invite people and adjust what each one can do.",
+    "organizationTitle": "Organization details",
+    "organizationDescription": "Name, country, plan, copy and closing.",
+    "financeTitle": "Finance",
+    "financeDescription": "Receive, pay and close the till.",
+    "stockTitle": "Stock",
+    "stockDescription": "Supplies by batch, expiry and what is running low.",
+    "researchTitle": "Research",
+    "researchDescription": "Studies, cohorts and analyses with fictional data.",
+    "evidenceTitle": "Evidence",
+    "evidenceDescription": "Find and assess the sources behind the rules."
   },
   "status": {
     "liberado": "Cleared",
@@ -1065,7 +1083,6 @@
     "documents": "Documents",
     "functional": "Functional profile",
     "psychology": "Psychological context",
-    "access": "Care team and access",
     "edit": "Edit record",
     "listLabel": "Authorized patients",
     "pagination": "Patient pagination",
@@ -2329,7 +2346,6 @@
     "editPayload": "Edit data",
     "import": "Import",
     "importing": "Importing...",
-    "importError": "Unable to import. Check the consent and the data.",
     "batches": "Imported batches",
     "loading": "Loading imports",
     "empty": "No imports recorded.",
@@ -2456,7 +2472,15 @@
     "linkError": "Could not link. Refresh the page: the batch may already have a patient.",
     "unlinked": "This batch has no patient yet. Check the identity at the source before linking: the link cannot be changed later.",
     "unlinkedNoAccess": "This batch has no patient yet. Ask someone who can open records to link it.",
-    "reviewConflict": "Nothing was saved: this batch or item was already decided, or the record changed. Refresh the page and check."
+    "reviewConflict": "Nothing was saved: this batch or item was already decided, or the record changed. Refresh the page and check.",
+    "errors": {
+      "format": "The content is not in the chosen format. Check the file or change the import type.",
+      "one_patient": "The file covers more than one person. Import one patient at a time.",
+      "too_large": "The file exceeds the limit of one batch. Split it into smaller parts.",
+      "unsupported": "The file contains a record type that is not accepted yet. Nothing was imported.",
+      "invalid": "Check the purpose, who authorized it and the consent.",
+      "unknown": "Could not import. Try again."
+    }
   },
   "patientDetails": {
     "savePatient": "Save patient",
@@ -2485,33 +2509,6 @@
     "psychologySaved": "Context saved and access audited.",
     "accessApplied": "Care relationship applied",
     "accessAppliedBody": "You only see what your care relationship and permissions allow. Only authorized staff change access.",
-    "accessTitle": "Team, care relationship, and grants",
-    "accessBody": "Grant only permissions the professional already holds. Every change records a reason.",
-    "professionalId": "Professional ID",
-    "linkReason": "Reason for the care relationship",
-    "linkReasonPlaceholder": "Auditable care reason",
-    "granting": "Granting…",
-    "grantAccess": "Grant access",
-    "accessError": "The operation was refused. Confirm the professional, the permission and the reason.",
-    "revoked": "Revoked",
-    "revokeGrant": "Revoke grant",
-    "noGrants": "No individual grants recorded.",
-    "ended": "Ended",
-    "noTeam": "No team relationships recorded.",
-    "revokeTitle": "Revoke patient access",
-    "revokeBody": "Revocation is immediate and audited. The grant history will be preserved.",
-    "revokeReason": "Reason for revocation",
-    "revoking": "Revoking…",
-    "confirmRevoke": "Confirm revocation",
-    "capability": "Permission",
-    "grants": "Individual grants ({{total}})",
-    "careTeam": "Care team ({{total}})",
-    "professional": "Professional #{{id}}",
-    "purposes": {
-      "treatment": "treatment",
-      "nursing_care": "nursing care",
-      "medication_safety": "medication safety"
-    },
     "records": "Visit records",
     "noWeight": "Weight not recorded",
     "followUp": {
@@ -2520,10 +2517,6 @@
       "confirm": "Stop following? You will not open the chart until the next visit.",
       "failed": "It was not possible to stop. Try again."
     },
-    "careRoles": {
-      "follow_up": "Follow-up"
-    },
-    "teamUntil": "Until {{date}}",
     "loadError": "Could not load the patient.",
     "loadErrorBody": "Check your connection and try again.",
     "bringCurrent": "Load the current record",
@@ -5044,5 +5037,39 @@
     "since": "On since {{date}}.",
     "lastRead": "Last read on {{date}}.",
     "neverRead": "No calendar has read this address yet."
+  },
+  "firstSteps": {
+    "title": "First steps for your clinic",
+    "progress": "{{done}} of {{total}} steps done",
+    "done": "done",
+    "open": "Open",
+    "team": {
+      "title": "Invite the team",
+      "body": "Whoever sees patients needs their own account. The administration account does not open records."
+    },
+    "location": {
+      "title": "Add the place of care",
+      "body": "In Schedule, Settings. It can also be video visits."
+    },
+    "service": {
+      "title": "Add a service",
+      "body": "Duration and buffer define the free slots."
+    },
+    "hours": {
+      "title": "Set the hours of each professional",
+      "body": "Without them the schedule offers no slots."
+    },
+    "portal_term": {
+      "title": "Publish the portal terms",
+      "body": "The patient reads and answers before using it. The text is the clinic's own."
+    },
+    "email": {
+      "title": "Confirm your email",
+      "body": "This is how you recover your account."
+    },
+    "second_factor": {
+      "title": "Turn on the second factor",
+      "body": "The administration account is the clinic's most targeted one."
+    }
   }
 }

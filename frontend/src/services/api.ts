@@ -1,7 +1,6 @@
 import axios, { type AxiosResponse } from "axios";
 
 import type { AuditPage, DashboardSummary } from "../types/audit";
-import type { CareTeamMembership, PatientAccessGrant } from "../types/access";
 import type {
   AICredentialPayload,
   AICredentialStatus,
@@ -248,49 +247,6 @@ export async function updatePatientPsychologicalContext(
   const response = await api.put<PatientPsychologicalContext>(
     `/patients/${id}/psychological-context`,
     payload,
-  );
-  return response.data;
-}
-
-export async function fetchPatientAccessGrants(patientId: number) {
-  const response = await api.get<PatientAccessGrant[]>(
-    `/access/patients/${patientId}/grants`,
-  );
-  return response.data;
-}
-
-export async function createPatientAccessGrant(
-  patientId: number,
-  payload: {
-    user_id: number;
-    capability: string;
-    purpose: string;
-    reason: string;
-  },
-) {
-  const response = await api.post<PatientAccessGrant>(
-    `/access/patients/${patientId}/grants`,
-    payload,
-  );
-  return response.data;
-}
-
-export async function revokePatientAccessGrant(
-  grantId: number,
-  reason: string,
-) {
-  const response = await api.post<PatientAccessGrant>(
-    `/access/grants/${grantId}/revoke`,
-    {
-      reason,
-    },
-  );
-  return response.data;
-}
-
-export async function fetchPatientCareTeam(patientId: number) {
-  const response = await api.get<CareTeamMembership[]>(
-    `/access/patients/${patientId}/care-team`,
   );
   return response.data;
 }

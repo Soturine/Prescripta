@@ -241,3 +241,8 @@ class PlanRead(BaseModel):
     code: str
     modules: list[Module]
     limits: dict[str, int]
+
+
+class FirstStepRead(BaseModel):
+    code: str
+    done: bool

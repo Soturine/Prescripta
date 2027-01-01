@@ -40,9 +40,8 @@ describe("cliente HTTP", () => {
     const calls = await Promise.all([
       client.login(payload), client.fetchMe(), client.fetchDashboard(), client.fetchApiHealth(),
       client.fetchPatient(7), client.fetchPatientPsychologicalContext(7),
-      client.updatePatientPsychologicalContext(7, payload), client.fetchPatientAccessGrants(7),
-      client.createPatientAccessGrant(7, payload), client.revokePatientAccessGrant(9, "motivo auditável"),
-      client.fetchPatientCareTeam(7), client.fetchPatientClinicalContext(7), client.createPatient(payload),
+      client.updatePatientPsychologicalContext(7, payload),
+      client.fetchPatientClinicalContext(7), client.createPatient(payload),
       client.updatePatient(7, payload), client.createPatientIdentifier(7, payload),
       client.quickTriagePatient(7, payload), client.fetchPatientFunctionalProfile(7),
       client.updatePatientFunctionalProfile(7, payload), client.fetchPatientDocuments(7),
@@ -52,7 +51,7 @@ describe("cliente HTTP", () => {
     ]);
     expect(calls.every((value) => Object.is(value, marker))).toBe(true);
     expect(client.api.get).toHaveBeenCalledWith("/patients/7/psychological-context", { params: { purpose: "treatment" } });
-    expect(client.api.post).toHaveBeenCalledWith("/access/grants/9/revoke", { reason: "motivo auditável" });
+    expect(client.api.post).toHaveBeenCalledWith("/patients/7/documents/3/extract");
   });
 
   it("lista paginada traz o total que o servidor contou", async () => {

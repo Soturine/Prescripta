@@ -1,31 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  Activity,
-  AlertTriangle,
-  ArrowRight,
-  ClipboardList,
-  DatabaseZap,
-  FileClock,
-  FileText,
-  HeartPulse,
-  Pill,
-  Settings,
-  ShieldCheck,
-  Siren,
-  Users,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, ClipboardList, HeartPulse, Pill, Users } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import FirstSteps from "../components/FirstSteps";
 import DemoContext from "../components/ui/DemoContext";
 import LoadingState from "../components/LoadingState";
 import PageHeader from "../components/PageHeader";
 import RiskBadge from "../components/RiskBadge";
 import Today from "../components/Today";
-import Badge from "../components/ui/Badge";
 import StatusPanel from "../components/ui/StatusPanel";
 import { APP_VERSION } from "../config/appVersion";
+import { findRoute } from "../config/routes";
+import { HOME_ACTIONS, HOME_ACTIONS_SHOWN, homeActions } from "../config/homeActions";
 import { useAuth } from "../context/AuthContext";
 import { useCanOpen } from "../hooks/useCanOpen";
 import { fetchApiHealth, fetchDashboard } from "../services/api";
@@ -39,7 +27,7 @@ export default function Dashboard() {
   const canOpen = useCanOpen();
   const usesMedications = Boolean(user?.organization.modules.includes("medication_safety"));
   const { t } = useTranslation();
-  const { data, error, isLoading, isFetching, refetch } = useQuery({
+  const { data, error, isLoading, refetch } = useQuery({
     queryKey: ["dashboard"],
     queryFn: fetchDashboard,
     staleTime: 30_000,
@@ -67,7 +55,9 @@ export default function Dashboard() {
     usesMedications && canAny("prescription.check", "audit.read") ? { label: t("dashboard.recordedDecisions"), value: data.prescription_checks, icon: ClipboardList, to: can("audit.read") ? "/audit" : "/prescription-check", detail: t("dashboard.accumulatedTrail") } : null,
     usesMedications && canAny("audit.read", "safety.review") ? { label: t("dashboard.highAlerts"), value: (data.alerts_by_severity.alto ?? 0) + (data.alerts_by_severity.critico ?? 0), icon: AlertTriangle, to: "/audit", detail: t("dashboard.requireAttention") } : null,
   ].filter(Boolean) as Array<{ label: string; value: number; icon: typeof Users; to: string; detail: string }>;
-  const actions = quickActions(t).filter((action) => canOpen(action.to));
+  const actions = homeActions(user?.role).filter(canOpen).slice(0, HOME_ACTIONS_SHOWN).map((to) => ({
+    to, label: t(`actions.${HOME_ACTIONS[to]}Title`), description: t(`actions.${HOME_ACTIONS[to]}Description`), icon: findRoute(to)!.icon,
+  }));
 
   const primaryAction = actions[0];
 
@@ -77,11 +67,11 @@ export default function Dashboard() {
         <PageHeader
           title={t("dashboard.hello", { name: user?.name?.split(" ")[0] ?? t("dashboard.professionalFallback") })}
           description={t("dashboard.description", { role: formatRole(user?.role).toLocaleLowerCase() })}
-          actions={<Badge tone="success" icon={<Activity aria-hidden="true" className="h-3.5 w-3.5" />}>{isFetching ? t("dashboard.updating") : t("dashboard.synced")}</Badge>}
         />
         <div className="mt-5"><DemoContext /></div>
       </section>
 
+      <FirstSteps />
       <Today />
 
       <section className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,.55fr)]">
@@ -97,7 +87,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {usesMedications ? <aside className="decision-band self-start border border-t-0 border-slate-200 bg-surface px-5 pb-5" data-state="review">
+        {usesMedications && canAny("prescription.check", "safety.review", "audit.read") ? <aside className="decision-band self-start border border-t-0 border-slate-200 bg-surface px-5 pb-5" data-state="review">
           <h2 className="mt-1 text-lg font-bold text-ink">{t("dashboard.attentionNow")}</h2>
           <p className="mt-2 text-sm leading-6 text-ink">{t("dashboard.attentionDescription")}</p>
           <dl className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
@@ -136,18 +126,6 @@ export default function Dashboard() {
       <p className="text-center text-xs leading-5 text-slate-600">{t("dashboard.footer", { version: APP_VERSION })}</p>
     </div>
   );
-}
-
-function quickActions(t: TFunction): Array<{ to: string; label: string; description: string; icon: typeof ShieldCheck }> {
-  return [
-    { to: "/prescription-check", label: t("actions.checkTitle"), description: t("actions.checkDescription"), icon: ShieldCheck },
-    { to: "/patients", label: t("actions.patientsTitle"), description: t("actions.patientsDescription"), icon: Users },
-    { to: "/clinical-imports", label: t("actions.reconcileTitle"), description: t("actions.reconcileDescription"), icon: DatabaseZap },
-    { to: "/protocols", label: t("actions.protocolsTitle"), description: t("actions.protocolsDescription"), icon: Siren },
-    { to: "/reports", label: t("actions.reportsTitle"), description: t("actions.reportsDescription"), icon: FileText },
-    { to: "/audit", label: t("actions.auditTitle"), description: t("actions.auditDescription"), icon: FileClock },
-    { to: "/settings/ai", label: t("actions.aiTitle"), description: t("actions.aiDescription"), icon: Settings },
-  ];
 }
 
 function catalogMetrics(quality: Record<string, number>, t: TFunction): Array<[string, number, string]> {
