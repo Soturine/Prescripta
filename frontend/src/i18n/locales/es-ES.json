@@ -2726,7 +2726,7 @@
       "noBirthDate": "Sin fecha de nacimiento",
       "serviceFirst": "Elija el servicio para ver las horas libres.",
       "reminder": "El paciente quiere recordatorio",
-      "reminderHint": "Simulado. Solo se envía si el paciente activa un canal en el portal.",
+      "reminderHint": "Solo se envía si el paciente activa un canal en el portal. Sin servidor de correo en esta instalación, no le llega nada.",
       "submit": "Dar cita",
       "saving": "Guardando la cita",
       "done": "Cita creada: {{name}}, {{day}} a las {{time}}.",
@@ -2796,9 +2796,9 @@
       "affected_one": "{{count}} cita ya dada cae en este bloqueo y necesita atención.",
       "affected_other": "{{count}} citas ya dadas caen en este bloqueo y necesitan atención.",
       "reminders": "Recordatorios",
-      "remindersHint": "Envía ahora lo que ya corresponde. El texto lleva solo fecha y hora. El paciente elige en el portal si lo recibe y por dónde.",
+      "remindersHint": "Envía ahora lo que ya corresponde. El texto lleva solo fecha y hora. El paciente elige en el portal si lo recibe y por dónde. Sin servidor de correo en esta instalación, no le llega nada.",
       "dispatch": "Procesar los recordatorios que ya toca enviar",
-      "dispatched": "{{sent}} enviados al canal simulado, {{postponed}} aplazados, {{failed}} con error, {{cancelled}} descartados, {{without_contact}} sin canal activado por el paciente."
+      "dispatched": "{{sent}} entregados al canal de envío, {{postponed}} aplazados, {{failed}} con error, {{cancelled}} descartados, {{without_contact}} sin canal activado por el paciente."
     },
     "errors": {
       "unknown": "No se ha podido completar. Compruebe la conexión e inténtelo de nuevo.",

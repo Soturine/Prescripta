@@ -2726,7 +2726,7 @@
       "noBirthDate": "Sem data de nascimento",
       "serviceFirst": "Escolha o serviço para ver os horários livres.",
       "reminder": "O paciente quer lembrete",
-      "reminderHint": "Simulado. Só sai se o paciente ligar um canal no portal.",
+      "reminderHint": "Só sai se o paciente ligar um canal no portal. Sem servidor de e-mail nesta instalação, nada chega a ele.",
       "submit": "Marcar horário",
       "saving": "Marcando",
       "done": "Horário marcado: {{name}}, {{day}} às {{time}}.",
@@ -2796,9 +2796,9 @@
       "affected_one": "{{count}} compromisso já marcado cai neste bloqueio e precisa de atenção.",
       "affected_other": "{{count}} compromissos já marcados caem neste bloqueio e precisam de atenção.",
       "reminders": "Lembretes",
-      "remindersHint": "Envia agora o que já está na hora de sair. O texto traz só data e hora. Quem escolhe receber, e por onde, é o paciente, no portal.",
+      "remindersHint": "Envia agora o que já está na hora de sair. O texto traz só data e hora. Quem escolhe receber, e por onde, é o paciente, no portal. Sem servidor de e-mail nesta instalação, nada chega a ele.",
       "dispatch": "Processar lembretes vencidos",
-      "dispatched": "{{sent}} enviados ao canal simulado, {{postponed}} adiados, {{failed}} com falha, {{cancelled}} descartados, {{without_contact}} sem canal ligado pelo paciente."
+      "dispatched": "{{sent}} entregues ao canal de envio, {{postponed}} adiados, {{failed}} com falha, {{cancelled}} descartados, {{without_contact}} sem canal ligado pelo paciente."
     },
     "errors": {
       "unknown": "Não foi possível concluir. Verifique a conexão e tente de novo.",
