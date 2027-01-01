@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282) e 0e04b83 (NC-283 a NC-290); v1.9.0: a0ae450 (NC-291 a NC-359)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282) e 0e04b83 (NC-283 a NC-290); v1.9.0: a0ae450 (NC-291 a NC-359); v2.0.0: feat/consolidation (NC-360 a NC-376)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 359,
- "detected": 359,
+ "controls": 376,
+ "detected": 376,
  "items": [
   {
    "id": "NC-01",
@@ -2160,6 +2160,108 @@
    "broken": "o segredo dos avisos some da tela",
    "file": "frontend/src/components/WebhookPanel.tsx",
    "detected_by": "src/components/webhook.test.tsx: liga os avisos, mostra o segredo uma vez e explica a recusa do endereço"
+  },
+  {
+   "id": "NC-360",
+   "broken": "a lista de exceções mostra paciente que a pessoa não atende",
+   "file": "backend/app/services/decision_override_service.py",
+   "detected_by": "tests/test_decision_override.py::test_the_list_shows_what_waits_and_never_the_own_request_as_reviewable"
+  },
+  {
+   "id": "NC-361",
+   "broken": "quem não é o segundo revisor vê a exceção como sua para revisar",
+   "file": "backend/app/services/decision_override_service.py",
+   "detected_by": "tests/test_decision_override.py::test_the_list_shows_what_waits_and_never_the_own_request_as_reviewable"
+  },
+  {
+   "id": "NC-362",
+   "broken": "quem pediu a exceção a revisa",
+   "file": "backend/app/services/decision_override_service.py",
+   "detected_by": "tests/test_decision_override.py::test_override_requires_independent_second_review"
+  },
+  {
+   "id": "NC-363",
+   "broken": "a auditoria mostra eventos de outra organização",
+   "file": "backend/app/repositories/audit_repository.py",
+   "detected_by": "tests/test_audit_reading.py::test_the_reader_sees_and_finds_who_did_it_without_copying_names_into_the_event"
+  },
+  {
+   "id": "NC-364",
+   "broken": "o último dia do filtro fica de fora",
+   "file": "backend/app/repositories/audit_repository.py",
+   "detected_by": "tests/test_audit_reading.py::test_the_last_day_counts_whole_and_follows_the_clock_of_the_clinic"
+  },
+  {
+   "id": "NC-365",
+   "broken": "o dia da auditoria segue o relógio UTC",
+   "file": "backend/app/repositories/audit_repository.py",
+   "detected_by": "tests/test_audit_reading.py::test_the_last_day_counts_whole_and_follows_the_clock_of_the_clinic"
+  },
+  {
+   "id": "NC-366",
+   "broken": "o total da auditoria esquece os eventos sem organização",
+   "file": "backend/app/repositories/audit_repository.py",
+   "detected_by": "tests/test_audit_reading.py::test_the_reader_sees_and_finds_who_did_it_without_copying_names_into_the_event"
+  },
+  {
+   "id": "NC-367",
+   "broken": "o painel lê a checagem inteira para contar alertas",
+   "file": "backend/app/repositories/audit_repository.py",
+   "detected_by": "tests/test_query_growth.py::test_the_panel_counts_alerts_without_reading_the_whole_check"
+  },
+  {
+   "id": "NC-368",
+   "broken": "os liberados consultam os vínculos a cada item",
+   "file": "backend/app/services/portal_content.py",
+   "detected_by": "tests/test_query_growth.py::test_more_items_do_not_cost_more_queries"
+  },
+  {
+   "id": "NC-369",
+   "broken": "as conexões buscam a pessoa uma a uma",
+   "file": "backend/app/services/connection_service.py",
+   "detected_by": "tests/test_query_growth.py::test_more_items_do_not_cost_more_queries"
+  },
+  {
+   "id": "NC-370",
+   "broken": "a linha do tempo busca o autor um a um",
+   "file": "backend/app/services/care_timeline_service.py",
+   "detected_by": "tests/test_query_growth.py::test_more_items_do_not_cost_more_queries"
+  },
+  {
+   "id": "NC-371",
+   "broken": "o rascunho de coorte sem IA sai em formato recusado",
+   "file": "backend/app/services/ai_task_router.py",
+   "detected_by": "tests/test_research_journey.py::test_research_copilot_acceptance_creates_an_unreviewed_draft"
+  },
+  {
+   "id": "NC-372",
+   "broken": "ligar de novo regrava pacientes que já existem",
+   "file": "backend/app/database/seed.py",
+   "detected_by": "tests/test_seed_restart.py::test_a_second_start_leaves_what_someone_wrote_about_a_patient"
+  },
+  {
+   "id": "NC-373",
+   "broken": "o erro inesperado volta a parecer falha de rede",
+   "file": "backend/app/core/observability.py",
+   "detected_by": "tests/test_unexpected_error.py::test_the_browser_can_read_the_error_and_the_request_number"
+  },
+  {
+   "id": "NC-374",
+   "broken": "o erro inesperado some do servidor",
+   "file": "backend/app/core/observability.py",
+   "detected_by": "tests/test_unexpected_error.py::test_the_server_still_sees_the_error"
+  },
+  {
+   "id": "NC-375",
+   "broken": "o banco de outra versão é aceito",
+   "file": "backend/app/cli/database.py",
+   "detected_by": "tests/test_migrations.py::test_a_database_of_another_version_is_refused_untouched"
+  },
+  {
+   "id": "NC-376",
+   "broken": "um paciente repetido é cadastrado de novo",
+   "file": "backend/app/repositories/patient_repository.py",
+   "detected_by": "tests/test_patient_reading.py::test_the_same_person_is_not_registered_twice"
   }
  ]
 }

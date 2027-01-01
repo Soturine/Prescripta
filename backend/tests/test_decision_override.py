@@ -93,6 +93,9 @@ def test_the_list_shows_what_waits_and_never_the_own_request_as_reviewable(
         "no_bond": create_test_user(email="no-bond@test.local", role=UserRole.MEDICO),
         "pharmacist": create_test_user(email="pharmacist@test.local", role=UserRole.FARMACEUTICO),
     }
+    # Tem a permissão por ajuste da organização, mas não é o perfil que a regra pede para revisar.
+    pharmacist = people["pharmacist"]
+    pharmacist.capabilities = [*pharmacist.capabilities, "prescription.override"]
     db_session.flush()
     for name in ("requester", "reviewer", "pharmacist"):
         db_session.add(
@@ -124,7 +127,7 @@ def test_the_list_shows_what_waits_and_never_the_own_request_as_reviewable(
         (True, "pending_second_review")
     ]
     assert seen("no_bond") == []
-    assert seen("pharmacist") in ([], [{"status": 403}])
+    assert seen("pharmacist") == []
     headers = auth_headers("reviewer@test.local", "Admin@12345")
     answer = client.post(
         f"/api/prescriptions/overrides/{seen('reviewer')[0]['id']}/review",
