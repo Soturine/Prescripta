@@ -6,6 +6,14 @@
 
 - `scripts/transfer_from_1_9.py` carries the data of a v1.9.0 PostgreSQL database to an empty v2 one. It only reads the source
   and checks the result before keeping it. [Guide in Portuguese](docs/operations/upgrade-from-1-9.md).
+- The screenshots in `docs/assets/current/` exist in Portuguese, English and Spanish, with the same 46 scenes in each, and
+  one command makes them all again.
+
+### Fixed
+
+- In English and Spanish, the missing patient data, the Anvisa guidance, the research usage limit and the name of the local
+  rules no longer appear in Portuguese or as a code. The protocols screen now says that its texts are in Portuguese.
+- The page name is no longer cut in the top bar on phones and tablets.
 
 ## [2.0.1] - 2027-01-01
 

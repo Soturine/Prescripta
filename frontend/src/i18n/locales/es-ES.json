@@ -162,7 +162,6 @@
     "database": "Base de datos",
     "ai": "IA",
     "unavailable": "No disponible",
-    "deterministicFallback": "Reglas locales, sin IA",
     "sessionScope": "Alcance de la sesión",
     "sessionScopeBody": "Usted solo ve los módulos permitidos para su perfil. Para abrir un paciente también hace falta una relación asistencial.",
     "catalogQuality": "Calidad del catálogo",
@@ -424,7 +423,7 @@
     "synthetic": "Sintético / Demostración",
     "aggregate": "Primero los datos agregados",
     "useLimit": "Límite de uso",
-    "useLimitBody": "Las métricas no representan a una población real y no deben usarse para inferencia clínica.",
+    "useLimitBody": "La investigación usa solo datos sintéticos de demostración. Las métricas no representan a una población real y no deben usarse para inferencia clínica.",
     "summary": "Resumen de investigación",
     "studies": "Estudios",
     "conceptSets": "Conjuntos de conceptos",
@@ -2057,7 +2056,8 @@
       "error": "error",
       "blocked": "bloqueado",
       "not_persistent": "no persistente"
-    }
+    },
+    "localRules": "Reglas locales, sin IA"
   },
   "reportsPage": {
     "showMore": "Mostrar más ({{shown}} de {{total}})",
@@ -2077,7 +2077,6 @@
     "fallback": "Texto local",
     "timeline": "Cronología de la decisión",
     "evidence": "Evidencias",
-    "deterministic": "determinista",
     "evidenceHash": "Código de verificación de las evidencias: {{hash}}",
     "source": "fuente",
     "types": {
@@ -2201,7 +2200,11 @@
     "reviewPending": "revisión pendiente",
     "pagination": "Páginas del catálogo",
     "reject": "Rechazar",
-    "reviewError": "La decisión no se guardó. Actualice la cola e intente de nuevo."
+    "reviewError": "La decisión no se guardó. Actualice la cola e intente de nuevo.",
+    "lookupGuidance": {
+      "local_match": "Encontrado en el catálogo local. La consulta externa se abre por el enlace oficial y lo que se cree a partir de ella queda pendiente de revisión.",
+      "assisted_lookup": "Esta versión no da por hecha ninguna API pública oficial. Use el enlace para consultar los prospectos de Anvisa y revise a mano antes de validar."
+    }
   },
   "medicationForm": {
     "errors": {
@@ -4688,7 +4691,7 @@
   },
   "portugueseText": {
     "title": "Textos en portugués",
-    "body": "Las explicaciones de las reglas y los informes se escriben en portugués. Los códigos, las dosis y las unidades son los mismos."
+    "body": "Las explicaciones de las reglas, los protocolos y los informes se escriben en portugués. Los códigos, las dosis y las unidades son los mismos."
   },
   "quickOpen": {
     "title": "Ir a",
@@ -5071,5 +5074,19 @@
       "title": "Activar el segundo factor",
       "body": "La cuenta de administración es la más atacada de la clínica."
     }
+  },
+  "missingItems": {
+    "height_cm": "altura",
+    "allergies": "alergias",
+    "current_medications": "medicamentos actuales",
+    "renal_condition": "estado renal",
+    "hepatic_condition": "estado hepático",
+    "cardiac_condition": "estado cardíaco",
+    "gastrointestinal_history": "antecedentes gastrointestinales",
+    "hypertension": "estado de hipertensión",
+    "diabetes": "estado de diabetes",
+    "pregnancy_or_lactation": "embarazo o lactancia",
+    "reviewed_documents": "documentos revisados",
+    "conflicting": "{{name}} (registros contradictorios)"
   }
 }

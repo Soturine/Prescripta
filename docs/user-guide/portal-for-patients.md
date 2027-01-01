@@ -2,7 +2,7 @@
 
 Esta página é para quem usa o portal, não para a equipe da clínica. O Prescripta é uma demonstração com dados fictícios.
 
-![Próximo horário no portal, no telefone](../assets/current/portal-phone.png)
+![Próximo horário no portal, no telefone](../assets/current/pt-BR/portal-phone.webp)
 
 ## Entrar pela primeira vez
 

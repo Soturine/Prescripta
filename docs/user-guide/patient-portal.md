@@ -3,7 +3,7 @@
 O portal é um endereço separado em que o paciente pede horário, lê o que foi liberado, manda exames e faz pedidos sobre
 os próprios dados. A tela **Portal do paciente** é onde a equipe cuida disso. Cada pessoa vê só as abas do seu perfil.
 
-![Acessos de um paciente fictício ao portal](../assets/current/portal-access.png)
+![Acessos de um paciente fictício ao portal](../assets/current/pt-BR/portal-access.webp)
 
 | Aba | Quem usa |
 | --- | --- |
@@ -35,7 +35,7 @@ hora marcada sai da lista, e o paciente lê que ficou sem resposta. A administra
 
 ## Liberar conteúdo
 
-![Janela que mostra quem vai ler antes de liberar um documento fictício](../assets/current/portal-release.png)
+![Janela que mostra quem vai ler antes de liberar um documento fictício](../assets/current/pt-BR/portal-release.webp)
 
 Nada vai para o portal sozinho. Quem atende libera de três lugares:
 

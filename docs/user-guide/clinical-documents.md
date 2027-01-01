@@ -4,7 +4,7 @@ Em **Pacientes**, abra uma pessoa e vá até **Documentos clínicos**. Ali você
 encontrados e decide o que entra no prontuário sintético. Os limites técnicos estão em
 [histórico e documentos](../product/patient-history-and-documents.md).
 
-![Revisão de um laudo fictício com o trecho de origem de cada item](../assets/current/document-review.png)
+![Revisão de um laudo fictício com o trecho de origem de cada item](../assets/current/pt-BR/document-review.webp)
 
 ## Anexar e extrair
 

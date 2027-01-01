@@ -162,7 +162,6 @@
     "database": "Banco",
     "ai": "IA",
     "unavailable": "Indisponível",
-    "deterministicFallback": "Regras locais, sem IA",
     "sessionScope": "Escopo da sessão",
     "sessionScopeBody": "Você vê só os módulos permitidos para o seu perfil. Para abrir um paciente também é preciso ter vínculo com ele.",
     "catalogQuality": "Qualidade do catálogo",
@@ -424,7 +423,7 @@
     "synthetic": "Sintético / Demo",
     "aggregate": "Agregado primeiro",
     "useLimit": "Limite de uso",
-    "useLimitBody": "Métricas não representam população real e não devem ser usadas para inferência clínica.",
+    "useLimitBody": "A pesquisa usa só dados sintéticos e demonstrativos. Métricas não representam população real e não devem ser usadas para inferência clínica.",
     "summary": "Resumo de pesquisa",
     "studies": "Estudos",
     "conceptSets": "Conjuntos de conceitos",
@@ -2057,7 +2056,8 @@
       "error": "erro",
       "blocked": "bloqueado",
       "not_persistent": "não persistida"
-    }
+    },
+    "localRules": "Regras locais, sem IA"
   },
   "reportsPage": {
     "showMore": "Mostrar mais ({{shown}} de {{total}})",
@@ -2077,7 +2077,6 @@
     "fallback": "Texto local",
     "timeline": "Timeline da decisão",
     "evidence": "Evidências",
-    "deterministic": "determinístico",
     "evidenceHash": "Código de verificação das evidências: {{hash}}",
     "source": "fonte",
     "types": {
@@ -2201,7 +2200,11 @@
     "reviewPending": "revisão pendente",
     "pagination": "Páginas do catálogo",
     "reject": "Rejeitar",
-    "reviewError": "A decisão não foi gravada. Atualize a fila e tente de novo."
+    "reviewError": "A decisão não foi gravada. Atualize a fila e tente de novo.",
+    "lookupGuidance": {
+      "local_match": "Registro encontrado no catálogo local. A consulta externa fica assistida por link oficial e deve permanecer pendente de revisão quando criada.",
+      "assisted_lookup": "Nenhuma API pública oficial foi assumida nesta versão. Use o link assistido para consulta no Bulário/Anvisa e revise manualmente antes de validar."
+    }
   },
   "medicationForm": {
     "errors": {
@@ -4688,7 +4691,7 @@
   },
   "portugueseText": {
     "title": "Textos em português",
-    "body": "As explicações das regras e os relatórios são escritos em português."
+    "body": "As explicações das regras, os protocolos e os relatórios são escritos em português."
   },
   "quickOpen": {
     "title": "Ir para",
@@ -5071,5 +5074,19 @@
       "title": "Ligar o segundo fator",
       "body": "A conta de administração é a mais visada da clínica."
     }
+  },
+  "missingItems": {
+    "height_cm": "altura",
+    "allergies": "alergias",
+    "current_medications": "medicamentos atuais",
+    "renal_condition": "condição renal",
+    "hepatic_condition": "condição hepática",
+    "cardiac_condition": "condição cardíaca",
+    "gastrointestinal_history": "histórico gastrointestinal",
+    "hypertension": "status de hipertensão",
+    "diabetes": "status de diabetes",
+    "pregnancy_or_lactation": "gestação ou lactação",
+    "reviewed_documents": "documentos revisados",
+    "conflicting": "{{name}} (registros em conflito)"
   }
 }

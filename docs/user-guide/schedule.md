@@ -3,7 +3,7 @@
 A tela **Agenda** reúne marcações, chegadas e atendimentos da unidade. O que você pode fazer depende do
 seu perfil. As regras completas estão em [agenda e atendimento](../product/clinic-operations.md).
 
-![Agenda do dia com dois profissionais e horários fictícios](../assets/current/schedule.png)
+![Agenda do dia com dois profissionais e horários fictícios](../assets/current/pt-BR/schedule.webp)
 
 ## Ver a agenda
 

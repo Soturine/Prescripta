@@ -3,7 +3,7 @@
 La pantalla **Agenda** reúne las citas, las llegadas y las visitas del centro. Lo que puede hacer depende de su perfil. Las
 reglas completas están en [agenda y atención](../product/clinic-operations.md), en portugués.
 
-![Agenda del día con dos profesionales y citas ficticias; la imagen está en portugués](../assets/current/schedule.png)
+![Agenda del día con dos profesionales y citas ficticias](../assets/current/es-ES/schedule.webp)
 
 ## Ver la agenda
 

@@ -288,7 +288,7 @@ export default function Medications() {
                 />
                 <p>{t("medicationsPage.lookupStatus", { status: translateCode("medicationsPage.lookupStatuses", anvisaLookup.status) })}</p>
                 <p>{t("ragEvidence.activeIngredient", { name: anvisaLookup.active_ingredient ?? t("evidenceSource.pending") })}</p>
-                <p>{anvisaLookup.guidance}</p>
+                <p>{translateCode("medicationsPage.lookupGuidance", anvisaLookup.status, anvisaLookup.guidance)}</p>
                 <a
                   className="inline-flex w-fit items-center gap-2 text-sm font-bold text-amber-950 underline"
                   href={anvisaLookup.source_url}

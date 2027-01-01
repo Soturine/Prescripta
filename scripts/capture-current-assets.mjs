@@ -1,29 +1,36 @@
-import { spawn, spawnSync } from "node:child_process";
+// Captura a vitrine em docs/assets/current/<idioma>/, nos três idiomas da interface.
+// Cada idioma tem banco, servidor e navegação próprios, e os três correm ao mesmo tempo.
+// Requer as dependências do backend e do frontend, os dados de idioma da leitura de imagem
+// (`python -m app.cli.ocr_data`, na pasta backend), o Chromium do Playwright e o ffmpeg.
+import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
+const frontend = path.join(root, "frontend");
 const version = (await fs.readFile(path.join(root, "VERSION"), "utf8")).trim();
-const apiUrl = "http://127.0.0.1:8014/api";
-const frontendUrl = "http://127.0.0.1:5178";
-const currentDir = path.join(root, "docs", "assets", "current");
-const stageDir = path.join(root, "docs", "assets", `.current-${version}-stage`);
-const backupDir = path.join(root, "docs", "assets", ".current-backup");
-const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), `prescripta-${version}-assets-`));
+const assetsDir = path.join(root, "docs", "assets");
+const currentDir = path.join(assetsDir, "current");
+const stageDir = path.join(assetsDir, ".current-stage");
+const backupDir = path.join(assetsDir, ".current-backup");
+const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "prescripta-assets-"));
 const python = process.env.PRESCRIPTA_PYTHON
-  ?? (process.platform === "win32"
-    ? path.join(root, ".venv", "Scripts", "python.exe")
-    : path.join(root, ".venv", "bin", "python"));
-const playwrightModule = path.join(root, "frontend", "node_modules", "playwright", "index.mjs");
-const viteEntry = path.join(root, "frontend", "node_modules", "vite", "bin", "vite.js");
-const { chromium } = await import(pathToFileURL(playwrightModule).href);
-const children = [];
+  ?? path.join(root, ".venv", ...(process.platform === "win32" ? ["Scripts", "python.exe"] : ["bin", "python"]));
+const load = (...file) => import(pathToFileURL(path.join(frontend, "node_modules", ...file)).href);
+const { chromium } = await load("playwright", "index.mjs");
+const vite = await load("vite", "dist", "node", "index.js");
 
-const overview = { gif: "overview.gif", video: "overview.mp4", poster: "overview-poster.png", captions: ["overview.pt-BR.vtt", "overview.en-US.vtt", "overview.es-ES.vtt"] };
-const images = [];
+const LOCALES = ["pt-BR", "en-US", "es-ES"];
+const DESKTOP = { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1.5 };
+const TABLET = { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1.5 };
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 };
+const ZONE = "America/Sao_Paulo";
+const WEBP_QUALITY = "82";
+
 const accounts = {
   admin: ["admin@prescripta.local", "Admin@12345"],
   auditor: ["auditor@prescripta.local", "Auditor@12345"],
@@ -35,7 +42,16 @@ const accounts = {
   psicologia: ["psicologia@prescripta.local", "Psicologia@12345"],
   escuta: ["admin.escuta@prescripta.local", "AdminEscuta@12345"],
 };
-// Laudo fictício: uma alergia, um uso atual e uma menção a familiar que não pode virar dado do paciente.
+
+// O que uma pessoa digitaria nas telas. Rótulos da interface vêm sempre dos catálogos, por t().
+const typed = {
+  "pt-BR": { exercises: "Exercícios para casa (documento fictício)", guidance: "Texto fictício de orientação para casa.", system: "Prontuário Simulado", reason: "Conferir prescrições de teste antes de assinar", clinic: "Clínica Nova (fictícia)", owner: "Helena Fictícia" },
+  "en-US": { exercises: "Home exercises (fictional document)", guidance: "Fictional text with guidance for home.", system: "Simulated EHR", reason: "Check test prescriptions before signing", clinic: "New Clinic (fictional)", owner: "Helena Example" },
+  "es-ES": { exercises: "Ejercicios para casa (documento ficticio)", guidance: "Texto ficticio con indicaciones para casa.", system: "Historia Simulada", reason: "Comprobar prescripciones de prueba antes de firmar", clinic: "Clínica Nueva (ficticia)", owner: "Helena Ejemplo" },
+};
+
+// Laudos fictícios, em português porque a extração lê documentos em português. O primeiro traz uma
+// alergia, um uso atual e uma menção a familiar que não pode virar dado do paciente.
 const LETTER = `<style>body{font:16px/1.6 Georgia,serif;margin:64px}h1{font-size:24px}</style>
   <h1>Resumo de consulta (documento fictício)</h1>
   <p>Paciente sintética, sem vínculo com pessoa real.</p>
@@ -49,556 +65,401 @@ const SCANNED_REPORT = `<style>body{font:26px/1.7 Georgia,serif;margin:110px;tra
   <tr><td>Hemoglobina</td><td>11,2</td><td>g/dL</td></tr></table>
   <p>Nega alergia a penicilina. Em acompanhamento de hipertensão.</p>`;
 
+// A agenda do seed gira em torno da hora em que ele roda. Aqui ela gira sempre em torno das 10h, e o
+// navegador acredita que são 10h10: a tela mostra uma manhã comum a qualquer hora da captura.
+const SERVER = `
+import sys
+import uvicorn
+from app.database import seed
+seed._busy_hour = lambda now: now.replace(hour=10, minute=0, second=0, microsecond=0)
+uvicorn.run("app.main:app", host="127.0.0.1", port=int(sys.argv[1]), log_level="error")
+`;
+const today = new Date().toLocaleDateString("sv-SE", { timeZone: ZONE });
+const MORNING = new Date(`${today}T10:10:00-03:00`);
+
+const cleanups = [];
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-async function waitFor(url, timeout = 60_000) {
-  const deadline = Date.now() + timeout;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return;
-    } catch {
-      // O processo ainda está iniciando.
-    }
-    await wait(300);
-  }
-  throw new Error(`Timeout aguardando readiness de ${url}`);
+/** Lê o catálogo como o i18next faria: caminho, plural por `count` e variáveis entre chaves. */
+async function translator(locale) {
+  const catalog = JSON.parse(await fs.readFile(path.join(frontend, "src", "i18n", "locales", `${locale}.json`), "utf8"));
+  const read = (key) => key.split(".").reduce((node, part) => node?.[part], catalog);
+  const plural = new Intl.PluralRules(locale);
+  return (key, values = {}) => {
+    const text = read(key) ?? read(`${key}_${plural.select(values.count)}`);
+    if (typeof text !== "string") throw new Error(`${locale}: o catálogo não tem ${key}.`);
+    return text.replace(/{{(\w+)}}/g, (_, name) => values[name]);
+  };
 }
 
-function start(command, args, options) {
-  const child = spawn(command, args, { ...options, stdio: "ignore" });
-  children.push(child);
-  return child;
-}
-
-async function settle(page) {
-  await page.waitForLoadState("domcontentloaded");
-  await page.locator(".page-enter").waitFor({ state: "visible" });
-  await page.waitForFunction(() => {
-    const element = document.querySelector(".page-enter");
-    return element && getComputedStyle(element).opacity === "1";
-  });
-  await page.evaluate(() => document.fonts.ready);
-}
-
-async function login(page, role) {
-  const [email, password] = accounts[role];
-  await page.context().clearCookies();
-  await page.goto(`${frontendUrl}/login`);
-  await page.getByLabel(/e-mail/i).fill(email);
-  await page.getByLabel(/senha/i).fill(password);
-  await page.getByRole("button", { name: /^Entrar$/ }).click();
-  await page.waitForURL((url) => url.pathname !== "/login");
-  await settle(page);
-}
-
-/** O portal é outro aplicativo: não tem a moldura nem a sessão da equipe. */
-async function openPortal(page) {
-  await page.goto(`${frontendUrl}/portal/demo`);
-  await page.getByRole("button", { name: "Preencher com a conta fictícia" }).click();
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.getByRole("button", { name: "Li e quero continuar" }).click();
-  await page.locator(".portal-card").first().waitFor();
-}
-
-async function navigate(page, route) {
-  await page.goto(`${frontendUrl}${route}`);
-  await settle(page);
-  if (page.url().includes("access-denied")) throw new Error(`Perfil sem acesso a ${route}.`);
-  await page.getByRole("main").getByRole("status").filter({ hasText: /Carregando|Loading/ }).first()
-    .waitFor({ state: "hidden" });
-}
-
-// O seed marca os horários demonstrativos no próximo dia útil da unidade.
-async function openSeededDay(page) {
-  const day = new Date();
-  do day.setDate(day.getDate() + 1); while ([0, 6].includes(day.getDay()));
-  const value = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-  await page.getByLabel("Ir para a data").fill(value);
-  await page.getByText("Ana Exemplo").first().waitFor();
-}
-
-async function generateReport(page) {
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Baixar relatório técnico" }).click();
-  await download;
-}
-
-async function screenshot(page, name) {
-  const file = `${name}.png`;
-  await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: path.join(stageDir, file), animations: "disabled", caret: "hide" });
-  images.push(file);
-}
-
-async function setTheme(page, theme) {
-  await page.evaluate((value) => window.localStorage.setItem("prescripta:theme", value), theme);
-  await page.reload();
-  await settle(page);
-}
-
-async function makeLetter(context) {
-  const printer = await context.newPage();
-  await printer.setContent(LETTER);
-  const buffer = await printer.pdf({ format: "A4" });
-  await printer.close();
-  return { name: "resumo-ficticio.pdf", mimeType: "application/pdf", buffer };
-}
-
-/** O mesmo laudo como saído de um digitalizador: só imagem, sem texto dentro do arquivo. */
-async function makeScan(context) {
-  const printer = await context.newPage();
-  await printer.setViewportSize({ width: 1240, height: 1754 });
-  await printer.setContent(SCANNED_REPORT);
-  const picture = (await printer.screenshot()).toString("base64");
-  await printer.setContent(`<style>@page{margin:0}body{margin:0}img{width:210mm;display:block}</style><img src="data:image/png;base64,${picture}">`);
-  const buffer = await printer.pdf({ format: "A4" });
-  await printer.close();
-  return { name: "exame-digitalizado-ficticio.pdf", mimeType: "application/pdf", buffer };
-}
-
-async function fillCheck(page, medication, amount) {
-  await page.locator('[name="patient_id"]').selectOption("1");
-  await page.locator('[name="medication_id"]').selectOption({ label: medication });
-  await page.locator('[name="amount"]').fill(amount);
-  await page.locator('[name="frequency_per_day"]').fill("2");
-  await page.locator('[name="route"]').selectOption("oral");
-}
-
-function trackBrowserErrors(page, browserErrors, prefix = "") {
-  page.on("pageerror", (error) => browserErrors.push(`${prefix}pageerror: ${error.message}`));
-  page.on("console", (message) => {
-    if (message.type() !== "error") return;
-    const location = message.location().url;
-    const expectedAnonymousProbe = /\/api\/(auth|portal)\/me$/.test(location) && message.text().includes("Failed to load resource");
-    if (!expectedAnonymousProbe) browserErrors.push(`${prefix}console: ${message.text()} (${location || "sem URL"})`);
-  });
-}
-
-/** Grava a página pelo protocolo do navegador: quadros nítidos, com o tempo real de cada um. */
-async function record(page, story) {
-  const session = await page.context().newCDPSession(page);
-  const frames = [];
-  const captions = [];
-  const seconds = () => frames.at(-1)?.at ?? 0;
-  session.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
-    const at = metadata.timestamp - (frames[0]?.absolute ?? metadata.timestamp);
-    frames.push({ at, absolute: metadata.timestamp, data });
-    void session.send("Page.screencastFrameAck", { sessionId }).catch(() => undefined);
-  });
-  await session.send("Page.startScreencast", { format: "png", maxWidth: 1280, maxHeight: 800 });
-  const started = Date.now();
-  await story((pt, en, es) => captions.push({ at: (Date.now() - started) / 1000, pt, en, es }));
-  const total = (Date.now() - started) / 1000;
-  await session.send("Page.stopScreencast");
-  if (frames.length < 20 || seconds() < 30) throw new Error("A gravação ficou curta demais.");
-  const list = [];
-  for (const [index, frame] of frames.entries()) {
-    const file = path.join(tempDir, `frame-${String(index).padStart(5, "0")}.png`);
-    await fs.writeFile(file, Buffer.from(frame.data, "base64"));
-    const until = frames[index + 1]?.at ?? total;
-    list.push(`file '${file.replaceAll("\\", "/")}'`, `duration ${Math.max(0.01, until - frame.at).toFixed(3)}`);
-  }
-  list.push(list.at(-2));
-  const listPath = path.join(tempDir, "frames.txt");
-  await fs.writeFile(listPath, `${list.join("\n")}\n`, "utf8");
-  return { listPath, captions, total };
-}
-
-function ffmpeg(args) {
-  const result = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: "inherit" });
-  if (result.status !== 0) throw new Error("O ffmpeg falhou ao gerar a apresentação.");
-}
-
-async function writeOverview({ listPath, captions, total }) {
-  const input = ["-f", "concat", "-safe", "0", "-i", listPath];
-  ffmpeg([...input, "-vf", "fps=6,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", "-loop", "0", path.join(stageDir, overview.gif)]);
-  ffmpeg([...input, "-vf", "fps=24,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-movflags", "+faststart", "-an", path.join(stageDir, overview.video)]);
-  ffmpeg(["-ss", String(captions.at(-2).at + 2), "-i", path.join(stageDir, overview.video), "-frames:v", "1", path.join(stageDir, overview.poster)]);
-  const clock = (value) => `00:${String(Math.floor(value / 60)).padStart(2, "0")}:${(value % 60).toFixed(3).padStart(6, "0")}`;
-  for (const [index, language] of ["pt", "en", "es"].entries()) {
-    const cues = captions.map((item, position) =>
-      `${clock(item.at)} --> ${clock(captions[position + 1]?.at ?? total)}\n${item[language]}`);
-    await fs.writeFile(path.join(stageDir, overview.captions[index]), `WEBVTT\n\n${cues.join("\n\n")}\n`, "utf8");
-  }
-}
-
-/** Cursor desenhado só durante a gravação; o navegador sem janela não mostra o dele. */
-function showCursor() {
-  const cursor = document.createElement("div");
-  cursor.setAttribute("aria-hidden", "true");
-  cursor.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l15 11-6.6 1.1L9 20z" fill="#111827" stroke="#fff" stroke-width="1.6"/></svg>';
-  cursor.style.cssText = "position:fixed;z-index:2147483647;pointer-events:none;left:0;top:0";
-  const place = (x, y) => { cursor.style.transform = `translate(${x}px,${y}px)`; };
-  const [x, y] = (sessionStorage.getItem("capture:cursor") ?? "640,400").split(",");
-  place(x, y);
-  addEventListener("mousemove", (event) => {
-    place(event.clientX, event.clientY);
-    sessionStorage.setItem("capture:cursor", `${event.clientX},${event.clientY}`);
-  }, true);
-  addEventListener("DOMContentLoaded", () => document.documentElement.append(cursor));
-}
-
-async function pointAt(page, locator) {
-  await locator.evaluate((element) => element.scrollIntoView({ behavior: "smooth", block: "center" }));
-  await wait(650);
-  const box = await locator.boundingBox();
-  await page.mouse.move(box.x + Math.min(box.width / 2, 180), box.y + box.height / 2, { steps: 24 });
-  await wait(250);
-}
-
-async function press(page, locator) {
-  await pointAt(page, locator);
-  await locator.click();
-}
-
-async function overviewStory(page, letter, caption) {
-  caption("O médico entra com uma conta de demonstração.", "The physician signs in with a demo account.", "El médico inicia sesión con una cuenta de demostración.");
-  await page.goto(`${frontendUrl}/login`);
-  await wait(1500);
-  const [email, password] = accounts.medico;
-  await press(page, page.getByLabel(/e-mail/i));
-  await page.getByLabel(/e-mail/i).pressSequentially(email, { delay: 28 });
-  await press(page, page.getByLabel(/senha/i));
-  await page.getByLabel(/senha/i).pressSequentially(password, { delay: 28 });
-  await press(page, page.getByRole("button", { name: /^Entrar$/ }));
-  await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
-  await wait(3000);
-  const menu = page.getByRole("navigation").first();
-  caption("A agenda mostra os horários da própria equipe.", "The schedule shows the team's own appointments.", "La agenda muestra las citas de su propio equipo.");
-  await press(page, menu.getByRole("link", { name: "Agenda" }));
-  await settle(page);
-  await openSeededDay(page);
-  await wait(3200);
-  caption("No prontuário sintético, um laudo em PDF é anexado e lido.", "In the synthetic record, a PDF letter is attached and read.", "En la historia clínica sintética se adjunta y se lee un informe en PDF.");
-  await press(page, menu.getByRole("link", { name: "Pacientes" }));
-  await settle(page);
-  await wait(1200);
-  await press(page, page.locator('a[href="/patients/1"]').first());
-  await settle(page);
-  await wait(1800);
-  const documents = page.getByRole("region", { name: "Documentos clínicos" });
-  await pointAt(page, documents.getByLabel(/Arquivo PDF, até/));
-  await documents.getByLabel(/Arquivo PDF, até/).setInputFiles(letter);
-  await wait(900);
-  await press(page, documents.getByRole("button", { name: "Anexar documento" }));
-  await press(page, documents.getByRole("button", { name: "Extrair itens" }));
-  const allergy = documents.getByRole("checkbox", { name: /^ibuprofeno/i });
-  await allergy.waitFor();
-  caption("Cada item vem com o trecho de origem. Nada é aceito sozinho.", "Each item comes with its source excerpt. Nothing is accepted on its own.", "Cada elemento viene con su fragmento de origen. Nada se acepta solo.");
-  await pointAt(page, allergy);
-  await wait(3500);
-  await allergy.click();
-  await wait(1200);
-  await press(page, documents.getByRole("button", { name: /^Registrar 1 aceitos/ }));
-  await documents.getByRole("heading", { name: "Aceitos (1)" }).waitFor();
-  await pointAt(page, documents.getByRole("heading", { name: "Aceitos (1)" }));
-  await wait(3000);
-  caption("Agora uma checagem de ibuprofeno para a mesma pessoa.", "Now an ibuprofen check for the same person.", "Ahora, una comprobación de ibuprofeno para la misma persona.");
-  await press(page, menu.getByRole("link", { name: "Checagem clínica" }));
-  await settle(page);
-  await wait(1200);
-  await pointAt(page, page.locator('[name="patient_id"]'));
-  await fillCheck(page, "Ibuvida (ibuprofeno)", "400");
-  await wait(2000);
-  await press(page, page.getByRole("button", { name: "Executar checagem" }));
-  const blocked = page.getByRole("heading", { name: "Prescrição bloqueada" });
-  await blocked.waitFor();
-  caption("A alergia recém-aceita bloqueia a prescrição, com a regra e a fonte.", "The allergy just accepted blocks the prescription, with its rule and source.", "La alergia recién aceptada bloquea la prescripción, con su regla y su fuente.");
-  await pointAt(page, blocked);
-  await wait(5000);
-  await page.mouse.wheel(0, 420);
-  await wait(4500);
-  caption("O mesmo sistema em tema escuro.", "The same system in the dark theme.", "El mismo sistema en tema oscuro.");
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "smooth" }));
-  await wait(600);
-  await press(page, page.locator("details > summary").first());
-  await wait(500);
-  await press(page, page.getByRole("radio", { name: "Escuro" }));
-  await wait(3500);
-}
-
-function imageDimensions(buffer, extension) {
-  if (extension === ".png") {
-    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-  }
-  if (extension === ".gif") {
-    return { width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) };
-  }
-  if (extension === ".mp4") return { width: 1280, height: 800 };
-  if (extension === ".vtt") return {};
-  throw new Error(`Formato não suportado no manifesto: ${extension}`);
-}
-
-async function writeManifest(directory, files) {
-  const assets = [];
-  for (const file of files) {
-    const buffer = await fs.readFile(path.join(directory, file));
-    assets.push({
-      file,
-      bytes: buffer.length,
-      ...imageDimensions(buffer, path.extname(file).toLowerCase()),
-      sha256: crypto.createHash("sha256").update(buffer).digest("hex"),
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer().once("error", reject).listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
     });
-  }
-  await fs.writeFile(path.join(directory, "manifest.json"), `${JSON.stringify({ version, generator: "scripts/capture-current-assets.mjs", assets }, null, 2)}\n`, "utf8");
+  });
 }
 
-async function replaceDirectoryAtomically(target, stage, backup) {
-  await fs.rm(backup, { recursive: true, force: true });
-  try {
-    await fs.rename(target, backup);
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-  try {
-    await fs.rename(stage, target);
-    await fs.rm(backup, { recursive: true, force: true });
-  } catch (error) {
-    try { await fs.rename(backup, target); } catch { /* preserve the original error */ }
-    throw error;
-  }
-}
-
-function allFiles() {
-  return [...images, overview.gif, overview.video, overview.poster, ...overview.captions].sort();
-}
-
-await fs.rm(stageDir, { recursive: true, force: true });
-await fs.mkdir(stageDir, { recursive: true });
-let backend;
-
-/** Banco novo a cada chamada: a gravação começa sem o que as capturas criaram. */
-async function startBackend(database) {
-  backend = start(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8014"], {
+async function startBackend(locale, origin) {
+  const port = await freePort();
+  const child = spawn(python, ["-c", SERVER, String(port)], {
     cwd: path.join(root, "backend"),
+    stdio: "ignore",
     env: {
       ...process.env,
-      PRESCRIPTA_DATABASE_URL: `sqlite:///${path.join(tempDir, database).replaceAll("\\", "/")}`,
-      PRESCRIPTA_CORS_ORIGINS: frontendUrl,
+      PRESCRIPTA_DATABASE_URL: `sqlite:///${path.join(tempDir, `${locale}.db`).replaceAll("\\", "/")}`,
+      PRESCRIPTA_CORS_ORIGINS: origin,
       PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false",
       PRESCRIPTA_WEBHOOK_HOSTS: "ehr.exemplo.org",
+      // Liga a recuperação de senha na tela. Ninguém atende neste endereço e nenhum e-mail é pedido.
+      PRESCRIPTA_MAIL_URL: "smtp://127.0.0.1:9",
+      PRESCRIPTA_MAIL_FROM: "clinica@prescripta.local",
     },
   });
-  await waitFor(`${apiUrl}/health`);
+  cleanups.push(() => new Promise((resolve) => {
+    if (child.exitCode !== null) return resolve();
+    child.once("exit", resolve);
+    child.kill();
+  }));
+  const api = `http://127.0.0.1:${port}`;
+  const deadline = Date.now() + 90_000;
+  while (!(await fetch(`${api}/api/health`).then((response) => response.ok, () => false))) {
+    if (child.exitCode !== null || Date.now() > deadline) throw new Error(`${locale}: o backend não iniciou.`);
+    await wait(300);
+  }
+  return api;
 }
 
-async function stopBackend() {
-  const exited = new Promise((resolve) => backend.once("exit", resolve));
-  backend.kill();
-  await exited;
+async function makePdfs(browser) {
+  const page = await browser.newPage({ viewport: { width: 1240, height: 1754 } });
+  const pdf = async (name, html) => {
+    await page.setContent(html);
+    return { name, mimeType: "application/pdf", buffer: await page.pdf({ format: "A4" }) };
+  };
+  const letter = await pdf("resumo-ficticio.pdf", LETTER);
+  // Como saído de um digitalizador: só imagem, sem texto dentro do arquivo.
+  await page.setContent(SCANNED_REPORT);
+  const picture = (await page.screenshot()).toString("base64");
+  const scan = await pdf("exame-digitalizado-ficticio.pdf", `<style>@page{margin:0}body{margin:0}img{width:210mm;display:block}</style><img src="data:image/png;base64,${picture}">`);
+  await page.close();
+  return { letter, scan };
 }
 
-start(process.execPath, [viteEntry, "--host", "127.0.0.1", "--port", "5178"], {
-  cwd: path.join(root, "frontend"),
-  env: { ...process.env, VITE_API_URL: apiUrl },
-});
-
-let browser;
-try {
-  await startBackend("capture.db");
-  await waitFor(frontendUrl);
-  browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 1000 },
-    colorScheme: "light",
-    locale: "pt-BR",
-    reducedMotion: "reduce",
+function toWebp(png, target) {
+  return new Promise((resolve, reject) => {
+    const encoder = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "png_pipe", "-i", "-", "-c:v", "libwebp", "-quality", WEBP_QUALITY, "-compression_level", "6", target], { stdio: ["pipe", "ignore", "inherit"] });
+    encoder.once("error", reject).once("exit", (code) => (code === 0 ? resolve() : reject(new Error("O ffmpeg falhou."))));
+    encoder.stdin.end(png);
   });
-  const page = await context.newPage();
+}
+
+async function captureLocale(locale, outDir) {
+  // O navegador completo, no idioma da captura: o campo de data e o de arquivo são desenhados por ele.
+  const browser = await chromium.launch({ channel: "chromium", args: [`--lang=${locale}`] });
+  cleanups.push(() => browser.close());
+  const { letter, scan } = await makePdfs(browser);
+  const t = await translator(locale);
+  const words = typed[locale];
+  const webPort = await freePort();
+  const origin = `http://127.0.0.1:${webPort}`;
+  const api = await startBackend(locale, origin);
+  const web = await vite.preview({ root: frontend, logLevel: "error", build: { outDir }, preview: { host: "127.0.0.1", port: webPort, strictPort: true, proxy: { "/api": api } } });
+  cleanups.push(() => web.close());
+  const assets = [];
   const browserErrors = [];
-  trackBrowserErrors(page, browserErrors);
 
-  await page.goto(`${frontendUrl}/login`);
-  await page.getByRole("heading", { name: "Entrar" }).waitFor();
-  await screenshot(page, "login");
+  const button = (scope, key, values) => scope.getByRole("button", { name: t(key, values), exact: true });
 
-  await login(page, "medico");
-  await screenshot(page, "dashboard");
-  await page.getByLabel("Selecionar idioma").selectOption("en-US");
-  await page.getByRole("heading", { name: /^Hello,/ }).waitFor();
-  await screenshot(page, "dashboard-en-US");
-  await page.getByLabel("Select language").selectOption("es-ES");
-  await page.getByRole("heading", { name: /^Hola,/ }).waitFor();
-  await screenshot(page, "dashboard-es-ES");
-  await page.getByLabel("Seleccionar idioma").selectOption("pt-BR");
-  await page.getByRole("heading", { name: /^Olá,/ }).waitFor();
-
-  await navigate(page, "/patients/1");
-  await screenshot(page, "patient-workspace");
-  const documents = page.getByRole("region", { name: "Documentos clínicos" });
-  await documents.getByLabel(/Arquivo PDF, até/).setInputFiles(await makeLetter(context));
-  await documents.getByRole("button", { name: "Anexar documento" }).click();
-  await documents.getByRole("button", { name: "Extrair itens" }).click();
-  const allergy = documents.getByRole("checkbox", { name: /^ibuprofeno/i });
-  await allergy.check();
-  await documents.getByText(/^Citados, mas não propostos/).click();
-  await documents.getByRole("heading", { name: "Itens encontrados" }).evaluate((element) => element.scrollIntoView({ block: "center" }));
-  await screenshot(page, "document-review");
-  await documents.getByRole("button", { name: /^Registrar 1 aceitos/ }).click();
-  await documents.getByRole("heading", { name: "Aceitos (1)" }).waitFor();
-
-  await documents.getByLabel(/Arquivo PDF, até/).setInputFiles(await makeScan(context));
-  await documents.getByRole("button", { name: "Anexar documento" }).click();
-  await documents.getByRole("button", { name: "Ler 1 página digitalizada" }).click();
-  await documents.getByRole("button", { name: "Extrair itens" }).first().click();
-  await documents.getByRole("heading", { name: "Itens encontrados" }).evaluate((element) => element.scrollIntoView({ block: "start" }));
-  await screenshot(page, "scanned-review");
-
-  await navigate(page, "/prescription-check");
-  await fillCheck(page, "Ibuvida (ibuprofeno)", "400");
-  await screenshot(page, "clinical-check");
-  for (const [medication, file, heading] of [
-    ["Ibuvida (ibuprofeno)", "clinical-result", "Prescrição bloqueada"],
-    ["Metfor (metformina)", "clinical-abstention", /Dados insuficientes|Cobertura insuficiente|Revisão necessária/],
-  ]) {
-    await fillCheck(page, medication, "400");
-    await page.getByRole("button", { name: "Executar checagem" }).click();
-    const decision = page.getByRole("heading", { name: heading });
-    await decision.waitFor();
-    await decision.evaluate((element) => element.scrollIntoView({ block: "center" }));
-    await screenshot(page, file);
-    if (file === "clinical-result") await generateReport(page);
+  async function open(device) {
+    const context = await browser.newContext({ ...device, colorScheme: "light", locale, timezoneId: ZONE, reducedMotion: "reduce" });
+    await context.clock.setFixedTime(MORNING);
+    const page = await context.newPage();
+    page.device = device;
+    page.theme = "light";
+    page.role = null;
+    page.on("pageerror", (error) => browserErrors.push(`pageerror: ${error.message}`));
+    page.on("console", (message) => {
+      const { url } = message.location();
+      // Sem sessão, a pergunta "quem sou eu" responde 401, e isso é o esperado.
+      if (message.type() === "error" && !/\/api\/(auth|portal)\/me$/.test(url)) browserErrors.push(`console: ${message.text()} (${url || "sem URL"})`);
+    });
+    return page;
   }
-  await navigate(page, "/");
-  await page.keyboard.press("Control+k");
-  await page.getByRole("combobox", { name: "Ir para" }).fill("ana");
-  await page.getByRole("option", { name: /Ana Exemplo/ }).waitFor();
-  await screenshot(page, "quick-open");
-  await page.keyboard.press("Escape");
-  await setTheme(page, "dark");
-  await navigate(page, "/");
-  await screenshot(page, "dashboard-dark");
-  await navigate(page, "/patients/1");
-  await screenshot(page, "patient-workspace-dark");
-  await setTheme(page, "light");
 
-  for (const [role, route, name] of [
-    ["medico", "/medications", "medications"],
-    ["medico", "/protocols", "protocols"],
-    ["medico", "/reports", "reports"],
-    ["recepcao", "/schedule", "schedule"],
-    ["recepcao", "/patient-portal", "portal-access"],
-    ["fisioterapia", "/patients/1/records", "clinical-record"],
-    ["admin", "/record-templates", "record-templates"],
-    ["farmacia", "/pharmacy", "pharmacy"],
-    ["farmacia", "/clinical-imports", "reconciliation"],
-    ["pesquisa", "/evidence", "evidence"],
-    ["pesquisa", "/research", "research-workspace"],
-    ["auditor", "/audit", "audit"],
-    ["admin", "/settings/ai", "ai-settings"],
-    ["admin", "/users", "users"],
-    ["admin", "/account/security", "account-security"],
-    ["admin", "/platform", "platform"],
-    ["escuta", "/organization", "organization"],
-    ["psicologia", "/", "organization-switch"],
-    ["fisioterapia", "/patients/1", "portal-release"],
-    ["recepcao", "/finance?tab=charges", "finance-charge"],
-    ["admin", "/finance?tab=reports", "finance-report"],
-    ["admin", "/stock", "stock"],
-    ["escuta", "/organization", "subscription"],
-    ["farmacia", "/account/security", "connection-request"],
-    ["admin", "/organization", "connections"],
-  ]) {
+  const loaded = (page) => page.waitForFunction(() => !document.querySelector(".skeleton-line, .animate-spin, .portal-wait"));
+
+  async function settle(page) {
+    await page.waitForLoadState("networkidle");
+    await loaded(page);
+    // Logo depois de um clique, a tela seguinte ainda nem começou a carregar.
+    await wait(250);
+    await loaded(page);
+    await page.evaluate(() => document.fonts.ready);
+  }
+
+  async function login(page, role) {
+    if (page.role === role) return;
+    await page.context().clearCookies();
+    await page.goto(`${origin}/login`);
+    await page.locator("input[type=email]").fill(accounts[role][0]);
+    await page.locator("input[type=password]").fill(accounts[role][1]);
+    await page.locator("form button[type=submit]").click();
+    await page.waitForURL((url) => url.pathname !== "/login");
+    page.role = role;
+  }
+
+  async function visit(page, role, route) {
     await login(page, role);
-    await navigate(page, route);
-    if (name === "schedule") await openSeededDay(page);
-    if (name === "portal-access") {
-      await page.getByRole("searchbox").fill("Ana Exemplo");
-      await page.getByRole("button", { name: /Ana Exemplo/ }).first().click();
-      await page.getByRole("heading", { name: "Quem entra por Ana Exemplo" }).waitFor();
-    }
-    if (name === "clinical-record") {
-      await page.getByRole("main").locator('a[href^="/records/"]').first().click();
-      await page.getByText("Assinado", { exact: true }).waitFor();
-    }
-    if (name === "portal-release") {
-      const title = "Exercícios para casa (documento fictício)";
-      const documents = page.locator("#documents");
-      await documents.getByRole("radio", { name: "Texto" }).check();
-      await documents.getByLabel("Título do documento").fill(title);
-      await documents.locator("textarea").first().fill("Texto fictício de orientação para casa.");
-      await documents.locator("form button[type=submit]").click();
-      await documents.locator("li").filter({ hasText: title }).getByRole("button", { name: "Liberar no portal" }).click();
-      await page.getByRole("dialog").getByText(/^Quem vai ler/).waitFor();
-    }
-    if (name === "finance-charge") {
-      await page.getByRole("button", { name: /Carlos Demonstração/ }).click();
-      await page.getByRole("dialog").getByText("Recebimento", { exact: true }).waitFor();
-    }
-    if (name === "subscription") await page.getByRole("region", { name: "Assinatura do Prescripta" }).evaluate((panel) => { panel.scrollIntoView(); window.scrollBy(0, -96); });
-    if (name === "connection-request") {
-      // O código aparece nesta tela: preenche o pedido, sem guardar a imagem dela.
-      await page.getByRole("button", { name: "Pedir conexão" }).click();
-      await page.getByLabel("Nome do outro sistema").fill("Prontuário Simulado");
-      await page.getByLabel("Para que serve").fill("Conferir prescrições de teste antes de assinar");
-      for (const box of await page.getByRole("region", { name: "Conexões com outros sistemas" }).getByRole("checkbox").all()) await box.check();
-      await page.getByRole("button", { name: "Enviar pedido" }).click();
-      await page.getByLabel("Código de acesso").waitFor();
-      continue;
-    }
-    if (name === "connections") await page.getByRole("button", { name: "Aprovar Prontuário Simulado" }).evaluate((button) => button.scrollIntoView({ block: "center" }));
-    if (name === "organization-switch") {
-      await page.locator("details > summary").first().click();
-      await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();
-    }
-    await screenshot(page, name);
-    if (name === "connections") {
-      const connection = page.getByRole("listitem").filter({ hasText: "Prontuário Simulado" });
-      await page.getByRole("button", { name: "Aprovar Prontuário Simulado" }).click();
-      await connection.getByRole("button", { name: "Enviar avisos a Prontuário Simulado" }).click();
-      const address = connection.getByLabel("Endereço que recebe os avisos");
-      await address.fill("https://ehr.exemplo.org/avisos");
-      // O segredo só aparece depois de salvar: a imagem é feita antes.
-      await address.evaluate((element) => element.scrollIntoView({ block: "center" }));
-      await screenshot(page, "signed-notices");
-    }
-    if (name !== "research-workspace") continue;
-    await page.getByRole("tab", { name: "Análise" }).click();
-    await page.getByRole("tab", { name: "Comparação e métodos" }).waitFor();
-    await screenshot(page, "research-analysis");
+    await page.goto(origin + route);
+    await page.locator("main h1").first().waitFor();
+    await settle(page);
+    if (page.url().includes("access-denied")) throw new Error(`${role} não abre ${route}.`);
   }
 
-  const mobilePage = await context.newPage();
-  await mobilePage.setViewportSize({ width: 390, height: 844 });
-  trackBrowserErrors(mobilePage, browserErrors, "mobile ");
-  await login(mobilePage, "recepcao");
-  await openSeededDay(mobilePage);
-  await screenshot(mobilePage, "mobile-schedule");
-  await login(mobilePage, "medico");
-  await mobilePage.getByRole("button", { name: "Abrir navegação" }).click();
-  await screenshot(mobilePage, "mobile-navigation");
-  await openPortal(mobilePage);
-  await screenshot(mobilePage, "portal-phone");
-  await mobilePage.close();
-  await context.close();
-
-  await stopBackend();
-  await startBackend("overview.db");
-  const stage = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: "light", locale: "pt-BR" });
-  await stage.addInitScript(showCursor);
-  const letter = await makeLetter(stage);
-  const actor = await stage.newPage();
-  trackBrowserErrors(actor, browserErrors, "vídeo ");
-  const recording = await record(actor, (caption) => overviewStory(actor, letter, caption));
-  await stage.close();
-
-  if (browserErrors.length) {
-    throw new Error(`Captura recusada por erros no navegador:\n${browserErrors.join("\n")}`);
+  async function shot(page, name) {
+    await settle(page);
+    const png = await page.screenshot({ animations: "disabled", caret: "hide" });
+    const file = `${locale}/${name}.webp`;
+    await toWebp(png, path.join(stageDir, file));
+    const data = await fs.readFile(path.join(stageDir, file));
+    const { pathname, search } = new URL(page.url());
+    assets.push({
+      file, locale, viewport: page.device.viewport, scale: page.device.deviceScaleFactor, theme: page.theme, role: page.role,
+      route: pathname + search, width: png.readUInt32BE(16), height: png.readUInt32BE(20), bytes: data.length,
+      sha256: crypto.createHash("sha256").update(data).digest("hex"),
+    });
   }
-  await writeOverview(recording);
-  await writeManifest(stageDir, allFiles());
-  await replaceDirectoryAtomically(currentDir, stageDir, backupDir);
-  console.log(`Assets v${version} captured in current/.`);
+
+  async function scene(page, role, route, name, prepare) {
+    await visit(page, role, route);
+    await prepare?.();
+    await shot(page, name);
+  }
+
+  const center = (locator) => locator.evaluate((element) => element.scrollIntoView({ block: "center" }));
+
+  /** No alto da tela, abaixo da barra fixa. */
+  const toTop = (locator) => locator.evaluate((element) => { element.scrollIntoView(); scrollBy(0, -96); });
+
+  async function setTheme(page, theme) {
+    await page.evaluate((value) => localStorage.setItem("prescripta:theme", value), theme);
+    page.theme = theme;
+  }
+
+  async function check(page, medication) {
+    await page.locator('[name="patient_id"]').selectOption("1");
+    await page.locator('[name="medication_id"]').selectOption({ label: medication });
+    await page.locator('[name="amount"]').fill("400");
+    await page.locator('[name="frequency_per_day"]').fill("2");
+    await page.locator('[name="route"]').selectOption("oral");
+  }
+
+  async function decide(page, state) {
+    await button(page, "prescription.form.execute").click();
+    const decision = page.locator(`.decision-band[data-state=${state}] h2`).first();
+    await decision.waitFor();
+    await center(decision);
+  }
+
+  const page = await open(DESKTOP);
+  await page.goto(`${origin}/login`);
+  await page.getByRole("heading", { name: t("auth.demoCredentials") }).waitFor();
+  await shot(page, "login");
+  await page.goto(`${origin}/forgot-password`);
+  await page.locator("input[type=email]").fill(accounts.medico[0]);
+  await shot(page, "forgot-password");
+
+  await scene(page, "medico", "/", "dashboard");
+  await scene(page, "medico", "/patients/1", "patient-workspace");
+
+  const documents = page.getByRole("region", { name: t("documents.title") });
+  const found = documents.getByRole("heading", { name: t("documents.review.title") });
+  async function attach(file) {
+    await documents.locator("input[type=file]").setInputFiles(file);
+    await button(documents, "documents.attach").click();
+  }
+  await attach(letter);
+  await button(documents, "documents.extract").click();
+  await documents.getByRole("checkbox", { name: /^ibuprofeno/i }).check();
+  await documents.locator("details > summary").last().click();
+  await center(found);
+  await shot(page, "document-review");
+  await documents.locator("form").last().locator("button[type=submit]").click();
+  await documents.getByRole("heading", { name: new RegExp(`^${t("documents.review.acceptedList")}`) }).waitFor();
+  await attach(scan);
+  await button(documents, "documents.scans.read", { count: 1 }).click();
+  await found.waitFor();
+  await toTop(found);
+  await shot(page, "scanned-review");
+
+  await scene(page, "medico", "/prescription-check", "clinical-check", async () => {
+    await check(page, "Ibuvida (ibuprofeno)");
+    await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+  });
+  await decide(page, "blocked");
+  await shot(page, "clinical-result");
+  const report = page.waitForEvent("download");
+  await button(page, "prescriptionCheckPage.downloadTechnical").click();
+  await report;
+  await check(page, "Metfor (metformina)");
+  await decide(page, "insufficient");
+  await shot(page, "clinical-abstention");
+
+  await scene(page, "medico", "/", "quick-open", async () => {
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: t("quickOpen.title") }).fill("ana");
+    await page.getByRole("option", { name: /Ana Exemplo/ }).waitFor();
+  });
+  await setTheme(page, "dark");
+  await scene(page, "medico", "/", "dashboard-dark");
+  await scene(page, "medico", "/patients/1", "patient-workspace-dark");
+  await setTheme(page, "light");
+  await scene(page, "medico", "/medications", "medications");
+  await scene(page, "medico", "/protocols", "protocols");
+  await scene(page, "medico", "/reports", "reports");
+
+  // Uma falha de verdade para a tela: a lista de pacientes não responde.
+  await page.route("**/api/patients?*", (route) => route.abort());
+  const before = browserErrors.length;
+  await scene(page, "medico", "/patients", "error-state", () => button(page, "common.tryAgain").waitFor());
+  browserErrors.length = before;
+  await page.unroute("**/api/patients?*");
+
+  await scene(page, "recepcao", "/schedule", "schedule", () => page.getByText("Ana Exemplo").first().waitFor());
+  await scene(page, "recepcao", "/schedule?tab=requested", "schedule-requests", async () => {
+    await page.getByRole("button", { name: t("schedule.requested.answer") }).first().click();
+    await page.getByRole("dialog").waitFor();
+  });
+  await scene(page, "recepcao", "/patient-portal", "portal-access", async () => {
+    await page.getByRole("searchbox").fill("Ana Exemplo");
+    await page.getByRole("button", { name: /Ana Exemplo/ }).first().click();
+    await page.getByRole("heading", { name: t("portalAdmin.access.title", { name: "Ana Exemplo" }) }).waitFor();
+  });
+  await scene(page, "recepcao", "/finance?tab=charges", "finance-charge", async () => {
+    await page.getByRole("button", { name: /Carlos Demonstração/ }).click();
+    await page.getByRole("dialog").getByText(t("finance.entries.kind.receipt"), { exact: true }).waitFor();
+  });
+
+  await scene(page, "fisioterapia", "/patients/1/records", "clinical-record", async () => {
+    await page.getByRole("main").locator('a[href^="/records/"]').first().click();
+    await page.waitForURL(/\/records\/\d+$/);
+    await page.getByRole("heading", { level: 2 }).first().waitFor();
+  });
+  await scene(page, "fisioterapia", "/patients/1", "portal-release", async () => {
+    const own = page.locator("#documents");
+    await own.getByRole("radio", { name: t("documents.modeText") }).check();
+    await own.getByLabel(t("documents.documentTitle")).fill(words.exercises);
+    await own.locator("textarea").first().fill(words.guidance);
+    await own.locator("form button[type=submit]").click();
+    await button(own.locator("li").filter({ hasText: words.exercises }), "portalAdmin.release.action").click();
+    await page.getByRole("dialog").locator("button[type=submit]:enabled").waitFor();
+  });
+  await scene(page, "psicologia", "/", "organization-switch", async () => {
+    await page.locator("details > summary").first().click();
+    await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();
+  });
+
+  await scene(page, "pesquisa", "/evidence", "evidence");
+  await scene(page, "pesquisa", "/research", "research-workspace");
+  await page.getByRole("tab", { name: t("research.tabs.analysis"), exact: true }).click();
+  await page.getByRole("tab", { name: t("research.analysisTabs.comparison"), exact: true }).waitFor();
+  await shot(page, "research-analysis");
+
+  await scene(page, "farmacia", "/pharmacy", "pharmacy");
+  await scene(page, "farmacia", "/clinical-imports", "reconciliation");
+  // O código de acesso aparece nesta tela: o pedido é feito, mas a imagem dela não é guardada.
+  await visit(page, "farmacia", "/account/security");
+  await button(page, "connections.ask").click();
+  await page.getByLabel(t("connections.name")).fill(words.system);
+  await page.getByLabel(t("connections.purpose")).fill(words.reason);
+  for (const box of await page.getByRole("region", { name: t("connections.title") }).getByRole("checkbox").all()) await box.check();
+  await button(page, "connections.send").click();
+  await page.getByLabel(t("connections.token")).waitFor();
+
+  await scene(page, "admin", "/organization", "connections", () => center(button(page, "connections.approveOf", { name: words.system })));
+  await button(page, "connections.approveOf", { name: words.system }).click();
+  const connection = page.getByRole("listitem").filter({ hasText: words.system });
+  await button(connection, "webhooks.startOf", { name: words.system }).click();
+  const address = connection.getByLabel(t("webhooks.address"));
+  await address.fill("https://ehr.exemplo.org/avisos");
+  // O segredo só aparece depois de salvar: a imagem é feita antes.
+  await center(address);
+  await shot(page, "signed-notices");
+  await scene(page, "admin", "/record-templates", "record-templates");
+  await scene(page, "admin", "/settings/ai", "ai-settings");
+  await scene(page, "admin", "/users", "users");
+  await scene(page, "admin", "/account/security", "account-security");
+  await scene(page, "admin", "/platform", "platform");
+  await scene(page, "admin", "/finance?tab=reports", "finance-report");
+  await scene(page, "admin", "/stock", "stock");
+
+  // Uma clínica recém-criada, vista por quem a administra.
+  const created = await page.request.post(`${origin}/api/platform/organizations`, { data: { id: "clinica-nova", name: words.clinic, kind: "physiotherapy", plan: "clinic", locale, admin_name: words.owner, admin_email: "helena@prescripta.local" } });
+  if (!created.ok()) throw new Error(`A clínica nova não foi criada: ${await created.text()}`);
+  const { admin_invitation: { token } } = await created.json();
+  accounts.owner = ["helena@prescripta.local", "Helena@12345"];
+  const accepted = await page.request.post(`${origin}/api/auth/invitations/accept`, { data: { token, password: accounts.owner[1] } });
+  if (!accepted.ok()) throw new Error(`O convite não foi aceito: ${await accepted.text()}`);
+  await scene(page, "owner", "/", "first-steps");
+  await scene(page, "owner", "/stock", "empty-state");
+
+  await scene(page, "auditor", "/audit", "audit");
+  await scene(page, "escuta", "/organization", "organization");
+  await toTop(page.getByRole("region", { name: t("billing.title") }));
+  await shot(page, "subscription");
+  await page.context().close();
+
+  const tablet = await open(TABLET);
+  await scene(tablet, "recepcao", "/schedule", "tablet-schedule");
+  await tablet.context().close();
+
+  const phone = await open(PHONE);
+  await scene(phone, "recepcao", "/schedule", "mobile-schedule");
+  await scene(phone, "medico", "/", "mobile-navigation", () => button(phone, "shell.openNavigation").click());
+  // O portal é outro aplicativo: não tem a moldura nem a sessão da equipe.
+  await phone.goto(`${origin}/portal/demo`);
+  await button(phone, "portal.signIn.fill").click();
+  await button(phone, "portal.signIn.submit").click();
+  await button(phone, "portal.terms.read").click();
+  await phone.locator(".portal-card").first().waitFor();
+  phone.role = "patient";
+  await shot(phone, "portal-phone");
+  await phone.context().close();
+
+  if (browserErrors.length) throw new Error(`${locale}: erros no navegador:\n${browserErrors.join("\n")}`);
+  return assets;
+}
+
+/** A vitrine anterior só sai depois que a nova está inteira no lugar. */
+async function publish() {
+  await fs.rm(backupDir, { recursive: true, force: true });
+  await fs.rename(currentDir, backupDir).catch((error) => { if (error.code !== "ENOENT") throw error; });
+  try {
+    await fs.rename(stageDir, currentDir);
+  } catch (error) {
+    await fs.rename(backupDir, currentDir).catch(() => undefined);
+    throw error;
+  }
+  await fs.rm(backupDir, { recursive: true, force: true });
+}
+
+const started = Date.now();
+try {
+  await fs.rm(stageDir, { recursive: true, force: true });
+  for (const locale of LOCALES) await fs.mkdir(path.join(stageDir, locale), { recursive: true });
+  // O aplicativo montado uma vez, com a API no mesmo endereço, serve aos três idiomas.
+  const outDir = path.join(tempDir, "app");
+  process.env.VITE_API_URL = "/api";
+  await vite.build({ root: frontend, logLevel: "error", build: { outDir, emptyOutDir: true } });
+  const assets = (await Promise.all(LOCALES.map((locale) => captureLocale(locale, outDir)))).flat();
+  assets.sort((a, b) => (a.file < b.file ? -1 : 1));
+  await fs.writeFile(path.join(stageDir, "manifest.json"), `${JSON.stringify({ version, generator: "scripts/capture-current-assets.mjs", assets }, null, 2)}\n`, "utf8");
+  await publish();
+  const megabytes = assets.reduce((sum, asset) => sum + asset.bytes, 0) / 1e6;
+  console.log(`v${version}: ${assets.length} imagens, ${megabytes.toFixed(1)} MB, ${Math.round((Date.now() - started) / 1000)} s.`);
 } finally {
-  if (browser) await browser.close().catch(() => undefined);
-  for (const child of children.reverse()) child.kill();
-  await Promise.race([
-    Promise.all(children.map((child) => child.exitCode === null
-      ? new Promise((resolve) => child.once("exit", resolve))
-      : Promise.resolve())),
-    wait(3_000),
-  ]);
+  for (const cleanup of cleanups.reverse()) await cleanup().catch(() => undefined);
   await fs.rm(stageDir, { recursive: true, force: true });
   await fs.rm(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

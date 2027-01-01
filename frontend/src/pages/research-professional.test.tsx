@@ -195,7 +195,7 @@ describe("Research & RWE", () => {
   it("mostra o fluxo profissional de coorte, análise, DQ, resultado, pacote e Copilot", async () => {
     renderPage(<Research />);
     expect(await screen.findByRole("heading", { name: "Estudo sintético" })).toBeVisible();
-    expect(screen.getByText(/exclusivamente sobre dados sintéticos/)).toBeVisible();
+    expect(screen.getByText(/só dados sintéticos/)).toBeVisible();
     expect(screen.getAllByText("Coorte retrospectiva")).not.toHaveLength(0);
     fireEvent.click(screen.getByRole("tab", { name: "Protocolo" }));
     fireEvent.click(screen.getByRole("button", { name: "Nova versão" }));

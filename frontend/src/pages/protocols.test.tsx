@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { selectLocale } from "../i18n";
 import type { EmergencyProtocol, ProtocolRunResult } from "../types/protocol";
 import Protocols from "./Protocols";
 import { listed } from "../test/listed";
@@ -144,6 +145,17 @@ describe("protocolos rápidos", () => {
     expect(screen.getByRole("button", { name: "Executar fluxo" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Explicar protocolo" })).toBeDisabled();
     expect(apiMocks.fetchPatients).not.toHaveBeenCalled();
+  });
+
+  it("avisa em outro idioma que o protocolo está escrito em português", async () => {
+    await selectLocale("en-US");
+    try {
+      renderPage();
+      await screen.findByRole("heading", { name: protocol.title });
+      expect(screen.getByText("Texts in Portuguese")).toBeVisible();
+    } finally {
+      await selectLocale("pt-BR");
+    }
   });
 
   it("não inventa protocolo quando o catálogo está vazio", async () => {
