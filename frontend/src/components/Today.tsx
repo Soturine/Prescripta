@@ -28,9 +28,9 @@ export default function Today() {
     enabled: attends, refetchInterval: 60_000,
   });
   const drafts = useQuery({ queryKey: ["own-records", "draft", "count"], queryFn: () => fetchOwnRecords("draft"), enabled: writes });
-  if (!attends && !writes) return null;
   const left = (visits.data ?? []).filter((item) => !OVER.includes(item.status));
   const unsigned = drafts.data?.length ?? 0;
+  if (!attends && !unsigned) return null;
   return (
     <section aria-labelledby="today" className="surface-card grid gap-4 p-4 sm:p-5">
       <h2 className="text-lg font-bold" id="today">{t("today.title")}</h2>
