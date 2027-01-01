@@ -22,12 +22,12 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Checagem com cobertura e abstenção | Disponível | Regras e catálogo demonstrativos | `test_risk_engine.py`, `test_clinical_decision_orchestrator.py` |
 | Presente, ausente, desconhecido e em conflito | Disponível | Dado que ninguém informou continua desconhecido | `test_clinical_unknown_states.py`, ADR 024 |
 | Reconhecimento de marca, sal, combinação e classe | Disponível | Lista de nomes curada à mão | `test_clinical_terms.py` |
-| Dose com unidade, concentração, taxa e intervalo | Disponível | Tetos não aprovados clinicamente | `test_dose_dimensions_v087.py`, com testes de propriedade |
+| Dose com unidade, concentração, taxa e intervalo | Disponível | Tetos não aprovados clinicamente | `test_dose_dimensions.py`, com testes de propriedade |
 | Psicotrópicos e fatores reprodutivos | Disponível | Regras pendentes de revisão por especialista | `test_clinical_decision_orchestrator.py` |
 | Alternativas como candidatas à revisão | Disponível | Sem dose; nunca "liberado" | ADR 011 |
 | Override com segundo revisor | Disponível | Não vale para bloqueio crítico | E2E `clinical-dose.spec.ts` |
-| Farmácia clínica e reconciliação por item | Disponível | Sem integração de dispensação | `test_professional_workflows_v088.py` |
-| Protocolos rápidos | Disponível | Educacionais | `test_emergency_protocols_v082.py` |
+| Farmácia clínica e reconciliação por item | Disponível | Sem integração de dispensação | `test_professional_workflows.py` |
+| Protocolos rápidos | Disponível | Educacionais | `test_emergency_protocols.py` |
 | Importação da lista DCB pelo operador | Disponível | Lista não distribuída; importada a da IN 473/2026. Só identidade, sem regra | `test_dcb_registry.py`, `test_dcb_spreadsheet.py`, [como importar](../data/anvisa-dcb-import-strategy.md) |
 
 ## Prontuário sintético
@@ -38,9 +38,9 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Leitura local de página digitalizada, colunas e tabelas | Disponível | Texto impresso; sem letra de mão. Medida só em páginas sintéticas | `test_scanned_documents.py`, `reading_report.py`, E2E `documents.spec.ts` |
 | Registro de atendimento por profissão, com assinatura lógica, adendo e correção | Disponível | Modelos prontos sem revisão de especialista; sem certificado digital | `test_record_form.py`, `test_clinical_records.py`, E2E `records.spec.ts`, ADR 032 |
 | Registro restrito da psicologia | Disponível | Quem controla o dono do banco ainda lê | `test_clinical_records.py` |
-| Perfil funcional | Disponível | Preenchimento manual | `test_clinical_intelligence_v083.py` |
+| Perfil funcional | Disponível | Preenchimento manual | `test_clinical_modules.py` |
 | Linha do tempo com todas as fontes | Disponível | Cada perfil vê os tipos que já lê | `test_care_timeline.py` |
-| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos | `test_fhir_interoperability_v010.py`, `test_import_assertions.py` |
+| Importação FHIR R4 JSON, CSV e JSON | Parcial | Recorte de recursos | `test_fhir_interoperability.py`, `test_import_assertions.py` |
 
 ## Agenda e atendimento
 
@@ -81,18 +81,18 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
-| Fontes versionadas, trechos e vínculos | Disponível | Conteúdo demonstrativo | `test_professional_workflows_v088.py` |
-| Busca educacional | Disponível | Busca por palavras, sem vetores | `test_knowledge_index_v086.py` |
-| Metadados PubMed, Crossref e OpenAlex | Disponível | Chamada externa opcional | `test_evidence_agent_v093.py` |
+| Fontes versionadas, trechos e vínculos | Disponível | Conteúdo demonstrativo | `test_professional_workflows.py` |
+| Busca educacional | Disponível | Busca por palavras, sem vetores | `test_knowledge_index.py` |
+| Metadados PubMed, Crossref e OpenAlex | Disponível | Chamada externa opcional | `test_evidence_agent.py` |
 | Explicação e narrativa por IA | Desligada | Contexto de paciente só com provedor local; provedores reais não testados | `test_ai_provider_contract.py`, ADR 017 |
-| Agentes de evidência | Experimental | Só propõem; orçamento e ferramentas fixos | `test_evidence_agent_v093.py` |
+| Agentes de evidência | Experimental | Só propõem; orçamento e ferramentas fixos | `test_evidence_agent.py` |
 
 ## Pesquisa e RWE
 
 | Capacidade | Estado | Limite | Evidência |
 | --- | --- | --- | --- |
 | Estudo, coorte, atrito, qualidade e pacote | Disponível | Somente dados sintéticos | E2E `research-rwe.spec.ts` |
-| PSM e IPTW | Experimental | Sem conclusão causal | `test_causal_reference_v093.py` |
+| PSM e IPTW | Experimental | Sem conclusão causal | `test_causal_reference.py` |
 | OMOP CDM 5.4 | Parcial | DQD, Achilles e ATLAS não executados | [OMOP](../architecture/terminology-and-omop-v091.md) |
 | Pergunta em linguagem natural para SQL | Desligada | Visões agregadas; execução humana | [desenho de segurança](../ai/natural-language-analytics-security-design.md) |
 
