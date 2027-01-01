@@ -100,7 +100,7 @@ export default function Research() {
   const [tab, setTab] = useState(
     requestedArea && allowedAreas.includes(requestedArea) ? requestedArea : "overview",
   );
-  const [analysisArea, setAnalysisArea] = useState("comparison");
+  const [analysisArea, setAnalysisArea] = useState("methods");
   const readsAnalyses = can("research.analysis.read");
   const shownAnalysisArea = readsAnalyses ? analysisArea : "quality";
   const [provenanceArea, setProvenanceArea] = useState("terminology");
@@ -610,11 +610,11 @@ export default function Research() {
                 <section className="grid grid-cols-1 gap-4">
                   <div className="surface-card p-3">
                     <Tabs label={t("research.analysisAreas")} onChange={setAnalysisArea} options={[
-                      ...(readsAnalyses ? [{ id: "comparison", label: t("research.analysisTabs.comparison") }] : []),
+                      ...(readsAnalyses ? [{ id: "methods", label: t("research.analysisTabs.comparison") }] : []),
                       { id: "quality", label: t("research.analysisTabs.quality") },
                     ]} value={shownAnalysisArea} />
                   </div>
-                  {shownAnalysisArea === "comparison" ? <ComparativeResearchPanel
+                  {shownAnalysisArea === "methods" ? <ComparativeResearchPanel
                     canExecute={can("research.analysis.execute")}
                     canExport={can("research.package.export")}
                     canUseAI={can("research.ai.use")}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
@@ -7,6 +7,7 @@ import LoadingState from "./LoadingState";
 import PageHeader from "./PageHeader";
 import RiskBadge from "./RiskBadge";
 import SourceBadge from "./SourceBadge";
+import Tabs from "./ui/Tabs";
 
 describe("estados comuns", () => {
   it("expõe loading e vazio semanticamente", () => {
@@ -34,4 +35,12 @@ describe("estados comuns", () => {
     expect(screen.getByText("Crítico")).toBeVisible();
     expect(screen.getByText("Anvisa, BR, pendente")).toBeVisible();
   });
+});
+
+it("as setas andam na própria faixa de abas, mesmo com outra faixa igual antes na tela", () => {
+  const options = [{ id: "a", label: "Primeira" }, { id: "b", label: "Segunda" }];
+  render(<><Tabs label="De cima" onChange={() => undefined} options={options} value="a" /><Tabs label="De baixo" onChange={() => undefined} options={options} value="a" /></>);
+  const below = within(screen.getByRole("tablist", { name: "De baixo" }));
+  fireEvent.keyDown(below.getByRole("tab", { name: "Primeira" }), { key: "ArrowRight" });
+  expect(below.getByRole("tab", { name: "Segunda" })).toHaveFocus();
 });
