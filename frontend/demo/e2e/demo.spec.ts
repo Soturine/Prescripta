@@ -191,6 +191,23 @@ for (const tour of TOURS) {
   });
 }
 
+test("quem termina um roteiro e escolhe outro não cai em acesso negado, e o teclado fica no roteiro", async ({ page }) => {
+  await open(page);
+  for (const tour of TOURS) {
+    await page.getByRole("button", { name: "Roteiros" }).click();
+    await page.getByRole("button", { name: tour.title["pt-BR"] }).click();
+    const panel = page.getByRole("region", { name: tour.title["pt-BR"] });
+    await expect(panel.getByText(tour.steps[0].text["pt-BR"])).toBeVisible();
+    await expect(page.locator("[data-tour-spot]")).toBeVisible();
+    expect(new URL(page.url()).hash).toBe(`#${tour.steps[0].route}`);
+    await expect(page.getByRole("heading", { name: "Acesso negado" })).toHaveCount(0);
+    if (tour.steps.length > 1) await panel.getByRole("button", { name: "Próximo" }).click();
+    await expect(page.locator("[data-tour-spot]")).toBeVisible();
+    await expect(panel).toBeFocused();
+    await panel.getByRole("button", { name: "Fechar roteiro" }).click();
+  }
+});
+
 test("seguir o roteiro da médica ao pé da letra termina em bloqueio", async ({ page }) => {
   await open(page);
   await enter(page, "medico");

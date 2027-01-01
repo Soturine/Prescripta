@@ -126,6 +126,7 @@ function Demo() {
   const text = TEXT[language];
   const [state, setState] = useState<State>({ step: "download", percent: 0 });
   const portal = useSyncExternalStore(watchAddress, onPortal);
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     // Um arquivo pode falhar com outros ainda baixando: o erro não volta a ser progresso.
@@ -140,14 +141,14 @@ function Demo() {
   const bar = (
     <aside aria-label={text.label} className="demo-bar flex flex-wrap items-center justify-center gap-x-4 border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950" ref={trackHeight}>
       <span>{text.notice}</span>
-      {state.step === "ready" ? <TourPanel /> : null}
+      {state.step === "ready" ? <TourPanel onOtherAccount={() => setRound((now) => now + 1)} /> : null}
       {state.step === "ready" ? <a className="min-h-6 underline underline-offset-4" href={portal ? "#/" : "#/portal/demo"}>{portal ? text.asStaff : text.asPatient}</a> : null}
       {state.step === "ready" ? <button className="min-h-6 underline underline-offset-4" onClick={reload} type="button">{text.restart}</button> : null}
       {state.step === "ready" ? <a className="min-h-6 underline underline-offset-4" href={site}>{text.site}</a> : null}
     </aside>
   );
   // A sessão só começa com o sistema de pé; os roteiros entram com a conta de cada papel.
-  if (state.step === "ready") return <AuthProvider>{bar}{portal ? <PortalApp router={HashRouter} /> : <HashRouter><App /></HashRouter>}</AuthProvider>;
+  if (state.step === "ready") return <AuthProvider>{bar}{portal ? <PortalApp router={HashRouter} /> : <HashRouter key={round}><App /></HashRouter>}</AuthProvider>;
   return (
     <>
       {bar}

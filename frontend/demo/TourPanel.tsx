@@ -32,7 +32,7 @@ function useSpot(selector: string | undefined, key: string) {
   }, [selector, key]);
 }
 
-export default function TourPanel() {
+export default function TourPanel({ onOtherAccount }: { onOtherAccount: () => void }) {
   const { login, isAuthenticated } = useAuth();
   const locale = currentLocale();
   const text = TEXT[locale];
@@ -47,7 +47,15 @@ export default function TourPanel() {
   useSpot(step?.spot, `${tour?.id}:${at}`);
 
   // O passo novo é lido por leitor de tela e o teclado continua dentro do roteiro.
-  useEffect(() => { if (open) panel.current?.focus({ preventScroll: true }); }, [open, tour, at]);
+  useEffect(() => {
+    if (!open) return;
+    const stay = () => panel.current?.focus({ preventScroll: true });
+    stay();
+    // Ao abrir, cada tela leva o foco ao próprio título; o roteiro o pega de volta.
+    const back = (event: FocusEvent) => { if ((event.target as Element).id === "page-title") stay(); };
+    document.addEventListener("focusin", back);
+    return () => document.removeEventListener("focusin", back);
+  }, [open, tour, at]);
 
   function go(next: Tour, index: number) {
     window.location.hash = `#${next.steps[index].route}`;
@@ -63,6 +71,8 @@ export default function TourPanel() {
       if (next.account) await login(...next.account);
       setChoosing(false);
       go(next, 0);
+      // A tela aberta pode recusar a conta nova e mudar o endereço: o aplicativo recomeça no do roteiro.
+      if (next.account && isAuthenticated) onOtherAccount();
     } catch { setFailed(true); }
   }
   function close() {
