@@ -1,7 +1,6 @@
 import i18n, { type ResourceKey } from "i18next";
 import { initReactI18next } from "react-i18next";
 
-import enUS from "./locales/en-US.json";
 import ptBR from "./locales/pt-BR.json";
 
 export const SUPPORTED_LOCALES = ["pt-BR", "en-US", "es-ES"] as const;
@@ -44,8 +43,9 @@ export function detectBrowserLocale(): SupportedLocale {
   });
 }
 
-/** Baixado só por quem escolhe o idioma. */
+/** Baixado só por quem usa o idioma. O português vem junto porque cobre o que faltar nos outros. */
 const LATER: Partial<Record<SupportedLocale, () => Promise<{ default: ResourceKey }>>> = {
+  "en-US": () => import("./locales/en-US.json"),
   "es-ES": () => import("./locales/es-ES.json"),
 };
 
@@ -61,7 +61,6 @@ const first = typeof window === "undefined" ? "pt-BR" : detectBrowserLocale();
 void i18n.use(initReactI18next).init({
   resources: {
     "pt-BR": { translation: ptBR },
-    "en-US": { translation: enUS },
   },
   lng: LATER[first] ? "pt-BR" : first,
   partialBundledLanguages: true,

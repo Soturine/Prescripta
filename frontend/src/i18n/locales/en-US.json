@@ -88,7 +88,22 @@
     "collapseSidebar": "Collapse sidebar",
     "mobileNavigation": "Primary shortcuts",
     "subtitle": "Controlled educational / demonstration use",
-    "userMenu": "Account and preferences"
+    "userMenu": "Account and preferences",
+    "failure": {
+      "reload": "Reload",
+      "offline": {
+        "title": "No connection",
+        "body": "This screen had not been opened yet. Reload when the network is back."
+      },
+      "updated": {
+        "title": "Prescripta was updated",
+        "body": "This screen belongs to the previous version. Save what is open in other tabs and reload."
+      },
+      "broken": {
+        "title": "This screen stopped working",
+        "body": "What was already saved is still there. Reload to try again."
+      }
+    }
   },
   "auth": {
     "title": "Every alert shows the rule and the source behind it",
@@ -4522,5 +4537,20 @@
   "portugueseText": {
     "title": "Texts in Portuguese",
     "body": "The explanations of the rules and the reports are written in Portuguese. Codes, doses and units are the same."
+  },
+  "quickOpen": {
+    "title": "Go to",
+    "screenOrPatient": "Screen or patient name",
+    "screen": "Screen name",
+    "results": "Results",
+    "none": "Nothing found.",
+    "noPatients": "The patient list could not be read right now."
+  },
+  "install": {
+    "action": "Install the app",
+    "title": "Use it as an app",
+    "how": "Prescripta opens in its own window, on a computer or a phone. In your account menu, choose Install the app. On iPhone and iPad, use Share and then Add to Home Screen.",
+    "storage": "No patient data stays on the device. That is why it needs the network to open.",
+    "shortcut": "Ctrl+K, or ⌘K on a Mac, goes straight to a screen or a patient."
   }
 }

@@ -34,7 +34,7 @@ export default defineConfig({
       url: "http://127.0.0.1:8013/api/health",
       env: {
         PRESCRIPTA_DATABASE_URL: "sqlite:///./playwright-v088.db",
-        PRESCRIPTA_CORS_ORIGINS: "http://127.0.0.1:5177",
+        PRESCRIPTA_CORS_ORIGINS: "http://127.0.0.1:5177,http://127.0.0.1:5178",
         PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false",
         PRESCRIPTA_SMART_ISSUERS: '{"http://127.0.0.1:8014/fhir": "prescripta-teste"}',
       },
@@ -52,6 +52,14 @@ export default defineConfig({
       env: { VITE_API_URL: "http://127.0.0.1:8013/api" },
       reuseExistingServer: false,
       timeout: 120_000,
+    },
+    {
+      // O aplicativo montado, como vai para produção: só nele existe o service worker.
+      command: "npx vite build --outDir test-build --emptyOutDir && npx vite preview --outDir test-build --host 127.0.0.1 --port 5178 --strictPort",
+      url: "http://127.0.0.1:5178",
+      env: { VITE_API_URL: "http://127.0.0.1:8013/api" },
+      reuseExistingServer: false,
+      timeout: 180_000,
     },
   ],
 });

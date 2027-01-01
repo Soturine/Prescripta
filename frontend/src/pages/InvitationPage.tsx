@@ -8,6 +8,7 @@ import LanguageSelector from "../components/LanguageSelector";
 import LoadingState from "../components/LoadingState";
 import { useAuth } from "../context/AuthContext";
 import { authErrorCode } from "../services/account";
+import { networkDefaults } from "../services/network";
 import { organizationErrorMessage, previewInvitation } from "../services/organization";
 import { formatDateTime, formatRole } from "../utils/formatters";
 
@@ -25,7 +26,7 @@ export default function InvitationPage() {
   const [newPassword, setNewPassword] = useState("");
   const valid = token.length === 43;
   // Memória só desta tela: entrar limpa a da sessão, e reler um convite já aceito o mostraria como inválido.
-  const [memory] = useState(() => new QueryClient());
+  const [memory] = useState(() => new QueryClient({ defaultOptions: networkDefaults }));
   const preview = useQuery({ queryKey: ["invitation", token], queryFn: () => previewInvitation(token), enabled: valid, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: false }, memory);
   const accept = useMutation({
     mutationFn: () => joinOrganization({ token, password, ...(code ? { mfa_code: code } : {}), ...(newPassword ? { new_password: newPassword } : {}) }),

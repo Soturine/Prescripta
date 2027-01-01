@@ -88,7 +88,22 @@
     "collapseSidebar": "Contraer barra lateral",
     "mobileNavigation": "Accesos directos principales",
     "subtitle": "Uso educativo / de demostración controlado",
-    "userMenu": "Cuenta y preferencias"
+    "userMenu": "Cuenta y preferencias",
+    "failure": {
+      "reload": "Recargar",
+      "offline": {
+        "title": "Sin conexión",
+        "body": "Esta pantalla aún no se había abierto. Recargue cuando vuelva la red."
+      },
+      "updated": {
+        "title": "Prescripta se actualizó",
+        "body": "Esta pantalla es de la versión anterior. Guarde lo que tenga abierto en otras pestañas y recargue."
+      },
+      "broken": {
+        "title": "Esta pantalla dejó de funcionar",
+        "body": "Lo que ya se guardó sigue ahí. Recargue para intentarlo de nuevo."
+      }
+    }
   },
   "auth": {
     "title": "Cada alerta muestra la regla y la fuente que la respaldan",
@@ -4522,5 +4537,20 @@
   "portugueseText": {
     "title": "Textos en portugués",
     "body": "Las explicaciones de las reglas y los informes se escriben en portugués. Los códigos, las dosis y las unidades son los mismos."
+  },
+  "quickOpen": {
+    "title": "Ir a",
+    "screenOrPatient": "Nombre de la pantalla o del paciente",
+    "screen": "Nombre de la pantalla",
+    "results": "Resultados",
+    "none": "No se encontró nada.",
+    "noPatients": "Ahora no se pudo leer la lista de pacientes."
+  },
+  "install": {
+    "action": "Instalar la aplicación",
+    "title": "Usar como aplicación",
+    "how": "Prescripta se abre en su propia ventana, en el ordenador o en el móvil. En el menú de su cuenta, elija Instalar la aplicación. En iPhone y iPad, use Compartir y luego Añadir a pantalla de inicio.",
+    "storage": "Ningún dato de pacientes queda en el dispositivo. Por eso necesita la red para abrirse.",
+    "shortcut": "Ctrl+K, o ⌘K en Mac, lleva directo a una pantalla o a un paciente."
   }
 }

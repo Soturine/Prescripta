@@ -88,7 +88,22 @@
     "collapseSidebar": "Recolher barra lateral",
     "mobileNavigation": "Atalhos principais",
     "subtitle": "Uso educacional / demonstrativo controlado",
-    "userMenu": "Conta e preferências"
+    "userMenu": "Conta e preferências",
+    "failure": {
+      "reload": "Recarregar",
+      "offline": {
+        "title": "Sem conexão",
+        "body": "Esta tela ainda não tinha sido aberta. Recarregue quando a rede voltar."
+      },
+      "updated": {
+        "title": "O Prescripta foi atualizado",
+        "body": "Esta tela é da versão anterior. Salve o que estiver aberto em outras abas e recarregue."
+      },
+      "broken": {
+        "title": "Esta tela parou de funcionar",
+        "body": "O que já foi salvo continua guardado. Recarregue para tentar de novo."
+      }
+    }
   },
   "auth": {
     "title": "Cada alerta mostra a regra e a fonte que o sustentam",
@@ -4522,5 +4537,20 @@
   "portugueseText": {
     "title": "Textos em português",
     "body": "As explicações das regras e os relatórios são escritos em português."
+  },
+  "quickOpen": {
+    "title": "Ir para",
+    "screenOrPatient": "Nome da tela ou do paciente",
+    "screen": "Nome da tela",
+    "results": "Resultados",
+    "none": "Nada encontrado.",
+    "noPatients": "A lista de pacientes não pôde ser lida agora."
+  },
+  "install": {
+    "action": "Instalar o aplicativo",
+    "title": "Usar como aplicativo",
+    "how": "O Prescripta abre em janela própria, no computador ou no celular. No menu da sua conta, toque em Instalar o aplicativo. No iPhone e no iPad, use Compartilhar e depois Adicionar à Tela de Início.",
+    "storage": "Nada de paciente fica guardado no aparelho. Por isso ele precisa da rede para abrir.",
+    "shortcut": "Ctrl+K, ou ⌘K no Mac, vai direto a uma tela ou a um paciente."
   }
 }

@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { ActiveIngredient } from "../types/catalog";
 import type { Medication, MedicationPayload } from "../types/medication";
 import { joinList, splitList } from "../utils/formatters";
+import { plain } from "../utils/plain";
 import Autocomplete from "./Autocomplete";
 import ControlledSelect from "./ControlledSelect";
 import TagInput from "./TagInput";
@@ -148,7 +149,7 @@ export default function MedicationForm({
 
   async function submit(values: MedicationFormValues) {
     const selectedIngredient = activeIngredients.find(
-      (ingredient) => normalize(ingredient.dcb_name) === normalize(values.active_ingredient),
+      (ingredient) => plain(ingredient.dcb_name) === plain(values.active_ingredient),
     );
     await onSubmit({
       active_ingredient_id: selectedIngredient?.id ?? values.active_ingredient_id ?? null,
@@ -593,12 +594,4 @@ function formatLimits(value: Record<string, number> | null | undefined) {
   return Object.entries(value ?? {})
     .map(([key, limit]) => `${key}:${limit}`)
     .join(", ");
-}
-
-function normalize(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
 }

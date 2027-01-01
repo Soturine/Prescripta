@@ -1,4 +1,4 @@
-import { BookOpen, Bot, CircleHelp, ExternalLink, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { BookOpen, Bot, CircleHelp, ExternalLink, MonitorSmartphone, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -61,6 +61,13 @@ export default function Help() {
         <a className="btn-secondary mt-5" href="https://github.com/Soturine/Prescripta/blob/main/docs/user-guide/glossary.md" rel="noreferrer" target="_blank">
           {t("help.glossary")}<ExternalLink aria-hidden="true" className="h-4 w-4" />
         </a>
+      </section>
+
+      <section className="surface-card grid gap-3 p-5 text-sm leading-6 text-slate-700 sm:p-6">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-ink"><MonitorSmartphone aria-hidden="true" className="h-5 w-5 text-ocean" />{t("install.title")}</h2>
+        <p>{t("install.how")}</p>
+        <p>{t("install.storage")}</p>
+        <p>{t("install.shortcut")}</p>
       </section>
 
       <StatusPanel icon={<ShieldCheck aria-hidden="true" className="h-5 w-5" />} title={t("help.safetyTitle")} tone="info">
