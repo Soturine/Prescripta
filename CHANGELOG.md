@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
 Version 2.0 drops everything kept only for older versions. Tags, releases and the git history still hold it.
 
 ### Upgrade notes
