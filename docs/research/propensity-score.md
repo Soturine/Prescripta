@@ -8,4 +8,5 @@ O método se abstém quando não há covariáveis, variação de tratamento, ove
 caliper. Não há escolha automática de covariáveis por IA. Matching não prova exchangeability nem
 remove confusão não medida; por isso toda superfície o rotula `experimental_non_causal`.
 
-Validação de referência independente permanece pendente (`CAUSAL-207`).
+A implementação é conferida contra uma referência sintética gerada à parte, sem importar o motor
+([sensibilidade](sensitivity-analysis.md)). Isso confere o cálculo; não é validação epidemiológica externa.

@@ -26,7 +26,7 @@ Calculadoras só entram quando:
 - há aviso de confirmação humana;
 - não há autorização automática de conduta.
 
-Na v0.8.2, a dose demonstrativa de adrenalina na anafilaxia e a classificação de
+A dose demonstrativa de adrenalina na anafilaxia e a classificação de
 hipoglicemia servem apenas para conferência educacional. O usuário precisa
 confirmar concentração, via, idade, peso, apresentação, contraindicações e
 protocolo institucional.
@@ -49,5 +49,4 @@ Toda expansão de protocolo deve atualizar:
 - testes de API;
 - `docs/protocols/`;
 - `CHANGELOG.md`;
-- release notes;
 - assets quando houver mudança visual.

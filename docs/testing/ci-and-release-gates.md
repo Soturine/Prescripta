@@ -1,5 +1,8 @@
 # CI e gates de release
 
+Uma release só sai com a CI verde no mesmo SHA da `main`. Validação local é necessária, mas não basta. Tags são imutáveis.
+Item sem teste ou evidência é declarado parcial, não implementado ou dependente de validação externa.
+
 O workflow `pages.yml` publica o site estático de `site/` e a [demonstração no navegador](../product/browser-demo.md),
 depois de validar arquivos e links e de abrir a demonstração em Chromium. Ele não recebe segredo nem publica
 servidor. A CI testa a demonstração em Chromium, Firefox e WebKit no job `demo`.
@@ -7,8 +10,8 @@ servidor. A CI testa a demonstração em Chromium, Firefox e WebKit no job `demo
 O CI executa qualidade do repositório, backend em Ubuntu e Windows, frontend Linux, regressão visual
 Chromium em Windows, PostgreSQL/Alembic, smoke controlado e um job final `release-readiness`. O backend
 mede cobertura combinada e branches de `app` separadamente, com ratchets de 82% e 65%. Conversões
-dimensionais também possuem teste baseado em propriedades com Hypothesis. O job PostgreSQL faz a ida e volta
-das migrações e roda a suíte inteira do backend, inclusive as disputas reais entre conexões. Backup e
+dimensionais também possuem teste baseado em propriedades com Hypothesis. O job PostgreSQL aplica, desfaz e
+reaplica a migração, confere se os modelos batem com o esquema e roda a suíte inteira do backend, inclusive as disputas reais entre conexões. Backup e
 restauração são ensaiados no workflow `qualification.yml`. O smoke só inicia quando todos os grupos
 anteriores, inclusive visual e PostgreSQL, passam.
 

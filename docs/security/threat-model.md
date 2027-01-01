@@ -31,6 +31,7 @@ API ── policy + autorização por objeto ── PostgreSQL
 
 | Ameaça | Controle atual | Risco residual/ação |
 | --- | --- | --- |
+| uso como sistema clínico real, ou com dado real de paciente | aviso na interface e nos relatórios, contas e seeds fictícios, recusa de seed e segredo padrão fora do ambiente local | nada impede alguém de digitar um dado real; a instrução é não fazer |
 | roubo ou replay de sessão | cookie HttpOnly, SameSite Lax, expiração, revogação no servidor por `jti` e encerramento das outras sessões por versão | falta CSRF token explícito para topologias cross-site e vínculo da sessão ao dispositivo |
 | brute force/credential stuffing | bloqueio por conta contado no banco em instrução única, também para o segundo fator; TOTP opcional sem reuso de código; auditoria | rate limit distribuído de borda ainda recomendado |
 | BOLA/BFLA e tenant escape | capacidade global + instituição + relação/purpose por paciente; lista filtrada; grants/care team/episode/break-glass; teste que percorre todos os `GET` como outra instituição | políticas por linha no PostgreSQL são a segunda barreira (ADR 029); no SQLite só existe a da aplicação |
@@ -52,6 +53,7 @@ API ── policy + autorização por objeto ── PostgreSQL
 | export OMOP confundido com CDM completo | guarda synthetic-only, claim parcial persistente, matriz de compatibilidade e source values/concept 0 | DQD/Achilles/ATLAS e estudo em rede não foram validados |
 | controle do host pelo socket Docker | nenhum serviço monta o socket; processos sem root e capabilities removidas | quem controla o daemon/host permanece fora da fronteira da aplicação |
 | porta ou banco exposto indevidamente | PostgreSQL somente em rede interna; portas da API/UI configuráveis; CORS e startup seguro | Compose local publica API/UI no host; deployment real precisa TLS, firewall e proxy |
+| alergia ou medicamento repetido com outra grafia, ou perdido na triagem | normalização de acento, caixa e sinônimo; triagem só acrescenta e registra antes e depois | a lista de sinônimos é curta e mantida à mão |
 | confusão por localização clínica | catálogos curados, equivalência testada, códigos/unidades/enum canônico não traduzidos | revisão linguística por profissionais e locales adicionais ainda pendem |
 | rastreamento por imagem externa/XSS visual | assets locais, sem hotlink e CSP restrita sem `img-src *` | novos assets exigem licença, manifesto, compressão e revisão da CSP |
 | arquivo malicioso em laudo | tipo conferido pelo conteúdo, recusa de PDF com senha ou anexo, leitura em processo filho com limites, nenhum script executado | sem antivírus; no Windows o processo filho só tem limite de tempo |
@@ -84,9 +86,9 @@ API ── policy + autorização por objeto ── PostgreSQL
 | cópia ou transferência em mãos erradas | cópia cifrada antes do disco, arquivo alterado recusado antes de gravar; transferência só sai para outro comando | a senha da cópia é guardada por quem opera; a exportação comum continua aberta |
 | cliente inventa métodos HTTP para encher a memória | métodos desconhecidos contam juntos; `/metrics` com chave própria e fora do proxy | as medidas ficam na memória de um processo |
 
-## v0.9.3 research and acquisition threats
+## Pesquisa e busca de evidência
 
-| Threat | v0.9.3 control | Residual risk |
+| Threat | Control | Residual risk |
 | --- | --- | --- |
 | catastrophic numeric backtracking | bounded single-pass ASCII scanner, input/token limits and adversarial tests | future grammars require equivalent performance tests |
 | CDP data interpreted as code | variable values use `Runtime.callFunctionOn` arguments; only fixed expressions remain | CDP/browser privileges remain sensitive |
@@ -107,5 +109,5 @@ fora da validação deste repositório.
 
 Testes cobrem escopo entre instituições, acesso negativo a relatório/export/counseling, lockout,
 cookie/logout, SSRF, startup inseguro, segredo em auditoria, snapshot, rollback e equivalência de
-status nos dois locales. CI executa CodeQL, SCA Python/npm, secret scan, inspeção de install scripts,
+status entre os idiomas. CI executa CodeQL, SCA Python/npm, secret scan, inspeção de install scripts,
 smoke/scan de imagens e CycloneDX. Isso é evidência técnica, não pentest independente.

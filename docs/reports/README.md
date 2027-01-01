@@ -1,51 +1,31 @@
 # Relatórios
 
-O Prescripta v0.8.2 possui um motor central de relatórios em
-`backend/app/reports`.
+O motor de relatórios fica em `backend/app/reports`.
 
-## Tipos
+| Relatório | Rota |
+| --- | --- |
+| [Técnico de prescrição](prescription-technical-report.md) | `/api/reports/prescriptions/{audit_id}/pdf` |
+| [Orientações ao paciente](patient-guidance-report.md) | `/api/reports/prescriptions/{audit_id}/patient-guidance.pdf` |
+| [Reconciliação clínica](reconciliation-report.md) | `/api/reports/imports/{import_id}/reconciliation.pdf` |
+| [Auditoria](audit-report.md) | `/api/reports/audit-events/pdf` |
+| [Protocolo rápido](../protocols/emergency-protocols-architecture.md) | `/api/reports/protocol-runs/{run_id}/pdf` |
 
-- Relatório Técnico de Prescrição.
-- Orientações ao Paciente.
-- Relatório de Reconciliação Clínica.
-- Relatório de Auditoria.
-- Relatório simples de Protocolo Rápido, derivado do evento auditado.
+`GET` mostra o conteúdo sem IA e sem gravar. `POST` na mesma rota emite: compõe a narrativa quando permitido e grava hash, autoria e
+metadados. Repetir o `POST` sobre o mesmo conteúdo devolve a emissão já feita.
 
 ## Modos
 
-- `complete_internal`: relatório interno completo, conforme permissão.
-- `anonymized`: oculta ou substitui identificadores diretos.
-- `patient_friendly`: linguagem simples para paciente.
-- `technical_audit`: linguagem técnica com hash, fonte, regra e timeline.
+- `complete_internal`: interno e completo, conforme a permissão.
+- `anonymized`: [sem identificadores diretos](../security/report-anonymization.md).
+- `patient_friendly`: linguagem simples para o paciente.
+- `technical_audit`: hash, fonte, regra e linha do tempo.
 
 ## Fluxo
 
-1. O motor determinístico gera ou recupera a decisão.
-2. O `ReportEvidenceBundle` coleta os dados mínimos.
-3. O bundle recebe hash estável.
-4. O `AIReportComposer` tenta gerar narrativa controlada quando permitido.
-5. Se a IA falhar, o fallback determinístico é usado.
-6. O renderer gera preview HTML e PDF simples.
-7. JSON/CSV exportam dados estruturados.
-8. `GeneratedReport` e `AuditEvent` registram metadados e hashes.
+1. O motor determinístico já decidiu.
+2. O [`ReportEvidenceBundle`](report-evidence-bundle.md) reúne os dados mínimos e recebe um hash.
+3. Na emissão, o [`AIReportComposer`](ai-report-composer.md) tenta a narrativa; se não puder, usa o texto local.
+4. O resultado sai em prévia, PDF ou [JSON e CSV](../export/json-csv-export.md).
 
-## UX v0.8.1
-
-A tela **Relatórios** permite selecionar um item do histórico e abrir:
-
-- metadados de template, versão, IA, prompt, fallback e hashes;
-- exportação JSON do relatório gerado;
-- regeneração do PDF a partir do alvo auditado;
-- link para auditoria filtrada;
-- timeline e evidências quando o alvo é uma checagem de prescrição.
-
-## Segurança
-
-Relatórios não exportam API Key, segredo, token ou payload sensível completo.
-IA externa recebe dados minimizados por padrão.
-
-## Protocolos v0.8.2
-
-A Central de Protocolos gera preview/PDF simples e exporta JSON/CSV do evento de
-execução. O relatório de protocolo não permite que IA altere o fluxo; ele usa a
-estrutura fixa do protocolo e os detalhes auditados em `protocol.run`.
+A tela **Relatórios** mostra modelo, versão, uso de IA e hashes de cada emissão, com linha do tempo e evidências quando o alvo é uma
+checagem. Nenhum relatório traz chave, segredo ou token.
