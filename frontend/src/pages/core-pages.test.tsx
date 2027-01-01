@@ -292,12 +292,9 @@ describe("login e expiração", () => {
     expect(await screen.findByText(/E-mail ou senha inválidos/)).toBeVisible();
   });
 
-  it("retorna à rota originalmente solicitada após autenticar", async () => {
-    const login = vi.fn().mockResolvedValue(undefined);
-    authMock.mockReturnValue({ isAuthenticated: false, login });
+  it("retorna à rota originalmente solicitada, mesmo se a sessão abriu em outra aba", async () => {
+    authMock.mockReturnValue({ isAuthenticated: true, user });
     renderPage(<Routes><Route path="/login" element={<Login />} /><Route path="/patients" element={<Where />} /></Routes>, { pathname: "/login", state: { from: { pathname: "/patients", search: "?filter=allergies" } } } as never);
-    fireEvent.click(await screen.findByRole("button", { name: /medico@/ }));
-    fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
     expect(await screen.findByText("/patients?filter=allergies")).toBeVisible();
   });
 

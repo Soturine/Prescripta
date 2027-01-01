@@ -17,6 +17,7 @@ import { queryClient } from "../src/services/session";
 import { applyTheme, watchTheme } from "../src/theme";
 import { setPublicBase } from "../src/utils/publicLink";
 import { startBackend } from "./backend";
+import TourPanel from "./TourPanel";
 
 const TEXT = {
   pt: {
@@ -135,34 +136,38 @@ function Demo() {
   }, []);
 
   const reload = () => window.location.reload();
+  const site = language === "pt" ? "../" : `../${language}/`;
+  const bar = (
+    <aside aria-label={text.label} className="demo-bar flex flex-wrap items-center justify-center gap-x-4 border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950" ref={trackHeight}>
+      <span>{text.notice}</span>
+      {state.step === "ready" ? <TourPanel /> : null}
+      {state.step === "ready" ? <a className="min-h-6 underline underline-offset-4" href={portal ? "#/" : "#/portal/demo"}>{portal ? text.asStaff : text.asPatient}</a> : null}
+      {state.step === "ready" ? <button className="min-h-6 underline underline-offset-4" onClick={reload} type="button">{text.restart}</button> : null}
+      {state.step === "ready" ? <a className="min-h-6 underline underline-offset-4" href={site}>{text.site}</a> : null}
+    </aside>
+  );
+  // A sessão só começa com o sistema de pé; os roteiros entram com a conta de cada papel.
+  if (state.step === "ready") return <AuthProvider>{bar}{portal ? <PortalApp router={HashRouter} /> : <HashRouter><App /></HashRouter>}</AuthProvider>;
   return (
     <>
-      <aside aria-label={text.label} className="demo-bar flex flex-wrap items-center justify-center gap-x-4 border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-950" ref={trackHeight}>
-        <span>{text.notice}</span>
-        {state.step === "ready" ? <a className="min-h-6 underline underline-offset-4" href={portal ? "#/" : "#/portal/demo"}>{portal ? text.asStaff : text.asPatient}</a> : null}
-        {state.step === "ready" ? <button className="min-h-6 underline underline-offset-4" onClick={reload} type="button">{text.restart}</button> : null}
-      </aside>
-      {state.step === "ready" && portal ? <PortalApp router={HashRouter} /> : state.step === "ready" ? (
-        <AuthProvider><HashRouter><App /></HashRouter></AuthProvider>
-      ) : (
-        <main className="mx-auto grid min-h-[70vh] max-w-xl content-center gap-4 px-6 text-ink">
-          <p className="text-xl font-bold">Prescripta</p>
-          <h1 className="text-3xl font-bold leading-tight">{state.step === "failed" ? text.failed : text.title}</h1>
-          <p className="text-base leading-7">{state.step === "failed" ? text.failedHint : text.about}</p>
-          {state.step === "failed"
-            ? <button className="btn-primary justify-self-start" onClick={reload} type="button">{text.retry}</button>
-            : (
-              <div className="grid gap-2">
-                <p className="text-sm font-semibold" id="demo-step" role="status">{text[state.step]}</p>
-                <progress aria-labelledby="demo-step" className="demo-progress" max={100} value={state.step === "download" ? state.percent : undefined} />
-              </div>
-            )}
-          <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <a className="underline underline-offset-4" href={language === "pt" ? "../" : `../${language}/`}>{text.site}</a>
-            <a className="underline underline-offset-4" href="./licenses/demo.txt">{text.licenses}</a>
-          </p>
-        </main>
-      )}
+      {bar}
+      <main className="mx-auto grid min-h-[70vh] max-w-xl content-center gap-4 px-6 text-ink">
+        <p className="text-xl font-bold">Prescripta</p>
+        <h1 className="text-3xl font-bold leading-tight">{state.step === "failed" ? text.failed : text.title}</h1>
+        <p className="text-base leading-7">{state.step === "failed" ? text.failedHint : text.about}</p>
+        {state.step === "failed"
+          ? <button className="btn-primary justify-self-start" onClick={reload} type="button">{text.retry}</button>
+          : (
+            <div className="grid gap-2">
+              <p className="text-sm font-semibold" id="demo-step" role="status">{text[state.step]}</p>
+              <progress aria-labelledby="demo-step" className="demo-progress" max={100} value={state.step === "download" ? state.percent : undefined} />
+            </div>
+          )}
+        <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <a className="underline underline-offset-4" href={site}>{text.site}</a>
+          <a className="underline underline-offset-4" href="./licenses/demo.txt">{text.licenses}</a>
+        </p>
+      </main>
     </>
   );
 }

@@ -4,7 +4,7 @@ import { LogIn } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useLocation, useNavigate, type Path } from "react-router-dom";
+import { Link, Navigate, useLocation, type Path } from "react-router-dom";
 import { z } from "zod";
 
 import FormField from "../components/FormField";
@@ -22,7 +22,6 @@ const bands = ["blocked", "review", "insufficient"] as const;
 export default function Login({ leave = (url: string) => window.location.assign(url) }: { leave?: (url: string) => void }) {
   const { isAuthenticated, login } = useAuth();
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [needsCode, setNeedsCode] = useState(false);
   // Só o servidor local com dados de demonstração devolve contas; nos demais a lista vem vazia.
   const { data: demoAccounts = [] } = useQuery({ queryKey: ["demo-accounts"], queryFn: fetchDemoAccounts, staleTime: Infinity });
@@ -45,13 +44,13 @@ export default function Login({ leave = (url: string) => window.location.assign(
     defaultValues: { email: "", password: "", mfa_code: "" },
   });
 
-  if (isAuthenticated) return <Navigate replace to="/" />;
+  // Um só caminho de volta, seja a sessão aberta aqui, em outra aba ou por um roteiro da demonstração.
+  const from = (location.state as { from?: Partial<Path> } | null)?.from;
+  if (isAuthenticated) return <Navigate replace to={from?.pathname ? { pathname: from.pathname, search: from.search, hash: from.hash } : "/"} />;
 
   async function submit(values: LoginFormValues) {
     try {
       await login(values.email, values.password, values.mfa_code);
-      const from = (location.state as { from?: Partial<Path> } | null)?.from;
-      navigate(from?.pathname ? { pathname: from.pathname, search: from.search, hash: from.hash } : "/", { replace: true });
     } catch (error) {
       const code = authErrorCode(error);
       if (code === "mfa_required" || code === "mfa_invalid") setNeedsCode(true);
