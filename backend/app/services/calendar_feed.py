@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.security import digest
 from app.database.clinic_models import CalendarFeedModel, ClinicAppointmentModel
 from app.database.models import UserModel
-from app.database.tenancy import act_for_institution, declare
+from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.clinic import AppointmentStatus
 from app.domain.ical import Event, calendar
 from app.domain.instant import as_utc
@@ -52,6 +52,13 @@ class CalendarFeed:
     def remove(self, user: UserModel) -> None:
         if self._remove(user):
             self._audit(user, "calendar_feed.removed")
+
+    def remove_everywhere(self, identity_id: int) -> None:
+        """A pessoa pode ter um endereço em cada organização onde trabalha."""
+
+        for user in self.db.scalars(select(UserModel).where(UserModel.identity_id == identity_id)):
+            with acting_for(self.db, user.institution_id):
+                self.remove(user)
 
     def _remove(self, user: UserModel) -> bool:
         found = self.db.execute(

@@ -79,6 +79,7 @@ testes de cada tela.
 | V210-13 | baixa | 2.0.0 | Na Pesquisa, duas abas tinham o mesmo identificador, e as setas de um grupo mexiam no outro. | Cada grupo cuida das suas |
 | V210-14 | baixa | 2.1, antes da tag | Mudar o idioma da clínica impedia o servidor de iniciar de novo com dados de demonstração. | A carga não repete o que já existe |
 | V210-15 | baixa | 2.1, antes da tag | O endereço de uma página de pagamento de verdade não cabia no campo do banco. | Campo maior, na mesma migração |
+| V210-16 | média | 2.1, antes da tag | Recuperar a senha encerrava as sessões, mas o endereço do calendário continuava aberto para quem o tivesse copiado. | Desligado em todas as organizações da pessoa |
 
 ## Anotações que não são defeito
 

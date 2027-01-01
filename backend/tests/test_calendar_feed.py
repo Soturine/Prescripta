@@ -17,10 +17,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from test_clinic_operations import Clinic, clinic  # noqa: F401  (fixture)
 
+from app.core.security import digest
 from app.database.clinic_models import CalendarFeedModel, ClinicAppointmentModel
-from app.database.models import InstitutionModel, UserModel
+from app.database.models import IdentityTokenModel, InstitutionModel, UserModel
 from app.domain.ical import Event, calendar, fold
 from app.main import app
+from app.services.account_mail import AccountTokens
 
 PATH = "/api/clinic/calendar-feed"
 
@@ -132,6 +134,31 @@ def test_the_calendar_has_only_the_own_hours_from_30_days_ago_to_180_ahead(
     assert [f"UID:prescripta-{record}@" in mine for record in hours] == [False, True, True, False]
     assert f"UID:prescripta-{others}@" not in mine
     assert theirs.count("BEGIN:VEVENT") == 1 and f"UID:prescripta-{others}@" in theirs
+
+
+def test_recovering_the_password_closes_the_address_in_every_clinic(
+    clinic: Clinic, db_session
+) -> None:
+    """Quem recupera a conta pode estar tirando dela quem entrou e copiou um endereço."""
+
+    mine, colleague, elsewhere = (
+        _create(clinic, who) for who in ("doctor", "other_doctor", "outside_doctor")
+    )
+    doctor = db_session.get(UserModel, clinic.ids["doctor"])
+    # A mesma pessoa atende nas duas clínicas.
+    db_session.get(UserModel, clinic.ids["outside_doctor"]).identity_id = doctor.identity_id
+    token = "endereco-de-uso-unico"
+    db_session.add(
+        IdentityTokenModel(
+            identity_id=doctor.identity_id, purpose="password", token_sha256=digest(token),
+            expires_at=datetime.now(UTC) + timedelta(hours=1),
+        )
+    )  # fmt: skip
+    db_session.commit()
+    assert [_read(item).status_code for item in (mine, colleague, elsewhere)] == [200, 200, 200]
+    AccountTokens(db_session).reset_password(token, "outra-senha-longa")
+    db_session.commit()
+    assert [_read(item).status_code for item in (mine, colleague, elsewhere)] == [404, 200, 404]
 
 
 @pytest.mark.parametrize("change", ["inactive", "module", "closed"])

@@ -307,6 +307,10 @@ class AccountTokens:
         AccountSecurityService(self.db).end_sessions(member)
         # Quem recupera a conta pode estar tirando dela quem entrou e ligou a própria entrada.
         LinkedLogins(self.db).remove(member)
+        # Importado aqui: a agenda depende das organizações, que dependem deste módulo.
+        from app.services.calendar_feed import CalendarFeed
+
+        CalendarFeed(self.db).remove_everywhere(member.identity_id)
         self._audit(member, "auth.password_reset")
 
     def confirm_email(self, token: str) -> None:
