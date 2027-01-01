@@ -27,5 +27,5 @@ Uma checagem fora da especialidade recomendada deve registrar `requires_speciali
 ## FAQ, glossário e links
 
 **Hash prova correção clínica?** Não, prova integridade do bundle. **Fallback é falha?** Nem sempre;
-é modo esperado. Veja [relatório de auditoria](../audits/v0.8.5-full-repository-audit.md) e
+é modo esperado. Veja [relatório de auditoria](../audits/saas-evolution/README.md) e
 [EvidenceBundle](../reports/report-evidence-bundle.md).

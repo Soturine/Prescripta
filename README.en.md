@@ -100,7 +100,7 @@ The [39 full images](docs/assets/current/) include dark theme, English and mobil
 | Money kept as entries nobody can edit | [The clinic ledger only grows](docs/architecture/decisions.md#adr-043--o-livro-da-clínica-só-cresce), with [simultaneous payments on PostgreSQL](backend/tests/test_finance.py) |
 | Measured document reading | [Hits and misses by kind of page](docs/validation/document-reading.md), from a clean PDF to a dirty scan |
 | Limits on AI | [Patient context never goes to an external AI](docs/architecture/decisions.md#adr-017--contexto-de-paciente-não-sai-para-ia-externa) |
-| Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/v1.3.0-http-benchmark.md) |
+| Measured performance | [Report list: 95% of answers from 280 ms to 30 ms](docs/performance/http-benchmark.md) |
 | Tests proven to fail | [Protections broken on purpose](docs/audits/saas-evolution/DOGFOOD.md#controles-negativos) |
 | What is not good yet | [Limitations](docs/product/known-limitations.md) and [accepted risks](docs/security/accepted-risks.md) |
 

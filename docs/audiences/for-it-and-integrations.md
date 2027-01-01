@@ -30,4 +30,4 @@ Isso não significa interoperabilidade FHIR certificada ou conexão hospitalar a
 
 **Há migrations?** Ainda não. **Posso usar SQLite em produção?** Não é a proposta. **Onde ficam
 segredos?** Configuração backend criptografada/ambiente. Veja [contratos](../integration/adapter-contracts.md),
-[segurança](../integration/security-and-lgpd.md) e [baseline](../performance/v0.8.5-baseline.md).
+[segurança](../integration/security-and-lgpd.md) e [desempenho medido](../performance/http-benchmark.md).

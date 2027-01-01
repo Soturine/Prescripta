@@ -42,8 +42,8 @@ Contexto: até a v1.0.0, `RiskEngine` elevava o nível agregado em +1 para idade
 `critico`/`bloqueado`), mas o orquestrador — caminho da checagem e do CDS — recalculava o máximo dos
 achados e descartava a elevação. No próprio motor, acrescentar `ELDERLY_CAUTION` recalculava o
 máximo e **reduzia** `critico` para `alto` (comportamento não monotônico). Tabela de 18 cenários
-(idade 64/65/70 × risco base baixo/moderado/alto × cautela) registrada em
-`docs/audits/2026-11-prescripta-assurance/FINDINGS_REGISTER.md` (PRE-01).
+(idade 64/65/70 × risco base baixo/moderado/alto × cautela) registrada
+na auditoria de novembro de 2026 (PRE-01), guardada na tag v1.9.0.
 
 Decisão: uma única função, `compose_risk_level`, usada por motor, orquestrador e alternativas. É
 monotônica (acrescentar achado nunca reduz o nível) e aplica +1 nível por idade com **teto `alto`**

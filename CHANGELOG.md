@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+Version 2.0 drops everything kept only for older versions. Tags, releases and the git history still hold it.
+
+### Removed
+
+- Captures, audits, notes and scripts of earlier versions, about 130 MB. The repository keeps only the current gallery.
+
 ## [1.9.0] - 2026-12-31
 
 ### Upgrade notes

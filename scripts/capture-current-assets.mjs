@@ -12,9 +12,6 @@ const frontendUrl = "http://127.0.0.1:5178";
 const currentDir = path.join(root, "docs", "assets", "current");
 const stageDir = path.join(root, "docs", "assets", `.current-${version}-stage`);
 const backupDir = path.join(root, "docs", "assets", ".current-backup");
-const releaseDir = path.join(root, "docs", "assets", `v${version}`);
-const releaseStageDir = path.join(root, "docs", "assets", `.release-${version}-stage`);
-const releaseBackupDir = path.join(root, "docs", "assets", `.release-${version}-backup`);
 const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), `prescripta-${version}-assets-`));
 const python = process.env.PRESCRIPTA_PYTHON
   ?? (process.platform === "win32"
@@ -367,19 +364,6 @@ function allFiles() {
   return [...images, overview.gif, overview.video, overview.poster, ...overview.captions].sort();
 }
 
-async function stageReleaseArchive() {
-  await fs.rm(releaseStageDir, { recursive: true, force: true });
-  await fs.mkdir(releaseStageDir, { recursive: true });
-  const releaseFiles = [];
-  for (const file of allFiles()) {
-    const extension = path.extname(file);
-    const archived = `${path.basename(file, extension)}-v${version}${extension}`;
-    await fs.copyFile(path.join(stageDir, file), path.join(releaseStageDir, archived));
-    releaseFiles.push(archived);
-  }
-  await writeManifest(releaseStageDir, releaseFiles.sort());
-}
-
 await fs.rm(stageDir, { recursive: true, force: true });
 await fs.mkdir(stageDir, { recursive: true });
 let backend;
@@ -604,10 +588,8 @@ try {
   }
   await writeOverview(recording);
   await writeManifest(stageDir, allFiles());
-  await stageReleaseArchive();
-  await replaceDirectoryAtomically(releaseDir, releaseStageDir, releaseBackupDir);
   await replaceDirectoryAtomically(currentDir, stageDir, backupDir);
-  console.log(`Assets v${version} captured in current/ and v${version}/.`);
+  console.log(`Assets v${version} captured in current/.`);
 } finally {
   if (browser) await browser.close().catch(() => undefined);
   for (const child of children.reverse()) child.kill();
@@ -618,6 +600,5 @@ try {
     wait(3_000),
   ]);
   await fs.rm(stageDir, { recursive: true, force: true });
-  await fs.rm(releaseStageDir, { recursive: true, force: true });
   await fs.rm(tempDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

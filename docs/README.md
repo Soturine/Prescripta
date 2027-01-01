@@ -76,9 +76,8 @@ ser usado em atendimento real.
 - [Backup e restauração](operations/backup-and-restore.md)
 - [Segurança](security/threat-model.md), [papéis](security/authentication-and-roles.md) e
   [riscos aceitos](security/accepted-risks.md)
-- [Desempenho medido](performance/v1.3.0-http-benchmark.md) e
-  [consolidação da v1.3](audits/2026-12-v1.3-consolidation/README.md)
+- [Desempenho medido](performance/http-benchmark.md) e [rede de saída](security/outbound-network.md)
 - [Auditoria](auditing/README.md) e [relatórios](reports/README.md)
-- [Releases](releases/README.md) e [auditorias históricas](audits/README.md)
+- [Releases](releases/README.md) e [evolução da plataforma](audits/saas-evolution/README.md)
 
 **Regra de autoridade:** LLMs propose. Deterministic systems calculate. Humans approve. Sources substantiate.

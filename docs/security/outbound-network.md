@@ -1,4 +1,4 @@
-# Segurança de rede de saída na v0.8.7
+# Segurança de rede de saída
 
 ## Objetivo
 

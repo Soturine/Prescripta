@@ -328,13 +328,6 @@ def test_text_quality_basics_for_env_and_docs() -> None:
     assert len(readme.splitlines()) > 20
 
 
-def test_safedose_audit_and_emergency_roadmap_docs_exist() -> None:
-    root = Path(__file__).resolve().parents[2]
-
-    assert (root / "docs/benchmark/safedose-parity-audit-v0.7.1.md").exists()
-    assert (root / "docs/product/emergency-protocols-roadmap.md").exists()
-
-
 def test_additional_fhir_review_scenario_is_accepted_for_human_review(
     client: TestClient,
     db_session: Session,
