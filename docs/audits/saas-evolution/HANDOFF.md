@@ -1,9 +1,7 @@
 # Ponto de retomada
 
-Atualizado em 2026-12-31, com a v1.8.0 publicada e a v1.9.0 em validação no ramo `feat/mobile-extensibility`. Para quem for
+Atualizado em 2027-01-01, com a v1.9.0 integrada ao `main` e a v2.0.0 em validação no ramo `feat/consolidation`. Para quem for
 continuar o trabalho, pessoa ou agente.
-
-A v1.8.0 saiu do commit `659ae2bb610e4db62690e707c8f9f46dddc3c9c9`, com a execução 53073054656 de Qualification.
 
 ## Estado
 
@@ -14,8 +12,8 @@ A v1.8.0 saiu do commit `659ae2bb610e4db62690e707c8f9f46dddc3c9c9`, com a execu�
 | v1.6.0: portal do paciente e comunicação | Concluída. [Pedido e entrega](README.md) |
 | v1.7.0: financeiro, assinatura simulada e estoque | Concluída. [Pedido e entrega](README.md) |
 | v1.8.0: outros países, outros sistemas e implantação | Concluída. [Pedido e entrega](README.md) |
-| v1.9.0: celular, PWA e extensões | Código pronto, em validação no ramo `feat/mobile-extensibility`. [Pedido e entrega](README.md) |
-| v2.0.0: consolidação | Não começou |
+| v1.9.0: celular, PWA e extensões | Concluída. [Pedido e entrega](README.md) |
+| v2.0.0: consolidação | Código pronto, em validação no ramo `feat/consolidation`. [Pedido e entrega](README.md) |
 
 ## Como o isolamento funciona
 
@@ -98,19 +96,23 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
 - Em `outbound_http.py`, `status_only=True` tem prazo total e não lê o corpo da resposta.
 - Pacote de modelos é dado, nunca código. Campo novo passa pela mesma conferência do editor de modelos. ADR 053.
 
-## O que começar na v2.0.0
+## Como a versão 2 funciona
 
-Reler o mandato antes. É consolidação, não tela nova:
+- Não há caminho para banco de versão anterior. `app.cli.database` recusa e não altera. Quem mantém decidiu assim porque ninguém usa
+  as versões antigas.
+- A migração é uma só, `a20000000000_schema.py`. Mudança de tabela a partir da publicação da v2.0.0 entra em migração nova, por cima
+  dela.
+- Ação, recurso e estado de auditoria precisam de nome nos três idiomas. `audited_codes_have_a_label`, em `conftest.py`, reprova o
+  teste que gravar um código sem nome.
+- Horário passa por `domain/instant.py`, e a API sempre escreve o fuso. Dia de filtro segue o relógio da organização.
+- Lista nova não consulta o banco por item. Acrescente o caso em `test_query_growth.py`.
+- `gc.freeze()` no início do processo tira o que foi carregado das limpezas de memória. Não o repita.
 
-- ensaio de atualização desde a v1.3.1, com registros, cópia e restauração;
-- código sem uso: adaptadores e portas FHIR antigos, `TimelineEventCreate`, `MockHospitalAdapter` e `CovariateDefinitionModel`.
-  Conferir cada um antes de apagar;
-- tabela de ambientes locais repetida em `safe_url.py` e `config.py`;
-- resposta 500 não tratada sai sem cabeçalho CORS, e a interface a mostra como falha de rede;
-- com SQLite, a API devolve alguns horários sem fuso. A interface já os lê como UTC; falta a própria API escrever o fuso;
-- a tela de auditoria mostra códigos internos em Status, Recurso e Marcadores, e não diz quem entrou;
-- matriz por implantação, perfil e país, com prova por teste ou commit;
-- relatório final com os dez itens da seção 8.
+## O que sobra para depois
+
+- Busca por texto na auditoria percorre todos os eventos da organização. [Medidas](../../performance/server-queries.md).
+- Algumas listas não têm página: liberados no portal, conexões e intervenções da farmácia.
+- O que depende só do projeto está no [roadmap](../../ROADMAP.md).
 
 ## Pendências que dependem de alguém
 

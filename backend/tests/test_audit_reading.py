@@ -101,7 +101,9 @@ def test_the_reader_sees_and_finds_who_did_it_without_copying_names_into_the_eve
 
     def names(**params) -> list[str | None]:
         reply = client.get("/api/audit", headers=headers, params={"action": "stock.entry"} | params)
-        return sorted((item["user_name"] for item in reply.json()["items"]), key=str)
+        found = reply.json()
+        assert found["total"] == len(found["items"])
+        return sorted((item["user_name"] for item in found["items"]), key=str)
 
     assert names() == ["Ana Fictícia", None]
     assert names(user="ana fict") == ["Ana Fictícia"]
