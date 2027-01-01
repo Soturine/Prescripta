@@ -152,3 +152,17 @@ def test_a_relative_below_the_allergy_list_is_not_an_allergy(text: str) -> None:
     assert [item.value.lower()[:9] for item in found] == ["ibuprofen"]
     conditions = [item for item in extract_candidates(text) if item.category == "conditions"]
     assert {item.assertion for item in conditions} == {"family"}
+
+
+@pytest.mark.parametrize(
+    ("text", "assertion"),
+    [
+        ("Taking sertraline 50 mg in the morning.", "affirmed"),
+        ("Takes lithium carbonate 300 mg.", "affirmed"),
+        ("Not taking sertraline.", "negated"),
+        ("Stopped taking sertraline in 2019.", "historical"),
+    ],
+)
+def test_the_base_medicines_are_read_by_their_english_names(text: str, assertion: str) -> None:
+    found = [item for item in extract_candidates(text) if item.category == "medications"]
+    assert [item.assertion for item in found] == [assertion]
