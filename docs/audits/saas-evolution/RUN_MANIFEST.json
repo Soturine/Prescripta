@@ -398,10 +398,19 @@
    "id": "V18-SQLITE",
    "tool": "pytest com SQLite",
    "class": "DIRECT_TOOL_FALLBACK",
-   "target": "ed6f4d2",
-   "passed": 1824,
+   "target": "0e04b83, com a data UTC já em 2027",
+   "passed": 1870,
    "failed": 0,
    "skipped": 35
+  },
+  {
+   "id": "V18-PG",
+   "tool": "pytest com PostgreSQL 18.7",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "0e04b83, com a data UTC já em 2027",
+   "passed": 1905,
+   "failed": 0,
+   "failure": "A rodada anterior passou da meia-noite UTC de 2026-12-31 e teve 7 erros: INT-26. Depois da correção, 5 testes de um arquivo que repetia o defeito no preparo foram corrigidos e rodados de novo."
   },
   {
    "id": "V18-UI",

@@ -1,8 +1,8 @@
 {
- "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282)",
+ "target": "6f60090 (NC-01 a NC-29) e 358565d (NC-30 a NC-38); v1.5.0: e135eff (NC-39 a NC-77); v1.6.0: e7ecd99 (NC-78 a NC-133); v1.7.0: 341bec2 (NC-134 a NC-213); v1.8.0: b5dc9a0 (NC-214 a NC-282) e 0e04b83 (NC-283 a NC-290)",
  "method": "Cada proteção é trocada em cópia descartável e o arquivo de testes roda de novo. A cópia intacta passou antes. Só conta teste reprovado; erro de ambiente não conta.",
- "controls": 282,
- "detected": 282,
+ "controls": 290,
+ "detected": 290,
  "items": [
   {
    "id": "NC-01",
@@ -1673,7 +1673,7 @@
    "id": "NC-278",
    "broken": "documento não reconhecido sem aviso",
    "file": "backend/app/services/organization_transfer.py",
-   "detected_by": "tests/test_organization_transfer.py::test_documents_that_will_not_be_recognized_are_counted"
+   "detected_by": "tests/test_organization_transfer.py::test_documents_that_will_not_be_recognized_are_announced"
   },
   {
    "id": "NC-279",
@@ -1698,6 +1698,54 @@
    "broken": "nome do paciente perdido na chegada",
    "file": "backend/app/integrations/mapping/fhir_mapper.py",
    "detected_by": "tests/test_connections.py::test_the_name_survives_between_two_installations"
+  },
+  {
+   "id": "NC-283",
+   "broken": "a leitura volta a mostrar a idade gravada",
+   "file": "backend/app/schemas/patient_schema.py",
+   "detected_by": "tests/test_patient_reading.py::test_what_is_stored_never_breaks_the_list"
+  },
+  {
+   "id": "NC-284",
+   "broken": "a leitura volta a conferir a idade",
+   "file": "backend/app/schemas/patient_schema.py",
+   "detected_by": "tests/test_patient_reading.py::test_what_is_stored_never_breaks_the_list"
+  },
+  {
+   "id": "NC-285",
+   "broken": "a edição aceita nascimento no futuro",
+   "file": "backend/app/schemas/patient_schema.py",
+   "detected_by": "tests/test_patient_reading.py::test_a_birth_date_in_the_future_is_refused_when_editing"
+  },
+  {
+   "id": "NC-286",
+   "broken": "a importação mantém a idade antiga",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_an_imported_birth_date_replaces_the_stored_age"
+  },
+  {
+   "id": "NC-287",
+   "broken": "a importação não passa pelas regras do cadastro",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_an_imported_value_the_form_would_refuse_is_refused"
+  },
+  {
+   "id": "NC-288",
+   "broken": "o aceite em bloco leva valor recusado pelo cadastro",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_accepting_everything_leaves_what_the_form_would_refuse"
+  },
+  {
+   "id": "NC-289",
+   "broken": "o lote escolhe de quem é o perfil funcional",
+   "file": "backend/app/integrations/services/clinical_reconciliation_service.py",
+   "detected_by": "tests/test_patient_reading.py::test_an_import_only_reaches_the_answers_of_the_functional_profile"
+  },
+  {
+   "id": "NC-290",
+   "broken": "a demonstração grava idade e nascimento",
+   "file": "backend/app/database/seed.py",
+   "detected_by": "tests/test_patient_reading.py::test_the_demo_still_opens_next_year"
   }
  ]
 }

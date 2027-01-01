@@ -11,7 +11,7 @@ Atualizado em 2026-12-31, com a v1.7.0 publicada e a v1.8.0 em validação no ra
 | v1.6.0: portal do paciente e comunicação | Concluída. [Pedido e entrega](README.md) |
 | v1.7.0: financeiro, assinatura simulada e estoque | Concluída. [Pedido e entrega](README.md) |
 | v1.8.0: outros países, outros sistemas e implantação | Código pronto, em validação. [Pedido e entrega](README.md) |
-| v1.9.0: celular, PWA e extensões | Não começou |
+| v1.9.0: celular, PWA e extensões | Começou no ramo `feat/mobile-extensibility`: avisos assinados, instalação e busca rápida |
 | v2.0.0: consolidação | Não começou |
 
 ## Como o isolamento funciona
@@ -77,6 +77,8 @@ que depende do endereço padrão em SQLite passa aqui e reprova lá.
 - A transferência leva toda tabela com dono, menos `LEFT_BEHIND`, e o que está em `CATALOG`. Tabela nova já entra. Campo novo da
   organização que não valha em outra instalação precisa ser limpo em `receive`.
 - `scripts/staging.sh drill` cria e apaga o próprio ambiente. Precisa de Docker e leva cerca de quatro minutos.
+- Schema de leitura não confere o que está gravado. Uma linha ruim derruba a lista inteira (INT-26). Quem confere é a escrita,
+  e o que chega por importação passa pelas mesmas regras, em `_as_typed`.
 - Na CI, passo com `| tee` precisa de `shell: bash` escrito. Sem isso, a falha do primeiro comando se perde.
 
 ## O que começar na v1.9.0

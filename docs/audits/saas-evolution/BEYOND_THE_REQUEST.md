@@ -17,6 +17,8 @@ completa de defeitos, com o teste de cada um, em [achados](FINDINGS.md).
 | FIN-01 | A API respondia "deu certo" antes de confirmar a gravação, em todas as rotas | v1.7.0 |
 | INT-05 | A validação final passava mesmo quando a restauração falhava | v1.8.0 |
 | INT-11 e INT-13 | Importação: erro em envio repetido e nome do paciente perdido | v1.8.0 |
+| INT-26 | Um aniversário derrubava a lista de pacientes da clínica inteira, e toda demonstração criada em 2026 pararia em 2027 | v1.8.0 |
+| INT-27 | A importação aceita gravava valores que o formulário recusa | v1.8.0 |
 | INT-18 | Um cliente podia encher a memória do servidor com métodos inventados | v1.8.0 |
 | INT-19 | Quem trabalha sozinho não conseguia marcar a própria sessão | v1.8.0 |
 | INT-24 | Partes da tela com rolagem não recebiam o teclado, e um campo não tinha nome para leitor de tela | v1.8.0 |
