@@ -1,24 +1,34 @@
-# Fontes Brasileiras de Medicamentos
+# Fontes de medicamentos
 
-Prescripta v0.5.0 prioriza Brasil/Anvisa/DCB para contexto brasileiro.
+Para contexto brasileiro, o Prescripta prioriza Anvisa, Bulário e DCB.
 
-## Referencias oficiais
+## Referências oficiais
 
-- Bulário Eletrônico da Anvisa: https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico
-- Página de DCB da Anvisa: https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/dcb
-- Bulas, rótulos e nome comercial: https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/bulas-e-rotulos
+- Bulário Eletrônico da Anvisa: <https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico>
+- Página de DCB da Anvisa: <https://www.gov.br/anvisa/pt-br/assuntos/farmacopeia/dcb>
+- Bulas, rótulos e nome comercial: <https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/bulas-e-rotulos>
 
-O Bulário Eletrônico existe para acesso a bulas por populacao e profissionais de saude. A DCB e a nomenclatura brasileira oficial de principios ativos aprovada no ambito da vigilancia sanitaria.
+O Bulário dá acesso às bulas para a população e para profissionais. A DCB é a nomenclatura oficial de princípios ativos no
+Brasil. Como importar a lista está em [lista DCB](../data/anvisa-dcb-import-strategy.md).
 
-## Regras do Prescripta
+## Ordem para contexto BR
 
-- Para `jurisdiction = BR`, a ordem de preferencia e Anvisa/Bulario, DCB e curadoria manual revisada.
-- openFDA, DailyMed, FDA e RxNorm não sao fonte primaria para decisoes no Brasil.
-- Fontes internacionais podem ser usadas como referencia futura ou apoio secundario, sempre com jurisdição explicita.
-- O sistema não promete cobertura completa de todos os medicamentos.
-- A v0.5.0 não faz scraping agressivo e não assume API publica oficial onde ela não estiver documentada.
-- Todo dado demonstrativo deve manter `validation_status = demo` ou `pending_review`.
+1. Anvisa, Bulário e DCB.
+2. Curadoria manual com referência brasileira.
+3. Fonte global.
+4. Fonte internacional, com aviso de jurisdição.
 
-## Exemplo regulatorio
+Se uma fonte brasileira e uma internacional discordam, vale a brasileira. openFDA, DailyMed, FDA e RxNorm não são fonte
+primária para decisões no Brasil.
 
-Dipirona/metamizol pode ter tratamento regulatorio diferente entre Brasil e Estados Unidos. No contexto BR, o Prescripta apresenta isso como diferenca regulatoria e prioriza fonte brasileira em vez de gerar erro automatico por fonte estrangeira.
+## Regras
+
+- O sistema não promete cobertura de todos os medicamentos.
+- Não há raspagem de páginas nem uso de API que a Anvisa não documente.
+- Dado demonstrativo mantém `validation_status` igual a `demo` ou `pending_review`.
+- A IA pode explicar o conflito e a jurisdição. Não pode mudar risco, status, bloqueio, dose ou recomendação.
+
+## Exemplo: dipirona
+
+Dipirona (metamizol) é comum no Brasil e tem tratamento regulatório diferente em outros países. O Prescripta mostra a
+diferença e não transforma a divergência internacional em bloqueio.

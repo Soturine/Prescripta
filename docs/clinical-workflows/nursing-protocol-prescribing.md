@@ -1,7 +1,6 @@
 # Prescrição de enfermagem vinculada a protocolo
 
-A v0.8.8 substitui a liberação genérica por uma avaliação explícita de protocolo institucional. A
-enfermagem só chega à checagem quando possui `nursing.protocol_prescribe` e `prescription.check`,
+A enfermagem só chega à checagem quando possui `nursing.protocol_prescribe` e `prescription.check`,
 vínculo assistencial ativo e uma versão vigente aplicável.
 
 A versão precisa estar ativa, dentro da validade, possuir fonte e revisão humana independente. O

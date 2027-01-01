@@ -1,16 +1,13 @@
-# Perfil Farmacocinetico e Mecanismo
+# Farmacocinética e mecanismo
 
-Medicamentos podem registrar:
+O medicamento pode registrar:
 
-- mecanismo de acao;
-- absorcao;
-- distribuicao;
-- orgaos de metabolismo;
-- orgaos de eliminacao;
-- nivel de eliminacao renal;
-- nivel de metabolismo hepatico;
-- interacoes CYP;
-- notas farmacodinamicas/farmacocineticas;
-- interpretacao clínica.
+- mecanismo de ação e interpretação clínica;
+- absorção e distribuição;
+- órgãos de metabolismo e de eliminação;
+- nível de eliminação renal e de metabolismo hepático;
+- interações CYP;
+- notas farmacodinâmicas e farmacocinéticas.
 
-O motor gera revisão quando eliminacao renal/metabolismo hepatico relevantes encontram fator renal/hepatico do paciente.
+O motor pede revisão quando uma eliminação renal ou um metabolismo hepático relevante encontra um fator renal ou hepático do
+paciente.

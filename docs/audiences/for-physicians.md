@@ -45,5 +45,5 @@ revisão humana.
 
 ## Glossário e links
 
-Dose por administração difere de dose diária e cumulativa. Veja [motor de dose](../clinical/dose-intelligence-engine.md),
+Dose por administração difere de dose diária e cumulativa. Veja [motor de dose](../clinical/dose-intelligence.md),
 [psicotrópicos](../clinical/psychotropic-safety-engine.md) e [policy](../clinical/prescriber-policy-engine.md).

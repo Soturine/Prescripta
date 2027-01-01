@@ -1,19 +1,24 @@
-# Compatibilidade Paciente–Medicação
+# Compatibilidade paciente–medicação
 
-Prescripta v0.4.0 calcula uma compatibilidade demonstrativa entre o perfil clínico estruturado do paciente e os metadados do medicamento.
-
-Este cálculo não é validação clínica real. Ele organiza fatores para revisão profissional.
+A checagem resume, em um nível e um score demonstrativo, como o perfil clínico do paciente se cruza com os metadados do
+medicamento. Não é validação clínica nem probabilidade: organiza fatores para revisão profissional.
 
 ## Entradas
 
-- alergias;
-- comorbidades;
-- reações adversas anteriores;
+- alergias, comorbidades e reações adversas anteriores;
 - medicamentos contínuos;
 - condição renal, hepática, cardíaca e gastrointestinal;
 - idade;
-- cautelas e órgãos envolvidos no medicamento;
+- cautelas, efeitos adversos e órgãos envolvidos no medicamento;
 - alertas determinísticos já gerados.
+
+## Cruzamentos
+
+- histórico gastrointestinal com medicamento de cautela gastrointestinal;
+- reação adversa anterior relacionada à classe ou ao efeito cadastrado;
+- condição renal, hepática ou cardíaca com cautela do medicamento;
+- idade avançada com cautela em idosos;
+- comorbidades e contraindicações estruturadas.
 
 ## Níveis
 
@@ -21,14 +26,5 @@ Este cálculo não é validação clínica real. Ele organiza fatores para revis
 - `moderada`: existem alertas altos, múltiplos moderados ou perfil incompleto.
 - `alta`: não há riscos relevantes e o perfil clínico está suficientemente completo.
 
-## Saída
-
-A resposta da checagem inclui:
-
-- nível;
-- score demonstrativo;
-- fatores do paciente considerados;
-- fatores do medicamento considerados;
-- razões;
-- necessidade de revisão;
-- aviso educacional.
+A resposta inclui nível, score, fatores do paciente e do medicamento, razões, necessidade de revisão e aviso educacional. Um
+nível alto não é liberação.

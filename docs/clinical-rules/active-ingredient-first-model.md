@@ -1,35 +1,15 @@
-# Modelo Princípio Ativo Primeiro
+# Princípio ativo primeiro
 
-Prescripta v0.5.0 passa a tratar princípio ativo como entidade central.
+O princípio ativo é a entidade central do catálogo. Marca, sal, combinação e nome comercial levam a ele.
 
-## ActiveIngredient
+| Modelo | O que guarda |
+| --- | --- |
+| `ActiveIngredient` | `dcb_name`, `normalized_name`, `synonyms`, `therapeutic_classes`, `common_brands`, `jurisdiction`, `source`, `validation_status` |
+| `DrugProduct` | `active_ingredient_id`, `commercial_name`, `manufacturer`, `concentration`, `pharmaceutical_form`, `allowed_routes`, `anvisa_registration_number`, `bula_url`, `source`, `validation_status` |
+| `Medication` | O item que se prescreve na demonstração: aponta para o princípio ativo e traz aliases, limites, cautelas, política, fonte e jurisdição |
 
-- `dcb_name`
-- `normalized_name`
-- `synonyms`
-- `therapeutic_classes`
-- `common_brands`
-- `jurisdiction`
-- `source`
-- `validation_status`
+`Novalgina`, `Anador`, `Dorflex`, `Neosaldina` e `Lisador` não são cinco princípios ativos: são nomes que resolvem para
+`dipirona`.
 
-## DrugProduct
-
-- `active_ingredient_id`
-- `commercial_name`
-- `manufacturer`
-- `concentration`
-- `pharmaceutical_form`
-- `allowed_routes`
-- `anvisa_registration_number`
-- `bula_url`
-- `source`
-- `validation_status`
-
-## Compatibilidade com MedicationModel
-
-`MedicationModel` continua existindo como produto prescritivel demonstrativo, mas agora pode apontar para `active_ingredient_id`, aliases comerciais e fonte/jurisdição. Isso preserva prescricoes antigas e permite evolucao gradual.
-
-## Exemplo
-
-`Novalgina`, `Anador`, `Dorflex`, `Neosaldina` e `Lisador` não precisam virar cinco principios ativos. Na seed v0.5, eles sao aliases que resolvem para `dipirona`.
+A alergia do paciente e o produto prescrito passam pelo mesmo resolvedor. Termo não reconhecido gera dados insuficientes, e
+marca usada por dois produtos diferentes não é resolvida por palpite (ADR 018).
