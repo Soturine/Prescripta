@@ -32,9 +32,22 @@ def main() -> int:
     bundle = {
         "resourceType": "Bundle",
         "type": "collection",
+        # Um Bundle trata de um paciente só: o tamanho vem dos registros dele.
         "entry": [
-            {"resource": {"resourceType": "Patient", "id": f"patient-{index}"}}
-            for index in range(100)
+            {"resource": {"resourceType": "Patient", "id": "patient-1"}},
+            *(
+                {
+                    "resource": {
+                        "resourceType": "Observation",
+                        "id": f"observation-{index}",
+                        "status": "final",
+                        "code": {"text": "Synthetic"},
+                        "subject": {"reference": "Patient/patient-1"},
+                        "valueString": str(index),
+                    }
+                }
+                for index in range(99)
+            ),
         ],
     }
     evidence = [
