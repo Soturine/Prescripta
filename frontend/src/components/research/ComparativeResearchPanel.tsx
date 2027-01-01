@@ -98,7 +98,7 @@ function syntheticRecords(count: number, group: "exposed" | "comparator") {
   });
 }
 
-export default function ResearchV092Panel({
+export default function ComparativeResearchPanel({
   studyId,
   workspace,
   canExecute,
@@ -158,13 +158,13 @@ export default function ResearchV092Panel({
 
   const tabs = useMemo(
     () => [
-      { id: "signal", label: t("research.v092.tabs.signal") },
-      { id: "comparison", label: t("research.v092.tabs.comparison") },
-      { id: "methods", label: t("research.v092.tabs.methods") },
-      { id: "evidence", label: t("research.v092.tabs.evidence") },
-      { id: "agent", label: t("research.v093.tabs.agent") },
-      { id: "copilot", label: t("research.v092.tabs.copilot") },
-      { id: "query", label: t("research.v092.tabs.query") },
+      { id: "signal", label: t("research.comparative.tabs.signal") },
+      { id: "comparison", label: t("research.comparative.tabs.comparison") },
+      { id: "methods", label: t("research.comparative.tabs.methods") },
+      { id: "evidence", label: t("research.comparative.tabs.evidence") },
+      { id: "agent", label: t("research.agent.tabs.agent") },
+      { id: "copilot", label: t("research.comparative.tabs.copilot") },
+      { id: "query", label: t("research.comparative.tabs.query") },
     ],
     [t],
   );
@@ -245,13 +245,12 @@ export default function ResearchV092Panel({
       previewResearchQuery({
         study_id: studyId,
         dataset_snapshot_marker:
-          exposedRun?.data_snapshot_marker ?? "synthetic-v092",
-        natural_language_question: t("research.v092.query.defaultQuestion"),
+          exposedRun?.data_snapshot_marker ?? "synthetic-demo",
+        natural_language_question: t("research.comparative.query.defaultQuestion"),
         proposed_sql: queryText,
         row_limit: 100,
         timeout_ms: 3000,
         lock_timeout_ms: 500,
-        cost_budget: 10000,
         max_ast_nodes: 200,
         max_ast_depth: 12,
         max_total_cost: 5000,
@@ -322,12 +321,12 @@ export default function ResearchV092Panel({
 
   return (
     <section className="grid grid-cols-1 gap-4">
-      <StatusPanel title={t("research.v092.noticeTitle")} tone="warning">
-        {t("research.v092.notice")}
+      <StatusPanel title={t("research.comparative.noticeTitle")} tone="warning">
+        {t("research.comparative.notice")}
       </StatusPanel>
       <div className="surface-card p-3 sm:p-4">
         <Tabs
-          label={t("research.v092.areaLabel")}
+          label={t("research.comparative.areaLabel")}
           onChange={(value) => setArea(value as Area)}
           options={tabs}
           value={area}
@@ -339,26 +338,26 @@ export default function ResearchV092Panel({
           <div className="surface-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="eyebrow">{t("research.v092.signal.eyebrow")}</p>
+                <p className="eyebrow">{t("research.comparative.signal.eyebrow")}</p>
                 <h2 className="mt-1 text-xl font-bold">
-                  {t("research.v092.signal.title")}
+                  {t("research.comparative.signal.title")}
                 </h2>
               </div>
-              <Badge tone="warning">{t("research.v092.experimental")}</Badge>
+              <Badge tone="warning">{t("research.comparative.experimental")}</Badge>
             </div>
             <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {[
                 ["exposure", exposedRun?.id],
                 ["comparator", comparatorRun?.id],
                 ["outcome", reviewedOutcomes[0]?.name],
-                ["timeAtRisk", t("research.v092.signal.followUpRange", { from: 90, to: 119 })],
+                ["timeAtRisk", t("research.comparative.signal.followUpRange", { from: 90, to: 119 })],
               ].map(([key, value]) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={key}>
                   <dt className="text-xs font-bold text-slate-500">
-                    {t(`research.v092.signal.${key}`)}
+                    {t(`research.comparative.signal.${key}`)}
                   </dt>
                   <dd className="mt-1 break-all text-sm font-bold">
-                    {value ?? t("research.v092.notReady")}
+                    {value ?? t("research.comparative.notReady")}
                   </dd>
                 </div>
               ))}
@@ -371,20 +370,20 @@ export default function ResearchV092Panel({
             >
               <Play aria-hidden="true" className="h-4 w-4" />
               {runComparison.isPending
-                ? t("research.v092.running")
-                : t("research.v092.signal.run")}
+                ? t("research.comparative.running")
+                : t("research.comparative.signal.run")}
             </button>
             {!canRunFixture ? (
               <p className="mt-3 text-sm text-amber-800">
-                {t("research.v092.signal.prerequisites")}
+                {t("research.comparative.signal.prerequisites")}
               </p>
             ) : null}
           </div>
           <div className="surface-card p-5">
             <FlaskConical aria-hidden="true" className="h-7 w-7 text-cyan-700" />
-            <h3 className="mt-3 font-bold">{t("research.v092.journey.title")}</h3>
+            <h3 className="mt-3 font-bold">{t("research.comparative.journey.title")}</h3>
             <p className="mt-2 text-sm text-slate-600">
-              {t("research.v092.journey.body")}
+              {t("research.comparative.journey.body")}
             </p>
             <ol className="mt-4 grid gap-2 text-sm">
               {["start", "switch", "refill", "overlap", "outcome"].map(
@@ -393,7 +392,7 @@ export default function ResearchV092Panel({
                     <span className="grid h-7 w-7 place-items-center rounded-full bg-cyan-50 font-bold text-cyan-800">
                       {index + 1}
                     </span>
-                    {t(`research.v092.journey.${step}`)}
+                    {t(`research.comparative.journey.${step}`)}
                   </li>
                 ),
               )}
@@ -405,8 +404,8 @@ export default function ResearchV092Panel({
       {area === "comparison" ? (
         <div className="grid gap-4">
           {!current ? (
-            <StatusPanel title={t("research.v092.comparison.emptyTitle")} tone="info">
-              {t("research.v092.comparison.emptyBody")}
+            <StatusPanel title={t("research.comparative.comparison.emptyTitle")} tone="info">
+              {t("research.comparative.comparison.emptyBody")}
             </StatusPanel>
           ) : (
             <>
@@ -419,7 +418,7 @@ export default function ResearchV092Panel({
                 ].map(([key, value]) => (
                   <div className="surface-card p-4" key={key as string}>
                     <p className="text-xs font-bold text-slate-500">
-                      {t(`research.v092.comparison.${key}`)}
+                      {t(`research.comparative.comparison.${key}`)}
                     </p>
                     <p className="mt-2 break-all text-lg font-bold">{String(value)}</p>
                   </div>
@@ -428,9 +427,9 @@ export default function ResearchV092Panel({
               <div className="surface-card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                   <div>
-                    <h2 className="font-bold">{t("research.v092.tableOne.title")}</h2>
+                    <h2 className="font-bold">{t("research.comparative.tableOne.title")}</h2>
                     <p className="text-sm text-slate-500">
-                      {t("research.v092.tableOne.body")}
+                      {t("research.comparative.tableOne.body")}
                     </p>
                   </div>
                   {canExport ? (
@@ -441,20 +440,20 @@ export default function ResearchV092Panel({
                       type="button"
                     >
                       <Download aria-hidden="true" className="h-4 w-4" />
-                      {t("research.v092.packageV3")}
+                      {t("research.comparative.packageV3")}
                     </button>
                   ) : null}
                 </div>
                 <div className="overflow-x-auto" tabIndex={0}>
                   <table className="w-full text-left text-sm">
                     <caption className="sr-only">
-                      {t("research.v092.tableOne.caption")}
+                      {t("research.comparative.tableOne.caption")}
                     </caption>
                     <thead className="bg-slate-50 text-xs text-slate-500">
                       <tr>
-                        <th className="p-3" scope="col">{t("research.v092.tableOne.variable")}</th>
-                        <th className="p-3" scope="col">{t("research.v092.tableOne.exposed")}</th>
-                        <th className="p-3" scope="col">{t("research.v092.tableOne.comparator")}</th>
+                        <th className="p-3" scope="col">{t("research.comparative.tableOne.variable")}</th>
+                        <th className="p-3" scope="col">{t("research.comparative.tableOne.exposed")}</th>
+                        <th className="p-3" scope="col">{t("research.comparative.tableOne.comparator")}</th>
                         <th className="p-3" scope="col">SMD</th>
                       </tr>
                     </thead>
@@ -486,9 +485,9 @@ export default function ResearchV092Panel({
             <MethodCard icon={ShieldCheck} method="IPTW" result={iptw} />
           </div>
           <div className="surface-card p-5">
-            <h2 className="font-bold">{t("research.v093.sensitivity.title")}</h2>
+            <h2 className="font-bold">{t("research.agent.sensitivity.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">
-              {t("research.v093.sensitivity.body")}
+              {t("research.agent.sensitivity.body")}
             </p>
             <div className="mt-4">
               <TechnicalDetails>
@@ -505,12 +504,12 @@ export default function ResearchV092Panel({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="surface-card p-5">
             <FileSearch aria-hidden="true" className="h-7 w-7 text-cyan-700" />
-            <h2 className="mt-3 font-bold">{t("research.v092.evidence.title")}</h2>
+            <h2 className="mt-3 font-bold">{t("research.comparative.evidence.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">
-              {t("research.v092.evidence.body")}
+              {t("research.comparative.evidence.body")}
             </p>
             <label className="mt-4 block text-sm font-bold">
-              {t("research.v093.evidence.query")}
+              {t("research.agent.evidence.query")}
               <input
                 className="field mt-1 w-full"
                 onChange={(event) => setEvidenceQuery(event.target.value)}
@@ -524,7 +523,7 @@ export default function ResearchV092Panel({
                 onClick={() => evidencePlanMutation.mutate()}
                 type="button"
               >
-                {t("research.v093.evidence.createPlan")}
+                {t("research.agent.evidence.createPlan")}
               </button>
               <button
                 className="btn-primary"
@@ -532,18 +531,18 @@ export default function ResearchV092Panel({
                 onClick={() => evidencePlan && evidenceExecuteMutation.mutate(evidencePlan.id)}
                 type="button"
               >
-                {t("research.v093.evidence.execute")}
+                {t("research.agent.evidence.execute")}
               </button>
             </div>
             {evidencePlan ? (
               <p className="mt-3 text-sm">
                 v{evidencePlan.version}, {formatStatus(evidencePlan.status)}, {evidencePlan.result_count}{" "}
-                {t("research.v093.evidence.results")}
+                {t("research.agent.evidence.results")}
               </p>
             ) : null}
           </div>
           <div className="surface-card p-5">
-            <h3 className="font-bold">{t("research.v092.evidence.registered")}</h3>
+            <h3 className="font-bold">{t("research.comparative.evidence.registered")}</h3>
             <div className="mt-3 grid gap-2">
               {(evidence.data ?? []).map((source) => (
                 <div className="rounded-xl border border-slate-200 p-3" key={source.id}>
@@ -554,7 +553,7 @@ export default function ResearchV092Panel({
                 </div>
               ))}
               {!evidence.data?.length ? (
-                <p className="text-sm text-slate-500">{t("research.v092.evidence.empty")}</p>
+                <p className="text-sm text-slate-500">{t("research.comparative.evidence.empty")}</p>
               ) : null}
             </div>
           </div>
@@ -565,9 +564,9 @@ export default function ResearchV092Panel({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="surface-card p-5">
             <Bot aria-hidden="true" className="h-7 w-7 text-cyan-700" />
-            <h2 className="mt-3 font-bold">{t("research.v093.agent.title")}</h2>
+            <h2 className="mt-3 font-bold">{t("research.agent.agent.title")}</h2>
             <p className="mt-2 text-sm text-slate-600">
-              {t("research.v093.agent.body")}
+              {t("research.agent.agent.body")}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -576,7 +575,7 @@ export default function ResearchV092Panel({
                 onClick={() => agentCreateMutation.mutate()}
                 type="button"
               >
-                {t("research.v093.agent.create")}
+                {t("research.agent.agent.create")}
               </button>
               <button
                 className="btn-secondary"
@@ -584,16 +583,16 @@ export default function ResearchV092Panel({
                 onClick={() => agentRun && agentStepMutation.mutate(agentRun.id)}
                 type="button"
               >
-                {t("research.v093.agent.checkpoint")}
+                {t("research.agent.agent.checkpoint")}
               </button>
             </div>
           </div>
           <div className="surface-card p-5">
             <Badge tone={agentRun?.state === "waiting_human" ? "warning" : "info"}>
-              {agentRun?.state ? formatStatus(agentRun.state) : t("research.v093.agent.notStarted")}
+              {agentRun?.state ? formatStatus(agentRun.state) : t("research.agent.agent.notStarted")}
             </Badge>
             <p className="mt-4 text-xs font-bold text-slate-500">
-              {t("research.v093.agent.tools")}
+              {t("research.agent.agent.tools")}
             </p>
             <p className="mt-2 text-sm">{agentRun?.allowed_tools.map(humanizeTechnicalValue).join(", ") ?? "—"}</p>
             {agentRun ? (
@@ -614,9 +613,9 @@ export default function ResearchV092Panel({
           <div className="flex items-start gap-3">
             <Bot aria-hidden="true" className="h-7 w-7 text-cyan-700" />
             <div>
-              <h2 className="font-bold">{t("research.v092.tabs.copilot")}</h2>
+              <h2 className="font-bold">{t("research.comparative.tabs.copilot")}</h2>
               <p className="mt-1 text-sm text-slate-600">
-                {t("research.v092.copilot.body")}
+                {t("research.comparative.copilot.body")}
               </p>
             </div>
           </div>
@@ -651,10 +650,10 @@ export default function ResearchV092Panel({
       {area === "query" ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="surface-card p-5">
-            <h2 className="font-bold">{t("research.v092.query.title")}</h2>
-            <p className="mt-2 text-sm text-slate-600">{t("research.v092.query.body")}</p>
+            <h2 className="font-bold">{t("research.comparative.query.title")}</h2>
+            <p className="mt-2 text-sm text-slate-600">{t("research.comparative.query.body")}</p>
             <label className="mt-4 block text-sm font-bold">
-              {t("research.v092.query.proposal")}
+              {t("research.comparative.query.proposal")}
               <textarea
                 className="field mt-1 min-h-32 w-full font-mono text-xs"
                 onChange={(event) => setQueryText(event.target.value)}
@@ -668,18 +667,18 @@ export default function ResearchV092Panel({
               type="button"
             >
               <FileSearch aria-hidden="true" className="h-4 w-4" />
-              {t("research.v092.query.preview")}
+              {t("research.comparative.query.preview")}
             </button>
           </div>
           <div className="surface-card p-5">
             <Badge tone={queryPreview?.enabled ? "success" : "warning"}>
-              {queryPreview?.status ? formatStatus(queryPreview.status) : t("research.v092.query.defaultOff")}
+              {queryPreview?.status ? formatStatus(queryPreview.status) : t("research.comparative.query.defaultOff")}
             </Badge>
-            <p className="mt-3 text-sm">{t("research.v092.query.policy")}</p>
+            <p className="mt-3 text-sm">{t("research.comparative.query.policy")}</p>
             {queryPreview ? (
               <>
                 <p className="mt-3 text-xs text-slate-500">
-                  {t("research.v092.query.cost", { cost: queryPreview.estimated_cost })}
+                  {t("research.comparative.query.cost", { cost: queryPreview.estimated_cost })}
                 </p>
                 <pre className="mt-3 overflow-auto rounded-xl bg-code p-3 text-xs text-code-ink" tabIndex={0}>
                   {queryPreview.normalized_query}
@@ -723,7 +722,7 @@ function MethodCard({
         <div className="flex items-center gap-3">
           <Icon aria-hidden="true" className="h-7 w-7 text-cyan-700" />
           <div>
-            <p className="eyebrow">{t("research.v092.experimental")}</p>
+            <p className="eyebrow">{t("research.comparative.experimental")}</p>
             <h2 className="font-bold">{method}</h2>
           </div>
         </div>
@@ -735,7 +734,7 @@ function MethodCard({
         <p className="mt-4 text-sm font-bold">ESS: {ess.toFixed(2)}</p>
       ) : null}
       <div
-        aria-label={t("research.v092.methods.balanceSummary", { method })}
+        aria-label={t("research.comparative.methods.balanceSummary", { method })}
         className="mt-4 grid gap-3"
         role="img"
       >
@@ -761,9 +760,9 @@ function MethodCard({
       <div className="mt-4 overflow-x-auto" tabIndex={0}>
         <table className="w-full text-left text-xs">
           <caption className="sr-only">
-            {t("research.v092.methods.balanceTable", { method })}
+            {t("research.comparative.methods.balanceTable", { method })}
           </caption>
-          <thead><tr><th className="p-2">{t("research.v092.tableOne.variable")}</th><th className="p-2">{t("research.v092.methods.before")}</th><th className="p-2">{t("research.v092.methods.after")}</th></tr></thead>
+          <thead><tr><th className="p-2">{t("research.comparative.tableOne.variable")}</th><th className="p-2">{t("research.comparative.methods.before")}</th><th className="p-2">{t("research.comparative.methods.after")}</th></tr></thead>
           <tbody>
             {balance.map((item, index) => (
               <tr className="border-t border-slate-100" key={`${String(item.variable)}-table-${index}`}>
@@ -775,8 +774,8 @@ function MethodCard({
           </tbody>
         </table>
       </div>
-      <StatusPanel title={t("research.v092.methods.limitTitle")} tone="warning">
-        {t("research.v092.methods.limit")}
+      <StatusPanel title={t("research.comparative.methods.limitTitle")} tone="warning">
+        {t("research.comparative.methods.limit")}
       </StatusPanel>
     </article>
   );

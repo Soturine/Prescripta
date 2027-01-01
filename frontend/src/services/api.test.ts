@@ -43,7 +43,7 @@ describe("cliente HTTP", () => {
       client.updatePatientPsychologicalContext(7, payload), client.fetchPatientAccessGrants(7),
       client.createPatientAccessGrant(7, payload), client.revokePatientAccessGrant(9, "motivo auditável"),
       client.fetchPatientCareTeam(7), client.fetchPatientClinicalContext(7), client.createPatient(payload),
-      client.updatePatient(7, payload), client.fetchPatientIdentifiers(7), client.createPatientIdentifier(7, payload),
+      client.updatePatient(7, payload), client.createPatientIdentifier(7, payload),
       client.quickTriagePatient(7, payload), client.fetchPatientFunctionalProfile(7),
       client.updatePatientFunctionalProfile(7, payload), client.fetchPatientDocuments(7),
       client.createPatientDocument(7, payload), client.extractPatientDocument(7, 3),
@@ -58,7 +58,7 @@ describe("cliente HTTP", () => {
   it("mapeia catálogo, curadoria, dose e decisão", async () => {
     const calls = await Promise.all([
       client.fetchMedications(), client.fetchActiveIngredients(), client.searchMedicationCatalog("dipirona"),
-      client.fetchClinicalVocabulary(), client.fetchClinicalVocabulary("route"), client.lookupAnvisaSource("dipirona"),
+      client.lookupAnvisaSource("dipirona"),
       client.createMedication(payload), client.updateMedication(2, payload), client.fetchAdverseEffectTaxonomy(),
       client.lookupMedicationKnowledge(payload), client.bulkImportMedicationKnowledge(payload),
       client.fetchMedicationCurationQueue(), client.fetchMedicationCurationQueue("pending_review"),
@@ -66,11 +66,8 @@ describe("cliente HTTP", () => {
       client.generateMedicationCounselingSummary(2), client.generateMedicationCounselingSummary(2, payload),
       client.reviewMedicationCounselingSummary(2, payload), client.checkPrescription(payload),
       client.explainPrescription(payload), client.requestDecisionOverride(21, "justificativa"),
-      client.reviewDecisionOverride(5, { decision: "approved", note: "segunda revisão" }),
     ]);
     expect(calls.every((value) => Object.is(value, marker))).toBe(true);
-    expect(client.api.get).toHaveBeenCalledWith("/clinical-vocabulary", { params: undefined });
-    expect(client.api.get).toHaveBeenCalledWith("/clinical-vocabulary", { params: { category: "route" } });
   });
 
   it("mapeia auditoria, relatórios e protocolos com parâmetros opcionais", async () => {
@@ -79,7 +76,7 @@ describe("cliente HTTP", () => {
       client.fetchAuditEvidence(3), 
       client.fetchReport(4), client.fetchPrescriptionReportPreview(5), client.fetchPrescriptionReportPreview(5, true),
       client.fetchPrescriptionTimeline(5), client.fetchPrescriptionEvidence(5), client.fetchProtocols(),
-      client.fetchProtocols("emergency"), client.fetchProtocol("demo"), client.runProtocol("demo", payload),
+      client.fetchProtocols("emergency"), client.runProtocol("demo", payload),
       client.explainProtocol("demo", payload), client.fetchProtocolEvidence("demo"),
       client.fetchProtocolReport("demo"), client.fetchProtocolReport("demo", 6),
     ]);
@@ -101,7 +98,7 @@ describe("cliente HTTP", () => {
       client.fetchAIProviders(), client.fetchCurrentAISettings(), client.fetchAIHealth(),
       client.fetchAIModels("openai"), client.fetchAIModels("gemini", true), client.saveAICredential(payload),
       client.deleteAICredential("ollama"), client.testAIConnection(payload), client.selectAIModel(payload),
-      client.fetchClinicalImports(), client.fetchClinicalImport(8), client.importClinicalJson(consent, { demo: true }),
+      client.fetchClinicalImports(), client.importClinicalJson(consent, { demo: true }),
       client.importClinicalFhir(consent, { resourceType: "Bundle" }), client.importClinicalCsv(consent, "type,value"),
       client.acceptClinicalImport(8), client.rejectClinicalImport(8, null), client.fetchClinicalReconciliation(8),
       client.acceptClinicalReconciliationItem(8, "item/a", "aceito"),
@@ -132,25 +129,24 @@ describe("cliente HTTP", () => {
       client.downloadPrescriptionTechnicalReport(1), client.downloadPrescriptionTechnicalReport(1, true),
       client.downloadPatientGuidanceReport(1), client.downloadReconciliationReport(2),
       client.downloadReconciliationReport(2, true), client.downloadAuditReport(),
-      client.downloadProtocolReportPdf("demo"), client.downloadProtocolReportPdf("demo", 3),
       client.downloadProtocolRunReportPdf(3), client.exportPrescriptionJson(1),
-      client.exportPrescriptionCsv(1, true), client.exportImportJson(2), client.exportImportCsv(2, true),
+      client.exportImportJson(2), client.exportImportCsv(2, true),
       client.exportAuditJson(), client.exportAuditCsv({ user: "2" }), client.exportReportJson(4),
       client.exportProtocolRunJson("demo", 3), client.exportProtocolRunCsv("demo", 3),
     ]);
-    expect(click).toHaveBeenCalledTimes(18);
-    expect(createObjectURL).toHaveBeenCalledTimes(18);
+    expect(click).toHaveBeenCalledTimes(15);
+    expect(createObjectURL).toHaveBeenCalledTimes(15);
     // Emitir relatório é POST; exportar e ler continuam GET.
     expect(vi.mocked(client.api.post).mock.calls.map(([url]) => url)).toEqual([
       "/reports/prescriptions/1/pdf", "/reports/prescriptions/1/pdf",
       "/reports/prescriptions/1/patient-guidance.pdf", "/reports/imports/2/reconciliation.pdf",
       "/reports/imports/2/reconciliation.pdf", "/reports/audit-events/pdf",
-      "/protocols/runs/3/report.pdf", "/protocols/runs/3/report.pdf",
+      "/protocols/runs/3/report.pdf",
     ]);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:demo");
 
     vi.mocked(client.api.get).mockResolvedValue({ data: new Uint8Array(), headers: {} } as never);
     await client.exportReportJson(99);
-    expect(click).toHaveBeenCalledTimes(19);
+    expect(click).toHaveBeenCalledTimes(16);
   });
 });

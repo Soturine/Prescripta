@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type {
   CohortCriterion,
-  CohortDefinitionV2,
+  CohortDefinition,
   CohortGroup,
 } from "../../types/research";
 
@@ -36,7 +36,7 @@ function isGroup(item: CohortCriterion | CohortGroup): item is CohortGroup {
   return "items" in item;
 }
 
-export function initialCohortDefinition(): CohortDefinitionV2 {
+export function initialCohortDefinition(): CohortDefinition {
   return {
     schema_version: "2",
     inclusion: {
@@ -55,9 +55,9 @@ export function initialCohortDefinition(): CohortDefinitionV2 {
 }
 
 type Props = {
-  value: CohortDefinitionV2;
+  value: CohortDefinition;
   conceptVersions: Array<{ id: string; label: string }>;
-  onChange: (value: CohortDefinitionV2) => void;
+  onChange: (value: CohortDefinition) => void;
 };
 
 export default function CohortBuilder({

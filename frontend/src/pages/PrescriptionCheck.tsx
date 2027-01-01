@@ -26,6 +26,7 @@ import LoadingState from "../components/LoadingState";
 import MedicationOrganProcessingCard from "../components/MedicationOrganProcessingCard";
 import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
 import PortugueseTextNotice from "../components/PortugueseTextNotice";
+import OverrideReviews from "../components/OverrideReviews";
 import PageHeader from "../components/PageHeader";
 import PatientRiskFactorsCard from "../components/PatientRiskFactorsCard";
 import PrescriptionForm from "../components/PrescriptionForm";
@@ -132,6 +133,7 @@ export default function PrescriptionCheck() {
   const overrideMutation = useMutation({
     mutationFn: () => requestDecisionOverride(Number(auditId), overrideReason),
     onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["decision-overrides"] });
       await queryClient.invalidateQueries({ queryKey: ["audit"] });
     },
   });
@@ -208,6 +210,7 @@ export default function PrescriptionCheck() {
       />
       <ForeignCatalogNotice />
       <PortugueseTextNotice />
+      {can("prescription.override") ? <OverrideReviews /> : null}
 
       <section className="surface-card p-4 sm:p-6">
         {isLoading ? <LoadingState label={t("prescription.loading")} /> : null}
@@ -243,8 +246,8 @@ export default function PrescriptionCheck() {
                 <h2 className="text-lg font-bold text-ink">{t("prescription.result")}</h2>
               </div>
               <div className="flex flex-wrap gap-2">
-                <RiskBadge status={checkMutation.data.status} />
-                <RiskBadge level={checkMutation.data.risk_level} />
+                <RiskBadge status={checkMutation.data.decision.prescription_status} />
+                <RiskBadge level={checkMutation.data.decision.highest_severity} />
                 <CompatibilityBadge level={checkMutation.data.compatibility.level} />
               </div>
             </div>
@@ -287,7 +290,7 @@ export default function PrescriptionCheck() {
               <div>
                 {t("prescription.humanReview")}:{" "}
                 <span className="font-semibold text-ink">
-                  {checkMutation.data.human_review_required ? t("prescription.yes") : t("prescription.no")}
+                  {checkMutation.data.decision.human_review_required ? t("prescription.yes") : t("prescription.no")}
                 </span>
               </div>
               <div>

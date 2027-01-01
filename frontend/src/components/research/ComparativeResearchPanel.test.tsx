@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StudyWorkspace } from "../../types/research";
-import ResearchV092Panel from "./ResearchV092Panel";
+import ComparativeResearchPanel from "./ComparativeResearchPanel";
 
 const api = vi.hoisted(() => ({
   advanceResearchAgent: vi.fn(),
@@ -32,12 +32,12 @@ const workspace = {
     {
       id: "exposed-run",
       result_count: 20,
-      data_snapshot_marker: "synthetic-v092",
+      data_snapshot_marker: "synthetic-demo",
     },
     {
       id: "comparator-run",
       result_count: 20,
-      data_snapshot_marker: "synthetic-v092",
+      data_snapshot_marker: "synthetic-demo",
     },
   ],
   concept_set_version_ids: [],
@@ -55,7 +55,7 @@ function renderPanel() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <ResearchV092Panel
+      <ComparativeResearchPanel
         canExecute
         canExport
         canUseAI

@@ -18,7 +18,6 @@ import type { LoginPayload, LoginResponse } from "../types/auth";
 import type {
   ActiveIngredient,
   AnvisaLookupResponse,
-  ClinicalVocabularyEntry,
   MedicationCatalogSearchResult,
 } from "../types/catalog";
 import type { ApiHealth } from "../types/health";
@@ -63,6 +62,7 @@ import type {
 } from "../types/integration";
 import type {
   DecisionOverride,
+  DecisionOverrideItem,
   PrescriptionCheckPayload,
   PrescriptionCheckResult,
   PrescriptionExplanationPayload,
@@ -94,12 +94,10 @@ import type {
   CohortVersion,
   ComparativeAnalysis,
   ConceptSet,
-  ConceptSetVersion,
   DataQualityFinding,
   DataQualityRun,
   EvidenceLink,
   EvidenceSource,
-  EvidenceExtraction,
   EvidenceSearchPlan,
   OutcomeDefinition,
   PatientJourney,
@@ -320,13 +318,6 @@ export async function updatePatient(id: number, payload: PatientPayload) {
   return response.data;
 }
 
-export async function fetchPatientIdentifiers(id: number) {
-  const response = await api.get<PatientIdentifier[]>(
-    `/patients/${id}/identifiers`,
-  );
-  return response.data;
-}
-
 export async function createPatientIdentifier(
   id: number,
   payload: PatientIdentifierPayload,
@@ -469,16 +460,6 @@ export async function searchMedicationCatalog(query: string) {
   return response.data;
 }
 
-export async function fetchClinicalVocabulary(category?: string) {
-  const response = await api.get<ClinicalVocabularyEntry[]>(
-    "/clinical-vocabulary",
-    {
-      params: category ? { category } : undefined,
-    },
-  );
-  return response.data;
-}
-
 export async function lookupAnvisaSource(query: string) {
   const response = await api.get<AnvisaLookupResponse>(
     "/medication-sources/anvisa/search",
@@ -592,23 +573,22 @@ export async function explainPrescription(
   return response.data;
 }
 
+export async function fetchDecisionOverrides() {
+  const response = await api.get<DecisionOverrideItem[]>("/prescriptions/overrides");
+  return response.data;
+}
+
+export async function reviewDecisionOverride(id: number, decision: "approved" | "rejected", note: string) {
+  const response = await api.post<DecisionOverride>(`/prescriptions/overrides/${id}/review`, { decision, note });
+  return response.data;
+}
+
 export async function requestDecisionOverride(auditId: number, reason: string) {
   const response = await api.post<DecisionOverride>(
     `/prescriptions/${auditId}/overrides`,
     {
       reason,
     },
-  );
-  return response.data;
-}
-
-export async function reviewDecisionOverride(
-  overrideId: number,
-  payload: { decision: "approved" | "rejected"; note: string },
-) {
-  const response = await api.post<DecisionOverride>(
-    `/prescriptions/overrides/${overrideId}/review`,
-    payload,
   );
   return response.data;
 }
@@ -681,11 +661,6 @@ export async function fetchProtocols(category?: string) {
   const response = await api.get<EmergencyProtocol[]>("/protocols", {
     params: category ? { category } : undefined,
   });
-  return response.data;
-}
-
-export async function fetchProtocol(id: string) {
-  const response = await api.get<EmergencyProtocol>(`/protocols/${id}`);
   return response.data;
 }
 
@@ -762,17 +737,6 @@ export async function downloadAuditReport(filters: AuditFilters = {}) {
   );
 }
 
-export async function downloadProtocolReportPdf(
-  id: string,
-  runId?: number | null,
-) {
-  if (runId) return downloadProtocolRunReportPdf(runId);
-  return downloadFromApi(
-    `/protocols/${id}/report.pdf`,
-    `prescripta-protocolo-${id}.pdf`,
-  );
-}
-
 export async function downloadProtocolRunReportPdf(runId: number) {
   return issueReport(
     `/protocols/runs/${runId}/report.pdf`,
@@ -787,17 +751,6 @@ export async function exportPrescriptionJson(
   return downloadFromApi(
     `/exports/prescriptions/${auditId}.json`,
     `prescricao-${auditId}.json`,
-    { anonymized },
-  );
-}
-
-export async function exportPrescriptionCsv(
-  auditId: number,
-  anonymized = false,
-) {
-  return downloadFromApi(
-    `/exports/prescriptions/${auditId}.csv`,
-    `prescricao-${auditId}.csv`,
     { anonymized },
   );
 }
@@ -915,13 +868,6 @@ export async function selectAIModel(payload: AIModelSelectPayload) {
 export async function fetchClinicalImports() {
   const response = await api.get<ClinicalImportBatch[]>(
     "/integrations/imports",
-  );
-  return response.data;
-}
-
-export async function fetchClinicalImport(id: number) {
-  const response = await api.get<ClinicalImportBatch>(
-    `/integrations/imports/${id}`,
   );
   return response.data;
 }
@@ -1109,30 +1055,6 @@ export async function reviewStudyProtocolVersion(
 
 export async function fetchConceptSets() {
   const response = await api.get<ConceptSet[]>("/research/concept-sets");
-  return response.data;
-}
-
-export async function createConceptSet(payload: Record<string, unknown>) {
-  const response = await api.post<ConceptSet>(
-    "/research/concept-sets",
-    payload,
-  );
-  return response.data;
-}
-
-export async function reviewConceptSetVersion(
-  versionId: string,
-  decision:
-    | "terminology_matched"
-    | "human_reviewed"
-    | "approved_for_demo_study"
-    | "rejected",
-  note: string,
-) {
-  const response = await api.post<ConceptSetVersion>(
-    `/research/concept-set-versions/${versionId}/review`,
-    { decision, note },
-  );
   return response.data;
 }
 
@@ -1360,14 +1282,6 @@ export async function previewResearchQuery(payload: Record<string, unknown>) {
   return response.data;
 }
 
-export async function executeResearchQuery(previewId: string) {
-  const response = await api.post<ResearchQueryPreview>(
-    `/research/query-assistant/previews/${previewId}/execute`,
-    { confirm_preview: true },
-  );
-  return response.data;
-}
-
 export async function fetchPatientJourney(studyId: string, patientId: number) {
   const response = await api.get<PatientJourney>(
     `/research/studies/${studyId}/patient-journey/${patientId}`,
@@ -1414,14 +1328,6 @@ export async function advanceResearchAgent(
 ) {
   const response = await api.post<ResearchAgentRun>(
     `/research/agents/${runId}/steps`,
-    payload,
-  );
-  return response.data;
-}
-
-export async function createEvidenceExtraction(payload: Record<string, unknown>) {
-  const response = await api.post<EvidenceExtraction>(
-    "/evidence/extractions",
     payload,
   );
   return response.data;

@@ -58,6 +58,21 @@ export type DecisionOverride = {
   reviewed_at: string | null;
 };
 
+export type DecisionOverrideItem = {
+  id: number;
+  status: string;
+  mine: boolean;
+  requested_by: string;
+  requested_at: string;
+  reason: string;
+  patient_id: number;
+  patient_name: string;
+  medication_name: string;
+  risk_level: RiskLevel;
+  findings: string[];
+  review_note: string | null;
+};
+
 export type DoseSummary = {
   daily_total_mg: number | null;
   duration_days: number | null;
@@ -206,7 +221,7 @@ export type PrescriptionCheckResult = {
       | "review_required"
       | "blocked"
       | "evaluated_no_issue";
-    legacy_status: PrescriptionStatus;
+    prescription_status: PrescriptionStatus;
     highest_severity: RiskLevel;
     coverage: {
       status: string;
@@ -234,11 +249,7 @@ export type PrescriptionCheckResult = {
     recommendation: string;
   };
   coverage_status: string;
-  status: PrescriptionStatus;
-  risk_level: RiskLevel;
   alerts: Alert[];
-  recommendation: string;
-  human_review_required: boolean;
   audit_id: number;
   dose_summary: DoseSummary;
   compatibility: Compatibility;

@@ -19,7 +19,7 @@ import {
 } from "../services/api";
 import type { AuditRecord } from "../types/audit";
 import type { AuditFilters } from "../types/report";
-import { formatAuditAction, formatDateTime, formatRole, formatStatus } from "../utils/formatters";
+import { formatAuditAction, formatAuditResource, formatDateTime, formatRole, formatStatus } from "../utils/formatters";
 
 export default function Audit() {
   const { t } = useTranslation();
@@ -165,14 +165,11 @@ export default function Audit() {
                     <td className="px-4 py-3">{formatDateTime(record.created_at)}</td>
                     <td className="px-4 py-3 font-semibold text-ink">
                       {record.user_name ?? "-"}
-                      <div className="text-xs font-normal text-slate-500">
-                        {record.user_email ?? ""}
-                      </div>
                     </td>
                     <td className="px-4 py-3">{formatRole(record.user_role)}</td>
                     <td className="px-4 py-3">{formatAuditAction(record.action)}</td>
                     <td className="px-4 py-3">
-                      {record.resource_type}
+                      {formatAuditResource(record.resource_type)}
                       {record.resource_id ? ` #${record.resource_id}` : ""}
                     </td>
                     <td className="px-4 py-3">
@@ -280,6 +277,7 @@ function FilterInput({
 }
 
 function AuditBadges({ record }: { record: AuditRecord }) {
+  const { t } = useTranslation();
   const provider = record.details.ai_provider ?? record.details.provider;
   const model = record.details.ai_model ?? record.details.model;
   const source = record.details.source;
@@ -287,7 +285,7 @@ function AuditBadges({ record }: { record: AuditRecord }) {
   return (
     <div className="flex flex-wrap gap-2">
       <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
-        {record.resource_type}
+        {formatAuditResource(record.resource_type)}
       </span>
       {provider ? (
         <span className="rounded-lg bg-cyan-50 px-2.5 py-1 text-xs font-bold text-cyan-800">
@@ -296,9 +294,9 @@ function AuditBadges({ record }: { record: AuditRecord }) {
       ) : null}
       {source || jurisdiction ? (
         <SourceBadge
-          jurisdiction={String(jurisdiction ?? "BR")}
-          source={String(source ?? "fonte")}
-          status={String(record.details.validation_status ?? "registrado")}
+          jurisdiction={jurisdiction ? String(jurisdiction) : null}
+          source={String(source ?? t("audit.source"))}
+          status={String(record.details.validation_status ?? "")}
         />
       ) : null}
     </div>
@@ -344,7 +342,7 @@ function AuditDetail({
             {evidence.length ? (
               evidence.map((item, index) => (
                 <p className="text-sm leading-6 text-slate-700" key={index}>
-                  {String(item.code ?? item.source_id ?? "fonte")}:{" "}
+                  {String(item.code ?? item.source_id ?? t("audit.source"))}:{" "}
                   {String(item.evidence_summary ?? item.source_name ?? "-")}
                 </p>
               ))

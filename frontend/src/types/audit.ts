@@ -4,7 +4,6 @@ export type AuditRecord = {
   id: number;
   user_id: number | null;
   user_name: string | null;
-  user_email: string | null;
   user_role: string | null;
   action: string;
   resource_type: string;
