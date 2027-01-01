@@ -4,6 +4,7 @@ const python = JSON.stringify(process.env.PRESCRIPTA_PYTHON ?? "python");
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   timeout: 45_000,
   expect: {
     timeout: 10_000,
