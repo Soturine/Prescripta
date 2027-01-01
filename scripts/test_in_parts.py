@@ -5,7 +5,8 @@
     python scripts/test_in_parts.py --parts 4 tests/test_finance.py tests/test_portal.py
 
 Nenhum teste fica de fora: a soma das partes é conferida contra a coleta completa. Com `--postgres`,
-os bancos `prescripta_part_N` são criados, usados e apagados. Use um servidor descartável.
+os bancos `prescripta_part_PROCESSO_N` são criados, usados e apagados. O número do processo no nome deixa
+duas execuções simultâneas no mesmo servidor. Use um servidor descartável.
 """
 
 from __future__ import annotations
@@ -81,9 +82,19 @@ def main() -> int:
     base.setdefault("PYTHONIOENCODING", "utf-8")
     counts = collect(options.paths, base)
     groups = divide(counts, options.parts)
-    names = [f"prescripta_part_{i}{kind}" for i in range(len(groups)) for kind in ("", "_main")]
+    prefix = f"prescripta_part_{os.getpid()}"
+    names = [f"{prefix}_{i}{kind}" for i in range(len(groups)) for kind in ("", "_main")]
     if options.postgres:
         databases(options.postgres, names, create=True)
+        # Alguns testes leem o banco da aplicação, que só existe depois das migrações.
+        for name in names[1::2]:
+            subprocess.run(
+                [sys.executable, "-m", "alembic", "upgrade", "head"],
+                cwd=BACKEND,
+                env=base | {"PRESCRIPTA_DATABASE_URL": f"{options.postgres.rstrip('/')}/{name}"},
+                check=True,
+                capture_output=True,
+            )
     started = time.monotonic()
     folder = Path(tempfile.mkdtemp(prefix="prescripta-parts-"))
     running = []
@@ -91,8 +102,8 @@ def main() -> int:
         env = dict(base)
         if options.postgres:
             server = options.postgres.rstrip("/")
-            env["PRESCRIPTA_TEST_DATABASE_URL"] = f"{server}/prescripta_part_{index}"
-            env["PRESCRIPTA_DATABASE_URL"] = f"{server}/prescripta_part_{index}_main"
+            env["PRESCRIPTA_TEST_DATABASE_URL"] = f"{server}/{prefix}_{index}"
+            env["PRESCRIPTA_DATABASE_URL"] = f"{server}/{prefix}_{index}_main"
         log = (folder / f"{index}.log").open("w", encoding="utf-8")
         command = [
             sys.executable, "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider",
@@ -105,6 +116,7 @@ def main() -> int:
 
     times: dict[str, float] = {}
     total = skipped = 0
+    broken: list[str] = []
     for index in range(len(groups)):
         report = folder / f"{index}.xml"
         if not report.exists():
@@ -112,6 +124,8 @@ def main() -> int:
         for case in ET.parse(report).iter("testcase"):
             total += 1
             skipped += case.find("skipped") is not None
+            if case.find("failure") is not None or case.find("error") is not None:
+                broken.append(f"{case.get('classname')}::{case.get('name')}")
             module = re.match(r"(tests\.test_\w+)", case.get("classname", ""))
             if module:
                 name = module.group(1).replace(".", "/") + ".py"
@@ -128,6 +142,8 @@ def main() -> int:
             if line.startswith("SKIPPED"):
                 print(line)
     expected = sum(counts.values())
+    for name in broken:
+        print(f"FALHOU {name}")
     print(
         f"{total} de {expected} testes, {skipped} pulados, {len(groups)} partes, "
         f"{time.monotonic() - started:.0f} s. Registros em {folder}"
