@@ -21,6 +21,7 @@ from app.domain.ical import Event, calendar
 from app.domain.instant import as_utc
 from app.domain.organization import Access, Module
 from app.services.audit_service import AuditService
+from app.services.clinic_service import SCHEDULE_CAPABILITIES
 from app.services.organization_service import access_to, modules_of
 
 PAST, AHEAD = timedelta(days=30), timedelta(days=180)
@@ -82,6 +83,7 @@ class CalendarFeed:
         if (
             user is None
             or not user.is_active
+            or set(SCHEDULE_CAPABILITIES).isdisjoint(user.capabilities or [])
             or access_to(user.institution) is Access.CLOSED
             or Module.SCHEDULING not in modules_of(user.institution)
         ):

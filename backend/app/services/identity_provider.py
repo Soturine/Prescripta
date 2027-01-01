@@ -200,9 +200,11 @@ class IdentityProvider:
         needed = [
             found.get(name) for name in ("authorization_endpoint", "token_endpoint", "jwks_uri")
         ]
+        # O campo é opcional, e a Microsoft não o publica. O código vai com PKCE de todo jeito.
+        pkce = found.get("code_challenge_methods_supported")
         if (
             found.get("issuer") != self.issuer
-            or "S256" not in (found.get("code_challenge_methods_supported") or [])
+            or (pkce is not None and "S256" not in pkce)
             or not all(isinstance(item, str) and self._allowed(item) for item in needed)
         ):
             raise self._refused()

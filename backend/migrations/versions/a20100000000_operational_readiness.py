@@ -130,4 +130,6 @@ def downgrade() -> None:
         op.drop_table(table)
     op.drop_column("portal_accounts", "email_confirmed_at")
     op.drop_column("identities", "email_confirmed_at")
+    # O endereço só serve enquanto a página está aberta, e o da Stripe não cabe na coluna antiga.
+    op.execute("UPDATE billing_checkouts SET url = '' WHERE length(url) > 500")
     _page_address(2000, 500)

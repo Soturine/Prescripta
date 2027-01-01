@@ -28,10 +28,12 @@ from app.database.models import (
     IdentityTokenModel,
     UserModel,
 )
+from app.database.tenancy import acting_for
 from app.domain.user import UserRole
 from app.main import app
 from app.services import identity_provider
 from app.services.account_mail import AccountTokens
+from app.services.calendar_feed import CalendarFeed
 
 PASSWORD = "Admin@12345"
 BASE = "/api/auth/provider"
@@ -290,6 +292,30 @@ def test_turning_it_off_and_recovering_the_password_remove_the_link(
     AccountTokens(db_session).reset_password(token, "outra-senha-longa")
     db_session.commit()
     assert _enter(TestClient(app), provider).status_code == 403
+
+
+def test_changing_the_password_removes_who_linked_an_account_or_copied_the_calendar(
+    provider, people, db_session
+) -> None:
+    _link(people["ana"], provider)
+    person = db_session.scalar(select(UserModel).where(UserModel.email == "ana@clinica.test"))
+    with acting_for(db_session, person.institution_id):
+        address = CalendarFeed(db_session).create(person)
+    db_session.commit()
+    done = people["ana"].post(
+        "/api/auth/password", json={"password": PASSWORD, "new_password": "outra-senha-longa"}
+    )
+    assert done.status_code == 204, done.text
+    assert _enter(TestClient(app), provider).status_code == 403
+    assert CalendarFeed(db_session).read(address) is None
+
+
+def test_a_provider_that_does_not_mention_pkce_is_still_used_with_it(provider, people) -> None:
+    """A Microsoft não publica este campo, que é opcional na norma. O código vai com PKCE igual."""
+
+    provider.changes = {"code_challenge_methods_supported": None}
+    _link(people["ana"], provider)
+    assert _enter(TestClient(app), provider).status_code < 400
 
 
 def test_the_screen_offers_it_only_when_it_is_set(provider, client) -> None:

@@ -118,6 +118,12 @@ PLATFORM = frozenset(
 )
 
 
+def owned_by_identity() -> list[Table]:
+    """O que é da conta da pessoa, e não do vínculo dela com uma organização."""
+
+    return [table for table in TABLES.values() if table.name in IDENTITY - {"identities"}]
+
+
 def owned_tables() -> list[Table]:
     """Tabelas de uma organização, das independentes para as dependentes."""
 

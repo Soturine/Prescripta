@@ -23,7 +23,13 @@ from sqlalchemy.orm import Session
 from app.core.security import secret_fingerprint
 from app.core.version import APP_VERSION
 from app.database.models import InstitutionModel
-from app.database.tenant_tables import CATALOG, TABLES, belongs_to, owned_tables
+from app.database.tenant_tables import (
+    CATALOG,
+    TABLES,
+    belongs_to,
+    owned_by_identity,
+    owned_tables,
+)
 from app.domain.instant import as_utc
 from app.domain.organization import OrganizationError, OrganizationStatus
 from app.services.organization_service import refuse_with_subscription
@@ -310,6 +316,8 @@ def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> d
         )
     ]
     for batch in _batches(alone):
+        for table in owned_by_identity():
+            db.execute(delete(table).where(table.c.identity_id.in_(batch)))
         result = db.execute(delete(identities).where(identities.c.id.in_(batch)))
         removed["identities"] = removed.get("identities", 0) + result.rowcount
     institution.name = "Organização excluída"

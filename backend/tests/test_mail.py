@@ -25,7 +25,7 @@ from app.core.config import (
     settings,
     validate_runtime_settings,
 )
-from app.database.message_models import AccountMailModel
+from app.database.message_models import AccountMailModel, PortalPreferenceModel
 from app.database.models import AuditEventModel, IdentityModel, IdentityTokenModel
 from app.database.portal_models import PortalAccountModel
 from app.domain.messaging import Channel
@@ -107,6 +107,41 @@ def test_the_answer_of_the_server_says_if_it_is_worth_insisting(mail) -> None:
     mail.close()
     with pytest.raises(TemporaryFailure):
         channel.send(_outgoing())
+
+
+@pytest.mark.parametrize(
+    ("answer", "problem"),
+    [
+        ("550 5.1.1 User unknown", InvalidAddress),
+        ("553 5.1.3 Bad address syntax", InvalidAddress),
+        # O erro é da configuração de quem envia, não do endereço.
+        ("554 5.7.1 Relay access denied", TemporaryFailure),
+        ("550 5.7.1 Relaying denied", TemporaryFailure),
+        ("530 5.7.0 Authentication required", TemporaryFailure),
+        ("554 refused", TemporaryFailure),
+    ],
+)
+def test_a_server_that_refuses_the_sender_does_not_condemn_the_address(
+    mail, answer: str, problem: type[Exception]
+) -> None:
+    mail.answers = {"ana@portal.test": answer}
+    with pytest.raises(problem):
+        adapter_for(Channel.EMAIL).send(_outgoing())
+
+
+def test_turning_email_on_again_gives_the_address_another_chance(portal, mail, db_session) -> None:
+    person = portal.enter()
+    _want(person, by_email=True)
+    chosen = db_session.scalars(select(PortalPreferenceModel)).one()
+    chosen.email_failed_at = datetime.now(UTC)
+    db_session.commit()
+    _want(person, by_email=True)  # Salvar outra preferência não muda nada.
+    db_session.refresh(chosen)
+    assert chosen.email_failed_at is not None
+    _want(person, by_email=False)
+    _want(person, by_email=True)
+    db_session.refresh(chosen)
+    assert chosen.email_failed_at is None
 
 
 @pytest.mark.parametrize(

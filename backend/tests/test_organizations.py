@@ -20,7 +20,9 @@ from app.core.security import encrypt_mfa_secret
 from app.database.models import (
     AIProviderSettingsModel,
     AuditEventModel,
+    IdentityLoginModel,
     IdentityModel,
+    IdentityTokenModel,
     InstitutionInvitationModel,
     InstitutionModel,
     MedicationModel,
@@ -28,6 +30,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.seed import DEMO_USERS, SECOND_CLINIC_ADMIN, seed_demo_data
+from app.database.tenancy import declare
 from app.domain.organization import (
     PLANS,
 )
@@ -543,9 +546,23 @@ def test_purge_erases_one_clinic_and_leaves_the_other_untouched(
     db_session.flush()
     with pytest.raises(OrganizationError, match="prazo"):
         purge(db_session, "demo")
+    # Pedir senha nova ou ligar uma conta externa não pode prender a pessoa aqui para sempre.
+    for number, person in enumerate(db_session.scalars(select(IdentityModel)).all()):
+        declare(db_session, identity_id=person.id)
+        db_session.add_all([
+            IdentityTokenModel(identity_id=person.id, purpose="password",
+                               token_sha256=f"token-{number}", expires_at=datetime.now(UTC)),
+            IdentityLoginModel(identity_id=person.id, issuer="https://conta.test",
+                               login_sha256=f"login-{number}"),
+        ])  # fmt: skip
+        db_session.flush()
+    declare(db_session, identity_id=None)
     removed = purge(db_session, "demo", now=datetime.now(UTC) + timedelta(days=2))
     db_session.commit()
     assert removed["patients"] > 1
+    left = set(db_session.scalars(select(IdentityModel.id)))
+    for model in (IdentityTokenModel, IdentityLoginModel):
+        assert set(db_session.scalars(select(model.identity_id))) == left
     assert _remaining(db_session, "demo") == {}
     assert _remaining(db_session, "espaco-escuta") == before
     # A psicóloga também atende no outro lugar: a conta dela continua.

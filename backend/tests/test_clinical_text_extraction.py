@@ -155,6 +155,23 @@ def test_a_relative_below_the_allergy_list_is_not_an_allergy(text: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Alergias:\n- Dipirona\n- Filha relata penicilina", ["dipirona", "penicilina"]),
+        ("Alergias:\nMãe informa dipirona e penicilina", ["dipirona", "penicilina"]),
+        ("Allergies:\n- Mother reports penicillin\n- Latex", ["penicillin", "latex"]),
+        ("Alergias:\nMadre informa penicilina", ["penicilina"]),
+    ],
+)
+def test_what_a_relative_tells_about_the_patient_is_not_lost(text: str, expected: list) -> None:
+    """Perder uma alergia é pior do que pedir ao revisor que corte uma palavra."""
+
+    found = [item for item in extract_candidates(text) if item.category == "allergies"]
+    read = " ".join(item.value.lower() for item in found)
+    assert [name for name in expected if name not in read] == []
+
+
+@pytest.mark.parametrize(
     ("text", "assertion"),
     [
         ("Taking sertraline 50 mg in the morning.", "affirmed"),

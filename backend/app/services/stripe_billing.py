@@ -85,17 +85,31 @@ class StripeProvider:
         pages = self._list("checkout/sessions", subscription=ref, limit=1)
         invoices = self._list("invoices", subscription=ref, limit=100)
         try:
-            return _view(item, pages[0]["id"] if pages else "", self._pending(item), invoices)
+            later = self._next_price(item)
+            pending = _local_price(later) if later else None
+            return _view(item, pages[0]["id"] if pages else "", pending, invoices)
         except (KeyError, TypeError, ValueError, IndexError) as exc:
             raise ProviderUnavailable("Resposta em formato desconhecido.") from exc
 
     def change(self, ref: str, price: BillingPriceModel, *, at_once: bool, key: str) -> None:
+        """Lê antes de escrever: repetir depois de perder a resposta não desfaz nem cobra de novo.
+
+        `key` não segue para a Stripe, que devolveria a recusa antiga a quem já trocou o cartão.
+        """
+
         item = self._existing(ref)
-        row = item["items"]["data"][0]
+        row, waiting = item["items"]["data"][0], self._next_price(item)
+        new = self._price(price)
+        if waiting and waiting["id"] == new:
+            return
         # Uma troca que esperava o fim do período dá lugar à nova.
         self._release(item)
-        new = self._price(price)
-        if at_once:
+        if new == row["price"]["id"]:
+            return
+        if not at_once:
+            self._schedule(item, new, price.interval)
+            return
+        try:
             self._write(
                 f"subscriptions/{ref}",
                 {
@@ -104,29 +118,32 @@ class StripeProvider:
                     # Cartão recusado: a assinatura continua como estava.
                     "payment_behavior": "error_if_incomplete",
                 },
-                key=f"{key}:change",
             )
-            return
-        if new == row["price"]["id"]:
-            return
-        plan = self._write("subscription_schedules", {"from_subscription": ref}, key=f"{key}:plan")
-        now = plan["phases"][0]
+        except BillingError:
+            if waiting:
+                self._schedule(item, waiting["id"], waiting["recurring"]["interval"])
+            raise
+
+    def _schedule(self, item: dict[str, Any], price: str, interval: str) -> None:
+        """O preço novo entra quando acaba o período já pago."""
+
+        row = item["items"]["data"][0]
+        plan = self._write("subscription_schedules", {"from_subscription": item["id"]})
         phase: dict[str, Any] = {
             "items": [{"price": row["price"]["id"], "quantity": 1}],
-            "start_date": now["start_date"],
+            "start_date": plan["phases"][0]["start_date"],
             "end_date": row["current_period_end"],
         }
         if item["status"] == Status.TRIALING:
             phase["trial_end"] = row["current_period_end"]
         then = {
-            "items": [{"price": new, "quantity": 1}],
-            "duration": {"interval": price.interval, "interval_count": 1},
+            "items": [{"price": price, "quantity": 1}],
+            "duration": {"interval": interval, "interval_count": 1},
             "proration_behavior": "none",
         }
         self._write(
             f"subscription_schedules/{plan['id']}",
             {"phases": [phase, then], "end_behavior": "release"},
-            key=f"{key}:phases",
         )
 
     def cancel(self, ref: str, *, at_once: bool) -> None:
@@ -184,7 +201,7 @@ class StripeProvider:
         if item.get("schedule"):
             self._write(f"subscription_schedules/{item['schedule']}/release")
 
-    def _pending(self, item: dict[str, Any]) -> str | None:
+    def _next_price(self, item: dict[str, Any]) -> dict[str, Any] | None:
         """O preço que entra na próxima etapa da agenda, se houver uma."""
 
         if not item.get("schedule"):
@@ -194,7 +211,7 @@ class StripeProvider:
         )
         now = datetime.now(UTC).timestamp()
         later = [phase for phase in (plan or {}).get("phases", []) if phase["start_date"] > now]
-        return _local_price(later[0]["items"][0]["price"]) if later else None
+        return later[0]["items"][0]["price"] if later else None
 
     # Rede ---------------------------------------------------------------------------------
 

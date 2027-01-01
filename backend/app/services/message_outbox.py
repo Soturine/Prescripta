@@ -109,6 +109,9 @@ def save_preferences(
     before = _channels(chosen)
     if payload.phone != chosen.phone:
         chosen.phone_failed_at = None
+    if payload.by_email and not chosen.by_email:
+        # Desligar e ligar de novo é como a pessoa diz que a caixa voltou a funcionar.
+        chosen.email_failed_at = None
     for name, value in payload.model_dump(exclude={"locale"}).items():
         setattr(chosen, name, value)
     if payload.locale:

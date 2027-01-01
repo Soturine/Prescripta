@@ -22,11 +22,13 @@ from sqlalchemy import select
 from test_organizations import _code, clinic_admin, operator  # noqa: F401  (fixtures)
 from test_subscriptions import Shop, _ok, shop, today  # noqa: F401  (fixtures)
 
+from app.cli.subscriptions import check_all
 from app.core.config import settings, validate_runtime_settings
 from app.database.billing_models import BillingCheckoutModel, BillingPriceModel
+from app.database.models import InstitutionModel
 from app.domain.billing import BillingError, Status, stripe_signature
 from app.main import app
-from app.services import billing_providers, stripe_billing
+from app.services import billing_providers, stripe_billing, subscription_service
 from app.services.billing_providers import ProviderUnavailable
 from app.services.stripe_billing import StripeProvider
 
@@ -104,7 +106,7 @@ class FakeStripe:
         name, ref, action = (*path, None, None)[:3]
         if name == "prices" and method == "POST":
             return self.add("price", "price", lookup_key=data["lookup_key"], product="prod_1",
-                            amount=int(data["unit_amount"]), interval=data["recurring"]["interval"],
+                            amount=int(data["unit_amount"]), recurring=data["recurring"],
                             currency=data["currency"])  # fmt: skip
         if name == "prices":
             wanted = list(query["lookup_keys"].values())
@@ -339,6 +341,63 @@ def test_going_down_waits_and_can_be_given_up(
     assert state["pending_price"]["id"] == shop.prices["practice"]
     state = _ok(shop.change("clinic", key="trocar-00003"))["subscription"]
     assert state["pending_price"] is None and running["schedule"] is None
+
+
+def test_repeating_a_downgrade_whose_answer_was_lost_keeps_it(
+    stripe: FakeStripe, shop: Shop, running: dict  # noqa: F811
+) -> None:
+    _ok(shop.change("clinic"))
+    for _ in range(2):  # A tela repete com a mesma chave quando a resposta se perde.
+        state = _ok(shop.change("practice", key="trocar-00002"))["subscription"]
+        assert state["pending_price"]["id"] == shop.prices["practice"]
+    _ok(shop.change("clinic", key="trocar-00003"))
+    stripe.broken = lambda request: (
+        httpx.Response(500)
+        if re.search(r"subscription_schedules/[^/]+$", request.url.path)
+        and request.method == "POST" else None
+    )  # fmt: skip
+    assert shop.change("practice", key="trocar-00004").status_code == 503
+    stripe.broken = lambda _request: None
+    state = _ok(shop.change("practice", key="trocar-00004"))["subscription"]
+    assert state["pending_price"]["id"] == shop.prices["practice"]
+
+
+def test_a_refused_card_keeps_the_change_that_was_waiting_and_can_be_tried_again(
+    stripe: FakeStripe, shop: Shop, running: dict  # noqa: F811
+) -> None:
+    _ok(shop.change("clinic_year"))
+    stripe.decline = True
+    assert shop.change("clinic", key="trocar-00002").status_code == 402
+    _ok(shop.admin.post("/api/subscription/refresh"))
+    assert shop.read()["subscription"]["pending_price"]["id"] == shop.prices["clinic_year"]
+    # Cartão trocado: a tela repete o mesmo pedido, com a mesma chave.
+    stripe.decline = False
+    state = _ok(shop.change("clinic", key="trocar-00002"))["subscription"]
+    assert state["price"]["id"] == shop.prices["clinic"] and state["pending_price"] is None
+
+
+def test_a_refusal_about_one_organization_does_not_stop_the_check_of_the_others(
+    stripe: FakeStripe, shop: Shop, running: dict, monkeypatch  # noqa: F811
+) -> None:
+    done = []
+
+    def refuse(db, institution_id, _provider):
+        done.append(institution_id)
+        raise BillingError("provider_refused", "recusado")
+
+    monkeypatch.setattr(subscription_service, "catch_up", refuse)
+    result = check_all(shop.db)
+    everyone = set(shop.db.scalars(select(InstitutionModel.id)))
+    assert set(done) == everyone and result.unavailable == len(everyone)
+
+
+def test_who_used_the_simulator_can_subscribe_through_stripe(
+    shop: Shop, monkeypatch, request  # noqa: F811
+) -> None:
+    shop.subscribe()
+    request.getfixturevalue("stripe")
+    assert shop.read()["subscription"] is None
+    assert _ok(shop.checkout(key="contratar-0009"))["url"].startswith("https://checkout.stripe")
 
 
 def test_going_up_or_cancelling_first_gives_up_the_change_that_was_waiting(

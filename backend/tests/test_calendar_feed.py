@@ -161,7 +161,7 @@ def test_recovering_the_password_closes_the_address_in_every_clinic(
     assert [_read(item).status_code for item in (mine, colleague, elsewhere)] == [404, 200, 404]
 
 
-@pytest.mark.parametrize("change", ["inactive", "module", "closed"])
+@pytest.mark.parametrize("change", ["inactive", "module", "closed", "another_job"])
 def test_losing_access_closes_the_calendar(clinic: Clinic, db_session, change: str) -> None:
     token = _create(clinic)
     feed = db_session.scalars(select(CalendarFeedModel)).one()
@@ -170,6 +170,8 @@ def test_losing_access_closes_the_calendar(clinic: Clinic, db_session, change: s
         db_session.get_one(UserModel, feed.user_id).is_active = False
     elif change == "module":
         institution.module_overrides = {"scheduling": False}
+    elif change == "another_job":
+        db_session.get_one(UserModel, feed.user_id).capabilities = ["audit.read"]
     else:
         institution.status = "archived"
     db_session.commit()

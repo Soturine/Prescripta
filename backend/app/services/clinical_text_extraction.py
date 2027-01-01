@@ -167,7 +167,11 @@ _RELATIVES = (
     r"sons|son(?= (?:has|had|with|is|was|takes))|"
     r"madre|padres?|herman[oa]s?|abuel[oa]s?|hij[oa]s?|sobrin[oa]s?|niet[oa]s?"
 )
-_A_RELATIVE = re.compile(rf"(?:{_RELATIVES})\b")
+# "Mãe informa penicilina" conta uma alergia do paciente; "mãe com asma" fala só da mãe.
+_ABOUT_A_RELATIVE = re.compile(
+    rf"(?:{_RELATIVES})\s+(?:com|tem|teve|with|has|had|con|tiene|tuvo)\b"
+    r"(?!\s+(?:relat|refer|inform|report|stat|dit|dich))"
+)
 # Quem acompanha ou mora junto não é assunto da frase.
 _COMPANY = re.compile(
     r"\b(?:acompanhad[oa]|trazid[oa]|mora|vive|reside|veio|accompanied|brought|lives|came|"
@@ -637,6 +641,8 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
             )
         )
 
+    medicines = _term_pattern((*BASE_MEDICATIONS, *medication_terms))
+
     def add_allergies_below(heading: int, start: int) -> None:
         for line_start, line_end, bulleted in _lines_below(folded, start):
             # "penicilina. Consulta de rotina": o ponto encerra a lista que começou no título.
@@ -648,7 +654,11 @@ def _extract(text: str, medication_terms: Iterable[str]) -> list[Candidate]:
                 offset = line_start + part.start() + len(raw) - len(raw.lstrip())
                 term = _ITEM_DETAIL.sub("", _ITEM_ANSWER.sub("", raw.strip())).strip(" .")
                 # "Mãe com diabetes" logo abaixo da lista fala de outra pessoa, não de uma alergia.
-                if not term or _EMPTY_TERM.search(term) or _A_RELATIVE.match(term):
+                if not term or _EMPTY_TERM.search(term):
+                    continue
+                if _ABOUT_A_RELATIVE.match(raw.strip()) and not (
+                    medicines and medicines.search(raw)
+                ):
                     continue
                 end = offset + len(term)
                 add(

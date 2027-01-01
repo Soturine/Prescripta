@@ -7,6 +7,7 @@ chave em toda tentativa e deve entregar uma vez só para cada chave.
 from __future__ import annotations
 
 import hashlib
+import re
 import smtplib
 import ssl
 from collections import deque
@@ -64,6 +65,15 @@ class SimulatedChannel:
 simulator = SimulatedChannel()
 
 
+def _no_such_address(code: int, text: bytes) -> bool:
+    """Só o que fala do destinatário. "Relay denied" também é 5xx, mas o erro é de quem envia."""
+
+    detail = re.match(rb"5\.\d+\.\d+\b", text.strip())
+    if detail:
+        return detail.group() in {b"5.1.1", b"5.1.2", b"5.1.3", b"5.1.6", b"5.1.10", b"5.2.1"}
+    return code in {550, 551, 553}
+
+
 @dataclass(frozen=True)
 class SmtpChannel:
     """Entrega a um servidor de e-mail. Aceito por ele não quer dizer lido, nem entregue.
@@ -92,9 +102,8 @@ class SmtpChannel:
             with self._connect() as server:
                 server.send_message(mail)
         except smtplib.SMTPRecipientsRefused as exc:
-            code = next(iter(exc.recipients.values()))[0]
-            # 5xx é definitivo; 4xx é caixa cheia ou servidor ocupado.
-            raise (InvalidAddress if code >= 500 else TemporaryFailure) from exc
+            answer = next(iter(exc.recipients.values()))
+            raise (InvalidAddress if _no_such_address(*answer) else TemporaryFailure) from exc
         except (smtplib.SMTPException, OSError) as exc:
             raise TemporaryFailure from exc
         return identity
