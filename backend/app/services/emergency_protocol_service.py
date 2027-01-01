@@ -487,15 +487,21 @@ class EmergencyProtocolService:
         if protocol.id == "anafilaxia" and _number(context.get("weight_kg")):
             weight = float(context["weight_kg"])
             age = _number(context.get("age_years"))
-            max_dose = 0.3 if age is not None and age < 12 else 0.5
-            dose_mg = min(weight * 0.01, max_dose)
+            child, adult = (min(weight * 0.01, limit) for limit in (0.3, 0.5))
+            warning = "Confirmar concentração, via, faixa etária, apresentação e protocolo local."
+            if age is None and child != adult:
+                # O limite muda aos 12 anos. Sem a idade, a tela mostra os dois e não escolhe.
+                value = f"{_dose(child)} até 11 anos; {_dose(adult)} a partir de 12 anos"
+                warning = f"Idade não informada: o limite depende dela. {warning}"
+            else:
+                value = _dose(child if age is not None and age < 12 else adult)
             values.append(
                 ProtocolCalculatedValue(
                     label="Adrenalina IM 1 mg/mL demonstrativa",
-                    value=f"{dose_mg:.2f} mg ({dose_mg:.2f} mL)",
+                    value=value,
                     formula="0,01 mg/kg, limitado por faixa etária/peso no protocolo-fonte.",
                     source_ref="anafilaxia_adrenalina_im",
-                    warning="Confirmar concentração, via, faixa etária, apresentação e protocolo local.",
+                    warning=warning,
                 )
             )
         if protocol.id == "hipoglicemia" and _number(context.get("glucose_mg_dl")):
@@ -807,6 +813,13 @@ def _empty(value: object) -> bool:
     if isinstance(value, list | dict):
         return len(value) == 0
     return False
+
+
+def _dose(mg: float) -> str:
+    """Adrenalina 1 mg/mL: o número vale para mg e para mL."""
+
+    text = f"{mg:.2f}".replace(".", ",")
+    return f"{text} mg ({text} mL)"
 
 
 def _number(value: object) -> float | None:

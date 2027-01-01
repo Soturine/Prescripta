@@ -324,9 +324,10 @@ class ClinicalDecisionOrchestrator:
                     hard_block=blocked,
                 )
             )
-        unique: dict[tuple[str, str], ClinicalFinding] = {}
+        # A descrição entra na chave: duas interações têm o mesmo código e são dois achados.
+        unique: dict[tuple[str, str, str], ClinicalFinding] = {}
         for finding in findings:
-            key = (finding.module, finding.code)
+            key = (finding.module, finding.code, finding.description)
             current = unique.get(key)
             if current is None or RISK_ORDER[finding.severity] > RISK_ORDER[current.severity]:
                 unique[key] = finding

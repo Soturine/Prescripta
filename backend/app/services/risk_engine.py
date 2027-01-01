@@ -700,7 +700,7 @@ class RiskEngine:
         return alerts
 
     def _check_adverse_history(self, patient: Patient, medication: Medication) -> list[Alert]:
-        adverse_reactions = patient.adverse_reactions or []
+        adverse_reactions = patient.adverse_reaction_terms
         medication_terms = [
             *medication.terms,
             *(medication.relevant_adverse_effects or []),

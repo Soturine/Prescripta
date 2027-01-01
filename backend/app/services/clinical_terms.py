@@ -21,6 +21,7 @@ from app.database.models import ActiveIngredientModel, MedicationModel
 from app.domain.clinical_state import ABSENT_CODES, MISSING_LABELS, NONE_STATED
 from app.domain.medication import Medication
 from app.domain.patient import Patient
+from app.services.adverse_effect_taxonomy import ADVERSE_EFFECT_TAXONOMY
 from app.services.controlled_vocabulary import VOCABULARY
 from app.services.dcb_registry import find_dcb
 from app.services.normalizer import SYNONYMS, ingredient_parts, normalize_text, without_salt
@@ -151,6 +152,12 @@ _REACTION = re.compile(
     r"|anaphylaxis)\s*\)?\s*$",
     re.I,
 )
+MOST_WORDS_IN_A_NAME = 4
+EFFECT_NAMES = {
+    normalize_text(name).replace("_", " ")
+    for effect in ADVERSE_EFFECT_TAXONOMY
+    for name in (effect.code, effect.label)
+}
 _LABELS = {"allergies": "alergia", "comorbidities": "comorbidade", "medications": "medicamento"}
 
 
@@ -227,6 +234,13 @@ class ClinicalTermResolver:
                 unresolved.extend(pending)
                 if names:
                     aliases[term] = tuple(sorted(names))
+        for term in patient.adverse_reactions or []:
+            if normalize_text(term) in NONE_STATED:
+                continue
+            if names := self._mentioned(term):
+                aliases[term] = tuple(sorted({*aliases.get(term, ()), *names}))
+            else:
+                unresolved.append(f"reação adversa “{term.strip()[:80]}”")
         for field in ABSENT_CODES:
             value = getattr(patient, field)
             # Texto livre fora do vocabulário continua valendo como achado a revisar, mas nenhum
@@ -298,6 +312,20 @@ class ClinicalTermResolver:
         if parts.unknown and not parts.identified:
             return set(parts.names), pending
         return set(parts.names), parts.describe(_LABELS[kind])
+
+    def _mentioned(self, text: str) -> set[str]:
+        """Remédios, classes e efeitos citados em uma frase, como "distonia com Plasil"."""
+
+        words = normalize_text(text).replace("_", " ").split()
+        found: set[str] = set()
+        for size in range(1, MOST_WORDS_IN_A_NAME + 1):
+            for start in range(len(words) - size + 1):
+                name = " ".join(words[start : start + size])
+                for source in (self._ingredients, self._classes, self._brands):
+                    found |= source.get(name) or set()
+                if name in EFFECT_NAMES:
+                    found.add(name)
+        return found
 
     def _components(self, text: str | None, *, catalog: bool = False) -> _Components:
         whole = normalize_text(text)

@@ -85,6 +85,10 @@ class Patient:
         return self._with_aliases(self.current_medications)
 
     @property
+    def adverse_reaction_terms(self) -> list[str]:
+        return self._with_aliases(self.adverse_reactions)
+
+    @property
     def computed_age(self) -> int | None:
         return age_in_years(self.birth_date, self.age)
 
