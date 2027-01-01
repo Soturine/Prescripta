@@ -17,9 +17,17 @@ Os tokens em `frontend/src/index.css` definem tipografia, cores semânticas, rai
 - `CohortAttrition` e `DataQualityFinding` tornam perdas e qualidade investigáveis;
 - `ProtocolStatus`, `AIProposalBanner` e `AuditTimelineItem` deixam estado e autoridade visíveis.
 
+## Regras de tela
+
+- Hierarquia visual antes de densidade. Cards servem a itens repetidos ou painéis, não a cada seção da página.
+- Ações claras têm ícone e texto; textos em painéis são curtos.
+- Estados vazio e de carregamento dizem o que fazer.
+- Fonte, estado e auditoria ficam à vista quando influenciam a confiança.
+- Telas funcionam em computador, tablet e celular estreito. Transições são leves.
+
 ## Conteúdo e imagens
 
-Status brutos não aparecem em superfícies migradas. Imagens de runtime são locais, licenciadas, dimensionadas e acompanhadas de atribuição quando necessária; não há hotlink nem `img-src *`. Ilustrações SVG geométricas customizadas não compõem a identidade. Screenshots usam somente dados sintéticos.
+Status brutos não aparecem na interface. Imagens de runtime são locais, licenciadas, dimensionadas e acompanhadas de atribuição quando necessária; não há hotlink nem `img-src *`. Ilustrações SVG geométricas customizadas não compõem a identidade. Screenshots usam somente dados sintéticos.
 
 ## Limites
 

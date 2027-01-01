@@ -17,7 +17,7 @@ continuidade é opt-in e registrada. Estes intervalos não corrigem confusão, v
 misclassification ou multiplicidade.
 
 Os budgets atuais são 5.000 registros sintéticos por comparação e supressão padrão para `N < 5`.
-Não existe inferência sobre dados reais nesta versão.
+Não existe inferência sobre dados reais.
 
 ## Referências metodológicas
 

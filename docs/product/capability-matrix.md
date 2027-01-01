@@ -1,7 +1,6 @@
 # Matriz de capacidades
 
 Esta é a única tabela mantida sobre o que existe no Prescripta. Outras páginas apontam para cá.
-Estado do código na versão 1.9.0.
 
 **Como ler o estado**
 
@@ -25,7 +24,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Dose com unidade, concentração, taxa e intervalo | Disponível | Tetos não aprovados clinicamente | `test_dose_dimensions.py`, com testes de propriedade |
 | Psicotrópicos e fatores reprodutivos | Disponível | Regras pendentes de revisão por especialista | `test_clinical_decision_orchestrator.py` |
 | Alternativas como candidatas à revisão | Disponível | Sem dose; nunca "liberado" | ADR 011 |
-| Override com segundo revisor | Disponível | Não vale para bloqueio crítico | E2E `clinical-dose.spec.ts` |
+| Exceção clínica com segundo revisor | Disponível | Não vale para bloqueio crítico; os dois precisam ser médicos | `test_decision_override.py`, E2E `clinical-dose.spec.ts` |
 | Farmácia clínica e reconciliação por item | Disponível | Sem integração de dispensação | `test_professional_workflows.py` |
 | Protocolos rápidos | Disponível | Educacionais | `test_emergency_protocols.py` |
 | Importação da lista DCB pelo operador | Disponível | Lista não distribuída; importada a da IN 473/2026. Só identidade, sem regra | `test_dcb_registry.py`, `test_dcb_spreadsheet.py`, [como importar](../data/anvisa-dcb-import-strategy.md) |
@@ -62,7 +61,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | Fechamento de período e arquivo para o contador | Disponível | Não é contabilidade fiscal | `test_finance.py`, E2E `finance.spec.ts` |
 | Nota fiscal, guia de convênio e imposto | Fora do escopo | Exige fonte oficial e credencial por país | ADR 045 |
 | Assinatura paga pela organização: teste, troca, atraso, cancelamento | Parcial | Só fornecedor simulado; nenhum dinheiro | `test_subscriptions.py`, E2E `finance.spec.ts`, ADR 044 |
-| Conferência dos avisos da Stripe e do Asaas | Parcial | Exemplos montados pela documentação; sem conta nem chamada real | `test_billing_rules.py` |
+| Conferência dos avisos da Stripe | Parcial | Exemplos montados pela documentação; sem conta nem chamada real | `test_billing_rules.py` |
 | Estoque de insumos por lote e validade | Disponível | Sem compras, custo ou código de barras | `test_stock.py` nos dois bancos, E2E `finance.spec.ts` |
 
 ## Portal do paciente
@@ -93,7 +92,7 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | --- | --- | --- | --- |
 | Estudo, coorte, atrito, qualidade e pacote | Disponível | Somente dados sintéticos | E2E `research-rwe.spec.ts` |
 | PSM e IPTW | Experimental | Sem conclusão causal | `test_causal_reference.py` |
-| OMOP CDM 5.4 | Parcial | DQD, Achilles e ATLAS não executados | [OMOP](../architecture/terminology-and-omop-v091.md) |
+| OMOP CDM 5.4 | Parcial | DQD, Achilles e ATLAS não executados | [OMOP](../architecture/terminology-and-omop.md) |
 | Pergunta em linguagem natural para SQL | Desligada | Visões agregadas; execução humana | [desenho de segurança](../ai/natural-language-analytics-security-design.md) |
 
 ## Plataforma
@@ -123,3 +122,54 @@ faz o que foi especificado, não que a especificação é adequada para cuidar d
 | CDS por REST | Parcial | API própria, usada pela interface | `test_cds_contract_hardening.py` |
 | Operação com clientes reais | Planejada | Exige OIDC, e-mail, cobrança real, contrato e resposta a incidentes | [Caminho](../ROADMAP.md) |
 | Integração hospitalar, RNDS e receita eletrônica | Externa | Exige contrato, credencial e validação | [limitações](known-limitations.md) |
+
+## Por forma de instalar
+
+**Sim** quer dizer que existe e tem teste. **Parcial** e **desligada** seguem a legenda do começo da página.
+
+| | Demonstração no navegador | Nesta máquina, com Docker | Compartilhada ou dedicada | Prova |
+| --- | --- | --- | --- | --- |
+| Checagem, prontuário, agenda, portal, financeiro e estoque | Sim | Sim | Sim | E2E em `frontend/e2e/`, `demo.spec.ts` |
+| Isolamento entre organizações no banco | Não se aplica: SQLite | Sim | Sim, e a API recusa SQLite | `test_row_level_security.py`, `test_runtime_environment_policy.py` |
+| Segredo de exemplo, contas prontas e pagamento simulado | Sim, tudo fictício | Sim | Recusados ao ligar | `test_runtime_environment_policy.py` |
+| Comparações estatísticas da pesquisa | Não | Sim | Sim | `test_causal_reference.py` |
+| IA externa | Desligada | Desligada até quem administra ligar | Igual, e exige chave de criptografia própria | `test_ai_provider_contract.py` |
+| Conexões por código, FHIR e CDS Hooks | Só as telas | Sim | Sim | `test_connections.py` |
+| Busca em outro prontuário por SMART | Não | Experimental | Recusada ao ligar | `test_smart_launch.py` |
+| Avisos para outros sistemas | Não | Desligada | Desligada; exige lista de endereços e saída para a internet | `test_webhooks.py` |
+| HTTPS, cópia cifrada e restauração | Não se aplica | Só no ensaio | Ensaiado em um computador; nunca operado com clientes | `scripts/staging.sh drill` |
+| E-mail, SMS, WhatsApp e cobrança | Simulado | Simulado | Depende de fornecedor e contrato | `test_messages.py`, `test_subscriptions.py` |
+
+## Por perfil
+
+Cada perfil só alcança o que está aqui, e é a API que decide. A lista completa, operação por operação, fica em
+[authorization-matrix.csv](../security/authorization-matrix.csv) e é conferida por `test_authorization_matrix.py`.
+
+| Perfil | Checar prescrição | Prontuário do paciente | Agenda | Dinheiro | Estoque | Pesquisa | Auditoria |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Administração | Não | Não | Configura | Sim | Sim | Sim | Sim |
+| Medicina | Sim; pede e revisa exceções | Sim | Atende | Não | Não | Não | Não |
+| Enfermagem | Sim | Sim | Atende | Não | Dá saída | Não | Não |
+| Farmácia | Sim; propõe intervenções | Lê e registra a própria atuação | Não | Não | Sim | Não | Não |
+| Psicologia | Não | Sim, mais o registro restrito | Atende | Não | Não | Não | Não |
+| Fisioterapia, fonoaudiologia, nutrição, odontologia e outras | Não | Sim | Atende | Não | Não | Não | Não |
+| Recepção | Não | Não; só nome e contato | Marca e confirma | Recebe | Não | Não | Não |
+| Pesquisa | Não | Não; linha do tempo fictícia | Não | Não | Não | Sim | Não |
+| Segurança clínica | Não | Não | Não | Não | Não | Lê | Sim |
+| Auditoria | Não | Não | Não | Não | Não | Lê | Sim |
+| Paciente, pelo portal | Não | Só o que a equipe liberou | Pede horário | Não | Não | Não | Não |
+| Quem opera a plataforma | Não | Não | Não | Planos e assinaturas | Não | Não | Não |
+
+As permissões dizem o que o programa deixa fazer. Não dizem o que a lei de cada profissão ou país permite.
+
+## Por país
+
+| | Brasil | Espanha | Estados Unidos | Outro | Prova |
+| --- | --- | --- | --- | --- | --- |
+| Idioma, fuso e moeda de partida | Português, real | Espanhol, euro | Inglês, dólar | Inglês, dólar e UTC | `test_countries.py` |
+| Documento com dígito conferido | CPF e CNS | DNI e NIE | Não tem | Não tem | `test_countries.py` |
+| Catálogo e limites de dose | Demonstrativo, com fonte brasileira | Avisa que o catálogo é do Brasil | Avisa que o catálogo é do Brasil | Avisa que o catálogo é do Brasil e nunca conclui que está tudo bem | `test_countries.py` |
+| CDS Hooks | Sim | Responde e diz que o catálogo é do Brasil | Igual à Espanha | Igual à Espanha | `test_connections.py` |
+| Regras de profissão e receita | Demonstrativas | Não tem | Não tem | Não tem | `test_countries.py` |
+| Nota fiscal, guia de convênio e imposto | Externa | Externa | Externa | Externa | ADR 045 |
+| Revisão por advogado ou profissional do país | Pendente | Pendente | Pendente | Pendente | [limitações](known-limitations.md) |

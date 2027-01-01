@@ -35,4 +35,5 @@ Validações:
 - `cited_source_ids` precisa existir no bundle;
 - fallback determinístico em erro, timeout, JSON inválido ou provider indisponível.
 
-Prompts ficam em `backend/app/reports/prompts` e são versionados.
+A instrução fica em `backend/app/reports/templates.py`, com a versão gravada em cada relatório. Como o conteúdo nasce de um paciente ou
+da auditoria, só um provedor local a recebe.

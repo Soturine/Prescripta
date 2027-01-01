@@ -1,7 +1,6 @@
-# Cohort DSL v2
+# Definição de coorte
 
 A DSL é JSON declarativo e nunca aceita SQL, expressão livre, nome de tabela ou campo arbitrário.
-Definições v1 (`all`/`exclude`) continuam executáveis e são normalizadas para v2.
 
 ## Estrutura
 

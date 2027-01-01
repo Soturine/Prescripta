@@ -278,7 +278,7 @@ def test_granular_reconciliation_detects_conflict_and_records_item_decisions(
             "consent_confirmed": True,
             "purpose": "teste",
             "authorized_by": "Paciente Demo",
-            "source_system": "json_v07",
+            "source_system": "json_demo",
             "patient_id": patient.id,
             "payload": {
                 "patient": {"name": "Nome Conflitante", "birth_date": "1990-01-01"},
@@ -345,7 +345,7 @@ def test_auditor_can_view_reconciliation_but_cannot_decide(
             "consent_confirmed": True,
             "purpose": "teste",
             "authorized_by": "Paciente Demo",
-            "source_system": "json_v07",
+            "source_system": "json_demo",
             "payload": {"conditions": ["renal"]},
         },
     )

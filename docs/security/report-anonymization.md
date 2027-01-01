@@ -1,17 +1,15 @@
-# Anonimização de Relatórios
+# Privacidade nos relatórios
 
-O modo `anonymized` reduz identificadores diretos.
+## Modo anonimizado
 
-Exemplos:
+O modo `anonymized` reduz identificadores diretos: o nome vira uma referência como `Paciente #P-00042`, e CPF, CNS, telefone,
+e-mail, endereço e identificadores externos ficam de fora ou mascarados. Isso é pseudonimização, não anonimização: a combinação de
+idade, condições e datas ainda pode identificar alguém.
 
-- nome do paciente vira `Paciente #P-00042`;
-- CPF deve ser omitido ou mascarado;
-- CNS deve ser omitido ou mascarado;
-- telefone, e-mail e endereço não entram no bundle externo;
-- identificadores externos reais não são exportados no modo anonimizado.
+O hash do `ReportEvidenceBundle` muda com o modo, porque o conteúdo também muda.
 
-Na v0.8.0, o envio de dados identificáveis para IA externa não é implementado.
-Mesmo relatórios internos completos usam payload minimizado quando acionam IA.
+## IA
 
-O hash do `ReportEvidenceBundle` muda quando o modo de relatório muda, pois o
-conteúdo do bundle também muda.
+Todo relatório é tratado como dado sensível. A narrativa por IA só usa provedor local autorizado e recebe o pacote sem
+identificador direto, chave ou token. Com provedor externo, chamada desligada, erro, JSON inválido, campo reservado ou fonte
+inexistente, o texto é o local, e o relatório registra isso. Veja [configuração de IA](../ai/provider-configuration.md).

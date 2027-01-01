@@ -1,83 +1,68 @@
 # Documentação do Prescripta
 
-Documentação atual do Prescripta 1.9.0. Guias atuais descrevem o `main`; notas e auditorias
-versionadas preservam a realidade de cada release. O sistema é demonstrativo, sintético e não deve
-ser usado em atendimento real.
+O sistema é demonstrativo, usa dados sintéticos e não deve ser usado em atendimento real.
 
 ## Começar
 
-- [Início rápido](setup/quickstart.md)
-- [Instalação local](getting-started/local-setup.md)
-- [Docker e Compose](operations/docker.md)
-- [Primeiro acesso](user-guide/getting-started.md)
-- [Solução de problemas](setup/troubleshooting.md)
+- [Início rápido](setup/quickstart.md), [instalação local](getting-started/local-setup.md) e
+  [solução de problemas](setup/troubleshooting.md)
+- [Primeira visita guiada](product/first-run-user-journey.md) e [demonstração no navegador](product/browser-demo.md)
 - [Guías esenciales en español](es/README.md)
 
 ## Usar
 
-- [Guia do usuário por tarefa](user-guide/README.md)
-- [Navegação](user-guide/navigation.md)
-- [Agenda](user-guide/schedule.md), [laudos](user-guide/clinical-documents.md) e
-  [segurança da conta](user-guide/account-security.md)
-- [Portal do paciente, lado da clínica](user-guide/patient-portal.md) e [para o paciente](user-guide/portal-for-patients.md)
-- [Financeiro da clínica](user-guide/finance.md) e [estoque de insumos](user-guide/stock.md)
-- [Perfis, capacidades e acesso](user-guide/permissions-and-access.md)
-- [Idioma e tema](user-guide/language-and-localization.md)
-- [Glossário](user-guide/glossary.md)
-- Guias por público: [avaliação](audiences/for-laypeople-and-evaluators.md),
-  [médicos](audiences/for-physicians.md), [enfermagem](audiences/for-nursing.md),
-  [auditoria](audiences/for-auditors.md) e [TI/integrações](audiences/for-it-and-integrations.md)
+- [Guia do usuário](user-guide/README.md), por tarefa, com [glossário](user-guide/glossary.md)
+- Por público: [quem avalia](audiences/for-laypeople-and-evaluators.md), [médicos](audiences/for-physicians.md),
+  [enfermagem](audiences/for-nursing.md), [auditoria](audiences/for-auditors.md),
+  [TI e integrações](audiences/for-it-and-integrations.md) e [desenvolvimento](audiences/for-developers.md)
 
 ## Entender o produto
 
-- [Visão geral](product/product-overview.md)
-- [Tour](product/product-tour.md)
-- [Demonstração no navegador](product/browser-demo.md)
+- [Visão geral](product/product-overview.md) e [tour](product/product-tour.md)
 - [Matriz de capacidades](product/capability-matrix.md): o que existe, o que é parcial e o que não existe
-- [Agenda e atendimento](product/clinic-operations.md) e
+- [Limitações conhecidas](product/known-limitations.md), [escopo médico](product/medical-scope-and-limitations.md) e
+  [roadmap](ROADMAP.md)
+- [Fluxos clínicos](product/clinical-workflows.md), [agenda e atendimento](product/clinic-operations.md) e
   [histórico e documentos](product/patient-history-and-documents.md)
 - [Referências externas](benchmark/external-references-2026-12.md) e
   [plataformas para clínicas](benchmark/saas-platform-landscape.md)
-- [Estado atual](product/current-project-status.md)
-- [Limitações conhecidas](product/known-limitations.md)
-- [Roadmap](ROADMAP.md)
-- [Escopo médico e limites](product/medical-scope-and-limitations.md)
 
-## Domínios
+## Áreas
 
-- **Medication Safety:** [motor de risco](clinical-rules/risk-engine.md),
-  [dose](clinical/dose-intelligence.md), [farmácia](clinical-workflows/pharmacy-workflow.md) e
-  [protocolos de enfermagem](clinical-workflows/nursing-protocol-prescribing.md)
-- **Evidence Intelligence:** [visão geral](evidence/README.md), [fontes](evidence/source-model.md),
-  [concept sets](evidence/concept-sets.md) e [Literature Copilot](evidence/literature-copilot.md)
-- **Research & RWE:** [visão geral](research/README.md), [análises](research/analysis-and-package.md),
-  [métodos](research/statistical-methods.md) e [guia por tarefa](user-guide/research/README.md)
-- **IA:** [configuração](ai/provider-configuration.md), [Task Router](ai/task-router.md),
-  [provenance](ai/ai-provenance.md) e [workflows governados](ai/agentic-research-workflows.md)
+- **Segurança de medicamentos:** [motor de risco e regras](clinical-rules/risk-engine.md),
+  [dose](clinical/dose-intelligence.md), [farmácia](clinical-workflows/pharmacy-workflow.md),
+  [enfermagem](clinical-workflows/nursing-protocol-prescribing.md) e
+  [protocolos rápidos](protocols/emergency-protocols-architecture.md)
+- **Catálogo:** [importar a lista DCB](data/anvisa-dcb-import-strategy.md),
+  [normalização](data-quality/deduplication-and-normalization.md) e [busca educacional](rag/clinical-rag.md)
+- **Evidências:** [visão geral](evidence/README.md)
+- **Pesquisa:** [visão geral](research/README.md) e [guia por tarefa](user-guide/research/README.md)
+- **IA:** [configuração](ai/provider-configuration.md), [explicação](ai/ai-explainer.md),
+  [tarefas](ai/task-router.md), [fluxos com etapas](ai/agentic-research-workflows.md) e [avaliação](ai/evals.md)
 - **Interoperabilidade:** [conectar outro sistema](interoperability/connecting.md),
-  [estender sem alterar o código](interoperability/extending.md), [arquitetura](interoperability/architecture.md),
-  [FHIR delimitado](interoperability/fhir-mapping.md),
-  [reconciliação](interoperability/clinical-reconciliation.md) e
-  [OMOP parcial](architecture/terminology-and-omop-v091.md)
+  [pacotes e extensões](interoperability/extending.md) e [arquitetura](interoperability/architecture.md)
+- **Relatórios e auditoria:** [relatórios](reports/README.md) e [auditoria](auditing/README.md)
 
 ## Desenvolver
 
-- [Arquitetura](architecture/overview.md) e [transações/migrations](architecture/transaction-boundaries.md)
+- [Arquitetura](architecture/overview.md), [decisões](architecture/decisions.md),
+  [transações](architecture/transaction-boundaries.md), [JSON canônico](architecture/canonical-json-and-provenance.md) e
+  [grafo de contexto](architecture/clinical-context-graph.md)
+- [Contrato da API](api/README.md)
 - [Frontend](frontend/architecture.md), [design system](frontend/design-system.md),
-  [informação](frontend/information-architecture.md) e [i18n](frontend/internationalization.md)
-- [Contrato da API, compatibilidade e versões anteriores](api/README.md)
-- [Níveis de validação](testing/validation-levels.md) e [CI/release gates](testing/ci-and-release-gates.md)
-- [Assets e captura visual](assets/README.md)
+  [navegação](frontend/information-architecture.md) e [idiomas](frontend/internationalization.md)
+- [Níveis de validação](testing/validation-levels.md), [CI e release](testing/ci-and-release-gates.md) e
+  [leitura de documentos](validation/document-reading.md)
+- [Dependências](dependencies/dependabot-policy.md), [scripts de instalação](security/package-install-scripts.md) e
+  [imagens da documentação](assets/README.md)
 
-## Operar e auditar
+## Operar
 
-- [Operações e runbooks](operations/README.md)
-- [Operar várias organizações](operations/organizations.md)
-- [Backup e restauração](operations/backup-and-restore.md)
-- [Segurança](security/threat-model.md), [papéis](security/authentication-and-roles.md) e
-  [riscos aceitos](security/accepted-risks.md)
-- [Desempenho medido](performance/http-benchmark.md) e [rede de saída](security/outbound-network.md)
-- [Auditoria](auditing/README.md) e [relatórios](reports/README.md)
-- [Releases](releases/README.md) e [evolução da plataforma](audits/saas-evolution/README.md)
+- [Operações](operations/README.md): instalar, copiar, restaurar, várias organizações, mensagens, assinatura e incidentes
+- [Modelo de ameaça](security/threat-model.md), [perigos clínicos](security/clinical-safety-hazard-log.md),
+  [autenticação e perfis](security/authentication-and-roles.md), [privacidade e LGPD](security/privacy-and-lgpd.md),
+  [rede de saída](security/outbound-network.md) e [riscos aceitos](security/accepted-risks.md)
+- [Desempenho medido](performance/http-benchmark.md)
+- [Releases](releases/README.md) e [registro da evolução](audits/saas-evolution/README.md)
 
 **Regra de autoridade:** LLMs propose. Deterministic systems calculate. Humans approve. Sources substantiate.

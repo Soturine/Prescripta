@@ -159,7 +159,7 @@ ensaio de implantação, no contrato da API e nas telas.
 | INT-15 | média | Desta onda | Os avisos dos pacotes FHIR não tinham endereço próprio, exigido pela norma. | Validador oficial da HL7 e `test_unknown_is_not_sent_as_none` |
 | INT-16 | média | Desta onda | Um tipo novo mudou o nome de outro já publicado na API do portal. Clientes gerados quebrariam. | `openapi_contract.py compat` |
 | INT-17 | alta | Desta onda | Voltar para a v1.7.0 trataria a regra brasileira como local em uma clínica de outro país. | `test_country_migration.py`: a volta é recusada |
-| INT-18 | média | Existente antes | Cada método HTTP inventado criava um contador novo, sem limite. | `test_observability_v010.py` |
+| INT-18 | média | Existente antes | Cada método HTTP inventado criava um contador novo, sem limite. | `test_observability.py` |
 | INT-19 | média | Existente antes | Quem trabalha sozinho não conseguia marcar a própria sessão. | `test_spanish_practice.py`. Permissão opcional de recepção |
 | INT-20 | baixa | Existente antes | A tela dizia que a exportação leva as notas restritas. Elas saem sem o texto. | Texto corrigido nos três idiomas |
 | INT-21 | baixa | Existente antes | Pix era oferecido em clínica que trabalha em euro. | `finance.test.tsx` |

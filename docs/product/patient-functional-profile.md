@@ -1,29 +1,10 @@
-# Perfil Funcional do Paciente
+# Perfil funcional do paciente
 
-`PatientFunctionalProfile` registra contexto de vida que muda orientacoes praticas sem bloquear o fluxo.
+`PatientFunctionalProfile` registra o contexto de vida que muda a orientação prática: dirigir, dirigir por profissão, operar
+máquinas, trabalhar em altura, risco de queda, turno noturno, cuidar de alguém, atividade de alta atenção, álcool frequente,
+histórico de quedas e baixa tolerância a sedação ou tontura.
 
-Campos:
-
-- dirige regularmente;
-- motorista profissional;
-- opera maquinas;
-- trabalha em altura;
-- atividade com risco de queda;
-- turno noturno;
-- cuidador responsavel;
-- atividade de alta atencao;
-- alcool frequente;
-- histórico de quedas;
-- baixa tolerancia a sedacao ou tontura.
-
-## Regras
-
-- O perfil não e obrigatorio para prescrever.
-- Dados ausentes geram alerta geral, não bloqueio automatico.
-- Medicamento com tontura, sedacao, hipotensao ou reflexos aciona pergunta contextual quando atividades sao desconhecidas.
-- Direcao, maquinas, altura e quedas geram orientacoes personalizadas quando o perfil existir.
-- Alteracoes sao auditadas.
-
-## UI
-
-O detalhe do paciente tem card de perfil funcional com estados `Sim`, `Não` e `Não informado`.
+- O perfil não é obrigatório para prescrever, e a falta dele gera aviso, não bloqueio.
+- Medicamento com tontura, sedação, hipotensão ou efeito sobre reflexos gera pergunta quando as atividades são desconhecidas e
+  orientação própria quando são conhecidas.
+- Cada campo aceita **Sim**, **Não** e **Não informado**. Mudanças são auditadas.

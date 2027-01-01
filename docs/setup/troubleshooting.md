@@ -49,9 +49,17 @@ docker compose logs migrate
 Abra Docker Desktop ou inicie o daemon antes de repetir `docker compose up --build`. PostgreSQL não
 publica porta no host; o backend depende do término bem-sucedido do serviço `migrate`.
 
-## Banco ou migration falha
+## "O banco é de outra versão"
 
-No Compose, consulte `docker compose logs migrate` e execute novamente a migration one-shot:
+O SQLite local não é convertido. O arquivo fica como estava, e a API não inicia. Recrie os dados fictícios:
+
+```bash
+python scripts/prescripta.py reset-demo
+```
+
+## Banco ou migração falha
+
+No Compose, consulte `docker compose logs migrate` e execute a migração de novo:
 
 ```bash
 docker compose run --rm migrate
@@ -88,7 +96,7 @@ o GIF por `scripts/capture-current-assets.mjs`.
 
 ## PDF com caracteres estranhos
 
-Acentos do português saem corretos desde a versão 1.2.0. Um caractere fora do conjunto Windows-1252 é
+Os acentos do português saem corretos. Um caractere fora do conjunto Windows-1252 é
 trocado por um substituto. Se o texto extraído sair errado, abra uma issue com um exemplo fictício.
 
 ## Laudo em PDF não gera itens

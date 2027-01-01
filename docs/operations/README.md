@@ -7,7 +7,7 @@
 - [Mensagens do portal](messages.md)
 - [Assinatura das organizações](subscriptions.md)
 - [Resposta a incidentes](incident-response.md)
-- [Migrations e PostgreSQL](../architecture/transaction-boundaries.md)
+- [Governança do repositório](repository-governance.md)
 - [Modelo de ameaça](../security/threat-model.md)
 
 Os procedimentos são templates demonstrativos e precisam ser adaptados, exercitados e aprovados pela

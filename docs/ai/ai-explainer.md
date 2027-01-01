@@ -1,59 +1,37 @@
-# IA Explicativa
+# IA explicativa
 
-A IA explicativa do Prescripta ajuda a transformar alertas já calculados pelo backend em texto claro para revisão profissional.
+A IA explicativa transforma alertas já calculados pelo backend em texto claro para revisão profissional. Ela não decide risco,
+não libera prescrição e não calcula dose.
 
-Ela não decide risco, não libera prescrição, não calcula dose crítica e não substitui revisão humana.
-
-## v0.7.1
-
-A configuração ativa vem de `AISettingsService`, que lê:
-
-- provider;
-- modelo;
-- chave protegida;
-- Base URL;
-- chamadas externas habilitadas/desabilitadas;
-- modo JSON.
-
-O endpoint `POST /api/prescriptions/explain` usa essa configuração. Se provider externo estiver indisponível, desabilitado, sem chave ou sem modelo válido, a resposta usa fallback determinístico.
+`POST /api/prescriptions/explain` usa o provedor configurado em [Configuração de IA](provider-configuration.md). O contexto é
+classificado como sensível, então só um provedor local o recebe; nos demais casos a resposta é o texto local.
 
 ## Entrada
 
-A IA recebe somente o resultado já calculado:
-
-- paciente e medicamento;
-- dose, frequência, via e duração;
-- status e risco determinísticos;
-- alertas;
-- compatibilidade;
-- evidências RAG;
-- alternativas já avaliadas pelo motor de risco;
-- orientações ao paciente, quando disponíveis.
+O resultado já calculado: paciente e medicamento, dose, via e duração, status e risco, alertas, compatibilidade, trechos da
+base educacional, alternativas avaliadas pelo motor de risco e orientações ao paciente, quando existirem.
 
 ## Saída
 
-A resposta contém:
-
-- explicação simples;
-- resumo técnico;
+- explicação simples e resumo técnico;
 - perguntas de revisão;
-- aviso educacional;
-- status e risco originais;
-- códigos críticos preservados;
-- fontes RAG citadas;
-- seção `Como explicar ao paciente`, quando houver `patient_counseling`.
+- status, risco e códigos críticos originais;
+- fontes citadas;
+- seção "Como explicar ao paciente", quando houver orientação.
 
-## Salvaguardas
+## Onde a IA aparece
 
-- JSON estruturado é validado.
-- Fallback local é sempre disponível.
-- API Key nunca aparece em payload, log ou auditoria.
-- Fontes internacionais são apoio secundário no contexto brasileiro.
-- A IA não altera decisão determinística.
+| Módulo | O que faz |
+| --- | --- |
+| Checagem | explica alertas, dados faltantes e perguntas de contexto |
+| Relatórios | compõe a narrativa a partir das evidências do relatório |
+| Protocolos rápidos | explica a estrutura e as limitações do protocolo |
+| Medicamentos | estrutura a fonte fornecida em [orientação pendente de revisão](counseling-extractor.md) |
+| Pesquisa | propõe rascunhos pelo [roteador de tarefas](task-router.md) |
 
-## Documentos Relacionados
+## Regras comuns
 
-- [Configuração de provider](provider-configuration.md)
-- [Seleção e atualização de modelos](model-selection-and-refresh.md)
-- [Tratamento seguro de API Key](secure-api-key-handling.md)
-- [Counseling extractor](counseling-extractor.md)
+- A resposta é JSON validado. Falha de fonte, formato ou provedor aciona o texto local.
+- A IA não altera dose, status, risco, bloqueio, protocolo ou regra, e não cita fonte ausente do contexto.
+- Fonte internacional é apoio secundário no contexto brasileiro.
+- A chave nunca aparece em resposta, log ou auditoria.

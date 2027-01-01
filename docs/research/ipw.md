@@ -8,4 +8,5 @@ Propensities próximas de 0/1, ESS baixo ou overlap inadequado geram warning ou 
 nunca são misturados. O resultado não é causalmente interpretável sem consistência, positividade,
 exchangeability, definição temporal correta e ausência de interferência.
 
-Validação de referência independente permanece pendente (`CAUSAL-207`).
+A implementação é conferida contra uma referência sintética gerada à parte, sem importar o motor
+([sensibilidade](sensitivity-analysis.md)). Isso confere o cálculo; não é validação epidemiológica externa.

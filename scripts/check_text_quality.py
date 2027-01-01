@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 EXTENSIONS = {".md", ".py", ".ts", ".tsx"}
-TARGETS = ("README.md", "CHANGELOG.md", "ROADMAP.md", "AGENTS.md", "CONTRIBUTING.md", "docs", "backend/app", "frontend/src", "scripts", "examples")
+TARGETS = ("README.md", "CHANGELOG.md", "AGENTS.md", "CONTRIBUTING.md", "docs", "backend/app", "frontend/src", "scripts", "examples")
 MOJIBAKE = ("Ã", "Â", "�", "â€™", "â€œ", "â€")
 FORBIDDEN = (
     "nao", "prescricao", "clinico", "clinica", "clinicos", "clinicas", "historico",

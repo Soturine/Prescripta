@@ -1,25 +1,22 @@
 # Privacidade e LGPD
 
-Prescripta usa dados fictícios e locais no MVP. A versão `v0.2.0` adiciona autenticação e auditoria com usuário responsável, ainda em contexto educacional.
+O Prescripta usa só dados fictícios. Não cadastre pessoa real, não reaproveite as contas da demonstração e não coloque `.env` ou
+banco local no Git.
 
-## Dados
+## O que o sistema faz
 
-- Não use dados reais de pacientes.
-- Não versionar banco local.
-- Não versionar `.env`.
-- Seeds e testes devem permanecer fictícios.
-- Credenciais demonstrativas não devem ser reutilizadas fora do ambiente local.
+- **Minimização:** a recepção vê só o cadastro administrativo; o paciente vê só o que foi liberado; mensagens e avisos não levam
+  conteúdo clínico.
+- **Acesso:** capacidade, organização e vínculo com o paciente valem a cada pedido. Veja
+  [autenticação e perfis](authentication-and-roles.md).
+- **Registro:** criação, edição, leitura por outro sistema e exportação ficam na auditoria, sem senha nem chave.
+- **Importação:** exige consentimento ou base legal, finalidade e origem declarados, e revisão humana antes de mudar o cadastro.
+  Identificador externo é guardado como hash e mostrado com máscara.
+- **IA:** contexto de paciente não vai para provedor externo.
+- **Pedidos do titular:** correção, cópia e exclusão são feitos no portal e respondidos por uma pessoa.
+- **Fim do contrato:** a organização exporta os dados e pode pedir a exclusão, com prazo de 30 dias.
 
-## Princípios
+## O que fica com a instituição
 
-- Minimização de dados.
-- Separação entre demonstração e uso real.
-- Auditoria de ações sensíveis de checagem.
-- Auditoria de criação/edição de pacientes, medicamentos e usuários.
-- Senhas nunca devem ser armazenadas em texto puro.
-
-## Próximos Passos
-
-- Cookies seguros ou estratégia equivalente para produção.
-- Política de retenção.
-- Criptografia e revisão de logs em versões futuras.
+Base legal, relatório de impacto, encarregado, prazo de guarda por profissão, contrato com operadores, descarte das cópias de
+segurança e comunicação de incidentes. O projeto não teve avaliação jurídica nem de conformidade.

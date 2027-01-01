@@ -17,14 +17,14 @@ O indicador de prontidão mostra: pergunta, protocolo, coorte, desfecho, qualida
 pacote. Um item verde confirma apenas que a etapa técnica foi concluída; não confere validade clínica,
 ética, regulatória ou epidemiológica.
 
-## v0.9.2
+## Métodos adicionais
 
 O workspace também oferece comparação descritiva, pessoa-tempo, PSM/IPTW experimentais, literatura,
-Copilot v2 e preview NL→SQL default-off. Tudo permanece sintético, aggregate-only e sem conclusão
+Copilot e preview NL→SQL, que vem desligado. Tudo permanece sintético, aggregate-only e sem conclusão
 causal ou recomendação clínica. Células com N menor que 5 são suprimidas.
 
 Consulte [estudos](studies.md), [coortes](cohorts.md), [concept sets](concept-sets.md),
-[desfechos](outcomes.md), [qualidade](data-quality.md), [análises e resultados](analysis-results.md) e
-[proveniência](provenance.md). Para o fluxo novo, veja [Signal Explorer](signal-explorer.md),
+[desfechos](outcomes.md), [qualidade](data-quality.md), [execuções](runs.md), [análises e resultados](analysis-results.md) e
+[proveniência](provenance.md). Para os métodos adicionais, veja [Signal Explorer](signal-explorer.md),
 [comparações](comparisons.md), [PSM](psm.md), [IPTW](iptw.md), [pressupostos](causal-methods.md),
 [literatura](literature-evidence.md), [NL→SQL](nl-to-sql.md) e [Copilot](research-copilot.md).

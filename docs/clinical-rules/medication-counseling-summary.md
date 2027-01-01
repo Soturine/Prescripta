@@ -1,27 +1,23 @@
-# Medication Counseling Summary
+# Resumo de orientações do medicamento
 
-`MedicationCounselingSummary` e o resumo pratico de segurança do medicamento.
-
-Ele não decide risco e não altera o resultado da prescrição. O motor deterministico continua sendo a fonte de `status`, `risk_level`, bloqueio, dose critica e recomendacao final.
+`MedicationCounselingSummary` é o resumo prático de segurança de um medicamento. Ele não decide risco e não altera o resultado
+da prescrição: status, `risk_level`, bloqueio, dose crítica e recomendação vêm das regras determinísticas.
 
 ## Campos principais
 
 - medicamento ou princípio ativo;
 - `source_id`, fonte, URL, jurisdição e versão;
-- `validation_status`: `pending_review`, `curated`, `validated`, `rejected`, `obsolete`;
-- `generated_by`: `ai_provider`, `fallback_deterministic`, `manual_curated`, `seed_demo`;
+- `validation_status`: `pending_review`, `curated`, `validated`, `rejected` ou `obsolete`;
+- `generated_by`: `ai_provider`, `fallback_deterministic`, `manual_curated` ou `seed_demo`;
 - efeitos principais, avisos de atividades, sinais de alerta e monitoramento;
-- resumo para paciente e resumo profissional;
-- evidencia extraida.
+- resumo para paciente, resumo profissional e evidência extraída.
 
 ## Regras
 
-- Resumos gerados ficam `pending_review`.
-- Resumos `curated` ou `validated` tem prioridade de cache.
-- Resumo pendente nunca aparece como validado.
+- Resumo gerado fica em `pending_review` e nunca aparece como validado.
+- Resumo `curated` ou `validated` tem prioridade.
 - Fonte alterada exige nova revisão.
-- Profissional/admin pode revisar; auditor e enfermagem podem visualizar conforme permissao.
+- Cada perfil gera, revisa ou lê conforme as suas capacidades.
 
-## Uso na checagem
-
-A checagem de prescrição inclui `patient_counseling`, `missing_data_mode` e `contextual_question`. Esses campos sao orientativos e não rebaixam risco nem desbloqueiam prescrição.
+A checagem inclui o resumo em `patient_counseling`, ao lado de `missing_data_mode` e `contextual_question`. Como o texto é
+extraído está em [counseling extractor](../ai/counseling-extractor.md).

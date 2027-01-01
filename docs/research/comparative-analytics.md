@@ -1,4 +1,4 @@
-# Comparative Analytics v0.9.2
+# Análises comparativas
 
 O fluxo compara dois `CohortRun` imutáveis do mesmo estudo, instituição e snapshot. Outcomes
 revisados, Data Quality sem finding crítico aberto e referências exatas são pré-condições. O motor

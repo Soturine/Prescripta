@@ -13,7 +13,7 @@ Para quem desenvolve o outro lado. Tudo aqui é demonstração com dados fictíc
 | [Avisos assinados](https://www.standardwebhooks.com) | O Prescripta diz que algo mudou | Funciona, desligado de fábrica |
 | SMART App Launch com PKCE | O Prescripta busca no outro prontuário | Só no modo local, para teste |
 | JSON e CSV | Uma pessoa importa pela tela | Funciona |
-| [OMOP CDM 5.4](../architecture/terminology-and-omop-v091.md) | Exportação sintética | Parcial, sete tabelas |
+| [OMOP CDM 5.4](../architecture/terminology-and-omop.md) | Exportação sintética | Parcial, sete tabelas |
 
 Nenhuma destas portas tem certificado de conformidade. O que foi conferido está no fim da página.
 
