@@ -24,6 +24,7 @@ from app.core.security import secret_fingerprint
 from app.core.version import APP_VERSION
 from app.database.models import InstitutionModel
 from app.database.tenant_tables import CATALOG, TABLES, belongs_to, owned_tables
+from app.domain.instant import as_utc
 from app.domain.organization import OrganizationError, OrganizationStatus
 from app.services.organization_service import refuse_with_subscription
 
@@ -252,9 +253,7 @@ def purge(db: Session, institution_id: str, *, now: datetime | None = None) -> d
     )
     if institution is None:
         raise OrganizationError("organization_not_found", "Organização não encontrada.")
-    limit = institution.purge_after
-    if limit is not None and limit.tzinfo is None:
-        limit = limit.replace(tzinfo=UTC)
+    limit = institution.purge_after and as_utc(institution.purge_after)
     if institution.status != OrganizationStatus.DELETION_REQUESTED or limit is None:
         raise OrganizationError(
             "deletion_not_requested", "A exclusão precisa ser pedida pela organização antes."

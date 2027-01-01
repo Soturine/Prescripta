@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from app.database.models import UserModel
+from app.domain.instant import as_utc
 from app.domain.user import (
     OPTIONAL_CAPABILITIES,
     PROFESSION_CAPABILITY_TEMPLATES,
@@ -24,9 +25,7 @@ def nursing_protocol_authorized(user: UserModel, protocol_id: str) -> bool:
         return False
     policy = user.institutional_policy or {}
     protocol_policy = (policy.get("nursing_protocols") or {}).get(protocol_id) or {}
-    expires_at = user.credential_expires_at
-    if expires_at is not None and expires_at.tzinfo is None:
-        expires_at = expires_at.replace(tzinfo=UTC)
+    expires_at = user.credential_expires_at and as_utc(user.credential_expires_at)
     scope_defined = bool(
         protocol_policy.get("allowed_medications")
         or protocol_policy.get("allowed_conditions")

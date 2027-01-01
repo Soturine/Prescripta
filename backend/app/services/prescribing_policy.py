@@ -16,6 +16,7 @@ from app.database.models import (
     ProtocolPrescribingScopeModel,
 )
 from app.domain.clinical_intelligence import PrescribingPolicyResult
+from app.domain.instant import as_utc, parse_utc
 from app.services.audit_service import AuditService
 from app.services.object_authorization import ObjectAuthorizationService
 
@@ -479,7 +480,7 @@ class PrescribingPolicyService:
             or verification != "verified"
             or rules[0]["validation_status"] != "validated",
             capability_status="granted" if role in PRESCRIBING_ROLES else "missing",
-            relationship_status="not_required_by_legacy_policy",
+            relationship_status="not_required",
         )
 
     @staticmethod
@@ -497,9 +498,7 @@ class PrescribingPolicyService:
     def _aware(value: Any) -> datetime | None:
         if value is None:
             return None
-        if isinstance(value, str):
-            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+        return parse_utc(value) if isinstance(value, str) else as_utc(value)
 
     @staticmethod
     def _decimal(value: Any) -> Decimal | None:
@@ -509,6 +508,3 @@ class PrescribingPolicyService:
             return Decimal(str(value))
         except (InvalidOperation, ValueError):
             return None
-
-
-PrescriberPolicyService = PrescribingPolicyService

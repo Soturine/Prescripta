@@ -123,8 +123,8 @@ def _evaluate_audit_and_store(
     evaluation: ClinicalDecisionEvaluation,
     observations_evaluation: CDSObservationsEvaluation,
 ) -> CDSPrescriptionCheckResponse:
-    result = evaluation.legacy_result
-    audit = AuditService(db, auto_commit=False).record_action(
+    result = evaluation.result
+    audit = AuditService(db).record_action(
         user=current_user,
         action="cds.prescription_check",
         resource_type="cds",

@@ -98,7 +98,7 @@ def build_clinical_snapshot(
             "indication": prescription.indication,
         },
         "decision": decision.to_dict(),
-        "legacy_result": {
+        "result": {
             "status": result.status.value,
             "risk_level": result.risk_level.value,
             "recommendation": result.recommendation,

@@ -240,8 +240,7 @@ class MedicationCounselingSummaryModel(Base):
     source_name: Mapped[str] = mapped_column(String(160), nullable=False)
     source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     source_version: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    # Nulo nos resumos anteriores à 1.3.0.
-    source_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     validation_status: Mapped[str] = mapped_column(
         String(40), default="pending_review", nullable=False, index=True
     )
@@ -1004,12 +1003,8 @@ class PrescriptionAuditModel(Base):
     patient_id: Mapped[int | None] = mapped_column(ForeignKey("patients.id"), nullable=True)
     medication_id: Mapped[int | None] = mapped_column(ForeignKey("medications.id"), nullable=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
-    user_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    user_email: Mapped[str | None] = mapped_column(String(220), nullable=True)
     patient_name: Mapped[str] = mapped_column(String(160), nullable=False)
     medication_name: Mapped[str] = mapped_column(String(160), nullable=False)
-    dose_mg: Mapped[float | None] = mapped_column(Float, nullable=True)
-    frequency_per_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
     route: Mapped[str] = mapped_column(String(80), nullable=False)
     duration_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     indication: Mapped[str | None] = mapped_column(String(180), nullable=True)
@@ -1029,6 +1024,13 @@ class PrescriptionAuditModel(Base):
     hash_algorithm: Mapped[str | None] = mapped_column(String(80), nullable=True)
     snapshot_schema_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
     correlation_id: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    author: Mapped[UserModel | None] = relationship(viewonly=True)
+
+    @property
+    def user_name(self) -> str | None:
+        """Lido do cadastro: o registro guarda só o número de quem fez."""
+
+        return self.author.name if self.author else None
 
 
 class CDSIdempotencyModel(Base):
@@ -1093,8 +1095,6 @@ class AuditEventModel(Base):
     # Preenchida na gravação com a organização da sessão. Nula só em evento sem dono conhecido.
     institution_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
-    user_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    user_email: Mapped[str | None] = mapped_column(String(220), nullable=True)
     user_role: Mapped[str | None] = mapped_column(String(40), nullable=True)
     action: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     resource_type: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
@@ -1105,6 +1105,13 @@ class AuditEventModel(Base):
     risk_level: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
     status: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
     details: Mapped[dict] = mapped_column(JSON, default=dict)
+    author: Mapped[UserModel | None] = relationship(viewonly=True)
+
+    @property
+    def user_name(self) -> str | None:
+        """Lido do cadastro: o registro guarda só o número de quem fez."""
+
+        return self.author.name if self.author else None
 
 
 class GeneratedReportModel(Base):
@@ -1883,21 +1890,6 @@ class OutcomeDefinitionModel(Base):
     )
 
 
-class CovariateDefinitionModel(Base):
-    __tablename__ = "covariate_definitions"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    study_id: Mapped[str] = mapped_column(
-        ForeignKey("research_studies.id"), nullable=False, index=True
-    )
-    institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    name: Mapped[str] = mapped_column(String(220), nullable=False)
-    definition: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
-    definition_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    status: Mapped[str] = mapped_column(String(40), default="draft", nullable=False)
-    created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-
-
 class AnalysisPlanModel(Base):
     __tablename__ = "analysis_plans"
     __table_args__ = (UniqueConstraint("study_id", "version"),)
@@ -1912,8 +1904,8 @@ class AnalysisPlanModel(Base):
     comparator_cohort_run_id: Mapped[str | None] = mapped_column(
         ForeignKey("cohort_runs.id"), index=True
     )
-    data_quality_run_id: Mapped[str | None] = mapped_column(
-        ForeignKey("data_quality_runs.id"), index=True
+    data_quality_run_id: Mapped[str] = mapped_column(
+        ForeignKey("data_quality_runs.id"), nullable=False, index=True
     )
     objectives: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     variables: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
@@ -2013,8 +2005,8 @@ class ResearchAnalysisRunModel(Base):
     cohort_run_id: Mapped[str] = mapped_column(
         ForeignKey("cohort_runs.id"), nullable=False, index=True
     )
-    data_quality_run_id: Mapped[str | None] = mapped_column(
-        ForeignKey("data_quality_runs.id"), index=True
+    data_quality_run_id: Mapped[str] = mapped_column(
+        ForeignKey("data_quality_runs.id"), nullable=False, index=True
     )
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     data_snapshot_marker: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -2109,16 +2101,13 @@ class DataQualityRunModel(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    study_id: Mapped[str | None] = mapped_column(ForeignKey("research_studies.id"), index=True)
-    cohort_run_id: Mapped[str | None] = mapped_column(ForeignKey("cohort_runs.id"), index=True)
-    data_snapshot_marker: Mapped[str | None] = mapped_column(String(160), index=True)
-    data_snapshot_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+    study_id: Mapped[str] = mapped_column(ForeignKey("research_studies.id"), index=True)
+    cohort_run_id: Mapped[str] = mapped_column(ForeignKey("cohort_runs.id"), index=True)
+    data_snapshot_marker: Mapped[str] = mapped_column(String(160), index=True)
+    data_snapshot_hash: Mapped[str] = mapped_column(String(64), index=True)
     terminology_snapshot: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     ruleset_version: Mapped[str] = mapped_column(
         String(80), default="prescripta-data-quality-v3", nullable=False
-    )
-    scope_status: Mapped[str] = mapped_column(
-        String(40), default="legacy_unscoped", nullable=False, index=True
     )
     status: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
     summary: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
@@ -2134,7 +2123,7 @@ class DataQualityFindingModel(Base):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    run_id: Mapped[str | None] = mapped_column(ForeignKey("data_quality_runs.id"), index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("data_quality_runs.id"), index=True)
     institution_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     rule: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     severity: Mapped[str] = mapped_column(String(30), nullable=False, index=True)

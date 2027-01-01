@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from app.schemas.research_v092_schema import (
+from app.schemas.research_comparison_schema import (
     ComparativeAnalysisRequest,
     IPTWConfig,
     PSMConfig,

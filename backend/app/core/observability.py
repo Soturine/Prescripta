@@ -10,7 +10,9 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import Request, Response
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 request_id_context: ContextVar[str | None] = ContextVar("request_id", default=None)
 _SAFE_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
@@ -58,6 +60,32 @@ class SafeObservabilityMiddleware(BaseHTTPMiddleware):
                 )
             )
             request_id_context.reset(token)
+
+
+class ReadableErrorMiddleware:
+    """Responde ao erro inesperado por dentro do CORS, senão o navegador só vê "falha de rede".
+
+    O erro segue adiante: o servidor continua a registrá-lo.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        started = False
+
+        async def watch(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, watch)
+        except Exception:
+            if scope["type"] == "http" and not started:
+                detail = {"code": "internal_error", "message": "Erro inesperado no servidor."}
+                await JSONResponse({"detail": detail}, status_code=500)(scope, receive, send)
+            raise
 
 
 def metrics_snapshot() -> dict:

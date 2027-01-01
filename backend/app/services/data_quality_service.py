@@ -19,6 +19,7 @@ from app.database.models import (
     UserModel,
 )
 from app.domain.dose import parse_unit
+from app.domain.instant import as_utc, parse_utc
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
 
@@ -60,7 +61,6 @@ class DataQualityService:
             data_snapshot_hash=snapshot.snapshot_hash,
             terminology_snapshot=terminology_snapshot,
             ruleset_version=ruleset_version,
-            scope_status="scoped",
             status="running",
             summary={},
             content_hash=canonical_sha256({"status": "running"}),
@@ -83,7 +83,7 @@ class DataQualityService:
         )
         medication_starts: dict[tuple[int, str], datetime] = {}
         for item in events:
-            occurred = self._aware(item.event_date or item.created_at)
+            occurred = as_utc(item.event_date or item.created_at)
             payload = item.payload or {}
             if occurred > now + timedelta(days=1):
                 candidates.append(
@@ -175,8 +175,6 @@ class DataQualityService:
         for criterion in criteria:
             if criterion.criterion in {
                 "condition",
-                "medication_exposure",
-                "measurement_exists",
                 "procedure",
             }:
                 concept = (
@@ -281,131 +279,11 @@ class DataQualityService:
             "data_snapshot_hash": run.data_snapshot_hash,
             "terminology_snapshot": run.terminology_snapshot,
             "ruleset_version": run.ruleset_version,
-            "scope_status": run.scope_status,
             "status": run.status,
             "summary": summary,
             "content_hash": run.content_hash,
             "executed_by_user_id": run.executed_by_user_id,
             "executed_at": run.executed_at,
-            **{key: summary[key] for key in ("findings_created", "findings_open", "by_rule")},
-        }
-
-    def run_legacy_timeline(self, actor: UserModel) -> dict:
-        """Compatibility-only timeline checks; never eligible as an analysis gate."""
-        now = datetime.now(UTC)
-        ruleset_version = "prescripta-data-quality-v2-legacy"
-        run = DataQualityRunModel(
-            institution_id=actor.institution_id,
-            study_id=None,
-            cohort_run_id=None,
-            data_snapshot_marker=None,
-            data_snapshot_hash=None,
-            terminology_snapshot={},
-            ruleset_version=ruleset_version,
-            scope_status="legacy_unscoped",
-            status="running",
-            summary={},
-            content_hash=canonical_sha256({"status": "running", "scope": "legacy_unscoped"}),
-            executed_by_user_id=actor.id,
-            executed_at=now,
-        )
-        self.db.add(run)
-        self.db.flush()
-        candidates: list[dict] = []
-        events = list(
-            self.db.scalars(
-                select(PatientClinicalTimelineEventModel).where(
-                    PatientClinicalTimelineEventModel.institution_id == actor.institution_id
-                )
-            )
-        )
-        for item in events:
-            occurred = self._aware(item.event_date or item.created_at)
-            payload = item.payload or {}
-            if occurred > now + timedelta(days=1):
-                candidates.append(
-                    self._candidate(
-                        "impossible_future_date", "high", "patient_timeline_event",
-                        item.id, "event_date", "Evento possui data futura impossível.",
-                    )
-                )
-            for field in ("dose", "quantity", "amount"):
-                value = payload.get(field)
-                if isinstance(value, (int, float)) and value <= 0:
-                    candidates.append(
-                        self._candidate(
-                            "non_positive_quantity", "high", "patient_timeline_event",
-                            item.id,
-                            f"payload.{field}",
-                            "Dose ou quantidade deve ser maior que zero.",
-                        )
-                    )
-            unit = payload.get("unit")
-            if unit and parse_unit(str(unit)) is None:
-                candidates.append(
-                    self._candidate(
-                        "unknown_unit", "high", "patient_timeline_event",
-                        item.id, "payload.unit", "Unidade não reconhecida.",
-                    )
-                )
-            if item.concept_code and not item.concept_system:
-                candidates.append(
-                    self._candidate(
-                        "orphan_concept", "moderate", "patient_timeline_event",
-                        item.id, "concept_system", "Código sem sistema terminológico explícito.",
-                    )
-                )
-        for candidate in candidates:
-            self.db.add(
-                DataQualityFindingModel(
-                    run_id=run.id,
-                    institution_id=actor.institution_id,
-                    detected_at=now,
-                    status="open",
-                    **candidate,
-                )
-            )
-        self.db.flush()
-        by_rule = dict(Counter(item["rule"] for item in candidates))
-        summary = {
-            "findings_created": len(candidates),
-            "findings_open": len(candidates),
-            "by_rule": by_rule,
-            "by_severity": dict(Counter(item["severity"] for item in candidates)),
-            "dimensions": {},
-            "analysis_blocked": False,
-            "analysis_eligible": False,
-            "legacy_unscoped": True,
-        }
-        run.status = "completed"
-        run.summary = summary
-        run.content_hash = canonical_sha256(
-            {"institution_id": actor.institution_id, "ruleset": ruleset_version, "summary": summary}
-        )
-        self.db.flush()
-        AuditService(self.db).record_action(
-            user=actor,
-            action="data_quality.run_legacy",
-            resource_type="institution",
-            resource_id=actor.institution_id,
-            status="completed",
-            details={"scope_status": "legacy_unscoped", "findings_created": len(candidates)},
-        )
-        return {
-            "id": run.id,
-            "institution_id": run.institution_id,
-            "study_id": None,
-            "cohort_run_id": None,
-            "data_snapshot_marker": None,
-            "data_snapshot_hash": None,
-            "terminology_snapshot": {},
-            "ruleset_version": ruleset_version,
-            "scope_status": "legacy_unscoped",
-            "status": "completed",
-            "summary": summary,
-            "content_hash": run.content_hash,
-            "executed_by_user_id": actor.id,
-            "executed_at": now,
             **{key: summary[key] for key in ("findings_created", "findings_open", "by_rule")},
         }
 
@@ -467,7 +345,7 @@ class DataQualityService:
                 raise ValueError("Execução de coorte não pertence ao estudo informado.")
             return run
         if not study_id:
-            raise ValueError("Data Quality v0.9.1 exige study_id e cohort_run_id explícitos.")
+            raise ValueError("A verificação exige study_id e cohort_run_id explícitos.")
         runs = list(
             self.db.scalars(
                 select(CohortRunModel).where(
@@ -508,11 +386,7 @@ class DataQualityService:
         if not value:
             return None
         try:
-            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            return parse_utc(str(value))
         except ValueError:
             return None
-        return DataQualityService._aware(parsed)
 
-    @staticmethod
-    def _aware(value: datetime) -> datetime:
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)

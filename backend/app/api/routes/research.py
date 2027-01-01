@@ -6,6 +6,15 @@ from app.core.auth import require_any_capability
 from app.database.models import UserModel
 from app.database.session import DbSession
 from app.domain.user import Capability
+from app.schemas.research_comparison_schema import (
+    ComparativeAnalysisRead,
+    ComparativeAnalysisRequest,
+    MedicationSafetyResearchDraftCreate,
+    MedicationSafetyResearchDraftRead,
+    ResearchQueryExecuteRequest,
+    ResearchQueryPreviewRead,
+    ResearchQueryPreviewRequest,
+)
 from app.schemas.research_schema import (
     AnalysisPlanCreate,
     AnalysisPlanRead,
@@ -33,16 +42,8 @@ from app.schemas.research_schema import (
     StudyProtocolVersionRead,
     StudyWorkspaceRead,
 )
-from app.schemas.research_v092_schema import (
-    ComparativeAnalysisRead,
-    ComparativeAnalysisRequest,
-    MedicationSafetyResearchDraftCreate,
-    MedicationSafetyResearchDraftRead,
-    ResearchQueryExecuteRequest,
-    ResearchQueryPreviewRead,
-    ResearchQueryPreviewRequest,
-)
 from app.services.research_analysis_service import ResearchAnalysisService
+from app.services.research_comparison_service import ResearchComparisonService
 from app.services.research_query_service import ResearchQueryPolicyError, ResearchQueryService
 from app.services.research_service import (
     ResearchConflict,
@@ -50,7 +51,6 @@ from app.services.research_service import (
     ResearchNotFound,
     ResearchService,
 )
-from app.services.research_v092_service import ResearchV092Service
 
 router = APIRouter(prefix="/research", tags=["research"])
 StudyReader = Annotated[
@@ -523,7 +523,7 @@ def execute_comparison(
     current_user: AnalysisExecutor,
 ) -> ComparativeAnalysisRead:
     try:
-        return ResearchV092Service(db).execute_comparison(study_id, payload, current_user)
+        return ResearchComparisonService(db).execute_comparison(study_id, payload, current_user)
     except ResearchError as exc:
         raise _research_http_error(exc) from exc
 
@@ -538,7 +538,7 @@ def list_comparisons(
     current_user: AnalysisReader,
 ) -> list[ComparativeAnalysisRead]:
     try:
-        return ResearchV092Service(db).list_comparisons(study_id, current_user)
+        return ResearchComparisonService(db).list_comparisons(study_id, current_user)
     except ResearchError as exc:
         raise _research_http_error(exc) from exc
 
@@ -550,7 +550,7 @@ def comparison_detail(
     current_user: AnalysisReader,
 ) -> ComparativeAnalysisRead:
     try:
-        return ResearchV092Service(db).comparison(comparison_id, current_user)
+        return ResearchComparisonService(db).comparison(comparison_id, current_user)
     except ResearchError as exc:
         raise _research_http_error(exc) from exc
 
@@ -566,7 +566,7 @@ def export_comparison_package(
     current_user: PackageExporter,
 ) -> ResearchPackageRead:
     try:
-        return ResearchV092Service(db).export_comparison_package(comparison_id, current_user)
+        return ResearchComparisonService(db).export_comparison_package(comparison_id, current_user)
     except ResearchError as exc:
         raise _research_http_error(exc) from exc
 
@@ -583,7 +583,7 @@ def explore_medication_safety_in_research(
     current_user: StudyWriter,
 ) -> MedicationSafetyResearchDraftRead:
     try:
-        return ResearchV092Service(db).explore_medication_safety(
+        return ResearchComparisonService(db).explore_medication_safety(
             study_id, payload, current_user
         )
     except ResearchError as exc:

@@ -54,6 +54,7 @@ from app.api.routes import (
 from app.core.auth import require_capabilities, require_module
 from app.core.config import is_local_environment, settings, validate_runtime_settings
 from app.core.observability import (
+    ReadableErrorMiddleware,
     SafeObservabilityMiddleware,
     metrics_snapshot,
     prometheus_text,
@@ -115,6 +116,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# A última registrada fica por fora: o erro precisa sair por dentro do CORS.
+app.add_middleware(ReadableErrorMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

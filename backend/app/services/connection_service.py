@@ -12,10 +12,11 @@ from app.database.connection_models import ApiConnectionModel
 from app.database.models import UserModel
 from app.database.tenancy import act_for_institution, declare
 from app.domain.connection import NEEDS, ConnectionProblem, ConnectionScope, ConnectionStatus
+from app.domain.instant import as_utc
 from app.domain.user import Capability
 from app.schemas.connection_schema import ConnectionIssued, ConnectionRead, ConnectionRequest
 from app.services.audit_service import AuditService
-from app.services.organization_service import as_utc, digest
+from app.services.organization_service import digest
 
 PREFIX = "pcx_"
 # Evita uma gravação por leitura.

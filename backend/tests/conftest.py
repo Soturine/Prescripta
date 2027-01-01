@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 from collections.abc import Callable, Generator
 from pathlib import Path
@@ -6,18 +7,19 @@ from pathlib import Path
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.cli.database import ensure_runtime_role
 from app.core.security import hash_password
-from app.database.models import IdentityModel, InstitutionModel, UserModel
+from app.database.models import AuditEventModel, IdentityModel, InstitutionModel, UserModel
 from app.database.session import (
     Base,
     build_engine,
     finish_denied_request,
     get_db,
+    keep_time_zones,
     reserve_sqlite_writer,
 )
 from app.domain.user import ROLE_PROFESSION, Capability, UserRole, capability_values
@@ -28,10 +30,12 @@ from app.repositories.user_repository import UserRepository
 # PostgreSQL descartável (as tabelas são recriadas a cada teste). Padrão: SQLite em memória.
 _TEST_DATABASE_URL = os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "sqlite://")
 engine = (
-    create_engine(
-        _TEST_DATABASE_URL,
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
+    keep_time_zones(
+        create_engine(
+            _TEST_DATABASE_URL,
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
     )
     if _TEST_DATABASE_URL.startswith("sqlite")
     else create_engine(_TEST_DATABASE_URL)
@@ -80,7 +84,7 @@ def _migration(name: str):
     return module
 
 
-schema = _migration("3a4b5c6d7e8f_schema")
+schema = _migration("a20000000000_schema")
 # Migração nova que criar tabela de uma organização entra aqui.
 ROW_SECURITY = (schema,)
 
@@ -162,6 +166,34 @@ def concurrent_database(tmp_path) -> Generator[None, None, None]:
     yield
     TestingSessionLocal.configure(bind=engine, expire_on_commit=True)
     file_engine.dispose()
+
+
+CATALOG = json.loads(
+    (Path(__file__).parents[2] / "frontend/src/i18n/locales/pt-BR.json").read_text("utf-8")
+)
+
+
+@pytest.fixture(autouse=True)
+def audited_codes_have_a_label() -> Generator[None, None, None]:
+    """Todo código gravado na auditoria precisa de texto na tela."""
+
+    unknown: set[str] = set()
+
+    def watch(_mapper: object, _connection: object, item: AuditEventModel) -> None:
+        for name, labels in (
+            ("action", "auditActions"),
+            ("resource_type", "auditResources"),
+            ("status", "status"),
+            ("risk_level", "risk"),
+        ):
+            code = getattr(item, name)
+            if code and code.replace(".", "_") not in CATALOG[labels]:
+                unknown.add(f"{labels}.{code}")
+
+    event.listen(AuditEventModel, "before_insert", watch)
+    yield
+    event.remove(AuditEventModel, "before_insert", watch)
+    assert not unknown, f"sem texto em pt-BR.json: {sorted(unknown)}"
 
 
 @pytest.fixture

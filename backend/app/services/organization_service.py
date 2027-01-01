@@ -26,6 +26,7 @@ from app.database.models import (
 from app.database.tenancy import act_for_institution, acting_for, declare
 from app.domain.billing import LIVE
 from app.domain.country import profile_of
+from app.domain.instant import as_utc
 from app.domain.organization import (
     PLANS,
     TRANSITIONS,
@@ -57,10 +58,6 @@ def operates_platform(institution_id: str) -> bool:
 
     platform = settings.platform_institution_id.strip()
     return bool(platform) and institution_id == platform
-
-
-def as_utc(value: datetime) -> datetime:
-    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
 
 
 def digest(token: str) -> str:

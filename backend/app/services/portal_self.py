@@ -16,7 +16,8 @@ from app.database.clinic_models import (
 from app.database.models import InstitutionModel
 from app.database.portal_models import PortalAccountModel, PortalSessionModel
 from app.domain.clinic import RESCHEDULABLE, AppointmentStatus, zone
-from app.domain.portal import OPEN_REQUESTS, PortalError, Scope, as_utc
+from app.domain.instant import as_utc
+from app.domain.portal import OPEN_REQUESTS, PortalError, Scope
 from app.schemas.clinic_schema import AppointmentTransition
 from app.schemas.portal_schema import PortalBooking
 from app.services.clinic_service import MAX_SLOTS, ClinicService

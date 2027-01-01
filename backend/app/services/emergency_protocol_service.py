@@ -42,7 +42,7 @@ PROTOCOL_EDUCATIONAL_NOTICE = (
 )
 
 
-PROTOCOL_LIBRARY_VERSION = "v0.8.3-demo-curated"
+PROTOCOL_LIBRARY_VERSION = "demo-curated"
 
 
 class ProtocolNotFoundError(ValueError):

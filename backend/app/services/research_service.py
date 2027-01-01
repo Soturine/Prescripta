@@ -765,7 +765,6 @@ class ResearchService:
                 DataQualityRunModel.institution_id == actor.institution_id,
                 DataQualityRunModel.study_id == study.id,
                 DataQualityRunModel.cohort_run_id == (runs[0].id if runs else None),
-                DataQualityRunModel.scope_status == "scoped",
             )
             .order_by(DataQualityRunModel.executed_at.desc())
         )
@@ -821,7 +820,6 @@ class ResearchService:
                     "data_snapshot_marker": latest_dq.data_snapshot_marker,
                     "data_snapshot_hash": latest_dq.data_snapshot_hash,
                     "ruleset_version": latest_dq.ruleset_version,
-                    "scope_status": latest_dq.scope_status,
                     "content_hash": latest_dq.content_hash,
                 }
                 if latest_dq

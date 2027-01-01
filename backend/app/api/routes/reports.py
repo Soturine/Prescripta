@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from app.api.pagination import PageParams
 from app.core.auth import require_capabilities
@@ -14,6 +13,7 @@ from app.reports.audit import decision_timeline, evidence_view
 from app.reports.schemas import GeneratedReportRead, ReportMode, ReportPreview
 from app.reports.service import ReportNotFoundError, ReportService
 from app.repositories.audit_repository import AuditRepository
+from app.schemas.audit_schema import AuditFilters
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 ReportReader = Annotated[
@@ -180,51 +180,12 @@ def audit_report_pdf(
     request: Request,
     db: DbSession,
     current_user: AuditReportManager,
-    user: str | None = None,
-    patient: str | None = None,
-    medication: str | None = None,
-    protocol: str | None = None,
-    protocol_category: str | None = None,
-    protocol_severity: str | None = None,
-    protocol_version: str | None = None,
-    execution: str | None = None,
-    report_type: str | None = None,
-    risk_level: str | None = None,
-    status_filter: str | None = Query(default=None, alias="status"),
-    ai_provider: str | None = None,
-    ai_model: str | None = None,
-    source: str | None = None,
-    jurisdiction: str | None = None,
-    action: str | None = None,
-    date_from: datetime | None = None,
-    date_to: datetime | None = None,
-    text: str | None = None,
+    filters: Annotated[AuditFilters, Depends()],
 ) -> Response:
-    filters = _audit_filters(
-        user=user,
-        patient=patient,
-        medication=medication,
-        protocol=protocol,
-        protocol_category=protocol_category,
-        protocol_severity=protocol_severity,
-        protocol_version=protocol_version,
-        execution=execution,
-        report_type=report_type,
-        risk_level=risk_level,
-        status=status_filter,
-        ai_provider=ai_provider,
-        ai_model=ai_model,
-        source=source,
-        jurisdiction=jurisdiction,
-        action=action,
-        date_from=date_from,
-        date_to=date_to,
-        text=text,
-    )
-    events, manifest = AuditRepository(db).list_all_filtered(**filters)
+    events, manifest = AuditRepository(db).list_all_filtered(**filters.used())
     content, report = ReportService(db).generate_audit_pdf(
         events,
-        filters=filters,
+        filters=filters.written(),
         manifest=manifest,
         issue=request.method == "POST",
         user=current_user,
@@ -249,7 +210,3 @@ def _pdf_response(content: bytes, filename: str) -> Response:
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
-
-
-def _audit_filters(**kwargs) -> dict:
-    return {key: value for key, value in kwargs.items() if value is not None}

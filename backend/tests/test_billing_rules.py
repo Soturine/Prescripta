@@ -16,9 +16,7 @@ from app.domain.billing import (
     access_until,
     next_period,
     prorated,
-    read_asaas,
     read_stripe,
-    signed_by_asaas,
     signed_by_stripe,
     stripe_signature,
 )
@@ -76,29 +74,15 @@ def test_two_moments_in_one_header_are_refused() -> None:
 
 def test_without_a_secret_nothing_is_accepted() -> None:
     assert not signed_by_stripe(_header(secret=""), BODY, "", NOW)
-    assert not signed_by_asaas("", "")
-
-
-def test_the_asaas_token_is_compared_whole() -> None:
-    assert signed_by_asaas(SHARED, SHARED)
-    assert not signed_by_asaas(SHARED[:-1], SHARED)
-    assert not signed_by_asaas("é", SHARED)
 
 
 def test_a_notice_only_says_which_subscription_to_look_up() -> None:
     assert read_stripe(BODY) == Notice("evt_1", "customer.subscription.updated", "sub_1")
-    paid = {"id": "evt_2", "event": "PAYMENT_RECEIVED", "payment": {"subscription": "sub_2"}}
-    assert read_asaas(json.dumps(paid).encode()) == Notice("evt_2", "PAYMENT_RECEIVED", "sub_2")
-    changed = {"id": "evt_3", "event": "SUBSCRIPTION_UPDATED",
-               "subscription": {"id": "sub_3", "status": "ACTIVE"}}  # fmt: skip
-    assert read_asaas(json.dumps(changed).encode()).subscription_ref == "sub_3"
 
 
 def test_a_notice_about_something_else_points_to_nothing() -> None:
     other = {"id": "evt_4", "type": "invoice.paid", "data": {"object": {"object": "invoice"}}}
     assert read_stripe(json.dumps(other).encode()).subscription_ref is None
-    loose = {"id": "evt_5", "event": "PAYMENT_CREATED", "payment": {"id": "pay_1"}}
-    assert read_asaas(json.dumps(loose).encode()).subscription_ref is None
 
 
 def test_the_longest_name_that_fits_is_read_whole() -> None:

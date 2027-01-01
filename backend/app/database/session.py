@@ -1,13 +1,47 @@
 from collections.abc import Generator
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import Connection, Engine, create_engine, event, inspect
+from sqlalchemy import Connection, DateTime, Engine, create_engine, event, inspect
+from sqlalchemy.dialects.sqlite import DATETIME
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 from app.core.config import is_local_environment, settings
+
+
+class SqliteInstant(DATETIME):
+    """O SQLite guarda a hora como texto e perde o fuso: grava sempre em UTC e devolve em UTC."""
+
+    cache_ok = True
+
+    def bind_processor(self, dialect):
+        store = super().bind_processor(dialect)
+
+        def process(value: datetime | None) -> str | None:
+            if value is not None and value.tzinfo is not None:
+                value = value.astimezone(UTC)
+            return store(value)
+
+        return process
+
+    def result_processor(self, dialect, coltype):
+        load = super().result_processor(dialect, coltype)
+
+        def process(value: str | None) -> datetime | None:
+            moment = load(value)
+            return moment if moment is None else moment.replace(tzinfo=UTC)
+
+        return process if self.timezone else load
+
+
+def keep_time_zones(engine: Engine) -> Engine:
+    """Um relógio só para toda a aplicação, igual ao do PostgreSQL."""
+
+    engine.dialect.colspecs = {**engine.dialect.colspecs, DateTime: SqliteInstant}
+    return engine
 
 
 def build_engine(url: str) -> Engine:
@@ -15,7 +49,9 @@ def build_engine(url: str) -> Engine:
 
     if not url.startswith("sqlite"):
         return create_engine(url)
-    built = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    built = keep_time_zones(
+        create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    )
 
     @event.listens_for(built, "connect")
     def manual_transactions(dbapi_connection, _record) -> None:

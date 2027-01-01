@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import re
 from datetime import UTC, datetime
 from typing import Any
@@ -117,16 +116,11 @@ class PatientHistoryService:
         user: UserModel,
     ) -> PatientClinicalDocumentModel:
         raw_text = payload.raw_text or ""
-        # O hash antigo dependia da ordem das chaves; continua sendo consultado para não duplicar
-        # documentos já gravados.
-        legacy_hash = hashlib.sha256(
-            (raw_text + repr(payload.structured_payload)).encode("utf-8")
-        ).hexdigest()
         file_hash = canonical_sha256(
-            {"v": 2, "text": raw_text, "structured": json_compatible(payload.structured_payload)}
+            {"text": raw_text, "structured": json_compatible(payload.structured_payload)}
         )
         return self._store_document(
-            patient, payload, user, raw_text=raw_text, hashes=(file_hash, legacy_hash)
+            patient, payload, user, raw_text=raw_text, file_hash=file_hash
         )
 
     def upload_document(
@@ -149,7 +143,7 @@ class PatientHistoryService:
             ),
             user,
             raw_text=ingested.text,
-            hashes=(ingested.sha256,),
+            file_hash=ingested.sha256,
         )
         document.file = PatientDocumentFileModel(
             document_id=document.id,
@@ -171,15 +165,14 @@ class PatientHistoryService:
         user: UserModel,
         *,
         raw_text: str,
-        hashes: tuple[str, ...],
+        file_hash: str,
     ) -> PatientClinicalDocumentModel:
         # Serializa envios simultâneos do mesmo arquivo para o mesmo paciente.
         self.db.refresh(patient, with_for_update=True)
-        file_hash = hashes[0]
         duplicate = self.db.scalar(
             select(PatientClinicalDocumentModel.id).where(
                 PatientClinicalDocumentModel.patient_id == patient.id,
-                PatientClinicalDocumentModel.file_hash.in_(hashes),
+                PatientClinicalDocumentModel.file_hash == file_hash,
                 PatientClinicalDocumentModel.document_type == payload.document_type,
                 PatientClinicalDocumentModel.document_date == payload.document_date
                 if payload.document_date is not None
@@ -897,10 +890,8 @@ class PatientHistoryService:
     def _reviewed_summary(document: PatientClinicalDocumentModel) -> str:
         """Omite o resumo derivado do texto bruto: ele não passou pela revisão por item."""
 
-        raw = document.raw_text or ""
-        # Versões anteriores gravavam os primeiros caracteres sem juntar as linhas.
-        automatic = {raw[:240], " ".join(raw.split())[:240]} - {""}
-        return "" if document.summary in automatic else document.summary
+        automatic = " ".join((document.raw_text or "").split())[:240]
+        return "" if document.summary == automatic else document.summary
 
     def _merge_reviewed_entities(
         self,

@@ -85,7 +85,7 @@ class Medication:
     policy_strength: str = "warning_only"
     policy_validation_status: str = "pending_review"
     policy_source_refs: list[str] | None = None
-    policy_version: str = "v0.8.5-demo"
+    policy_version: str = "demo"
     source_version: str | None = None
     institution_id: str | None = None
     policy_effective_from: Any | None = None
@@ -171,7 +171,7 @@ class Medication:
             policy_strength=getattr(record, "policy_strength", "warning_only"),
             policy_validation_status=getattr(record, "policy_validation_status", "pending_review"),
             policy_source_refs=list(getattr(record, "policy_source_refs", []) or []),
-            policy_version=getattr(record, "policy_version", "v0.8.5-demo"),
+            policy_version=getattr(record, "policy_version", "demo"),
             source_version=getattr(record, "source_version", None),
             institution_id=getattr(record, "institution_id", None),
             policy_effective_from=getattr(record, "policy_effective_from", None),

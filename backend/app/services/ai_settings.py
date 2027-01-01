@@ -26,6 +26,7 @@ from app.database.models import (
     UserModel,
 )
 from app.database.tenancy import declared
+from app.domain.instant import as_utc
 from app.domain.organization import Module, effective_modules
 from app.schemas.ai_settings_schema import (
     AIConnectionTestRequest,
@@ -783,9 +784,7 @@ class AISettingsService:
         row = self.db.get(AIProviderRuntimeStateModel, provider)
         if row is None:
             return {"failure_count": 0, "degraded_until": None}
-        degraded_until = row.degraded_until
-        if degraded_until is not None and degraded_until.tzinfo is None:
-            degraded_until = degraded_until.replace(tzinfo=UTC)
+        degraded_until = row.degraded_until and as_utc(row.degraded_until)
         if degraded_until is not None and degraded_until <= datetime.now(UTC):
             row.failure_count = 0
             row.degraded_until = None
@@ -1107,8 +1106,6 @@ class AISettingsService:
         self.db.add(
             AuditEventModel(
                 user_id=None,
-                user_name=None,
-                user_email=None,
                 user_role=None,
                 action="ai_provider.outbound_call",
                 resource_type="ai_provider",
@@ -1156,9 +1153,7 @@ class AISettingsService:
         )
 
     def _cache_is_fresh(self, models: list[AIProviderModelCacheModel]) -> bool:
-        latest = max(model.refreshed_at for model in models)
-        if latest.tzinfo is None:
-            latest = latest.replace(tzinfo=UTC)
+        latest = max(as_utc(model.refreshed_at) for model in models)
         return datetime.now(UTC) - latest <= MODEL_CACHE_TTL
 
     def _upsert_model(
@@ -1264,8 +1259,6 @@ class AISettingsService:
         self.db.add(
             AuditEventModel(
                 user_id=user.id,
-                user_name=user.name,
-                user_email=user.email,
                 user_role=user.role,
                 action=f"ai_configuration.{action}",
                 resource_type="ai_settings",
@@ -1301,10 +1294,6 @@ class AISettingsService:
 
     def _normalize_provider(self, provider: str | None) -> str:
         normalized = (provider or "fallback").strip().lower()
-        if normalized in {"gpt", "openai"}:
-            normalized = "openai"
-        if normalized in {"llama", "local"}:
-            normalized = "ollama"
         if normalized not in PROVIDER_CATALOG:
             raise AIConfigurationError("Provider de IA não suportado.")
         return normalized

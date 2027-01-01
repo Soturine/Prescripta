@@ -363,7 +363,7 @@ class DcbRegistry:
         return {row.number: (row.name, row.cas) for row in rows}
 
     def _audit(self, action: str, release: DcbReleaseModel, details: dict) -> None:
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=None,
             action=action,
             resource_type="dcb_release",

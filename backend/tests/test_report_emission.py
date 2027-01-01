@@ -11,7 +11,7 @@ from app.reports.csv_exporter import export_csv_bytes
 from app.repositories.patient_repository import PatientRepository
 from app.services.ai_settings import AISettingsService
 from app.services.patient_history_service import MAX_HISTORY, PatientHistoryService
-from tests.test_reports_exports_audit_v080 import _admin_headers, _checked_prescription
+from tests.test_reports_exports_audit import _admin_headers, _checked_prescription
 
 NARRATIVE = {
     "executive_summary": "Resumo composto pelo modelo.",

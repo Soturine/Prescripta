@@ -1,4 +1,4 @@
-"""Report engine package for Prescripta v0.8.1."""
+"""Report engine package."""
 
 from app.reports.schemas import (
     PRESCRIPTA_VERSION,

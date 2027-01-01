@@ -81,7 +81,7 @@ const migratedFiles = [
   "frontend/src/components/research/AttritionFlow.tsx",
   "frontend/src/components/research/CohortBuilder.tsx",
   "frontend/src/components/research/PopulationAnalytics.tsx",
-  "frontend/src/components/research/ResearchV092Panel.tsx",
+  "frontend/src/components/research/ComparativeResearchPanel.tsx",
   "frontend/src/components/research/TerminologyOmopPanel.tsx",
   "frontend/src/pages/AccessDenied.tsx",
   "frontend/src/pages/AISettings.tsx",

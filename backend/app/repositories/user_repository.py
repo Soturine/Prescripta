@@ -106,9 +106,3 @@ class UserRepository:
         self.db.flush()
         self.db.refresh(user)
         return user
-
-    def set_role(self, user: UserModel, role: str) -> UserModel:
-        user.role = role
-        self.db.flush()
-        self.db.refresh(user)
-        return user

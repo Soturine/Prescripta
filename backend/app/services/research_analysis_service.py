@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.version import ANALYSIS_PACKAGE, APP_VERSION, COMPARISON_PACKAGE
 from app.database.models import (
     AnalysisPlanModel,
     AnalysisPlanOutcomeModel,
@@ -360,11 +361,7 @@ class ResearchAnalysisService:
                 ResearchSnapshotModel.cohort_run_id == cohort_run.id
             )
         )
-        dq_run = (
-            self.db.get(DataQualityRunModel, run.data_quality_run_id)
-            if run.data_quality_run_id
-            else None
-        )
+        dq_run = self.db.get(DataQualityRunModel, run.data_quality_run_id)
         outcome_bindings = list(
             self.db.scalars(
                 select(AnalysisRunOutcomeModel)
@@ -456,11 +453,6 @@ class ResearchAnalysisService:
             "results.json": run.results,
             "data-quality-summary.json": (
                 {**self._dq_ref(dq_run), "summary": dq_run.summary}
-                if dq_run
-                else {
-                    "status": "legacy_unscoped",
-                    "reason": "Run histórico sem vínculo de Data Quality; nenhum run foi inferido.",
-                }
             ),
             "provenance.json": run.provenance,
             "sources.json": {
@@ -495,7 +487,7 @@ class ResearchAnalysisService:
             },
             "terminology.json": {
                 "status": "not_used",
-                "reason": "Este run histórico não vinculou releases governadas de terminology.",
+                "reason": "Este run não vinculou releases governadas de terminology.",
                 "release_refs": [],
             },
             "mapping-refs.json": {
@@ -515,8 +507,8 @@ class ResearchAnalysisService:
         }
         file_hashes = {name: canonical_sha256(content) for name, content in files.items()}
         manifest = {
-            "schema_version": "prescripta-research-package-v2",
-            "prescripta_version": "0.9.1",
+            "schema_version": ANALYSIS_PACKAGE,
+            "prescripta_version": APP_VERSION,
             "analysis_run_id": run.id,
             "analysis_content_hash": run.content_hash,
             "aggregate_only": True,
@@ -536,7 +528,7 @@ class ResearchAnalysisService:
                 "version": plan.version,
                 "hash": plan.definition_hash,
             },
-            "data_quality_run": self._dq_ref(dq_run) if dq_run else None,
+            "data_quality_run": self._dq_ref(dq_run),
             "terminology_release_refs": [],
             "mapping_hashes": [],
             "adapter_versions": {"research": "prescripta-descriptive-analytics-v1"},
@@ -579,11 +571,7 @@ class ResearchAnalysisService:
         if package is None or package.institution_id != actor.institution_id:
             raise ResearchNotFound("Research Package não encontrado.")
         manifest = package.manifest or {}
-        if manifest.get("schema_version") not in {
-            "prescripta-research-package-v1",
-            "prescripta-research-package-v2",
-            "prescripta-research-package-v3",
-        }:
+        if manifest.get("schema_version") not in {ANALYSIS_PACKAGE, COMPARISON_PACKAGE}:
             return {"valid": False, "errors": ["unknown_schema"]}
         expected = manifest.get("files", {})
         actual = {name: canonical_sha256(content) for name, content in package.files.items()}
@@ -601,7 +589,7 @@ class ResearchAnalysisService:
         )
         if calculated_package_hash != package.content_hash:
             errors.append("package_hash_mismatch")
-        if manifest.get("schema_version") == "prescripta-research-package-v3":
+        if manifest.get("schema_version") == COMPARISON_PACKAGE:
             if manifest.get("comparison_run_id") != package.comparison_run_id:
                 errors.append("comparison_lineage_mismatch")
         elif manifest.get("analysis_run_id") != package.analysis_run_id:
@@ -780,7 +768,6 @@ class ResearchAnalysisService:
                         DataQualityRunModel.data_snapshot_marker
                         == cohort_run.data_snapshot_marker,
                         DataQualityRunModel.data_snapshot_hash == snapshot.snapshot_hash,
-                        DataQualityRunModel.scope_status == "scoped",
                         DataQualityRunModel.status == "completed",
                     )
                 )
@@ -798,7 +785,6 @@ class ResearchAnalysisService:
             or dq_run.cohort_run_id != cohort_run.id
             or dq_run.data_snapshot_marker != cohort_run.data_snapshot_marker
             or dq_run.data_snapshot_hash != snapshot.snapshot_hash
-            or dq_run.scope_status != "scoped"
             or dq_run.status != "completed"
         ):
             raise ResearchError("Data Quality run incompatível com study/coorte/snapshot.")
@@ -862,7 +848,6 @@ class ResearchAnalysisService:
             "ruleset_version": run.ruleset_version,
             "terminology_snapshot": run.terminology_snapshot,
             "content_hash": run.content_hash,
-            "scope_status": run.scope_status,
         }
 
     def _plan(self, plan_id: str, actor: UserModel) -> AnalysisPlanModel:

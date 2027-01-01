@@ -445,12 +445,11 @@ class DoseIntelligenceService:
             self._get(
                 rule,
                 "usual_dose_unit",
-                self._get(rule, "usual_unit", self._get(rule, "dose_unit")),
+                self._get(rule, "dose_unit"),
             )
         )
         configured_scope = str(
-            self._get(rule, "usual_range_scope", self._get(rule, "usual_scope", ""))
-            or ""
+            self._get(rule, "usual_range_scope", "") or ""
         )
         definition = parse_unit(source_unit)
         inferred_scope = (

@@ -198,7 +198,7 @@ def test_a_rule_from_another_country_never_concludes_that_all_is_well() -> None:
     abroad = evaluate(user=_professional("ES")).envelope
     assert at_home.decision_status == DecisionStatus.EVALUATED_NO_ISSUE
     assert abroad.decision_status == DecisionStatus.REVIEW_REQUIRED
-    assert abroad.legacy_status != PrescriptionStatus.RELEASED
+    assert abroad.prescription_status != PrescriptionStatus.RELEASED
     assert abroad.human_review_required is True
     assert "source_jurisdiction" in {item["module"] for item in abroad.coverage.not_evaluated}
     assert any("outro país" in action for action in abroad.required_actions)

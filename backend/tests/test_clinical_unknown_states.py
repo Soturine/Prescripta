@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.database.models import PatientModel, PrescriptionAuditModel
 from app.domain.alert import PrescriptionStatus
-from app.domain.clinical_state import ClinicalState, clinical_states, snapshot_states, state_of
+from app.domain.clinical_state import ClinicalState, clinical_states, state_of
 from app.domain.document_review import states_pregnancy
 from app.domain.patient import Patient
 from app.domain.prescription import PrescriptionInput
@@ -156,7 +156,7 @@ def test_a_caution_that_needs_an_unanswered_question_is_never_favorable(
 
     unknown = decide(_patient(), **drug).envelope
     assert unknown.missing_data == [label]
-    assert unknown.legacy_status == PrescriptionStatus.ATTENTION
+    assert unknown.prescription_status == PrescriptionStatus.ATTENTION
     # Falta de dado não vira bloqueio.
     assert unknown.decision_status.value == "insufficient_data"
 
@@ -173,7 +173,7 @@ def test_compatibility_follows_the_final_decision() -> None:
 
     patient = _patient(clinical_profile_completeness_score=100)
     favorable = evaluate(patient=patient, medication=medication(), prescription=RX, user=user())
-    assert favorable.legacy_result.compatibility["level"] == "alta"
+    assert favorable.result.compatibility["level"] == "alta"
 
     over_single_dose = evaluate(
         patient=patient,
@@ -189,9 +189,9 @@ def test_compatibility_follows_the_final_decision() -> None:
     )
     for result in (over_single_dose, no_credentials):
         assert result.envelope.decision_status.value != "evaluated_no_issue"
-        assert result.legacy_result.compatibility["level"] != "alta"
+        assert result.result.compatibility["level"] != "alta"
         titles = [finding.title for finding in result.envelope.findings]
-        assert result.legacy_result.compatibility["reasons"] == titles[:5]
+        assert result.result.compatibility["reasons"] == titles[:5]
 
 
 def replace_user(**values: object):
@@ -439,19 +439,13 @@ def test_the_same_state_reaches_decision_snapshot_and_report(client, headers, db
     }
 
 
-def test_old_snapshot_false_is_read_as_unknown() -> None:
-    """Na v1 o `false` era o valor padrão; o relatório não pode apresentá-lo como resposta."""
-
-    states = snapshot_states({"hypertension": False, "diabetes": True, "allergies": ["x"]})
-    assert (states["hypertension"], states["diabetes"]) == ("unknown", "present")
-
-
-def test_the_model_does_not_receive_an_old_false_as_an_answer(db_session) -> None:
+def test_the_model_does_not_receive_an_unasked_false_as_an_answer(db_session) -> None:
+    states = {"hypertension": "unknown", "diabetes": "present"}
     given = AIExplainer(db_session)._minimized_snapshot(
-        {"patient": {"hypertension": False, "diabetes": True}}, "medico"
+        {"patient": {"hypertension": False, "diabetes": True, "clinical_states": states}}, "medico"
     )["patient_context"]
     assert (given["hypertension"], given["diabetes"]) == (None, True)
-    assert given["clinical_states"]["hypertension"] == "unknown"
+    assert given["clinical_states"] == states
 
 
 def test_import_that_contradicts_a_confirmed_absence_is_a_conflict(client, headers) -> None:

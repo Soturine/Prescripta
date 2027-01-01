@@ -20,13 +20,14 @@ from sqlalchemy import and_, delete, insert, inspect, or_, select, update
 from sqlalchemy.event import listens_for
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.config import LOCAL_ENVIRONMENTS, settings
+from app.core.config import is_local_environment, settings
 from app.core.security import seal, unseal
 from app.core.version import APP_VERSION
 from app.database.connection_models import ApiConnectionModel
 from app.database.models import ClinicalImportBatchModel, PatientModel, UserModel
 from app.database.webhook_models import WebhookDeliveryModel, WebhookModel
 from app.domain.connection import NEEDS, ConnectionProblem, ConnectionStatus
+from app.domain.instant import as_utc
 from app.domain.organization import Module
 from app.domain.webhook import (
     BACKOFF,
@@ -43,7 +44,7 @@ from app.schemas.webhook_schema import WebhookDeliveryRead, WebhookIssued, Webho
 from app.services.audit_service import AuditService
 from app.services.connection_service import status_of
 from app.services.object_authorization import ObjectAuthorizationService
-from app.services.organization_service import as_utc, modules_of
+from app.services.organization_service import modules_of
 from app.services.outbound_http import (
     OutboundRedirectBlocked,
     SafeOutboundHTTPClient,
@@ -334,7 +335,7 @@ def _readable(sealed: str) -> bool:
 
 
 def _is_local(host: str) -> bool:
-    return host in LOOPBACK and settings.environment.strip().lower() in LOCAL_ENVIRONMENTS
+    return host in LOOPBACK and is_local_environment(settings.environment)
 
 
 def _check_address(url: str) -> None:

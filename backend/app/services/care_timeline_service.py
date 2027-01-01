@@ -21,7 +21,8 @@ from app.database.models import (
     PrescriptionAuditModel,
     UserModel,
 )
-from app.domain.clinic import AppointmentStatus, as_utc
+from app.domain.clinic import AppointmentStatus
+from app.domain.instant import as_utc
 from app.domain.organization import Module
 from app.domain.user import Capability
 from app.services.clinical_record_service import ClinicalRecordService

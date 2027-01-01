@@ -14,6 +14,7 @@ from app.services.adverse_effect_taxonomy import normalize_effect_list
 from app.services.canonical_json import canonical_sha256
 from app.services.medication_counseling_extractor import (
     CounselingSourceContext,
+    FallbackDeterministicProvider,
     MedicationCounselingExtractor,
 )
 
@@ -75,7 +76,6 @@ class MedicationCounselingService:
                 source_hash=source_hash,
                 provider=extractor.provider.provider_name,
                 model=extractor.model_name,
-                own_text=bool(source_text),
             )
             if cached is not None:
                 return cached
@@ -86,9 +86,9 @@ class MedicationCounselingService:
             patient_context={"functional_profile": {}},
         )
         generated_by = (
-            "ai_provider"
-            if used_provider in {"gpt", "llama", "gemini", "openai", "ollama", "openai_compatible"}
-            else "fallback_deterministic"
+            "fallback_deterministic"
+            if used_provider == FallbackDeterministicProvider.provider_name
+            else "ai_provider"
         )
         summary = MedicationCounselingSummaryModel(
             active_ingredient_id=medication.active_ingredient_id,
@@ -174,7 +174,6 @@ class MedicationCounselingService:
         source_hash: str,
         provider: str,
         model: str | None,
-        own_text: bool,
     ) -> MedicationCounselingSummaryModel | None:
         """Outro texto, provider ou modelo pede outro resumo; o revisado vale para o mesmo texto."""
 
@@ -183,12 +182,7 @@ class MedicationCounselingService:
         same_model = (summaries.provider_name == provider) & (
             summaries.model_name.is_(None) if model is None else summaries.model_name == model
         )
-        reviewed = summaries.validation_status.in_(["validated", "curated"])
-        if not own_text:
-            # Revisado antes da 1.3.0: sem o texto registrado, só vale para a fonte do catálogo.
-            reviewed = reviewed & (same_text | summaries.source_hash.is_(None))
-        else:
-            reviewed = reviewed & same_text
+        reviewed = same_text & summaries.validation_status.in_(["validated", "curated"])
         query = select(summaries).where(
             summaries.source_id == context.source_id,
             summaries.source_version == context.source_version,

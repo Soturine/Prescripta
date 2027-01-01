@@ -129,7 +129,7 @@ def test_the_decision_composes_age_once(
     )
 
     assert orchestrated.envelope.highest_severity == expected
-    assert orchestrated.legacy_result.risk_level == expected
+    assert orchestrated.result.risk_level == expected
 
 
 def test_elderly_caution_never_lowers_an_age_elevated_high_risk() -> None:

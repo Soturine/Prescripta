@@ -88,35 +88,6 @@ class ReportService:
         title = REPORT_TITLES["prescription_analysis"]
         return self._preview(title=title, bundle=bundle)
 
-    def patient_guidance_preview(self, audit_id: int) -> ReportPreview:
-        bundle = self.prescription_bundle(
-            audit_id,
-            mode="patient_friendly",
-            report_type="patient_guidance",
-            anonymized=True,
-        )
-        return self._preview(title=REPORT_TITLES["patient_guidance"], bundle=bundle)
-
-    def reconciliation_preview(
-        self,
-        import_id: int,
-        *,
-        anonymized: bool = False,
-    ) -> ReportPreview:
-        batch = self._batch_or_error(import_id)
-        bundle = self.builder.reconciliation_bundle(batch, anonymized=anonymized)
-        return self._preview(title=REPORT_TITLES["reconciliation"], bundle=bundle)
-
-    def audit_preview(
-        self,
-        events: list[AuditEventModel],
-        *,
-        filters: dict[str, Any],
-        manifest: dict[str, Any] | None = None,
-    ) -> ReportPreview:
-        bundle = self.builder.audit_bundle(events, filters=filters, manifest=manifest)
-        return self._preview(title=REPORT_TITLES["audit"], bundle=bundle)
-
     def protocol_run_preview(self, run_id: int) -> ReportPreview:
         run = self._protocol_run_or_error(run_id)
         bundle = self.builder.protocol_run_bundle(run)

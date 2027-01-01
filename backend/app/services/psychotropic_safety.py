@@ -383,6 +383,3 @@ class PsychotropicSafetyService:
         for signal in signals:
             unique.setdefault(signal.deduplication_key, signal)
         return list(unique.values())
-
-
-PsychotropicSafetyEngine = PsychotropicSafetyService

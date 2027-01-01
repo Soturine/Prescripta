@@ -19,7 +19,7 @@ from app.database.finance_models import (
     FinancePriceModel,
 )
 from app.database.models import UserModel
-from app.domain.clinic import AppointmentStatus, as_utc
+from app.domain.clinic import AppointmentStatus
 from app.domain.finance import (
     Account,
     EntryKind,
@@ -32,6 +32,7 @@ from app.domain.finance import (
     price_on,
     state_of,
 )
+from app.domain.instant import as_utc
 from app.domain.user import Capability
 from app.schemas.finance_schema import (
     Billable,

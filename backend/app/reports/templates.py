@@ -17,16 +17,16 @@ STATUS = {"liberado": "Liberado", "atencao": "Atenção", "bloqueado": "Bloquead
 RISK = {"baixo": "Baixo", "moderado": "Moderado", "alto": "Alto", "critico": "Crítico"}
 
 PROMPT_VERSIONS = {
-    "prescription_analysis": "report_prescription_analysis_v0.8.1",
-    "patient_guidance": "report_patient_guidance_v0.8.1",
-    "reconciliation": "report_reconciliation_v0.8.1",
-    "audit": "report_audit_v0.8.1",
+    "prescription_analysis": "report_prescription_analysis_v1",
+    "patient_guidance": "report_patient_guidance_v1",
+    "reconciliation": "report_reconciliation_v1",
+    "audit": "report_audit_v1",
 }
 
 
 
 def prompt_for_report_type(report_type: str) -> str:
-    prompt_version = PROMPT_VERSIONS.get(report_type, "report_generic_v0.8.1")
+    prompt_version = PROMPT_VERSIONS.get(report_type, "report_generic_v1")
     return f"""
 Você é o AIReportComposer do Prescripta.
 Prompt version: {prompt_version}.

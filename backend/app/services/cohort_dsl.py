@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from statistics import median, pstdev
 from typing import Any
@@ -15,6 +15,7 @@ from app.database.models import (
     PatientClinicalTimelineEventModel,
     PatientModel,
 )
+from app.domain.instant import as_utc, parse_utc
 from app.domain.patient import age_in_years
 from app.services.canonical_json import canonical_sha256, json_compatible
 
@@ -29,30 +30,24 @@ ALLOWED_CRITERIA = {
     "age",
     "sex",
     "drug_exposure",
-    "medication_exposure",  # v1 compatibility
     "condition",
     "measurement",
-    "measurement_exists",  # v1 compatibility
     "procedure",
     "visit",
     "medication_concurrency",
     "date_window",
-    "date",  # v1 compatibility
     "demographic",
 }
 ALLOWED_OPERATORS = {
     "age": {"eq", "gte", "lte", "between"},
     "sex": {"eq", "in"},
     "drug_exposure": {"exists"},
-    "medication_exposure": {"exists"},
     "condition": {"exists"},
     "measurement": {"exists"},
-    "measurement_exists": {"exists"},
     "procedure": {"exists"},
     "visit": {"exists"},
     "medication_concurrency": {"exists"},
     "date_window": {"before", "after", "between"},
-    "date": {"before", "after", "between"},
     "demographic": {"eq", "in", "exists"},
 }
 CRITERION_KEYS = {
@@ -85,32 +80,10 @@ class CohortDSLValidator:
     def validate(self, definition: dict) -> tuple[dict, list[dict], int]:
         if not isinstance(definition, dict) or not definition:
             raise CohortDSLValidationError("A definição da coorte deve ser um objeto.")
-        version = str(definition.get("schema_version", "1"))
-        if version not in {"1", "2"}:
+        if definition.get("schema_version") != "2":
             raise CohortDSLValidationError("Versão da DSL não suportada.")
-        if version == "1":
-            unknown = set(definition) - {"all", "exclude"}
-            if unknown:
-                raise CohortDSLValidationError(
-                    f"Grupos não permitidos: {', '.join(sorted(unknown))}."
-                )
-            definition = {
-                "schema_version": "2",
-                "inclusion": {
-                    "id": "inclusion",
-                    "operator": "all",
-                    "items": definition.get("all", []),
-                    "label": "Critérios de inclusão",
-                },
-                "exclusion": {
-                    "id": "exclusion",
-                    "operator": "any",
-                    "items": definition.get("exclude", []),
-                    "label": "Critérios de exclusão",
-                },
-            }
-        elif set(definition) - {"schema_version", "inclusion", "exclusion"}:
-            raise CohortDSLValidationError("A DSL v2 contém campos de topo não permitidos.")
+        if set(definition) - {"schema_version", "inclusion", "exclusion"}:
+            raise CohortDSLValidationError("A DSL contém campos de topo não permitidos.")
 
         flat: list[dict] = []
         inclusion, cost = self._group(definition.get("inclusion"), "inclusion", 1, flat)
@@ -192,10 +165,8 @@ class CohortDSLValidator:
         concept_version_id = raw.get("concept_set_version_id")
         concept_kinds = {
             "drug_exposure",
-            "medication_exposure",
             "condition",
             "measurement",
-            "measurement_exists",
             "procedure",
             "medication_concurrency",
         }
@@ -238,7 +209,7 @@ class CohortDSLValidator:
     @staticmethod
     def _default_operator(kind: str) -> str:
         return (
-            "exists" if kind not in {"age", "sex", "date", "date_window", "demographic"} else "eq"
+            "exists" if kind not in {"age", "sex", "date_window", "demographic"} else "eq"
         )
 
     @staticmethod
@@ -258,10 +229,10 @@ class CohortDSLValidator:
                 raise CohortDSLValidationError("Idade fora da faixa permitida.")
         if operator == "in" and (not isinstance(value, list) or not value or len(value) > 20):
             raise CohortDSLValidationError("Operador in exige lista não vazia de até 20 itens.")
-        if kind in {"date", "date_window"}:
+        if kind == "date_window":
             try:
                 for item in value if isinstance(value, list) else [value]:
-                    datetime.fromisoformat(str(item).replace("Z", "+00:00"))
+                    parse_utc(str(item))
             except ValueError as exc:
                 raise CohortDSLValidationError("Data impossível ou inválida.") from exc
 
@@ -300,8 +271,6 @@ class DeterministicCohortEngine:
         by_patient: dict[int, list[PatientClinicalTimelineEventModel]] = {}
         for event in events:
             by_patient.setdefault(event.patient_id, []).append(event)
-        if "schema_version" not in definition:  # immutable v1 rows remain executable
-            definition = CohortDSLValidator(self.db, self.institution_id).validate(definition)[0]
         remaining = patients
         attrition: list[dict] = []
         for phase in ("inclusion", "exclusion"):
@@ -360,7 +329,7 @@ class DeterministicCohortEngine:
             return self._compare(patient.sex_for_dosing_calculation, operator, value)
         if kind == "demographic":
             return self._compare(getattr(patient, criterion["field"]), operator, value)
-        if kind in {"date", "date_window"}:
+        if kind == "date_window":
             return any(
                 self._compare_date(event.event_date or event.created_at, operator, value)
                 for event in events
@@ -370,10 +339,8 @@ class DeterministicCohortEngine:
         codes, labels = self._concept_members(criterion["concept_set_version_id"])
         event_types = {
             "drug_exposure": {"medication_start", "dose_change"},
-            "medication_exposure": {"medication_start", "dose_change"},
             "condition": {"diagnosis", "adverse_event"},
             "measurement": {"measurement"},
-            "measurement_exists": {"measurement"},
             "procedure": {"procedure"},
             "medication_concurrency": {"medication_start", "dose_change"},
         }[kind]
@@ -393,7 +360,7 @@ class DeterministicCohortEngine:
             return len(matching) >= (2 if kind == "medication_concurrency" else 1)
         fallback = (
             patient.current_medications
-            if kind in {"drug_exposure", "medication_exposure", "medication_concurrency"}
+            if kind in {"drug_exposure", "medication_concurrency"}
             else patient.comorbidities
         )
         count = sum(str(item).casefold() in codes | labels for item in fallback or [])
@@ -436,9 +403,8 @@ class DeterministicCohortEngine:
     @staticmethod
     def _compare_date(actual: datetime, operator: str, expected: Any) -> bool:
         values = expected if isinstance(expected, list) else [expected]
-        parsed = [datetime.fromisoformat(str(item).replace("Z", "+00:00")) for item in values]
-        parsed = [item.replace(tzinfo=UTC) if item.tzinfo is None else item for item in parsed]
-        normalized = actual.replace(tzinfo=UTC) if actual.tzinfo is None else actual.astimezone(UTC)
+        parsed = [parse_utc(str(item)) for item in values]
+        normalized = as_utc(actual)
         if operator == "before":
             return normalized < parsed[0]
         if operator == "after":
@@ -447,7 +413,7 @@ class DeterministicCohortEngine:
 
     @staticmethod
     def _in_window(occurred_at: datetime, window: dict, anchor: datetime) -> bool:
-        occurred = occurred_at.replace(tzinfo=UTC) if occurred_at.tzinfo is None else occurred_at
+        occurred = as_utc(occurred_at)
         lower = anchor - timedelta(days=int(window.get("before_index_days", 3650)))
         upper = anchor + timedelta(days=int(window.get("after_index_days", 0)))
         return lower <= occurred <= upper

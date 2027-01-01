@@ -9,9 +9,8 @@ from app.services.clinical_snapshot import CLINICAL_SNAPSHOT_SCHEMA, clinical_sn
 
 
 class AuditService:
-    def __init__(self, db: Session, *, auto_commit: bool = True) -> None:
+    def __init__(self, db: Session) -> None:
         self.repository = AuditRepository(db)
-        self.auto_commit = auto_commit
 
     def record_check(
         self,
@@ -30,18 +29,12 @@ class AuditService:
         snapshot = clinical_snapshot or {}
         hash_algorithm, snapshot_hash = clinical_snapshot_hash(snapshot)
         dose = prescription.dose
-        amount_mg = dose.amount_mg
         prescription_audit = self.repository.create_prescription_check(
-            commit=self.auto_commit,
             patient_id=patient.id,
             medication_id=medication.id,
             user_id=user.id if user else None,
-            user_name=None,
-            user_email=None,
             patient_name=f"Paciente #P-{patient.id:05d}" if patient.id else "Paciente externo",
             medication_name=medication.brand_name,
-            dose_mg=float(amount_mg) if amount_mg is not None else None,
-            frequency_per_day=dose.frequency_per_day,
             route=prescription.route,
             duration_days=prescription.duration_days,
             indication=prescription.indication,
@@ -118,10 +111,7 @@ class AuditService:
         status: str | None = None,
     ) -> AuditEventModel:
         return self.repository.create_event(
-            commit=self.auto_commit,
             user_id=user.id if user else None,
-            user_name=None,
-            user_email=None,
             user_role=user.role if user else None,
             action=action,
             resource_type=resource_type,

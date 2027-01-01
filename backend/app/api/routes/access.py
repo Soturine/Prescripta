@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import require_capabilities
 from app.database.models import CareEpisodeAssignmentModel, CareTeamMembershipModel, UserModel
 from app.database.session import DbSession
-from app.domain.clinic import as_utc
+from app.domain.instant import as_utc
 from app.domain.user import Capability
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.access_schema import (

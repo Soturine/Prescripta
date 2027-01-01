@@ -6,8 +6,10 @@ paciente. Parentesco sozinho não abre nada: a clínica escreve em que se baseou
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from enum import StrEnum
+
+from app.domain.instant import as_utc
 
 
 class Relation(StrEnum):
@@ -93,9 +95,3 @@ def link_is_active(
     valid_until: datetime | None, revoked_at: datetime | None, now: datetime
 ) -> bool:
     return revoked_at is None and (valid_until is None or as_utc(valid_until) > now)
-
-
-def as_utc(value: datetime) -> datetime:
-    """SQLite devolve a data sem fuso; o que foi gravado sempre é UTC."""
-
-    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)

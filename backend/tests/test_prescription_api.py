@@ -50,13 +50,12 @@ def test_prescription_check_endpoint_blocks_allergy_and_writes_audit(
 
     payload = response.json()
     assert response.status_code == 200
-    assert payload["status"] == "bloqueado"
-    assert payload["risk_level"] == "critico"
-    assert payload["human_review_required"] is True
+    assert payload["decision"]["prescription_status"] == "bloqueado"
+    assert payload["decision"]["highest_severity"] == "critico"
+    assert payload["decision"]["human_review_required"] is True
     assert payload["audit_id"] > 0
     assert payload["decision"]["decision_status"] == "blocked"
-    assert payload["decision"]["legacy_status"] == payload["status"]
-    assert payload["decision"]["highest_severity"] == payload["risk_level"]
+    assert not {"status", "risk_level", "recommendation"} & set(payload)
     assert payload["decision"]["coverage"]["sufficient"] is False
     assert payload["coverage_status"] == payload["decision"]["coverage"]["status"]
 
@@ -66,5 +65,5 @@ def test_prescription_check_endpoint_blocks_allergy_and_writes_audit(
         event for event in audit_response.json()["items"] if event["action"] == "prescription.check"
     ]
     assert len(prescription_events) == 1
-    assert prescription_events[0]["user_email"] is None
+    assert "user_email" not in prescription_events[0]
     assert prescription_events[0]["user_id"] is not None

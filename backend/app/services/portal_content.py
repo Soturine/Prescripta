@@ -39,6 +39,7 @@ from app.database.portal_models import (
     PortalUploadModel,
 )
 from app.database.record_models import ClinicalRecordModel
+from app.domain.instant import as_utc
 from app.domain.messaging import MessageKind
 from app.domain.organization import Limit, Module
 from app.domain.portal import (
@@ -50,7 +51,6 @@ from app.domain.portal import (
     Scope,
     ShareKind,
     TermKind,
-    as_utc,
 )
 from app.domain.user import Capability
 from app.schemas.clinical_record_schema import RecordClass, RecordForm

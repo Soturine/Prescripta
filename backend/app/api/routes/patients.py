@@ -585,25 +585,6 @@ def care_timeline(
 
 
 @router.get(
-    "/{patient_id}/timeline",
-    response_model=list[dict],
-    deprecated=True,
-    description="Só os eventos clínicos gravados. Prefira `/care-timeline`, com todas as fontes.",
-)
-def patient_timeline(
-    patient_id: int,
-    db: DbSession,
-    _current_user: TimelineReader,
-) -> list[dict]:
-    patient = PatientRepository(db).get(patient_id)
-    if patient is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
-        )
-    return PatientHistoryService(db).timeline(patient_id)
-
-
-@router.get(
     "/{patient_id}/knowledge-bundle",
     response_model=PatientKnowledgeBundleRead,
 )
@@ -784,7 +765,7 @@ def update_patient_psychological_context(
     # O motor e os relatórios recebem apenas os fatores minimizados, nunca as notas.
     patient.mental_health_factors = sorted(set(payload.medication_safety_factors))
     db.flush()
-    AuditService(db, auto_commit=False).record_action(
+    AuditService(db).record_action(
         user=current_user,
         action="patient.psychological_context.update",
         resource_type="patient_psychological_context",

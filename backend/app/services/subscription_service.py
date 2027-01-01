@@ -615,7 +615,7 @@ class SubscriptionPlatform:
         return list(self.db.scalars(select(InstitutionModel).order_by(InstitutionModel.id)))
 
     def _audit(self, action: str, resource_id: object) -> None:
-        AuditService(self.db, auto_commit=False).record_action(
+        AuditService(self.db).record_action(
             user=self.operator,
             action=action,
             resource_type="billing",
@@ -627,7 +627,7 @@ class SubscriptionPlatform:
 def _record(
     db: Session, user: UserModel | None, action: str, resource_id: int, **details: str
 ) -> None:
-    AuditService(db, auto_commit=False).record_action(
+    AuditService(db).record_action(
         user=user, action=action, resource_type="subscription", resource_id=str(resource_id),
         details=details,
     )  # fmt: skip

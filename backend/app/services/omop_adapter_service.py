@@ -21,6 +21,7 @@ from app.database.models import (
     TerminologyReleaseModel,
     UserModel,
 )
+from app.domain.instant import as_utc, parse_utc
 from app.schemas.omop_schema import OmopPreviewRequest
 from app.services.audit_service import AuditService
 from app.services.canonical_json import canonical_sha256
@@ -272,7 +273,7 @@ class OmopAdapterService:
                 "level": "not_supported",
                 "proven": "none",
                 "missing": "support/vocabulary tables and tool execution",
-                "claim_allowed": "not compatible in v0.9.1",
+                "claim_allowed": "not compatible",
             },
             {
                 "target": "OHDSI network study readiness",
@@ -619,7 +620,7 @@ class OmopAdapterService:
         if study is None or study.institution_id != actor.institution_id:
             raise OmopAdapterError("Estudo não encontrado.")
         if not study.demo_only or study.data_source_classification != "synthetic":
-            raise OmopAdapterError("OMOP v0.9.1 aceita somente estudo synthetic-only.")
+            raise OmopAdapterError("O adaptador OMOP aceita somente estudo synthetic-only.")
         return study
 
     def _cohort(
@@ -655,15 +656,11 @@ class OmopAdapterService:
 
     @staticmethod
     def _occurred(event: PatientClinicalTimelineEventModel) -> datetime:
-        value = event.event_date or event.created_at
-        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+        return as_utc(event.event_date or event.created_at)
 
     @staticmethod
     def _parse_datetime(value) -> datetime | None:
-        if not value:
-            return None
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
+        return parse_utc(str(value)) if value else None
 
     @classmethod
     def _payload_date(cls, payload: dict, key: str) -> date | None:

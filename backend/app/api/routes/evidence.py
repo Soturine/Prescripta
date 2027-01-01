@@ -12,8 +12,8 @@ from app.schemas.evidence_schema import (
     EvidenceSourceCreate,
     EvidenceSourceRead,
 )
-from app.schemas.research_v092_schema import EvidenceExtractionCreate, EvidenceExtractionRead
-from app.schemas.research_v093_schema import (
+from app.schemas.research_comparison_schema import EvidenceExtractionCreate, EvidenceExtractionRead
+from app.schemas.research_evidence_schema import (
     EvidenceSearchExecuteRequest,
     EvidenceSearchPlanCreate,
     EvidenceSearchPlanRead,

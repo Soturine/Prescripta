@@ -86,7 +86,7 @@ def test_report_uses_words_and_brazilian_numbers(checked) -> None:
 
 def test_a_blocked_prescription_does_not_become_an_instruction_for_the_patient(checked) -> None:
     result, page, _, guidance = checked(dose_mg=40_000)
-    assert result["status"] == "bloqueado"
+    assert result["decision"]["prescription_status"] == "bloqueado"
     assert "Bloqueado" in page
     assert "bloqueou esta prescrição" in guidance
     assert "40000 mg" not in guidance and "Dose registrada" not in guidance
