@@ -17,11 +17,15 @@ from app.database.stock_models import StockLotModel, StockMovementModel
 from app.domain.stock import Lot, StockError, take
 from app.domain.user import UserRole
 
-TODAY = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+
+def today() -> date:
+    """Perguntado a cada uso: a suíte pode atravessar a meia-noite."""
+
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
 
 
 def day(offset: int) -> str:
-    return str(TODAY + timedelta(days=offset))
+    return str(today() + timedelta(days=offset))
 
 
 def test_what_expires_first_leaves_first_and_the_expired_never_leaves() -> None:
@@ -101,7 +105,7 @@ def test_what_expired_stays_apart_until_it_is_discarded(shelf: Shelf) -> None:
     lot = shelf.enter("VELHO", 3, day(1))["lots"][0]["id"]
     shelf.refused("already_expired", 422, f"items/{shelf.item}/entries",
                   {"lot": "X", "quantity": 1, "expires_on": day(-1)})  # fmt: skip
-    shelf.db.get(StockLotModel, lot).expires_on = TODAY - timedelta(days=1)
+    shelf.db.get(StockLotModel, lot).expires_on = today() - timedelta(days=1)
     shelf.db.commit()
     item = shelf.keeper.get("/api/stock/items?show=expired").json()[0]
     assert (item["available"], item["expired"]) == (0, 3)
@@ -163,7 +167,7 @@ def test_an_empty_lot_can_be_counted_until_it_expires(shelf: Shelf) -> None:
     count = {"lot_id": lot, "counted": 1, "reason": "Havia uma no armário"}
     assert shelf.ok(f"items/{shelf.item}/counts", count)["available"] == 1
     shelf.ok(f"items/{shelf.item}/exits", {"quantity": 1})
-    shelf.db.get(StockLotModel, lot).expires_on = TODAY - timedelta(days=1)
+    shelf.db.get(StockLotModel, lot).expires_on = today() - timedelta(days=1)
     shelf.db.commit()
     assert shelf.keeper.get("/api/stock/items").json()[0]["lots"] == []
 
