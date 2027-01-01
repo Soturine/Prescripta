@@ -1,3 +1,7 @@
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -12,7 +16,7 @@ from app.database.models import (
     ResearchStudyModel,
     UserModel,
 )
-from app.database.seed import seed_demo_data
+from app.database.seed import _busy_hour, seed_demo_data
 
 
 def test_the_seed_is_idempotent_synthetic_and_verifiable(db_session: Session) -> None:
@@ -87,3 +91,16 @@ def test_the_seed_is_idempotent_synthetic_and_verifiable(db_session: Session) ->
     assert nurse.credential_type == "coren_demo"
     assert nurse.credential_verification_status == "verified"
     assert str(protocol_version.protocol_id) in nurse.institutional_policy["nursing_protocols"]
+
+
+@pytest.mark.parametrize(
+    "clock", ["00:10", "08:59", "12:31", "23:45"], ids=["madrugada", "cedo", "tarde", "noite"]
+)
+def test_the_demo_schedule_always_has_something_today(clock: str) -> None:
+    tz = ZoneInfo("America/Sao_Paulo")
+    hour, minute = map(int, clock.split(":"))
+    now = datetime(2027, 1, 2, hour, minute, tzinfo=tz)
+    start = _busy_hour(now)
+    assert (start - timedelta(minutes=30)).date() == now.date()
+    assert (start + timedelta(minutes=120)).date() == now.date()
+    assert start.minute in {0, 30} and 9 <= start.hour <= 16

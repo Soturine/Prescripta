@@ -1798,6 +1798,20 @@ def _seed_demo_patient_access(db: Session) -> None:
                     )
 
 
+def _at(day: date, clock: time, tz: ZoneInfo) -> datetime:
+    return datetime.combine(day, clock, tzinfo=tz)
+
+
+def _busy_hour(now: datetime) -> datetime:
+    """A próxima meia hora, dentro do expediente: a agenda de hoje tem passado e futuro."""
+
+    half = now.replace(minute=0, second=0, microsecond=0) + timedelta(
+        minutes=30 * (now.minute // 30 + 1)
+    )
+    opening, closing = half.replace(hour=9, minute=0), half.replace(hour=16, minute=0)
+    return max(opening, min(half, closing)) if half.day == now.day else closing - timedelta(days=1)
+
+
 def _seed_clinic(db: Session) -> None:
     """Agenda sintética relativa ao dia da primeira carga; não gera dado clínico nem de pesquisa."""
 
@@ -1840,8 +1854,9 @@ def _seed_clinic(db: Session) -> None:
         users["psicologia@prescripta.local"],
         users["recepcao@prescripta.local"],
     )
+    # Aberta hoje mesmo no fim de semana: quem abre a demonstração no sábado também vê a agenda.
     for practitioner in (doctor, psychologist):
-        for weekday in range(5):
+        for weekday in sorted({*range(5), today.weekday()}):
             for start, end in ((time(8), time(12)), (time(13), time(18))):
                 db.add(
                     ClinicAvailabilityModel(
@@ -1866,15 +1881,31 @@ def _seed_clinic(db: Session) -> None:
     )
     db.add(weekly)
     db.flush()
-    for patient, practitioner, service, clock, status, position in (
-        (patients[0], doctor, consultation, time(9), "scheduled", None),
-        (patients[1], doctor, follow_up, time(10), "confirmed", None),
-        (patients[1], psychologist, consultation, time(14), "scheduled", None),
-        (patients[0], psychologist, follow_up, time(15), "requested", None),
-        *((patients[0], psychologist, consultation, time(16), "scheduled", n) for n in range(1, 5)),
+    now = _busy_hour(datetime.now(tz))
+    soon, later = now + timedelta(minutes=30), now + timedelta(minutes=90)
+    for patient, practitioner, service, start, status, position in (
+        (patients[0], doctor, consultation, now - timedelta(minutes=30), "checked_in", None),
+        (patients[1], doctor, follow_up, soon, "confirmed", None),
+        (patients[0], doctor, follow_up, later, "scheduled", None),
+        (patients[1], psychologist, consultation, now - timedelta(minutes=30), "checked_in", None),
+        (patients[0], psychologist, consultation, later, "confirmed", None),
+        (patients[0], doctor, consultation, _at(day, time(9), tz), "scheduled", None),
+        (patients[1], doctor, follow_up, _at(day, time(10), tz), "confirmed", None),
+        (patients[1], psychologist, consultation, _at(day, time(14), tz), "scheduled", None),
+        (patients[0], psychologist, follow_up, _at(day, time(15), tz), "requested", None),
+        *(
+            (
+                patients[0],
+                psychologist,
+                consultation,
+                _at(day + timedelta(weeks=number - 1), time(16), tz),
+                "scheduled",
+                number,
+            )
+            for number in range(1, 5)
+        ),
     ):
-        date_ = day + timedelta(weeks=(position or 1) - 1)
-        starts_at = datetime.combine(date_, clock, tzinfo=tz).astimezone(UTC)
+        starts_at = start.astimezone(UTC)
         ends_at = starts_at + timedelta(minutes=service.duration_minutes)
         appointment = ClinicAppointmentModel(
             institution_id="demo",
