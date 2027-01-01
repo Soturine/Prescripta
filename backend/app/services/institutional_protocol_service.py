@@ -30,6 +30,15 @@ class InstitutionalProtocolError(ValueError):
     pass
 
 
+class ProtocolVersionClosedError(InstitutionalProtocolError):
+    pass
+
+
+# O que se pode decidir em cada situação. Recusada e revogada são finais: o que elas permitiram ou
+# negaram já está no histórico de prescrições.
+NEXT_DECISIONS = {"draft": ("reviewed_demo", "rejected"), "active": ("revoked",)}
+
+
 class InstitutionalClinicalProtocolService:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -177,6 +186,12 @@ class InstitutionalClinicalProtocolService:
         version = self.version(version_id, actor)
         if version.created_by_user_id == actor.id:
             raise InstitutionalProtocolError("A revisão deve ser independente do autor.")
+        self.db.refresh(version, with_for_update=True)
+        if payload.decision not in NEXT_DECISIONS.get(version.status, ()):
+            raise ProtocolVersionClosedError(
+                "Esta versão já foi encerrada ou ainda não permite esta decisão. "
+                "Para voltar a usar o protocolo, crie uma versão nova."
+            )
         version.review_status = payload.decision
         version.status = "active" if payload.decision == "reviewed_demo" else payload.decision
         version.reviewed_by_user_id = actor.id

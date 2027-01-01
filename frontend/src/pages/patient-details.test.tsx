@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AxiosError, type AxiosResponse } from "axios";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +21,7 @@ vi.mock("../services/api", () => apiMocks);
 vi.mock("../context/AuthContext", () => ({ useAuth: authMock }));
 
 const patient = {
-  id: 7, name: "Paciente Workspace", birth_date: "1980-01-01", age: 46, weight_kg: 70,
+  id: 7, revision: "aberta", name: "Paciente Workspace", birth_date: "1980-01-01", age: 46, weight_kg: 70,
   height_cm: 165, sex_for_dosing_calculation: "female", phone: null, email: null, mother_name: null,
   allergies: ["substância demo"], comorbidities: ["hipertensão"], current_medications: ["medicamento demo"],
   renal_condition: "renal_normal", hepatic_condition: null, cardiac_condition: null, gastrointestinal_history: null,
@@ -34,6 +35,8 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/patients/7"]}><Routes><Route path="/patients/:patientId" element={<PatientDetails />} /><Route element={<p>lista de pacientes</p>} path="/patients" /></Routes></MemoryRouter></QueryClientProvider>);
 }
+
+const answered = (status: number) => new AxiosError("recusado", "ERR", undefined, undefined, { status, data: {} } as AxiosResponse);
 
 const event = {
   kind: "clinical_event", source: { kind: "clinical_event", id: 1, system: null }, title: "Exame fictício", summary: null,
@@ -73,6 +76,48 @@ beforeEach(() => {
 });
 
 describe("workspace do paciente", () => {
+  it("não grava por cima do que outra pessoa mudou enquanto a ficha estava aberta", async () => {
+    apiMocks.updatePatient.mockRejectedValue(answered(409));
+    renderPage();
+    fireEvent.click(await screen.findByText("Editar cadastro"));
+    fireEvent.change(screen.getByLabelText(/^Peso kg/), { target: { value: "82" } });
+
+    // Outra parte da tela busca a ficha de novo: o formulário continua sendo o da versão aberta.
+    apiMocks.fetchPatient.mockResolvedValue({ ...patient, revision: "nova", weight_kg: 64 });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar paciente" }));
+    await waitFor(() => expect(apiMocks.updatePatient).toHaveBeenCalledWith(7, expect.objectContaining({ weight_kg: 82, expected_revision: "aberta" })));
+    expect(await screen.findByText(/Outra pessoa mudou este cadastro/)).toBeVisible();
+    expect(screen.getByLabelText(/^Peso kg/)).toHaveValue(82);
+
+    fireEvent.click(screen.getByRole("button", { name: "Trazer o cadastro atual" }));
+    await waitFor(() => expect(screen.getByLabelText(/^Peso kg/)).toHaveValue(64));
+    apiMocks.updatePatient.mockResolvedValue({ ...patient, revision: "gravada", weight_kg: 64 });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar paciente" }));
+    await waitFor(() => expect(apiMocks.updatePatient).toHaveBeenLastCalledWith(7, expect.objectContaining({ expected_revision: "nova" })));
+  });
+
+  it("separa paciente fora do acesso de falha ao carregar", async () => {
+    apiMocks.fetchPatient.mockRejectedValue(answered(404));
+    const { unmount } = renderPage();
+    expect(await screen.findByText("Paciente não encontrado.")).toBeVisible();
+    unmount();
+    apiMocks.fetchPatient.mockRejectedValue(answered(500));
+    renderPage();
+    expect(await screen.findByText("Não foi possível carregar o paciente.")).toBeVisible();
+    apiMocks.fetchPatient.mockResolvedValue(patient);
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("heading", { name: "Paciente Workspace" })).toBeVisible();
+  });
+
+  it("os atalhos levam só a seções que existem para este perfil", async () => {
+    authMock.mockReturnValue({ can: (capability: string) => capability === "patient.read" });
+    renderPage();
+    const sections = await screen.findByRole("navigation", { name: "Seções do paciente" });
+    const names = within(sections).getAllByRole("button").map((button) => button.textContent);
+    expect(names).not.toContain("Contexto psicológico");
+    expect(names).not.toContain("Equipe e acesso");
+  });
+
   it("diz o que o perfil não lê e quando a data do fato é desconhecida", async () => {
     apiMocks.fetchCareTimeline.mockResolvedValue({
       items: [

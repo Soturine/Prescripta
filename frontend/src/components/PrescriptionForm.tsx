@@ -1,17 +1,19 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Calculator, Check, ClipboardCheck, FlaskConical, Route, Timer } from "lucide-react";
 import type { TFunction } from "i18next";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
+import type { Listed } from "../services/api";
 import type { Medication } from "../types/medication";
 import type { Patient } from "../types/patient";
 import type { PrescriptionCheckPayload } from "../types/prescription";
 import Badge from "./ui/Badge";
 import FormField from "./FormField";
+import RecordPicker from "./RecordPicker";
 
 const optionalPositive = z.number().positive().optional();
 
@@ -68,17 +70,21 @@ const createPrescriptionSchema = (t: TFunction) => z
 
 type PrescriptionFormValues = z.infer<ReturnType<typeof createPrescriptionSchema>>;
 
+/** Quem e o quê, para a tela dizer o nome sem procurar de novo. */
+export type ChosenRecords = { patient?: Patient; medication?: Medication };
+
 type PrescriptionFormProps = {
-  patients: Patient[];
-  medications: Medication[];
-  onSubmit: (payload: PrescriptionCheckPayload) => Promise<void> | void;
+  findPatients: (query: { q?: string }) => Promise<Listed<Patient>>;
+  findMedications: (query: { q?: string }) => Promise<Listed<Medication>>;
+  onSubmit: (payload: PrescriptionCheckPayload, chosen: ChosenRecords) => Promise<void> | void;
   disabled?: boolean;
   /** Qualquer edição invalida o resultado anterior: ele descrevia outra prescrição. */
   onEdit?: () => void;
 };
 
-export default function PrescriptionForm({ patients, medications, onSubmit, disabled, onEdit }: PrescriptionFormProps) {
+export default function PrescriptionForm({ findPatients, findMedications, onSubmit, disabled, onEdit }: PrescriptionFormProps) {
   const { t } = useTranslation();
+  const [chosen, setChosen] = useState<ChosenRecords>({});
   const schema = useMemo(() => createPrescriptionSchema(t), [t]);
   const {
     control,
@@ -99,6 +105,10 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
       professional_notes: "",
     },
   });
+
+  // O foco vai ao primeiro campo com erro na ordem de registro, e estes dois são os primeiros da tela.
+  register("patient_id");
+  register("medication_id");
 
   const administrationKind = useWatch({ control, name: "administration_kind" });
   const amountUnit = useWatch({ control, name: "amount_unit" });
@@ -135,7 +145,7 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
       },
       indication: values.indication || null,
       professional_notes: values.professional_notes || null,
-    });
+    }, chosen);
   }
 
   function focusFirstError() {
@@ -148,18 +158,46 @@ export default function PrescriptionForm({ patients, medications, onSubmit, disa
     <form className="grid gap-5" noValidate onChange={onEdit} onSubmit={handleSubmit(submit, focusFirstError)}>
       <FormStep icon={Route} number="1" title={t("prescription.form.authorizedContext")} description={t("prescription.form.authorizedContextBody")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField label={t("prescription.form.patient")} error={errors.patient_id?.message}>
-            <select aria-invalid={Boolean(errors.patient_id)} className="field" disabled={disabled} {...register("patient_id", { valueAsNumber: true })}>
-              <option value={0}>{t("prescription.form.select")}</option>
-              {patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name} ({t("prescription.form.contextScore", { score: patient.clinical_profile_completeness_score })})</option>)}
-            </select>
-          </FormField>
-          <FormField label={t("prescription.form.medication")} error={errors.medication_id?.message}>
-            <select aria-invalid={Boolean(errors.medication_id)} className="field" disabled={disabled} {...register("medication_id", { valueAsNumber: true })}>
-              <option value={0}>{t("prescription.form.select")}</option>
-              {medications.map((medication) => <option key={medication.id} value={medication.id}>{medication.brand_name} ({medication.active_ingredient})</option>)}
-            </select>
-          </FormField>
+          <Controller
+            control={control}
+            name="patient_id"
+            render={({ field }) => (
+              <RecordPicker
+                describe={(patient) => `${patient.name} (${t("prescription.form.contextScore", { score: patient.clinical_profile_completeness_score })})`}
+                disabled={disabled}
+                error={errors.patient_id?.message}
+                field={field.name}
+                find={findPatients}
+                label={t("prescription.form.patient")}
+                name="patients"
+                none={t("prescription.form.select")}
+                onChange={(patient) => { setChosen((now) => ({ ...now, patient: patient ?? undefined })); field.onChange(patient?.id ?? 0); }}
+                ref={field.ref}
+                searchLabel={t("picker.patient")}
+                value={field.value}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="medication_id"
+            render={({ field }) => (
+              <RecordPicker
+                describe={(medication) => `${medication.brand_name} (${medication.active_ingredient})`}
+                disabled={disabled}
+                error={errors.medication_id?.message}
+                field={field.name}
+                find={findMedications}
+                label={t("prescription.form.medication")}
+                name="medications"
+                none={t("prescription.form.select")}
+                onChange={(medication) => { setChosen((now) => ({ ...now, medication: medication ?? undefined })); field.onChange(medication?.id ?? 0); }}
+                ref={field.ref}
+                searchLabel={t("picker.medication")}
+                value={field.value}
+              />
+            )}
+          />
         </div>
       </FormStep>
 

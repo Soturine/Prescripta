@@ -211,9 +211,18 @@ export async function fetchApiHealth() {
   return response.data;
 }
 
-export async function fetchPatients() {
-  const response = await api.get<Patient[]>("/patients");
-  return response.data;
+/** Uma página da lista do servidor e quantos há ao todo. */
+export type Listed<T> = { items: T[]; total: number };
+
+async function listed<T>(path: string, params: Record<string, unknown>): Promise<Listed<T>> {
+  const response = await api.get<T[]>(path, { params });
+  return { items: response.data, total: Number(response.headers?.["x-total-count"] ?? response.data.length) };
+}
+
+export type PatientFilter = "incomplete" | "allergies";
+
+export function fetchPatients(params: { q?: string; filter?: PatientFilter; page?: number; page_size?: number } = {}) {
+  return listed<Patient>("/patients", params);
 }
 
 export async function fetchPatient(id: number) {
@@ -313,7 +322,7 @@ export async function createPatient(payload: PatientPayload) {
   return response.data;
 }
 
-export async function updatePatient(id: number, payload: PatientPayload) {
+export async function updatePatient(id: number, payload: PatientPayload & { expected_revision?: string }) {
   const response = await api.put<Patient>(`/patients/${id}`, payload);
   return response.data;
 }
@@ -438,9 +447,10 @@ export async function fetchPatientKnowledgeBundle(id: number) {
   return response.data;
 }
 
-export async function fetchMedications() {
-  const response = await api.get<Medication[]>("/medications");
-  return response.data;
+export function fetchMedications(
+  params: { q?: string; validation_status?: string; page?: number; page_size?: number } = {},
+) {
+  return listed<Medication>("/medications", params);
 }
 
 export async function fetchActiveIngredients() {
@@ -618,11 +628,7 @@ export async function fetchReports(params?: {
   limit?: number;
   offset?: number;
 }) {
-  const response = await api.get<GeneratedReport[]>("/reports", { params });
-  return {
-    items: response.data,
-    total: Number(response.headers?.["x-total-count"] ?? response.data.length),
-  };
+  return listed<GeneratedReport>("/reports", params ?? {});
 }
 
 export async function fetchReport(id: number) {
@@ -919,6 +925,11 @@ export async function acceptClinicalImport(id: number) {
     `/integrations/imports/${id}/accept`,
   );
   return response.data;
+}
+
+/** Só vale para lote ainda sem paciente. Até lá, nenhum item pode ser aceito. */
+export async function linkImportToPatient(id: number, patientId: number) {
+  return (await api.post<ClinicalImportBatch>(`/integrations/imports/${id}/patient`, { patient_id: patientId })).data;
 }
 
 export async function rejectClinicalImport(id: number, reason: string | null) {
@@ -1343,11 +1354,8 @@ export async function createEvidenceLink(payload: Record<string, unknown>) {
   return response.data;
 }
 
-export async function fetchPharmacyInterventions() {
-  const response = await api.get<PharmacyIntervention[]>(
-    "/pharmacy/interventions",
-  );
-  return response.data;
+export function fetchPharmacyInterventions(params: { limit?: number; offset?: number } = {}) {
+  return listed<PharmacyIntervention>("/pharmacy/interventions", params);
 }
 
 export async function createPharmacyIntervention(

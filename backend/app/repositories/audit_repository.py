@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import Select, String, cast, func, or_, select
+from sqlalchemy import Select, String, cast, func, or_, select, true
 from sqlalchemy.orm import Session, selectinload
 
 from app.database.models import (
@@ -253,14 +253,22 @@ class AuditRepository:
 
     def alerts_by_severity(self) -> dict[str, int]:
         counters = {"baixo": 0, "moderado": 0, "alto": 0, "critico": 0}
-        found = self._checks().with_only_columns(PrescriptionAuditModel.alerts)
-        for alerts in self.db.scalars(found):
-            for alert in alerts or []:
-                severity = alert.get("severity")
-                if severity in counters:
-                    counters[severity] += 1
+        # Contado no banco: o painel abre a cada entrada, e o histórico só cresce.
+        spread = (
+            func.json_array_elements
+            if self.db.get_bind().dialect.name == "postgresql"
+            else func.json_each
+        )
+        alert = spread(PrescriptionAuditModel.alerts).table_valued("value")
+        severity = alert.c.value.op("->>")("severity")
+        found = (
+            self._checks()
+            .join(alert, true())
+            .with_only_columns(severity, func.count())
+            .group_by(severity)
+        )
+        counters |= {name: count for name, count in self.db.execute(found) if name in counters}
         return counters
-
 
 
 LIKE_ESCAPE = "\\"

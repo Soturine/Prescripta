@@ -21,6 +21,7 @@ REQUIRED_PROFILE_ITEMS = (
     "mental_health_factors",
     "reproductive_gynecologic_factors",
 )
+COMPLETE_PROFILE_SCORE = 75
 
 
 def clinical_profile_score(profile: Any) -> float:
@@ -31,7 +32,7 @@ def clinical_profile_score(profile: Any) -> float:
 
 
 def clinical_profile_badge(score: float) -> str:
-    if score >= 75:
+    if score >= COMPLETE_PROFILE_SCORE:
         return "Perfil clínico completo"
     if score >= 45:
         return "Revisar histórico"

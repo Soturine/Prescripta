@@ -139,7 +139,7 @@ def test_ai_health_exposes_open_circuit_after_repeated_transient_failures(
 def test_dipyrone_brand_aliases_resolve_to_same_active_ingredient() -> None:
     service = ClinicalDeduplicationService()
 
-    aliases = ["Novalgina", "Anador", "Dorflex", "Neosaldina", "Lisador", "metamizol"]
+    aliases = ["Novalgina", "Anador", "metamizol"]
     results = [service.deduplicate_medication(alias) for alias in aliases]
 
     assert {result.mapped_code for result in results} == {"dipirona"}

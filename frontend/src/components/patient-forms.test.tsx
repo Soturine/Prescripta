@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { hasUnsavedWork } from "../hooks/useUnsavedWork";
 import i18n from "../i18n";
 import type { Patient } from "../types/patient";
 import ClinicalProfileCard from "./ClinicalProfileCard";
@@ -8,7 +10,7 @@ import PatientForm from "./PatientForm";
 import QuickTriageForm from "./QuickTriageForm";
 
 const patient: Patient = {
-  id: 1, name: "Paciente Fictícia", birth_date: "1980-01-01", age: 45, weight_kg: 62.5, height_cm: 165,
+  id: 1, revision: "v1", name: "Paciente Fictícia", birth_date: "1980-01-01", age: 45, weight_kg: 62.5, height_cm: 165,
   sex_for_dosing_calculation: null, phone: null, email: null, mother_name: null,
   allergies: [], comorbidities: [], current_medications: ["losartana"],
   renal_condition: "nefropatia diabética", hepatic_condition: "sem_informacao", cardiac_condition: null,
@@ -32,9 +34,20 @@ beforeEach(async () => {
 });
 
 describe("PatientForm", () => {
+  it("avisa antes de perder o que foi digitado, e só enquanto não foi salvo", async () => {
+    const typing = render(<MemoryRouter><PatientForm onSubmit={vi.fn()} submitLabel="Cadastrar" /></MemoryRouter>);
+    expect(hasUnsavedWork()).toBe(false);
+    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Pessoa Fictícia" } });
+    expect(hasUnsavedWork()).toBe(true);
+    fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
+    await waitFor(() => expect(hasUnsavedWork()).toBe(false));
+    typing.unmount();
+  });
+
   it("não transforma pergunta sem resposta em não, nem sugere peso", async () => {
     const onSubmit = vi.fn();
-    render(<PatientForm submitLabel="Cadastrar" onSubmit={onSubmit} />);
+    render(<MemoryRouter><PatientForm submitLabel="Cadastrar" onSubmit={onSubmit} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Pessoa Fictícia" } });
     fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40" } });
     expect(screen.getByLabelText("Peso kg")).toHaveValue(null);
@@ -62,7 +75,7 @@ describe("PatientForm", () => {
 
   it("cadastra sem peso e envia ausência, não zero", async () => {
     const onSubmit = vi.fn();
-    render(<PatientForm submitLabel="Cadastrar" onSubmit={onSubmit} />);
+    render(<MemoryRouter><PatientForm submitLabel="Cadastrar" onSubmit={onSubmit} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Pessoa Fictícia" } });
     fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40" } });
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
@@ -76,7 +89,7 @@ describe("PatientForm", () => {
   ])("explica cada campo recusado no idioma da tela (%s)", async (locale, height, age, low, high) => {
     await i18n.changeLanguage(locale);
     const onSubmit = vi.fn();
-    render(<PatientForm initialPatient={{ ...patient, birth_date: null }} submitLabel="Salvar" onSubmit={onSubmit} />);
+    render(<MemoryRouter><PatientForm initialPatient={{ ...patient, birth_date: null }} submitLabel="Salvar" onSubmit={onSubmit} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText(height), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText(age), { target: { value: "200" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
@@ -88,7 +101,7 @@ describe("PatientForm", () => {
 
   it("explica que a idade é um número inteiro", async () => {
     const onSubmit = vi.fn();
-    render(<PatientForm initialPatient={{ ...patient, birth_date: null }} submitLabel="Salvar" onSubmit={onSubmit} />);
+    render(<MemoryRouter><PatientForm initialPatient={{ ...patient, birth_date: null }} submitLabel="Salvar" onSubmit={onSubmit} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "40.5" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(await screen.findByText(i18n.t("validation.integer"))).toBeVisible();
@@ -97,7 +110,7 @@ describe("PatientForm", () => {
 
   it("salvar sem mexer preserva o que estava registrado", async () => {
     const onSubmit = vi.fn();
-    render(<PatientForm initialPatient={patient} submitLabel="Salvar" onSubmit={onSubmit} />);
+    render(<MemoryRouter><PatientForm initialPatient={patient} submitLabel="Salvar" onSubmit={onSubmit} /></MemoryRouter>);
     expect(screen.getByLabelText("Condição renal")).toHaveValue("nefropatia diabética");
     expect(screen.getByLabelText("Condição hepática")).toHaveValue("");
     expect(screen.getByLabelText("Hipertensão")).toHaveValue("");
@@ -116,7 +129,7 @@ describe("PatientForm", () => {
 
   it("digitar um item desfaz a confirmação de que não há nenhum", async () => {
     const onSubmit = vi.fn();
-    render(<PatientForm initialPatient={patient} submitLabel="Salvar" onSubmit={onSubmit} />);
+    render(<MemoryRouter><PatientForm initialPatient={patient} submitLabel="Salvar" onSubmit={onSubmit} /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Alergias"), { target: { value: "dipirona" } });
     expect(screen.getByLabelText("Sem alergias conhecidas")).not.toBeChecked();
     fireEvent.change(screen.getByLabelText("Hipertensão"), { target: { value: "no" } });

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.api.pagination import TOTAL_HEADER
 from app.core.auth import require_capabilities
 from app.database.models import (
     PatientClinicalDocumentModel,
@@ -15,7 +16,11 @@ from app.database.session import DbSession, reserve_sqlite_writer
 from app.domain.clinical_state import ABSENT_CODES, present_condition
 from app.domain.document_review import ReviewConflictError, ReviewSelectionError
 from app.domain.user import Capability
-from app.repositories.patient_repository import PatientRepository
+from app.repositories.patient_repository import (
+    PatientFilter,
+    PatientRepository,
+    StalePatientError,
+)
 from app.schemas.care_timeline_schema import CareTimeline
 from app.schemas.patient_history_schema import (
     PatientClinicalDocumentCreate,
@@ -47,7 +52,7 @@ from app.services.clinical_profile import (
     normalize_patient_payload,
     reviewed_now,
 )
-from app.services.controlled_vocabulary import label_for_code
+from app.services.controlled_vocabulary import label_for_code, merge_factors
 from app.services.normalizer import merge_terms
 from app.services.patient_functional_profile import PatientFunctionalProfileService
 from app.services.patient_history_service import (
@@ -80,10 +85,18 @@ PsychologyWriter = Annotated[
 def list_patients(
     db: DbSession,
     current_user: PatientReader,
+    response: Response,
+    q: str | None = Query(
+        default=None, max_length=120, description="Nome, alergia ou medicamento em uso."
+    ),
+    only: Annotated[PatientFilter | None, Query(alias="filter")] = None,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=100),
 ) -> list[PatientRead]:
-    patients = PatientRepository(db).list(offset=(page - 1) * page_size, limit=page_size)
+    patients, total = PatientRepository(db).search(
+        q, only=only, offset=(page - 1) * page_size, limit=page_size
+    )
+    response.headers[TOTAL_HEADER] = str(total)
     identifiers_by_patient: dict[int, list[PatientIdentifierModel]] = {}
     if patients:
         identifiers = db.query(PatientIdentifierModel).filter(
@@ -121,7 +134,7 @@ def create_patient(
         action="patient.create",
         resource_type="patient",
         resource_id=str(patient.id),
-        details={"name": patient.name},
+        details={},
     )
     return _patient_read(patient, current_user)
 
@@ -148,13 +161,16 @@ def update_patient(
     current_user: PatientManager,
 ) -> PatientRead:
     repository = PatientRepository(db)
-    patient = repository.get(patient_id, capability="patient.write")
+    patient = repository.get(patient_id, capability="patient.write", lock=True)
     if patient is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
         )
+    before = {column.name: getattr(patient, column.name) for column in patient.__table__.columns}
     try:
         updated = repository.update(patient, payload)
+    except StalePatientError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
@@ -165,7 +181,14 @@ def update_patient(
         action="patient.update",
         resource_type="patient",
         resource_id=str(updated.id),
-        details={"name": updated.name},
+        # Só quais campos mudaram: nome, contato e valores ficam no cadastro.
+        details={
+            "changed": sorted(
+                name
+                for name, value in before.items()
+                if getattr(updated, name) != value and not name.startswith("clinical_profile_")
+            )
+        },
     )
     return _patient_read(updated, current_user)
 
@@ -178,7 +201,7 @@ def quick_triage_patient(
     current_user: PatientManager,
 ) -> PatientRead:
     repository = PatientRepository(db)
-    patient = repository.get(patient_id, capability="patient.write")
+    patient = repository.get(patient_id, capability="patient.write", lock=True)
     if patient is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado."
@@ -272,7 +295,6 @@ def quick_triage_patient(
         resource_type="patient",
         resource_id=str(patient.id),
         details={
-            "patient_name": patient.name,
             "before": before,
             "after_score": patient.clinical_profile_completeness_score,
             "conflicts": conflicts,
@@ -330,7 +352,6 @@ def update_functional_profile(
         resource_type="patient",
         resource_id=str(patient_id),
         details={
-            "patient_name": patient.name,
             "unknown_fields": read_profile.unknown_fields,
             "source": read_profile.source,
         },
@@ -731,6 +752,7 @@ def update_patient_psychological_context(
         patient_id,
         capability=Capability.PSYCHOLOGY_CONTEXT_WRITE.value,
         purpose=payload.purpose,
+        lock=True,
     )
     if patient is None:
         raise HTTPException(
@@ -741,6 +763,8 @@ def update_patient_psychological_context(
         patient_id=patient_id
     ).one_or_none()
     values = payload.model_dump()
+    factors = "mental_health_factors"
+    previous = merge_factors(factors, [], context.medication_safety_factors if context else [])
     if context is None:
         context = PatientPsychologicalContextModel(
             patient_id=patient.id,
@@ -754,7 +778,9 @@ def update_patient_psychological_context(
             setattr(context, field, value)
         context.updated_by_user_id = current_user.id
     # O motor e os relatórios recebem apenas os fatores minimizados, nunca as notas.
-    patient.mental_health_factors = sorted(set(payload.medication_safety_factors))
+    # O que veio de outro lugar do prontuário fica; só sai o que este contexto deixou de citar.
+    kept = [factor for factor in patient.mental_health_factors or [] if factor not in previous]
+    patient.mental_health_factors = merge_factors(factors, kept, payload.medication_safety_factors)
     db.flush()
     AuditService(db).record_action(
         user=current_user,

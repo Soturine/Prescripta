@@ -52,7 +52,7 @@ PROFILE_FIELDS = PatientFunctionalProfileUpdate.model_fields
 
 
 class ReconciliationConflictError(ValueError):
-    """Aceitar o item contradiz o cadastro."""
+    """A decisão contradiz o cadastro ou o que já foi decidido."""
 
 
 @dataclass(frozen=True)
@@ -88,8 +88,31 @@ class ClinicalReconciliationService:
         self.db = db
         self.audit = IntegrationAuditService(db)
 
+    def reserve(self, batch: ClinicalImportBatchModel) -> None:
+        """Uma decisão por vez, e só enquanto o lote está em revisão."""
+
+        self.db.refresh(batch, with_for_update=True)
+        if batch.status != "pending_review":
+            raise ReconciliationConflictError("A revisão deste lote já terminou.")
+
+    def decisions(self, batch: ClinicalImportBatchModel) -> dict[str, str | None]:
+        """Cada item do lote e o que foi decidido sobre ele."""
+
+        return {item.item_id: item.decision for item in self.build(batch).items}
+
     def build(self, batch: ClinicalImportBatchModel) -> ClinicalReconciliationRead:
-        items = [self._with_decision(item) for item in self._draft_items(batch)]
+        decided = {
+            decision.item_id: decision
+            for decision in self.db.scalars(
+                select(ClinicalReconciliationDecisionModel).where(
+                    ClinicalReconciliationDecisionModel.batch_id == batch.id
+                )
+            )
+        }
+        items = [
+            self._with_decision(item, decided.get(item.item_id))
+            for item in self._draft_items(batch)
+        ]
         badges = sorted({item.badge for item in items})
         summary = {
             "total": len(items),
@@ -119,7 +142,16 @@ class ClinicalReconciliationService:
         *,
         justification: str | None = None,
     ) -> ClinicalReconciliationItemRead:
+        self.reserve(batch)
         item = self._find_item(batch, item_id)
+        if batch.patient_id is None:
+            raise ReconciliationConflictError(
+                "Diga de qual paciente é este lote antes de aceitar os itens."
+            )
+        previous = self._decision_for_item(batch.id, item_id)
+        if previous is not None and previous.decision == "accepted":
+            # Repetir o pedido não grava outra vez: alguém pode ter corrigido o cadastro depois.
+            return self._with_decision(item, previous)
         if item.conflict and item.field_path.startswith(ABSENT_PATH):
             # Aceitar a ausência apagaria o que está cadastrado sem ninguém dizer o que sai.
             raise ReconciliationConflictError(
@@ -137,8 +169,6 @@ class ClinicalReconciliationService:
                 "item_id": item.item_id,
                 "record_type": item.record_type,
                 "field_path": item.field_path,
-                "old_value": item.current_value,
-                "imported_value": item.imported_value,
                 "decision": "accepted",
                 "justification": justification,
             },
@@ -152,8 +182,6 @@ class ClinicalReconciliationService:
                 "item_id": item.item_id,
                 "record_type": item.record_type,
                 "field_path": item.field_path,
-                "old_value": item.current_value,
-                "imported_value": item.imported_value,
                 "decision": "accepted",
                 "justification": justification,
             },
@@ -169,7 +197,13 @@ class ClinicalReconciliationService:
         *,
         justification: str | None = None,
     ) -> ClinicalReconciliationItemRead:
+        self.reserve(batch)
         item = self._find_item(batch, item_id)
+        previous = self._decision_for_item(batch.id, item_id)
+        if previous is not None and previous.decision == "accepted":
+            raise ReconciliationConflictError(
+                "Este item já entrou no cadastro. Corrija o cadastro do paciente."
+            )
         decision = self._save_decision(batch, item, user, "rejected", justification)
         self.audit.record(
             user=user,
@@ -181,8 +215,6 @@ class ClinicalReconciliationService:
                 "item_id": item.item_id,
                 "record_type": item.record_type,
                 "field_path": item.field_path,
-                "old_value": item.current_value,
-                "imported_value": item.imported_value,
                 "decision": "rejected",
                 "justification": justification,
             },
@@ -196,8 +228,6 @@ class ClinicalReconciliationService:
                 "item_id": item.item_id,
                 "record_type": item.record_type,
                 "field_path": item.field_path,
-                "old_value": item.current_value,
-                "imported_value": item.imported_value,
                 "decision": "rejected",
                 "justification": justification,
             },
@@ -210,6 +240,11 @@ class ClinicalReconciliationService:
         batch: ClinicalImportBatchModel,
         user: UserModel,
     ) -> ClinicalReconciliationRead:
+        self.reserve(batch)
+        if batch.patient_id is None:
+            raise ReconciliationConflictError(
+                "Diga de qual paciente é este lote antes de aceitar os itens."
+            )
         accepted = 0
         for item in self._draft_items(batch):
             if item.conflict or item.badge in {"duplicado", "revisao_necessaria"}:
@@ -659,7 +694,6 @@ class ClinicalReconciliationService:
         item: ReconciliationDraftItem,
         decision: ClinicalReconciliationDecisionModel | None = None,
     ) -> ClinicalReconciliationItemRead:
-        decision = decision or self._decision_for_item_by_id(item.item_id)
         badge = item.badge
         if decision and decision.decision == "accepted":
             badge = "aceito"
@@ -689,13 +723,6 @@ class ClinicalReconciliationService:
             if item.item_id == item_id:
                 return item
         raise ValueError("Item de reconciliação não encontrado.")
-
-    def _decision_for_item_by_id(self, item_id: str) -> ClinicalReconciliationDecisionModel | None:
-        return self.db.scalar(
-            select(ClinicalReconciliationDecisionModel).where(
-                ClinicalReconciliationDecisionModel.item_id == item_id
-            )
-        )
 
     def _decision_for_item(
         self, batch_id: int, item_id: str
@@ -744,7 +771,9 @@ class ClinicalReconciliationService:
     ) -> None:
         if batch.patient_id is None:
             return
-        patient = self.db.get(PatientModel, batch.patient_id)
+        patient = self.db.get(
+            PatientModel, batch.patient_id, populate_existing=True, with_for_update=True
+        )
         if patient is None:
             return
         imported = item.imported_value.get("value")

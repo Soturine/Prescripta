@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import csv
+from collections.abc import Iterator
 from io import StringIO
 
+from app.integrations.adapters.errors import ImportFormatError, check_count, check_size
 from app.integrations.mapping.internal_mapper import InternalMapper
 from app.services.canonical_json import canonical_sha256
 
@@ -15,8 +17,7 @@ class CsvImporter:
 
     def import_text(self, text: str) -> list[dict]:
         records: list[dict] = []
-        reader = csv.DictReader(StringIO(text))
-        for row_index, row in enumerate(reader, start=2):
+        for row_index, row in self._rows(text):
             record_type = (row.get("record_type") or row.get("type") or "").strip().lower()
             value = row.get("value") or row.get("name") or row.get("medication") or ""
             if not value:
@@ -55,3 +56,27 @@ class CsvImporter:
                 }
             )
         return records
+
+    def _rows(self, text: str) -> Iterator[tuple[int, dict[str, str | None]]]:
+        check_size(text)
+        reader = csv.DictReader(StringIO(text))
+        try:
+            columns = set(reader.fieldnames or [])
+            if not columns & {"record_type", "type"} or not columns & {
+                "value", "name", "medication",
+            }:
+                raise ImportFormatError(
+                    "A primeira linha deve ter as colunas record_type e value, separadas por "
+                    "vírgula."
+                )
+            for count, row in enumerate(reader, start=1):
+                check_count(count)
+                if None in row:
+                    raise ImportFormatError(
+                        f"A linha {reader.line_num} tem mais colunas do que o cabeçalho."
+                    )
+                yield reader.line_num, row
+        except csv.Error as exc:
+            raise ImportFormatError(
+                f"A linha {reader.line_num} não pôde ser lida como CSV."
+            ) from exc

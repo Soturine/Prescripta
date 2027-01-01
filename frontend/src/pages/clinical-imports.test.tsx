@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listed } from "../test/listed";
 import type { ClinicalImportBatch, ClinicalReconciliation } from "../types/integration";
 import ClinicalImports from "./ClinicalImports";
 
@@ -9,7 +10,7 @@ const apiMocks = vi.hoisted(() => ({
   acceptClinicalImport: vi.fn(), acceptClinicalReconciliationItem: vi.fn(), acceptClinicalReconciliationSafeItems: vi.fn(),
   checkCdsPrescription: vi.fn(), downloadReconciliationReport: vi.fn(), exportImportCsv: vi.fn(), exportImportJson: vi.fn(),
   fetchClinicalImports: vi.fn(), fetchClinicalReconciliation: vi.fn(), importClinicalCsv: vi.fn(), importClinicalFhir: vi.fn(),
-  importClinicalJson: vi.fn(), rejectClinicalImport: vi.fn(), rejectClinicalReconciliationItem: vi.fn(),
+  importClinicalJson: vi.fn(), linkImportToPatient: vi.fn(), fetchPatients: vi.fn(), rejectClinicalImport: vi.fn(), rejectClinicalReconciliationItem: vi.fn(),
 }));
 const authMock = vi.hoisted(() => vi.fn());
 
@@ -51,6 +52,7 @@ beforeEach(() => {
   apiMocks.downloadReconciliationReport.mockResolvedValue(undefined);
   apiMocks.exportImportJson.mockResolvedValue(undefined);
   apiMocks.exportImportCsv.mockResolvedValue(undefined);
+  apiMocks.fetchPatients.mockResolvedValue(listed({ id: 7, name: "Paciente Fictícia" }, { id: 9, name: "Outra Pessoa" }));
   apiMocks.checkCdsPrescription.mockResolvedValue({ decision: {}, coverage_status: "covered", status: "liberado", risk_level: "baixo", alerts: [], cards: [{ summary: "Card determinístico", indicator: "info", detail: "Persistência desativada", source: {} }], audit_id: "audit-demo", idempotency_key: "idem-demo", educational_notice: "Demo" });
 });
 
@@ -73,6 +75,30 @@ describe("importações clínicas", () => {
     fireEvent.change(csvEditor, { target: { value: "record_type,value\nallergy,demo" } });
     fireEvent.click(screen.getByRole("button", { name: "Importar" }));
     await waitFor(() => expect(apiMocks.importClinicalCsv).toHaveBeenCalledWith(expect.anything(), "record_type,value\nallergy,demo"));
+  });
+
+  it("liga a importação ao paciente escolhido antes de enviar", async () => {
+    renderPage();
+    const picker = await screen.findByLabelText("Paciente da importação");
+    await within(picker).findByRole("option", { name: "Outra Pessoa" });
+    fireEvent.change(picker, { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Importar" }));
+    await waitFor(() => expect(apiMocks.importClinicalJson).toHaveBeenCalledWith(expect.objectContaining({ patient_id: 9 }), expect.anything()));
+  });
+
+  it("lote sem paciente pede a ligação antes de aceitar qualquer item", async () => {
+    apiMocks.fetchClinicalImports.mockResolvedValue([{ ...batch, patient_id: null }]);
+    apiMocks.linkImportToPatient.mockResolvedValue(batch);
+    renderPage();
+    const picker = await screen.findByLabelText("Paciente deste lote");
+    expect(screen.queryByTitle("Aceitar importação")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Aceitar" })).not.toBeInTheDocument();
+    // Recusar não depende de saber de quem são os dados.
+    expect(screen.getByTitle("Rejeitar importação")).toBeVisible();
+    await within(picker).findByRole("option", { name: "Paciente Fictícia" });
+    fireEvent.change(picker, { target: { value: "7" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ligar ao paciente" }));
+    await waitFor(() => expect(apiMocks.linkImportToPatient).toHaveBeenCalledWith(12, 7));
   });
 
   it("mantém conflito granular sob decisão humana e audita exportações", async () => {

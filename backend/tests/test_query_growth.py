@@ -51,7 +51,7 @@ def _checks(desk: Desk, mark: str, amount: int) -> None:
             PrescriptionAuditModel(
                 patient_id=desk.world.patient_id, user_id=user_id, patient_name="Ana",
                 medication_name="Teste", route="oral", status="liberado", risk_level="baixo",
-                alerts=[{"severity": "alto"}],
+                alerts=[{"severity": "alto"}, {"severity": "baixo"}, {"severity": "outro"}],
             )
         )  # fmt: skip
 

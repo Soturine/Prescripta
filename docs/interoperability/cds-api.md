@@ -57,7 +57,7 @@ Administração não recebe a capacidade por padrão (separação entre gestão 
 - `observations` (até 100 itens) é aceito por compatibilidade, mas **não é interpretado** pelo
   motor. A resposta declara isso em `observations_evaluation` e acrescenta um card de aviso.
 - `persist=true` é rejeitado; importação persistente usa o fluxo com consentimento e reconciliação.
-- `Idempotency-Key` (opcional) é escopado por usuário. A mesma chave com o mesmo conteúdo reproduz
+- `Idempotency-Key` (opcional) é escopado por usuário. Sem ela, cada requisição é avaliada de novo. A mesma chave com o mesmo conteúdo reproduz
   a resposta original; com conteúdo diferente responde `409 idempotency_key_reused`. Em requisições
   concorrentes, a perdedora reproduz a vencedora (ou recebe 409) sem deixar auditoria órfã.
 

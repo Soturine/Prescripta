@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
@@ -19,14 +20,19 @@ export default function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { t } = useTranslation();
   const { can, canAccess, canAny, isAuthenticated, isLoading, user } = useAuth();
-  const route = findRoute(useLocation().pathname);
+  const location = useLocation();
+  const route = findRoute(location.pathname);
+  // Quem abriu um endereço sem ter entrado volta a ele depois do login. Quem saiu não: a próxima pessoa
+  // deste computador não deve cair na tela da anterior.
+  const [wasIn, setWasIn] = useState(isAuthenticated);
+  if (isAuthenticated && !wasIn) setWasIn(true);
 
   if (isLoading) {
     return <LoadingState label={t("accessDenied.validating")} />;
   }
 
   if (!isAuthenticated) {
-    return <Navigate replace to="/login" />;
+    return <Navigate replace state={wasIn ? null : { from: location }} to="/login" />;
   }
 
   if (roles && !canAccess(roles)) {

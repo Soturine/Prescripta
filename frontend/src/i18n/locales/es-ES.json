@@ -364,7 +364,9 @@
     "reject": "Rechazar",
     "resolve": "Cerrar",
     "emptyTitle": "Ninguna intervención a su alcance",
-    "emptyBody": "Los nuevos registros aparecerán aquí sin exponer a pacientes ajenos a la relación asistencial autorizada."
+    "emptyBody": "Los nuevos registros aparecerán aquí sin exponer a pacientes ajenos a la relación asistencial autorizada.",
+    "pagination": "Páginas de intervenciones",
+    "decisionError": "La decisión no se guardó. Otra persona puede haber decidido antes: actualice la lista."
   },
   "evidence": {
     "loading": "Cargando evidencias",
@@ -1010,7 +1012,8 @@
       "above_cumulative_maximum": "Por encima del máximo acumulado"
     },
     "weightRequiredTitle": "Falta el peso del paciente",
-    "weightRequiredBody": "Registre el peso en la ficha del paciente para hacer la comprobación."
+    "weightRequiredBody": "Registre el peso en la ficha del paciente para hacer la comprobación.",
+    "loadErrorBody": "Sin las listas de pacientes y medicamentos no se puede comprobar. No se verificó nada."
   },
   "patients": {
     "title": "Pacientes",
@@ -1706,7 +1709,8 @@
     "ai_configuration_model_selected": "Eligió el modelo de IA",
     "ai_configuration_model_list_refreshed": "Actualizó la lista de modelos de IA",
     "ai_configuration_connection_tested": "Probó la conexión con la IA",
-    "research_patient_journey_read": "Leyó la línea de tiempo de un paciente ficticio"
+    "research_patient_journey_read": "Leyó la línea de tiempo de un paciente ficticio",
+    "clinical_import_linked": "Importación vinculada a un paciente"
   },
   "capabilities": {
     "dashboard_view": "Ver el panel",
@@ -1844,7 +1848,12 @@
     "identifiers": "Identificadores enmascarados",
     "noIdentifiers": "No hay ningún identificador registrado.",
     "lastReview": "Última revisión: {{date}}",
-    "noReview": "no registrada"
+    "noReview": "no registrada",
+    "levels": {
+      "complete": "Perfil completado",
+      "partial": "Falta parte del historial",
+      "incomplete": "Perfil incompleto"
+    }
   },
   "functionalProfile": {
     "notes": "Notas",
@@ -2132,7 +2141,6 @@
     "generateTitle": "Generar resumen a partir de la fuente/RAG",
     "generate": "Generar resumen",
     "reviewTitle": "Revisar y aprobar el resumen",
-    "reviewing": "Revisando...",
     "approveSummary": "Aprobar resumen",
     "patientGuidance": "Consejos para el paciente",
     "mainEffects": "Efectos principales",
@@ -2163,7 +2171,10 @@
     "guidanceOf": "Consejos sobre {{name}}",
     "editOf": "Editar {{name}}",
     "confidence": "confianza: {{level}}",
-    "reviewPending": "revisión pendiente"
+    "reviewPending": "revisión pendiente",
+    "pagination": "Páginas del catálogo",
+    "reject": "Rechazar",
+    "reviewError": "La decisión no se guardó. Actualice la cola e intente de nuevo."
   },
   "medicationForm": {
     "errors": {
@@ -2425,7 +2436,17 @@
       "confirmed_absent_cardiac_condition": "Sin enfermedad cardíaca conocida",
       "confirmed_absent_gastrointestinal_history": "Sin antecedentes gastrointestinales conocidos"
     },
-    "reviewError": "La decisión no se ha guardado. Si la ficha ya tiene datos en este campo, quítelos antes de aceptar que no hay ninguno."
+    "reviewError": "La decisión no se ha guardado. Si la ficha ya tiene datos en este campo, quítelos antes de aceptar que no hay ninguno.",
+    "patient": "Paciente de la importación",
+    "patientLater": "Elegir después",
+    "patientHint": "Sin paciente, el lote queda para revisión, pero nada puede aceptarse.",
+    "batchPatient": "Paciente de este lote",
+    "choosePatient": "Elija el paciente",
+    "link": "Vincular al paciente",
+    "linkError": "No se pudo vincular. Actualice la página: el lote puede ya tener paciente.",
+    "unlinked": "Este lote aún no tiene paciente. Verifique la identidad en el origen antes de vincular: el vínculo no cambia después.",
+    "unlinkedNoAccess": "Este lote aún no tiene paciente. Pida a quien abre fichas que lo vincule.",
+    "reviewConflict": "No se guardó nada: este lote o elemento ya fue decidido, o la ficha cambió. Actualice la página y verifique."
   },
   "patientDetails": {
     "savePatient": "Guardar paciente",
@@ -2492,7 +2513,12 @@
     "careRoles": {
       "follow_up": "Seguimiento"
     },
-    "teamUntil": "Hasta el {{date}}"
+    "teamUntil": "Hasta el {{date}}",
+    "loadError": "No se pudo cargar el paciente.",
+    "loadErrorBody": "Revise la conexión e intente de nuevo.",
+    "bringCurrent": "Traer la ficha actual",
+    "changedByOther": "Otra persona cambió esta ficha",
+    "changedByOtherBody": "No se guardó nada, para no borrar ese cambio. Anote lo que escribió, traiga la ficha actual y repita su cambio."
   },
   "prescriptionCheckPage": {
     "deterministicFallback": "Texto local, sin IA",
@@ -3125,7 +3151,8 @@
     "deletion_not_requested": "No hay ninguna solicitud de eliminación abierta.",
     "invalid_profile": "Los permisos no corresponden al rol elegido.",
     "subscription_running": "Hay una suscripción en vigor. Cancélela y espere a que termine el periodo.",
-    "plan_from_subscription": "El plan de esta organización depende de la suscripción y se cambia desde ella."
+    "plan_from_subscription": "El plan de esta organización depende de la suscripción y se cambia desde ella.",
+    "account_just_created": "Este correo acaba de obtener una cuenta. Intente de nuevo con su contraseña."
   },
   "professions": {
     "administration": "Administración",
@@ -4905,5 +4932,12 @@
     "disponibilidade_demo": "Disponibilidad",
     "contraindicacao": "Contraindicación",
     "informacao_insuficiente": "Información insuficiente"
+  },
+  "picker": {
+    "patient": "Buscar paciente por nombre",
+    "medication": "Buscar medicamento por nombre",
+    "failed": "No se pudo cargar la lista",
+    "shown": "Se muestran {{shown}} de {{count}}. Escriba para encontrar los demás.",
+    "nothing": "No hay resultados con ese texto."
   }
 }

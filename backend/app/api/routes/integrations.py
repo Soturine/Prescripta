@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
@@ -12,7 +14,11 @@ from app.database.models import ClinicalImportBatchModel, ClinicalSourceRecordMo
 from app.database.session import DbSession
 from app.domain.user import Capability
 from app.integrations.adapters.csv.csv_importer import CsvImporter
-from app.integrations.adapters.fhir.fhir_bundle_importer import FhirBundleImporter
+from app.integrations.adapters.errors import ImportFormatError
+from app.integrations.adapters.fhir.fhir_bundle_importer import (
+    FhirBundleImporter,
+    FhirBundleValidationError,
+)
 from app.integrations.adapters.json.generic_json_importer import GenericJsonImporter
 from app.integrations.services.clinical_reconciliation_service import (
     ClinicalReconciliationService,
@@ -28,6 +34,7 @@ from app.schemas.integration_schema import (
     CsvImportRequest,
     FhirBundleImportRequest,
     GenericJsonImportRequest,
+    ImportPatientLink,
     ImportReviewRequest,
     ReconciliationDecisionRequest,
     SmartFinish,
@@ -53,18 +60,24 @@ ImportManager = Annotated[
 ]
 
 
+@contextmanager
+def _format_checked() -> Iterator[None]:
+    try:
+        yield
+    except (FhirBundleValidationError, ImportFormatError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+
+
 @router.post("/fhir/import-bundle", response_model=ClinicalImportBatchRead)
 def import_fhir_bundle(
     payload: FhirBundleImportRequest,
     db: DbSession,
     current_user: ImportManager,
 ) -> ClinicalImportBatchRead:
-    try:
+    with _format_checked():
         records = FhirBundleImporter().import_bundle(payload.bundle)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        ) from exc
     batch = _create_import_batch(
         db,
         source_system=payload.source_system,
@@ -87,7 +100,8 @@ def import_json_payload(
     db: DbSession,
     current_user: ImportManager,
 ) -> ClinicalImportBatchRead:
-    records = GenericJsonImporter().import_payload(payload.payload)
+    with _format_checked():
+        records = GenericJsonImporter().import_payload(payload.payload)
     batch = _create_import_batch(
         db,
         source_system=payload.source_system,
@@ -108,7 +122,8 @@ def import_csv_payload(
     db: DbSession,
     current_user: ImportManager,
 ) -> ClinicalImportBatchRead:
-    records = CsvImporter().import_text(payload.csv_text)
+    with _format_checked():
+        records = CsvImporter().import_text(payload.csv_text)
     batch = _create_import_batch(
         db,
         source_system=payload.source_system,
@@ -208,7 +223,10 @@ def accept_import(
 ) -> ClinicalImportBatchRead:
     service = IntegrationService(db)
     batch = _get_batch_or_404(db, batch_id, current_user)
-    updated = service.accept_batch(batch, current_user)
+    try:
+        updated = service.accept_batch(batch, current_user)
+    except ReconciliationConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return _read_batch(db, updated)
 
 
@@ -221,8 +239,27 @@ def reject_import(
 ) -> ClinicalImportBatchRead:
     service = IntegrationService(db)
     batch = _get_batch_or_404(db, batch_id, current_user)
-    updated = service.reject_batch(batch, current_user, reason=payload.reason)
+    try:
+        updated = service.reject_batch(batch, current_user, reason=payload.reason)
+    except ReconciliationConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return _read_batch(db, updated)
+
+
+@router.post("/imports/{batch_id}/patient", response_model=ClinicalImportBatchRead)
+def link_import_to_patient(
+    batch_id: int,
+    payload: ImportPatientLink,
+    db: DbSession,
+    current_user: ImportManager,
+) -> ClinicalImportBatchRead:
+    batch = _get_batch_or_404(db, batch_id, current_user)
+    _check_target(db, current_user, payload.patient_id)
+    try:
+        linked = IntegrationService(db).link_patient(batch, payload.patient_id, current_user)
+    except ReconciliationConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    return _read_batch(db, linked)
 
 
 @router.get("/imports/{batch_id}/reconciliation", response_model=ClinicalReconciliationRead)
@@ -279,6 +316,8 @@ def reject_reconciliation_item(
             current_user,
             justification=payload.justification,
         )
+    except ReconciliationConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
@@ -293,7 +332,10 @@ def accept_reconciliation_items_without_conflict(
     current_user: ImportManager,
 ) -> ClinicalReconciliationRead:
     batch = _get_batch_or_404(db, batch_id, current_user)
-    return ClinicalReconciliationService(db).accept_all_without_conflict(batch, current_user)
+    try:
+        return ClinicalReconciliationService(db).accept_all_without_conflict(batch, current_user)
+    except ReconciliationConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 def _get_batch_or_404(

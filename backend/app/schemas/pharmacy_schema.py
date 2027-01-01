@@ -89,6 +89,8 @@ class PharmacyInterventionRead(BaseModel):
     resolved_at: datetime | None
     created_at: datetime
     updated_at: datetime
+    patient_name: str | None = None
+    medication_name: str | None = None
 
 
 class PharmacyInterventionEventRead(BaseModel):

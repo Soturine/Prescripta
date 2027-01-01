@@ -24,6 +24,11 @@ describe("metadados centrais da interface", () => {
     expect(areas("recepcao")).toEqual(["/schedule", "/patient-portal", "/finance"]);
   });
 
+  it("o menu mostra a Farmácia a quem decide uma intervenção, como a rota permite", () => {
+    const decides = (...wanted: string[]) => wanted.includes("pharmacy.intervention.decide");
+    expect(routeAllowed(findRoute("/pharmacy")!, decides, organization)).toBe(true);
+  });
+
   it("esconde o que o plano não inclui e reserva o console a quem opera a instalação", () => {
     const allowed = (to: string, current: Partial<Organization>) =>
       routeAllowed(findRoute(to)!, () => true, { ...organization, ...current });

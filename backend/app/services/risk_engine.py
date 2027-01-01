@@ -286,7 +286,7 @@ class RiskEngine:
         self, patient: Patient, medication: Medication, prescription: PrescriptionInput
     ) -> list[Alert]:
         alerts: list[Alert] = []
-        daily_total = prescription.daily_total_mg
+        daily_total = prescription.daily_total_mg or prescription.daily_upper_mg
         if daily_total is None:
             return alerts
         limits = medication.condition_specific_limits or {}
@@ -700,7 +700,7 @@ class RiskEngine:
         return alerts
 
     def _check_adverse_history(self, patient: Patient, medication: Medication) -> list[Alert]:
-        adverse_reactions = patient.adverse_reactions or []
+        adverse_reactions = patient.adverse_reaction_terms
         medication_terms = [
             *medication.terms,
             *(medication.relevant_adverse_effects or []),

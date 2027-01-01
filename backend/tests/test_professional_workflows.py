@@ -233,6 +233,22 @@ def test_nursing_prescribing_is_bound_to_reviewed_protocol_scope(
         second_review.json()["technical_details"]["prescribing_policy"]["status"]
         == "requires_second_review"
     )
+    # Sem a permissão, pedir a segunda revisão não pode soar mais brando que a recusa.
+    granted = list(nurse.capabilities)
+    nurse.capabilities = [
+        item for item in granted if item != Capability.NURSING_PROTOCOL_PRESCRIBE.value
+    ]
+    db_session.commit()
+    not_permitted = client.post(
+        "/api/prescriptions/check",
+        headers=nurse_headers,
+        json={**base_request, "protocol_version_id": version_row.id},
+    )
+    assert (
+        not_permitted.json()["technical_details"]["prescribing_policy"]["status"]
+        == "blocked_by_policy"
+    )
+    nurse.capabilities = granted
     version_row.requires_second_review = False
 
     version_row.source_refs = []

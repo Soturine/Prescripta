@@ -47,3 +47,10 @@ export function withCurrentValue(options: VocabularyOption[], value: string | nu
     ? options
     : [...options, { value, label: formatClinicalValue(value) }];
 }
+
+/** Quanto do perfil tem resposta. É medida de preenchimento, não de segurança. */
+export function profileLevel(score: number) {
+  if (score >= 75) return { level: "complete", tone: "success" } as const;
+  if (score >= 45) return { level: "partial", tone: "warning" } as const;
+  return { level: "incomplete", tone: "danger" } as const;
+}

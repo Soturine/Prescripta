@@ -42,7 +42,7 @@ function initialUser(role: UserRole = "medico"): UserCreatePayload {
     crm_uf: null,
     rqe_demo: null,
     institutional_policy: {},
-    sensitive_data_segments: role === "psicologo" ? ["psychology"] : [],
+    sensitive_data_segments: role === "psicologo" ? ["psychological"] : [],
   };
 }
 
@@ -83,7 +83,7 @@ export default function Users() {
         capabilities: template.capabilities,
         specialty_code: role === "medico" ? "general_practice" : null,
         specialty_codes: role === "medico" ? ["general_practice"] : [],
-        sensitive_data_segments: role === "psicologo" ? ["psychology"] : [],
+        sensitive_data_segments: role === "psicologo" ? ["psychological"] : [],
       });
     },
     onSuccess: refresh,

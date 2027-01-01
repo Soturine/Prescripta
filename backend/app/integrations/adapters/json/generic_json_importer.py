@@ -1,6 +1,16 @@
 from __future__ import annotations
 
+import json
+
+from app.integrations.adapters.errors import ImportFormatError, check_count, check_size
 from app.integrations.mapping.internal_mapper import InternalMapper
+
+# Campos em que um item do grupo pode trazer o nome.
+_NAMES = {
+    "allergies": ("name", "substance"),
+    "conditions": ("name", "condition"),
+    "current_medications": ("name", "medication"),
+}
 
 
 class GenericJsonImporter:
@@ -10,6 +20,7 @@ class GenericJsonImporter:
         self.mapper = InternalMapper()
 
     def import_payload(self, payload: dict) -> list[dict]:
+        self._check(payload)
         records: list[dict] = []
         patient = payload.get("patient")
         if isinstance(patient, dict):
@@ -50,6 +61,8 @@ class GenericJsonImporter:
         medication_request = payload.get("medication_request")
         if isinstance(medication_request, dict):
             name = medication_request.get("name") or medication_request.get("medication")
+            if name is not None and not isinstance(name, str):
+                raise ImportFormatError("O nome em medication_request deve ser um texto.")
             mapped = self.mapper.medications([name])[0] if name else medication_request
             records.append(
                 {
@@ -62,3 +75,31 @@ class GenericJsonImporter:
                 }
             )
         return records
+
+    def _check(self, payload: dict) -> None:
+        check_size(json.dumps(payload, ensure_ascii=False))
+        total = 0
+        for key in (*_NAMES, "observations", "documents"):
+            items = payload.get(key)
+            if items is None:
+                continue
+            if not isinstance(items, list):
+                raise ImportFormatError(f"O campo {key} deve ser uma lista.")
+            total += len(items)
+            for position, item in enumerate(items, start=1):
+                named = isinstance(item, dict) and any(
+                    isinstance(item.get(name), str) and item[name].strip()
+                    for name in _NAMES.get(key, ())
+                )
+                if key in _NAMES and not (isinstance(item, str) or named):
+                    raise ImportFormatError(
+                        f"O item {position} de {key} deve ser um texto ou ter um nome."
+                    )
+        check_count(total)
+        patient = payload.get("patient")
+        if patient is not None and not isinstance(patient, dict):
+            raise ImportFormatError("O campo patient deve ser um objeto.")
+        identifiers = (patient or {}).get("identifiers") or (patient or {}).get("identifier") or []
+        for item in identifiers if isinstance(identifiers, list) else [identifiers]:
+            if not isinstance(item, dict):
+                raise ImportFormatError("Cada identificador do paciente deve ser um objeto.")

@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from app.api.pagination import PageParams
 from app.core.auth import require_any_capability
 from app.database.models import UserModel
 from app.database.session import DbSession
@@ -74,7 +75,8 @@ def create_intervention(
     current_user: Pharmacist,
 ) -> PharmacyInterventionRead:
     try:
-        return PharmacyWorkflowService(db).create_intervention(payload, current_user)
+        service = PharmacyWorkflowService(db)
+        return service.with_names([service.create_intervention(payload, current_user)])[0]
     except PharmacyWorkflowError as exc:
         raise _workflow_http_error(exc) from exc
 
@@ -83,14 +85,13 @@ def create_intervention(
 def list_interventions(
     db: DbSession,
     current_user: PharmacyReader,
+    page: PageParams,
     workflow_status: Annotated[str | None, Query(alias="status")] = None,
     priority: str | None = None,
 ) -> list[PharmacyInterventionRead]:
-    return PharmacyWorkflowService(db).list_interventions(
-        current_user,
-        status=workflow_status,
-        priority=priority,
-    )
+    service = PharmacyWorkflowService(db)
+    query = service.interventions_query(current_user, status=workflow_status, priority=priority)
+    return service.with_names(page.apply(db, query))
 
 
 @router.get(
@@ -119,11 +120,13 @@ def cosign_intervention(
     current_user: Pharmacist,
 ) -> PharmacyInterventionRead:
     try:
-        return PharmacyWorkflowService(db).cosign(
+        service = PharmacyWorkflowService(db)
+        intervention = service.cosign(
             intervention_id,
             current_user,
             expected_version=expected_version,
         )
+        return service.with_names([intervention])[0]
     except PharmacyWorkflowError as exc:
         raise _workflow_http_error(exc) from exc
 
@@ -139,11 +142,13 @@ def decide_intervention(
     current_user: DecisionActor,
 ) -> PharmacyInterventionRead:
     try:
-        return PharmacyWorkflowService(db).decide(
+        service = PharmacyWorkflowService(db)
+        intervention = service.decide(
             intervention_id,
             payload,
             current_user,
         )
+        return service.with_names([intervention])[0]
     except PharmacyWorkflowError as exc:
         raise _workflow_http_error(exc) from exc
 
@@ -159,11 +164,13 @@ def resolve_intervention(
     current_user: Pharmacist,
 ) -> PharmacyInterventionRead:
     try:
-        return PharmacyWorkflowService(db).resolve(
+        service = PharmacyWorkflowService(db)
+        intervention = service.resolve(
             intervention_id,
             payload,
             current_user,
         )
+        return service.with_names([intervention])[0]
     except PharmacyWorkflowError as exc:
         raise _workflow_http_error(exc) from exc
 

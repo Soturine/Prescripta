@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
@@ -254,9 +254,9 @@ class ClinicalAccessService:
             )
         )
 
-    def list_break_glass(
+    def break_glass_query(
         self, actor: UserModel, review_status: str | None = None
-    ) -> list[BreakGlassAccessModel]:
+    ) -> Select[tuple[BreakGlassAccessModel]]:
         statement = select(BreakGlassAccessModel).where(
             BreakGlassAccessModel.institution_id == actor.institution_id
         )
@@ -264,7 +264,9 @@ class ClinicalAccessService:
             statement = statement.where(
                 BreakGlassAccessModel.review_status == review_status
             )
-        return list(self.db.scalars(statement.order_by(BreakGlassAccessModel.created_at.desc())))
+        return statement.order_by(
+            BreakGlassAccessModel.created_at.desc(), BreakGlassAccessModel.id.desc()
+        )
 
     def invoke_break_glass(
         self,

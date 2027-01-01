@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, CheckCircle, Database, ExternalLink, Pencil, RefreshCw, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpen, Database, ExternalLink, Pencil, RefreshCw, Search } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import EmptyState from "../components/EmptyState";
@@ -8,12 +8,15 @@ import ForeignCatalogNotice from "../components/ForeignCatalogNotice";
 import LoadingState from "../components/LoadingState";
 import MedicationForm from "../components/MedicationForm";
 import PageHeader from "../components/PageHeader";
+import Pager from "../components/Pager";
+import ReasonAction from "../components/ReasonAction";
 import SourceBadge from "../components/SourceBadge";
 import Badge from "../components/ui/Badge";
 import ClinicalPictogram from "../components/ui/ClinicalPictogram";
 import StatusPanel from "../components/ui/StatusPanel";
 import TechnicalDetails from "../components/ui/TechnicalDetails";
 import { useAuth } from "../context/AuthContext";
+import { useSettled } from "../hooks/useSettled";
 import {
   createMedication,
   bulkImportMedicationKnowledge,
@@ -45,6 +48,8 @@ import {
   translateCode,
 } from "../utils/formatters";
 
+const pageSize = 20;
+
 export default function Medications() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -55,15 +60,20 @@ export default function Medications() {
   const [catalogQuery, setCatalogQuery] = useState("Novalgina");
   const [medicationFilter, setMedicationFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("todos");
+  const [page, setPage] = useState(1);
   const [knowledgeSourceText, setKnowledgeSourceText] = useState("");
   const [bulkImportText, setBulkImportText] = useState(
     '[{"active_ingredient":"amoxicilina","therapeutic_class":"antibiotico","jurisdiction":"BR"}]',
   );
   const queryClient = useQueryClient();
-  const { data: medications = [], isLoading, isError, refetch } = useQuery({
-    queryKey: ["medications"],
-    queryFn: fetchMedications,
+  const q = useSettled(medicationFilter.trim());
+  const { data: found, isLoading, isError, refetch } = useQuery({
+    queryKey: ["medications", "list", q, sourceFilter, page],
+    queryFn: () => fetchMedications({ q: q || undefined, validation_status: sourceFilter === "todos" ? undefined : sourceFilter, page, page_size: pageSize }),
+    placeholderData: keepPreviousData,
   });
+  const medications = found?.items ?? [];
+  const narrowed = Boolean(q) || sourceFilter !== "todos";
   const { data: activeIngredients = [] } = useQuery({
     queryKey: ["active-ingredients"],
     queryFn: fetchActiveIngredients,
@@ -91,25 +101,6 @@ export default function Medications() {
     queryFn: () => lookupAnvisaSource(catalogQuery),
     enabled: catalogQuery.trim().length >= 2,
   });
-  const filteredMedications = useMemo(() => {
-    const query = medicationFilter.trim().toLowerCase();
-    return medications.filter((medication) => {
-      const matchesQuery =
-        !query ||
-        [
-          medication.brand_name,
-          medication.active_ingredient,
-          medication.therapeutic_class,
-          ...(medication.commercial_aliases ?? []),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query);
-      const matchesSource =
-        sourceFilter === "todos" || medication.validation_status === sourceFilter;
-      return matchesQuery && matchesSource;
-    });
-  }, [medications, medicationFilter, sourceFilter]);
   const createMutation = useMutation({
     mutationFn: createMedication,
     onSuccess: async () => {
@@ -138,11 +129,11 @@ export default function Medications() {
     },
   });
   const reviewCounselingMutation = useMutation({
-    mutationFn: (validation_status: "curated" | "validated") =>
+    mutationFn: (justification: string) =>
       reviewMedicationCounselingSummary(Number(counselingMedication?.id), {
         summary_id: Number(counselingSummary?.id),
-        validation_status,
-        justification: "Revisão demonstrativa.",
+        validation_status: "validated",
+        justification,
       }),
     // Também na recusa: ela costuma significar que já existe um texto mais novo.
     onSettled: async () => {
@@ -177,11 +168,11 @@ export default function Medications() {
     },
   });
   const reviewKnowledgeMutation = useMutation({
-    mutationFn: (payload: { item: MedicationKnowledgeCurationItem; decision: "approve" | "reject" }) =>
+    mutationFn: (payload: { item: MedicationKnowledgeCurationItem; decision: "approve" | "reject"; reason: string }) =>
       reviewMedicationKnowledge(payload.item.id, {
         decision: payload.decision,
         edited_payload: payload.item.extracted_payload,
-        justification: `Curadoria ${payload.decision}.`,
+        justification: payload.reason,
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["medication-curation-queue"] });
@@ -390,24 +381,19 @@ export default function Medications() {
                       </p>
                     </div>
                     {canManageMedication ? (
-                      <div className="flex gap-2">
-                        <button
-                          className="btn-secondary bg-surface"
-                          disabled={reviewKnowledgeMutation.isPending}
-                          onClick={() => reviewKnowledgeMutation.mutate({ item, decision: "approve" })}
-                          type="button"
-                        >
-                          <CheckCircle aria-hidden="true" className="h-4 w-4" />
-                          {t("medicationsPage.approve")}
-                        </button>
-                        <button
-                          className="btn-secondary bg-surface"
-                          disabled={reviewKnowledgeMutation.isPending}
-                          onClick={() => reviewKnowledgeMutation.mutate({ item, decision: "reject" })}
-                          type="button"
-                        >
-                          {t("pharmacy.reject")}
-                        </button>
+                      <div className="flex flex-wrap gap-2">
+                        {(["approve", "reject"] as const).map((decision) => (
+                          <ReasonAction
+                            about={`${t(`medicationsPage.${decision}`)} ${item.query}`}
+                            busy={reviewKnowledgeMutation.isPending}
+                            error={reviewKnowledgeMutation.isError && reviewKnowledgeMutation.variables.item.id === item.id && reviewKnowledgeMutation.variables.decision === decision ? t("medicationsPage.reviewError") : null}
+                            key={decision}
+                            label={t(`medicationsPage.${decision}`)}
+                            maxLength={500}
+                            onOpen={() => reviewKnowledgeMutation.reset()}
+                            onSend={(reason, done) => reviewKnowledgeMutation.mutate({ item, decision, reason }, { onSuccess: done })}
+                          />
+                        ))}
                       </div>
                     ) : null}
                   </div>
@@ -466,7 +452,7 @@ export default function Medications() {
         isReviewing={reviewCounselingMutation.isPending}
         medication={counselingMedication}
         onGenerate={() => generateCounselingMutation.mutate()}
-        onReview={(status) => reviewCounselingMutation.mutate(status)}
+        onReview={(reason, done) => reviewCounselingMutation.mutate(reason, { onSuccess: done })}
         summary={counselingSummary ?? null}
         taxonomy={adverseEffectTaxonomy}
       />
@@ -515,7 +501,7 @@ export default function Medications() {
               <span className="label">{t("medicationsPage.filter")}</span>
               <input
                 className="field"
-                onChange={(event) => setMedicationFilter(event.target.value)}
+                onChange={(event) => { setMedicationFilter(event.target.value); setPage(1); }}
                 placeholder={t("medicationsPage.filterPlaceholder")}
                 value={medicationFilter}
               />
@@ -524,7 +510,7 @@ export default function Medications() {
               <span className="label">{t("medicationsPage.sourceStatus")}</span>
               <select
                 className="field"
-                onChange={(event) => setSourceFilter(event.target.value)}
+                onChange={(event) => { setSourceFilter(event.target.value); setPage(1); }}
                 value={sourceFilter}
               >
                 <option value="todos">{t("medicationsPage.all")}</option>
@@ -542,16 +528,13 @@ export default function Medications() {
             {t("medicationsPage.loadErrorBody")}
           </StatusPanel>
         ) : null}
-        {!isLoading && medications.length === 0 ? (
-          <EmptyState title={t("medicationsPage.empty")} />
+        {found && !isError && medications.length === 0 ? (
+          <EmptyState title={t(narrowed ? "medicationsPage.noMatches" : "medicationsPage.empty")} />
         ) : null}
-        {!isLoading && medications.length > 0 && filteredMedications.length === 0 ? (
-          <EmptyState title={t("medicationsPage.noMatches")} />
-        ) : null}
-        {!isLoading && filteredMedications.length > 0 ? (
+        {medications.length > 0 ? (
           <>
           <div className="grid gap-3 lg:hidden">
-            {filteredMedications.map((medication) => (
+            {medications.map((medication) => (
               <article className="rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm" key={medication.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div><h3 className="font-bold text-ink">{medication.brand_name}</h3><p className="mt-1 text-sm text-slate-600">{medication.active_ingredient}, {medication.therapeutic_class}</p></div>
@@ -590,7 +573,7 @@ export default function Medications() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredMedications.map((medication) => (
+                  {medications.map((medication) => (
                     <tr key={medication.id} className="text-slate-700">
                       <td className="px-4 py-3 font-semibold text-ink">{medication.brand_name}</td>
                       <td className="px-4 py-3">{medication.active_ingredient}</td>
@@ -652,6 +635,7 @@ export default function Medications() {
               </table>
             </div>
           </div>
+          <Pager label={t("medicationsPage.pagination")} onPage={setPage} page={page} pageSize={pageSize} total={found?.total ?? 0} />
           </>
         ) : null}
       </section>
@@ -676,7 +660,7 @@ function MedicationCounselingPanel({
   isGenerating: boolean;
   isReviewing: boolean;
   onGenerate: () => void;
-  onReview: (status: "curated" | "validated") => void;
+  onReview: (reason: string, done: () => void) => void;
 }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<"practical" | "taxonomy">("practical");
@@ -737,16 +721,9 @@ function MedicationCounselingPanel({
                 <RefreshCw aria-hidden="true" className="h-4 w-4" />
                 {isGenerating ? t("common.generating") : t("medicationsPage.generate")}
               </button>
-              <button
-                className="btn-primary"
-                disabled={!canReview || !summary || isReviewing}
-                onClick={() => onReview("validated")}
-                title={t("medicationsPage.reviewTitle")}
-                type="button"
-              >
-                <CheckCircle aria-hidden="true" className="h-4 w-4" />
-                {isReviewing ? t("medicationsPage.reviewing") : t("medicationsPage.approveSummary")}
-              </button>
+              {canReview && summary ? (
+                <ReasonAction busy={isReviewing} describe={t("medicationsPage.reviewTitle")} label={t("medicationsPage.approveSummary")} maxLength={500} onSend={onReview} />
+              ) : null}
               {summary ? (
                 <SourceBadge
                   jurisdiction={summary.jurisdiction}

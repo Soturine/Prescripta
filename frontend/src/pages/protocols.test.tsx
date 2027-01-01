@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EmergencyProtocol, ProtocolRunResult } from "../types/protocol";
 import Protocols from "./Protocols";
+import { listed } from "../test/listed";
 
 const apiMocks = vi.hoisted(() => ({
   downloadProtocolRunReportPdf: vi.fn(),
@@ -85,7 +86,7 @@ function renderPage() {
 beforeEach(() => {
   authMock.mockReturnValue({ can: () => true, canAny: () => true });
   apiMocks.fetchProtocols.mockResolvedValue([protocol, { ...protocol, id: "dor-demo", title: "Dor torácica", category: "Cardiologia", severity_level: "attention" }]);
-  apiMocks.fetchPatients.mockResolvedValue([{ id: 7, name: "Paciente Demo", age: 36, weight_kg: 70 }]);
+  apiMocks.fetchPatients.mockResolvedValue(listed({ id: 7, name: "Paciente Demo", age: 36, weight_kg: 70 }));
   apiMocks.fetchProtocolEvidence.mockResolvedValue([{ evidence_ref: "ev-1", source_name: "Fonte BR demonstrativa", source_url: null, source_version: "2026.1", summary: "Evidência fictícia revisada", validation_status: "validated" }]);
   apiMocks.runProtocol.mockResolvedValue(runResult);
   apiMocks.explainProtocol.mockResolvedValue({ provider: "fallback", model: null, used_fallback: true, protocol_id: protocol.id, simple_explanation: "Explicação simples controlada", professional_summary: "Resumo profissional limitado ao fluxo", safety_note: "A decisão permanece humana", cited_evidence_refs: ["ev-1"], structure_locked: true, educational_notice: "Demo" });

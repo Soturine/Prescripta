@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.database.models import (
     AuditEventModel,
     MedicationFormulationReviewModel,
+    MedicationModel,
     MedicationReconciliationItemModel,
     MedicationReconciliationModel,
     PatientModel,
@@ -21,6 +23,7 @@ from app.schemas.pharmacy_schema import (
     MedicationReconciliationCreate,
     PharmacyInterventionCreate,
     PharmacyInterventionDecision,
+    PharmacyInterventionRead,
     PharmacyInterventionResolve,
     ReconciliationItemDecision,
 )
@@ -105,7 +108,7 @@ class PharmacyWorkflowService:
         *,
         expected_version: int,
     ) -> PharmacyInterventionModel:
-        intervention = self._intervention(intervention_id, actor)
+        intervention = self._intervention(intervention_id, actor, lock=True)
         self._require_patient(actor, intervention.patient_id)
         self._expected_version(intervention.version, expected_version)
         if not intervention.cosignature_required:
@@ -134,7 +137,7 @@ class PharmacyWorkflowService:
         payload: PharmacyInterventionDecision,
         actor: UserModel,
     ) -> PharmacyInterventionModel:
-        intervention = self._intervention(intervention_id, actor)
+        intervention = self._intervention(intervention_id, actor, lock=True)
         self._require_patient(actor, intervention.patient_id)
         self._expected_version(intervention.version, payload.expected_version)
         if intervention.status != "open":
@@ -173,7 +176,7 @@ class PharmacyWorkflowService:
         payload: PharmacyInterventionResolve,
         actor: UserModel,
     ) -> PharmacyInterventionModel:
-        intervention = self._intervention(intervention_id, actor)
+        intervention = self._intervention(intervention_id, actor, lock=True)
         self._require_patient(actor, intervention.patient_id)
         self._expected_version(intervention.version, payload.expected_version)
         if intervention.status not in {"accepted", "rejected"}:
@@ -200,13 +203,13 @@ class PharmacyWorkflowService:
         self.db.flush()
         return intervention
 
-    def list_interventions(
+    def interventions_query(
         self,
         actor: UserModel,
         *,
         status: str | None = None,
         priority: str | None = None,
-    ) -> list[PharmacyInterventionModel]:
+    ) -> Select[tuple[PharmacyInterventionModel]]:
         statement = select(PharmacyInterventionModel).where(
             PharmacyInterventionModel.institution_id == actor.institution_id
         )
@@ -218,9 +221,36 @@ class PharmacyWorkflowService:
             ObjectAuthorizationService(self.db).patient_scope(actor)
         )
         statement = statement.where(PharmacyInterventionModel.patient_id.in_(reachable))
-        return list(
-            self.db.scalars(statement.order_by(PharmacyInterventionModel.created_at.desc()))
+        return statement.order_by(
+            PharmacyInterventionModel.created_at.desc(), PharmacyInterventionModel.id.desc()
         )
+
+    def with_names(
+        self, interventions: list[PharmacyInterventionModel]
+    ) -> list[PharmacyInterventionRead]:
+        """Quem decide lê o nome da pessoa e do medicamento, não o número."""
+
+        def names(model: type, column: Any, ids: set[int | None]) -> dict[int, str]:
+            rows = self.db.execute(select(model.id, column).where(model.id.in_(ids - {None})))
+            return {row[0]: row[1] for row in rows}
+
+        patients = names(
+            PatientModel, PatientModel.name, {item.patient_id for item in interventions}
+        )
+        medications = names(
+            MedicationModel,
+            MedicationModel.brand_name,
+            {item.medication_id for item in interventions},
+        )
+        return [
+            PharmacyInterventionRead.model_validate(item).model_copy(
+                update={
+                    "patient_name": patients.get(item.patient_id),
+                    "medication_name": medications.get(item.medication_id or 0),
+                }
+            )
+            for item in interventions
+        ]
 
     def events(
         self, intervention_id: int, actor: UserModel
@@ -312,7 +342,9 @@ class PharmacyWorkflowService:
         payload: ReconciliationItemDecision,
         actor: UserModel,
     ) -> MedicationReconciliationItemModel:
-        item = self.db.get(MedicationReconciliationItemModel, item_id)
+        item = self.db.get(
+            MedicationReconciliationItemModel, item_id, populate_existing=True, with_for_update=True
+        )
         reconciliation = (
             self.db.get(MedicationReconciliationModel, item.reconciliation_id)
             if item is not None
@@ -416,9 +448,16 @@ class PharmacyWorkflowService:
         return review
 
     def _intervention(
-        self, intervention_id: int, actor: UserModel
+        self, intervention_id: int, actor: UserModel, *, lock: bool = False
     ) -> PharmacyInterventionModel:
-        intervention = self.db.get(PharmacyInterventionModel, intervention_id)
+        """`lock`: a versão só vale se ninguém mais puder mudá-la até a decisão ser gravada."""
+
+        intervention = self.db.get(
+            PharmacyInterventionModel,
+            intervention_id,
+            populate_existing=lock,
+            with_for_update=lock or None,
+        )
         if intervention is None or intervention.institution_id != actor.institution_id:
             raise PharmacyWorkflowError("Intervenção não encontrada.")
         return intervention

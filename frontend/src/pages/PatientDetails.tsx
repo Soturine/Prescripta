@@ -35,6 +35,8 @@ import {
   updatePatientFunctionalProfile,
   updatePatient,
 } from "../services/api";
+import { isConflict } from "../services/clinic";
+import { refused } from "../services/network";
 import type { CareTeamMembership, PatientAccessGrant } from "../types/access";
 import type {
   PatientFunctionalProfilePayload,
@@ -58,7 +60,8 @@ export default function PatientDetails() {
   const params = useParams();
   const patientId = Number(params.patientId);
   const [addingIdentifier, setAddingIdentifier] = useState(false);
-  const { data: patient, isLoading } = useQuery({
+  const [timesReloaded, setTimesReloaded] = useState(0);
+  const { data: patient, error: patientError, isLoading, refetch: reloadPatient } = useQuery({
     queryKey: ["patients", patientId],
     queryFn: () => fetchPatient(patientId),
     enabled: Number.isFinite(patientId),
@@ -95,7 +98,7 @@ export default function PatientDetails() {
     enabled: Number.isFinite(patientId) && canManageAccess,
   });
   const updateMutation = useMutation({
-    mutationFn: (payload: PatientPayload) => updatePatient(patientId, payload),
+    mutationFn: (payload: PatientPayload & { expected_revision?: string }) => updatePatient(patientId, payload),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["patients"] });
       await queryClient.invalidateQueries({ queryKey: ["patients", patientId] });
@@ -165,9 +168,11 @@ export default function PatientDetails() {
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           {t("patients.back")}
         </Link>
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {t("patients.notFound")}
-        </div>
+        {patientError && !refused(patientError) ? (
+          <StatusPanel actions={<button className="btn-secondary" onClick={() => void reloadPatient()} type="button">{t("common.tryAgain")}</button>} title={t("patientDetails.loadError")} tone="danger">{t("patientDetails.loadErrorBody")}</StatusPanel>
+        ) : (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{t("patients.notFound")}</div>
+        )}
       </div>
     );
   }
@@ -191,18 +196,19 @@ export default function PatientDetails() {
 
       <nav aria-label={t("patients.sections")} className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface p-2 shadow-sm">
         <div className="flex min-w-max gap-1">
-          {[
-            ["#profile", t("patients.profile")],
-            ["#activity", t("careTimeline.title")],
-            ["#documents", t("patients.documents")],
-            ["#functional", t("patients.functional")],
-            ["#psychology", t("patients.psychology")],
-            ["#access", t("patients.access")],
-          ].map(([href, label]) => (
-            <a className="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-ink" href={href} key={href}>
+          {([
+            ["profile", t("patients.profile"), true],
+            ["activity", t("careTimeline.title"), true],
+            ["documents", t("patients.documents"), true],
+            ["functional", t("patients.functional"), true],
+            ["psychology", t("patients.psychology"), canReadPsychology],
+            ["access", t("patients.access"), canManageAccess],
+          ] as const).map(([section, label, shown]) => shown ? (
+            // Botão, e não âncora: na demonstração o endereço depois do # é a própria tela.
+            <button className="rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-ink" key={section} onClick={() => document.getElementById(section)?.scrollIntoView()} type="button">
               {label}
-            </a>
-          ))}
+            </button>
+          ) : null)}
         </div>
       </nav>
 
@@ -215,15 +221,23 @@ export default function PatientDetails() {
             <summary className="flex min-h-11 cursor-pointer items-center text-lg font-bold text-ocean">{t("patients.edit")}</summary>
             <div className="mt-4" />
             <PatientForm
-              key={patient.id}
+              key={`${patient.id}-${timesReloaded}`}
               initialPatient={patient}
               onSubmit={async (payload) => {
                 await updateMutation.mutateAsync(payload);
               }}
               submitLabel={t("patientDetails.savePatient")}
             />
-            {updateMutation.isError ? (
-              <p className="mt-3 text-sm font-semibold text-danger">{t("patientDetails.saveError")}</p>
+            {updateMutation.isError && isConflict(updateMutation.error) ? (
+              <StatusPanel
+                actions={<button className="btn-secondary" onClick={async () => { await reloadPatient(); updateMutation.reset(); setTimesReloaded((times) => times + 1); }} type="button">{t("patientDetails.bringCurrent")}</button>}
+                title={t("patientDetails.changedByOther")}
+                tone="warning"
+              >
+                {t("patientDetails.changedByOtherBody")}
+              </StatusPanel>
+            ) : updateMutation.isError ? (
+              <p className="mt-3 text-sm font-semibold text-danger" role="alert">{t("patientDetails.saveError")}</p>
             ) : null}
             {updateMutation.isSuccess ? (
               <p className="mt-3 text-sm font-semibold text-mint">{t("patientDetails.saved")}</p>

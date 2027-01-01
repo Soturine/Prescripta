@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { KeyRound, Search, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { APP_ROUTES, routeAllowed } from "../config/routes";
 import { useAuth } from "../context/AuthContext";
 import { fetchPatients } from "../services/api";
+import { useSettled } from "../hooks/useSettled";
 import { leavingIsGuarded } from "../hooks/useUnsavedWork";
 import { plain } from "../utils/plain";
 import Modal from "./ui/Modal";
@@ -51,19 +52,21 @@ function Chooser({ onClose }: { onClose: () => void }) {
   // A janela, ao abrir, dá o foco ao botão de fechar.
   useEffect(() => field.current?.focus(), []);
   const allowed = APP_ROUTES.filter((route) => routeAllowed(route, canAny, user?.organization));
-  const patients = useQuery({
-    queryKey: ["patients"], queryFn: fetchPatients, staleTime: 20_000,
-    enabled: can("patient.read") && allowed.some((route) => route.to === "/patients"),
-  });
-
   const wanted = plain(text);
+  const q = useSettled(text.trim(), 200);
+  const findsPatients = can("patient.read") && allowed.some((route) => route.to === "/patients");
+  const patients = useQuery({
+    queryKey: ["patients", "quick", q], queryFn: () => fetchPatients({ q, page_size: MOST_PATIENTS }), staleTime: 20_000,
+    placeholderData: keepPreviousData, enabled: findsPatients && q !== "",
+  });
   const matches = (name: string) => plain(name).includes(wanted);
   const options = [
     ...allowed.map(({ to, labelKey, icon }) => ({ to, name: t(labelKey), icon })),
     { to: "/account/security", name: t("account.title"), icon: KeyRound },
   ].filter(({ name }) => matches(name));
   if (wanted) {
-    const found = (patients.data ?? []).filter(({ name }) => matches(name)).slice(0, MOST_PATIENTS);
+    // O servidor procura também por alergia e remédio. Aqui só interessa o nome.
+    const found = (patients.data?.items ?? []).filter(({ name }) => matches(name));
     options.push(...found.map(({ id, name }) => ({ to: `/patients/${id}`, name, icon: UserRound })));
   }
 
@@ -94,7 +97,7 @@ function Chooser({ onClose }: { onClose: () => void }) {
           className="field"
           onChange={(event) => { setText(event.target.value); setPosition(0); }}
           onKeyDown={onKeyDown}
-          placeholder={t(patients.isEnabled ? "quickOpen.screenOrPatient" : "quickOpen.screen")}
+          placeholder={t(findsPatients ? "quickOpen.screenOrPatient" : "quickOpen.screen")}
           ref={field}
           role="combobox"
           value={text}
@@ -114,7 +117,7 @@ function Chooser({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
-        {options.length ? null : <p className="text-sm text-slate-600" role="alert">{t("quickOpen.none")}</p>}
+        {options.length || patients.isFetching ? null : <p className="text-sm text-slate-600" role="alert">{t("quickOpen.none")}</p>}
         {patients.isError ? <p className="field-error" role="alert">{t("quickOpen.noPatients")}</p> : null}
       </div>
     </Modal>

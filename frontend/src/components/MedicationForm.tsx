@@ -284,7 +284,7 @@ export default function MedicationForm({
 
         <TagInput
           label={t("medicationForm.aliases")}
-          placeholder="Novalgina, Anador, Dorflex"
+          placeholder="Novalgina, Anador"
           valuePreview={initialMedication ? joinList(initialMedication.commercial_aliases) : ""}
           {...register("commercial_aliases")}
         />

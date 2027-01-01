@@ -2,7 +2,9 @@ export type PharmacyIntervention = {
   id: number;
   institution_id: string;
   patient_id: number;
+  patient_name: string | null;
   medication_id: number | null;
+  medication_name: string | null;
   pharmacist_user_id: number;
   intervention_type: string;
   severity: string;

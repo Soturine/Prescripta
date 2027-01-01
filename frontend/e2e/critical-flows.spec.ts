@@ -85,7 +85,7 @@ test.describe("estados resilientes", () => {
       /^Failed to load resource: the server responded with a status of 503 \(Service Unavailable\)$/,
     );
     let returnEmpty = false;
-    await page.route("**/api/patients", async (route) => {
+    await page.route(/\/api\/patients(\?|$)/, async (route) => {
       if (!returnEmpty) await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "offline demo" }) });
       else await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
     });

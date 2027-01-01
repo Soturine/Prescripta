@@ -23,6 +23,7 @@ SUPPORTED_RESOURCES = frozenset(
     }
 )
 _ID = re.compile(r"^[A-Za-z0-9\-.]{1,64}$")
+_PATIENT_REFERENCE = re.compile(r"(?:^|/)Patient/([A-Za-z0-9\-.]{1,64})(?:/|$)")
 _RELATIVE_REFERENCE = re.compile(r"^([A-Za-z][A-Za-z0-9]+)/([A-Za-z0-9\-.]{1,64})$")
 
 
@@ -101,6 +102,7 @@ class FhirBundleImporter:
             self._validate_minimum_fields(resource)
             resources.append(resource)
 
+        self._require_one_person(resources)
         states: dict[str, list[dict]] = {}
         for resource in resources:
             key = f"{resource['resourceType']}/{resource['id']}"
@@ -135,6 +137,20 @@ class FhirBundleImporter:
                 stack.extend((child, depth + 1) for child in item.values())
             elif isinstance(item, list):
                 stack.extend((child, depth + 1) for child in item)
+
+    @staticmethod
+    def _require_one_person(resources: list[dict]) -> None:
+        """O lote inteiro vai para um prontuário só."""
+
+        people = {item["id"] for item in resources if item["resourceType"] == "Patient"}
+        for resource in resources:
+            for field in ("subject", "patient"):
+                link = resource.get(field)
+                reference = link.get("reference") if isinstance(link, dict) else None
+                if isinstance(reference, str) and (found := _PATIENT_REFERENCE.search(reference)):
+                    people.add(found.group(1))
+        if len(people) > 1:
+            raise FhirBundleValidationError("O Bundle deve tratar de um paciente só.")
 
     @staticmethod
     def _validate_minimum_fields(resource: dict) -> None:

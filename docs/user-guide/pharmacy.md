@@ -9,7 +9,7 @@ Organizar intervenções farmacêuticas vinculadas ao paciente. Leitura, ediçã
 1. Abra a fila e filtre por prioridade ou status.
 2. Confira paciente, medicamento, tipo, recomendação, fontes e linha do tempo.
 3. Registre uma proposta sustentada pela análise clínica.
-4. Se autorizado, aceite ou rejeite explicitamente, com justificativa quando solicitada.
+4. Se autorizado, aceite ou rejeite e escreva o motivo. Ele fica na trilha.
 5. Confirme o novo status antes de sair.
 
 ## Exemplo e erros comuns

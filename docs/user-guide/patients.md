@@ -10,10 +10,11 @@ Use um ambiente aprovado e confirme a identidade antes de alterar dados. A lista
 
 ## Passos
 
-1. Acesse **Pacientes** e pesquise pelo identificador permitido no ambiente.
+1. Acesse **Pacientes** e pesquise por nome, alergia, medicamento ou condição. Acento e maiúscula não importam.
 2. Abra o registro correto e confira o contexto antes de qualquer ação.
 3. Atualize somente campos sustentados por fonte clínica válida.
 4. Salve e confirme a mensagem de sucesso ou corrija os campos indicados.
+5. Se outra pessoa mudou a ficha nesse meio tempo, nada é gravado. Traga o cadastro atual e refaça a sua alteração.
 
 ## Exemplo e erros comuns
 

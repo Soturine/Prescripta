@@ -7,6 +7,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { useUnsavedWork } from "../hooks/useUnsavedWork";
 import { testOrganization } from "../test/organization";
 import QuickOpen from "./QuickOpen";
+import { listed } from "../test/listed";
 
 const mocks = vi.hoisted(() => ({ useAuth: vi.fn(), fetchPatients: vi.fn() }));
 vi.mock("../context/AuthContext", () => ({ useAuth: mocks.useAuth }));
@@ -31,7 +32,7 @@ const open = () => fireEvent.keyDown(window, { key: "k", ctrlKey: true });
 const names = () => screen.queryAllByRole("option").map((item) => item.textContent);
 
 beforeEach(() => {
-  mocks.fetchPatients.mockReset().mockResolvedValue([{ id: 7, name: "Élida Ficticia" }, { id: 8, name: "Bruno Ficticio" }]);
+  mocks.fetchPatients.mockReset().mockResolvedValue(listed({ id: 7, name: "Élida Ficticia" }, { id: 8, name: "Bruno Ficticio" }));
 });
 
 it("só oferece o que a pessoa pode abrir, e não pede pacientes por quem não pode lê-los", async () => {
@@ -55,11 +56,12 @@ it("acha paciente sem acento e abre com o teclado", async () => {
   show(["patient.read", "medication.read"]);
   open();
   const field = screen.getByRole("combobox", { name: "Ir para" });
-  // Sem nada escrito, nenhum nome de paciente aparece na tela.
-  await waitFor(() => expect(mocks.fetchPatients).toHaveBeenCalledOnce());
+  // Sem nada escrito, nenhum nome de paciente é pedido nem aparece na tela.
+  expect(mocks.fetchPatients).not.toHaveBeenCalled();
   expect(names().join()).not.toContain("Ficticia");
   fireEvent.change(field, { target: { value: "elida" } });
   const found = await screen.findByRole("option", { name: /Élida Ficticia/ });
+  expect(mocks.fetchPatients).toHaveBeenCalledWith(expect.objectContaining({ q: "elida" }));
   expect(found).toHaveAttribute("aria-selected", "true");
   expect(field).toHaveAttribute("aria-activedescendant", found.id);
   fireEvent.keyDown(field, { key: "Enter" });

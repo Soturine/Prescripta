@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listed } from "../test/listed";
 import type { Medication, MedicationCounselingSummary } from "../types/medication";
 import Medications from "./Medications";
 
@@ -61,7 +62,7 @@ function renderPage() {
 
 beforeEach(() => {
   authMock.mockReturnValue({ can: () => true });
-  apiMocks.fetchMedications.mockResolvedValue([medication]);
+  apiMocks.fetchMedications.mockResolvedValue(listed(medication));
   apiMocks.fetchActiveIngredients.mockResolvedValue([ingredient]);
   apiMocks.fetchAdverseEffectTaxonomy.mockResolvedValue([{ category: "neurológico", code: "headache", label: "Cefaleia" }]);
   apiMocks.fetchMedicationCurationQueue.mockResolvedValue([{ id: 3, query: "dipirona", source_name: "Anvisa", source_url: null, source_text_excerpt: "fonte", extracted_payload: { active_ingredient: "dipirona" }, provider: "fallback", model: null, validation_status: "pending", review_status: "pending_review", reviewed_by: null, created_by: 1 }]);
@@ -84,8 +85,19 @@ describe("catálogo de medicamentos", () => {
     expect(screen.getAllByText(/Alias Demo/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Anvisa/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Não validado|pendente/).length).toBeGreaterThan(0);
+    // Quem filtra é o servidor: a página não tem o catálogo inteiro.
+    apiMocks.fetchMedications.mockResolvedValue(listed());
     fireEvent.change(screen.getByLabelText("Filtrar"), { target: { value: "inexistente" } });
-    expect(screen.getByRole("heading", { name: "Nenhum medicamento corresponde aos filtros" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Nenhum medicamento corresponde aos filtros" })).toBeVisible();
+    expect(apiMocks.fetchMedications).toHaveBeenLastCalledWith(expect.objectContaining({ q: "inexistente", page: 1 }));
+  });
+
+  it("percorre o catálogo que não cabe em uma página", async () => {
+    apiMocks.fetchMedications.mockResolvedValue({ items: [medication], total: 45 });
+    renderPage();
+    await screen.findAllByText("Medicamento Demo");
+    fireEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+    await waitFor(() => expect(apiMocks.fetchMedications).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })));
   });
 
   it("mantém estruturação e curadoria sob revisão humana", async () => {
@@ -94,10 +106,13 @@ describe("catálogo de medicamentos", () => {
     fireEvent.change(screen.getByLabelText("Texto da fonte"), { target: { value: "Texto de fonte fictícia" } });
     fireEvent.click(screen.getByRole("button", { name: "Estruturar fonte" }));
     fireEvent.click(screen.getByRole("button", { name: "Importar lote" }));
-    fireEvent.click(screen.getByRole("button", { name: "Aprovar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aprovar dipirona" }));
+    const approval = screen.getByRole("form", { name: "Aprovar dipirona" });
+    fireEvent.change(within(approval).getByLabelText("Motivo"), { target: { value: "Conferido com a bula" } });
+    fireEvent.submit(approval);
     await waitFor(() => expect(apiMocks.lookupMedicationKnowledge).toHaveBeenCalled());
     expect(apiMocks.bulkImportMedicationKnowledge).toHaveBeenCalled();
-    expect(apiMocks.reviewMedicationKnowledge).toHaveBeenCalled();
+    expect(apiMocks.reviewMedicationKnowledge).toHaveBeenCalledWith(3, expect.objectContaining({ decision: "approve", justification: "Conferido com a bula" }));
     expect(await screen.findByText(/enviado para curadoria/)).toBeVisible();
   });
 
@@ -108,10 +123,13 @@ describe("catálogo de medicamentos", () => {
     expect(await screen.findByText("Resumo fictício para orientação.")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Gerar resumo" }));
     fireEvent.click(screen.getByRole("button", { name: "Aprovar resumo" }));
+    const approval = screen.getByRole("form", { name: "Aprovar resumo" });
+    fireEvent.change(within(approval).getByLabelText("Motivo"), { target: { value: "Lido por inteiro" } });
+    fireEvent.submit(approval);
     fireEvent.click(screen.getByRole("button", { name: "Taxonomia" }));
     expect(screen.getByText("headache")).toBeVisible();
     await waitFor(() => expect(apiMocks.generateMedicationCounselingSummary).toHaveBeenCalled());
-    expect(apiMocks.reviewMedicationCounselingSummary).toHaveBeenCalled();
+    expect(apiMocks.reviewMedicationCounselingSummary).toHaveBeenCalledWith(1, { summary_id: 1, validation_status: "validated", justification: "Lido por inteiro" });
   });
 
   it("diferencia erro, vazio e perfil somente leitura", async () => {

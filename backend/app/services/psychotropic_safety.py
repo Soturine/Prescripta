@@ -3,6 +3,7 @@ from typing import Any
 
 from app.domain.alert import RiskLevel
 from app.domain.clinical_intelligence import PsychotropicRiskSignal
+from app.domain.patient import age_in_years
 from app.services.normalizer import normalize_text
 
 CLASSES: dict[str, set[str]] = {
@@ -41,6 +42,26 @@ CLASSES["sedative"] = (
     | CLASSES["gabapentinoid"]
     | {"quetiapina", "prometazina"}
 )
+_NAMED_IN_RULES = {
+    "valproato", "carbamazepina", "lamotrigina", "litio", "ibuprofeno", "diclofenaco",
+    "naproxeno", "losartana", "enalapril", "captopril", "hidroclorotiazida", "furosemida",
+}
+_KNOWN = frozenset(set().union(*CLASSES.values()) | _NAMED_IN_RULES)
+
+
+def _substances(names: Iterable[str]) -> set[str]:
+    """Substâncias que as regras conhecem entre os nomes de um medicamento.
+
+    Um medicamento chega com todos os nomes equivalentes. Reduzi-lo à substância faz "valproato de
+    sódio" acionar a regra do valproato e impede que dois nomes da mesma substância pareçam uma
+    associação. Sem substância conhecida, fica o próprio nome.
+    """
+
+    normalized = [normalize_text(str(name)) for name in names]
+    found = {
+        known for known in _KNOWN if any(f" {known} " in f" {name} " for name in normalized)
+    }
+    return found or {name for name in normalized[:1] if name}
 
 
 class PsychotropicSafetyService:
@@ -56,19 +77,15 @@ class PsychotropicSafetyService:
         def get(obj: Any, key: str, default: Any = None) -> Any:
             return obj.get(key, default) if isinstance(obj, dict) else getattr(obj, key, default)
 
-        new = normalize_text(
-            str(get(medication, "active_ingredient", get(medication, "name", medication)))
+        aliases = get(patient, "term_aliases", None) or {}
+        all_meds = _substances(
+            [
+                get(medication, "active_ingredient", get(medication, "name", medication)),
+                *(get(medication, "term_aliases", None) or ()),
+            ]
         )
-        current = {
-            normalize_text(str(item))
-            for item in (
-                current_medications
-                or get(patient, "medication_terms", None)
-                or get(patient, "current_medications", [])
-                or []
-            )
-        }
-        all_meds = current | {new}
+        for item in current_medications or get(patient, "current_medications", []) or []:
+            all_meds |= _substances([item, *aliases.get(item, ())])
         factors = {
             normalize_text(str(item))
             for item in (get(patient, "comorbidities", []) or [])
@@ -244,7 +261,7 @@ class PsychotropicSafetyService:
             )
         if sedatives and (
             has_factor("dpoc", "apneia", "insuficiencia respiratoria")
-            or (get(patient, "age") or 0) >= 65
+            or (age_in_years(get(patient, "birth_date"), get(patient, "age")) or 0) >= 65
         ):
             add(
                 "SEDATIVE_RESPIRATORY_ELDERLY",

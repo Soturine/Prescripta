@@ -13,7 +13,9 @@ ativa** em `.trivyignore.yaml` (revisão de 2026-12-30).
   HIGH/CRITICAL restante nas duas imagens.
 - Defeito: estouro de buffer em `wcrtomb`/`wcsrtombs` quando o locale usa a codificação CP1255, que o
   advisory associa apenas a `yi_US`. Vetor local, complexidade alta (CVSS 7.4, Red Hat).
-- Situação: corrigido em Debian forky/sid; no trixie está como `no-dsa` (minor issue), sem pacote.
+- Situação: corrigido em Debian forky/sid; no trixie está como `no-dsa` (minor issue), sem pacote. Conferido de novo em
+  2027-01-01: nada mudou, e as imagens base são as mesmas. A correção está marcada para uma versão pontual do Debian 13,
+  e as próximas são em 16 de janeiro e 13 de março de 2027.
 - Mitigação aplicada: a imagem não define locale e os módulos `CP1255.so` e `CP1258.so`, os únicos que
   chegam ao código vulnerável, foram removidos. O smoke de containers confirma que abri-los falha.
 - Alternativas testadas em 2026-12-30: a base Wolfi passa no Trivy, mas traz a glibc 2.44, que o

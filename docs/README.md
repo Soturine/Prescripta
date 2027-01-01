@@ -25,7 +25,8 @@ O sistema é demonstrativo, usa dados sintéticos e não deve ser usado em atend
 - [Fluxos clínicos](product/clinical-workflows.md), [agenda e atendimento](product/clinic-operations.md) e
   [histórico e documentos](product/patient-history-and-documents.md)
 - [Referências externas](benchmark/external-references-2026-12.md) e
-  [plataformas para clínicas](benchmark/saas-platform-landscape.md)
+  [plataformas para clínicas](benchmark/saas-platform-landscape.md) e
+  [operação de um SaaS de saúde](benchmark/operational-readiness-2027-01.md)
 
 ## Áreas
 
@@ -63,6 +64,6 @@ O sistema é demonstrativo, usa dados sintéticos e não deve ser usado em atend
   [autenticação e perfis](security/authentication-and-roles.md), [privacidade e LGPD](security/privacy-and-lgpd.md),
   [rede de saída](security/outbound-network.md) e [riscos aceitos](security/accepted-risks.md)
 - [Desempenho medido](performance/http-benchmark.md) e [consultas ao banco com histórico grande](performance/server-queries.md)
-- [Releases](releases/README.md) e [registro da evolução](audits/saas-evolution/README.md)
+- [Releases](releases/README.md), registro [da v2.0.1 em diante](audits/v2.1/README.md) e [até a v2.0.0](audits/saas-evolution/README.md)
 
 **Regra de autoridade:** LLMs propose. Deterministic systems calculate. Humans approve. Sources substantiate.

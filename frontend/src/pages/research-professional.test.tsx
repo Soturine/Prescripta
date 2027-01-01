@@ -11,6 +11,7 @@ import PopulationAnalytics from "../components/research/PopulationAnalytics";
 import Evidence from "./Evidence";
 import Pharmacy from "./Pharmacy";
 import Research from "./Research";
+import { listed } from "../test/listed";
 
 const apiMocks = vi.hoisted(() => ({
   acknowledgeDataQualityFinding: vi.fn(),
@@ -183,9 +184,9 @@ beforeEach(() => {
   apiMocks.runDataQuality.mockResolvedValue({ findings_created: 1, findings_open: 1, by_rule: { unknown_unit: 1 } });
   apiMocks.fetchEvidenceSources.mockResolvedValue([{ id: "source-1", institution_id: "demo", source_type: "other", title: "Fonte demo", identifier: "fixture:1", url: null, publisher: null, jurisdiction: "BR-demo", publication_date: null, access_date: null, source_version: "v1", review_status: "pending_review", reviewer_user_id: null, license_metadata: {}, content_hash: null, provenance: {}, created_by_user_id: 1, created_at: timestamp }]);
   apiMocks.fetchEvidenceLinks.mockResolvedValue([{ id: "link-1", institution_id: "demo", source_id: "source-1", target_type: "study", target_id: "study-1", relationship: "supports", locator: "section 1", review_status: "pending_review", created_by_user_id: 1, created_at: timestamp }]);
-  apiMocks.fetchPharmacyInterventions.mockResolvedValue([{ id: 7, institution_id: "demo", patient_id: 4, medication_id: 3, pharmacist_user_id: 2, intervention_type: "dose", severity: "moderate", priority: "priority", problem: "Dose requer conferência humana.", recommendation: "Revisar dose com o prescritor.", source_refs: ["source:demo"], dose_snapshot: {}, status: "open", idempotency_key: "demo-key", version: 1, cosignature_required: false, cosigned_by_user_id: null, accepted: null, resolution: null, created_at: timestamp, updated_at: timestamp }]);
-  apiMocks.fetchPatients.mockResolvedValue([{ id: 4, name: "Paciente autorizado" }]);
-  apiMocks.fetchMedications.mockResolvedValue([{ id: 3, brand_name: "Medicamento demo", active_ingredient: "ingrediente demo" }]);
+  apiMocks.fetchPharmacyInterventions.mockResolvedValue(listed({ id: 7, institution_id: "demo", patient_id: 4, patient_name: "Paciente autorizado", medication_id: 3, medication_name: "Medicamento demo", pharmacist_user_id: 2, intervention_type: "dose", severity: "moderate", priority: "priority", problem: "Dose requer conferência humana.", recommendation: "Revisar dose com o prescritor.", source_refs: ["source:demo"], dose_snapshot: {}, status: "open", idempotency_key: "demo-key", version: 1, cosignature_required: false, cosigned_by_user_id: null, accepted: null, resolution: null, created_at: timestamp, updated_at: timestamp }));
+  apiMocks.fetchPatients.mockResolvedValue(listed({ id: 4, name: "Paciente autorizado" }));
+  apiMocks.fetchMedications.mockResolvedValue(listed({ id: 3, brand_name: "Medicamento demo", active_ingredient: "ingrediente demo" }));
   apiMocks.decidePharmacyIntervention.mockResolvedValue({});
   for (const mock of Object.values(apiMocks)) if (!mock.getMockImplementation()) mock.mockResolvedValue({});
 });
@@ -316,7 +317,11 @@ describe("Evidence e Pharmacy", () => {
   it("mantém decisão farmacêutica explícita e versionada", async () => {
     renderPage(<Pharmacy />);
     expect(await screen.findByText(/Dose requer conferência/)).toBeVisible();
+    expect(screen.getAllByText("Paciente autorizado").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Aceitar" }));
-    await waitFor(() => expect(apiMocks.decidePharmacyIntervention).toHaveBeenCalledWith(7, "accepted", expect.any(String), 1));
+    // O motivo é de quem decide: a tela não escreve um no lugar da pessoa.
+    fireEvent.change(screen.getByLabelText("Motivo"), { target: { value: "Dose conferida com a equipe" } });
+    fireEvent.submit(screen.getByRole("form", { name: "Aceitar" }));
+    await waitFor(() => expect(apiMocks.decidePharmacyIntervention).toHaveBeenCalledWith(7, "accepted", "Dose conferida com a equipe", 1));
   });
 });

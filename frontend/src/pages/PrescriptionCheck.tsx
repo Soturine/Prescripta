@@ -29,7 +29,7 @@ import PortugueseTextNotice from "../components/PortugueseTextNotice";
 import OverrideReviews from "../components/OverrideReviews";
 import PageHeader from "../components/PageHeader";
 import PatientRiskFactorsCard from "../components/PatientRiskFactorsCard";
-import PrescriptionForm from "../components/PrescriptionForm";
+import PrescriptionForm, { type ChosenRecords } from "../components/PrescriptionForm";
 import RagEvidencePanel from "../components/RagEvidencePanel";
 import RiskBadge from "../components/RiskBadge";
 import SourceBadge from "../components/SourceBadge";
@@ -51,6 +51,7 @@ import {
   requestDecisionOverride,
 } from "../services/api";
 import { authErrorCode } from "../services/account";
+import { nothingToShow } from "../services/network";
 import type {
   FunctionalContextSummary,
   MissingDataMode,
@@ -72,14 +73,10 @@ export default function PrescriptionCheck() {
   const [viewMode, setViewMode] = useState<"clinical" | "technical">("clinical");
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [overrideReason, setOverrideReason] = useState("");
-  const { data: patients = [], isLoading: loadingPatients } = useQuery({
-    queryKey: ["patients"],
-    queryFn: fetchPatients,
-  });
-  const { data: medications = [], isLoading: loadingMedications } = useQuery({
-    queryKey: ["medications"],
-    queryFn: fetchMedications,
-  });
+  const [chosen, setChosen] = useState<ChosenRecords>({});
+  // A mesma chave da escolha no formulário: uma leitura só.
+  const patientsQuery = useQuery({ queryKey: ["patients", "picker", ""], queryFn: () => fetchPatients(), staleTime: 20_000 });
+  const medicationsQuery = useQuery({ queryKey: ["medications", "picker", ""], queryFn: () => fetchMedications(), staleTime: 20_000 });
   const checkMutation = useMutation({
     mutationFn: checkPrescription,
     onSuccess: async () => {
@@ -138,11 +135,10 @@ export default function PrescriptionCheck() {
     },
   });
 
-  const isLoading = loadingPatients || loadingMedications;
-  const hasRequiredData = patients.length > 0 && medications.length > 0;
-  const selectedMedication = lastPayload
-    ? medications.find((item) => item.id === lastPayload.medication_id)
-    : undefined;
+  const isLoading = patientsQuery.isLoading || medicationsQuery.isLoading;
+  const loadFailed = nothingToShow(patientsQuery) || nothingToShow(medicationsQuery);
+  const hasRequiredData = Boolean(patientsQuery.data?.total && medicationsQuery.data?.total);
+  const selectedMedication = lastPayload ? chosen.medication : undefined;
   const canGenerateTechnical = can("report.create");
   const canGenerateGuidance = can("patient_guidance.create");
   const canExport = can("report.read");
@@ -155,8 +151,9 @@ export default function PrescriptionCheck() {
       && checkMutation.data.decision.highest_severity !== "critico",
   );
 
-  async function handleSubmit(payload: PrescriptionCheckPayload) {
+  async function handleSubmit(payload: PrescriptionCheckPayload, records: ChosenRecords) {
     setLastPayload(payload);
+    setChosen(records);
     explanationMutation.reset();
     overrideMutation.reset();
     setOverrideReason("");
@@ -214,19 +211,28 @@ export default function PrescriptionCheck() {
 
       <section className="surface-card p-4 sm:p-6">
         {isLoading ? <LoadingState label={t("prescription.loading")} /> : null}
-        {!isLoading && !hasRequiredData ? (
+        {loadFailed ? (
+          <StatusPanel
+            actions={<button className="btn-secondary" onClick={() => { void patientsQuery.refetch(); void medicationsQuery.refetch(); }} type="button">{t("common.tryAgain")}</button>}
+            title={t("picker.failed")}
+            tone="danger"
+          >
+            {t("prescription.loadErrorBody")}
+          </StatusPanel>
+        ) : null}
+        {!isLoading && !loadFailed && !hasRequiredData ? (
           <EmptyState title={t("prescription.missingData")} />
         ) : null}
-        {!isLoading && hasRequiredData ? (
+        {!isLoading && !loadFailed && hasRequiredData ? (
           <PrescriptionForm
             disabled={checkMutation.isPending}
-            medications={medications}
+            findMedications={fetchMedications}
+            findPatients={fetchPatients}
             onEdit={() => {
               if (checkMutation.data || checkMutation.isError) checkMutation.reset();
               explanationMutation.reset();
             }}
             onSubmit={handleSubmit}
-            patients={patients}
           />
         ) : null}
         {checkMutation.isError ? <div className="mt-4"><StatusPanel title={t(noWeight ? "prescription.weightRequiredTitle" : "prescription.errorTitle")} tone={noWeight ? "warning" : "danger"}>{t(noWeight ? "prescription.weightRequiredBody" : "prescription.errorBody")}</StatusPanel></div> : null}
@@ -236,7 +242,7 @@ export default function PrescriptionCheck() {
         <section className="grid gap-4">
           <DecisionBanner
             medicationName={selectedMedication?.brand_name}
-            patientName={patients.find((item) => item.id === checkMutation.variables?.patient_id)?.name}
+            patientName={chosen.patient?.name}
             result={checkMutation.data}
           />
           <AlertGroups alerts={checkMutation.data.alerts} />

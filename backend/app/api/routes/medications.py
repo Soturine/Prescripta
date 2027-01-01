@@ -1,7 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
+from app.api.pagination import TOTAL_HEADER, PageParams
 from app.core.auth import require_capabilities, require_operator
 from app.database.models import UserModel
 from app.database.session import DbSession
@@ -22,7 +23,10 @@ from app.schemas.medication_schema import MedicationCreate, MedicationRead, Medi
 from app.services.adverse_effect_taxonomy import taxonomy_snapshot
 from app.services.audit_service import AuditService
 from app.services.medication_counseling_service import MedicationCounselingService
-from app.services.medication_knowledge_service import MedicationKnowledgeService
+from app.services.medication_knowledge_service import (
+    KnowledgeAlreadyReviewedError,
+    MedicationKnowledgeService,
+)
 
 router = APIRouter(prefix="/medications", tags=["medications"])
 MedicationReader = Annotated[
@@ -42,10 +46,19 @@ CounselingManager = MedicationManager
 def list_medications(
     db: DbSession,
     _current_user: MedicationReader,
+    response: Response,
+    q: str | None = Query(
+        default=None, max_length=120, description="Marca, princípio ativo, outro nome ou classe."
+    ),
+    validation_status: str | None = Query(default=None, max_length=40),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=100),
 ) -> list[MedicationRead]:
-    return MedicationRepository(db).list(offset=(page - 1) * page_size, limit=page_size)
+    found, total = MedicationRepository(db).search(
+        q, validation_status=validation_status, offset=(page - 1) * page_size, limit=page_size
+    )
+    response.headers[TOTAL_HEADER] = str(total)
+    return found
 
 
 def _check_owner(payload: MedicationCreate | MedicationUpdate, user: UserModel) -> None:
@@ -101,9 +114,10 @@ def medication_knowledge_bulk_import(
 def medication_knowledge_queue(
     db: DbSession,
     _current_user: MedicationReader,
+    page: PageParams,
     review_status: str | None = None,
 ) -> list[MedicationKnowledgeCurationRead]:
-    return MedicationKnowledgeService(db).list_queue(review_status=review_status)
+    return page.apply(db, MedicationKnowledgeService(db).queue_query(review_status))
 
 
 @router.post(
@@ -118,6 +132,8 @@ def review_medication_knowledge(
 ) -> MedicationKnowledgeCurationRead:
     try:
         return MedicationKnowledgeService(db).review(item_id, payload, user=current_user)
+    except KnowledgeAlreadyReviewedError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 

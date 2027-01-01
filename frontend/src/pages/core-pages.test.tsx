@@ -1,9 +1,10 @@
 import { AxiosError } from "axios";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import ProtectedRoute from "../components/ProtectedRoute";
 import { testOrganization } from "../test/organization";
 import type { DashboardSummary } from "../types/audit";
 import type { Patient } from "../types/patient";
@@ -14,6 +15,7 @@ import { fetchDemoAccounts } from "../services/account";
 import Login from "./Login";
 import Patients from "./Patients";
 import Users from "./Users";
+import { listed } from "../test/listed";
 
 const apiMocks = vi.hoisted(() => ({
   createPatient: vi.fn(),
@@ -89,6 +91,7 @@ const dashboard: DashboardSummary = {
 function patientFixture(id = 1): Patient {
   return {
     id,
+    revision: `v${id}`,
     name: `Paciente Fictícia ${id}`,
     birth_date: "1980-01-01",
     age: 46,
@@ -123,9 +126,19 @@ function patientFixture(id = 1): Patient {
 }
 
 function renderPage(node: React.ReactNode, initialEntry = "/") {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(<QueryClientProvider client={queryClient}><MemoryRouter initialEntries={[initialEntry]}>{node}</MemoryRouter></QueryClientProvider>);
+  return render(wrapped(node, initialEntry));
 }
+
+function wrapped(node: React.ReactNode, initialEntry = "/") {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return <QueryClientProvider client={queryClient}><MemoryRouter initialEntries={[initialEntry]}>{node}</MemoryRouter></QueryClientProvider>;
+}
+
+const Where = () => { const { pathname, search } = useLocation(); return <p>{pathname + search}</p>; };
+const From = () => {
+  const from = (useLocation().state as { from?: { pathname: string; search: string } } | null)?.from;
+  return <p>volta para {from ? from.pathname + from.search : "o começo"}</p>;
+};
 
 beforeEach(() => {
   authMock.mockReturnValue({
@@ -139,7 +152,7 @@ beforeEach(() => {
   });
   apiMocks.fetchDashboard.mockResolvedValue(dashboard);
   apiMocks.fetchApiHealth.mockResolvedValue({ version: "2.0.0", database: "ok", ai_provider: "fallback" });
-  apiMocks.fetchPatients.mockResolvedValue([]);
+  apiMocks.fetchPatients.mockResolvedValue(listed());
   apiMocks.fetchUsers.mockResolvedValue([user]);
   apiMocks.createPatient.mockResolvedValue(patientFixture());
   apiMocks.createUser.mockResolvedValue(user);
@@ -200,17 +213,20 @@ describe("lista autorizada de pacientes", () => {
   });
 
   it("busca, filtra, pagina e abre o workspace", async () => {
-    apiMocks.fetchPatients.mockResolvedValue(Array.from({ length: 9 }, (_, index) => patientFixture(index + 1)));
+    apiMocks.fetchPatients.mockImplementation(async ({ q, page }: { q?: string; page?: number }) =>
+      q ? listed(patientFixture(2)) : { items: [patientFixture(page === 2 ? 21 : 1)], total: 21 });
     renderPage(<Patients />);
     expect((await screen.findAllByText("Paciente Fictícia 1")).length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText("Buscar no escopo autorizado"), { target: { value: "Fictícia 2" } });
     expect(await screen.findByText("1 paciente")).toBeVisible();
     fireEvent.change(screen.getByLabelText("Filtro clínico"), { target: { value: "incomplete" } });
+    await waitFor(() => expect(apiMocks.fetchPatients).toHaveBeenLastCalledWith(expect.objectContaining({ q: "Fictícia 2", filter: "incomplete", page: 1 })));
     expect(screen.getAllByText("Paciente Fictícia 2").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText("Buscar no escopo autorizado"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Filtro clínico"), { target: { value: "all" } });
-    fireEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Próxima página" }));
     expect(await screen.findByText("Página 2 de 2")).toBeVisible();
+    expect((await screen.findAllByText("Paciente Fictícia 21")).length).toBeGreaterThan(0);
   });
 
   it("abre cadastro somente com capacidade explícita", async () => {
@@ -279,10 +295,30 @@ describe("login e expiração", () => {
   it("retorna à rota originalmente solicitada após autenticar", async () => {
     const login = vi.fn().mockResolvedValue(undefined);
     authMock.mockReturnValue({ isAuthenticated: false, login });
-    renderPage(<Routes><Route path="/login" element={<Login />} /><Route path="/patients" element={<p>Destino autorizado</p>} /></Routes>, { pathname: "/login", state: { from: { pathname: "/patients" } } } as never);
+    renderPage(<Routes><Route path="/login" element={<Login />} /><Route path="/patients" element={<Where />} /></Routes>, { pathname: "/login", state: { from: { pathname: "/patients", search: "?filter=allergies" } } } as never);
     fireEvent.click(await screen.findByRole("button", { name: /medico@/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Entrar$/ }));
-    expect(await screen.findByText("Destino autorizado")).toBeVisible();
+    expect(await screen.findByText("/patients?filter=allergies")).toBeVisible();
+  });
+
+  it("leva ao endereço pedido quem ainda não entrou, mas não o passa a quem entra depois de uma saída", async () => {
+    const routes = () => (
+      <Routes>
+        <Route element={<ProtectedRoute />}><Route path="/patients" element={<p>Área protegida</p>} /></Route>
+        <Route path="/login" element={<From />} />
+      </Routes>
+    );
+    authMock.mockReturnValue({ isAuthenticated: false });
+    const asked = renderPage(routes(), "/patients?filter=allergies");
+    expect(screen.getByText("volta para /patients?filter=allergies")).toBeVisible();
+    asked.unmount();
+
+    authMock.mockReturnValue({ isAuthenticated: true, user });
+    const { rerender } = renderPage(routes(), "/patients");
+    expect(screen.getByText("Área protegida")).toBeVisible();
+    authMock.mockReturnValue({ isAuthenticated: false });
+    rerender(wrapped(routes(), "/patients"));
+    expect(screen.getByText("volta para o começo")).toBeVisible();
   });
 
   it("fora do ambiente local não mostra contas nem senha", async () => {

@@ -39,7 +39,7 @@ describe("cliente HTTP", () => {
   it("mapeia autenticação, dashboard, pacientes e acesso clínico", async () => {
     const calls = await Promise.all([
       client.login(payload), client.fetchMe(), client.fetchDashboard(), client.fetchApiHealth(),
-      client.fetchPatients(), client.fetchPatient(7), client.fetchPatientPsychologicalContext(7),
+      client.fetchPatient(7), client.fetchPatientPsychologicalContext(7),
       client.updatePatientPsychologicalContext(7, payload), client.fetchPatientAccessGrants(7),
       client.createPatientAccessGrant(7, payload), client.revokePatientAccessGrant(9, "motivo auditável"),
       client.fetchPatientCareTeam(7), client.fetchPatientClinicalContext(7), client.createPatient(payload),
@@ -55,9 +55,17 @@ describe("cliente HTTP", () => {
     expect(client.api.post).toHaveBeenCalledWith("/access/grants/9/revoke", { reason: "motivo auditável" });
   });
 
+  it("lista paginada traz o total que o servidor contou", async () => {
+    vi.mocked(client.api.get).mockResolvedValue({ data: [{ id: 1 }], headers: { "x-total-count": "45" } } as never);
+    await expect(client.fetchPatients({ q: "ana", page: 2, page_size: 20 })).resolves.toEqual({ items: [{ id: 1 }], total: 45 });
+    expect(client.api.get).toHaveBeenLastCalledWith("/patients", { params: { q: "ana", page: 2, page_size: 20 } });
+    vi.mocked(client.api.get).mockResolvedValue({ data: [{ id: 1 }], headers: {} } as never);
+    await expect(client.fetchMedications()).resolves.toEqual({ items: [{ id: 1 }], total: 1 });
+  });
+
   it("mapeia catálogo, curadoria, dose e decisão", async () => {
     const calls = await Promise.all([
-      client.fetchMedications(), client.fetchActiveIngredients(), client.searchMedicationCatalog("dipirona"),
+      client.fetchActiveIngredients(), client.searchMedicationCatalog("dipirona"),
       client.lookupAnvisaSource("dipirona"),
       client.createMedication(payload), client.updateMedication(2, payload), client.fetchAdverseEffectTaxonomy(),
       client.lookupMedicationKnowledge(payload), client.bulkImportMedicationKnowledge(payload),
