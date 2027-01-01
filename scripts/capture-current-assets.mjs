@@ -50,20 +50,25 @@ const typed = {
   "es-ES": { exercises: "Ejercicios para casa (documento ficticio)", guidance: "Texto ficticio con indicaciones para casa.", system: "Historia Simulada", reason: "Comprobar prescripciones de prueba antes de firmar", clinic: "Clínica Nueva (ficticia)", owner: "Helena Ejemplo" },
 };
 
-// Laudos fictícios, em português porque a extração lê documentos em português. O primeiro traz uma
-// alergia, um uso atual e uma menção a familiar que não pode virar dado do paciente.
-const LETTER = `<style>body{font:16px/1.6 Georgia,serif;margin:64px}h1{font-size:24px}</style>
-  <h1>Resumo de consulta (documento fictício)</h1>
-  <p>Paciente sintética, sem vínculo com pessoa real.</p>
-  <p>Alergias:</p><p>- Ibuprofeno (urticária em 2019)</p>
-  <p>Em uso de sertralina 50 mg pela manhã.</p>
-  <p>Mãe com diabetes.</p>`;
-const SCANNED_REPORT = `<style>body{font:26px/1.7 Georgia,serif;margin:110px;transform:rotate(.6deg)}h1{font-size:38px}td{padding:4px 90px 4px 0}</style>
-  <h1>Resultado de exames (documento fictício)</h1>
-  <p>Paciente: Ana Exemplo</p>
-  <table><tr><td>Creatinina</td><td>1,4</td><td>mg/dL</td></tr><tr><td>Potássio</td><td>5,1</td><td>mEq/L</td></tr>
-  <tr><td>Hemoglobina</td><td>11,2</td><td>g/dL</td></tr></table>
-  <p>Nega alergia a penicilina. Em acompanhamento de hipertensão.</p>`;
+// Laudos fictícios, no idioma da captura. O primeiro traz uma alergia, um uso atual e uma menção a
+// familiar que não pode virar dado do paciente; o segundo só existe como imagem e passa pelo OCR.
+const LETTER = {
+  "pt-BR": ["Resumo de consulta (documento fictício)", "Paciente sintética, sem vínculo com pessoa real.", "Alergias:", "- Ibuprofeno (urticária em 2019)", "Em uso de sertralina 50 mg pela manhã.", "Mãe com diabetes."],
+  "en-US": ["Visit summary (made-up document)", "Synthetic patient, not linked to a real person.", "Allergies:", "- Ibuprofen (hives in 2019)", "Taking sertraline 50 mg in the morning.", "Mother with diabetes."],
+  "es-ES": ["Resumen de consulta (documento ficticio)", "Paciente sintética, sin relación con una persona real.", "Alergias:", "- Ibuprofeno (urticaria en 2019)", "En tratamiento con sertralina 50 mg por la mañana.", "Madre con diabetes."],
+};
+const SCANNED_REPORT = {
+  "pt-BR": ["Resultado de exames (documento fictício)", "Paciente: Ana Exemplo", "Creatinina", "1,4", "Potássio", "5,1", "Hemoglobina", "11,2", "Nega alergia a penicilina. Em acompanhamento de hipertensão."],
+  "en-US": ["Test results (made-up document)", "Patient: Ana Exemplo", "Creatinine", "1.4", "Potassium", "5.1", "Hemoglobin", "11.2", "Denies allergy to penicillin. Being followed up for hypertension."],
+  "es-ES": ["Resultado de análisis (documento ficticio)", "Paciente: Ana Exemplo", "Creatinina", "1,4", "Potasio", "5,1", "Hemoglobina", "11,2", "Niega alergia a penicilina. En seguimiento por hipertensión."],
+};
+const letterHtml = ([title, ...lines]) => `<style>body{font:16px/1.6 Georgia,serif;margin:64px}h1{font-size:24px}</style>
+  <h1>${title}</h1>${lines.map((line) => `<p>${line}</p>`).join("")}`;
+const scannedHtml = ([title, patient, c, cv, k, kv, h, hv, notes]) => `<style>body{font:30px/1.7 Georgia,serif;margin:110px;transform:rotate(.6deg)}h1{font-size:38px}td{padding:4px 90px 4px 0}</style>
+  <h1>${title}</h1><p>${patient}</p>
+  <table><tr><td>${c}</td><td>${cv}</td><td>mg/dL</td></tr><tr><td>${k}</td><td>${kv}</td><td>mEq/L</td></tr>
+  <tr><td>${h}</td><td>${hv}</td><td>g/dL</td></tr></table>
+  <p>${notes}</p>`;
 
 // A agenda do seed gira em torno da hora em que ele roda. Aqui ela gira sempre em torno das 10h, e o
 // navegador acredita que são 10h10: a tela mostra uma manhã comum a qualquer hora da captura.
@@ -111,6 +116,7 @@ async function startBackend(locale, origin) {
       PRESCRIPTA_DATABASE_URL: `sqlite:///${path.join(tempDir, `${locale}.db`).replaceAll("\\", "/")}`,
       PRESCRIPTA_CORS_ORIGINS: origin,
       PRESCRIPTA_AI_ENABLE_EXTERNAL_CALLS: "false",
+      PRESCRIPTA_DEMO_LOCALE: locale,
       PRESCRIPTA_WEBHOOK_HOSTS: "ehr.exemplo.org",
       // Liga a recuperação de senha na tela. Ninguém atende neste endereço e nenhum e-mail é pedido.
       PRESCRIPTA_MAIL_URL: "smtp://127.0.0.1:9",
@@ -131,15 +137,15 @@ async function startBackend(locale, origin) {
   return api;
 }
 
-async function makePdfs(browser) {
+async function makePdfs(browser, locale) {
   const page = await browser.newPage({ viewport: { width: 1240, height: 1754 } });
   const pdf = async (name, html) => {
     await page.setContent(html);
     return { name, mimeType: "application/pdf", buffer: await page.pdf({ format: "A4" }) };
   };
-  const letter = await pdf("resumo-ficticio.pdf", LETTER);
+  const letter = await pdf("resumo-ficticio.pdf", letterHtml(LETTER[locale]));
   // Como saído de um digitalizador: só imagem, sem texto dentro do arquivo.
-  await page.setContent(SCANNED_REPORT);
+  await page.setContent(scannedHtml(SCANNED_REPORT[locale]));
   const picture = (await page.screenshot()).toString("base64");
   const scan = await pdf("exame-digitalizado-ficticio.pdf", `<style>@page{margin:0}body{margin:0}img{width:210mm;display:block}</style><img src="data:image/png;base64,${picture}">`);
   await page.close();
@@ -158,7 +164,7 @@ async function captureLocale(locale, outDir) {
   // O navegador completo, no idioma da captura: o campo de data e o de arquivo são desenhados por ele.
   const browser = await chromium.launch({ channel: "chromium", args: [`--lang=${locale}`] });
   cleanups.push(() => browser.close());
-  const { letter, scan } = await makePdfs(browser);
+  const { letter, scan } = await makePdfs(browser, locale);
   const t = await translator(locale);
   const words = typed[locale];
   const webPort = await freePort();
@@ -281,7 +287,7 @@ async function captureLocale(locale, outDir) {
   }
   await attach(letter);
   await button(documents, "documents.extract").click();
-  await documents.getByRole("checkbox", { name: /^ibuprofeno/i }).check();
+  await documents.getByRole("checkbox", { name: /^ibuprofen/i }).check();
   await documents.locator("details > summary").last().click();
   await center(found);
   await shot(page, "document-review");
@@ -357,7 +363,7 @@ async function captureLocale(locale, outDir) {
   });
   await scene(page, "psicologia", "/", "organization-switch", async () => {
     await page.locator("details > summary").first().click();
-    await page.getByRole("button", { name: /Espaço Escuta/ }).waitFor();
+    await page.getByRole("button", { name: /Espaço Escuta|Listening Space|Espacio Escucha/ }).waitFor();
   });
 
   await scene(page, "pesquisa", "/evidence", "evidence");

@@ -4,45 +4,45 @@
   "assets": [
     {
       "file": "en-US/blocked.webp",
-      "bytes": 52006,
+      "bytes": 51982,
       "width": 930,
       "height": 684,
-      "sha256": "34ff18479aca3df3f0e9899d0959983682ef8d7a4003d25efb076eb0c61927bc"
+      "sha256": "b57119bfa9da896ac9ae6b5ffe819d10a4dcf7733920025d63fb69a5e3670e27"
     },
     {
       "file": "en-US/document-review.webp",
-      "bytes": 27418,
+      "bytes": 26764,
       "width": 1014,
       "height": 600,
-      "sha256": "3481508f52b5b43065f66658b5d95693c927fb644dae021316dfda6a9904bee0"
+      "sha256": "ae3ea950e2ec86b449b203cb3e4daf01f7f233d0cfe6a83df0f97112eed0f61b"
     },
     {
       "file": "en-US/missing-data.webp",
-      "bytes": 39568,
+      "bytes": 39598,
       "width": 930,
       "height": 548,
-      "sha256": "0ecccb1f6cd085dd90ea5b94c8f6a4efaf14b5608ef3b69af55a125e2202d609"
+      "sha256": "6800709c275342c6b2373c00ed683fd891b015dd35c901a9402ba957f83544e7"
     },
     {
       "file": "es-ES/blocked.webp",
-      "bytes": 52956,
+      "bytes": 52776,
       "width": 930,
       "height": 684,
-      "sha256": "c4513269186463c1f2ff3edf210abf50b41798a7efd4c6060751fa4e26f39b44"
+      "sha256": "528df4d9fab0393d08260f979d7904b48532f5b5df1b876ed20446ddad64ad48"
     },
     {
       "file": "es-ES/document-review.webp",
-      "bytes": 30634,
+      "bytes": 31232,
       "width": 1014,
       "height": 600,
-      "sha256": "a15ad2e5fb594b43612c2a2f268a7f76cebdefdbe9b7f880ca2f1250481d2c23"
+      "sha256": "53c9c129c962cc917f0821d7856a728036c0eb9c65ad67ea9a4cbe0a0cf22fd1"
     },
     {
       "file": "es-ES/missing-data.webp",
-      "bytes": 40758,
+      "bytes": 40764,
       "width": 930,
       "height": 548,
-      "sha256": "a8f8d4896a863c0d713babca8442456dbb335f08f464888cded71748a295e00a"
+      "sha256": "a8df31bfc2143ac518880b58af00d9a8f9e84be4d9a1b531c81c6f11e4176b0e"
     },
     {
       "file": "logo-dark.png",
@@ -60,10 +60,10 @@
     },
     {
       "file": "pt-BR/blocked.webp",
-      "bytes": 52686,
+      "bytes": 52706,
       "width": 930,
       "height": 684,
-      "sha256": "53843b0eeadc697ca66a6efa4bfdf2ec9f7b21ed3b34d674aa3907efe8e96553"
+      "sha256": "34e989384c6bf7ee672431fa30f09bf8dc6a5ae1643e5a1aa569becfea257df6"
     },
     {
       "file": "pt-BR/document-review.webp",

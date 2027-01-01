@@ -15,8 +15,8 @@
       "route": "/account/security",
       "width": 2160,
       "height": 1500,
-      "bytes": 80264,
-      "sha256": "c56e2c949dc9bdc8c6bc54811c3fbcd15ff830383ee8b13c082e350ab7900cca"
+      "bytes": 79728,
+      "sha256": "fe01f7376dbde220bdd0c6d1b104aa11a6774a8cb5bb09f52cb85fa4f814cec2"
     },
     {
       "file": "en-US/ai-settings.webp",
@@ -31,8 +31,8 @@
       "route": "/settings/ai",
       "width": 2160,
       "height": 1500,
-      "bytes": 111468,
-      "sha256": "8d6619f8ee42cab3ff58b100b8afb471987a4a3a50a09863dd5f19415022487f"
+      "bytes": 110882,
+      "sha256": "48f4f23b472c43cf0b69bde265513628d8349861dab2f5755a2a504186281132"
     },
     {
       "file": "en-US/audit.webp",
@@ -47,8 +47,8 @@
       "route": "/audit",
       "width": 2160,
       "height": 1500,
-      "bytes": 101120,
-      "sha256": "d2807968783d8d80f54a49f826af84e787908f1ac22ee977186ed048e28906da"
+      "bytes": 98632,
+      "sha256": "fff0b072f71180d5a2d17cba818767f198fe74c1883991c38e78155d285c3339"
     },
     {
       "file": "en-US/clinical-abstention.webp",
@@ -63,8 +63,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 98030,
-      "sha256": "17f24ee44eb848e276be43317e4316ad9c4c95471d22e32225adfded5caabfab"
+      "bytes": 97286,
+      "sha256": "ec81094c55a024371aa4cf396250eeaf9796f6b07c0f9d4b517c22271f7171fe"
     },
     {
       "file": "en-US/clinical-check.webp",
@@ -79,8 +79,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 107232,
-      "sha256": "597c672c3af5fbb9887d14c89f34cf65d1bc67c00f39c325e463d1cf11c59072"
+      "bytes": 106564,
+      "sha256": "89e37d21f81963e55a5cef810f089b03b07ff4b64ff79214c2cf6f5291eb15fc"
     },
     {
       "file": "en-US/clinical-record.webp",
@@ -95,8 +95,8 @@
       "route": "/records/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 76040,
-      "sha256": "bfbeb4d612e9de5e1ba456752812ff286d2cef2e0eb99485bc25348120d1662a"
+      "bytes": 72370,
+      "sha256": "d7fefb47d1001ff9e7a9ac7a9b15114c43d517786709ae6089c951d1233cca32"
     },
     {
       "file": "en-US/clinical-result.webp",
@@ -111,8 +111,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 108710,
-      "sha256": "e1909d7f97441d6f5182c125910f86a9a101ea32fbad6d9e04d3f5cdef1ec3c0"
+      "bytes": 107892,
+      "sha256": "66e48f21d4d42297e661922f601718bde90f0ed5a7ac75c03b130062ea9110d5"
     },
     {
       "file": "en-US/connections.webp",
@@ -127,8 +127,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 95090,
-      "sha256": "0319de0b11300b28e8b4f3bdad70eba300d7f5a57e9ce943077edecab277b841"
+      "bytes": 93690,
+      "sha256": "4f1f6265abcdd39ed990e38e20b8a2eb95465ea33f26f6f578705a1a3888532a"
     },
     {
       "file": "en-US/dashboard-dark.webp",
@@ -143,8 +143,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 93752,
-      "sha256": "23005e48950a6256cc15202088ec5fff556257e39bf3ffa0f56e3b6f5250ca17"
+      "bytes": 93468,
+      "sha256": "84a5a040eda0dd026abf906d332374034c1aa5424cfdb0a6686db9e6db686d25"
     },
     {
       "file": "en-US/dashboard.webp",
@@ -159,8 +159,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 97150,
-      "sha256": "6f582d3482561a44d9ca3bba370a063f20c082b3fde52ac50745289a105b7de5"
+      "bytes": 96616,
+      "sha256": "7a17bde72012addc20ee7d594714d670fcf5a20dd16f86cb2b8fc353fdda0910"
     },
     {
       "file": "en-US/document-review.webp",
@@ -175,8 +175,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 96508,
-      "sha256": "40b12516ba7bd1d9e605d4cf05d80508d49e10c78f3b12359621da0cd8ab4125"
+      "bytes": 94710,
+      "sha256": "9e48a246f8f7e702fa8d020eb6fa82ef7ad96b5cdb9d581775835228c4f737a9"
     },
     {
       "file": "en-US/empty-state.webp",
@@ -207,8 +207,8 @@
       "route": "/patients",
       "width": 2160,
       "height": 1500,
-      "bytes": 64638,
-      "sha256": "2ae33f21e8fbb4f7aaa975070ce82f3ef584024e5b381bbe16d9ec1e8a9a2343"
+      "bytes": 63950,
+      "sha256": "3daef14f3bef171de8b3bf825f296f7ed61ea5b1149c7d1940b06925d6b670c4"
     },
     {
       "file": "en-US/evidence.webp",
@@ -223,8 +223,8 @@
       "route": "/evidence",
       "width": 2160,
       "height": 1500,
-      "bytes": 69976,
-      "sha256": "10eda7421c816c074956c87d31e65f94cc94ac4d7b28d7c1420de3c217b140e5"
+      "bytes": 68608,
+      "sha256": "eb179b177fcabe897296e4d35276d55becec9fac988df4c31cb4cc3a39d15303"
     },
     {
       "file": "en-US/finance-charge.webp",
@@ -239,8 +239,8 @@
       "route": "/finance?tab=charges",
       "width": 2160,
       "height": 1500,
-      "bytes": 68486,
-      "sha256": "e2fe2e32c5a08ebf7eed3723c9b789d726438e9e1323cea22fc9fc4dd713c4f1"
+      "bytes": 68182,
+      "sha256": "f76dc8b20742bfd80855461e00730020d9cdb85a41e85a901edb5bfc22adb3c5"
     },
     {
       "file": "en-US/finance-report.webp",
@@ -255,8 +255,8 @@
       "route": "/finance?tab=reports",
       "width": 2160,
       "height": 1500,
-      "bytes": 95682,
-      "sha256": "ee630da1313607ea2f3dcdcbba7af0d54d78f6c45e7149f09059d9ecbd04204b"
+      "bytes": 95390,
+      "sha256": "6431e8c4b8e351425cd69ebc424a79921c5b28aec67af952dc7a0f8f013209be"
     },
     {
       "file": "en-US/first-steps.webp",
@@ -271,8 +271,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 102388,
-      "sha256": "d024085d306725f130cc80c6c014cf62f96c5d9cfaf02cd0cd50dc5b73080664"
+      "bytes": 102414,
+      "sha256": "c78907ffcc800fd00e9008fb728911207d8cb1a8a1093438d5a39d9fd9e17b14"
     },
     {
       "file": "en-US/forgot-password.webp",
@@ -303,8 +303,8 @@
       "route": "/login",
       "width": 2160,
       "height": 1500,
-      "bytes": 99380,
-      "sha256": "05e00d056a7e0440fb586d93b53ecd5d78faab7b12622538a1023825740b5d2f"
+      "bytes": 99422,
+      "sha256": "9d52fbe723bf9ba915eb48413c22c7acadff4ea7722699ed6dd989a79a885632"
     },
     {
       "file": "en-US/medications.webp",
@@ -319,8 +319,8 @@
       "route": "/medications",
       "width": 2160,
       "height": 1500,
-      "bytes": 120354,
-      "sha256": "91940b026a5617d7c58702579a2a047fdbd368b2c359d5d1d7e76ce59931bab6"
+      "bytes": 119370,
+      "sha256": "b880cb2b181b22a106a8ff73bcad8a71fbd2f752ca61e3ebc5d38e6ff1e94a48"
     },
     {
       "file": "en-US/mobile-navigation.webp",
@@ -351,8 +351,8 @@
       "route": "/schedule",
       "width": 780,
       "height": 1688,
-      "bytes": 46292,
-      "sha256": "ac81485409e0f30e4d6f3458bba8f204abad5f78f5e7ff7bbd0c473e6c476195"
+      "bytes": 46334,
+      "sha256": "a0dec2c55a920e725d4705b691923ac6ae87adc855a570a7c686a1431b453103"
     },
     {
       "file": "en-US/organization-switch.webp",
@@ -367,8 +367,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 90034,
-      "sha256": "16c40b12d1f385e6fd3cdd97245dfcb3c4b8cf25c43b74096ec4a028c7438ebd"
+      "bytes": 87732,
+      "sha256": "2bf93d35fc6a7178758d00cd3b2ef5f0c33b2f690b673008cba95242856ecc51"
     },
     {
       "file": "en-US/organization.webp",
@@ -383,8 +383,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 93368,
-      "sha256": "3add7e868b85a58bec9253d16c2d66d5deb656410764e2685a9621bf13523e20"
+      "bytes": 93430,
+      "sha256": "89c7e3f3bf0a7ad56845f7a045d2dbc5f7b6fd79ab85e4a05c8dc4b978f302d3"
     },
     {
       "file": "en-US/patient-workspace-dark.webp",
@@ -399,8 +399,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 81362,
-      "sha256": "5beca8c71d90a83e120f3914f41aecfa26cf13634baee8e338290334b83d0b24"
+      "bytes": 80762,
+      "sha256": "385ae5a3bbf0eaa282c88905a31e7d693ccd8707c056ae59dc77cf9d31be42b2"
     },
     {
       "file": "en-US/patient-workspace.webp",
@@ -415,8 +415,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 85954,
-      "sha256": "3e0e128647affd488e0cfdb147caed84cf60adf008be4b2bc686388f67d9e6a4"
+      "bytes": 85234,
+      "sha256": "49fd69684ca14fdb077458b24e04c5a09b9971a35b997124c18bc5623077a79c"
     },
     {
       "file": "en-US/pharmacy.webp",
@@ -431,8 +431,8 @@
       "route": "/pharmacy",
       "width": 2160,
       "height": 1500,
-      "bytes": 90354,
-      "sha256": "457cc8db4b1f3661299e5365e69749220392d419c140bdfd47cdd0c5b082a3ce"
+      "bytes": 88886,
+      "sha256": "9878a2b3085de8d3689481bcd46b8b5004355aea7ed2ca282d37ccbff02f8752"
     },
     {
       "file": "en-US/platform.webp",
@@ -447,8 +447,8 @@
       "route": "/platform",
       "width": 2160,
       "height": 1500,
-      "bytes": 78484,
-      "sha256": "2109c642a121d5379c7e5055ab963cd4241c056ca78bb847ebd355f3f29e88b9"
+      "bytes": 77014,
+      "sha256": "369fe054e9b44ac8ce100f012f5b4fdab81acee4ddd11ee588078f0ec926fc06"
     },
     {
       "file": "en-US/portal-access.webp",
@@ -463,8 +463,8 @@
       "route": "/patient-portal",
       "width": 2160,
       "height": 1500,
-      "bytes": 69932,
-      "sha256": "87407256fe5cc97672a81de4a123be7a80ae7975349d09f71bb76c8f872a0daa"
+      "bytes": 68922,
+      "sha256": "9f7f3f534d59fbc3b5baeaf9f0582d840a4ef2c546bab216383336988191cfa4"
     },
     {
       "file": "en-US/portal-phone.webp",
@@ -479,8 +479,8 @@
       "route": "/portal/demo",
       "width": 780,
       "height": 1688,
-      "bytes": 58130,
-      "sha256": "b98b5bec1a0e2f870654484a862197863e5c27774ab2fe64ceaf6119a2b9d15f"
+      "bytes": 57090,
+      "sha256": "8686fcb84ecee1dc9e786aed1fe378813cbeb0dfeaf072c81dde8db2e242487e"
     },
     {
       "file": "en-US/portal-release.webp",
@@ -495,8 +495,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 95826,
-      "sha256": "25440d939c9dc08a0fe99e5474bd98dc90c1a3b3bb2202e0ad5f69696bf5d6d3"
+      "bytes": 94568,
+      "sha256": "571c054e85103dbda7151128be3a6aee69798d1b184f357fdff6b36c84c426db"
     },
     {
       "file": "en-US/protocols.webp",
@@ -511,8 +511,8 @@
       "route": "/protocols",
       "width": 2160,
       "height": 1500,
-      "bytes": 155224,
-      "sha256": "a7a9e9e184c6420ffcaa36db471388630d9737539d36ed868a3b6770deab15f2"
+      "bytes": 154534,
+      "sha256": "05b823372ae9df9c2e3cbbd040b5a54021da95d0cab834f5324b119bdeb2c727"
     },
     {
       "file": "en-US/quick-open.webp",
@@ -527,8 +527,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 75232,
-      "sha256": "e0e2d18d5a985345861eba370fb0052e2ce62a066585f56e95db2814208e8e50"
+      "bytes": 74930,
+      "sha256": "944ba3ce5d2ef670eb16f45816a62061bf633fd2706232485bee7bf087630b39"
     },
     {
       "file": "en-US/reconciliation.webp",
@@ -543,8 +543,8 @@
       "route": "/clinical-imports",
       "width": 2160,
       "height": 1500,
-      "bytes": 93676,
-      "sha256": "837309a7c310c0e1c717af5a0c461fd25dce1ffc21db71898123a0cf7af4e1f5"
+      "bytes": 92456,
+      "sha256": "6cc09db4eb443861a9f6e12044f486e4a8226616797f1b111fc701565aa9daa7"
     },
     {
       "file": "en-US/record-templates.webp",
@@ -559,8 +559,8 @@
       "route": "/record-templates",
       "width": 2160,
       "height": 1500,
-      "bytes": 80736,
-      "sha256": "b84ac24f7892e4751e0087f651d4afe2370e7a919a4f28407bce6b8a1c94ddee"
+      "bytes": 78924,
+      "sha256": "3831e3f1ff232460abef882655338cf485641a87f8b1fb7abf125ebdafb24818"
     },
     {
       "file": "en-US/reports.webp",
@@ -575,8 +575,8 @@
       "route": "/reports",
       "width": 2160,
       "height": 1500,
-      "bytes": 113834,
-      "sha256": "0e7bea6cfa40d987c63028048f87fe479409844d761b3c31b424c1d73c360ad3"
+      "bytes": 112922,
+      "sha256": "4e86bf56635d8af0f3c28cb2ff8760650b8589f2f837982fc56945299e1a52cd"
     },
     {
       "file": "en-US/research-analysis.webp",
@@ -591,8 +591,8 @@
       "route": "/research?area=analysis",
       "width": 2160,
       "height": 1500,
-      "bytes": 116864,
-      "sha256": "da9ac25de94e13bc8bd5705127f458eab364d4b4cfe9181a1c37df16550b4744"
+      "bytes": 113536,
+      "sha256": "27b64f8d1a75e79d4ac42f2fbd381f8a70afc98f7c692ccaf6ad615460278e3f"
     },
     {
       "file": "en-US/research-workspace.webp",
@@ -607,8 +607,8 @@
       "route": "/research",
       "width": 2160,
       "height": 1500,
-      "bytes": 125232,
-      "sha256": "6692b4b4149642502cb35517a5b5935c9224b5b62227d9ca4afbe1e708a72b32"
+      "bytes": 121558,
+      "sha256": "820907e9d867828341500ad8940c2b7308a3e54964dd644fa23ffee37e8025e6"
     },
     {
       "file": "en-US/scanned-review.webp",
@@ -623,8 +623,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 89694,
-      "sha256": "0cb5935b0a9197ab1548b0b415fc081c49534e193da4933174e16048569da6e1"
+      "bytes": 88218,
+      "sha256": "6e18c33857863dc33f11a2a2242f7e44be7ac6554acfefa676413a0c0d71f24a"
     },
     {
       "file": "en-US/schedule-requests.webp",
@@ -639,8 +639,8 @@
       "route": "/schedule?tab=requested",
       "width": 2160,
       "height": 1500,
-      "bytes": 62062,
-      "sha256": "10af0e0352b2311a12301bc225e5aaec30cdbc3be5056faed71881627386a5f7"
+      "bytes": 60384,
+      "sha256": "1ccd93c1876e827a09882df7f73b36f2cf4dbf9ad6cfa374031fc3eb8b39fd85"
     },
     {
       "file": "en-US/schedule.webp",
@@ -655,8 +655,8 @@
       "route": "/schedule",
       "width": 2160,
       "height": 1500,
-      "bytes": 80760,
-      "sha256": "d0996037c6443632018ceed11da8e872ac8959c72efe5cb0f974edd155b07c47"
+      "bytes": 79990,
+      "sha256": "dc27b74364c56dca7efdbe1b53ef78a1a30ce812a76c02a4915d3a6b26c3fb05"
     },
     {
       "file": "en-US/signed-notices.webp",
@@ -671,8 +671,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 104516,
-      "sha256": "9a2241d5e725e55cfeb0f90e4891f2c534f8dc468fdd2ebc2cea3f2d9dd29219"
+      "bytes": 103128,
+      "sha256": "a9278fec81e0409fabc0ab54c4c1a189c01090422ac71c29473fe41aa080b2a5"
     },
     {
       "file": "en-US/stock.webp",
@@ -687,8 +687,8 @@
       "route": "/stock",
       "width": 2160,
       "height": 1500,
-      "bytes": 66552,
-      "sha256": "339f169fe7b6bc4e0dcc75f63a9090557c6c6067d3ca4b6abde5c08fcf84c3da"
+      "bytes": 66162,
+      "sha256": "5e7e1144c3e347e5dbed74c3afbf0618941f9cf5a537f0cd07527adf5e32d1ee"
     },
     {
       "file": "en-US/subscription.webp",
@@ -703,8 +703,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 101384,
-      "sha256": "54a43d3540ceb2cde4d4128891b957d9ff67b081e8c54132edc1595bcf96e82c"
+      "bytes": 101316,
+      "sha256": "e2c303a5bf5f552808237860ee43bf5e666295669c169ffd2660d84856d397ba"
     },
     {
       "file": "en-US/tablet-schedule.webp",
@@ -719,8 +719,8 @@
       "route": "/schedule",
       "width": 1230,
       "height": 1770,
-      "bytes": 59764,
-      "sha256": "583e2d4906f421071ac59f3e02474bbaebf4586b180cb1a43b1411464139555d"
+      "bytes": 59032,
+      "sha256": "477b8ab47d9f6bcb4809703c9cac8c7e7f54e456ca1852cc429d4b3833c6c6d1"
     },
     {
       "file": "en-US/users.webp",
@@ -735,8 +735,8 @@
       "route": "/users",
       "width": 2160,
       "height": 1500,
-      "bytes": 114868,
-      "sha256": "d3f1d3847a642af755a29a2b0708d1063be3167da096ac1cffb90c8db24dabf5"
+      "bytes": 114306,
+      "sha256": "758f81fb05c370335f848dee5ceb1a3a7fa3086323ed226c6dd502cf56fa930a"
     },
     {
       "file": "es-ES/account-security.webp",
@@ -751,8 +751,8 @@
       "route": "/account/security",
       "width": 2160,
       "height": 1500,
-      "bytes": 87978,
-      "sha256": "274013acba9a419bc681ddc74f60186fa04b8d7e8146aa69d5af0326af3f35ed"
+      "bytes": 87782,
+      "sha256": "316728299f9cb157412950b16d5bdf0cc0cef6aa0d39af607f9232e18a64fc14"
     },
     {
       "file": "es-ES/ai-settings.webp",
@@ -767,8 +767,8 @@
       "route": "/settings/ai",
       "width": 2160,
       "height": 1500,
-      "bytes": 128746,
-      "sha256": "3e4857d54b25c106322bf2a009190c780d50501a58b58205c20c1d25d5a097e9"
+      "bytes": 128760,
+      "sha256": "ebe32aebe0c6d8df5a3f6221666999b661d2c4c7ef6f0878e259ba2072d3beaf"
     },
     {
       "file": "es-ES/audit.webp",
@@ -783,8 +783,8 @@
       "route": "/audit",
       "width": 2160,
       "height": 1500,
-      "bytes": 115032,
-      "sha256": "f502c2dfba8b6f9e9b7dc9ebbe58ce7f53056e6363fffa9ab950b02b7287767f"
+      "bytes": 115984,
+      "sha256": "5cb005119021e8bdc3512d52751a3303eecf7b598dfb3fbd89d9957c353714fc"
     },
     {
       "file": "es-ES/clinical-abstention.webp",
@@ -799,8 +799,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 106124,
-      "sha256": "db374a8f4e643f36b03b885b264cfb1386e3861ccb2e312a8c8f48f40aaf0067"
+      "bytes": 106172,
+      "sha256": "dd231bfe9c717370636c7c9d7e06d6b858168a0d07b607d64025e4ada257ce0f"
     },
     {
       "file": "es-ES/clinical-check.webp",
@@ -815,8 +815,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 111310,
-      "sha256": "577fdca9760cf3a50872240079b61a16974bd75adf94215d6a356760df1e684b"
+      "bytes": 111472,
+      "sha256": "56e84ffe9924f8d4e1b8e6de2124a878021534f538b124d62af55fa089347f9c"
     },
     {
       "file": "es-ES/clinical-record.webp",
@@ -831,8 +831,8 @@
       "route": "/records/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 80410,
-      "sha256": "0c7f79236abce0e20a9a26c8752c6cc6a8541a84e7a5fabefe24b4505d117a64"
+      "bytes": 81372,
+      "sha256": "36f15a8120aad4234b6d3f7bd5f35c4517eb0ec285474b50ca5a2a7094dee269"
     },
     {
       "file": "es-ES/clinical-result.webp",
@@ -847,8 +847,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 115416,
-      "sha256": "7105c6eb8e8442707781adcfefa98f488a5c5424e357b738a397936bfae217d2"
+      "bytes": 115390,
+      "sha256": "d398a9cf44d8177b439faaebb1137f22becf8ce56046f76ae796a777ad4aa056"
     },
     {
       "file": "es-ES/connections.webp",
@@ -863,8 +863,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 107302,
-      "sha256": "714b257729320714e70aa98033bceca5689958a1fd5bee70fac1b66f33f8c06c"
+      "bytes": 107316,
+      "sha256": "4a2297e191f19a281715a4cbb399ca4ef334a2b8eac31f9735e93853484fa864"
     },
     {
       "file": "es-ES/dashboard-dark.webp",
@@ -879,8 +879,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 97684,
-      "sha256": "56090c5bcf3abbbbaabeb29a0385c39eb0f27923a6d2f44674a6d994c66b02c4"
+      "bytes": 98724,
+      "sha256": "87f578bbcc32d2f5f157fe8435927dbb9d14c064e9e201e9f226ea11fe8a49a0"
     },
     {
       "file": "es-ES/dashboard.webp",
@@ -895,8 +895,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 102176,
-      "sha256": "433418944f06ac760a18f9720ce4f72980bd5b369b2e3c33bf712d114e511b92"
+      "bytes": 102518,
+      "sha256": "056a777583815b1980a5b83d728c86e542346a155ca4f19899a1bb15f957cb41"
     },
     {
       "file": "es-ES/document-review.webp",
@@ -911,8 +911,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 101486,
-      "sha256": "b43da112abd624fcdb83cc9e81f2507add4999024cb4718aa040eb50b6613823"
+      "bytes": 102738,
+      "sha256": "c8f6140723c80093518479066a094b5b3432bef1c13f0e1d20d6e1e0eecdf453"
     },
     {
       "file": "es-ES/empty-state.webp",
@@ -943,8 +943,8 @@
       "route": "/patients",
       "width": 2160,
       "height": 1500,
-      "bytes": 71686,
-      "sha256": "dfb19ef00e2a17d3b4c308460feb8f72122b1d6ec0a1a35998d9649af05f1665"
+      "bytes": 71768,
+      "sha256": "c2b3fe90a3b3076189c3a0594267ba88c25feb83a9412982e55a93fcb8faa52d"
     },
     {
       "file": "es-ES/evidence.webp",
@@ -959,8 +959,8 @@
       "route": "/evidence",
       "width": 2160,
       "height": 1500,
-      "bytes": 75644,
-      "sha256": "1a31a9e6bb247b5cd58cc7eda0f47fa377104d38f21c26075cf482d091b4de19"
+      "bytes": 75726,
+      "sha256": "bce9508b6089d7744590a41642c455cb916b74b286573fcfd690b392d62624ec"
     },
     {
       "file": "es-ES/finance-charge.webp",
@@ -975,8 +975,8 @@
       "route": "/finance?tab=charges",
       "width": 2160,
       "height": 1500,
-      "bytes": 71830,
-      "sha256": "6f3d88154de1b5f2decf60c2e73666a4303d14dcf0ca52c43def719cefcc1166"
+      "bytes": 71952,
+      "sha256": "81ce3a216db0d814abe0274aad23f841c688ef2ae1a6a700479aca5351197af4"
     },
     {
       "file": "es-ES/finance-report.webp",
@@ -991,8 +991,8 @@
       "route": "/finance?tab=reports",
       "width": 2160,
       "height": 1500,
-      "bytes": 108322,
-      "sha256": "ab3e3f5259f7161b486aed4f3266d68c3893b4b28cfeb97c2f514ae4b162d6d2"
+      "bytes": 108282,
+      "sha256": "d10cea09ae02f127d333fd6f943c481d21632102a4a18999f8955581fe3af0bc"
     },
     {
       "file": "es-ES/first-steps.webp",
@@ -1007,8 +1007,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 109012,
-      "sha256": "41087eb0d0956496e860ca34bcd1dfc2eefcd2e09692fa7d55a898e4a545b33d"
+      "bytes": 109108,
+      "sha256": "8668d65fbc4649138b7bfcb749c6b02cb5ef6b9d59a11c1e038bad4963b0c2c8"
     },
     {
       "file": "es-ES/forgot-password.webp",
@@ -1055,8 +1055,8 @@
       "route": "/medications",
       "width": 2160,
       "height": 1500,
-      "bytes": 132508,
-      "sha256": "3f604d69bd625c9cb68f6474c7b305ebeff6e847670b8f612db75f64fce24c02"
+      "bytes": 132634,
+      "sha256": "c35275b142ac824474032f6176f32ea3259b4b3ad59fdae075499a928b90867e"
     },
     {
       "file": "es-ES/mobile-navigation.webp",
@@ -1071,8 +1071,8 @@
       "route": "/",
       "width": 780,
       "height": 1688,
-      "bytes": 38454,
-      "sha256": "a6df074f6b5c64df40830e91ee70901af605ff7718c17cad8418795a652e696e"
+      "bytes": 38418,
+      "sha256": "3bcf38630447a93333ae558d2a0cfdf8e46aca0cceec3e16222a74d2d9649016"
     },
     {
       "file": "es-ES/mobile-schedule.webp",
@@ -1087,8 +1087,8 @@
       "route": "/schedule",
       "width": 780,
       "height": 1688,
-      "bytes": 44126,
-      "sha256": "78b0cf1aeed6b6d6bd43529423d97c8dc23d93d4cb4353e4a52d7e3767f7ed5f"
+      "bytes": 44006,
+      "sha256": "4d5932a2e8514a82253a3fbe3f51c2880a7980745a72c26e92633c6a93cd140c"
     },
     {
       "file": "es-ES/organization-switch.webp",
@@ -1103,8 +1103,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 95168,
-      "sha256": "7f5f21e6d9fef6b4106233bface259ae7e4bb0091a2de1ebcee7684cdb47e92e"
+      "bytes": 95258,
+      "sha256": "5c72c80ae78400e682d31c4e6918b33ec56cb9c014c6dfb17cba3a762c364dd3"
     },
     {
       "file": "es-ES/organization.webp",
@@ -1119,8 +1119,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 104100,
-      "sha256": "a55f5ea62075a31e9066f720541b9098f2440a94c2c8e07d75be1f89b3feb59a"
+      "bytes": 104218,
+      "sha256": "db3f581eea72971dedf6f12fd74aa50a565fe513413c8bd77cacf13cf42823a1"
     },
     {
       "file": "es-ES/patient-workspace-dark.webp",
@@ -1135,8 +1135,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 85042,
-      "sha256": "3bee8f4f380e6416c803245989100e0fba0f4dc46090d0accc49de469289e3e4"
+      "bytes": 85242,
+      "sha256": "bda3c813ca03d2cc1f46da7b6c1a56209ff4ffd70d3382354e59c7821b0ad7b8"
     },
     {
       "file": "es-ES/patient-workspace.webp",
@@ -1151,8 +1151,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 89870,
-      "sha256": "7b7b5f07cb0ccb2d4e0fa0926c5bae5c0725a005d0f25aff691d3e95d2511d23"
+      "bytes": 90090,
+      "sha256": "1cf85707b620052b68e8776d0deb2e93c142a4e451a96373a4ff605ac8f652d5"
     },
     {
       "file": "es-ES/pharmacy.webp",
@@ -1167,8 +1167,8 @@
       "route": "/pharmacy",
       "width": 2160,
       "height": 1500,
-      "bytes": 97090,
-      "sha256": "811dba2635606093f7261df786dfd44aa3c984c6e55aba5955dde3ebf4c092ae"
+      "bytes": 97796,
+      "sha256": "faff1a01b6e5f747a94ad2a5448548d71bf5bd9fc350e4e25e1cfecdd340b99d"
     },
     {
       "file": "es-ES/platform.webp",
@@ -1183,8 +1183,8 @@
       "route": "/platform",
       "width": 2160,
       "height": 1500,
-      "bytes": 84266,
-      "sha256": "a65ae0fac2a62d2d94e324f18ff3b0800e3907b54bcd39717b244de13eec1a35"
+      "bytes": 84356,
+      "sha256": "99b34da3ba777991f7c046ad254c170f81f4bef3eae4e61b24d892bedab8f1cb"
     },
     {
       "file": "es-ES/portal-access.webp",
@@ -1199,8 +1199,8 @@
       "route": "/patient-portal",
       "width": 2160,
       "height": 1500,
-      "bytes": 79870,
-      "sha256": "5b1e907bfc599f787f78cc96a6908d4ca89c7b5bb7104563920c4dcf62e5277c"
+      "bytes": 80064,
+      "sha256": "f7f5d7248c2b04262c62d6cd7334d8ee312d6d2f4374bfdf5df2cdc5b8e4e731"
     },
     {
       "file": "es-ES/portal-phone.webp",
@@ -1215,8 +1215,8 @@
       "route": "/portal/demo",
       "width": 780,
       "height": 1688,
-      "bytes": 58326,
-      "sha256": "0a47ca4848c67e9cb7ca97357286f33fa853122cb7fadb0deb939c9b154960b7"
+      "bytes": 58892,
+      "sha256": "378e37ff25e2079a84588908d2c9b25e4a82cbdfa399ba05da49a0b23d13d22b"
     },
     {
       "file": "es-ES/portal-release.webp",
@@ -1231,8 +1231,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 98552,
-      "sha256": "60c708cf43a93ec7f2a4893dc1b289645c157a848ed09f22d52d743aa26c0937"
+      "bytes": 98466,
+      "sha256": "572d0f887f62c41486b78eb4227f1c8d0f42b2b95116e0dc976ae9045033ba8e"
     },
     {
       "file": "es-ES/protocols.webp",
@@ -1247,8 +1247,8 @@
       "route": "/protocols",
       "width": 2160,
       "height": 1500,
-      "bytes": 160452,
-      "sha256": "b8ca2f4753a2c15ee2d33a6e3d882f412ce5dfcd932ffc339059901eefcf72fa"
+      "bytes": 160782,
+      "sha256": "f8f71222c590edef9f8ce986ace2934f50132e677fe5394c2155f5e6ca6905a5"
     },
     {
       "file": "es-ES/quick-open.webp",
@@ -1263,8 +1263,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 79356,
-      "sha256": "84dabbcb9e89dbeb0f50aadacc9e8489cff30e4b5d85dd619ec63a7e5c9a8e0a"
+      "bytes": 79720,
+      "sha256": "f6766f20da449b94f5298fea98868bd6cef696a66cc61064802fc28c05f3193b"
     },
     {
       "file": "es-ES/reconciliation.webp",
@@ -1279,8 +1279,8 @@
       "route": "/clinical-imports",
       "width": 2160,
       "height": 1500,
-      "bytes": 100394,
-      "sha256": "b30f729736b1cb697dc1e88e0f1771b6701b039c59e0496339b06fa63f49317f"
+      "bytes": 100136,
+      "sha256": "fe0441434df7fbf2e6be1640332cad9d07eddabe85b21bdb0e1af5676fd1c3d7"
     },
     {
       "file": "es-ES/record-templates.webp",
@@ -1295,8 +1295,8 @@
       "route": "/record-templates",
       "width": 2160,
       "height": 1500,
-      "bytes": 86942,
-      "sha256": "e78997e0f1f9d8d2a6a7930ae85103dcf4424d54dd111e643978ccdbd475a69d"
+      "bytes": 87024,
+      "sha256": "a761368bdb1f3730da92fcd6f8adc99fd0dfb2e6e6a9afc789910174a390a58f"
     },
     {
       "file": "es-ES/reports.webp",
@@ -1311,8 +1311,8 @@
       "route": "/reports",
       "width": 2160,
       "height": 1500,
-      "bytes": 120546,
-      "sha256": "1d29c977f83060172a9d38a393149998cdc4a5da74fe1884dd96d7cce0807877"
+      "bytes": 120968,
+      "sha256": "524e32b0a5ef873f8e2c4147e74aeff533d75911e2b8c6bee094c9df310daa77"
     },
     {
       "file": "es-ES/research-analysis.webp",
@@ -1327,8 +1327,8 @@
       "route": "/research?area=analysis",
       "width": 2160,
       "height": 1500,
-      "bytes": 128972,
-      "sha256": "7407aa8d007ce3d4950e1ef8ec4b1abc1e31d65c110e9faa9aba54909daa7604"
+      "bytes": 129970,
+      "sha256": "2ea640f188f368348e000b639c964573da45496ce8f28e216cce25260d919a0d"
     },
     {
       "file": "es-ES/research-workspace.webp",
@@ -1343,8 +1343,8 @@
       "route": "/research",
       "width": 2160,
       "height": 1500,
-      "bytes": 135682,
-      "sha256": "98e304cb8bdf217bd69c772ed808f913b1f9db35711082a0c18fe91e1ad51f78"
+      "bytes": 137614,
+      "sha256": "8b620ee277f629b0b3941af7bbd804f270f7e56df22d791129077d6780909098"
     },
     {
       "file": "es-ES/scanned-review.webp",
@@ -1359,8 +1359,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 95086,
-      "sha256": "b7f2fb28f9c292f13e61b757231c69791e27fe2c7b7e5270de5bebe2185162cb"
+      "bytes": 94680,
+      "sha256": "ca2827505fbf4305181f2f80eac630fc30ed7ae62a579c927af17587e5bef2c4"
     },
     {
       "file": "es-ES/schedule-requests.webp",
@@ -1375,8 +1375,8 @@
       "route": "/schedule?tab=requested",
       "width": 2160,
       "height": 1500,
-      "bytes": 63932,
-      "sha256": "bec0a2a0e4d9ec205b7508cbafde392ebe44ecaa59846b82ab18b72df6b47fd2"
+      "bytes": 63786,
+      "sha256": "61f84074ed9e87d25b8fe791e64b91f5fb818a42bb7c1539e1ed051d4fa2a771"
     },
     {
       "file": "es-ES/schedule.webp",
@@ -1391,8 +1391,8 @@
       "route": "/schedule",
       "width": 2160,
       "height": 1500,
-      "bytes": 80440,
-      "sha256": "d4724f9888c66f69d64fcd838cbc253d1368f70c9e6727f81f70ad916e90285c"
+      "bytes": 81026,
+      "sha256": "c66d042202f9020994dad9a26016fb2745e19b21e68a3bfde79cf60ab0b9e39d"
     },
     {
       "file": "es-ES/signed-notices.webp",
@@ -1407,8 +1407,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 112112,
-      "sha256": "4cf51e9d8f408973b051a820d864049427745ac4a2336bf295cc6c3f622357ad"
+      "bytes": 111890,
+      "sha256": "f48ff728b07a9801e49b446ddf9182f3ecf29d79a974d3f6d04ae86295a2fab0"
     },
     {
       "file": "es-ES/stock.webp",
@@ -1423,8 +1423,8 @@
       "route": "/stock",
       "width": 2160,
       "height": 1500,
-      "bytes": 74560,
-      "sha256": "44795d635e135268c0e2e42fc2f5cff00d710f3b49d0e8e51802d277b9aadca1"
+      "bytes": 75040,
+      "sha256": "dc44a20954d3d1c44e0eff74d9c865153d808b8f9a923895c74d1a024841986e"
     },
     {
       "file": "es-ES/subscription.webp",
@@ -1439,8 +1439,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 106286,
-      "sha256": "35a4ef41fd7e57eac0334f2aa8f7d33683443c259995804bba2719c73af3ae4b"
+      "bytes": 106336,
+      "sha256": "5058781534a02ccb3b914fc4796a8bc7b4b5102a96ab51c94cb391991a4d097d"
     },
     {
       "file": "es-ES/tablet-schedule.webp",
@@ -1455,8 +1455,8 @@
       "route": "/schedule",
       "width": 1230,
       "height": 1770,
-      "bytes": 57540,
-      "sha256": "a477fdc04bf65aa64150ed99a2831e0d8eee9d1f2fc19fe3ff85e4e5362450cd"
+      "bytes": 57782,
+      "sha256": "c7319af515da381e30ac1346f0c165e9169c8713c7bab2e6e5a0d7795cd16763"
     },
     {
       "file": "es-ES/users.webp",
@@ -1471,8 +1471,8 @@
       "route": "/users",
       "width": 2160,
       "height": 1500,
-      "bytes": 117190,
-      "sha256": "4ed4082006249a19f679d49d41c04558233663166d277b5b1000c122c08036a3"
+      "bytes": 117062,
+      "sha256": "4f13d01fc6e17ab7d09fa5c9bebb0fc83d2cfbac7ad13fd832cf51dcfafad906"
     },
     {
       "file": "pt-BR/account-security.webp",
@@ -1503,8 +1503,8 @@
       "route": "/settings/ai",
       "width": 2160,
       "height": 1500,
-      "bytes": 123740,
-      "sha256": "c816cc8d27508bfca081fde7bb71c01c35687c61869c4b8941a8e1b95acec1fa"
+      "bytes": 123762,
+      "sha256": "bbdc6ff18854111e78a62ae91cfc5c077a68acca53ef122d4ebb1a6e857354a1"
     },
     {
       "file": "pt-BR/audit.webp",
@@ -1519,8 +1519,8 @@
       "route": "/audit",
       "width": 2160,
       "height": 1500,
-      "bytes": 112534,
-      "sha256": "912761d8b26154dd732e9c701ec8a6cfd0256929fb4e7e68432f63db2bda8c07"
+      "bytes": 112196,
+      "sha256": "922c07027a180277c6d936aafcdd8d697f3fb14c9a55dd626a612aa6351bf70b"
     },
     {
       "file": "pt-BR/clinical-abstention.webp",
@@ -1567,8 +1567,8 @@
       "route": "/records/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 79242,
-      "sha256": "c744610d58563c51685ff943e346ed408ca57c7f7e749dcc53e971fbcf828b3b"
+      "bytes": 79302,
+      "sha256": "ed76f5403558261d462f5055121fe2c18310c8d4b120a02193ec7ccf7db63fa0"
     },
     {
       "file": "pt-BR/clinical-result.webp",
@@ -1583,8 +1583,8 @@
       "route": "/prescription-check",
       "width": 2160,
       "height": 1500,
-      "bytes": 112868,
-      "sha256": "05a7c5eb61f30414970494f25cb366afa222eb2a2aa2c90c3fae810ca7ce0236"
+      "bytes": 112864,
+      "sha256": "a0609add04c01a3bf72956da6d3fc34da24636189785770a6ccb409d6913c5f7"
     },
     {
       "file": "pt-BR/connections.webp",
@@ -1599,8 +1599,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 99370,
-      "sha256": "e74eefc7a130ccd7c9042a742e697409d4ab0f8283ca701df17e306221a59d98"
+      "bytes": 99406,
+      "sha256": "9faa13b46da94eaefa9be65903b1c037bd698690b99f9ec7a986ba053ee94bf2"
     },
     {
       "file": "pt-BR/dashboard-dark.webp",
@@ -1679,8 +1679,8 @@
       "route": "/patients",
       "width": 2160,
       "height": 1500,
-      "bytes": 69730,
-      "sha256": "d1058ff8d515c7e216d05319e1f3a5ac499ae88ba38774ee646a7b42f5801a7e"
+      "bytes": 69726,
+      "sha256": "ad9a9d8a15aa102bd4842e6f56e0615a37edd9b3982006d672931ddf82db8da4"
     },
     {
       "file": "pt-BR/evidence.webp",
@@ -1743,8 +1743,8 @@
       "route": "/",
       "width": 2160,
       "height": 1500,
-      "bytes": 108424,
-      "sha256": "b18268578e8199368d8db2d7ee8b622dd49de13def61f423442c1771f753d6e6"
+      "bytes": 108436,
+      "sha256": "4e9035cc84a540463437e71c3265bc938a13c1c489a77b2e0c1e952a5ea1ad7b"
     },
     {
       "file": "pt-BR/forgot-password.webp",
@@ -1759,8 +1759,8 @@
       "route": "/forgot-password",
       "width": 2160,
       "height": 1500,
-      "bytes": 28830,
-      "sha256": "2f6b97bbe4b56e095a9acea68943e6cb423b337cd9a2eb994fa7436e6abae097"
+      "bytes": 28774,
+      "sha256": "5aa53201d1132e216f131bc1b7f085d365f372d51e138ce61e0b785c95d60f6b"
     },
     {
       "file": "pt-BR/login.webp",
@@ -1823,8 +1823,8 @@
       "route": "/schedule",
       "width": 780,
       "height": 1688,
-      "bytes": 46910,
-      "sha256": "eac445e18107f7e73df5c68ee1628b287527d517b0223f716b150b8777b23480"
+      "bytes": 47022,
+      "sha256": "6fbab4ad804200788ff3c5e20612f9fd04cae359c66b44cbaeb07f568da922ac"
     },
     {
       "file": "pt-BR/organization-switch.webp",
@@ -1855,8 +1855,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 101960,
-      "sha256": "289c061b86d1af564527ecc9991438b4330888a712b40768733ae4bb89ffe386"
+      "bytes": 101964,
+      "sha256": "cfefd4872de6103e48c9a2f16b22e58ae9e657630d9eb584299c431ba5301adb"
     },
     {
       "file": "pt-BR/patient-workspace-dark.webp",
@@ -1903,8 +1903,8 @@
       "route": "/pharmacy",
       "width": 2160,
       "height": 1500,
-      "bytes": 96168,
-      "sha256": "c0389543885d203246ebe0ad5860ed9cb922a2fe050de8e9add26d421e3835c9"
+      "bytes": 96260,
+      "sha256": "690a4f23a39c8bc75af3c4e663dc49a330f0978e9c37b15f11d0049646983838"
     },
     {
       "file": "pt-BR/platform.webp",
@@ -1919,8 +1919,8 @@
       "route": "/platform",
       "width": 2160,
       "height": 1500,
-      "bytes": 82194,
-      "sha256": "6b714d8252a4a3c6fa6bd5b069e1d1486a86222e336003ede16ef8fbdcb89130"
+      "bytes": 82184,
+      "sha256": "7a219c979a9011e3db2cc810a8c2335d005431e79876deb2482c9e9f08d5b67d"
     },
     {
       "file": "pt-BR/portal-access.webp",
@@ -1935,8 +1935,8 @@
       "route": "/patient-portal",
       "width": 2160,
       "height": 1500,
-      "bytes": 74710,
-      "sha256": "10b1052a50ca01f50221ae57df13af1581fa617f7264bf5fd0318fb9dd1cf679"
+      "bytes": 74714,
+      "sha256": "ec6eb26e464af9f8602ebea738d1ac50bf9d08185180d1f7a837a9c010dc6683"
     },
     {
       "file": "pt-BR/portal-phone.webp",
@@ -1967,8 +1967,8 @@
       "route": "/patients/1",
       "width": 2160,
       "height": 1500,
-      "bytes": 95922,
-      "sha256": "58c401c0b73bd869fc12caa017bc68d01681b79556b10dad6d1f93ff3fc37b52"
+      "bytes": 96006,
+      "sha256": "11f7ba65eb8019a4862841873bbc0b74e4ab355d671fc08b374740a39cb5530c"
     },
     {
       "file": "pt-BR/protocols.webp",
@@ -2015,8 +2015,8 @@
       "route": "/clinical-imports",
       "width": 2160,
       "height": 1500,
-      "bytes": 98796,
-      "sha256": "a6fd49a3a20554eea8428427a6ec12c6400b0bcee8b3d5a801bca7a8d8c9704c"
+      "bytes": 98788,
+      "sha256": "2a718d3f6a6c2657b201156f8f94c70b1b2cc23ebfed0c0498dd09aab21b7ab0"
     },
     {
       "file": "pt-BR/record-templates.webp",
@@ -2047,8 +2047,8 @@
       "route": "/reports",
       "width": 2160,
       "height": 1500,
-      "bytes": 113530,
-      "sha256": "2e13e1591d89f6247ba58fcb3bbb7bce140791beaedecfdb7c88f59ece260466"
+      "bytes": 113724,
+      "sha256": "daf26e479b25a5d2184ced0dddf82abc9560879fa9a92a9304be48dbccc6ccf0"
     },
     {
       "file": "pt-BR/research-analysis.webp",
@@ -2079,8 +2079,8 @@
       "route": "/research",
       "width": 2160,
       "height": 1500,
-      "bytes": 131896,
-      "sha256": "b9655b73a13b0fb875ef47c602ca54db96a5334881b6d1ef93bcc201d17bea9f"
+      "bytes": 131944,
+      "sha256": "78fcf7cfd8f84b317a20b4ef2981486111203394ba111f5caa61db41dbfdb011"
     },
     {
       "file": "pt-BR/scanned-review.webp",
@@ -2111,8 +2111,8 @@
       "route": "/schedule?tab=requested",
       "width": 2160,
       "height": 1500,
-      "bytes": 65490,
-      "sha256": "58d3f18f18e86be6ca4423750196374347d5ef3e1895f76e2932f2764b48551b"
+      "bytes": 65508,
+      "sha256": "e6edbff491549d24aff92a714147aa2c11a176b9779f5274e1c34960897d995b"
     },
     {
       "file": "pt-BR/schedule.webp",
@@ -2127,8 +2127,8 @@
       "route": "/schedule",
       "width": 2160,
       "height": 1500,
-      "bytes": 82592,
-      "sha256": "edf8ff9d88a87b07433c4f1c5b576aa7f76dcb29279d90749bbf3465b46f7c60"
+      "bytes": 82562,
+      "sha256": "fd0b829090151b363b2f7b0ac8fce9788ce8833f9bff76e38cd8a37d7df5d0e8"
     },
     {
       "file": "pt-BR/signed-notices.webp",
@@ -2143,8 +2143,8 @@
       "route": "/organization",
       "width": 2160,
       "height": 1500,
-      "bytes": 106068,
-      "sha256": "60333e07aaea80f7a9107bc73d497c8925308463509868c765cff19497804c51"
+      "bytes": 106140,
+      "sha256": "41e22dda7deea648e992e115cb8b8df8731fbd80d01dfe134682c74da6c3a07b"
     },
     {
       "file": "pt-BR/stock.webp",
@@ -2191,8 +2191,8 @@
       "route": "/schedule",
       "width": 1230,
       "height": 1770,
-      "bytes": 60186,
-      "sha256": "64f47faa1bf091cf7803a8baeecd056546a4304eb99125e672ea5559e85b5b9e"
+      "bytes": 60216,
+      "sha256": "6404e32606353cd42d2e93352d9f1f9ffaee0c0b912c70089c79e96e5e15eec9"
     },
     {
       "file": "pt-BR/users.webp",
@@ -2207,8 +2207,8 @@
       "route": "/users",
       "width": 2160,
       "height": 1500,
-      "bytes": 123244,
-      "sha256": "bd09570c350c8cacf677c536c89d2407b08fcd3f4f06acfb7356c464202f71ba"
+      "bytes": 123326,
+      "sha256": "2b42f38be4bdcef63b030c08859ea7b8a2cbd822a36e0e69a98648fa98e7cfd6"
     }
   ]
 }
