@@ -116,13 +116,3 @@ python -m app.cli.organization purge central --confirm central
 
 Não há como desfazer. Contas de quem também trabalha em outra organização continuam. Cópias de segurança antigas ainda
 contêm os dados até vencerem. Restaurar uma delas traz a organização de volta: repita o passo 3.
-
-## Atualizar da 1.3.1
-
-`python -m app.cli.database` aplica a migração e recria as permissões. Cada instituição existente vira uma organização
-ativa no plano completo, com o identificador como nome. Contas, senhas, segundo fator e códigos de recuperação
-continuam valendo. Sessões abertas também. Como as senhas da 1.3.1 foram escolhidas por quem administrava, cada pessoa
-cria uma nova ao entrar em uma segunda organização, ou antes, em **Segurança da conta**.
-
-A volta para a 1.3.1 funciona enquanto ninguém tiver vínculo com duas organizações. Se alguém tiver, ela para antes de
-mudar qualquer coisa. Convites, planos e estados se perdem na volta.

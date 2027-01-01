@@ -1,53 +1,26 @@
-# Deduplicação E Normalização
-
-Prescripta v0.4.0 adiciona normalização simples para reduzir duplicidade e preservar histórico.
+# Normalização e deduplicação
 
 ## Normalização
 
-O backend normaliza:
+O backend normaliza nomes de medicamentos, princípios ativos, classes, alergias, reações, condições e órgãos. Ele ignora
+maiúsculas e acentos e resolve sinônimos simples:
 
-- nomes de medicamentos;
-- classes e princípios ativos;
-- alergias;
-- reações adversas;
-- comorbidades;
-- órgãos e sistemas;
-- termos com acento/sem acento;
-- sinônimos simples.
+- `Nimesulida` e `NIMESULIDA` viram `nimesulida`;
+- `rim`, `rins` e `insuficiência renal` viram `renal`.
 
-Exemplos:
+Marcas como Novalgina, Anador, Dorflex, Neosaldina e Lisador, e o nome metamizol, resolvem para dipirona por uma tabela
+curada brasileira. O valor original é preservado.
 
-- `Nimesulida`, `nimesulida`, `NIMESULIDA` -> `nimesulida`
-- `rim`, `rins`, `insuficiência renal` -> `renal`
-- `fígado`, `figado`, `hepático` -> `hepatico`
+Condições passam pelo [vocabulário controlado](../clinical-rules/controlled-clinical-vocabulary.md).
 
 ## Deduplicação
 
-- listas clínicas são deduplicadas por termo normalizado;
-- triagem rápida preserva alergias, medicamentos contínuos e reações anteriores;
-- cadastro de paciente bloqueia duplicidade simples por nome normalizado e idade/data;
-- atualização de perfil clínico gera auditoria.
+- Listas clínicas são deduplicadas pelo termo normalizado.
+- O cadastro recusa paciente duplicado por nome normalizado e idade ou data de nascimento.
+- Conflito entre dado importado e cadastro fica para uma pessoa decidir, na
+  [reconciliação](../interoperability/clinical-reconciliation.md).
 
-## Medicamentos v0.8.1
+## Histórico
 
-A deduplicação clínica usa uma tabela curada BR para aliases comuns:
-
-- Novalgina -> dipirona;
-- Anador -> dipirona;
-- Dorflex -> dipirona;
-- Neosaldina -> dipirona;
-- Lisador -> dipirona;
-- metamizol/metamizole -> dipirona.
-
-O valor original é preservado no payload importado, mas a reconciliação usa o
-princípio ativo normalizado para detectar duplicidade.
-
-## Condições v0.8.1
-
-Condições importadas passam por vocabulário controlado para categorias renal,
-hepática, cardíaca, gastrointestinal, saúde mental e reprodutivo/ginecológica.
-Quando há conflito com campo estruturado existente, a decisão fica manual.
-
-## Preservação De Histórico
-
-A triagem rápida não apaga dados existentes. Ela mescla novos itens, registra antes/depois em auditoria e sinaliza conflitos básicos para revisão.
+A triagem rápida acrescenta itens e não apaga alergias, medicamentos contínuos nem reações já registradas. O antes e o depois
+ficam na auditoria.

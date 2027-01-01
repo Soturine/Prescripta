@@ -21,4 +21,4 @@ impede o mesmo vínculo lógico de ser criado mais de uma vez.
 - um ID de fonte fora do tenant é rejeitado;
 - a IA só pode citar IDs enviados e autorizados na tarefa;
 - vínculo e revisão não substituem validação científica ou clínica;
-- assinatura externa, timestamp confiável e armazenamento WORM não existem nesta versão.
+- assinatura externa, timestamp confiável e armazenamento WORM não existem.
