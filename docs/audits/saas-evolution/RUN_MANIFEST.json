@@ -1,6 +1,6 @@
 {
  "manifest_version": 2,
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "environment": "Windows 10, Python 3.12, Node 24, PostgreSQL 18.7 em container",
  "notes": [
   "Os originais ficam fora do repositório porque contêm caminhos locais.",
@@ -587,6 +587,109 @@
    "controls": 69,
    "detected_first": 61,
    "detected": 69,
+   "details": "negative-controls.json"
+  },
+  {
+   "id": "V20-SQLITE",
+   "tool": "pytest com SQLite",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "0925cf6",
+   "passed": 1964,
+   "failed": 0,
+   "skipped": 43
+  },
+  {
+   "id": "V20-PG",
+   "tool": "pytest com PostgreSQL 18.7",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "3d556df",
+   "passed": 1996,
+   "failed": 0,
+   "skipped": 11
+  },
+  {
+   "id": "V20-SCAN",
+   "tool": "pytest com PostgreSQL 18.7 e o modelo de leitura digitalizada",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1428e36",
+   "passed": "os 11 testes que a rodada anterior pulou por falta do modelo na cópia de trabalho",
+   "failed": 0
+  },
+  {
+   "id": "V20-UI",
+   "tool": "vitest com cobertura",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1428e36",
+   "passed": 351,
+   "failed": 0,
+   "statements": 85.15,
+   "branches": 76.44
+  },
+  {
+   "id": "V20-E2E",
+   "tool": "Playwright com axe",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "34acb25",
+   "passed": 84,
+   "failed": 2,
+   "skipped": 3,
+   "failure": "Um teste esperava o título antigo do estudo de exemplo, e a imagem de referência mudava com a exceção criada por outro teste. Corrigidos em 1428e36; os 14 testes dos três arquivos foram repetidos e passaram"
+  },
+  {
+   "id": "V20-DEMO",
+   "tool": "Playwright na demonstração do navegador, só Chromium",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1428e36",
+   "passed": 7,
+   "failed": 0,
+   "failure": "Firefox e WebKit não estão instalados nesta máquina. A CI roda os três"
+  },
+  {
+   "id": "V20-SMOKE",
+   "tool": "container-smoke.sh",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1428e36",
+   "exit_code": 0
+  },
+  {
+   "id": "V20-DRILL",
+   "tool": "staging.sh drill",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "1428e36",
+   "exit_code": 0,
+   "backup_seconds": 1,
+   "restore_seconds": 25
+  },
+  {
+   "id": "V20-BENCH",
+   "tool": "benchmark_http.py",
+   "class": "DIRECT_TOOL_FALLBACK",
+   "target": "34acb25",
+   "details": "../../performance/http-benchmark.md"
+  },
+  {
+   "id": "V20-AS-STATIC",
+   "tool": "assertiva",
+   "class": "NATIVE_EXECUTED",
+   "sha": "80fdc5d",
+   "command": "assertiva audit <PRESCRIPTA> --changed-since v1.9.0"
+  },
+  {
+   "id": "V20-DE-INSPECT",
+   "tool": "derivanta_engine",
+   "class": "NATIVE_EXECUTED",
+   "command": "inspect --maintainability <PRESCRIPTA>",
+   "signals": {
+    "total": 212
+   }
+  },
+  {
+   "id": "V20-NEG",
+   "tool": "pytest e vitest em cópia descartável",
+   "class": "AGENT_LED_METHOD",
+   "controls": 17,
+   "detected_first": 16,
+   "detected": 17,
    "details": "negative-controls.json"
   }
  ],

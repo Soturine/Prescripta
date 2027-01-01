@@ -29,7 +29,7 @@ import type {
   ResearchQueryPreview,
   StudyWorkspace,
 } from "../../types/research";
-import { formatStatus, humanizeTechnicalValue } from "../../utils/formatters";
+import { formatStatus, translateCode } from "../../utils/formatters";
 import Badge from "../ui/Badge";
 import StatusPanel from "../ui/StatusPanel";
 import Tabs from "../ui/Tabs";
@@ -594,7 +594,7 @@ export default function ComparativeResearchPanel({
             <p className="mt-4 text-xs font-bold text-slate-500">
               {t("research.agent.agent.tools")}
             </p>
-            <p className="mt-2 text-sm">{agentRun?.allowed_tools.map(humanizeTechnicalValue).join(", ") ?? "—"}</p>
+            <p className="mt-2 text-sm">{agentRun?.allowed_tools.map((tool) => translateCode("researchCodes", tool)).join(", ") ?? "—"}</p>
             {agentRun ? (
               <div className="mt-4">
                 <TechnicalDetails>

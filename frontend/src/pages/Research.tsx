@@ -61,7 +61,7 @@ import type {
 import {
   formatDateTime,
   formatStatus,
-  humanizeTechnicalValue,
+  translateCode,
 } from "../utils/formatters";
 import { nothingToShow } from "../services/network";
 
@@ -436,7 +436,7 @@ export default function Research() {
               >
                 <span className="block text-sm font-bold">{study.title}</span>
                 <span className="mt-1 block text-xs text-slate-500">
-                  {humanizeTechnicalValue(study.design)}
+                  {translateCode("researchCodes", study.design)}
                 </span>
               </button>
             ))}
@@ -826,7 +826,7 @@ function StudyOverview({ workspace }: { workspace: StudyWorkspace }) {
   const items = [
     [t("research.overview.question"), workspace.study.research_question],
     [t("research.overview.objective"), workspace.study.objective],
-    [t("research.overview.design"), humanizeTechnicalValue(workspace.study.design)],
+    [t("research.overview.design"), translateCode("researchCodes", workspace.study.design)],
     [t("research.overview.exposure"), String(protocol?.exposure.description ?? "—")],
     [t("research.overview.comparator"), String(protocol?.comparator.description ?? "—")],
     [t("research.overview.outcome"), String(protocol?.outcome.description ?? "—")],
@@ -1065,7 +1065,7 @@ function AnalysisPanel({
             <div className="rounded-xl bg-slate-50 p-3" key={name}>
               <strong className="text-xl">{value}</strong>
               <span className="block text-xs text-slate-500">
-                {humanizeTechnicalValue(name)}
+                {translateCode("researchCodes", name)}
               </span>
             </div>
           ))}

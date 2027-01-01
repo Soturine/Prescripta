@@ -229,6 +229,7 @@ onde está escrito outra coisa.
 | CON-20 | baixa | Desta onda | Quando outra pessoa respondia antes, o cartão sumia da tela e levava o aviso junto. Revisão independente. | `OverrideReviews.test.tsx` |
 | CON-21 | baixa | Publicado antes | O perfil do segundo revisor era texto livre: um nome errado deixava o pedido sem quem pudesse responder. Revisão independente. | `test_the_second_reviewer_must_be_a_role_that_exists` |
 | CON-22 | baixa | Desta onda | Uma data extrema no filtro da auditoria, como 9999-12-31, terminava em erro interno. Revisão independente. | `test_a_date_that_does_not_exist_is_refused` |
+| CON-23 | baixa | Publicado antes | Desenho do estudo, tipo de fonte, motivo da farmácia e ferramentas do assistente apareciam em inglês ou sem acento em qualquer idioma. Apareceu ao conferir as capturas. | `test_screen_labels.py`, `research-professional.test.tsx` |
 
 ## Aceitos e documentados
 

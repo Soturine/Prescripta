@@ -195,6 +195,7 @@ describe("Research & RWE", () => {
     renderPage(<Research />);
     expect(await screen.findByRole("heading", { name: "Estudo sintético" })).toBeVisible();
     expect(screen.getByText(/exclusivamente sobre dados sintéticos/)).toBeVisible();
+    expect(screen.getAllByText("Coorte retrospectiva")).not.toHaveLength(0);
     fireEvent.click(screen.getByRole("tab", { name: "Protocolo" }));
     fireEvent.click(screen.getByRole("button", { name: "Nova versão" }));
     await waitFor(() => expect(apiMocks.createStudyProtocolVersion).toHaveBeenCalled());
@@ -305,7 +306,7 @@ describe("Evidence e Pharmacy", () => {
   it("renderiza apenas fontes/vínculos reais e cria source", async () => {
     renderPage(<Evidence />);
     expect(await screen.findByRole("heading", { name: "Fonte demo" })).toBeVisible();
-    expect(screen.getByText(/study:study-1/)).toBeVisible();
+    expect(screen.getByText("study-1").parentElement).toHaveTextContent("Estudo study-1");
     fireEvent.change(screen.getByLabelText("Título da fonte"), { target: { value: "Nova fonte demo" } });
     fireEvent.change(screen.getByLabelText("Identificador da fonte"), { target: { value: "fixture:2" } });
     fireEvent.click(screen.getByRole("button", { name: "Cadastrar" }));
