@@ -2,6 +2,7 @@
 
 - [Formas de instalar, homologação e monitoramento](deployment.md)
 - [Backup e restauração](backup-and-restore.md)
+- [Levar os dados da v1.9.0 para a v2](upgrade-from-1-9.md)
 - [Docker e Compose](docker.md)
 - [Operar várias organizações](organizations.md)
 - [Mensagens do portal](messages.md)

@@ -87,6 +87,8 @@ A imagem da API cai de 716 para 445 MB. O resto funciona igual, e a análise res
 5. Para voltar, restaure a cópia e ligue a versão anterior. Desfazer migrações com dados novos pode perdê-los; por isso o
    caminho de volta é a cópia.
 
+Da 1.x para a v2 o caminho é outro: [levar os dados da v1.9.0](upgrade-from-1-9.md) para um banco novo.
+
 ## Monitorar
 
 Defina `PRESCRIPTA_METRICS_TOKEN` com ao menos 32 caracteres e leia `/metrics` por dentro da rede, com
