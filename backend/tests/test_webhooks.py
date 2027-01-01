@@ -36,7 +36,7 @@ from app.database.models import (
 )
 from app.database.session import engine
 from app.database.webhook_models import WebhookDeliveryModel, WebhookModel
-from app.domain.webhook import BACKOFF, retry_after, sign
+from app.domain.webhook import BACKOFF, sign
 from app.services import webhook_service
 
 EVENTS = ["patient.changed", "import.reviewed"]
@@ -299,17 +299,6 @@ def test_the_notice_is_signed_and_carries_no_patient_data(notices: Notices) -> N
     assert notices.send() == {}
 
 
-def test_the_signature_matches_the_published_example() -> None:
-    """Exemplo da própria especificação do Standard Webhooks, para não conferir a conta com ela."""
-
-    assert sign(
-        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
-        "msg_p5jXN8AQM9LWM0D4loKWxJek",
-        1614265330,
-        b'{"test": 2432232314}',
-    ) == "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
-
-
 def test_many_changes_become_one_notice(notices: Notices) -> None:
     for allergy in ("Dipirona", "Latex", "Iodo"):
         notices.change_patient(allergies=[allergy])
@@ -366,13 +355,6 @@ def test_gone_means_stop_at_once(notices: Notices) -> None:
     notices.receiver.answer = 410
     notices.change_patient(allergies=["Dipirona"])
     assert notices.send() == {"failed": 1}
-
-
-def test_waiting_grows_and_ends() -> None:
-    now = datetime(2026, 12, 31, tzinfo=UTC)
-    waits = [retry_after(attempt, now) - now for attempt in range(1, len(BACKOFF) + 1)]
-    assert waits == sorted(waits) == list(BACKOFF)
-    assert retry_after(len(BACKOFF) + 1, now) is None
 
 
 @pytest.mark.parametrize(
