@@ -7,7 +7,7 @@ import io
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -26,7 +26,13 @@ from app.database.finance_models import (
 from app.database.models import AuditEventModel, InstitutionModel, UserModel
 from app.services.organization_archive import export_bytes, purge
 
-TODAY = datetime.now(SP).date()
+
+def today() -> date:
+    """Perguntado a cada uso: a suíte pode atravessar a meia-noite."""
+
+    return datetime.now(SP).date()
+
+
 CARD = "4111 1111 1111 1111"
 
 
@@ -97,7 +103,7 @@ class Money:
 
 
 def day(offset: int) -> str:
-    return str(TODAY + timedelta(days=offset))
+    return str(today() + timedelta(days=offset))
 
 
 @pytest.fixture
@@ -349,7 +355,7 @@ def test_a_package_that_covered_the_day_of_the_visit_is_offered_after_it_expires
     money: Money,
 ) -> None:
     package = _package(money, expires_on=day(0))
-    money.db.get(FinancePackageModel, package["id"]).expires_on = TODAY - timedelta(days=1)
+    money.db.get(FinancePackageModel, package["id"]).expires_on = today() - timedelta(days=1)
     money.db.commit()
     # Às 23h em São Paulo já é o dia seguinte em UTC. Vale o dia da unidade.
     money.visit(days_ago=1, hour=23)

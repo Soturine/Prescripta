@@ -14,7 +14,8 @@ function localNow(offsetMinutes: number) {
 
 test("recepção no telefone e fisioterapia no computador veem o mesmo atendimento, mesmo com a rede caindo", async ({ browser, page }) => {
   test.setTimeout(120_000);
-  const start = localNow(6);
+  // Longe da hora que practice-journey marca com a mesma fisioterapeuta.
+  const start = localNow(55);
   test.skip(start.day !== localNow(0).day, "a jornada precisa caber no mesmo dia local");
 
   const context = await browser.newContext(phone);

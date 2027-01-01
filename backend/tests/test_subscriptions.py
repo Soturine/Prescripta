@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import threading
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -29,7 +29,12 @@ from app.services.organization_archive import purge
 from app.services.organization_service import OrganizationError
 
 ORG = "clinica-b"
-TODAY = datetime.now(UTC).date()
+
+
+def today() -> date:
+    """Perguntado a cada uso: a suíte pode atravessar a meia-noite."""
+
+    return datetime.now(UTC).date()
 
 
 @dataclass
@@ -143,7 +148,7 @@ def test_two_clicks_open_one_page_and_only_the_last_page_works(shop: Shop) -> No
 def test_a_trial_charges_nothing_and_happens_once(shop: Shop) -> None:
     state = shop.subscribe("trial")
     assert state["subscription"]["status"] == "trialing"
-    assert state["subscription"]["period_end"] == str(TODAY + timedelta(days=14))
+    assert state["subscription"]["period_end"] == str(today() + timedelta(days=14))
     assert (state["invoices"], state["trial_available"]) == ([], False)
     _ok(shop.admin.post("/api/subscription/cancel"))
     assert shop.advance()["subscription"]["status"] == "canceled"
@@ -324,7 +329,7 @@ def test_cancelling_what_is_not_paid_ends_it_and_lets_start_again(shop: Shop) ->
     state = _ok(shop.admin.post("/api/subscription/cancel"))
     assert state["subscription"]["status"] == "canceled"
     # O ano que não foi pago não vira acesso: fica só a carência.
-    assert state["subscription"]["writes_until"] == str(TODAY + timedelta(days=10))
+    assert state["subscription"]["writes_until"] == str(today() + timedelta(days=10))
     assert {item["status"] for item in state["invoices"]} == {"paid", "void"}
     again = _ok(shop.checkout(key="voltar-00001"))["url"]
     assert shop.pay(again).status_code == 202
@@ -337,7 +342,7 @@ def test_a_cancellation_is_undone_only_while_the_period_runs(shop: Shop) -> None
     item = shop.db.scalar(
         select(BillingSubscriptionModel).execution_options(populate_existing=True)
     )
-    item.period_end = TODAY - timedelta(days=1)
+    item.period_end = today() - timedelta(days=1)
     shop.db.commit()
     assert _code(shop.admin.post("/api/subscription/resume")) == "subscription_ended"
 
@@ -373,7 +378,7 @@ def test_a_yearly_price_waits_for_the_month_already_paid(shop: Shop) -> None:
     state = _ok(shop.change("clinic_year"))
     assert state["subscription"]["pending_price"]["interval"] == "year"
     end = datetime.fromisoformat(shop.advance()["subscription"]["period_end"]).date()
-    assert 365 <= (end - TODAY).days <= 366
+    assert 365 <= (end - today()).days <= 366
 
 
 def test_a_declined_payment_gives_time_and_then_only_reading_until_it_is_paid(
@@ -381,7 +386,8 @@ def test_a_declined_payment_gives_time_and_then_only_reading_until_it_is_paid(
 ) -> None:
     shop.subscribe()
     state = shop.advance("declined")["subscription"]
-    assert (state["status"], state["writes_until"]) == ("past_due", str(TODAY + timedelta(days=10)))
+    until = str(today() + timedelta(days=10))
+    assert (state["status"], state["writes_until"]) == ("past_due", until)
     write = {"name": "Clínica B"}
     assert shop.admin.patch("/api/organization", json=write).status_code == 200
     assert _code(shop.change("clinic")) == "payment_late"
@@ -405,7 +411,7 @@ def test_cancelling_keeps_the_paid_period_and_erases_nothing(shop: Shop) -> None
     assert _ok(shop.admin.post("/api/subscription/resume"))["subscription"]["writes_until"] is None
     _ok(shop.admin.post("/api/subscription/cancel"))
     state = shop.advance()["subscription"]
-    assert (state["status"], state["period_end"]) == ("canceled", str(TODAY - timedelta(days=1)))
+    assert (state["status"], state["period_end"]) == ("canceled", str(today() - timedelta(days=1)))
     assert _code(shop.admin.post("/api/subscription/resume")) == "not_subscribed"
     refused = shop.admin.patch("/api/organization", json={"name": "Clínica B"})
     assert _code(refused) == "organization_read_only"

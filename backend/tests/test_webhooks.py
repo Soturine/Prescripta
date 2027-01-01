@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import importlib.util
 import json
+import os
 import socket
 import threading
 import time
@@ -35,7 +36,6 @@ from app.database.models import (
     PatientModel,
     UserModel,
 )
-from app.database.session import engine
 from app.database.webhook_models import WebhookDeliveryModel, WebhookModel
 from app.domain.webhook import BACKOFF, sign
 from app.services import webhook_service
@@ -670,7 +670,8 @@ def test_a_key_that_looks_like_a_connection_is_refused_and_never_breaks_a_review
 
 
 @pytest.mark.skipif(
-    engine.dialect.name != "postgresql", reason="O SQLite deixa gravar um de cada vez."
+    not os.getenv("PRESCRIPTA_TEST_DATABASE_URL", "").startswith("postgresql"),
+    reason="O SQLite deixa gravar um de cada vez.",
 )
 @pytest.mark.parametrize("first", ["remove", "patient"])
 def test_removing_notices_never_costs_a_patient_change(notices: Notices, first: str) -> None:
@@ -693,7 +694,8 @@ def test_removing_notices_never_costs_a_patient_change(notices: Notices, first: 
         except Exception as error:
             failures.append(error)
 
-    with Session(engine) as one, Session(engine) as other:
+    bind = notices.outside.db.get_bind()
+    with Session(bind) as one, Session(bind) as other:
         for db in (one, other):
             db.info.update(notices.outside.db.info)
         (remove if first == "remove" else patient)(one)
