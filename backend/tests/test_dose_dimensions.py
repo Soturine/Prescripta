@@ -330,7 +330,7 @@ def test_single_administration_limit_is_typed_and_converted():
         route="oral",
     )
     result = DoseIntelligenceService().evaluate(
-        _rule(max_single=Decimal("0.5"), max_single_unit="g"),
+        _rule(max_daily=Decimal("1000"), max_single=Decimal("0.5"), max_single_unit="g"),
         _patient(),
         _prescription(dose),
     )

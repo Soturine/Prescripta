@@ -286,7 +286,7 @@ class RiskEngine:
         self, patient: Patient, medication: Medication, prescription: PrescriptionInput
     ) -> list[Alert]:
         alerts: list[Alert] = []
-        daily_total = prescription.daily_total_mg
+        daily_total = prescription.daily_total_mg or prescription.daily_upper_mg
         if daily_total is None:
             return alerts
         limits = medication.condition_specific_limits or {}

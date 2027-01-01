@@ -17,10 +17,21 @@ from app.database.models import (
 )
 from app.domain.clinical_intelligence import PrescribingPolicyResult
 from app.domain.instant import as_utc, parse_utc
+from app.domain.patient import age_in_years
 from app.services.audit_service import AuditService
+from app.services.normalizer import normalize_terms
 from app.services.object_authorization import ObjectAuthorizationService
 
 PRESCRIBING_ROLES = {"medico"}
+# Nomes com que um protocolo pode citar o que o prontuário guarda como sim ou não.
+_FLAG_TERMS = {
+    "hypertension": ("hipertensão",),
+    "diabetes": ("diabetes",),
+    "pregnancy_or_lactation": (
+        "gestação", "gravidez", "gestante", "lactação", "amamentação", "lactante",
+        "gestação ou lactação",
+    ),
+}
 POLICY_STATUSES = {
     "allowed",
     "allowed_with_warning",
@@ -145,6 +156,7 @@ class PrescribingPolicyService:
                 user, medication, prescription, patient, version
             )
             missing.extend(version_errors + scope_errors)
+            refused = status == "blocked_by_policy"
             if version_errors or scope_errors:
                 status = (
                     "insufficient_credentials"
@@ -156,10 +168,8 @@ class PrescribingPolicyService:
                         for token in (
                             "institution",
                             "revoked",
-                            "medication",
-                            "condition",
-                            "route",
-                            "dose",
+                            "outside protocol scope",
+                            "contraindication",
                         )
                     )
                     else "insufficient_protocol_context"
@@ -169,6 +179,9 @@ class PrescribingPolicyService:
                 missing.append("independent second review")
             else:
                 protocol_context["applicable"] = True
+            if refused:
+                # Sem a permissão ou o vínculo, nada que o protocolo diga abranda a recusa.
+                status = "blocked_by_policy"
 
         if status not in POLICY_STATUSES:
             status = "blocked_by_policy"
@@ -327,54 +340,80 @@ class PrescribingPolicyService:
                 scope.dose_max is not None and amount > scope.dose_max
             ):
                 errors.append("dose outside protocol scope")
-            frequency = dose.inferred_frequency_per_day
-            if frequency is not None and (
-                (
-                    scope.frequency_min_per_day is not None
-                    and frequency < scope.frequency_min_per_day
-                )
-                or (
-                    scope.frequency_max_per_day is not None
-                    and frequency > scope.frequency_max_per_day
-                )
+        frequency = None
+        if dose is not None:
+            frequency = (
+                dose.max_administrations_per_day if dose.prn else dose.inferred_frequency_per_day
+            )
+        # O mínimo de tomadas não se aplica ao uso sob demanda.
+        as_needed = dose is not None and dose.prn
+        for name, value, minimum, maximum in (
+            (
+                "frequency",
+                frequency,
+                None if as_needed else scope.frequency_min_per_day,
+                scope.frequency_max_per_day,
+            ),
+            (
+                "duration",
+                self._get(prescription, "duration_total_days"),
+                None,
+                scope.max_duration_days,
+            ),
+            ("age", self._age(patient), scope.min_age_years, scope.max_age_years),
+            (
+                "weight",
+                self._get(patient, "weight_kg"),
+                scope.min_weight_kg,
+                scope.max_weight_kg,
+            ),
+        ):
+            if minimum is None and maximum is None:
+                continue
+            number = self._decimal(value)
+            if number is None:
+                # O protocolo impõe um limite e ninguém sabe o valor: não há como dizer que cabe.
+                errors.append(f"{name} required by protocol scope")
+            elif (minimum is not None and number < minimum) or (
+                maximum is not None and number > maximum
             ):
-                errors.append("frequency outside protocol scope")
-        duration = self._get(prescription, "duration_total_days")
-        if scope.max_duration_days is not None and (
-            duration is None or duration > scope.max_duration_days
-        ):
-            errors.append("duration outside protocol scope")
-        age = self._decimal(self._get(patient, "age"))
-        weight = self._decimal(self._get(patient, "weight_kg"))
-        if age is not None and (
-            (scope.min_age_years is not None and age < scope.min_age_years)
-            or (scope.max_age_years is not None and age > scope.max_age_years)
-        ):
-            errors.append("age outside protocol scope")
-        if weight is not None and (
-            (scope.min_weight_kg is not None and weight < scope.min_weight_kg)
-            or (scope.max_weight_kg is not None and weight > scope.max_weight_kg)
-        ):
-            errors.append("weight outside protocol scope")
+                errors.append(f"{name} outside protocol scope")
         for parameter in version.required_parameters or []:
             if self._get(patient, parameter) is None:
                 errors.append(f"required parameter {parameter}")
-        patient_factors = {
-            str(item).casefold()
-            for item in (
-                list(
-                    self._get(patient, "allergy_terms", None)
-                    or self._get(patient, "allergies", [])
-                    or []
-                )
-                + list(self._get(patient, "comorbidities", []) or [])
-            )
-        }
-        if patient_factors.intersection(
-            {str(item).casefold() for item in version.contraindications or []}
-        ):
+        if self._clinical_terms(patient) & set(normalize_terms(version.contraindications)):
             errors.append("protocol contraindication")
         return errors
+
+    def _age(self, patient: Any) -> int | None:
+        return age_in_years(self._get(patient, "birth_date"), self._get(patient, "age"))
+
+    def _clinical_terms(self, patient: Any) -> set[str]:
+        """Tudo o que o prontuário afirma, seja qual for o campo em que foi escrito."""
+
+        terms: list[str] = []
+        for field in (
+            "allergy_terms",
+            "medication_terms",
+            "allergies",
+            "current_medications",
+            "comorbidities",
+            "adverse_reactions",
+            "mental_health_factors",
+            "reproductive_gynecologic_factors",
+        ):
+            terms.extend(self._get(patient, field) or [])
+        for field in (
+            "renal_condition",
+            "hepatic_condition",
+            "cardiac_condition",
+            "gastrointestinal_history",
+        ):
+            terms.append(self._get(patient, field) or "")
+        for field, names in _FLAG_TERMS.items():
+            if self._get(patient, field):
+                terms.extend(names)
+        return set(normalize_terms(terms))
 
     def _evaluate_standard(self, user: Any, medication: Any) -> PrescribingPolicyResult:
         role = self._text(self._get(user, "role", ""))

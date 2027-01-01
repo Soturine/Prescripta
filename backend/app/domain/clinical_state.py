@@ -124,6 +124,18 @@ _FLAG_EVIDENCE: dict[str, tuple[tuple[str, frozenset[str]], ...]] = {
         ("reproductive_gynecologic_factors", frozenset({"gestante", "lactante"})),
     ),
 }
+# O mesmo vale para os órgãos: negar a doença renal de quem tem "insuficiência renal" entre as
+# comorbidades é registro em conflito, não ausência confirmada. Os termos já estão normalizados.
+# Hipertensão fica de fora: tem campo próprio.
+_KIDNEY_STAGES = {
+    f"{name} estagio {stage}" for name in ("drc", "doenca renal cronica") for stage in range(1, 6)
+}
+_ORGAN_EVIDENCE: dict[str, frozenset[str]] = {
+    "renal_condition": frozenset({"renal", "calculo renal recorrente", *_KIDNEY_STAGES}),
+    "hepatic_condition": frozenset({"hepatico"}),
+    "cardiac_condition": frozenset({"cardiaco", "arritmia"}),
+    "gastrointestinal_history": frozenset({"gastrointestinal"}),
+}
 FLAG_FIELDS: tuple[str, ...] = tuple(_FLAG_EVIDENCE)
 STATE_FIELDS: tuple[str, ...] = (*LIST_FIELDS, *ABSENT_CODES, *FLAG_FIELDS)
 
@@ -180,7 +192,8 @@ def state_of(source: Any, field: str) -> ClinicalState:
         return ClinicalState.CONFLICTING if described else ClinicalState.CONFIRMED_ABSENT
     if field in ABSENT_CODES:
         if value == ABSENT_CODES[field] or (not value and field in confirmed):
-            return ClinicalState.CONFIRMED_ABSENT
+            described = _terms(getattr(source, "comorbidities", None)) & _ORGAN_EVIDENCE[field]
+            return ClinicalState.CONFLICTING if described else ClinicalState.CONFIRMED_ABSENT
         return (
             ClinicalState.PRESENT if present_condition(field, value) else ClinicalState.UNKNOWN
         )

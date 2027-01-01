@@ -15,6 +15,7 @@ from app.domain.dose_units import (
     parse_unit,
     remove_body_basis,
 )
+from app.services.normalizer import normalize_terms, normalize_text
 
 # Única definição das bases que escalam a dose por massa corporal. Antes havia duas cópias
 # literais neste módulo (escolha do peso e validação da unidade "/kg"); editar só uma faria a dose
@@ -28,6 +29,14 @@ WEIGHT_BASED_DOSE_BASES = frozenset(
         "adjusted_weight",
         "lean_body_mass",
     }
+)
+
+# Excessos comprovados, do mais grave para o menos grave.
+EXCESSES = (
+    "above_maximum",
+    "above_procedure_maximum",
+    "above_cumulative_maximum",
+    "above_single_maximum",
 )
 
 
@@ -119,6 +128,20 @@ class DoseIntelligenceService:
             inputs["dose_input"] = dose_input.to_dict()
             inputs["prescribed_dimension"] = dose_input.dimension.value
             route = route or dose_input.route
+            prescribed_single = dose_input.amount_mg
+            prescribed_daily = dose_input.daily_mass_mg
+            daily_upper = dose_input.daily_mass_upper_mg
+            cumulative = dose_input.cumulative_mass_mg
+            cumulative_upper = dose_input.cumulative_mass_upper_mg
+            is_prn = dimension == DoseDimension.PRN_CEILING
+            daily_status, daily_missing = self._evaluate_daily(
+                rule,
+                daily_upper if is_prn else prescribed_daily,
+                cumulative_upper if is_prn else cumulative,
+                weight=basis_weight,
+                body_surface=body_surface,
+                is_prn=is_prn,
+            )
             if dimension == DoseDimension.UNSUPPORTED:
                 missing.append("dimensão de dose suportada")
             elif dimension == DoseDimension.RATE:
@@ -129,15 +152,11 @@ class DoseIntelligenceService:
                     body_surface=body_surface,
                 )
                 missing.extend(rate_missing)
+                status = self._worst(status, daily_status)
                 scope = "rate"
             else:
-                prescribed_single = dose_input.amount_mg
                 if prescribed_single is None:
                     missing.append("massa por administração comprovada")
-                prescribed_daily = dose_input.daily_mass_mg
-                daily_upper = dose_input.daily_mass_upper_mg
-                cumulative = dose_input.cumulative_mass_mg
-                cumulative_upper = dose_input.cumulative_mass_upper_mg
                 if dimension == DoseDimension.PROCEDURE:
                     status, procedure_missing = self._evaluate_procedure(
                         rule,
@@ -146,48 +165,29 @@ class DoseIntelligenceService:
                         body_surface=body_surface,
                     )
                     missing.extend(procedure_missing)
+                    status = self._worst(status, daily_status)
                     scope = "procedure"
-                elif dimension == DoseDimension.PRN_CEILING:
-                    status, prn_missing = self._evaluate_single(
-                        rule,
-                        prescribed_single,
-                        weight=basis_weight,
-                        body_surface=body_surface,
-                    )
-                    if status == "within_single_limit":
-                        status, prn_missing = self._evaluate_daily(
-                            rule,
-                            daily_upper,
-                            cumulative_upper,
-                            calculated_quantity,
-                            weight=basis_weight,
-                            body_surface=body_surface,
-                            is_prn=True,
-                        )
-                    missing.extend(prn_missing)
-                    scope = "prn_upper_bound"
                 else:
-                    status, daily_missing = self._evaluate_single(
+                    status, single_missing = self._evaluate_single(
                         rule,
                         prescribed_single,
                         weight=basis_weight,
                         body_surface=body_surface,
                     )
+                    missing.extend(single_missing)
                     if status == "within_single_limit":
-                        status, daily_missing = self._evaluate_daily(
-                            rule,
-                            prescribed_daily,
-                            cumulative,
-                            calculated_quantity,
-                            weight=basis_weight,
-                            body_surface=body_surface,
-                            is_prn=False,
-                        )
-                    missing.extend(daily_missing)
-                    scope = "scheduled_daily"
+                        status = daily_status
+                        missing.extend(daily_missing)
+                    else:
+                        status = self._worst(status, daily_status)
+                    scope = "prn_upper_bound" if is_prn else "scheduled_daily"
 
             allowed_routes = list(self._get(rule, "allowed_routes", []) or [])
-            if route and allowed_routes and route not in allowed_routes:
+            if (
+                route
+                and allowed_routes
+                and normalize_text(route) not in normalize_terms(allowed_routes)
+            ):
                 missing.append("via compatível com a regra")
 
         inputs.update(
@@ -203,7 +203,8 @@ class DoseIntelligenceService:
         )
 
         missing = self._unique(missing)
-        if missing and status not in {"unsupported_dimension"}:
+        # O que falta nunca apaga um excesso já comprovado: ele continua sendo o resultado.
+        if missing and status not in {"unsupported_dimension", *EXCESSES}:
             status = (
                 "insufficient_rule"
                 if any("regra" in item or "limite" in item for item in missing)
@@ -249,6 +250,12 @@ class DoseIntelligenceService:
                 "Cálculo demonstrativo; confirmar bula, fonte e protocolo institucional."
             ),
         )
+
+    @staticmethod
+    def _worst(status: str, other: str) -> str:
+        """Entre duas comparações da mesma dose, vale o excesso mais grave."""
+
+        return next((excess for excess in EXCESSES if excess in {status, other}), status)
 
     def _evaluate_rate(
         self,
@@ -356,7 +363,6 @@ class DoseIntelligenceService:
         rule: Any,
         prescribed_mg: Decimal | None,
         cumulative_mg: Decimal | None,
-        calculated: Quantity | None,
         *,
         weight: Decimal | None,
         body_surface: Decimal | None,

@@ -23,7 +23,7 @@ from app.domain.medication import Medication
 from app.domain.patient import Patient
 from app.services.controlled_vocabulary import VOCABULARY
 from app.services.dcb_registry import find_dcb
-from app.services.normalizer import SYNONYMS, normalize_text, without_salt
+from app.services.normalizer import SYNONYMS, ingredient_parts, normalize_text, without_salt
 
 # Nomes em inglês (INN/USAN) e, quando diferentes, em espanhol dos princípios ativos do catálogo
 # demonstrativo.
@@ -105,7 +105,8 @@ OTHER_NAMES: dict[str, tuple[str, ...]] = {
     "sulfametoxazol": ("sulfamethoxazole",),
     "tansulosina": ("tamsulosin", "tamsulosina"),
     "trimetoprima": ("trimethoprim",),
-    "valproato": ("valproate", "valproic acid", "acido valproico", "valproato de sodio"),
+    "valproato": ("valproate", "valproic acid", "acido valproico", "valproato de sodio",
+                  "divalproato", "divalproato de sodio", "divalproex"),
     "varfarina": ("warfarin", "warfarina"),
     "venlafaxina": ("venlafaxine",),
 }
@@ -119,12 +120,18 @@ CLASS_NAMES: tuple[tuple[str, ...], ...] = (
         "nsaids",
     ),
 )
+# Marcas que são associações, pelas bulas brasileiras. Tratá-las como um só princípio ativo
+# esconderia os outros de toda comparação.
+COMBINED_BRANDS: dict[str, str] = {
+    "dorflex": "dipirona + orfenadrina + cafeína",
+    "lisador": "dipirona + prometazina + adifenina",
+    "neosaldina": "dipirona + isometepteno + cafeína",
+}
 _ALLERGY_PREFIX = re.compile(
     r"^(?:alergia|alergic[oa]|hipersensibilidade|intolerancia|allergy|allergic|hypersensitivity"
     r"|intolerance)(?: (?:a|ao|aos|as|to))? "
 )
 _ALLERGY_SUFFIX = re.compile(r" (?:allergy|hypersensitivity|intolerance)$")
-_SEPARATOR = re.compile(r"\s*(?:[+/;,]|\s(?:e|and|com|with|associad[oa] (?:a|ao|com))\s)\s*", re.I)
 # Quem digita a lista de uso costuma juntar dose, forma e frequência ao nome. Nada disso muda a
 # substância. O texto limpo só é usado se o que sobra for um nome conhecido.
 _DIRECTIONS = re.compile(
@@ -235,7 +242,7 @@ class ClinicalTermResolver:
         reconhece pode ser o mesmo que o paciente não tolera, então volta como não resolvido.
         """
 
-        parts = self._components(medication.active_ingredient)
+        parts = self._components(medication.active_ingredient, catalog=True)
         names, known = set(parts.names), set(parts.known)
         pending = parts.describe("medicamento prescrito")
         linked = self._linked.get(medication.active_ingredient_id or 0)
@@ -244,8 +251,15 @@ class ClinicalTermResolver:
             known |= linked
             # "valproato" vinculado a "valproato de sódio": o vínculo reconhece o nome inteiro,
             # mas não as partes de uma associação.
-            if len(_parts(medication.active_ingredient)) == 1:
+            if len(ingredient_parts(medication.active_ingredient)) == 1 and not self._merged(
+                normalize_text(medication.active_ingredient)
+            ):
                 pending = []
+        if combined := COMBINED_BRANDS.get(normalize_text(medication.brand_name)):
+            brand = self._components(combined)
+            names |= brand.names
+            known |= brand.known
+            pending = list(dict.fromkeys(pending + brand.describe("medicamento prescrito")))
         for name in known:
             names |= self._classes_of.get(name, set())
         for label in (medication.therapeutic_class, *(medication.therapeutic_classes or [])):
@@ -267,6 +281,9 @@ class ClinicalTermResolver:
             return ({normalized}, []) if known else (set(), pending)
         text = _allergen(term) if kind == "allergies" else term
         normalized = normalize_text(text)
+        if combined := COMBINED_BRANDS.get(normalized):
+            parts = self._components(combined)
+            return set(parts.names), parts.describe(_LABELS[kind])
         for source in (self._classes, self._brands):
             if names := source.get(normalized):
                 return set(names), []
@@ -282,11 +299,17 @@ class ClinicalTermResolver:
             return set(parts.names), pending
         return set(parts.names), parts.describe(_LABELS[kind])
 
-    def _components(self, text: str | None) -> _Components:
+    def _components(self, text: str | None, *, catalog: bool = False) -> _Components:
         whole = normalize_text(text)
         names, known, unknown = set(), set(self._ingredients.get(whole, ())), []
         identified: dict[str, str] = {}
-        parts = _parts(text)
+        parts = ingredient_parts(text)
+        if len(parts) == 1 and not known:
+            merged = self._merged(parts[0])
+            # No texto do paciente a sobra pode ser uma negação ("suspendeu varfarina"): só separa
+            # se todas as partes forem conhecidas.
+            if catalog or all(part in self._ingredients for part in merged):
+                parts = merged or parts
         for part in parts:
             bare = without_salt(part)
             group = self._ingredients.get(part) or self._ingredients.get(bare)
@@ -300,6 +323,31 @@ class ClinicalTermResolver:
         return _Components(
             frozenset(names | known), frozenset(known), tuple(unknown), identified
         )
+
+    def _merged(self, name: str) -> list[str]:
+        """Partes de uma associação gravada sem separador, como "paracetamol codeina".
+
+        Até a v2.0.0 o cadastro perdia o "+". Só nomes inteiros já conhecidos separam o texto; o
+        que sobra volta como outra parte, que ninguém reconhece. Sobra de sal não conta.
+        """
+
+        if name in self._ingredients or without_salt(name) in self._ingredients:
+            return []
+        words, found, rest = name.split(), [], []
+        while words:
+            size = next(
+                (n for n in range(len(words), 0, -1) if " ".join(words[:n]) in self._ingredients),
+                0,
+            )
+            if size:
+                found.append(" ".join(words[:size]))
+            else:
+                rest.append(words[0])
+            words = words[size or 1 :]
+        leftover = " ".join(word for word in rest if word not in {"de", "e", "com"})
+        if not found or (len(found) == 1 and not leftover):
+            return []
+        return [*found, *([leftover] if leftover else [])]
 
     def _dcb(self, part: str, bare: str) -> str | None:
         if self._db is None:
@@ -324,7 +372,10 @@ class ClinicalTermResolver:
         product_names: dict[int, set[str]] = {}
         for row in products:
             # Só um nome simples pode virar sinônimo do princípio vinculado; uma associação não.
-            if row.active_ingredient_id is not None and len(_parts(row.active_ingredient)) == 1:
+            if (
+                row.active_ingredient_id is not None
+                and len(ingredient_parts(row.active_ingredient)) == 1
+            ):
                 product_names.setdefault(row.active_ingredient_id, set()).add(row.active_ingredient)
         ingredients = db.execute(
             select(
@@ -336,10 +387,12 @@ class ClinicalTermResolver:
             )
         ).all()
         for row in ingredients:
-            _group(
-                self._ingredients,
-                [row.dcb_name, *(row.synonyms or []), *product_names.get(row.id, ())],
-            )
+            _group(self._ingredients, [row.dcb_name, *(row.synonyms or [])])
+        for row in ingredients:
+            # Todos os princípios ativos já foram carregados: dá para ver a associação gravada
+            # sem separador e não fazer dela um sinônimo.
+            plain = [name for name in product_names.get(row.id, ()) if not self._merged(name)]
+            _group(self._ingredients, [row.dcb_name, *plain])
         for row in ingredients:
             names = self._ingredients.get(normalize_text(row.dcb_name), set())
             self._linked[row.id] = names
@@ -350,7 +403,7 @@ class ClinicalTermResolver:
             for brand in row.common_brands or []:
                 self._brand(brand, names)
         for row in products:
-            parts = self._components(row.active_ingredient)
+            parts = self._components(row.active_ingredient, catalog=True)
             names = set(parts.names) | self._linked.get(row.active_ingredient_id or 0, set())
             for brand in (row.brand_name, *(row.commercial_aliases or [])):
                 self._brand(brand, names)
@@ -391,9 +444,3 @@ def _allergen(text: str) -> str:
     normalized = normalize_text(text)
     bare = _ALLERGY_SUFFIX.sub("", _ALLERGY_PREFIX.sub("", normalized))
     return text if bare == normalized else bare
-
-
-def _parts(text: str | None) -> list[str]:
-    """Princípios ativos de uma associação, já normalizados e sem repetição."""
-
-    return list(dict.fromkeys(filter(None, map(normalize_text, _SEPARATOR.split(text or "")))))

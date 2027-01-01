@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from app.services.normalizer import dedupe_terms, normalize_text
+from app.services.normalizer import dedupe_terms, ingredient_name, normalize_text
 
 
 def normalize_medication_payload(values: dict) -> dict:
@@ -27,7 +27,7 @@ def normalize_medication_payload(values: dict) -> dict:
             normalized[field] = normalize_text(normalized[field])
 
     if "active_ingredient" in normalized and normalized["active_ingredient"]:
-        normalized["active_ingredient"] = normalize_text(normalized["active_ingredient"])
+        normalized["active_ingredient"] = ingredient_name(normalized["active_ingredient"])
 
     if "commercial_aliases" in normalized and normalized["commercial_aliases"] is not None:
         normalized["commercial_aliases"] = _dedupe_preserving_label(

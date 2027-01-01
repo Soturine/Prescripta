@@ -55,6 +55,22 @@ SYNONYMS = {
     "hipertensao": "hipertensao",
     "diabetes": "diabetes",
     "diabete": "diabetes",
+    # Nomes completos do mesmo quadro, como costumam vir de um prontuário ou de uma carta.
+    "drc": "renal",
+    "insuficiencia renal aguda": "renal",
+    "insuficiencia renal cronica": "renal",
+    "doenca hepatica": "hepatico",
+    "doenca hepatica cronica": "hepatico",
+    "insuficiencia hepatica cronica": "hepatico",
+    "cirrose hepatica": "hepatico",
+    "hepatite b": "hepatico",
+    "hepatite c": "hepatico",
+    "doenca cardiaca": "cardiaco",
+    "insuficiencia cardiaca congestiva": "cardiaco",
+    "ulcera peptica": "gastrointestinal",
+    "ulcera gastrica": "gastrointestinal",
+    "ulcera duodenal": "gastrointestinal",
+    "hipertensao arterial sistemica": "hipertensao",
     # A interface em inglês permite digitar o quadro em inglês; a regra é a mesma.
     "kidney disease": "renal",
     "chronic kidney disease": "renal",
@@ -132,6 +148,24 @@ def without_salt(name: str) -> str:
         previous = base
         base = _SALT_SUFFIX.sub("", _SALT_PREFIX.sub("", base)).strip()
     return name if base in _BARE_IONS else base
+
+
+# A vírgula entre dígitos é decimal, não separador.
+_SEPARATOR = re.compile(
+    r"\s*(?:[+/;]|,(?!\d)|\s(?:e|and|com|with|associad[oa] (?:a|ao|com))\s)\s*", re.I
+)
+
+
+def ingredient_parts(text: str | None) -> list[str]:
+    """Princípios ativos de uma associação, já normalizados e sem repetição."""
+
+    return list(dict.fromkeys(filter(None, map(normalize_text, _SEPARATOR.split(text or "")))))
+
+
+def ingredient_name(text: str | None) -> str:
+    """Nome gravado no cadastro. Sem o " + ", a associação vira um nome que ninguém reconhece."""
+
+    return " + ".join(ingredient_parts(text))
 
 
 def normalize_terms(values: Iterable[str] | None) -> list[str]:

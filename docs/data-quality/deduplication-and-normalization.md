@@ -8,8 +8,8 @@ maiúsculas e acentos e resolve sinônimos simples:
 - `Nimesulida` e `NIMESULIDA` viram `nimesulida`;
 - `rim`, `rins` e `insuficiência renal` viram `renal`.
 
-Marcas como Novalgina, Anador, Dorflex, Neosaldina e Lisador, e o nome metamizol, resolvem para dipirona por uma tabela
-curada brasileira. O valor original é preservado.
+Marcas como Novalgina e Anador, e o nome metamizol, resolvem para dipirona por uma tabela curada brasileira. O valor original
+é preservado. Dorflex, Neosaldina e Lisador são associações: na importação ficam com o nome original e vão para revisão.
 
 Condições passam pelo [vocabulário controlado](../clinical-rules/controlled-clinical-vocabulary.md).
 

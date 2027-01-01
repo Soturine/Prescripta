@@ -223,8 +223,12 @@ class MedicationDoseInput:
 
     @property
     def daily_mass_mg(self) -> Decimal | None:
-        excluded = {DoseDimension.RATE, DoseDimension.PROCEDURE, DoseDimension.PRN_CEILING}
-        if self.dimension in excluded:
+        """Quantidade e frequência bastam. Taxa ou procedimento informados não apagam a conta.
+
+        Na infusão contínua quem manda é a taxa: a quantidade é a da bolsa.
+        """
+
+        if self.prn or self.administration_kind == AdministrationKind.CONTINUOUS:
             return None
         amount_mg = self.amount_mg
         frequency = self.inferred_frequency_per_day
