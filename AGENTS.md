@@ -29,8 +29,8 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `backend/app/services/adverse_effect_taxonomy.py`: taxonomia controlada de efeitos adversos.
 - `backend/app/services/emergency_protocol_service.py`: protocolos rápidos demonstrativos; IA só explica e execução sempre audita.
 - `backend/app/reports`: motor de relatórios, EvidenceBundle, PDF simples, exportações JSON/CSV, narrativa controlada por IA e auditoria.
-- `backend/app/reports/prompts`: prompts versionados de relatórios; não podem permitir decisão clínica pela IA.
-- `backend/app/integrations`: ports, adapters, mapeamento, consentimento e auditoria de importações clínicas.
+- `backend/app/reports/templates.py`: modelos e instruções versionadas de relatórios; não podem permitir decisão clínica pela IA.
+- `backend/app/integrations`: adapters, mapeamento, consentimento e auditoria de importações clínicas.
 - `backend/app/integrations/services/clinical_reconciliation_service.py`: reconciliação granular por item.
 - `backend/app/knowledge`: RAG educacional com busca textual e normalização.
 - `backend/app/api/routes/settings.py`: endpoints de configuração de IA.
@@ -41,7 +41,7 @@ Guia para agentes e colaboradores que forem evoluir o Prescripta.
 - `frontend/src/pages/Protocols.tsx`: central de protocolos rápidos/emergência.
 - `frontend/src/portal`: aplicativo do paciente; não conhece a sessão nem o menu da equipe.
 - `frontend/src/components`: componentes reutilizáveis.
-- `frontend/src/i18n`: resolução de locale e catálogos estáticos PT-BR/EN-US.
+- `frontend/src/i18n`: resolução de locale e catálogos estáticos PT-BR/EN-US/ES-ES.
 - `frontend/src/services`: cliente HTTP e integração com API.
 - `compose.yaml`: stack reprodutível com PostgreSQL, migration, backend e frontend.
 - `scripts`: utilitários locais.
@@ -89,7 +89,7 @@ powershell -ExecutionPolicy Bypass -File scripts/check-text-quality.ps1
 - Use TypeScript estrito no frontend.
 - Use os níveis de validação de `docs/testing/validation-levels.md`; reserve suítes completas para o release candidate.
 - O smoke de containers valida build, migração, health e hardening; não deve duplicar toda a suíte da aplicação.
-- Mantenha PT-BR e EN-US equivalentes nas superfícies migradas e preserve o fallback PT-BR.
+- Mantenha PT-BR, EN-US e ES-ES equivalentes e preserve o fallback PT-BR.
 - Não traduza códigos, unidades, enum canônico, identificadores de fonte ou valores persistidos.
 - Não exiba raw enum ao usuário; mapeie-o para rótulo localizado sem mudar a semântica.
 - Use terminologia clínica revisada e mantenha glossário para termos ambíguos.

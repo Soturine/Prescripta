@@ -1,6 +1,7 @@
 # Guia do usuário
 
-Este guia descreve o Prescripta 1.7.0 por tarefa e rota. A versão canônica é PT-BR; a interface também oferece EN-US. O sistema apoia o trabalho clínico, mas não substitui julgamento profissional, protocolos institucionais, bula validada nem decisão humana.
+Este guia descreve o Prescripta por tarefa. Ele é mantido em português, com [guias essenciais em espanhol](../es/README.md); a
+interface também existe em inglês e espanhol. O sistema apoia o trabalho clínico, mas não substitui julgamento profissional, protocolos institucionais, bula validada nem decisão humana.
 
 ## Como ler cada página
 
@@ -34,7 +35,7 @@ Cada página informa objetivo, acesso, pré-requisitos, passos, persistência, a
 4. consulte **Medicamentos** e execute uma **Checagem clínica**;
 5. com perfil autorizado, explore **Farmácia clínica**, reconciliação e **Protocolos**;
 6. consulte relatórios, **Evidências** e o workspace de **Pesquisa e RWE**;
-7. confirme a trilha em **Auditoria**, altere PT-BR/EN-US e encerre a sessão;
+7. confirme a trilha em **Auditoria**, troque o idioma e encerre a sessão;
 8. quando necessário, recrie o seed local pelo [troubleshooting](../setup/troubleshooting.md).
 
 ## Ambiente demonstrativo
