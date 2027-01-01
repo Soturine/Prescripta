@@ -164,6 +164,23 @@ describe("agenda", () => {
     expect(clinic.transitionAppointment).not.toHaveBeenCalled();
   });
 
+  it("mantém a janela aberta e diz o que houve quando a rede cai no meio de uma ação", async () => {
+    show(["schedule.read_unit", "schedule.manage"]);
+    fireEvent.click(await screen.findByRole("button", { name: /Ana Fictícia/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    const gone = new AxiosError("Network Error");
+    vi.mocked(clinic.fetchClinicSetup).mockRejectedValue(gone);
+    vi.mocked(clinic.fetchAppointments).mockRejectedValue(gone);
+    vi.mocked(clinic.transitionAppointment).mockRejectedValue(gone);
+    fireEvent.change(screen.getByLabelText(/Motivo administrativo/), { target: { value: "patient_request" } });
+    const before = vi.mocked(clinic.fetchClinicSetup).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar horário" }));
+    await waitFor(() => expect(vi.mocked(clinic.fetchClinicSetup).mock.calls.length).toBeGreaterThan(before));
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText(/Verifique a conexão/)).toBeVisible();
+    expect(screen.getByLabelText(/Motivo administrativo/)).toHaveValue("patient_request");
+  });
+
   it("relê a agenda quando as próximas datas não mudam e volta a valer só esta data", async () => {
     const third = { ...appointment, status: "scheduled" as const, series: { id: 1, every_weeks: 1, count: 10, position: 3, detached: false } };
     vi.mocked(clinic.fetchAppointments).mockResolvedValue([third]);

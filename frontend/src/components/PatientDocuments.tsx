@@ -26,6 +26,7 @@ import LoadingState from "./LoadingState";
 import ReleaseButton from "./portal/ReleaseButton";
 import Badge from "./ui/Badge";
 import StatusPanel from "./ui/StatusPanel";
+import { nothingToShow } from "../services/network";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const PREGNANCY = "pregnancy_or_lactation";
@@ -331,12 +332,12 @@ function ExtractionReview({ patientId, documentId, documents, canManage }: {
   canManage: boolean;
 }) {
   const { t } = useTranslation();
-  const { data: extraction, isLoading, isError } = useQuery({
+  const { data: extraction, isLoading, error } = useQuery({
     queryKey: ["patients", patientId, "documents", documentId, "extraction"],
     queryFn: () => fetchPatientDocumentExtraction(patientId, documentId),
   });
   if (isLoading) return <LoadingState label={t("documents.review.title")} />;
-  if (isError || !extraction) return <p className="mt-4 text-sm font-semibold text-danger" role="alert">{t("documents.error.load")}</p>;
+  if (!extraction || nothingToShow({ data: extraction, error })) return <p className="mt-4 text-sm font-semibold text-danger" role="alert">{t("documents.error.load")}</p>;
 
   return (
     <div className="mt-4 rounded-lg border border-slate-200 p-4 sm:p-5">

@@ -4561,7 +4561,7 @@
   },
   "webhooks": {
     "start": "Send notices",
-    "startOf": "Tell {{name}} about changes",
+    "startOf": "Send notices to {{name}}",
     "goesTo": "Notices to {{url}}",
     "on": "On",
     "paused": "Paused",

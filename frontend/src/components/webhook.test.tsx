@@ -41,9 +41,9 @@ it("fora da administração nem pergunta ao servidor", async () => {
 it("liga os avisos, mostra o segredo uma vez e explica a recusa do endereço", async () => {
   server.routes["PUT /connections/1/webhook"] = refuse(422, "address_not_allowed");
   show();
-  const start = await screen.findByRole("button", { name: "Avisar Prontuário Simulado de mudanças" });
+  const start = await screen.findByRole("button", { name: "Enviar avisos a Prontuário Simulado" });
   // Conexão encerrada não recebe aviso.
-  expect(screen.getAllByRole("button", { name: /de mudanças/ })).toHaveLength(1);
+  expect(screen.getAllByRole("button", { name: /^Enviar avisos a/ })).toHaveLength(1);
   fireEvent.click(start);
   expect(screen.getByText(/ehr\.example\.org/)).toBeInTheDocument();
   const address = screen.getByLabelText("Endereço que recebe os avisos");

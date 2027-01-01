@@ -3,17 +3,18 @@ import { useTranslation } from "react-i18next";
 
 import { currentLocale } from "../i18n";
 import { fetchFollowUps, revokeCareTeam } from "../services/api";
+import { nothingToShow } from "../services/network";
 
 /** Para a administração: quem mantém acesso a uma ficha entre atendimentos, e até quando. */
 export default function FollowUps() {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const { data, isError } = useQuery({ queryKey: ["follow-ups"], queryFn: fetchFollowUps });
+  const { data, error } = useQuery({ queryKey: ["follow-ups"], queryFn: fetchFollowUps });
   const end = useMutation({
     mutationFn: (id: number) => revokeCareTeam(id, t("followUps.reason")),
     onSuccess: () => client.invalidateQueries({ queryKey: ["follow-ups"] }),
   });
-  if (isError) return <p className="field-error" role="alert">{t("followUps.loadError")}</p>;
+  if (nothingToShow({ data, error })) return <p className="field-error" role="alert">{t("followUps.loadError")}</p>;
   if (!data?.length) return null;
   const day = new Intl.DateTimeFormat(currentLocale(), { dateStyle: "long" });
   return (

@@ -9,6 +9,7 @@ import CopyLink from "./CopyLink";
 import FormField from "./FormField";
 import LoadingState from "./LoadingState";
 import Badge from "./ui/Badge";
+import { nothingToShow } from "../services/network";
 
 const KEY = ["webhooks"];
 
@@ -86,7 +87,7 @@ function Deliveries({ id }: { id: number }) {
   const list = useQuery({ queryKey: [...KEY, id], queryFn: () => fetchDeliveries(id), refetchInterval: 15_000 });
   const why = (item: Delivery) => item.problem === "refused" ? t("webhooks.problems.refused", { code: item.response_code }) : item.problem ? t(`webhooks.problems.${item.problem}`) : null;
   if (list.isPending) return <LoadingState label={t("common.loading")} />;
-  if (list.isError) return <p className="field-error" role="alert">{codedMessage(list.error, "webhooks.errors")}</p>;
+  if (!list.data || nothingToShow(list)) return <p className="field-error" role="alert">{codedMessage(list.error, "webhooks.errors")}</p>;
   if (!list.data.length) return <p className="text-sm text-slate-600">{t("webhooks.none")}</p>;
   return (
     <ul className="grid gap-2">

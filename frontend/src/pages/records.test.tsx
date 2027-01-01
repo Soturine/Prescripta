@@ -242,6 +242,18 @@ describe("ler um registro assinado", () => {
     expect(screen.queryByRole("option", { name: "Correção" })).toBeNull();
   });
 
+  it("sem rede, diz que não conseguiu carregar em vez de negar acesso", async () => {
+    vi.mocked(service.fetchPatientRecords).mockRejectedValue(new AxiosError("Network Error"));
+    vi.mocked(service.fetchRecord).mockRejectedValue(new AxiosError("Network Error"));
+    const list = show("/patients/9/records", ["record.read"]);
+    expect(await screen.findByText("Não foi possível carregar os registros.")).toBeVisible();
+    expect(screen.queryByText("Você não tem acesso aos registros deste paciente")).toBeNull();
+    list.unmount();
+    show("/records/5", ["record.read"]);
+    expect(await screen.findByText("Não foi possível carregar os registros.")).toBeVisible();
+    expect(screen.queryByText("Registro não encontrado")).toBeNull();
+  });
+
   it("explica quando o acesso não cobre o paciente", async () => {
     vi.mocked(service.fetchPatientRecords).mockRejectedValue(refused("patient_not_found"));
     show("/patients/9/records", ["record.read"]);

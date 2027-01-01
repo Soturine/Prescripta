@@ -63,6 +63,7 @@ import {
   formatStatus,
   humanizeTechnicalValue,
 } from "../utils/formatters";
+import { nothingToShow } from "../services/network";
 
 const emptyStudy: ResearchStudyPayload = {
   title: "",
@@ -369,7 +370,7 @@ export default function Research() {
   if (workspaceQuery.isLoading || studiesQuery.isLoading) {
     return <LoadingState label={t("research.loading")} />;
   }
-  if (!workspaceQuery.data || workspaceQuery.isError || studiesQuery.isError) {
+  if (!workspaceQuery.data || nothingToShow(workspaceQuery) || nothingToShow(studiesQuery)) {
     return (
       <StatusPanel title={t("research.errorTitle")} tone="danger">
         {t("research.errorBody")}
@@ -452,7 +453,7 @@ export default function Research() {
             </StatusPanel>
           ) : studyQuery.isLoading ? (
             <LoadingState label={t("research.workspaceLoading")} />
-          ) : !studyWorkspace || studyQuery.isError ? (
+          ) : !studyWorkspace || nothingToShow(studyQuery) ? (
             <StatusPanel
               title={t("research.workspaceErrorTitle")}
               tone="danger"

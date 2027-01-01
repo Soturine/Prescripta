@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { KeyRound, Search, UserRound } from "lucide-react";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -45,6 +45,9 @@ function Chooser({ onClose }: { onClose: () => void }) {
   const listId = useId();
   const [text, setText] = useState("");
   const [position, setPosition] = useState(0);
+  const field = useRef<HTMLInputElement>(null);
+  // A janela, ao abrir, dá o foco ao botão de fechar.
+  useEffect(() => field.current?.focus(), []);
   const allowed = APP_ROUTES.filter((route) => routeAllowed(route, canAny, user?.organization));
   const patients = useQuery({
     queryKey: ["patients"], queryFn: fetchPatients, staleTime: 20_000,
@@ -86,11 +89,11 @@ function Chooser({ onClose }: { onClose: () => void }) {
           aria-expanded
           aria-label={t("quickOpen.title")}
           autoComplete="off"
-          autoFocus
           className="field"
           onChange={(event) => { setText(event.target.value); setPosition(0); }}
           onKeyDown={onKeyDown}
           placeholder={t(patients.isEnabled ? "quickOpen.screenOrPatient" : "quickOpen.screen")}
+          ref={field}
           role="combobox"
           value={text}
         />
