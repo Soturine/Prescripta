@@ -1,50 +1,20 @@
-# Registro De Prompts
+# Instruções enviadas à IA
 
-Este registro lista prompts versionados usados ou preparados pelo Prescripta.
-Cada prompt deve declarar objetivo, entrada, saida JSON, campos proibidos,
-regras de segurança, fallback e teste esperado.
+As instruções ficam no código, junto da validação da resposta. Não há arquivo de prompt separado.
 
-## v0.8.3
-
-| Módulo | Prompt | Arquivo |
+| Uso | Onde | Identificação |
 | --- | --- | --- |
-| Checagem de prescrição | `prescription_explanation_v0.8.3` | `backend/app/ai/prompts/prescription_explanation_v0.8.3.md` |
-| Orientação ao paciente | `patient_guidance_v0.8.3` | `backend/app/ai/prompts/patient_guidance_v0.8.3.md` |
-| Relatórios | `report_narrative_v0.8.3` | `backend/app/ai/prompts/report_narrative_v0.8.3.md` |
-| Protocolos | `protocol_explanation_v0.8.3` | `backend/app/ai/prompts/protocol_explanation_v0.8.3.md` |
-| Medicamentos | `medication_knowledge_extraction_v0.8.3` | `backend/app/ai/prompts/medication_knowledge_extraction_v0.8.3.md` |
-| Laudos/documentos | `clinical_document_extraction_v0.8.3` | `backend/app/ai/prompts/clinical_document_extraction_v0.8.3.md` |
-| Histórico do paciente | `patient_history_summary_v0.8.3` | `backend/app/ai/prompts/patient_history_summary_v0.8.3.md` |
-| Auditoria | `audit_summary_v0.8.3` | `backend/app/ai/prompts/audit_summary_v0.8.3.md` |
+| Explicação da prescrição | `SYSTEM_INSTRUCTIONS` em `backend/app/services/ai_explainer.py` | sem versão própria |
+| Relatórios | `prompt_for_report_type` em `backend/app/reports/templates.py` | `PROMPT_VERSIONS`, gravada no relatório |
+| Protocolos rápidos | `backend/app/services/emergency_protocol_service.py` | sem versão própria |
+| Orientação de medicamento | `backend/app/services/medication_counseling_extractor.py` | sem versão própria |
+| Tarefas de pesquisa e apoio | `backend/app/services/ai_task_router.py` | `TASK_TEMPLATE_VERSIONS`, gravada na interação |
 
-## v0.8.2
+## Regras
 
-Explicacao de protocolos rapidos usa instrucao runtime em
-`EmergencyProtocolService`. A resposta aceita apenas narrativa e referencias
-existentes nos passos do protocolo.
-
-## v0.8.1
-
-| Tipo | Prompt |
-| --- | --- |
-| Prescrição tecnica | `report_prescription_analysis_v0.8.1` |
-| Orientacoes ao paciente | `report_patient_guidance_v0.8.1` |
-| Reconciliacao | `report_reconciliation_v0.8.1` |
-| Auditoria | `report_audit_v0.8.1` |
-
-## Regras Globais
-
-- Prompt recebe apenas bundle minimizado do módulo.
-- IA deve retornar JSON validado.
-- Campos inesperados ou reservados acionam fallback.
-- Fontes citadas precisam existir no bundle.
-- IA não altera risco, status, dose, duracao, bloqueio, fonte, protocolo ou
-  decisão.
-- Dado extraido entra como `pending_review`.
-- Dado identificável não deve ser enviado por padrão.
-
-## Localizacao
-
-- Prompts v0.8.3: `backend/app/ai/prompts/`
-- Relatórios runtime: `backend/app/reports/templates.py`
-- Composer de relatório: `backend/app/reports/ai_report_composer.py`
+- A instrução recebe só o contexto reduzido da tarefa, sem identificador direto do paciente.
+- A resposta é JSON validado. Campo inesperado ou reservado aciona o texto local.
+- Fonte citada precisa existir no contexto enviado.
+- A IA não altera risco, status, dose, duração, bloqueio, fonte, protocolo ou decisão.
+- Dado extraído entra como `pending_review`.
+- Mudou a instrução de um item com versão: mude a versão e confira os testes do módulo.
