@@ -133,6 +133,23 @@ def test_linking_asks_for_the_password_and_one_account_serves_one_person(provide
     assert _enter(TestClient(app), provider, "pessoa-2").status_code == 200
 
 
+@pytest.mark.parametrize(("who", "colleague"), [("ana", "bia"), ("bia", "ana")])
+def test_changing_the_own_link_never_touches_the_colleague(
+    provider, people, who: str, colleague: str
+) -> None:
+    for name in people:
+        assert _link(people[name], provider, subject=f"conta-{name}").status_code == 204
+    # Nos dois sentidos: quem tem o cadastro mais antigo e quem tem o mais novo.
+    taken = _link(people[who], provider, subject=f"conta-{colleague}")
+    assert (taken.status_code, _code(taken)) == (409, "login_taken")
+    assert _link(people[who], provider, subject="conta-nova").status_code == 204
+    removed = people[who].post(f"{BASE}/link/remove", json={"password": PASSWORD})
+    assert removed.status_code == 204, removed.text
+    assert people[who].get(f"{BASE}/link").json()["linked"] is False
+    entered = _enter(TestClient(app), provider, subject=f"conta-{colleague}")
+    assert entered.json()["session"]["user"]["email"] == f"{colleague}@clinica.test"
+
+
 def test_a_trip_belongs_to_the_browser_and_to_the_person_who_started(provider, people) -> None:
     started = people["ana"].post(f"{BASE}/link/start", json={"password": PASSWORD})
     state, code = provider.sign_in(started.json()["authorize_url"], "pessoa-1")

@@ -6,6 +6,7 @@ apresentação do projeto.
 | Documento | Para quê |
 | --- | --- |
 | [Achados](FINDINGS.md) | Cada defeito confirmado, com origem, gravidade, correção e teste |
+| [Uso das ferramentas](DOGFOOD.md) | O que as ferramentas do dono rodaram, acharam e não executaram |
 | [Prontidão operacional](../../benchmark/operational-readiness-2027-01.md) | O que outros produtos e projetos mostram, e o que foi decidido |
 | [Evolução até a v2.0.0](../saas-evolution/README.md) | O registro anterior |
 
